@@ -142,7 +142,8 @@ registerCapability("citation-graph", async (input: CapabilityInput) => {
   // Citing works come from a filtered query; the reference list is a batch
   // fetch of the ids the record already carries. Both are optional edges, so
   // one failing degrades that edge rather than the whole call.
-  const refIds = referencedWorks.slice(0, limit).map((u) => shortId(u)).filter((v): v is string => v !== null);
+  const requestedReferences = wantReferences ? referencedWorks.slice(0, limit) : [];
+  const refIds = requestedReferences.map((u) => shortId(u)).filter((v): v is string => v !== null);
 
   const [citing, referenced] = await Promise.all([
     wantCitations
@@ -185,6 +186,9 @@ registerCapability("citation-graph", async (input: CapabilityInput) => {
       references: referenced?.works ?? [],
       citations_unavailable: citationsUnavailable,
       references_unavailable: referencesUnavailable,
+      // OpenAlex leaves out ids it has no work for, without saying so.
+      references_requested: requestedReferences.length,
+      references_returned: referenced?.works.length ?? 0,
     },
     provenance: { source: "openalex.org", fetched_at: new Date().toISOString() },
   };

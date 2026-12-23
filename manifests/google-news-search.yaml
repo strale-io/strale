@@ -20,6 +20,8 @@ transparency_tag: algorithmic
 freshness_category: live-fetch
 maintenance_class: commercial-stable-api
 gdpr_art_22_classification: data_lookup
+# Proposed; awaiting the founder (DEC-20261223-A).
+# Headlines and snippets can name people.
 processes_personal_data: true
 personal_data_categories:
   - name

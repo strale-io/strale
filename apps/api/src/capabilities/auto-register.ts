@@ -457,7 +457,7 @@ const DEACTIVATED = new Map<string, string>([
   // cannot list it, which needs is_active = true.
   [
     "entity-resolve",
-    "held 2026-12-23, before it was ever listed: GLEIF records can carry the names and addresses of sole traders, and its personal-data classification waits for Petter's answer (DEC-20261223-A). Its stored known answer must also be the one in the manifest, which checks the company by value. To lift: remove this entry and the \"Currently unavailable.\" opening of its description, set is_active back in the database (the sync here only ever deactivates), and run a backfill",
+    "held 2026-12-23, before it was ever listed: GLEIF records can carry the names and addresses of sole traders, and its personal-data classification waits for Petter's answer (DEC-20261223-A). Its stored known answer must also be the one in the manifest, which checks the company by value. To lift: remove this entry and the \"Currently unavailable.\" opening of its description and deploy; run a backfill first, so the stored known answer is replaced while the tool still cannot be listed; then set is_active back in the database (the sync here only ever deactivates). The backfill writes its rows but reports the tool as not ready until is_active is back; if it ever needs an active row, do both in one sitting",
   ],
 ]);
 

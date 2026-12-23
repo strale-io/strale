@@ -18,6 +18,7 @@ transparency_tag: algorithmic
 freshness_category: live-fetch
 maintenance_class: free-stable-api
 gdpr_art_22_classification: data_lookup
+# Proposed; awaiting the founder (DEC-20261223-A).
 # A sole trader's record carries their name and address.
 processes_personal_data: true
 personal_data_categories:

@@ -166,6 +166,17 @@ describe("citation-graph", () => {
     expect(output).toMatchObject({ references: [], references_unavailable: true, reference_count: 2, citations: [], citations_unavailable: false });
   });
 
+  it("says how many references it asked for and how many arrived", async () => {
+    const ids = Array.from({ length: 12 }, (_, i) => `https://openalex.org/W100${i + 10}`);
+    fetchMock.mockImplementation(async (url: string) => url.includes("filter=")
+      ? ok({ results: ids.slice(0, 3).map((id) => ({ id })) }) : ok({ ...WORK, referenced_works: ids }));
+    const { output } = await exec({ paper_id: "W2159974629", direction: "references", limit: 10 });
+    expect(output.references).toHaveLength(3);
+    expect(output).toMatchObject({ reference_count: 12, references_requested: 10, references_returned: 3, references_unavailable: false });
+    const citationsOnly = await exec({ paper_id: "W2159974629", direction: "citations" });
+    expect(citationsOnly.output).toMatchObject({ references_requested: 0, references_returned: 0 });
+  });
+
   it("answers for a work that lists no references", async () => {
     fetchMock.mockImplementation(async () => ok({ ...WORK, referenced_works: [] }));
     const { output } = await exec({ paper_id: "W2159974629", direction: "references" });

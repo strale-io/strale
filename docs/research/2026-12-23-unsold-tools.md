@@ -36,7 +36,8 @@ duplicates, four are held back by their source's terms, and the rest need a deci
 ## Ready to launch
 
 `google-news-search` and `entity-resolve` are **waiting for the founder's yes** on a
-personal-data classification (see below). The other four are ready.
+personal-data classification (see below). `google-news-search` also waits for the founder's answer
+on whether headlines, snippets and links may be sold (DEC-20261023-A). The other four are ready.
 
 The change that adds this file fixes what kept these six back. Each has terms read at the
 source today, or for Serper an archived written reply (`vendor-terms.data.json`), tests for a
@@ -47,9 +48,9 @@ a line in `docs/release/pending-tool-releases.yaml`.
 |---|---|---|---|---|---|
 | `fda-safety-search` | €0.05 | none | Onboarded on 2026-09-06 but never listed: no terms record, and it is tested too rarely to list itself (see below) | Terms record; known answer is now one 2023 recall, matched by number and date; failure tests | Backfill, then a **listing block** |
 | `citation-graph` | €0.03 | none (free daily budget) | Same as above | Terms record; author names removed; daily limit corrected; an answer with every citation list missing now fails instead of being charged | Backfill, then a **listing block** |
-| `google-news-search` | €0.10 | under €0.01 | In the database since August but never listed: a paid source is not tested on a schedule, so it cannot list itself. It had no test file of its own | Own tests; cost recorded; known answer stricter; image links dropped; an empty search fails uncharged | The founder's yes, a backfill, then a **listing block** |
+| `google-news-search` | €0.10 | under €0.01 | In the database since August but never listed: a paid source is not tested on a schedule, so it cannot list itself. It had no test file of its own | Own tests; cost recorded; known answer stricter; image links dropped; an empty search fails uncharged | The founder's two answers, a backfill, then a **listing block** |
 | `eurostat-data` | €0.03 | none | Onboarded on 2026-10-30, but its stored test inputs had gone stale, which #1157 repaired | Terms re-read; known answer pinned to a closed period | **Automatic**, perhaps around 25–28 December and without this change; a backfill brings the stricter known answer |
-| `entity-resolve` | €0.15 | none | Onboarded on 2026-10-30, same stale inputs | VAT route removed, so GLEIF is the only source; known answer by value and enforced; an identifier that names no single company fails uncharged | **Held.** The founder's yes, then the hold is lifted and a backfill run |
+| `entity-resolve` | €0.15 | none | Onboarded on 2026-10-30, same stale inputs | VAT route removed, so GLEIF is the only source; known answer by value and enforced; an identifier that names no single company fails uncharged | **Held.** The founder's yes, the hold's entry removed, a backfill, then `is_active` set back |
 | `secure-random` | €0.02 | none (computed here) | Never onboarded | Known answer with only one correct result; tagged tests | Onboarding, then **automatic** after a green week |
 
 None of the six repeats a tool on sale. The nearest neighbours: `us-product-recall-search`

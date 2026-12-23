@@ -69,6 +69,8 @@ output_schema:
         url: https://openalex.org/W1557405337
     citations_unavailable: false
     references_unavailable: false
+    references_requested: 1
+    references_returned: 1
   properties:
     resolved_id:
       type: string
@@ -84,6 +86,12 @@ output_schema:
       type: array
     references:
       type: array
+    references_requested:
+      type: number
+      description: How many of the paper's listed references this call asked for (reference_count, capped by limit)
+    references_returned:
+      type: number
+      description: How many of those OpenAlex returned. Lower than references_requested means some are missing from the list.
 data_source: OpenAlex (OurResearch) scholarly works API
 data_source_type: api
 transparency_tag: algorithmic
@@ -147,6 +155,8 @@ output_field_reliability:
   references: guaranteed
   citations_unavailable: guaranteed
   references_unavailable: guaranteed
+  references_requested: guaranteed
+  references_returned: guaranteed
   citation_count: common
   citing_works_total: common
   open_access_pdf: rare
@@ -188,7 +198,8 @@ limitations:
       If OpenAlex gives only one of the two lists, the other array is empty and its
       citations_unavailable or references_unavailable flag is true. An empty array with the flag
       false means the work genuinely has no edges of that kind. If no requested list arrives, the
-      call fails and is not charged.
+      call fails and is not charged. OpenAlex can also return only some of the requested references;
+      compare references_returned with references_requested.
     category: availability
     severity: info
 
