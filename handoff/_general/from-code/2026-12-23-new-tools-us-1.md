@@ -3,7 +3,7 @@ Intent: build us-medical-device-check on free FDA data, list it after its first 
 ## What is here
 
 - `us-medical-device-check` (€0.10): FDA 510(k) and De Novo decisions plus device registration and listing, from openFDA. Inputs: company, device name, 510(k) number, product code. The output says that registration, listing and a 510(k) are not FDA approval. GMDN terms, DUNS numbers, contacts, the US agent, the official correspondent and every part of an address (city, state and country included) are never mapped.
-- `us-vehicle-recall-search` was built here first and taken out after review: matching the free text of recalls can answer "no recalls" when there are some. It gets its own branch, on a source that lists the affected vehicles.
+- `us-vehicle-recall-search` was built here first and taken out after review: matching the free text of recalls can answer "no recalls" when there are some. It is not built again yet; see "The recall tool: stopped".
 - The daily promotion job cannot list `us-medical-device-check`, so block 0191 (ledger M131) lists it once; see below.
 - New gate in the promotion job (`apps/api/src/lib/capability-promotion.ts`): a first listing needs a `permitted` record naming the tool in `vendor-terms.data.json`, or a manifest that says the tool fetches nothing. A `prohibited` or `unverified` record holds every listing. A tool the quality floor took down was already on sale, so a missing record alone does not stop its recovery. The admin publish endpoint is not changed. Today `email-deliverability-check` and `customs-duty-lookup` are on sale with an `unverified` record, so if the quality floor hides either, it will not come back by itself until its terms question is settled.
 
@@ -11,7 +11,8 @@ Intent: build us-medical-device-check on free FDA data, list it after its first 
 
 - Each medical device call uses two of the 1,000 openFDA requests a day that `fda-safety-search` also uses. Used up, both tools fail uncharged until the next day. A free key would raise the limit; asking for one is a separate step.
 - openFDA answers an accented letter with HTTP 400. The tool searches both plain spellings, because FDA records use either: 109 registrations for "Draeger" and 0 for "Drager", but 109 for "Molnlycke" and 0 for "Moelnlycke". A name in another script is refused as the caller's input, uncharged, before any request.
-- `docs/release/pending-tool-releases.yaml` also exists on the open new-tool gate PR (#1278), which merges first. The two headers are identical and #1278 has `tools: []`, so the resolution is to keep this branch's one entry.
+- `docs/release/pending-tool-releases.yaml` came to main with #1298. The open new-tool gate PR (#1278) has the same file with `tools: []`; when it merges, keep main's entries.
+- #1298 also recorded openFDA's terms for `fda-safety-search`. The device check is now a second tool on that one record.
 
 ## How the device check gets listed
 
@@ -38,14 +39,26 @@ Onboarding is started by hand and only after Petter's yes on the personal-data c
 - Two admin endpoints can make a tool visible without the source-terms check: publish (`POST /capabilities/:slug/publish`) and the general capability update (`PATCH /v1/admin/capability-schema`, which takes `visible` and `lifecycle_state`). Both need the admin key. `create-capability` cannot: a new row always starts hidden.
 - A tool that uses two sources and has a record for only one reads as permitted. The register names tools, not which sources each one needs.
 
+## The recall tool: stopped
+
+Checked 2026-12-23 with about 260 slow reads of api.nhtsa.gov from a cloud address.
+
+- **Terms allow it.** NHTSA's open-data catalogue entry for this API carries the US public-domain label. The API's own policy page rules out one use, bulk VIN lookups, and gives no numeric limit. The host has no robots file. The general terms page on www.nhtsa.gov refuses our requests, so it was not read first hand.
+- **The service cannot support "no recalls".** `recallsByVehicle` never gave an empty HTTP 200. An unknown car and a known car with nothing under that name both get HTTP 400 with the text "Results returned successfully".
+- **NHTSA's model lists do not use the names its recalls are filed under.** Mercedes-Benz C-CLASS 2015 is on the list and answers empty, while C300 2015 has 11 recalls. Nissan FRONTIER CREW CAB 2006 is on the list and answers empty, while FRONTIER, which is not listed, has 7. In a sample of 50 common vehicles, 8 were not on the list by their everyday name, and 6 of those 8 have recalls under it.
+- **A found list can be partial too.** GMC SIERRA 2016 gives 2 recalls and SIERRA 1500 gives 8.
+- **Not examined:** NHTSA's bulk recall files, refreshed daily, which hold make, model and year per campaign. They would need a stored copy and a daily job.
+
 ## Next
 
-1. Independent review, then merge #1278 first and this one after it, keeping this branch's entry in the shared release list.
+1. Independent review, then merge.
 2. After the deploy, an onboarding run for the tool. Check readiness and the smoke test.
 3. At the first boot after the device check's green week, read `startup_migration_ledger` for `0191_listUsMedicalDeviceCheck` with `rows_affected = 1`, and check the row is active, visible and on x402.
 4. Before the first tick with the new gate, `npx tsx scripts/preview-promotions.ts` shows which hidden tools it holds.
 
 ## Evidence
+
+- `archive/receipts/2026-12-23-test-run-us-medical-device-check-merged-0193.json`: the current state, with main (block 0193 and #1298) merged; 7 files, all passing.
 
 Receipts before the split also count tests of the recall tool, which are no longer here.
 

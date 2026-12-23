@@ -1,6 +1,11 @@
 slug: fda-safety-search
 name: FDA Safety Search
 description: "Search FDA recall reports for drugs, medical devices and food, with classification, recall reason, firm, distribution and dates."
+search_tags:
+  - FDA recall search
+  - drug recall lookup
+  - medical device recall
+  - food recall
 category: data-extraction
 cost_class: free_quota
 quota_window: daily
@@ -19,6 +24,7 @@ input_schema:
   properties:
     query:
       type: string
+      minLength: 2
       description: Product name, ingredient, firm or recall reason
     domain:
       type: string
@@ -75,22 +81,31 @@ geography: us
 test_fixtures:
   known_answer:
     input:
-      query: aspirin
+      # The package code appears in a single FDA notice, from 2023.
+      query: 72189-213-30
       domain: drug
       limit: 3
     expected_fields:
       - field: query
         operator: equals
         reliability: guaranteed
-        value: aspirin
+        value: 72189-213-30
       - field: domain
         operator: equals
         reliability: guaranteed
         value: drug
       - field: total_results
-        operator: type
+        operator: equals
         reliability: guaranteed
-        value: number
+        value: 1
+      - field: recalls.0.recall_number
+        operator: equals
+        reliability: guaranteed
+        value: D-0508-2023
+      - field: recalls.0.recall_initiation_date
+        operator: equals
+        reliability: guaranteed
+        value: "2023-03-22"
       - field: recalls
         operator: type
         reliability: guaranteed
@@ -139,8 +154,9 @@ limitations:
     severity: info
   - title: An empty result is returned as a result
     text: >-
-      openFDA signals no matches with HTTP 404. That is translated into total_results 0 with an
-      empty list rather than an error, so a no-match query is not billed as a failure.
+      When openFDA answers that no recall matches, the result is total_results 0 with an empty
+      list, and the call is charged. If openFDA fails or sends a reply without a list of recalls,
+      the call fails and is not charged; it never shows as 0 recalls.
     category: accuracy
     severity: info
 

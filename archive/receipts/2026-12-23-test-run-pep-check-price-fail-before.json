@@ -1,0 +1,202 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "4bf17905275474c428c9c7f5b0d0cbc087931051"
+  },
+  "at": "2026-12-23T17:46:52.199Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/pep-check-price/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 10,
+    "numPassedTests": 6,
+    "numFailedTests": 4,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798047566796,
+    "success": false
+  },
+  "topic": "pep-check-price-fail-before",
+  "raw": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 10,
+    "numPassedTests": 6,
+    "numFailedTests": 4,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798047566796,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "block 0193 against the real schema"
+            ],
+            "fullName": "block 0193 against the real schema moves pep-check from 5 to 20 and the two component sums, and nothing else",
+            "status": "failed",
+            "title": "moves pep-check from 5 to 20 and the two component sums, and nothing else",
+            "duration": 8348.266185,
+            "failureMessages": [
+              "AssertionError: expected { 'sanctions-check': 20, …(2) } to deeply equal { 'pep-check': 20, …(2) }\n    at /home/user/strale/.claude/worktrees/agent-a8737fbdf0388f47c/apps/api/src/lib/startup-migration-0193.pglite.test.ts:83:30\n    at file:///home/user/strale/.claude/worktrees/agent-a8737fbdf0388f47c/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0193 against the real schema"
+            ],
+            "fullName": "block 0193 against the real schema applies once: a second boot changes nothing",
+            "status": "passed",
+            "title": "applies once: a second boot changes nothing",
+            "duration": 11311.519089000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0193 against the real schema"
+            ],
+            "fullName": "block 0193 against the real schema a later price change to 25 cents sticks",
+            "status": "passed",
+            "title": "a later price change to 25 cents sticks",
+            "duration": 8719.774420000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0193 against the real schema"
+            ],
+            "fullName": "block 0193 against the real schema a later price change to 5 cents sticks",
+            "status": "passed",
+            "title": "a later price change to 5 cents sticks",
+            "duration": 4524.543113,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0193 against the real schema"
+            ],
+            "fullName": "block 0193 against the real schema leaves a price that is no longer 5 alone, sums included, and does not act later",
+            "status": "passed",
+            "title": "leaves a price that is no longer 5 alone, sums included, and does not act later",
+            "duration": 7883.398659999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0193 against the real schema"
+            ],
+            "fullName": "block 0193 against the real schema skips a component sum that has drifted from the value it expects",
+            "status": "passed",
+            "title": "skips a component sum that has drifted from the value it expects",
+            "duration": 6928.351784999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0193 against the real schema"
+            ],
+            "fullName": "block 0193 against the real schema ends where the manifest and the bundle catalogue say",
+            "status": "passed",
+            "title": "ends where the manifest and the bundle catalogue say",
+            "duration": 9.380392999999458,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798047571512,
+        "endTime": 1798047619244.3804,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8737fbdf0388f47c/apps/api/src/lib/startup-migration-0193.pglite.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "pep-check quoted price"
+            ],
+            "fullName": "pep-check quoted price wallet: 5 cents before the block, 20 after, and a 19-cent wallet no longer covers it",
+            "status": "failed",
+            "title": "wallet: 5 cents before the block, 20 after, and a 19-cent wallet no longer covers it",
+            "duration": 14747.720496,
+            "failureMessages": [
+              "AssertionError: expected { dry_run: true, …(6) } to match object { would_execute: 'pep-check', …(2) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8737fbdf0388f47c/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a8737fbdf0388f47c/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a8737fbdf0388f47c/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a8737fbdf0388f47c/apps/api/src/routes/pep-check-price.pglite.test.ts:88:43\n    at file:///home/user/strale/.claude/worktrees/agent-a8737fbdf0388f47c/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pep-check quoted price"
+            ],
+            "fullName": "pep-check quoted price wallet: a max_price_cents below 20 is refused after the block, 20 is accepted",
+            "status": "failed",
+            "title": "wallet: a max_price_cents below 20 is refused after the block, 20 is accepted",
+            "duration": 8623.116048000004,
+            "failureMessages": [
+              "AssertionError: expected 200 to be greater than or equal to 400\n    at /home/user/strale/.claude/worktrees/agent-a8737fbdf0388f47c/apps/api/src/routes/pep-check-price.pglite.test.ts:99:28\n    at file:///home/user/strale/.claude/worktrees/agent-a8737fbdf0388f47c/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pep-check quoted price"
+            ],
+            "fullName": "pep-check quoted price x402: the challenge asks 0.054 USDC before the block and 0.216 after, at 1.08 USD per EUR",
+            "status": "failed",
+            "title": "x402: the challenge asks 0.054 USDC before the block and 0.216 after, at 1.08 USD per EUR",
+            "duration": 12850.054300999996,
+            "failureMessages": [
+              "AssertionError: expected '54000' to be '216000' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a8737fbdf0388f47c/apps/api/src/routes/pep-check-price.pglite.test.ts:107:32\n    at file:///home/user/strale/.claude/worktrees/agent-a8737fbdf0388f47c/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798047578686,
+        "endTime": 1798047614907.0542,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8737fbdf0388f47c/apps/api/src/routes/pep-check-price.pglite.test.ts"
+      }
+    ]
+  }
+}

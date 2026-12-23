@@ -72,7 +72,7 @@ const strale = new Strale({ apiKey: process.env.STRALE_API_KEY! });
 const pepResult = await strale.do({
   capability_slug: "pep-check",
   inputs: { name: "Anders Andersson", country: "SE" },
-  max_price_cents: 10, // most you will pay for this call, in EUR cents
+  max_price_cents: 30, // most you will pay for this call, in EUR cents
 });
 // pepResult.output holds the match details; pepResult.provenance the source and timestamp
 
