@@ -42,8 +42,8 @@ import {
  * a keyword such as "301 redirect" or "403 forbidden error" would otherwise
  * open the breaker for every caller, and one containing "not found" would
  * hide a real outage from it (review round 3, M1). The failed keywords
- * themselves are on the error's `failedKeywords` field, which recordFailure
- * never reads.
+ * themselves, with each one's raw upstream error as `detail`, are on the
+ * error's `failedKeywords` field, which recordFailure never reads.
  *
  * Searches per call are capped at the keyword count plus RETRY_SEARCHES, so
  * ten keywords cost at most twelve searches however many need a retry
@@ -157,7 +157,7 @@ async function mapBounded<T, R>(
 
 type Outcome =
   | { keyword: string; ok: true; result: KeywordRankResult }
-  | { keyword: string; ok: false; reason: string };
+  | { keyword: string; ok: false; reason: string; detail?: string };
 
 /**
  * A fixed, caller-free label for one keyword's failure. The raw error can
@@ -238,11 +238,12 @@ registerCapability("keyword-rank-batch", async (input: CapabilityInput) => {
         } catch (second) {
           // degraded-ok: as above; kept as the outcome and thrown below.
           anyFailed = true;
-          return { keyword, ok: false, reason: failureLabel(errorText(second)) };
+          const detail = errorText(second);
+          return { keyword, ok: false, reason: failureLabel(detail), detail };
         }
       }
       anyFailed = true;
-      return { keyword, ok: false, reason: failureLabel(reason) };
+      return { keyword, ok: false, reason: failureLabel(reason), detail: reason };
     }
   };
   const outcomes = await mapBounded(
@@ -271,11 +272,10 @@ registerCapability("keyword-rank-batch", async (input: CapabilityInput) => {
       { code: "partial_batch", retryable: false },
     );
     throw Object.assign(err, {
-      failedKeywords: failedAt.map((i) => ({
-        position: i,
-        keyword: keywords[i - 1],
-        reason: (outcomes[i - 1] as Extract<Outcome, { ok: false }>).reason,
-      })),
+      failedKeywords: failedAt.map((i) => {
+        const o = outcomes[i - 1] as Extract<Outcome, { ok: false }>;
+        return { position: i, keyword: o.keyword, reason: o.reason, ...(o.detail ? { detail: o.detail } : {}) };
+      }),
     });
   }
 

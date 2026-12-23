@@ -221,7 +221,12 @@ describe("keyword-rank-batch", () => {
     expect((error as Error).message).not.toContain("beta term");
     // The keyword itself is on a structured field the circuit breaker never reads.
     expect((error as { failedKeywords?: unknown }).failedKeywords).toEqual([
-      { position: 2, keyword: "beta term", reason: "Serper returned HTTP 503" },
+      {
+        position: 2,
+        keyword: "beta term",
+        reason: "Serper returned HTTP 503",
+        detail: "Serper API returned HTTP 503: busy",
+      },
     ]);
     // One try and one retry for the failing keyword, one for the other.
     expect(searchCalls()).toHaveLength(3);
