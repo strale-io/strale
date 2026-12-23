@@ -30,7 +30,8 @@ const OFFLINE_SOURCE_TYPES = new Set(["computed", "reference"]);
  * stale, so the list cannot quietly grow a dead row.
  */
 const NOT_OFFLINE = new Map<string, string>([
-  ["business-day-check", "fetches the public-holiday calendar; the expected answer depends on it"],
+  // business-day-check left this list while it is paused (block 0181). Put it
+  // back when it is relisted on a source it fetches.
   ["c2pa-inspect", "fetches the asset at the input URL"],
   ["company-industry-classify", "classifies with an LLM call"],
   ["document-ocr", "fetches the document at the input URL; the engine is judged in document-ocr.test.ts and scripts/ci/ocr-probe.mjs"],
