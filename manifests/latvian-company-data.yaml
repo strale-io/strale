@@ -284,7 +284,7 @@ limitations:
       company has an administrator or liquidator that no list explains, a joint-stock company has no management board,
       or an insolvency ended with nothing left to run and no management board is listed, `status` is `unknown` with a
       reason. The open data does not mark which companies are banks, so a failed bank without these signs can still read
-      `Reģistrēts`. So does a limited company (SIA) that lists no officers at all, without another sign: 1,097
+      `Reģistrēts`. So does a limited company (SIA) that lists no officers at all, without another sign: 1,095
       registered ones on 2026-12-23.
     category: coverage
     severity: warning
