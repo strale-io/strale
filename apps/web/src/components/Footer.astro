@@ -7,7 +7,7 @@ const data = await getSiteData();
 const contact = data.facts.static.controller?.contact_email;
 const cols = [
   { title: "Product", links: [["Tools", "/tools"], ["Bundled checks", "/tools#bundled"], ["Company data", "/company-data"], ["Use cases", "/use-cases"], ["Pricing", "/pricing"]] },
-  { title: "Developers", links: [["Docs", "/docs"], ["MCP", "/docs/mcp"], ["API reference", "https://api.strale.io/openapi.json"], ["x402", "/docs/x402"], ["SDKs", "/docs/sdks"], ["Guides", "/guides"], ["llms.txt", "https://api.strale.io/llms.txt"]] },
+  { title: "Developers", links: [["Docs", "/docs"], ["MCP", "/docs/mcp"], ["API reference", "https://api.strale.io/openapi.json"], ["x402", "/docs/x402"], ["SDKs", "/docs/sdks"], ["Guides", "/guides"], ["llms.txt", "https://api.strale.io/llms.txt"], ["Agent skill", "https://api.strale.io/SKILL.md"]] },
   { title: "Company", links: [["About", "/about"], ["Security and data", "/security"], ["Terms", "/terms"], ["Privacy", "/privacy"], ["Top up wallet", "/topup"], ...(contact ? [["Contact", `mailto:${contact}`]] : [])] },
 ];
 ---

@@ -8,7 +8,7 @@
  *
  * Classification precedence (checked in order):
  *   1. test_infrastructure — missing env vars, quota, geo-restriction
- *   2. upstream_transient  — external service temporarily unavailable
+ *   2. upstream_transient  — external service temporarily unavailable, any 5xx
  *   3. upstream_changed / test_design — execution OK but validation failed
  *   4. capability_bug      — internal code errors
  *   5. stale_input          — expired dates/years in test input
@@ -143,6 +143,56 @@ const UPSTREAM_TRANSIENT_PATTERNS = [
   // fresh set of links.
   /opaque redirect links for result position/i,
 ];
+
+// The upstream answered with a server error. A plain "HTTP 500" used to match
+// nothing above and fall through to `stale_input` whenever the test input held
+// a past date, or to `unknown` (uk-gazette-notice-search, 2026-12).
+const HTTP_5XX = /\bHTTP(?:\/\d(?:\.\d)?)?[ :]*5\d\d\b/i; // "HTTP 500", "HTTP/1.1 500", "HTTP 522"
+// What may follow a bare 5xx number. "error: 512 tokens maximum" is a limit,
+// not a status, so a number followed by any other word does not count.
+const AFTER_STATUS = String.raw`(?=\s*(?:[.,:;)(]|$|(?:from|for|on|while|when|internal|server|bad)\b))`;
+const UPSTREAM_SERVER_ERROR_PATTERNS = [
+  HTTP_5XX,
+  new RegExp(String.raw`\b(?:status|error)(?: code)?[ :=(]*5\d\d\b` + AFTER_STATUS, "i"), // "status 500", "error 500: ..."
+  new RegExp(String.raw`\b(?:returned|responded with|answered) 5\d\d\b` + AFTER_STATUS, "i"), // never "returned 500 rows"
+  /\binternal server error\b/i,
+  /\bbad gateway\b/i,
+  /\bgateway time-?out\b/i,
+  /\b5\d\d server error\b/i,
+  /\b(?:returned|reported|sent|(?:responded|replied|answered) with) a server error\b/i,
+  // UpstreamUnavailableError messages (lib/upstream-result.ts) that report an
+  // outage without a status. The prefix alone is not enough: the same class
+  // carries an answer that no longer parses or changed shape (possibly for
+  // good) and Strale's own spent call budget. Those stay `unknown`, which
+  // raises an alert.
+  /\bUpstream unavailable:.*(?:the resolver gave no answer|internal error \(JSON-RPC|did not answer(?: \([^)]*\))?; retry later)/i,
+];
+
+// The upstream's own words blame the request, so a 5xx is not proof of an
+// outage: some APIs answer a request they cannot read with a 500.
+const REQUEST_BLAMED_PATTERNS = [
+  /\bmalformed\b/i,
+  /\b(?:bad|invalid|unknown|unrecogni[sz]ed|unsupported|missing) (?:request|quer(?:y|ies)|parameters?|arguments?|inputs?|fields?)\b/i,
+  /\b(?:field|parameter|argument)s?\b.{0,60}\b(?:unknown|unrecogni[sz]ed|unsupported|invalid|missing|required)\b/i,
+];
+
+/**
+ * Whether a thrown error's message says an upstream server failed (5xx or its
+ * wording). Pass only the message of a call that threw. Evidence after a code
+ * error's own text does not count, so a TypeError of ours that mentions a
+ * "server error" stays ours, while "HTTP 500: TypeError ..." is the upstream's
+ * crash.
+ */
+export function isUpstreamServerError(reason: string): boolean {
+  if (matchesAny(reason, REQUEST_BLAMED_PATTERNS)) return false;
+  const codeErrorAt = Math.min(...CAPABILITY_BUG_PATTERNS.map((p) => reason.search(p)).filter((i) => i >= 0), reason.length);
+  return matchesAny(reason.slice(0, codeErrorAt), UPSTREAM_SERVER_ERROR_PATTERNS);
+}
+
+/** The message is about an upstream's answer, so the test's dates are not the cause. */
+function namesUpstreamAnswer(reason: string): boolean {
+  return HTTP_5XX.test(reason) || /\bUpstream unavailable:/i.test(reason);
+}
 
 const CAPABILITY_BUG_PATTERNS = [
   /No executor registered/i,
@@ -302,7 +352,12 @@ export function classifyFailure(
 
   // ── 2. UPSTREAM_TRANSIENT ──────────────────────────────────────────────
   // External service temporarily unavailable (timeouts, connection errors, 5xx)
-  if (matchesAny(reason, UPSTREAM_TRANSIENT_PATTERNS)) {
+  // The server-error wording counts only when the call threw: a tool whose
+  // output merely contains "Internal Server Error" ran fine.
+  if (
+    matchesAny(reason, UPSTREAM_TRANSIENT_PATTERNS) ||
+    (!executionSucceeded && isUpstreamServerError(reason))
+  ) {
     return validateByCapabilityType({
       verdict: "upstream_transient",
       confidence: "high",
@@ -398,8 +453,10 @@ export function classifyFailure(
   }
 
   // ── 8. STALE_INPUT ─────────────────────────────────────────────────────
-  // Input contains expired temporal data (past dates/years)
-  if (hasStaleInput(testInput)) {
+  // Input contains expired temporal data (past dates/years). Not when the
+  // message is about the upstream's answer: `stale_input` raises no alert, so
+  // a permanent format change would stay hidden.
+  if (hasStaleInput(testInput) && !namesUpstreamAnswer(reason)) {
     return {
       verdict: "stale_input",
       confidence: "medium",

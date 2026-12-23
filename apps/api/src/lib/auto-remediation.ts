@@ -485,12 +485,18 @@ export async function applyRemediation(
   let inputModified = false;
   let rulesModified = false;
 
+  const existingLog = (suite.autoRemediationLog ?? []) as RemediationLogEntry[];
   const logEntries: RemediationLogEntry[] = [];
   const previousInput = { ...input };
 
   for (const action of actions) {
     if (!action.applied || !action.changes) {
-      // Log propose-only actions
+      // Log propose-only actions, each distinct proposal once: a suite that
+      // keeps failing repeats the same proposal on every run.
+      const alreadyLogged = [...existingLog, ...logEntries].some(
+        (e) => !e.applied && e.rule === action.rule && e.description === action.description,
+      );
+      if (alreadyLogged) continue;
       logEntries.push({
         timestamp: new Date().toISOString(),
         rule: action.rule,
@@ -566,10 +572,18 @@ export async function applyRemediation(
     });
   }
 
-  // Build update set
+  if (logEntries.length === 0) return;
+
   const updates: Record<string, unknown> = {
-    updatedAt: new Date(),
+    autoRemediationLog: [...existingLog, ...logEntries],
   };
+
+  // `updated_at` means the test itself changed: a later value than the fixture
+  // baseline or the last result marks that good data as out of date
+  // (checkBaselineStaleness, routes/internal-tests.ts). Logging changes nothing.
+  if (inputModified || rulesModified) {
+    updates.updatedAt = new Date();
+  }
 
   if (inputModified) {
     updates.input = input;
@@ -578,10 +592,6 @@ export async function applyRemediation(
   if (rulesModified) {
     updates.validationRules = validationRules;
   }
-
-  // Append to remediation log
-  const existingLog = (suite.autoRemediationLog ?? []) as RemediationLogEntry[];
-  updates.autoRemediationLog = [...existingLog, ...logEntries];
 
   await db
     .update(testSuites)

@@ -9,6 +9,7 @@ import artDocs from "../../assets/illustrations/developer-jobs.webp";
 import { getSiteData, tools as allTools, API_BASE } from "../../lib/site-data.ts";
 import { formatEur, json, plural } from "../../lib/format.ts";
 import { FREE_TIER_MONTHLY_LIMIT, MAX_PRICE_CAP_CENTS, MIN_TOPUP_CENTS } from "../../lib/code-facts.ts";
+import { API as API_HOST, API_PATHS } from "../../lib/machine-readable.ts";
 import { firstCallTool, firstCallSnippets, KEY_REQUESTS_PER_SECOND, IDEMPOTENCY_KEY_MAX, DEFAULT_TIMEOUT_SECONDS, MAX_TIMEOUT_SECONDS, COBALT_DEFAULT_TIMEOUT_SECONDS, COBALT_MIN_TIMEOUT_SECONDS, ASYNC_THRESHOLD_SECONDS, HOURLY_SPEND_CAP_CENTS } from "../../content/docs-facts.ts";
 
 const data = await getSiteData();
@@ -49,6 +50,7 @@ const toc = [
   { id: "safety", label: "Retry safely, cap spend" },
   { id: "past-calls", label: "Retrieve a past call" },
   { id: "reference", label: "API reference" },
+  { id: "agent-files", label: "Files for agents" },
 ];
 ---
 <DocsNav
@@ -183,6 +185,17 @@ const toc = [
       <li>Each <a class="link" href="/tools">tool page</a> shows the inputs, output fields, price and limits for one tool.</li>
       <li><code>GET {API_BASE}/v1/wallet/balance</code> returns your balance in euro cents.</li>
     </ul>
+  </section>
+
+  <section id="agent-files" aria-labelledby="agent-files-title">
+    <h2 id="agent-files-title" class="t-section">Files for agents</h2>
+    <p class="t-body">Plain-text files your agent can fetch and read. The API generates them from the live catalogue.</p>
+    <ul class="doc-list t-body">
+      <li><a class="link" href={API_HOST + API_PATHS.skill}>SKILL.md</a> is an agent skill: how to find a tool, call it and pay for it.</li>
+      <li><a class="link" href={API_HOST + API_PATHS.llms}>llms.txt</a> is a short overview: what Strale does, how to connect and which tools are free.</li>
+      <li><a class="link" href={API_HOST + API_PATHS.llmsFull}>llms-full.txt</a> is the same overview plus the tool slugs, grouped by category.</li>
+    </ul>
+    <p class="t-body">To connect an agent that does one job, such as checking EU VAT numbers or reading web pages, use a <a class="link" href="/docs/mcp#narrow">narrow MCP server</a>.</p>
     <div class="row">
       <a class="btn btn-primary" href="/docs/api">Call the REST API</a>
       <a class="btn btn-secondary" href="/docs/mcp">Connect over MCP</a>
