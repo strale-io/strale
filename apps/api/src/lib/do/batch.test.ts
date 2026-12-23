@@ -60,6 +60,7 @@ const capability = {
   transparencyTag: "algorithmic", dataSource: null, dataClassification: null, freshnessCategory: null,
   isFreeTier: false, dataUpdateCycleDays: null, datasetLastUpdated: null, processesPersonalData: false,
   personalDataCategories: null,
+  inputSchema: { type: "object", properties: { probe: { type: "string" } } },
 };
 
 describe("reserveBatch — bind-parameter shape (DEC-20260504-A)", () => {

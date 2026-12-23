@@ -25,6 +25,7 @@ function cap(transparencyTag: string): CapabilityInfo {
   return {
     id: "c1",
     slug: "test-capability",
+    inputSchema: { type: "object", properties: { q: { type: "string" } } },
     name: "Test",
     priceCents: 5,
     lifecycleState: "active",
