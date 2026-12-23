@@ -53,6 +53,10 @@ export const PROHIBITED_UPSTREAM_HOSTS: ReadonlyMap<string, string> = new Map([
   // 2026-12-22: the address tools moved to Geoapify (DQ-49) and the
   // Nominatim path was removed. Recorded in VENDOR_TERMS_RECORDS below.
   ["nominatim.openstreetmap.org", "OSMF Nominatim usage policy forbids reselling geocoding results and API resellers"],
+  // 2026-12-23: weather-lookup moved to MET Norway and Geoapify. The paid
+  // customer-*.open-meteo.com hosts are not barred. Recorded below.
+  ["api.open-meteo.com", "Open-Meteo's free API is for non-commercial purposes only"],
+  ["geocoding-api.open-meteo.com", "Open-Meteo's free API is for non-commercial purposes only"],
 ]);
 
 /** Every prohibited host named in `text` as a URL (scheme://host). */

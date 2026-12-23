@@ -935,8 +935,8 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── weather-lookup ──
   { capabilitySlug: "weather-lookup", category: "accuracy", severity: "info",
-    title: "Open-Meteo forecast accuracy decreases beyond 3 days and varies by geographic region",
-    limitationText: "Current weather from Open-Meteo — forecast accuracy decreases beyond 3 days and varies by geographic region",
+    title: "Forecast accuracy decreases beyond three days",
+    limitationText: "Forecast accuracy decreases beyond 3 days and varies by geographic region.",
     workaround: "For critical operations, cross-reference with national meteorological services for severe weather warnings" },
 
   // ── web-extract ──
