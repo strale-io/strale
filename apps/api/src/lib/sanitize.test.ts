@@ -431,11 +431,11 @@ describe("sanitizeFailureReason removes stack frames", () => {
  * "'domain' must be a hostname such as [service]."
  */
 describe("sanitizeFailureReason — the documentation domains", () => {
-  it.each([
+  it.each<[string, () => unknown]>([
     ["requireHost", () => requireHost("")],
     ["dns-lookup", () => getExecutor("dns-lookup")!({ domain: "not a domain" })],
   ])("a refusal of %s reaches the caller as it was written", async (_label, refuse) => {
-    const refusal = await Promise.resolve().then(refuse).then(() => null, (error: unknown) => error as Error);
+    const refusal = await Promise.resolve().then(refuse).then(() => null, (error: Error) => error);
     const raw = `${refusal!.message} ${refusalDetails(refusal)!.fix}`;
     expect(raw).toContain("example.com");
     expect(sanitizeFailureReason(raw)).toBe(raw);
