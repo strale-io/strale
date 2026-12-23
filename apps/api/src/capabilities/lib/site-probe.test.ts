@@ -3,7 +3,7 @@ import { isUserInputError } from "../../lib/circuit-breaker.js";
 import { isCapabilityRefusal } from "../../lib/capability-refusal.js";
 import { outcomeFromError } from "../../lib/execution-outcome.js";
 import { UrlValidationError } from "../../lib/url-validator.js";
-import { assertSendable, BLOCKED_PORTS, failureText, notAboutTheSite } from "./site-probe.js";
+import { assertSendable, BLOCKED_PORTS, failureText, lookupFailedForNow, refusalFor } from "./site-probe.js";
 
 const call = {
   inputSchema: { type: "object", required: ["url"], properties: { url: { type: "string" } } },
@@ -48,13 +48,13 @@ describe("assertSendable", () => {
   });
 });
 
-describe("notAboutTheSite", () => {
+describe("refusalFor and lookupFailedForNow", () => {
   it.each([
     ["the URL check", new UrlValidationError("This URL targets a restricted address.")],
     ["the connection", caused("ESSRFBLOCKED", "Resolved host targets a restricted address.")],
     ["the connection, error not wrapped", Object.assign(new Error("Resolved host targets a restricted address."), { code: "ESSRFBLOCKED" })],
   ])("gives one explained refusal for a restricted address found by %s", (_name, err) => {
-    const refusal = notAboutTheSite(err)!;
+    const refusal = refusalFor(err)!;
     expect(isCapabilityRefusal(refusal)).toBe(true);
     expect(refusal.message).toMatch(/^'url' must be a public http or https address.*restricted address/);
     expect(isUserInputError(refusal.message)).toBe(true);
@@ -66,8 +66,10 @@ describe("notAboutTheSite", () => {
     ["with a password", new TypeError("Request cannot be constructed from a URL that includes credentials: https://u:s3cret@site.test/?token=abc")],
     ["on a blocked port", new TypeError("fetch failed", { cause: new Error("bad port") })],
   ])("does not sell a redirect to an address %s, nor repeat it", (_name, err) => {
-    const thrown = notAboutTheSite(err)!;
-    expect(thrown.message).toContain("redirect that can be followed");
+    const thrown = refusalFor(err)!;
+    expect(isCapabilityRefusal(thrown)).toBe(true);
+    expect(isUserInputError(thrown.message)).toBe(true);
+    expect(thrown.message).toContain("redirects can be followed");
     expect(thrown.message).not.toMatch(/s3cret|token|\[bad/);
     expect(outcomeFromError(thrown, call)).toMatchObject({ billable: false, retryable: false, counts_against_capability: false });
   });
@@ -75,19 +77,17 @@ describe("notAboutTheSite", () => {
   it.each([
     ["wrapped by fetch", caused("EAI_AGAIN", "getaddrinfo EAI_AGAIN site.test")],
     ["as the lookup throws it", Object.assign(new Error("getaddrinfo EAI_AGAIN site.test"), { code: "EAI_AGAIN" })],
-  ])("treats a temporary name lookup failure as unbilled and worth a retry: %s", (_name, err) => {
-    const thrown = notAboutTheSite(err)!;
-    expect(thrown.message).toContain("could not be looked up for now");
-    // Not held against the tool: a domain whose own name servers fail looks the same.
-    expect(outcomeFromError(thrown, call)).toMatchObject({ billable: false, retryable: true, counts_against_capability: false });
-    expect(isUserInputError(thrown.message)).toBe(true);
+  ])("recognises a temporary name lookup failure: %s", (_name, err) => {
+    expect(lookupFailedForNow(err)).toBe(true);
+    expect(refusalFor(err)).toBeNull();
   });
 
   it.each(["ENOTFOUND", "ECONNREFUSED", "ECONNRESET", "CERT_HAS_EXPIRED", "UND_ERR_CONNECT_TIMEOUT"])("leaves %s as the answer about the site", (code) => {
-    expect(notAboutTheSite(caused(code))).toBeNull();
+    expect(refusalFor(caused(code))).toBeNull();
+    expect(lookupFailedForNow(caused(code))).toBe(false);
   });
   it("leaves the time limit as the answer about the site", () => {
-    expect(notAboutTheSite(new DOMException("The operation was aborted due to timeout", "TimeoutError"))).toBeNull();
+    expect(refusalFor(new DOMException("The operation was aborted due to timeout", "TimeoutError"))).toBeNull();
   });
 });
 

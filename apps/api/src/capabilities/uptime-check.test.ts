@@ -108,7 +108,7 @@ describe("uptime-check never calls a site down for something else", () => {
   it.each([
     ["a private address", "http://127.0.0.1/", "restricted address"],
     ["another scheme", "myapp://open", "another scheme"],
-    ["a malformed address", "http://[bad", "redirect that can be followed"],
+    ["a malformed address", "http://[bad", "redirects can be followed"],
   ])("throws, unbilled, when a redirect leads to %s", async (_name, location, text) => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 302, headers: { location } })));
     const err = await run().then(() => null, (e: Error) => e);

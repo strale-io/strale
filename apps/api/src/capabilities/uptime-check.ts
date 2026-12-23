@@ -3,7 +3,8 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { validateUrl } from "../lib/url-validator.js";
 import { toFetchUrl } from "../lib/target-input.js";
-import { assertSendable, failureText, notAboutTheSite } from "./lib/site-probe.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { assertSendable, failureText, LOOKUP_FAILED_FOR_NOW, lookupFailedForNow, refusalFor } from "./lib/site-probe.js";
 
 const HTTP_TOKEN = /^[A-Z0-9!#$%&'*+.^_`|~-]+$/;
 /** Methods fetch refuses to send. */
@@ -94,8 +95,11 @@ registerCapability("uptime-check", async (input: CapabilityInput) => {
     };
   } catch (err: unknown) {
     // degraded-ok: a site that cannot be reached is this check's answer: it is returned as status "down" with the cause ("timeout" or the error message) in error and status_code null; what says nothing about the site is thrown, unbilled.
-    const unrelated = notAboutTheSite(err);
-    if (unrelated) throw unrelated;
+    const refusal = refusalFor(err);
+    if (refusal) throw refusal;
+    if (lookupFailedForNow(err)) {
+      throw new UpstreamUnavailableError("the requested site", LOOKUP_FAILED_FOR_NOW, { code: "EAI_AGAIN", targetFault: true });
+    }
     const latencyMs = Date.now() - start;
 
     return {

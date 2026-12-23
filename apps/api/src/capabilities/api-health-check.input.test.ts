@@ -45,6 +45,24 @@ describe("api-health-check inputs", () => {
   });
 });
 
+describe("api-health-check request", () => {
+  const sent = async (input: Record<string, unknown>) => {
+    endpoint(() => new Response("{}"));
+    await run({ url: URL_WITH_TOKEN, ...input });
+    const [, init] = vi.mocked(fetch).mock.calls.find(([url]) => !String(url).endsWith("/robots.txt"))!;
+    return { headers: Object.fromEntries(new Headers(init!.headers)), body: init!.body, method: init!.method };
+  };
+  it("sends the caller's headers, and no Accept of its own", async () => {
+    expect((await sent({ headers: { Authorization: "Bearer x", Accept: "text/csv" } })).headers).toMatchObject({ authorization: "Bearer x", accept: "text/csv" });
+    expect((await sent({})).headers).not.toHaveProperty("accept");
+  });
+  it("labels a body as JSON unless the caller says otherwise", async () => {
+    expect(await sent({ method: "post", body: { a: 1 } })).toMatchObject({ method: "POST", body: '{"a":1}', headers: { "content-type": "application/json" } });
+    expect((await sent({ method: "POST", body: "a=1", headers: { "content-type": "text/plain" } })).headers).toMatchObject({ "content-type": "text/plain" });
+    expect(await sent({ method: "GET", body: { a: 1 } })).toMatchObject({ body: undefined, headers: expect.not.objectContaining({ "content-type": expect.anything() }) });
+  });
+});
+
 describe("api-health-check never calls an endpoint unhealthy for something else", () => {
   it("explains a private address found at connection time", async () => {
     fail(new TypeError("fetch failed", { cause: Object.assign(new Error("Resolved host targets a restricted address."), { code: "ESSRFBLOCKED" }) }));
@@ -55,7 +73,7 @@ describe("api-health-check never calls an endpoint unhealthy for something else"
 
   it.each([
     ["a private address", "http://127.0.0.1/", "restricted address"],
-    ["a malformed address", "http://[bad", "redirect that can be followed"],
+    ["a malformed address", "http://[bad", "redirects can be followed"],
   ])("throws, unbilled, when a redirect leads to %s", async (_name, location, text) => {
     endpoint(() => new Response(null, { status: 302, headers: { location } }));
     const err = await thrown({ url: URL_WITH_TOKEN });

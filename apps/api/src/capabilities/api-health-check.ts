@@ -1,13 +1,14 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { safeFetch, type SafeFetchOptions } from "../lib/safe-fetch.js";
+import { safeFetch } from "../lib/safe-fetch.js";
 import { toFetchUrl } from "../lib/target-input.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import {
   MAX_FETCHED_API_RESPONSE_BYTES,
   readTextWithLimit,
   ResourceLimitError,
 } from "../lib/resource-limits.js";
-import { assertSendable, failureText, notAboutTheSite } from "./lib/site-probe.js";
+import { assertSendable, failureText, LOOKUP_FAILED_FOR_NOW, lookupFailedForNow, refusalFor } from "./lib/site-probe.js";
 
 registerCapability("api-health-check", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? "").trim();
@@ -35,22 +36,9 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
   // DNS-rebinding. The old `redirect: "follow"` path was the classic
   // SSRF bypass (validateUrl on the first URL, then follow to private IP).
   let networkMs = 0;
-  const fetchOptions: SafeFetchOptions & { body?: BodyInit; headers: Record<string, string> } = {
-    method,
-    onRequestTiming: ms => { networkMs += ms; },
-    headers: {
-      "User-Agent": "Strale/1.0 (api-health-check; admin@strale.io)",
-      ...headers,
-    },
-    signal: AbortSignal.timeout(timeout),
-  };
-
-  if (body && method !== "GET" && method !== "HEAD") {
-    fetchOptions.body = typeof body === "string" ? body : JSON.stringify(body);
-    if (!headers["Content-Type"] && !headers["content-type"]) {
-      (fetchOptions.headers as Record<string, string>)["Content-Type"] = "application/json";
-    }
-  }
+  const sentBody = body && method !== "GET" && method !== "HEAD" ? (typeof body === "string" ? body : JSON.stringify(body)) : undefined;
+  const callerHeaders = { ...headers };
+  if (sentBody !== undefined && !headers["Content-Type"] && !headers["content-type"]) callerHeaders["Content-Type"] = "application/json";
 
   // safeFetch times each network hop after robots; add body-reading time below.
   let bodyStart: number | undefined;
@@ -60,7 +48,16 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
   let responseHeaders: Record<string, string> = {};
 
   try {
-    const response = await safeFetch(fullUrl, fetchOptions);
+    const response = await safeFetch(fullUrl, {
+      method,
+      onRequestTiming: ms => { networkMs += ms; },
+      // No Accept of our own, so the endpoint is never asked for one format
+      // and then blamed for refusing it. The caller may send one.
+      headers: { "User-Agent": "Strale/1.0 (api-health-check; admin@strale.io)" },
+      callerHeaders,
+      body: sentBody,
+      signal: AbortSignal.timeout(timeout),
+    });
     bodyStart = Date.now();
     statusCode = response.status;
     contentType = response.headers.get("content-type");
@@ -95,8 +92,11 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
     }
   } catch (err) {
     // degraded-ok: the endpoint under test not answering (timeout, connection or TLS failure) is this check's finding, is_healthy false with the error; what says nothing about the endpoint (a refusal, an SSRF/URL rejection, a failed name lookup) is thrown, unbilled.
-    const unrelated = notAboutTheSite(err);
-    if (unrelated) throw unrelated;
+    const refusal = refusalFor(err);
+    if (refusal) throw refusal;
+    if (lookupFailedForNow(err)) {
+      throw new UpstreamUnavailableError("the requested site", LOOKUP_FAILED_FOR_NOW, { code: "EAI_AGAIN", targetFault: true });
+    }
     const responseTimeMs = networkMs + (bodyStart === undefined ? 0 : Date.now() - bodyStart);
     return {
       output: {
