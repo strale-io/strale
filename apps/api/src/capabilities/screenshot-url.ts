@@ -11,6 +11,7 @@ import { logWarn } from "../lib/log.js";
 import { browserlessFetch } from "../lib/metered-vendor-fetch.js";
 import { MAX_RENDERED_SCREENSHOT_BYTES, readBodyWithLimit, readErrorTextTruncated } from "../lib/resource-limits.js";
 import { toFetchUrl } from "../lib/target-input.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
 
 /**
  * Normalize the `wait_for` input into a Browserless wait directive.
@@ -118,13 +119,38 @@ export function isWaitKeyRejection(status: number, errBody: string): boolean {
  */
 export const waitDialectByHost = new Map<string, "v1" | "v2">();
 
+/** Chrome's own bound on an emulated viewport side (CDP Emulation.setDeviceMetricsOverride). */
+const MAX_VIEWPORT_PX = 10_000_000;
+
+/**
+ * A viewport side in whole pixels. The rendering service (Browserless 1.61.1)
+ * takes any number from 0 up, as a number or as text, and answers anything
+ * else with HTTP 400, which read as our failure. Here text that is a number is
+ * used as one, zero means the default size (a page zero pixels wide shows
+ * nothing), and null means it is no size at all: the caller refuses it by name
+ * before a browser is started.
+ */
+export function viewportSide(raw: unknown, fallback: number): number | null {
+  if (raw === undefined || raw === null || raw === "") return fallback;
+  const px = typeof raw === "number" ? raw : typeof raw === "string" && /^\s*\d+(?:\.\d+)?\s*$/.test(raw) ? Number(raw) : NaN;
+  const whole = Math.round(px);
+  if (!(px >= 0 && whole <= MAX_VIEWPORT_PX)) return null;
+  return whole === 0 ? fallback : whole;
+}
+
 registerCapability("screenshot-url", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? (input.task as string) ?? "").trim();
   if (!url) throw new Error("'url' is required.");
 
   const fullPage = input.full_page !== false;
-  const viewportWidth = (input.viewport_width as number) ?? 1280;
-  const viewportHeight = (input.viewport_height as number) ?? 800;
+  const viewportWidth = viewportSide(input.viewport_width, 1280);
+  if (viewportWidth === null) {
+    throw inputRefusal("'viewport_width' must be a positive whole number of pixels.", "viewport_width", "Send 'viewport_width' as a whole number of pixels such as 1280, or omit it.");
+  }
+  const viewportHeight = viewportSide(input.viewport_height, 800);
+  if (viewportHeight === null) {
+    throw inputRefusal("'viewport_height' must be a positive whole number of pixels.", "viewport_height", "Send 'viewport_height' as a whole number of pixels such as 800, or omit it.");
+  }
   const waitDirective = normalizeWaitFor(input.wait_for);
 
   // F-0-006: Browserless fetches the URL from its own network. validateUrl
@@ -178,6 +204,15 @@ registerCapability("screenshot-url", async (input: CapabilityInput) => {
     err,
     note,
   ) => {
+    // The caller's selector never appeared (or is not a selector): their input,
+    // relayed as an HTTP error by the renderer. Only when we sent a selector.
+    if (waitDirective && "waitForSelector" in waitDirective && /waiting for selector\b|is not a valid selector/i.test(err)) {
+      throw inputRefusal(
+        "'wait_for' must be a number of seconds, or a CSS selector that appears on the page within 10 seconds. This one did not.",
+        "wait_for",
+        "Send 'wait_for' as a CSS selector the page contains, or as a number of seconds.",
+      );
+    }
     // Chrome failed to load the caller's page (DNS, refused or reset
     // connection, certificate, or the navigation timeout), relayed by
     // Browserless as a 4xx or 5xx: the target's failure. Not ERR_HTTP_*

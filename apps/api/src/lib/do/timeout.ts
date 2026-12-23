@@ -30,6 +30,9 @@ export const COBALT_DEFAULT_TIMEOUT_SECONDS = 60;
 export const COBALT_MIN_TIMEOUT_SECONDS = 40;
 export const COBALT_MAX_BUDGET_SECONDS = 55;
 
+/** page-speed-test's POST /v1/do default; apps/web's docs read it by name. */
+export const PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS = 50;
+
 /**
  * Tools whose answer routinely takes longer than the 30-second default.
  * Values stay inside DO_MAX_TIMEOUT_SECONDS.
@@ -39,9 +42,15 @@ export const COBALT_MAX_BUDGET_SECONDS = 55;
  *   by polling 15 seconds apart. Cobalt bills the search either way, so a call
  *   that runs out of time before the result costs a slot of the monthly cap
  *   and earns nothing.
+ * - page-speed-test: Google runs a whole Lighthouse test before it answers,
+ *   which took up to about 50 seconds for calls that did finish, so 30 seconds
+ *   cut off reports that were coming (failure digest 2026-12-15 to 12-21: 18
+ *   calls). 50, not 60: the SDKs and many MCP clients stop waiting at 60
+ *   seconds, and a report that lands after the caller has left is still charged.
  */
 const LONGER_DEFAULT_SECONDS: ReadonlyMap<string, number> = new Map([
   ["us-company-data-cobalt", COBALT_DEFAULT_TIMEOUT_SECONDS],
+  ["page-speed-test", PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS],
 ]);
 
 /** The default budget for `slug` when the caller sends no timeout_seconds. */

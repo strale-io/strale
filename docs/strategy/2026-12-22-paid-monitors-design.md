@@ -1,8 +1,9 @@
 # Paid recurring monitors, v1 design (2026-12-22)
 
 Status: **design for DEC-20261220-B layer 2; v1 built dark.** Nothing here
-changes a price, a public claim, or the Privacy or Terms pages. Code:
-`apps/api/src/lib/monitors/`, `apps/api/src/routes/monitors.ts`,
+changes a price, a public claim, or the Privacy or Terms pages. Updated
+2026-12-23: the engineering before launch is built except the internal week.
+Code: `apps/api/src/lib/monitors/`, `apps/api/src/routes/monitors.ts`,
 `apps/api/src/jobs/paid-monitors.ts`, startup-migration block 0175.
 
 ## What a monitor is
@@ -34,11 +35,20 @@ output with a few fields whose change means something. The v1 list is code
 | header-security-check | 5¢ | grade, missing headers | 1 hour |
 | tech-stack-detect | 3¢ | technology names | 1 hour |
 | keyword-rank-check | 15¢ | found, position, url | 1 hour |
+| keyword-rank-batch | 20¢ | found, position, url, each per keyword | 1 hour |
 | whois-lookup | 5¢ | registrar, expires, name servers | 1 day |
 
 None is on the `DEACTIVATED` list in `capabilities/auto-register.ts`.
 Whether a listed tool can run right now (active, listed, not paused by its
 circuit breaker) is decided by `POST /v1/do` on every run, not by this list.
+
+`keyword-rank-batch` (added 2026-12-23) answers with one result per keyword.
+Each watched field is compared keyword by keyword, so a different order in the
+answer is not a change, and two keywords trading places is. The alert still
+names only the field (`position`), not the keyword; the run's transaction
+holds the full answer. The tool is not in the production catalogue yet, and
+until it is, creating a monitor on it is refused (404 while the tool has no
+row, 400 while it is not listed).
 
 Left out of v1, and why:
 
@@ -114,6 +124,13 @@ successful run; the first run is the baseline) and `monitor.paused`. Like job
 callbacks, the body carries ids, the event, the names of the changed fields
 and a URL to read the runs, never the tool output or the watched values.
 
+An alert not sent within 24 hours of its run is dropped (`alert_state`
+`expired`). The retries end after about seven hours, so this only happens when
+the sender was not running for that account. The alert of a pause that still
+lasts is kept, because otherwise the owner never hears that monitoring stopped;
+it gets the normal number of attempts, and is dropped once the monitor has been
+resumed, paused again or deleted.
+
 Email alerts are not built: see the open questions.
 
 ## API (dark until launch)
@@ -127,13 +144,68 @@ monitors it created, and their runs bill under that key's caps.
   through `/v1/do` (no charge) before creating. First run is due at once.
 - `GET /v1/monitors`, `GET /v1/monitors/:id` (adds billed this month),
   `GET /v1/monitors/:id/runs`.
+- `PATCH /v1/monitors/:id` — `monthly_cap_cents`, `interval_seconds`,
+  `webhook_url`, `name`, checked as at creation. See below.
 - `POST /v1/monitors/:id/pause`, `POST /v1/monitors/:id/resume`.
-- `DELETE /v1/monitors/:id` — soft delete; the input, the watched values
-  and the webhook URL are cleared at once.
+- `DELETE /v1/monitors/:id` — soft delete; the input, the name, the watched
+  values and the webhook URL are cleared at once.
 
-Every route answers 404 unless `STRALE_MONITORS_ENABLED=true`, and the
-scheduler does not register. The routes are excluded from the public OpenAPI
-document until launch.
+### What a change does
+
+- **The agreed price per run cannot be changed**, up or down. A cap is checked
+  against that price, not today's, and a monitor whose tool got dearer still
+  pauses with `price_changed`.
+- **A cap below what is already billed this month** is accepted. Nothing is
+  refunded; the next due run is skipped and the monitor pauses with
+  `monthly_cap_reached`. A run already started when the change lands still
+  finishes, and is charged if it succeeds. Raising the cap later does not
+  resume the monitor; `resume` does.
+- **A new interval** counts from the last run and never makes a run due in the
+  past. A run in flight is not repeated or charged twice: the next slot is one
+  new interval after it. A monitor that has not run yet keeps its first slot.
+- **Clearing the webhook** cancels alerts not yet sent; a new URL receives them.
+- **A deleted monitor** answers 404 and nothing is written back to it, also
+  when the delete lands while the change is being made.
+
+### The switch: `STRALE_MONITORS_ENABLED`
+
+| Value | Scheduler | Routes | OpenAPI and MCP tools |
+|---|---|---|---|
+| `true` | runs every account's monitors | open to every account | published |
+| `internal:<account id>[,<account id>…]` | runs only the listed accounts' monitors | open to the listed accounts; the same 404 as off for everyone else | not published |
+| unset, or anything else | not registered | 404 | not published |
+
+The list holds account ids (`users.id`), and one entry that is not an id makes
+the whole value invalid. `internal` without a list, or with an invalid one, is
+off, and the boot log warns that the value was not understood. The accounts
+are not recognised by email address (`lib/internal-accounts.ts`), because
+signup does not verify that the caller owns the address. No real id belongs in
+this repository; the list lives in Railway only.
+
+The runner and the alerts fail closed: whenever the value is not `true`, the
+monitor of an account that is not listed is neither run, charged nor alerted
+on, also one left from an earlier launch. The scheduler and the OpenAPI document read the switch at boot, so a
+change takes a restart, which setting the variable in Railway causes.
+
+`/health/jobs` lists `paid-monitors`, expected every 5 minutes (the job ticks
+every minute; 5 is its lease), stale after 15. While the switch is off the job
+reports fresh, as other workers that are deliberately off do.
+
+### Rolling back from `true`
+
+1. Unset the variable in Railway, or set an `internal:` list. After the
+   restart no customer's monitor runs, is charged or sends an alert. A run
+   already sent is settled from the ledger only while the scheduler runs, so
+   prefer the `internal:` list if runs were in flight.
+2. Customers now get 404 on every monitor route: they cannot list, pause or
+   delete a monitor. Closing the account still deletes its monitors. Tell
+   affected customers if the stop is more than a short one, and handle a
+   request to delete one monitor by hand.
+3. Before setting `true` again, know what starts by itself: every monitor
+   still active whose time has passed runs once, and is charged, within the
+   first ticks. Missed slots are not made up. Alerts whose run is more than 24
+   hours old are dropped, except for pauses that still last; the rest are sent.
+   If the stop was long, ask whether to pause the monitors first.
 
 ## Data kept
 
@@ -155,22 +227,22 @@ x402 buyers can still schedule the tool themselves and pay per call.
 
 ## MCP
 
-Not in v1. At launch, three tools on the broad `/mcp` server (and the npm
-package from its next release): `strale_monitor_create`,
-`strale_monitor_list` and `strale_monitor_delete`, each stating the per-run
-price and the monthly cap in its description, as the connector already
-states prices (DEC-20261219-A).
+Three tools on the hosted broad `/mcp` server, registered only when the switch
+is `true` (`lib/monitors/mcp-tools.ts`): `strale_monitor_create`,
+`strale_monitor_list` and `strale_monitor_delete`. Each description states the
+price per run of every tool the live catalogue lists and the monthly cap, as
+the connector already states prices (DEC-20261219-A). They forward to
+`/v1/monitors` under the caller's API key. The Claude connector, the narrow
+servers and the npm package do not have them; the package gets them, if at
+all, in a release after launch.
 
 ## Before launch (engineering, no founder decision needed)
 
-- Add `paid-monitors` to `lib/job-watch-contract.json` so a stalled scheduler
-  shows on `/health/jobs` (left out so the dark launch does not raise a stale
-  alert while the switch is off).
-- Document the routes in `openapi.ts` and move them out of the internal list.
-- A `PATCH` for cap, interval and webhook; today a change is delete and
-  recreate.
-- The MCP tools above, with the distribution checks for the package.
-- Run a week with the switch on for internal test accounts only.
+- Run a week with the switch on for internal test accounts only: set
+  `STRALE_MONITORS_ENABLED=internal:<account ids>` in Railway.
+
+Built on 2026-12-23: the internal-only mode, the heartbeat, `PATCH`, the
+OpenAPI descriptions and the MCP tools, all described above.
 
 ## Open questions for Petter
 

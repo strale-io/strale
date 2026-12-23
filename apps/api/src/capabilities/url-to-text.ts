@@ -77,7 +77,10 @@ registerCapability("url-to-text", async (input: CapabilityInput) => {
       "Send 'url' as the address of a web page or plain-text document.",
     );
   }
-  const raw = await readPageHtml(response);
+  // The site can still stall or drop the connection halfway through the page.
+  const raw = await readPageHtml(response).catch((err: unknown) => {
+    throw isCapabilityRefusal(err) ? err : targetUnavailable(site, err);
+  });
   // Servers also send PDFs as text/plain, octet-stream or with no type at all.
   if (raw.startsWith("%PDF-")) throw inputRefusal(PDF_REFUSAL, "url", "Send 'url' as the address of a web page or text document, or send this address to the pdf-extract tool instead.");
   // U+0000 is valid in a JS string and not storable in a Postgres text or

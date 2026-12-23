@@ -40,7 +40,10 @@ registerCapability("base64-encode-url", async (input: CapabilityInput) => {
   // #426: streamed with a cap, not arrayBuffer() — this capability fetches
   // ANY caller URL, so an unbounded read let one call buffer an arbitrarily
   // large remote file. 8 MiB is the platform's document-class input cap.
-  const buffer = await readBodyWithLimit(response, MAX_DECODED_DOCUMENT_BYTES, "url", "a fetched file of");
+  // The site can still stall or drop the connection halfway through the file.
+  const buffer = await readBodyWithLimit(response, MAX_DECODED_DOCUMENT_BYTES, "url", "a fetched file of").catch((err: unknown) => {
+    throw isCapabilityRefusal(err) ? err : targetUnavailable(site, err);
+  });
   const base64 = buffer.toString("base64");
 
   return {

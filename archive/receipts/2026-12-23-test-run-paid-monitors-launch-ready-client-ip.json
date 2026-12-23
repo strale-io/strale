@@ -1,0 +1,3615 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "3081339033a582de17624dbceee076623ceb7f4b"
+  },
+  "at": "2026-12-23T10:05:15.158Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/mon-r3-after.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 67,
+    "numPassedTestSuites": 67,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 283,
+    "numPassedTests": 283,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798020228195,
+    "success": true
+  },
+  "topic": "paid-monitors-launch-ready-client-ip",
+  "raw": {
+    "numTotalTestSuites": 67,
+    "numPassedTestSuites": 67,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 283,
+    "numPassedTests": 283,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798020228195,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "POST /v1/do 202 contract"
+            ],
+            "fullName": "POST /v1/do 202 contract documented schema matches the sent body (callback=false)",
+            "status": "passed",
+            "title": "documented schema matches the sent body (callback=false)",
+            "duration": 1287.769995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do 202 contract"
+            ],
+            "fullName": "POST /v1/do 202 contract documented schema matches the sent body (callback=true)",
+            "status": "passed",
+            "title": "documented schema matches the sent body (callback=true)",
+            "duration": 0.8109360000000834,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do 202 contract"
+            ],
+            "fullName": "POST /v1/do 202 contract the check itself catches the old flat spec shape",
+            "status": "passed",
+            "title": "the check itself catches the old flat spec shape",
+            "duration": 0.3451390000000174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020229920,
+        "endTime": 1798020231208.811,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/openapi-async-contract.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "paid monitors in the public OpenAPI document"
+            ],
+            "fullName": "paid monitors in the public OpenAPI document says nothing about monitors when the switch is undefined",
+            "status": "passed",
+            "title": "says nothing about monitors when the switch is undefined",
+            "duration": 26.831411000000116,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors in the public OpenAPI document"
+            ],
+            "fullName": "paid monitors in the public OpenAPI document says nothing about monitors when the switch is internal:00000000-0000-4000-8000-00000000000a",
+            "status": "passed",
+            "title": "says nothing about monitors when the switch is internal:00000000-0000-4000-8000-00000000000a",
+            "duration": 16.26299300000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors in the public OpenAPI document"
+            ],
+            "fullName": "paid monitors in the public OpenAPI document says nothing about monitors when the switch is false",
+            "status": "passed",
+            "title": "says nothing about monitors when the switch is false",
+            "duration": 30.213992999999846,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors in the public OpenAPI document"
+            ],
+            "fullName": "paid monitors in the public OpenAPI document describes every monitor route once launched, and only routes that exist",
+            "status": "passed",
+            "title": "describes every monitor route once launched, and only routes that exist",
+            "duration": 40.832786999999826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020232681,
+        "endTime": 1798020232794.8328,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/openapi-monitors.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "every documented operation exists and every endpoint is documented or explicitly excluded",
+            "status": "passed",
+            "title": "every documented operation exists and every endpoint is documented or explicitly excluded",
+            "duration": 4.8709570000000895,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "rejects planted undocumented GET and ALL handlers and nonexistent spec operations",
+            "status": "passed",
+            "title": "rejects planted undocumented GET and ALL handlers and nonexistent spec operations",
+            "duration": 1.1666900000000169,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020236734,
+        "endTime": 1798020236740.1667,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/openapi-routes.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own quality-floor schedules nothing itself",
+            "status": "passed",
+            "title": "quality-floor schedules nothing itself",
+            "duration": 6.003282000000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own capability-promotion schedules nothing itself",
+            "status": "passed",
+            "title": "capability-promotion schedules nothing itself",
+            "duration": 0.5801979999999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own db-retention schedules nothing itself",
+            "status": "passed",
+            "title": "db-retention schedules nothing itself",
+            "duration": 0.5845699999999852,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own activation-drip schedules nothing itself",
+            "status": "passed",
+            "title": "activation-drip schedules nothing itself",
+            "duration": 0.3226789999999937,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own invariant-checker schedules nothing itself",
+            "status": "passed",
+            "title": "invariant-checker schedules nothing itself",
+            "duration": 3.6705670000000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own ingest-cy-directors schedules nothing itself",
+            "status": "passed",
+            "title": "ingest-cy-directors schedules nothing itself",
+            "duration": 0.3869409999999789,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own ingest-ee-directors schedules nothing itself",
+            "status": "passed",
+            "title": "ingest-ee-directors schedules nothing itself",
+            "duration": 0.37631300000001033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own reindex-transactions schedules nothing itself",
+            "status": "passed",
+            "title": "reindex-transactions schedules nothing itself",
+            "duration": 0.20307499999998413,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own x402-settlement-watch schedules nothing itself",
+            "status": "passed",
+            "title": "x402-settlement-watch schedules nothing itself",
+            "duration": 0.7466509999999857,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own revenue-heartbeat schedules nothing itself",
+            "status": "passed",
+            "title": "revenue-heartbeat schedules nothing itself",
+            "duration": 0.27754200000001106,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own vendor-control-tower schedules nothing itself",
+            "status": "passed",
+            "title": "vendor-control-tower schedules nothing itself",
+            "duration": 0.2898299999999949,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own onboarding-retry schedules nothing itself",
+            "status": "passed",
+            "title": "onboarding-retry schedules nothing itself",
+            "duration": 0.16707299999998781,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own model-updates schedules nothing itself",
+            "status": "passed",
+            "title": "model-updates schedules nothing itself",
+            "duration": 0.2794460000000072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own the matcher actually finds a timer, and ignores one in prose",
+            "status": "passed",
+            "title": "the matcher actually finds a timer, and ignores one in prose",
+            "duration": 0.29436300000000415,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own covers every job the migration guard covers",
+            "status": "passed",
+            "title": "covers every job the migration guard covers",
+            "duration": 0.1436390000000074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own every file in src/jobs is either migrated or exempt with a stated reason",
+            "status": "passed",
+            "title": "every file in src/jobs is either migrated or exempt with a stated reason",
+            "duration": 0.7277589999999918,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own no coordinator job name collides with a test-scheduler auxiliary slot",
+            "status": "passed",
+            "title": "no coordinator job name collides with a test-scheduler auxiliary slot",
+            "duration": 0.471825999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own every exemption names a file that still exists",
+            "status": "passed",
+            "title": "every exemption names a file that still exists",
+            "duration": 0.5160149999999817,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020233369,
+        "endTime": 1798020233385.516,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/jobs/no-boot-relative-timers.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "paid-monitors heartbeat"
+            ],
+            "fullName": "paid-monitors heartbeat raises nothing and starts nothing while the switch is undefined",
+            "status": "passed",
+            "title": "raises nothing and starts nothing while the switch is undefined",
+            "duration": 2349.021874,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-monitors heartbeat"
+            ],
+            "fullName": "paid-monitors heartbeat raises nothing and starts nothing while the switch is false",
+            "status": "passed",
+            "title": "raises nothing and starts nothing while the switch is false",
+            "duration": 30.675990999999613,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-monitors heartbeat"
+            ],
+            "fullName": "paid-monitors heartbeat raises nothing and starts nothing while the switch is internal",
+            "status": "passed",
+            "title": "raises nothing and starts nothing while the switch is internal",
+            "duration": 35.277743999999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-monitors heartbeat"
+            ],
+            "fullName": "paid-monitors heartbeat raises nothing and starts nothing while the switch is internal:not-an-id",
+            "status": "passed",
+            "title": "raises nothing and starts nothing while the switch is internal:not-an-id",
+            "duration": 42.7124130000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-monitors heartbeat"
+            ],
+            "fullName": "paid-monitors heartbeat starts the job and raises a stall when the switch is internal:00000000-0000-4000-8000-00000000000a",
+            "status": "passed",
+            "title": "starts the job and raises a stall when the switch is internal:00000000-0000-4000-8000-00000000000a",
+            "duration": 60.418313000000126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-monitors heartbeat"
+            ],
+            "fullName": "paid-monitors heartbeat starts the job and raises a stall when the switch is true",
+            "status": "passed",
+            "title": "starts the job and raises a stall when the switch is true",
+            "duration": 30.095090000000255,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020228741,
+        "endTime": 1798020231290.095,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/jobs/paid-monitors.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "reconciler success clocks"
+            ],
+            "fullName": "reconciler success clocks reservation-reconciler: a successful empty tick is fresh, a skipped lock or DB failure is not",
+            "status": "passed",
+            "title": "reservation-reconciler: a successful empty tick is fresh, a skipped lock or DB failure is not",
+            "duration": 4.551027999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reconciler success clocks"
+            ],
+            "fullName": "reconciler success clocks settlement-reconciler: a successful empty tick is fresh, a skipped lock or DB failure is not",
+            "status": "passed",
+            "title": "settlement-reconciler: a successful empty tick is fresh, a skipped lock or DB failure is not",
+            "duration": 1.2008149999999205,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020234917,
+        "endTime": 1798020234923.201,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/jobs/reconciler-heartbeats.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "it fires when an established customer breaks their own rhythm"
+            ],
+            "fullName": "it fires when an established customer breaks their own rhythm alerts on a caller silent for twice their usual long pause",
+            "status": "passed",
+            "title": "alerts on a caller silent for twice their usual long pause",
+            "duration": 5.377232999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "it fires when an established customer breaks their own rhythm"
+            ],
+            "fullName": "it fires when an established customer breaks their own rhythm stays quiet inside the rhythm — the 177-hour gap case",
+            "status": "passed",
+            "title": "stays quiet inside the rhythm — the 177-hour gap case",
+            "duration": 0.46920799999998053,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "it fires when an established customer breaks their own rhythm"
+            ],
+            "fullName": "it fires when an established customer breaks their own rhythm never alerts on a customer with no established rhythm",
+            "status": "passed",
+            "title": "never alerts on a customer with no established rhythm",
+            "duration": 0.3588290000000143,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the floor and the multiple both apply"
+            ],
+            "fullName": "the floor and the multiple both apply does not page a half-hourly customer over a brief lull",
+            "status": "passed",
+            "title": "does not page a half-hourly customer over a brief lull",
+            "duration": 0.3857179999999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the floor and the multiple both apply"
+            ],
+            "fullName": "the floor and the multiple both apply pages that customer well inside the 21-hour incident window",
+            "status": "passed",
+            "title": "pages that customer well inside the 21-hour incident window",
+            "duration": 0.33301399999993464,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the floor and the multiple both apply"
+            ],
+            "fullName": "the floor and the multiple both apply still respects the multiple for a genuinely slow caller",
+            "status": "passed",
+            "title": "still respects the multiple for a genuinely slow caller",
+            "duration": 0.4192960000000312,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the floor and the multiple both apply"
+            ],
+            "fullName": "the floor and the multiple both apply does not page a bursty caller on an ordinary overnight pause",
+            "status": "passed",
+            "title": "does not page a bursty caller on an ordinary overnight pause",
+            "duration": 0.45386899999994057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the floor and the multiple both apply"
+            ],
+            "fullName": "the floor and the multiple both apply reads the rhythm as the median of each day's longest gap, which extra calls per burst cannot outvote",
+            "status": "passed",
+            "title": "reads the rhythm as the median of each day's longest gap, which extra calls per burst cannot outvote",
+            "duration": 0.4030850000000328,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one alert per silence"
+            ],
+            "fullName": "one alert per silence alerts once while the same silence grows, instead of every 12 hours",
+            "status": "passed",
+            "title": "alerts once while the same silence grows, instead of every 12 hours",
+            "duration": 0.9220789999999397,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one alert per silence"
+            ],
+            "fullName": "one alert per silence re-arms when the customer pays again, and a new silence alerts straight away",
+            "status": "passed",
+            "title": "re-arms when the customer pays again, and a new silence alerts straight away",
+            "duration": 1.1784599999999728,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one alert per silence"
+            ],
+            "fullName": "one alert per silence keys each customer separately, so one customer's alert never masks another's",
+            "status": "passed",
+            "title": "keys each customer separately, so one customer's alert never masks another's",
+            "duration": 0.24059300000010353,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "multiple customers are tracked independently"
+            ],
+            "fullName": "multiple customers are tracked independently returns every silent payer, not just the first",
+            "status": "passed",
+            "title": "returns every silent payer, not just the first",
+            "duration": 0.33339200000000346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "it degrades safely"
+            ],
+            "fullName": "it degrades safely returns nothing rather than throwing when there is no data",
+            "status": "passed",
+            "title": "returns nothing rather than throwing when there is no data",
+            "duration": 0.14578900000003614,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020234165,
+        "endTime": 1798020234176.3335,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/jobs/revenue-heartbeat.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "auto top-up heartbeat"
+            ],
+            "fullName": "auto top-up heartbeat marks success after a clean tick",
+            "status": "passed",
+            "title": "marks success after a clean tick",
+            "duration": 15.784610999999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "auto top-up heartbeat"
+            ],
+            "fullName": "auto top-up heartbeat does not mark success when the tick fails",
+            "status": "passed",
+            "title": "does not mark success when the tick fails",
+            "duration": 3.633687999999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "auto top-up heartbeat"
+            ],
+            "fullName": "auto top-up heartbeat reports itself deliberately off when top-up offers are switched off",
+            "status": "passed",
+            "title": "reports itself deliberately off when top-up offers are switched off",
+            "duration": 0.9412829999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "auto top-up heartbeat"
+            ],
+            "fullName": "auto top-up heartbeat reports itself deliberately off without a Stripe key",
+            "status": "passed",
+            "title": "reports itself deliberately off without a Stripe key",
+            "duration": 0.7597489999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "auto top-up heartbeat"
+            ],
+            "fullName": "auto top-up heartbeat stays unmarked, so it goes stale and pages, when production has no Stripe key",
+            "status": "passed",
+            "title": "stays unmarked, so it goes stale and pages, when production has no Stripe key",
+            "duration": 0.8293240000000139,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "auto top-up heartbeat"
+            ],
+            "fullName": "auto top-up heartbeat does not report itself off when it starts",
+            "status": "passed",
+            "title": "does not report itself off when it starts",
+            "duration": 0.729707000000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "async jobs heartbeat"
+            ],
+            "fullName": "async jobs heartbeat marks success after a clean tick",
+            "status": "passed",
+            "title": "marks success after a clean tick",
+            "duration": 144.439702,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "async jobs heartbeat"
+            ],
+            "fullName": "async jobs heartbeat does not mark success when the purge fails",
+            "status": "passed",
+            "title": "does not mark success when the purge fails",
+            "duration": 1.630170000000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020231386,
+        "endTime": 1798020231554.6301,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/jobs/worker-heartbeats.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "unbounded readers only ever go down (resource-limits.ts is the body reader)"
+            ],
+            "fullName": "unbounded readers only ever go down (resource-limits.ts is the body reader) raw .json() / .text() / .arrayBuffer() / .blob() / .formData() reads",
+            "status": "passed",
+            "title": "raw .json() / .text() / .arrayBuffer() / .blob() / .formData() reads",
+            "duration": 9.59067499999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unbounded readers only ever go down (resource-limits.ts is the body reader)"
+            ],
+            "fullName": "unbounded readers only ever go down (resource-limits.ts is the body reader) no production file imports from test-helpers/ or test-support/ (those directories are not scanned)",
+            "status": "passed",
+            "title": "no production file imports from test-helpers/ or test-support/ (those directories are not scanned)",
+            "duration": 0.24804200000016863,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unbounded readers only ever go down (resource-limits.ts is the body reader)"
+            ],
+            "fullName": "unbounded readers only ever go down (resource-limits.ts is the body reader) response streams are only consumed inside resource-limits.ts",
+            "status": "passed",
+            "title": "response streams are only consumed inside resource-limits.ts",
+            "duration": 0.1366330000000744,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unbounded readers only ever go down (resource-limits.ts is the body reader)"
+            ],
+            "fullName": "unbounded readers only ever go down (resource-limits.ts is the body reader) every sharp( decode carries limitInputPixels, except on the platform's own output",
+            "status": "passed",
+            "title": "every sharp( decode carries limitInputPixels, except on the platform's own output",
+            "duration": 0.19815300000027491,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unbounded readers only ever go down (resource-limits.ts is the body reader)"
+            ],
+            "fullName": "unbounded readers only ever go down (resource-limits.ts is the body reader) raw socket reads",
+            "status": "passed",
+            "title": "raw socket reads",
+            "duration": 0.19523300000037125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: awaited property call",
+            "status": "passed",
+            "title": "counts a raw read: awaited property call",
+            "duration": 0.2939000000001215,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: returned without await",
+            "status": "passed",
+            "title": "counts a raw read: returned without await",
+            "duration": 0.1797790000000532,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: string-literal element access",
+            "status": "passed",
+            "title": "counts a raw read: string-literal element access",
+            "duration": 0.15878100000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: template-literal element access",
+            "status": "passed",
+            "title": "counts a raw read: template-literal element access",
+            "duration": 0.3953969999997753,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: optional chain",
+            "status": "passed",
+            "title": "counts a raw read: optional chain",
+            "duration": 0.8148080000000846,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: split over two lines",
+            "status": "passed",
+            "title": "counts a raw read: split over two lines",
+            "duration": 0.20895699999982753,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: a promise chain",
+            "status": "passed",
+            "title": "counts a raw read: a promise chain",
+            "duration": 0.11699499999986074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: formData",
+            "status": "passed",
+            "title": "counts a raw read: formData",
+            "duration": 0.10615000000007058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling does not count calls with arguments, inbound requests or other methods",
+            "status": "passed",
+            "title": "does not count calls with arguments, inbound requests or other methods",
+            "duration": 0.3101219999998648,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling a fetched response named request is still counted",
+            "status": "passed",
+            "title": "a fetched response named request is still counted",
+            "duration": 0.24467700000013792,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: no options",
+            "status": "passed",
+            "title": "counts an unlimited decode: no options",
+            "duration": 0.10060599999997066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: limitInputPixels: false on a decode",
+            "status": "passed",
+            "title": "counts an unlimited decode: limitInputPixels: false on a decode",
+            "duration": 0.0806800000000294,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: false on a pipeline that is not .metadata()",
+            "status": "passed",
+            "title": "counts an unlimited decode: false on a pipeline that is not .metadata()",
+            "duration": 0.07443699999976161,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: a variable of unknown size",
+            "status": "passed",
+            "title": "counts an unlimited decode: a variable of unknown size",
+            "duration": 0.06387400000039634,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: zero (sharp treats it as no limit)",
+            "status": "passed",
+            "title": "counts an unlimited decode: zero (sharp treats it as no limit)",
+            "duration": 0.14968999999973676,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: options elsewhere",
+            "status": "passed",
+            "title": "counts an unlimited decode: options elsewhere",
+            "duration": 0.10522499999979118,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: sharp.default",
+            "status": "passed",
+            "title": "counts an unlimited decode: sharp.default",
+            "duration": 0.09387100000003556,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: a literal above the platform's cap",
+            "status": "passed",
+            "title": "counts an unlimited decode: a literal above the platform's cap",
+            "duration": 0.1050359999999273,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: a negative literal",
+            "status": "passed",
+            "title": "counts an unlimited decode: a negative literal",
+            "duration": 0.11497900000040318,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: an import alias",
+            "status": "passed",
+            "title": "counts an unlimited decode: an import alias",
+            "duration": 0.08581899999990128,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: a namespace import",
+            "status": "passed",
+            "title": "counts an unlimited decode: a namespace import",
+            "duration": 0.10504600000012942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: a require alias",
+            "status": "passed",
+            "title": "counts an unlimited decode: a require alias",
+            "duration": 0.26362699999981487,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: an aliased import's .default",
+            "status": "passed",
+            "title": "counts an unlimited decode: an aliased import's .default",
+            "duration": 0.10744699999986551,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling accepts a numeric cap, the shared constants, and false only on .metadata()",
+            "status": "passed",
+            "title": "accepts a numeric cap, the shared constants, and false only on .metadata()",
+            "duration": 0.23725799999965602,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a data listener: on",
+            "status": "passed",
+            "title": "counts a data listener: on",
+            "duration": 0.151962999999796,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a data listener: once",
+            "status": "passed",
+            "title": "counts a data listener: once",
+            "duration": 0.09146500000042579,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a data listener: addListener",
+            "status": "passed",
+            "title": "counts a data listener: addListener",
+            "duration": 0.06678099999999176,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a data listener: prependListener",
+            "status": "passed",
+            "title": "counts a data listener: prependListener",
+            "duration": 0.052841000000171334,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling allows exactly one listener per createCappedTextSink call",
+            "status": "passed",
+            "title": "allows exactly one listener per createCappedTextSink call",
+            "duration": 0.29189499999984037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling scans production files whatever their name, including *testutil.ts",
+            "status": "passed",
+            "title": "scans production files whatever their name, including *testutil.ts",
+            "duration": 15.684130000000096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling accepts an aliased sharp import that carries the cap",
+            "status": "passed",
+            "title": "accepts an aliased sharp import that carries the cap",
+            "duration": 0.26337899999998626,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts imports from test-helpers/ and test-support/",
+            "status": "passed",
+            "title": "counts imports from test-helpers/ and test-support/",
+            "duration": 0.2899800000000141,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts getReader() and ignores comments and strings",
+            "status": "passed",
+            "title": "counts getReader() and ignores comments and strings",
+            "duration": 0.13952300000028117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020235837,
+        "endTime": 1798020235869.29,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/body-reader-ratchet.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: the receipt's production shape"
+            ],
+            "fullName": "clientIpFromHeaders: the receipt's production shape assumes exactly one trusted hop (Railway's edge)",
+            "status": "passed",
+            "title": "assumes exactly one trusted hop (Railway's edge)",
+            "duration": 1.6721240000001671,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: the receipt's production shape"
+            ],
+            "fullName": "clientIpFromHeaders: the receipt's production shape <client>, <edge>: the client is the left entry, not the edge",
+            "status": "passed",
+            "title": "<client>, <edge>: the client is the left entry, not the edge",
+            "duration": 0.8825759999999718,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: the receipt's production shape"
+            ],
+            "fullName": "clientIpFromHeaders: the receipt's production shape distinct clients behind ONE edge address keep distinct identities (the #910 collapse)",
+            "status": "passed",
+            "title": "distinct clients behind ONE edge address keep distinct identities (the #910 collapse)",
+            "duration": 4.451191999999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: the receipt's production shape"
+            ],
+            "fullName": "clientIpFromHeaders: the receipt's production shape one client behind the whole edge pool keeps ONE identity",
+            "status": "passed",
+            "title": "one client behind the whole edge pool keeps ONE identity",
+            "duration": 0.3011070000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: the receipt's production shape"
+            ],
+            "fullName": "clientIpFromHeaders: the receipt's production shape every client x edge pair resolves to the client",
+            "status": "passed",
+            "title": "every client x edge pair resolves to the client",
+            "duration": 0.7463490000000093,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: the receipt's production shape"
+            ],
+            "fullName": "clientIpFromHeaders: the receipt's production shape the edge replaces a forged header, so a forged value never reaches the app shape; if it were appended instead, the forged part is ignored",
+            "status": "passed",
+            "title": "the edge replaces a forged header, so a forged value never reaches the app shape; if it were appended instead, the forged part is ignored",
+            "duration": 0.1839300000001458,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes a single public entry is the client (an edge that overwrites without adding itself)",
+            "status": "passed",
+            "title": "a single public entry is the client (an edge that overwrites without adding itself)",
+            "duration": 0.14051699999981793,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes multiple X-Forwarded-For header lines (joined with a comma) are one list",
+            "status": "passed",
+            "title": "multiple X-Forwarded-For header lines (joined with a comma) are one list",
+            "duration": 14.466061999999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes never reads X-Real-IP or CF-Connecting-IP, alone or beside XFF",
+            "status": "passed",
+            "title": "never reads X-Real-IP or CF-Connecting-IP, alone or beside XFF",
+            "duration": 0.41257500000006075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes missing or empty header gives null (no shared 'unknown' identity)",
+            "status": "passed",
+            "title": "missing or empty header gives null (no shared 'unknown' identity)",
+            "duration": 0.19312200000013036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes a garbage entry at or right of the client gives null rather than reaching further left",
+            "status": "passed",
+            "title": "a garbage entry at or right of the client gives null rather than reaching further left",
+            "duration": 0.33378099999981714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes garbage left of the client is never reached",
+            "status": "passed",
+            "title": "garbage left of the client is never reached",
+            "duration": 0.08552800000006755,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes IPv6: accepted, lower-cased, zone and brackets dropped",
+            "status": "passed",
+            "title": "IPv6: accepted, lower-cased, zone and brackets dropped",
+            "duration": 0.15275499999984277,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes IPv4-mapped IPv6 is the same identity as the IPv4 address",
+            "status": "passed",
+            "title": "IPv4-mapped IPv6 is the same identity as the IPv4 address",
+            "duration": 0.13816300000007686,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes skips internal hops on either side of the edge: they are never the client or the edge",
+            "status": "passed",
+            "title": "skips internal hops on either side of the edge: they are never the client or the edge",
+            "duration": 0.16878799999994953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes an internal entry LEFT of a lone public one: the public one is the edge, so null, never the edge (review M3)",
+            "status": "passed",
+            "title": "an internal entry LEFT of a lone public one: the public one is the edge, so null, never the edge (review M3)",
+            "duration": 0.08521500000006199,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes only internal entries means no public client",
+            "status": "passed",
+            "title": "only internal entries means no public client",
+            "duration": 0.13128299999993942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes IPv4-mapped internal addresses are internal",
+            "status": "passed",
+            "title": "IPv4-mapped internal addresses are internal",
+            "duration": 0.08023400000001857,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes an unparseable entry stops the walk instead of exposing one further left",
+            "status": "passed",
+            "title": "an unparseable entry stops the walk instead of exposing one further left",
+            "duration": 0.06762700000012956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes normalizeIp rejects non-IPs",
+            "status": "passed",
+            "title": "normalizeIp rejects non-IPs",
+            "duration": 0.14601300000003903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shape alarm: a header that is not <client>, <edge> is logged, address-free and throttled"
+            ],
+            "fullName": "shape alarm: a header that is not <client>, <edge> is logged, address-free and throttled publicEntryCount counts public entries; null on garbage",
+            "status": "passed",
+            "title": "publicEntryCount counts public entries; null on garbage",
+            "duration": 0.17869699999982913,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shape alarm: a header that is not <client>, <edge> is logged, address-free and throttled"
+            ],
+            "fullName": "shape alarm: a header that is not <client>, <edge> is logged, address-free and throttled the measured shape never warns; another shape warns once per interval, with no address in the payload",
+            "status": "passed",
+            "title": "the measured shape never warns; another shape warns once per interval, with no address in the payload",
+            "duration": 1.6475499999999101,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "call sites go through the rule (planted failure: left-most / X-Real-IP read)"
+            ],
+            "fullName": "call sites go through the rule (planted failure: left-most / X-Real-IP read) getClientIp ignores a spoofed left-most entry",
+            "status": "passed",
+            "title": "getClientIp ignores a spoofed left-most entry",
+            "duration": 7.326659999999947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "call sites go through the rule (planted failure: left-most / X-Real-IP read)"
+            ],
+            "fullName": "call sites go through the rule (planted failure: left-most / X-Real-IP read) getClientIp does not fall back to X-Real-IP",
+            "status": "passed",
+            "title": "getClientIp does not fall back to X-Real-IP",
+            "duration": 0.7775279999998475,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "call sites go through the rule (planted failure: left-most / X-Real-IP read)"
+            ],
+            "fullName": "call sites go through the rule (planted failure: left-most / X-Real-IP read) getClientIp returns the client, not the edge, for the production shape",
+            "status": "passed",
+            "title": "getClientIp returns the client, not the edge, for the production shape",
+            "duration": 0.6075539999999364,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "call sites go through the rule (planted failure: left-most / X-Real-IP read)"
+            ],
+            "fullName": "call sites go through the rule (planted failure: left-most / X-Real-IP read) two clients behind one edge address get separate rate-limit buckets (the #910 collapse)",
+            "status": "passed",
+            "title": "two clients behind one edge address get separate rate-limit buckets (the #910 collapse)",
+            "duration": 2.6536039999998593,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "call sites go through the rule (planted failure: left-most / X-Real-IP read)"
+            ],
+            "fullName": "call sites go through the rule (planted failure: left-most / X-Real-IP read) a client varying only the left of X-Forwarded-For (or X-Real-IP / CF-Connecting-IP) stays in one rate-limit bucket",
+            "status": "passed",
+            "title": "a client varying only the left of X-Forwarded-For (or X-Real-IP / CF-Connecting-IP) stays in one rate-limit bucket",
+            "duration": 2.8562859999999546,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "call sites go through the rule (planted failure: left-most / X-Real-IP read)"
+            ],
+            "fullName": "call sites go through the rule (planted failure: left-most / X-Real-IP read) a request with no usable client IP shares one fail-closed 'unknown' bucket",
+            "status": "passed",
+            "title": "a request with no usable client IP shares one fail-closed 'unknown' bucket",
+            "duration": 0.9702239999999165,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "loopback self-calls (MCP trust prewarm)"
+            ],
+            "fullName": "loopback self-calls (MCP trust prewarm) isLoopbackPeer: 127/8, ::1, mapped 127; not private or public; false without a socket",
+            "status": "passed",
+            "title": "isLoopbackPeer: 127/8, ::1, mapped 127; not private or public; false without a socket",
+            "duration": 0.30369599999994534,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "loopback self-calls (MCP trust prewarm)"
+            ],
+            "fullName": "loopback self-calls (MCP trust prewarm) (a)(d) loopback peer, no X-Forwarded-For: 300 calls (> 120/min) are never limited",
+            "status": "passed",
+            "title": "(a)(d) loopback peer, no X-Forwarded-For: 300 calls (> 120/min) are never limited",
+            "duration": 17.167504000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "loopback self-calls (MCP trust prewarm)"
+            ],
+            "fullName": "loopback self-calls (MCP trust prewarm) (b) non-loopback peer, no X-Forwarded-For: shared unknown bucket, 429 past the limit",
+            "status": "passed",
+            "title": "(b) non-loopback peer, no X-Forwarded-For: shared unknown bucket, 429 past the limit",
+            "duration": 6.442458999999872,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "loopback self-calls (MCP trust prewarm)"
+            ],
+            "fullName": "loopback self-calls (MCP trust prewarm) (c) loopback peer: internal-only X-Forwarded-For is still a self-call; a public one is keyed on that IP",
+            "status": "passed",
+            "title": "(c) loopback peer: internal-only X-Forwarded-For is still a self-call; a public one is keyed on that IP",
+            "duration": 14.146914000000152,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "single-function ratchet"
+            ],
+            "fullName": "single-function ratchet no production file outside lib/client-ip.ts names a client-IP header in code",
+            "status": "passed",
+            "title": "no production file outside lib/client-ip.ts names a client-IP header in code",
+            "duration": 158.9081819999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020229603,
+        "endTime": 1798020229842.9082,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/client-ip.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "startup cannot silently collapse to zero trust"
+            ],
+            "fullName": "startup cannot silently collapse to zero trust asks for no path under the admin-walled /v1/internal prefix",
+            "status": "passed",
+            "title": "asks for no path under the admin-walled /v1/internal prefix",
+            "duration": 1.867939000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup cannot silently collapse to zero trust"
+            ],
+            "fullName": "startup cannot silently collapse to zero trust reads trust from the public projection",
+            "status": "passed",
+            "title": "reads trust from the public projection",
+            "duration": 0.35873300000000086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup cannot silently collapse to zero trust"
+            ],
+            "fullName": "startup cannot silently collapse to zero trust fetches solution trust in batches rather than one request per solution",
+            "status": "passed",
+            "title": "fetches solution trust in batches rather than one request per solution",
+            "duration": 0.16411100000001966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "client attribution reports the real package version"
+            ],
+            "fullName": "client attribution reports the real package version matches package.json rather than a hardcoded literal",
+            "status": "passed",
+            "title": "matches package.json rather than a hardcoded literal",
+            "duration": 0.21861499999999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "client attribution reports the real package version"
+            ],
+            "fullName": "client attribution reports the real package version carries no hand-maintained version string",
+            "status": "passed",
+            "title": "carries no hand-maintained version string",
+            "duration": 0.2875789999999938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "client attribution reports the real package version"
+            ],
+            "fullName": "client attribution reports the real package version derives the version from package metadata at runtime",
+            "status": "passed",
+            "title": "derives the version from package metadata at runtime",
+            "duration": 0.11825500000000488,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020235098,
+        "endTime": 1798020235101.2876,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/mcp-trust-contract.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "scoped MCP servers in discovery files"
+            ],
+            "fullName": "scoped MCP servers in discovery files has a use-when line for every hosted entry point, and none for a server that does not exist",
+            "status": "passed",
+            "title": "has a use-when line for every hosted entry point, and none for a server that does not exist",
+            "duration": 2.3299340000000086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "scoped MCP servers in discovery files"
+            ],
+            "fullName": "scoped MCP servers in discovery files never says official (needs_evidence in the claims register)",
+            "status": "passed",
+            "title": "never says official (needs_evidence in the claims register)",
+            "duration": 0.517093999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "scoped MCP servers in discovery files"
+            ],
+            "fullName": "scoped MCP servers in discovery files matches the registry URL each server.json publishes",
+            "status": "passed",
+            "title": "matches the registry URL each server.json publishes",
+            "duration": 1.6365130000000079,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020235322,
+        "endTime": 1798020235326.6365,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/scoped-mcp-servers.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "public job freshness"
+            ],
+            "fullName": "public job freshness keeps the external inventory aligned with all registered schedules",
+            "status": "passed",
+            "title": "keeps the external inventory aligned with all registered schedules",
+            "duration": 2.9758170000000064,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public job freshness"
+            ],
+            "fullName": "public job freshness fails closed on missing successes, with a nonempty stable inventory",
+            "status": "passed",
+            "title": "fails closed on missing successes, with a nonempty stable inventory",
+            "duration": 25.022438999999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public job freshness"
+            ],
+            "fullName": "public job freshness reports a deliberately-off worker as fresh, and only that worker",
+            "status": "passed",
+            "title": "reports a deliberately-off worker as fresh, and only that worker",
+            "duration": 0.34281799999996565,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public job freshness"
+            ],
+            "fullName": "public job freshness enforces the three-interval boundary and rejects future/invalid clocks",
+            "status": "passed",
+            "title": "enforces the three-interval boundary and rejects future/invalid clocks",
+            "duration": 0.44679499999995187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public job freshness"
+            ],
+            "fullName": "public job freshness leaks no database columns, errors, customer, money or volume fields",
+            "status": "passed",
+            "title": "leaks no database columns, errors, customer, money or volume fields",
+            "duration": 1.304048000000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public job freshness"
+            ],
+            "fullName": "public job freshness fails on empty inventory and hides database exceptions",
+            "status": "passed",
+            "title": "fails on empty inventory and hides database exceptions",
+            "duration": 2.095088999999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public job freshness"
+            ],
+            "fullName": "public job freshness reads durable successes across restarts and ignores unrelated state",
+            "status": "passed",
+            "title": "reads durable successes across restarts and ignores unrelated state",
+            "duration": 1.0339529999999968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public job freshness"
+            ],
+            "fullName": "public job freshness persists success only after a successful write and uses no Date binds",
+            "status": "passed",
+            "title": "persists success only after a successful write and uses no Date binds",
+            "duration": 185.96436100000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job success observation"
+            ],
+            "fullName": "job success observation does not promote swallowed errors, reported errors or skipped attempts",
+            "status": "passed",
+            "title": "does not promote swallowed errors, reported errors or skipped attempts",
+            "duration": 18.002822000000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job success observation"
+            ],
+            "fullName": "job success observation tells a failed run from a skipped one",
+            "status": "passed",
+            "title": "tells a failed run from a skipped one",
+            "duration": 0.6908369999999877,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job success observation"
+            ],
+            "fullName": "job success observation isolates concurrent observed jobs",
+            "status": "passed",
+            "title": "isolates concurrent observed jobs",
+            "duration": 2.014544000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a caught retention SQL failure cannot become a successful job heartbeat",
+            "status": "passed",
+            "title": "a caught retention SQL failure cannot become a successful job heartbeat",
+            "duration": 81.25779999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "meta checks distinguish an executed finding from swallowed errors or no checks",
+            "status": "passed",
+            "title": "meta checks distinguish an executed finding from swallowed errors or no checks",
+            "duration": 0.627159000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uses legacy success only until a durable row exists, never auxiliary attempts",
+            "status": "passed",
+            "title": "uses legacy success only until a durable row exists, never auxiliary attempts",
+            "duration": 0.7346180000000686,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "bounds legacy success by the persistent epoch age 2592000",
+            "status": "passed",
+            "title": "bounds legacy success by the persistent epoch age 2592000",
+            "duration": 0.9867719999999736,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "bounds legacy success by the persistent epoch age 0",
+            "status": "passed",
+            "title": "bounds legacy success by the persistent epoch age 0",
+            "duration": 0.3077089999999316,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "auxiliary grace expires one interval plus five minutes after the persistent feature epoch",
+            "status": "passed",
+            "title": "auxiliary grace expires one interval plus five minutes after the persistent feature epoch",
+            "duration": 0.3281690000000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "grants boot grace only to the five memory timers and stops after a success",
+            "status": "passed",
+            "title": "grants boot grace only to the five memory timers and stops after a success",
+            "duration": 4.036378000000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "caches results and failures for 30 seconds, coalesces reads, and limits IPs",
+            "status": "passed",
+            "title": "caches results and failures for 30 seconds, coalesces reads, and limits IPs",
+            "duration": 18.33709699999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "initializes rollout grace at boot without refreshing it on restart",
+            "status": "passed",
+            "title": "initializes rollout grace at boot without refreshing it on restart",
+            "duration": 2.4792960000000903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020230270,
+        "endTime": 1798020230619.4792,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/routes/health-jobs.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "broad /mcp, cold agent"
+            ],
+            "fullName": "broad /mcp, cold agent initialize returns instructions naming the first call, free tools and the paid routes",
+            "status": "passed",
+            "title": "initialize returns instructions naming the first call, free tools and the paid routes",
+            "duration": 62.81280800000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "broad /mcp, cold agent"
+            ],
+            "fullName": "broad /mcp, cold agent answers an unknown slug as not found with the nearest slugs, never an x402 URL",
+            "status": "passed",
+            "title": "answers an unknown slug as not found with the nearest slugs, never an x402 URL",
+            "duration": 8.205884999999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "broad /mcp, cold agent"
+            ],
+            "fullName": "broad /mcp, cold agent with an API key, lets the API decide a slug the public catalogue omits",
+            "status": "passed",
+            "title": "with an API key, lets the API decide a slug the public catalogue omits",
+            "duration": 4.428000999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "broad /mcp, cold agent"
+            ],
+            "fullName": "broad /mcp, cold agent flags a paid tool without a key as an error and keeps the x402 hand-off",
+            "status": "passed",
+            "title": "flags a paid tool without a key as an error and keeps the x402 hand-off",
+            "duration": 3.4252870000000257,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "broad /mcp, cold agent"
+            ],
+            "fullName": "broad /mcp, cold agent hands a bundle off to its own x402 path",
+            "status": "passed",
+            "title": "hands a bundle off to its own x402 path",
+            "duration": 2.564208000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "broad /mcp, cold agent"
+            ],
+            "fullName": "broad /mcp, cold agent flags an API error (missing input) as an error and a result as not one",
+            "status": "passed",
+            "title": "flags an API error (missing input) as an error and a result as not one",
+            "duration": 8.663577000000032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "broad /mcp, cold agent"
+            ],
+            "fullName": "broad /mcp, cold agent flags strale_balance without a key as an error",
+            "status": "passed",
+            "title": "flags strale_balance without a key as an error",
+            "duration": 3.5857149999999365,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "broad /mcp, cold agent"
+            ],
+            "fullName": "broad /mcp, cold agent names company-data in strale_search's category filter",
+            "status": "passed",
+            "title": "names company-data in strale_search's category filter",
+            "duration": 5.163084000000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020232208,
+        "endTime": 1798020232307.163,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/routes/mcp-agent-friendliness.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "tool annotations the directory requires"
+            ],
+            "fullName": "tool annotations the directory requires every tool on /mcp has a title and a read-only or destructive hint",
+            "status": "passed",
+            "title": "every tool on /mcp has a title and a read-only or destructive hint",
+            "duration": 44.64049800000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tool annotations the directory requires"
+            ],
+            "fullName": "tool annotations the directory requires every tool on /mcp/connector has a title and a read-only or destructive hint",
+            "status": "passed",
+            "title": "every tool on /mcp/connector has a title and a read-only or destructive hint",
+            "duration": 5.608799999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tool annotations the directory requires"
+            ],
+            "fullName": "tool annotations the directory requires the connector leaves out the on-chain tool and mentions no x402 or USDC",
+            "status": "passed",
+            "title": "the connector leaves out the on-chain tool and mentions no x402 or USDC",
+            "duration": 5.230667999999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tool annotations the directory requires"
+            ],
+            "fullName": "tool annotations the directory requires connector descriptions only describe the tool",
+            "status": "passed",
+            "title": "connector descriptions only describe the tool",
+            "duration": 7.226355999999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "annotations.title on the connector"
+            ],
+            "fullName": "annotations.title on the connector every connector tool repeats its title inside its annotations",
+            "status": "passed",
+            "title": "every connector tool repeats its title inside its annotations",
+            "duration": 4.379646999999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "annotations.title on the connector"
+            ],
+            "fullName": "annotations.title on the connector the broad /mcp keeps its annotations without a title",
+            "status": "passed",
+            "title": "the broad /mcp keeps its annotations without a title",
+            "duration": 3.2938179999999875,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector tool results direct no calls"
+            ],
+            "fullName": "connector tool results direct no calls search on the typeahead path and the local fallback",
+            "status": "passed",
+            "title": "search on the typeahead path and the local fallback",
+            "duration": 11.364715000000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector tool results direct no calls"
+            ],
+            "fullName": "connector tool results direct no calls trust profile not found, by 404 and by a missing entry",
+            "status": "passed",
+            "title": "trust profile not found, by 404 and by a missing entry",
+            "duration": 7.395281999999952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector tool results direct no calls"
+            ],
+            "fullName": "connector tool results direct no calls methodology, getting started and the excluded-tool refusal",
+            "status": "passed",
+            "title": "methodology, getting started and the excluded-tool refusal",
+            "duration": 16.64380799999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector tool results direct no calls"
+            ],
+            "fullName": "connector tool results direct no calls the broad /mcp keeps its next-step tips",
+            "status": "passed",
+            "title": "the broad /mcp keeps its next-step tips",
+            "duration": 4.88313699999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lazy authentication on /mcp/connector"
+            ],
+            "fullName": "lazy authentication on /mcp/connector answers a paid tool without a token with 401 and a challenge, before running it",
+            "status": "passed",
+            "title": "answers a paid tool without a token with 401 and a challenge, before running it",
+            "duration": 1.088404999999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lazy authentication on /mcp/connector"
+            ],
+            "fullName": "lazy authentication on /mcp/connector answers a bundle without a token with 401 and a challenge, before running it",
+            "status": "passed",
+            "title": "answers a bundle without a token with 401 and a challenge, before running it",
+            "duration": 0.7639289999999619,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lazy authentication on /mcp/connector"
+            ],
+            "fullName": "lazy authentication on /mcp/connector answers the balance without a token with 401 and a challenge, before running it",
+            "status": "passed",
+            "title": "answers the balance without a token with 401 and a challenge, before running it",
+            "duration": 0.7378619999999501,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lazy authentication on /mcp/connector"
+            ],
+            "fullName": "lazy authentication on /mcp/connector runs a free tool without a token",
+            "status": "passed",
+            "title": "runs a free tool without a token",
+            "duration": 2.577048999999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lazy authentication on /mcp/connector"
+            ],
+            "fullName": "lazy authentication on /mcp/connector refuses a crypto tool by name or category without calling it",
+            "status": "passed",
+            "title": "refuses a crypto tool by name or category without calling it",
+            "duration": 7.500215000000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lazy authentication on /mcp/connector"
+            ],
+            "fullName": "lazy authentication on /mcp/connector refuses a malformed bearer with invalid_token",
+            "status": "passed",
+            "title": "refuses a malformed bearer with invalid_token",
+            "duration": 1.1361990000000333,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lazy authentication on /mcp/connector"
+            ],
+            "fullName": "lazy authentication on /mcp/connector the broad /mcp keeps its x402 hand-off and never answers 401",
+            "status": "passed",
+            "title": "the broad /mcp keeps its x402 hand-off and never answers 401",
+            "duration": 11.613121999999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unexpanded placeholder bearer reads as no token"
+            ],
+            "fullName": "an unexpanded placeholder bearer reads as no token runs a free tool anonymously with \"${STRALE_API_KEY}\", forwarding no Authorization",
+            "status": "passed",
+            "title": "runs a free tool anonymously with \"${STRALE_API_KEY}\", forwarding no Authorization",
+            "duration": 6.460230000000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unexpanded placeholder bearer reads as no token"
+            ],
+            "fullName": "an unexpanded placeholder bearer reads as no token runs a free tool anonymously with \"<your-key>\", forwarding no Authorization",
+            "status": "passed",
+            "title": "runs a free tool anonymously with \"<your-key>\", forwarding no Authorization",
+            "duration": 2.0758519999999407,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unexpanded placeholder bearer reads as no token"
+            ],
+            "fullName": "an unexpanded placeholder bearer reads as no token runs a free tool anonymously with \"YOUR_API_KEY\", forwarding no Authorization",
+            "status": "passed",
+            "title": "runs a free tool anonymously with \"YOUR_API_KEY\", forwarding no Authorization",
+            "duration": 2.4646430000000237,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unexpanded placeholder bearer reads as no token"
+            ],
+            "fullName": "an unexpanded placeholder bearer reads as no token answers a paid tool with \"${STRALE_API_KEY}\" with the no-token challenge, not invalid_token",
+            "status": "passed",
+            "title": "answers a paid tool with \"${STRALE_API_KEY}\" with the no-token challenge, not invalid_token",
+            "duration": 0.9530929999999671,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unexpanded placeholder bearer reads as no token"
+            ],
+            "fullName": "an unexpanded placeholder bearer reads as no token answers a paid tool with \"<your-key>\" with the no-token challenge, not invalid_token",
+            "status": "passed",
+            "title": "answers a paid tool with \"<your-key>\" with the no-token challenge, not invalid_token",
+            "duration": 0.6201680000000351,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unexpanded placeholder bearer reads as no token"
+            ],
+            "fullName": "an unexpanded placeholder bearer reads as no token answers a paid tool with \"YOUR_API_KEY\" with the no-token challenge, not invalid_token",
+            "status": "passed",
+            "title": "answers a paid tool with \"YOUR_API_KEY\" with the no-token challenge, not invalid_token",
+            "duration": 0.6679100000000062,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unexpanded placeholder bearer reads as no token"
+            ],
+            "fullName": "an unexpanded placeholder bearer reads as no token keeps the broad /mcp x402 hand-off for a paid tool with a placeholder",
+            "status": "passed",
+            "title": "keeps the broad /mcp x402 hand-off for a paid tool with a placeholder",
+            "duration": 2.100857000000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results"
+            ],
+            "fullName": "connector-mode tool results /mcp keeps pricing and free eligibility consistent through the transport",
+            "status": "passed",
+            "title": "/mcp keeps pricing and free eligibility consistent through the transport",
+            "duration": 12.580062999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results"
+            ],
+            "fullName": "connector-mode tool results /mcp/connector keeps pricing and free eligibility consistent through the transport",
+            "status": "passed",
+            "title": "/mcp/connector keeps pricing and free eligibility consistent through the transport",
+            "duration": 12.322996999999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results"
+            ],
+            "fullName": "connector-mode tool results /mcp exposes the redaction and pricing limits in tool discovery",
+            "status": "passed",
+            "title": "/mcp exposes the redaction and pricing limits in tool discovery",
+            "duration": 2.6465149999999085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results"
+            ],
+            "fullName": "connector-mode tool results /mcp/connector exposes the redaction and pricing limits in tool discovery",
+            "status": "passed",
+            "title": "/mcp/connector exposes the redaction and pricing limits in tool discovery",
+            "duration": 2.641511000000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results"
+            ],
+            "fullName": "connector-mode tool results getting started lists no crypto tool and offers sign-in, not x402",
+            "status": "passed",
+            "title": "getting started lists no crypto tool and offers sign-in, not x402",
+            "duration": 2.2076170000000275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results"
+            ],
+            "fullName": "connector-mode tool results /mcp search shows a paid tool's catalogue price, on the typeahead and local paths",
+            "status": "passed",
+            "title": "/mcp search shows a paid tool's catalogue price, on the typeahead and local paths",
+            "duration": 4.958311999999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results"
+            ],
+            "fullName": "connector-mode tool results /mcp/connector search shows a paid tool's catalogue price, on the typeahead and local paths",
+            "status": "passed",
+            "title": "/mcp/connector search shows a paid tool's catalogue price, on the typeahead and local paths",
+            "duration": 15.781200000000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connector-mode tool results"
+            ],
+            "fullName": "connector-mode tool results search drops crypto results",
+            "status": "passed",
+            "title": "search drops crypto results",
+            "duration": 8.023394999999937,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "connectorProtectedCall"
+            ],
+            "fullName": "connectorProtectedCall finds a protected call anywhere in a batch and ignores the rest",
+            "status": "passed",
+            "title": "finds a protected call anywhere in a batch and ignores the rest",
+            "duration": 0.32629000000008546,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020231391,
+        "endTime": 1798020231604.3262,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/routes/mcp-connector.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "an agent refused for lack of credentials is told what it can actually do"
+            ],
+            "fullName": "an agent refused for lack of credentials is told what it can actually do offers the pay-per-call route, with the endpoint to call",
+            "status": "passed",
+            "title": "offers the pay-per-call route, with the endpoint to call",
+            "duration": 6.665452999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an agent refused for lack of credentials is told what it can actually do"
+            ],
+            "fullName": "an agent refused for lack of credentials is told what it can actually do does not present a web signup as the only way forward",
+            "status": "passed",
+            "title": "does not present a web signup as the only way forward",
+            "duration": 3.614194999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an agent refused for lack of credentials is told what it can actually do"
+            ],
+            "fullName": "an agent refused for lack of credentials is told what it can actually do names the free capabilities rather than gesturing at them",
+            "status": "passed",
+            "title": "names the free capabilities rather than gesturing at them",
+            "duration": 0.3018860000000245,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an agent refused for lack of credentials is told what it can actually do"
+            ],
+            "fullName": "an agent refused for lack of credentials is told what it can actually do still lets a free-tier capability through without any of this",
+            "status": "passed",
+            "title": "still lets a free-tier capability through without any of this",
+            "duration": 26.875214,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "first contact does not assert facts it has not checked"
+            ],
+            "fullName": "first contact does not assert facts it has not checked carries no hardcoded catalogue counts or retired concepts",
+            "status": "passed",
+            "title": "carries no hardcoded catalogue counts or retired concepts",
+            "duration": 1.245978999999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020233588,
+        "endTime": 1798020233627.246,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/routes/mcp-conversion.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "narrow MCP entry points"
+            ],
+            "fullName": "narrow MCP entry points serves only the entry point's own tools that the catalogue has, under its own server name",
+            "status": "passed",
+            "title": "serves only the entry point's own tools that the catalogue has, under its own server name",
+            "duration": 42.23411699999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "narrow MCP entry points"
+            ],
+            "fullName": "narrow MCP entry points labels funnel rows with the entry point and keeps the venue src on them",
+            "status": "passed",
+            "title": "labels funnel rows with the entry point and keeps the venue src on them",
+            "duration": 4.739622000000054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "narrow MCP entry points"
+            ],
+            "fullName": "narrow MCP entry points a paid tool without a key records an entry-labelled rejection and hands off to x402 tagged mcp-<id>",
+            "status": "passed",
+            "title": "a paid tool without a key records an entry-labelled rejection and hands off to x402 tagged mcp-<id>",
+            "duration": 5.844639000000029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "narrow MCP entry points"
+            ],
+            "fullName": "narrow MCP entry points forwards a call to /v1/do with src=mcp-<id> and the capability slug, without broad-server next steps",
+            "status": "passed",
+            "title": "forwards a call to /v1/do with src=mcp-<id> and the capability slug, without broad-server next steps",
+            "duration": 16.269233999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "narrow MCP entry points"
+            ],
+            "fullName": "narrow MCP entry points does not expose a capability outside the entry point",
+            "status": "passed",
+            "title": "does not expose a capability outside the entry point",
+            "duration": 3.0556100000000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "narrow MCP entry points"
+            ],
+            "fullName": "narrow MCP entry points returns 404 for an unknown entry point and leaves the broad server on /mcp",
+            "status": "passed",
+            "title": "returns 404 for an unknown entry point and leaves the broad server on /mcp",
+            "duration": 8.698965000000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "narrow MCP entry points"
+            ],
+            "fullName": "narrow MCP entry points gives every entry point a distinct id and an mcp-<id> attribution tag",
+            "status": "passed",
+            "title": "gives every entry point a distinct id and an mcp-<id> attribution tag",
+            "duration": 0.2695449999999937,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020231999,
+        "endTime": 1798020232080.699,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/routes/mcp-entry-points.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp are absent while the switch is undefined",
+            "status": "passed",
+            "title": "are absent while the switch is undefined",
+            "duration": 57.25721199999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp are absent while the switch is internal:00000000-0000-4000-8000-00000000000a",
+            "status": "passed",
+            "title": "are absent while the switch is internal:00000000-0000-4000-8000-00000000000a",
+            "duration": 4.36574799999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp are absent while the switch is false",
+            "status": "passed",
+            "title": "are absent while the switch is false",
+            "duration": 4.0816339999998945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp state every tool's price per run and the monthly cap once launched",
+            "status": "passed",
+            "title": "state every tool's price per run and the monthly cap once launched",
+            "duration": 13.980350999999928,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp stay off the Claude connector and the narrow servers",
+            "status": "passed",
+            "title": "stay off the Claude connector and the narrow servers",
+            "duration": 8.849261999999953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp forward to /v1/monitors under the caller's key, and refuse without one",
+            "status": "passed",
+            "title": "forward to /v1/monitors under the caller's key, and refuse without one",
+            "duration": 22.984949000000142,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp forward no client address: /v1/monitors is limited per key and reads none",
+            "status": "passed",
+            "title": "forward no client address: /v1/monitors is limited per key and reads none",
+            "duration": 3.375784000000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp report the API's refusal as an error",
+            "status": "passed",
+            "title": "report the API's refusal as an error",
+            "duration": 2.5681859999999688,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020229628,
+        "endTime": 1798020229745.568,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/routes/mcp-monitors.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "internal mode"
+            ],
+            "fullName": "internal mode answers a listed account",
+            "status": "passed",
+            "title": "answers a listed account",
+            "duration": 10.828481999999894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "internal mode"
+            ],
+            "fullName": "internal mode answers everyone else exactly as when monitors are off, on every route",
+            "status": "passed",
+            "title": "answers everyone else exactly as when monitors are off, on every route",
+            "duration": 17.61026899999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "internal mode"
+            ],
+            "fullName": "internal mode answers 404, not 500, when the key lookup fails",
+            "status": "passed",
+            "title": "answers 404, not 500, when the key lookup fails",
+            "duration": 13.854301000000078,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "internal mode"
+            ],
+            "fullName": "internal mode lets nobody in when the value is internal",
+            "status": "passed",
+            "title": "lets nobody in when the value is internal",
+            "duration": 0.6077029999999013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "internal mode"
+            ],
+            "fullName": "internal mode lets nobody in when the value is internal:",
+            "status": "passed",
+            "title": "lets nobody in when the value is internal:",
+            "duration": 0.46058000000016364,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "internal mode"
+            ],
+            "fullName": "internal mode lets nobody in when the value is internal:00000000-0000-4000-8000-00000000000a,nonsense",
+            "status": "passed",
+            "title": "lets nobody in when the value is internal:00000000-0000-4000-8000-00000000000a,nonsense",
+            "duration": 0.3049439999999777,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "internal mode"
+            ],
+            "fullName": "internal mode lets nobody in when the value is internal:00000000-0000-4000-8000-00000000000a,",
+            "status": "passed",
+            "title": "lets nobody in when the value is internal:00000000-0000-4000-8000-00000000000a,",
+            "duration": 0.2504780000001574,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "internal mode"
+            ],
+            "fullName": "internal mode is closed to a listed account too when off, and open to customers when launched",
+            "status": "passed",
+            "title": "is closed to a listed account too when off, and open to customers when launched",
+            "duration": 0.5829109999999673,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020233373,
+        "endTime": 1798020233417.583,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/routes/monitors.internal-mode.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run bills only a completed call, at the price it reports",
+            "status": "passed",
+            "title": "bills only a completed call, at the price it reports",
+            "duration": 2.379325999999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run reads an idempotent replay's top-level shape the same way",
+            "status": "passed",
+            "title": "reads an idempotent replay's top-level shape the same way",
+            "duration": 0.39772100000004684,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 500 execution_failed → failed, pause null, never billed",
+            "status": "passed",
+            "title": "HTTP 500 execution_failed → failed, pause null, never billed",
+            "duration": 0.3209440000000541,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 503 timeout_exceeded → failed, pause null, never billed",
+            "status": "passed",
+            "title": "HTTP 503 timeout_exceeded → failed, pause null, never billed",
+            "duration": 0.18057100000009996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 402 insufficient_balance → skipped, pause insufficient_balance, never billed",
+            "status": "passed",
+            "title": "HTTP 402 insufficient_balance → skipped, pause insufficient_balance, never billed",
+            "duration": 0.16245899999989888,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 402 budget_exceeded → skipped, pause price_changed, never billed",
+            "status": "passed",
+            "title": "HTTP 402 budget_exceeded → skipped, pause price_changed, never billed",
+            "duration": 0.11408000000005813,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 401 unauthorized → skipped, pause api_key_revoked, never billed",
+            "status": "passed",
+            "title": "HTTP 401 unauthorized → skipped, pause api_key_revoked, never billed",
+            "duration": 0.08587099999999737,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 429 key_total_cap_exceeded → skipped, pause key_total_cap_reached, never billed",
+            "status": "passed",
+            "title": "HTTP 429 key_total_cap_exceeded → skipped, pause key_total_cap_reached, never billed",
+            "duration": 0.1032430000000204,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 404 no_matching_capability → skipped, pause capability_unavailable, never billed",
+            "status": "passed",
+            "title": "HTTP 404 no_matching_capability → skipped, pause capability_unavailable, never billed",
+            "duration": 0.296530999999959,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 400 invalid_request → skipped, pause invalid_input, never billed",
+            "status": "passed",
+            "title": "HTTP 400 invalid_request → skipped, pause invalid_input, never billed",
+            "duration": 0.126308999999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 429 spend_cap_exceeded → skipped, pause null, never billed",
+            "status": "passed",
+            "title": "HTTP 429 spend_cap_exceeded → skipped, pause null, never billed",
+            "duration": 0.11953199999993558,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 429 rate_limited → skipped, pause null, never billed",
+            "status": "passed",
+            "title": "HTTP 429 rate_limited → skipped, pause null, never billed",
+            "duration": 0.12748599999986254,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 503 capability_unavailable → skipped, pause null, never billed",
+            "status": "passed",
+            "title": "HTTP 503 capability_unavailable → skipped, pause null, never billed",
+            "duration": 0.1776230000000396,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run leaves a call still running elsewhere for recovery",
+            "status": "passed",
+            "title": "leaves a call still running elsewhere for recovery",
+            "duration": 0.117574999999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection"
+            ],
+            "fullName": "change detection treats the first run as the baseline",
+            "status": "passed",
+            "title": "treats the first run as the baseline",
+            "duration": 0.23462100000006103,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection"
+            ],
+            "fullName": "change detection names only the fields that differ",
+            "status": "passed",
+            "title": "names only the fields that differ",
+            "duration": 0.14335800000003474,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection"
+            ],
+            "fullName": "change detection ignores order in list-valued fields",
+            "status": "passed",
+            "title": "ignores order in list-valued fields",
+            "duration": 0.3987809999998717,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection",
+              "keyword-rank-batch, one result per keyword"
+            ],
+            "fullName": "change detection keyword-rank-batch, one result per keyword does not count a new keyword order, title or snippet as a change",
+            "status": "passed",
+            "title": "does not count a new keyword order, title or snippet as a change",
+            "duration": 0.2358560000000125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection",
+              "keyword-rank-batch, one result per keyword"
+            ],
+            "fullName": "change detection keyword-rank-batch, one result per keyword sees two keywords trading places, which a list of positions alone would miss",
+            "status": "passed",
+            "title": "sees two keywords trading places, which a list of positions alone would miss",
+            "duration": 0.1728530000000319,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection",
+              "keyword-rank-batch, one result per keyword"
+            ],
+            "fullName": "change detection keyword-rank-batch, one result per keyword names found, position and url when a keyword starts to rank",
+            "status": "passed",
+            "title": "names found, position and url when a keyword starts to rank",
+            "duration": 0.11255200000005061,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection",
+              "keyword-rank-batch, one result per keyword"
+            ],
+            "fullName": "change detection keyword-rank-batch, one result per keyword keeps keywords out of the field names, which alerts carry",
+            "status": "passed",
+            "title": "keeps keywords out of the field names, which alerts carry",
+            "duration": 0.08139699999992445,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection",
+              "keyword-rank-batch, one result per keyword"
+            ],
+            "fullName": "change detection keyword-rank-batch, one result per keyword runs at most hourly, like keyword-rank-check",
+            "status": "passed",
+            "title": "runs at most hourly, like keyword-rank-check",
+            "duration": 0.691330999999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what can be monitored"
+            ],
+            "fullName": "what can be monitored lists paid web tools only, none hourly-or-faster below the floor",
+            "status": "passed",
+            "title": "lists paid web tools only, none hourly-or-faster below the floor",
+            "duration": 0.4283509999997932,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what can be monitored"
+            ],
+            "fullName": "what can be monitored gives two slots in the same second different idempotency keys",
+            "status": "passed",
+            "title": "gives two slots in the same second different idempotency keys",
+            "duration": 0.16765600000007908,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alerts carry no output"
+            ],
+            "fullName": "alerts carry no output sends ids, the event and changed field names, never values",
+            "status": "passed",
+            "title": "sends ids, the event and changed field names, never values",
+            "duration": 0.2636640000000625,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bind shape of the scheduler's writes"
+            ],
+            "fullName": "bind shape of the scheduler's writes claim, cap skip and finish bind only strings, numbers and null",
+            "status": "passed",
+            "title": "claim, cap skip and finish bind only strings, numbers and null",
+            "duration": 3.4929020000001856,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bind shape of the scheduler's writes"
+            ],
+            "fullName": "bind shape of the scheduler's writes a settings change binds only strings, numbers and null, and never writes the agreed price",
+            "status": "passed",
+            "title": "a settings change binds only strings, numbers and null, and never writes the agreed price",
+            "duration": 25.528348999999935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch true means on, and only \"true\" is launched",
+            "status": "passed",
+            "title": "true means on, and only \"true\" is launched",
+            "duration": 0.30954799999994975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:00000000-0000-4000-8000-00000000000a means internal, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal:00000000-0000-4000-8000-00000000000a means internal, and only \"true\" is launched",
+            "duration": 0.1886979999999312,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:00000000-0000-4000-8000-00000000000a,00000000-0000-4000-8000-00000000000b means internal, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal:00000000-0000-4000-8000-00000000000a,00000000-0000-4000-8000-00000000000b means internal, and only \"true\" is launched",
+            "duration": 0.07437899999990805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal: 00000000-0000-4000-8000-00000000000A , 00000000-0000-4000-8000-00000000000b means internal, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal: 00000000-0000-4000-8000-00000000000A , 00000000-0000-4000-8000-00000000000b means internal, and only \"true\" is launched",
+            "duration": 0.1531119999999646,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch undefined means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "undefined means off, and only \"true\" is launched",
+            "duration": 0.06519800000000942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch  means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": " means off, and only \"true\" is launched",
+            "duration": 0.059685000000172295,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch false means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "false means off, and only \"true\" is launched",
+            "duration": 0.0532309999998688,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch TRUE means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "TRUE means off, and only \"true\" is launched",
+            "duration": 0.0667559999999412,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch 1 means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "1 means off, and only \"true\" is launched",
+            "duration": 0.05485199999998258,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal means off, and only \"true\" is launched",
+            "duration": 0.09668299999998453,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal: means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal: means off, and only \"true\" is launched",
+            "duration": 0.13988500000004933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:, means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal:, means off, and only \"true\" is launched",
+            "duration": 0.12266700000009223,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:00000000-0000-4000-8000-00000000000a, means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal:00000000-0000-4000-8000-00000000000a, means off, and only \"true\" is launched",
+            "duration": 0.06212900000014088,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:00000000-0000-4000-8000-00000000000a,nonsense means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal:00000000-0000-4000-8000-00000000000a,nonsense means off, and only \"true\" is launched",
+            "duration": 0.05223500000010972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:00000000-0000-4000-8000-00000000000a 00000000-0000-4000-8000-00000000000b means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal:00000000-0000-4000-8000-00000000000a 00000000-0000-4000-8000-00000000000b means off, and only \"true\" is launched",
+            "duration": 0.04880400000001828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:ops@strale.io means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal:ops@strale.io means off, and only \"true\" is launched",
+            "duration": 0.07942400000001726,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch Internal:00000000-0000-4000-8000-00000000000a means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "Internal:00000000-0000-4000-8000-00000000000a means off, and only \"true\" is launched",
+            "duration": 0.05749599999990096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch 00000000-0000-4000-8000-00000000000a means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "00000000-0000-4000-8000-00000000000a means off, and only \"true\" is launched",
+            "duration": 0.047184999999899446,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal00000000-0000-4000-8000-00000000000a means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal00000000-0000-4000-8000-00000000000a means off, and only \"true\" is launched",
+            "duration": 0.04730599999993501,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch lists the accounts let in, in the database's own spelling, and nobody otherwise",
+            "status": "passed",
+            "title": "lists the accounts let in, in the database's own spelling, and nobody otherwise",
+            "duration": 0.2067420000000766,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch claims runs and alerts only for the listed accounts in internal mode",
+            "status": "passed",
+            "title": "claims runs and alerts only for the listed accounts in internal mode",
+            "duration": 0.6389639999999872,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch claims nothing for anybody when it is internal",
+            "status": "passed",
+            "title": "claims nothing for anybody when it is internal",
+            "duration": 0.22153800000000956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch claims nothing for anybody when it is undefined",
+            "status": "passed",
+            "title": "claims nothing for anybody when it is undefined",
+            "duration": 0.13782100000003084,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch claims nothing for anybody when it is nonsense",
+            "status": "passed",
+            "title": "claims nothing for anybody when it is nonsense",
+            "duration": 0.18341199999986202,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch claims for every account once launched",
+            "status": "passed",
+            "title": "claims for every account once launched",
+            "duration": 0.23820100000011735,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the settings create and change share"
+            ],
+            "fullName": "the settings create and change share holds the interval to the tool's own minimum",
+            "status": "passed",
+            "title": "holds the interval to the tool's own minimum",
+            "duration": 0.24984900000004018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the settings create and change share"
+            ],
+            "fullName": "the settings create and change share holds the cap between one run's price and the ceiling",
+            "status": "passed",
+            "title": "holds the cap between one run's price and the ceiling",
+            "duration": 0.18430899999998474,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the settings create and change share"
+            ],
+            "fullName": "the settings create and change share limits the name",
+            "status": "passed",
+            "title": "limits the name",
+            "duration": 0.3711279999999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the settings create and change share"
+            ],
+            "fullName": "the settings create and change share refuses inputs Postgres cannot store, and only those",
+            "status": "passed",
+            "title": "refuses inputs Postgres cannot store, and only those",
+            "duration": 0.4404110000000401,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dark launch"
+            ],
+            "fullName": "dark launch answers 404 on every monitor route while the switch is off",
+            "status": "passed",
+            "title": "answers 404 on every monitor route while the switch is off",
+            "duration": 6.491264999999885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dark launch"
+            ],
+            "fullName": "dark launch does not start the scheduler while the switch is off",
+            "status": "passed",
+            "title": "does not start the scheduler while the switch is off",
+            "duration": 5.489898999999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020233120,
+        "endTime": 1798020233174.49,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts"
+      }
+    ]
+  }
+}

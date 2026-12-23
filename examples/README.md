@@ -7,7 +7,7 @@ enrichment column.
 
 | Example | Language | Shows | Auth |
 |---|---|---|---|
-| [`kyb-agent-langchain/`](./kyb-agent-langchain) | Python | `langchain-strale`'s `StraleToolkit` — 250+ capabilities as LangChain tools in one call | Strale API key + Anthropic API key |
+| [`kyb-agent-langchain/`](./kyb-agent-langchain) | Python | `langchain-strale`'s `StraleToolkit`: Strale tools as LangChain tools in one call | Strale API key + Anthropic API key |
 | [`compliance-check-claude-sdk/`](./compliance-check-claude-sdk) | TypeScript | `@anthropic-ai/claude-agent-sdk` custom tools wrapping the `straleio` SDK, printing the audit trail | Strale API key + Anthropic API key |
 | [`x402-autonomous-buyer/`](./x402-autonomous-buyer) | TypeScript | Zero-signup pay-per-call access via [x402](https://x402.org) — USDC on Base mainnet | Wallet private key only (no Strale account) |
 | [`clay-enrichment/`](./clay-enrichment) | Config only | Two Clay HTTP API enrichment columns: official registry status and VAT check per row | Strale API key |
@@ -20,9 +20,9 @@ actually installed and exercised while building these — see each README's
 
 ## No API key yet?
 
-Sign up at [strale.io/signup](https://strale.io/signup) for EUR 2.00 in
-free trial credit, no card required. Five capabilities also work with **no
-key at all**: `email-validate`, `dns-lookup`, `json-repair`,
+Sign up at [strale.io/signup](https://strale.io/signup); trial eligibility is
+determined at signup. Free-tier capabilities also work with **no key at all**,
+within a monthly per-IP allowance: `email-validate`, `dns-lookup`, `json-repair`,
 `url-to-markdown`, `iban-validate`, plus six crypto address validators
 (bitcoin/eth/solana/tron/dogecoin/xrp-address-validate) — call them via
 `POST /v1/do` with `max_price_cents: 0`, or through any of the examples
@@ -46,5 +46,4 @@ reasoning. If you're looking for the published SDKs and framework
 integrations themselves, they're in `packages/`:
 `packages/sdk-typescript` (`straleio` on npm), `packages/sdk-python`
 (`straleio` on PyPI), `packages/mcp-server` (`strale-mcp` on npm),
-`packages/langchain-strale`, `packages/crewai-strale`,
-`packages/semantic-kernel-strale`.
+`packages/langchain-strale`, `packages/crewai-strale`.

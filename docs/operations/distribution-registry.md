@@ -274,6 +274,12 @@ the M3 reconciliation batch from sources 6-8): 28 `registry-listing`, 12
 distribution:check` confirms these counts against the committed file at
 every run.
 
+**Updated 2026-12-23** by the weekly listings run
+(`handoff/_general/from-code/2026-12-23-weekly-listings.md`): 26 rows
+re-read or corrected against live pages and 6 live surfaces added. The counts
+above describe the September population; `npm run distribution:check` prints
+the current number.
+
 ## The check
 
 `scripts/distribution-lib.mjs` + `scripts/check-distribution.mjs`

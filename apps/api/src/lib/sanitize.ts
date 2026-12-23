@@ -8,6 +8,25 @@ import { sliceStorable } from "./storable-json.js";
 const NETWORK_ERROR_PATTERN =
   /\b(getaddrinfo|ENOTFOUND|ECONNRESET|ETIMEDOUT|ECONNREFUSED|EPIPE|EAI_AGAIN)\b/i;
 
+/**
+ * Strale's own fixed phrase for the caller's site not answering
+ * (upstream-result.ts targetUnavailable), in words instead of a resolver or
+ * socket code. The code made the canned branch below replace the whole message
+ * with "Service temporarily unreachable", so a buyer whose URL has a dead host
+ * name was told that Strale's service was down, and the failure digest could
+ * not say whose failure it was (2026-12-15 to 12-21: meta-extract 12,
+ * url-to-text 9, link-extract 6). Any other message carrying such a code still
+ * takes the canned branch.
+ */
+const TARGET_NOT_ANSWERING = /\bURL did not answer \((ENOTFOUND|ECONNRESET|EPIPE|ECONNREFUSED|ETIMEDOUT)\)(?:: its host name does not resolve)?/g;
+const TARGET_NOT_ANSWERING_WORDS: Record<string, string> = {
+  ENOTFOUND: "URL did not answer, its host name does not resolve",
+  ECONNRESET: "URL did not answer, the site closed the connection",
+  EPIPE: "URL did not answer, the site closed the connection",
+  ECONNREFUSED: "URL did not answer, the site refused the connection",
+  ETIMEDOUT: "URL did not answer, the connection timed out",
+};
+
 const URL_PATTERN =
   /https?:\/\/[^\s,)]+/gi;
 
@@ -222,7 +241,8 @@ export function sanitizeFailureReason(raw: string | null): string {
 
   // Strip stack traces first: they can contain both hostnames and the network
   // tokens the branches test for, and none of it should influence either.
-  let msg = raw.replace(STACK_TRACE_PATTERN, "");
+  let msg = raw.replace(STACK_TRACE_PATTERN, "")
+    .replace(TARGET_NOT_ANSWERING, (_, code: string) => TARGET_NOT_ANSWERING_WORDS[code]!);
 
   if (NETWORK_ERROR_PATTERN.test(msg)) {
     msg = `${namePrefix(msg)}Service temporarily unreachable`;

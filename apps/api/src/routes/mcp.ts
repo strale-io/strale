@@ -47,6 +47,8 @@ import { authenticateApiKey } from "../lib/api-keys.js";
 import { readBearer } from "../lib/bearer-placeholder.js";
 import { clientIpFromHeaders } from "../lib/client-ip.js";
 import { web3AssuranceEnabled } from "../web3-assurance/enabled.js";
+import { monitorsLaunched } from "../lib/monitors/config.js";
+import { registerMonitorTools } from "../lib/monitors/mcp-tools.js";
 
 // ─── Config ─────────────────────────────────────────────────────────────────
 
@@ -369,6 +371,9 @@ async function handleStatelessRequest(
     registerEntryPointTools(server, entry, capabilities, clientOpts);
   } else {
     registerStraleTools(server, capabilities, solutions, clientOpts, trustData, solutionTrustData);
+    // Broad server only: the Claude connector and the narrow entry points keep
+    // their own tool sets (docs/strategy/2026-12-22-paid-monitors-design.md).
+    if (!connector && monitorsLaunched()) registerMonitorTools(server, capabilities, clientOpts);
   }
 
   const transport = new WebStandardStreamableHTTPServerTransport({

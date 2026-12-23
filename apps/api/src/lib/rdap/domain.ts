@@ -96,6 +96,15 @@ function registrarName(entities: RdapEntity[] | undefined): string | null {
   return typeof fn === "string" && fn.trim() ? fn.trim() : registrar.handle?.trim() || null;
 }
 
+/** The wait a registry asked for (Retry-After: seconds or an HTTP date), or null when it named none we can use. */
+function retryAfterSeconds(header: string | null): number | null {
+  const value = header?.trim() ?? "";
+  if (/^\d+$/.test(value)) return Number(value) > 0 ? Number(value) : null;
+  if (!/[a-z]/i.test(value)) return null;
+  const seconds = Math.ceil((Date.parse(value) - Date.now()) / 1000);
+  return seconds > 0 ? seconds : null;
+}
+
 export async function lookupRdapDomain(base: string, domain: string): Promise<RdapDomainResult> {
   const url = new URL(`domain/${encodeURIComponent(domain)}`, base);
   const response = await safeFetch(url, {
@@ -109,7 +118,9 @@ export async function lookupRdapDomain(base: string, domain: string): Promise<Rd
   }
   if (!response.ok) {
     await discardBody(response, "RDAP registry error");
-    throw new Error(`RDAP registry ${host} returned HTTP ${response.status}`);
+    throw Object.assign(new Error(`RDAP registry ${host} returned HTTP ${response.status}`), {
+      retryAfterSeconds: retryAfterSeconds(response.headers.get("retry-after")),
+    });
   }
 
   const document = await readJsonWithLimit<RdapDomainDocument>(response, MAX_WHOIS_RESPONSE_BYTES, "rdap_response", "the registry RDAP response is");
