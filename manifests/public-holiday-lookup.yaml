@@ -149,7 +149,7 @@ output_schema:
       source_url: https://www.riksbank.se/globalassets/media/rix/villkor-for-rix-och-penningpolitiska-instrument.pdf
       checked_on: '2026-12-23'
       unsettled_dates: []
-      note: "The weekdays of SE 2027 were checked against the official list named in source (bank closing days). Listed here and not on the official list: 2027-05-07. A holiday declared after checked_on can be missing."
+      note: "The weekdays of SE 2027 were checked against the official list named in source (bank closing days). Listed here and not on the official list: 2027-05-07. A holiday declared after checked_on can be missing. The dates follow from the rule in the two texts, not from a published list. The 2026 dates equal the European Medicines Agency's list."
   properties:
     holidays:
       type: array

@@ -83,10 +83,10 @@ limitations:
   - title: What counts as a day off
     text: >-
       A day off is a day the official list for that country names. The lists differ in kind: public holidays in most
-      countries, bank closing days in Brazil, Denmark, Japan, Mexico and Sweden, and federal holidays in Canada and the
-      United States. A day that only banks, offices or some employers keep, and on which sources differ, is refused and not
-      charged: for example Good Friday in Austria and Belgium, Carnival in Portugal, 5 May in the Netherlands and Christmas
-      Eve in Norway. So is a date whose next or previous business day depends on it. Saturdays and Sundays are days off,
+      countries, bank closing days in Brazil, Denmark, Japan and Sweden, federal holidays in Canada and the United States, and in Macao
+      the days every employer must give. A day that only banks, offices or some employers keep, and on which sources differ, is refused and not
+      charged: for example Good Friday in Austria and Belgium, Carnival in Portugal, Good Friday and 5 May in the Netherlands
+      and Christmas Eve in Norway. So is a date whose next or previous business day depends on it. Saturdays and Sundays are days off,
       except the ones China makes working days.
     category: accuracy
     severity: warning
@@ -94,8 +94,9 @@ limitations:
     text: >-
       Where a country's regions differ on a date, or on the next or previous business day, and no region is sent, the date
       is refused and not charged. A region is answered only when its own list was checked. The United States is answered by
-      its federal holidays, Canada by its federal ones, and Italy by its national list without patron-saint days. Holidays of
-      a single town are not known; Spain's municipalities add two a year.
+      its federal holidays, Canada by its federal ones, and Italy by its national list without patron-saint days. Holidays
+      of a single town are mostly not known; Spain's municipalities add two a year. In Queensland and New South Wales the days
+      on which a district has its own public holiday are refused, and in Queensland they are many.
     category: accuracy
     severity: warning
   - title: Later changes

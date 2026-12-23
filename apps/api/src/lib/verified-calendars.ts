@@ -12,8 +12,15 @@
  * - closed: weekdays the source has as days off, per year.
  * - open_weekend: weekend days the source makes working days.
  * - regional (whole-country entries): days off in some regions only.
- * - unsettled: days on which sources differ, or that no source settles. The
- *   tool refuses them, whatever the table says.
+ * - unsettled: days on which sources differ, that no source settles, or that
+ *   are a day off in part of the place or for some employers only. The tool
+ *   refuses them, whatever the table says.
+ * - settled (entries with unsettled days): the holidays its closed days fall on,
+ *   by the table's names. List one only after checking that no reason under
+ *   unsettled applies to it: if the employer decides on one day and the same
+ *   rule covers another, both are unsettled.
+ * - urls: the page for one year, where url does not hold it.
+ * - note: what the source says that the dates do not show. Answers carry it.
  * verified-calendars.test.ts compares every day with the table, so an entry
  * the table does not match fails there.
  */
@@ -34,10 +41,12 @@ export interface VerifiedCalendar {
   basis: string;
   source: string;
   url: string;
+  urls?: PerYear;
   closed: PerYear;
   open_weekend?: PerYear;
   regional?: PerYear;
   unsettled?: Readonly<Record<string, string>>;
+  settled?: readonly string[];
   note?: string;
 }
 
@@ -62,6 +71,9 @@ export function verifiedRegions(country: string, year?: number): string[] {
     .filter((r, i, all) => all.indexOf(r) === i)
     .sort();
 }
+
+/** The page that holds an entry's dates for a year. */
+export const sourceUrl = (c: VerifiedCalendar, year: number): string => c.urls?.[year] ?? c.url;
 
 const span = (c: { from: number; to: number }) => (c.from === c.to ? `${c.from}` : `${c.from}-${c.to}`);
 
@@ -133,18 +145,19 @@ export function officialCheck(country: string, year: number): OfficialCheck {
   return {
     checked: true,
     source: entry.source,
-    source_url: entry.url,
+    source_url: sourceUrl(entry, year),
     checked_on: data.read,
     unsettled_dates: unsettled,
     note:
       `The weekdays of ${country} ${year} were checked against the official list named in source (${entry.basis}).` +
-      (unsettled.length > 0 ? " On the dates in unsettled_dates the sources differ, or this list differs from the official one." : "") +
+      (unsettled.length > 0 ? " On the dates in unsettled_dates the sources differ, this list differs from the official one, or the day is a day off for some only." : "") +
       (listed.some((h) => !h.global)
         ? ` Days kept in some regions only were ${regions.length > 0 ? `checked for these regions alone: ${regions.join(", ")}` : "not checked"}.`
         : "") +
       (missing.length > 0 ? ` Closed on the official list and missing here: ${missing.join(", ")}.` : "") +
       (extra.length > 0 ? ` Listed here and not on the official list: ${extra.join(", ")}.` : "") +
-      " A holiday declared after checked_on can be missing.",
+      " A holiday declared after checked_on can be missing." +
+      (entry.note ? ` ${entry.note}` : ""),
   };
 }
 

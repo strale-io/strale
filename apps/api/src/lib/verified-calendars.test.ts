@@ -66,6 +66,10 @@ describe("checked calendars", () => {
       expect(c.url, label(c)).toMatch(/^https?:\/\/\S+$/);
       expect(c.basis, label(c)).not.toBe("");
       const years = Array.from({ length: c.to - c.from + 1 }, (_, i) => String(c.from + i));
+      for (const [y, url] of Object.entries(c.urls ?? {})) {
+        expect(years, label(c)).toContain(y);
+        expect(url, label(c)).toMatch(/^https:\/\/\S+$/);
+      }
       expect(Object.keys(c.closed), label(c)).toEqual(years);
       for (const date of [...datesOf(c.closed), ...datesOf(c.open_weekend), ...datesOf(c.regional), ...Object.keys(c.unsettled ?? {})]) {
         expect(new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10), label(c)).toBe(date);
@@ -82,6 +86,49 @@ describe("checked calendars", () => {
         }
       }
     }
+  });
+
+  // Found dead on 2026-12-23, when each was printed in paid answers. The pages themselves are read by a person, not by this test.
+  it("prints none of the links that were found dead", () => {
+    const links = VERIFIED_CALENDARS.flatMap((c) => [c.url, ...Object.values(c.urls ?? {})]);
+    for (const dead of [
+      "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+      "https://www.berlin.de/sen/inneres/buerger-und-staat/feiertage/",
+      "https://www.stmi.bayern.de/suv/bayern/feiertage/",
+    ]) expect(links).not.toContain(dead);
+  });
+
+  /**
+   * Dutch Good Friday was answered as a day off while 5 May was refused because
+   * the employer decides, which holds for both. An entry that refuses a day has
+   * to name the holidays it does not refuse, so that each is held against the
+   * same reasons; and one holiday may not be both.
+   */
+  it("treats a holiday by one rule in an entry: refused in every year, or named as settled", () => {
+    // Refused in one year for a reason of that year alone.
+    const ONE_YEAR = [
+      "CA 2027-12-27", "CA 2027-12-28", // Christmas on a weekend: the substitute days are not announced
+      "SI 2026-04-27", // left out of one of the two lists for 2026
+      "ES-CT 2027-03-29", // Easter Monday, not kept in the Aran valley in 2027
+    ];
+    const names = (c: VerifiedCalendar, date: string) =>
+      businessCalendar(c.country, [Number(date.slice(0, 4))])!.days
+        .filter((d) => d.date === date && (d.regions === null || c.regions?.some((r) => d.regions!.includes(r))))
+        .map((d) => d.name.replace(/ \((observed|substituted from .*)\)$/, ""));
+    const unnamed: string[] = [];
+    const both: string[] = [];
+    for (const c of VERIFIED_CALENDARS) {
+      expect(c.settled !== undefined, `${label(c)}: settled goes with unsettled`).toBe(c.unsettled !== undefined);
+      if (!c.settled) continue;
+      const place = `${c.country}${c.regions ? `-${c.regions.join("/")}` : ""}`;
+      const used = datesOf(c.closed).flatMap((d) => names(c, d).map((name) => ({ d, name })));
+      unnamed.push(...used.filter((u) => !c.settled!.includes(u.name)).map((u) => `${place} ${u.d} ${u.name}`));
+      expect(c.settled.filter((s) => !used.some((u) => u.name === s)), `${place}: settled, but no closed day`).toEqual([]);
+      both.push(...Object.keys(c.unsettled!).filter((d) => names(c, d).some((n) => c.settled!.includes(n))).map((d) => `${place} ${d}`));
+    }
+    expect(unnamed).toEqual([]);
+    expect(both.sort()).toEqual([...ONE_YEAR].sort());
+    expect(verifiedCalendar("NL", 2026)!.settled).not.toContain("Good Friday");
   });
 
   it("holds no country whose weekend is not confirmed, nor a year before its weekend took effect", () => {
@@ -117,7 +164,11 @@ describe("what the tools say about the list", () => {
 
   it("names the source of a checked list, and the dates it leaves open", () => {
     expect(officialCheck("SE", 2026)).toMatchObject({ checked: true, source: expect.stringContaining("Riksbank"), checked_on: "2026-12-23", unsettled_dates: [] });
-    expect(officialCheck("NL", 2027)).toMatchObject({ checked: true, unsettled_dates: ["2027-05-05"] });
+    expect(officialCheck("NL", 2027)).toMatchObject({ checked: true, unsettled_dates: ["2027-03-26", "2027-05-05"] });
+    // The two lists of a country can be on two pages: the link is the one for the year asked about.
+    expect(officialCheck("CA", 2026).source_url).toContain("canada.ca");
+    expect(officialCheck("CA", 2027).source_url).toContain("bankofcanada.ca");
+    expect(officialCheck("IT", 2027).note).toContain("patron-saint days are not included");
     expect(officialCheck("US", 2026).note).toContain("Days kept in some regions only were not checked");
     expect(officialCheck("PL", 2026).note).not.toMatch(/regions|Listed here|missing here/);
   });

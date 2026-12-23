@@ -13,8 +13,12 @@
  * - Morocco, 1 January and the second days of the Eids and the Prophet's
  *   Birthday: a day off in the administration, but 1 January is not in the
  *   private-sector list of decree 2.04.426 (adala.justice.gov.ma).
- * - Netherlands, 5 May: no law makes it a day off; the collective agreement or
- *   the employer decides (rijksoverheid.nl).
+ * - Netherlands, Good Friday and 5 May: no law makes them a day off; the
+ *   collective agreement or the employer decides (rijksoverheid.nl). The table
+ *   has Good Friday as a public holiday, so verified-calendars.json refuses it.
+ * - Macao, the public holidays that are not marked obligatory, and the rest days
+ *   and afternoons off of public employees: a private employer need not give
+ *   them (Law 7/2008, article 44; gov.mo, lists for 2024 to 2027).
  * - United Arab Emirates, days given to federal staff only.
  *
  * A bank holiday that is not also a public holiday is one of these days too:
@@ -55,9 +59,6 @@ export const DAY_DECISIONS: readonly DayDecision[] = [
   { country: "ID", kind: "Authorities", off: true, since: "2026-01-01", source: "Joint leave days: Bank Indonesia's settlement and clearing systems are closed on them (bi.go.id, press releases of March and December 2026)" },
   { country: "IN", kind: "Optional", off: false, since: "2026-01-01", source: "Department of Personnel and Training, holiday memoranda for 2026 and 2027: restricted holidays, offices stay open and each employee may choose two" },
   { country: "JP", kind: "Bank", off: true, source: "Order for Enforcement of the Banking Act, article 5: bank holidays are the national holidays, 31 December to 3 January and Saturdays (laws.e-gov.go.jp); government offices keep the same days" },
-  { country: "MO", kind: "Authorities", off: true, since: "2001-01-01", source: "Public holidays and compensatory rest days: gov.mo, lists for 2024 to 2027" },
-  { country: "MO", kind: "Optional", off: true, since: "2001-01-01", source: "Public holidays: gov.mo, lists for 2024 to 2027" },
-  { country: "MO", kind: "half_day", off: false, since: "2001-01-01", source: "Afternoons off in public offices only, which are open in the morning: gov.mo, lists for 2024 to 2027" },
   { country: "SE", kind: "Optional", off: false, source: RIKSBANK },
   { country: "SE", kind: "half_day", off: false, source: RIKSBANK },
   { country: "US", kind: "Authorities", names: ["Birthday of Martin Luther King, Jr."], off: true, source: FEDERAL_US },

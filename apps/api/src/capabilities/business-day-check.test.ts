@@ -69,7 +69,7 @@ describe("business-day-check answers", () => {
 
   it.each([
     ["GB", "2026-12-25", "Christmas Day"],
-    ["NL", "2026-04-03", "Good Friday"],
+    ["NL", "2026-04-27", "King's Day"],
     ["CA", "2026-05-18", "Victoria Day"],
     ["CA", "2026-10-12", "Thanksgiving Day"],
     ["BR", "2026-02-17", "Carnival"],
@@ -125,7 +125,7 @@ describe("regions", () => {
   it.each([
     ["DE", "2026-06-04", "Corpus Christi"], // six of sixteen states
     ["GB", "2026-08-03", "Summer Bank Holiday"],
-    ["FR", "2026-04-03", "Good Friday"],
+    ["FR", "2029-12-26", "Saint Stephen's Day"],
     ["ES", "2026-04-02", "Maundy Thursday"],
     ["NZ", "2026-01-26", "Auckland Anniversary Day"],
   ])("%s %s is refused without a region, and names %s", async (cc, date, name) => {
@@ -142,7 +142,7 @@ describe("regions", () => {
     ["DE", "BW", "2026-06-04", false], ["DE", "BY", "2026-06-04", false], ["DE", "HE", "2026-06-04", false], ["DE", "BE", "2026-06-04", true],
     ["DE", "BE", "2027-03-08", false], ["DE", "HE", "2027-03-08", true],
     ["GB", "SCT", "2026-08-03", false], ["GB", "ENG", "2026-08-03", true],
-    ["FR", "57", "2026-04-03", false], ["AU", "WA", "2026-03-02", false], ["AU", "NSW", "2026-03-02", true],
+    ["FR", "57", "2029-12-26", false], ["AU", "WA", "2026-03-02", false], ["AU", "NSW", "2026-03-02", true],
     ["ES", "CT", "2026-04-02", true], ["ES", "AN", "2026-04-02", false],
   ])("%s-%s %s: business day %s", async (cc, region, date, expected) => {
     expect(await run(cc, date, region)).toMatchObject({ region, is_business_day: expected });
@@ -278,8 +278,27 @@ describe("days off for some only: decided with a source, or refused", () => {
   it.each([
     ["NL", "2026-05-05", "no law makes it a day off"], ["PT", "2026-02-17", "Carnival is optional"], ["AT", "2026-04-03", "not on the public holiday list"],
     ["IT", "2026-06-29", "patron saint's day of Rome"],
+    ["NL", "2026-04-03", "no law makes it a day off"], ["NL", "2027-03-26", "no law makes it a day off"],
+    ["CA", "2026-04-06", "Easter Monday is on the Canada Revenue Agency's list"], ["CA", "2027-03-29", "Easter Monday is on"],
+    ["FR", "2026-04-03", "only in some municipalities of Alsace and Moselle"],
+    ["MO", "2026-12-25", "private employers need not give"], ["MO", "2026-04-07", "public employees only"], ["MO", "2026-12-31", "an afternoon off for public employees"],
+    ["IS", "2026-12-24", "on the European Medicines Agency's list, but a day off only from 1 pm"], ["IS", "2027-12-31", "on the European Medicines Agency's list"],
+    ["CY", "2026-12-24", "on the European Medicines Agency's list, but only an optional day off"], ["CY", "2027-12-24", "on the European Medicines Agency's list"],
+    ["IE", "2026-04-03", "on the European Medicines Agency's list, but not on the Official Journal's"], ["IE", "2027-03-26", "days that are not public holidays"],
   ])("%s %s is refused, and says why: %s", async (cc, date, why) => {
     await expectRefusal(cc, date, new RegExp(`^'date' must be a day whose answer is settled for ${cc}: ${date} \\(.*${why}.*a day off for some and a working day for others`));
+  });
+
+  // A day off in part of the region: other districts have another day, or none.
+  it.each([
+    ["AU", "WA", "2026-08-03", "in Karratha and Port Hedland only"], ["AU", "WA", "2026-09-28", "except in Karratha and Port Hedland"],
+    ["AU", "WA", "2027-09-27", "not announced yet"], ["AU", "WA", "2027-08-02", "may become the King's Birthday"], ["AU", "WA", "2027-08-09", "may become the King's Birthday"],
+    ["AU", "NSW", "2026-11-03", "in one district only, for part of the day"], ["AU", "NSW", "2027-05-12", "in one district only"],
+    ["AU", "QLD", "2026-07-06", "a show holiday"], ["AU", "QLD", "2026-08-12", "the Brisbane area only"],
+    ["NZ", "OTA", "2026-03-23", "employment agreement or on custom"], ["NZ", "WTC", "2027-11-29", "varies in the rest of the region"],
+    ["FR", "57", "2027-03-26", "only in municipalities with a Protestant or shared church"],
+  ])("%s-%s %s is refused, and says why: %s", async (cc, region, date, why) => {
+    await expectRefusal(cc, date, new RegExp(`settled for ${cc}-${region}: ${date} \\(.*${why}`), region);
   });
 
   it("refuses a date whose next or previous business day walks over one", async () => {
@@ -328,7 +347,13 @@ describe("business-day-check refusals: unbilled, not counted against the tool", 
 
   it("names the official list its answer was compared with", async () => {
     const { provenance } = await check({ country_code: "AU", date: "2026-06-03", region: "WA" });
-    expect(provenance).toMatchObject({ license: "MIT", source_note: expect.stringMatching(/^Calendar of AU-WA for 2026 compared on 2026-12-23 with the official list: .*wa\.gov\.au/) });
+    expect(provenance).toMatchObject({ license: "MIT", source_note: expect.stringMatching(/^Calendar of AU-WA for 2026 compared on 2026-12-23 with the official list of public holidays: .*wa\.gov\.au.*In 2027 some regional areas/) });
+    const at = async (country_code: string, date: string) => (await check({ country_code, date })).provenance.source_note;
+    // The page printed is the one for the year asked about, and the notes say what the dates leave out.
+    expect(await at("PL", "2026-06-03")).toContain("ctis-year-2026_en.pdf");
+    expect(await at("PL", "2027-06-03")).toContain("ctis-2027_en.pdf");
+    expect(await at("ES", "2026-07-08")).toContain("Each municipality has up to two local holidays a year, which are not included.");
+    expect(await at("HK", "2026-06-03")).toContain("Employers must give only the statutory holidays");
   });
 
   it("refuses a region outside its own checked years", async () => {

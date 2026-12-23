@@ -15,7 +15,8 @@ Intent: move four tools to sources whose terms cover paid use, and add the licen
 - **Refusals in the holiday tools**, all unbilled. A country is a two-letter code or an exact country name; the old guess read "Austria" as Australia and "in Germany" as India. `business-day-check` also refuses dates that do not exist, such as 30 February.
 - **`business-day-check` answers only for checked calendars.** The bundled table can lack a day a government or central bank closes, and nothing in it says so. So the tool answers only for the countries, regions and years in `apps/api/src/lib/verified-calendars.json`: 40 countries, mostly 2026 and 2027, each with its official closing days, source and link. Everything else is refused, unbilled, and so is a date whose next or previous business day falls outside the checked years.
   - `verified-calendars.test.ts` compares the table with the stored list for every day of every entry, so an entry cannot be added without its official dates.
-  - Days on which two official lists differ, or the table and the list do, are stored as `unsettled` with a reason and refused.
+  - Days on which two official lists differ, or the table and the list do, or that are off in part of the place or for some employers only, are stored as `unsettled` with a reason and refused. Such an entry also names the holidays it does not refuse (`settled`), and a test fails when one holiday is both.
+  - The answer names what the list is a list of, links the page for the year asked about, and carries the entry's note.
   - Where a country's regions differ on the date, or on the walk, the tool asks for `region` and answers only checked ones. Written exceptions: US, IT, FR, FI (`REGION_DECISIONS`).
   - A weekday that is not a public holiday counts only by a written decision per country in `business-day-decisions.ts`. That now covers bank-only days too: Japan's count, 17 other countries have a line in `BANK_DAYS_REFUSED`.
 - **The two list tools answer for all countries and say what was checked.** Each answer carries `official_check`: whether that country and year were compared with an official list, the source, the dates left open, and a sentence. For an unchecked list the sentence says a missing date is "not in our list", which does not show that it is a working day.
@@ -23,11 +24,103 @@ Intent: move four tools to sources whose terms cover paid use, and add the licen
 
 ## Test runs
 
-The checked-calendar tests against the previous code and against this one: `archive/receipts/2026-12-23-test-run-verified-calendars-r2-before.json` and `archive/receipts/2026-12-23-test-run-verified-calendars-r2-after.json`. The pair without `r2` is the same run one commit earlier, with one test fewer.
+The checked-calendar tests against the previous code and against this one: `archive/receipts/2026-12-23-test-run-verified-calendars-r2-before.json` and `archive/receipts/2026-12-23-test-run-verified-calendars-r2-after.json`. The pair without `r2` is the same run one commit earlier, with one test fewer. The pair with `r3` is for the corrections in the table below: 2026-12-23-test-run-verified-calendars-r3-before.json has the new tests against the code and list of 09fa3ebc, 2026-12-23-test-run-verified-calendars-r3-after.json against these.
+
+## Every entry against its source, 2026-12-23
+
+All 79 entries were read again for three faults: a link that does not open, an exception on the cited page that a flat answer hides, and two days of one country treated by different rules. "Flat" means answered yes or no without a reservation; "refused" is unbilled and names the reason.
+
+| Entry | Link opens and is the list | Exceptions named on the page | What the tool answers |
+|---|---|---|---|
+| AT 2026-2027 | yes: EMA 2026 and 2027 (2027 link replaced, the old one was 404) | none: a plain list of dates | Good Friday, 24 and 31 Dec refused, each with its reason; the rest flat |
+| AU-NSW 2026-2027 | yes, with its page of local public holidays | 31 local public holidays, in one district each, most for part of the day; a holiday for banks only | all of these refused (new) |
+| AU-QLD 2026-2027 | yes, with its pages of show days and special holidays | 89 show days, public holidays by district (two are Brisbane's); 102 special ("bank") holidays, which the page says are not public holidays; Christmas Eve from 6 pm | show days refused (87 new) and Christmas Eve; special holidays are not refused, the answer says they are not included |
+| AU-SA 2026-2027 | yes | 24 and 31 Dec are part-day evenings | the evenings refused; the rest flat |
+| AU-WA 2026-2027 | yes | Karratha and Port Hedland keep the King's Birthday on 2026-08-03, not 2026-09-28; the 2027 dates of regional areas come later | both 2026 dates, 2027-09-27, 2027-08-02 and 2027-08-09 refused (new); note on 2027 |
+| BE 2026-2027 | yes: EMA 2026 and 2027 (2027 link replaced, the old one was 404) | none: a plain list of dates | Good Friday, the Friday after Ascension, 2026-11-02 refused, each with its reason; the rest flat |
+| BR 2022-2030 | yes: the central bank's rule | none; states and municipalities add their own (not on the page) | flat, with a note |
+| CA 2026-2027 | yes, through the web-fetch agent only (curl fails); 2027 is the Bank of Canada's page, now linked | Easter Monday is on the Revenue Agency's list; days of Quebec and "excluding Quebec"; the Bank's page marks provincial days | Easter Monday refused in both years (new), with a note; 27 and 28 Dec 2027 refused |
+| CN 2026-2027 | yes: both years, 2026 now linked too | weekend days worked in exchange | flat, the worked weekends included |
+| CY 2026-2027 | yes: EMA 2026 and 2027 (2027 link replaced, the old one was 404) | none: a plain list of dates; Christmas Eve is on it | Easter Tuesday and 24 Dec refused; the reason for 24 Dec corrected |
+| CZ 2026-2027 | yes: EMA 2026 and 2027 (2027 link replaced, the old one was 404) | none: a plain list of dates | flat |
+| DE 2026-2027 | yes: EMA 2026 and 2027 (2027 link replaced, the old one was 404) | state holidays are not on it | state days asked for by region; the nine national days flat |
+| DE-BE 2026-2027 | yes: berlin.de page with both years (replaced, the old one was 404) | none | flat |
+| DE-BW 2026-2027 | yes | none that falls on a weekday | flat |
+| DE-BY 2026-2027 | yes: replaced, the old one was 404 | 15 Aug in mainly Catholic municipalities, 8 Aug in Augsburg: all on weekends | flat, with a note |
+| DE-HE 2026-2027 | yes | none | flat |
+| DK 2026-2027 | yes | none: closing days of Danish banks | flat; the answer says "bank closing days" |
+| EE 2026-2027 | yes: EMA 2026 and 2027 (2027 link replaced, the old one was 404) | none: a plain list of dates | flat |
+| ES 2026-2027 | yes: both years' orders in the BOE | up to two local days in each municipality; days of single regions and islands, and of the Aran valley | regional days asked for or refused; the rest flat, with a note |
+| ES-AN 2026-2027 | yes: both years' orders in the BOE | up to two local days in each municipality | flat, with a note |
+| ES-AR 2026-2027 | yes: both years' orders in the BOE | up to two local days in each municipality | flat, with a note |
+| ES-AS 2026-2027 | yes: both years' orders in the BOE | up to two local days in each municipality | flat, with a note |
+| ES-CB 2026-2027 | yes: both years' orders in the BOE | up to two local days in each municipality | flat, with a note |
+| ES-CL 2026-2027 | yes: both years' orders in the BOE | up to two local days in each municipality | flat, with a note |
+| ES-CM 2026-2027 | yes: both years' orders in the BOE | up to two local days in each municipality | flat, with a note |
+| ES-CT 2026-2027 | yes: both years' orders in the BOE | up to two local days in each municipality; the Aran valley keeps its own days | 17 June and 2027-03-29 refused; the rest flat, with a note |
+| ES-EX 2026 | yes: the 2026 order in the BOE | up to two local days in each municipality | flat, with a note |
+| ES-GA 2026 | yes: the 2026 order in the BOE | up to two local days in each municipality | flat, with a note |
+| ES-IB 2026-2027 | yes: both years' orders in the BOE | up to two local days in each municipality | flat, with a note |
+| ES-MC 2026-2027 | yes: both years' orders in the BOE | up to two local days in each municipality | flat, with a note |
+| ES-MD 2026 | yes: the 2026 order in the BOE | up to two local days in each municipality | flat, with a note |
+| ES-PV 2026 | yes: the 2026 order in the BOE | up to two local days in each municipality | flat, with a note |
+| ES-RI 2026-2027 | yes: both years' orders in the BOE | up to two local days in each municipality | flat, with a note |
+| ES-VC 2026 | yes: the 2026 order in the BOE | up to two local days in each municipality | flat, with a note |
+| FI 2026-2027 | yes: EMA 2026 and 2027 (2027 link replaced, the old one was 404) | none: a plain list of dates | flat |
+| FR 2021-2030 | yes | the page leaves out the overseas territories; service-public.fr: Good Friday only in communes with a Protestant or shared church | Good Friday refused 2021 to 2030 (new); 26 Dec asked for by region |
+| FR-57/6AE 2021-2030 | yes | service-public.fr: Good Friday only in communes with a Protestant or shared church | Good Friday refused 2021 to 2030 (new; it was flat) |
+| GB 2021-2029 | yes | gov.uk: an employer need not give paid leave on a bank holiday | flat, with a note; days of some nations asked for by region |
+| GB-ENG 2021-2029 | yes | as GB | flat, with a note |
+| GB-NIR 2021-2029 | yes | as GB | flat, with a note |
+| GB-SCT 2021-2029 | yes | as GB; Scottish towns' own days not checked (mygov.scot did not open) | flat, with a note |
+| GB-WLS 2021-2029 | yes | as GB | flat, with a note |
+| GR 2026 | yes: EMA 2026, now the link; the EUR-Lex page cited before was not checked (empty answer) | none: a plain list of dates | 24 and 31 Dec refused, each with its reason; the rest flat |
+| HK 2024-2027 | yes: the four yearly pages, now linked | general holidays bind banks, schools and public offices; employers must give the shorter statutory list (legco.gov.hk) | flat, with a note |
+| HR 2026-2027 | yes: EMA 2026 and 2027 (2027 link replaced, the old one was 404) | none: a plain list of dates | flat |
+| IE 2026-2027 | yes: EMA 2026 and 2027 (2027 link replaced, the old one was 404) | days on which the Irish medicines authority is closed are listed among the public holidays | Good Friday and 24, 27 to 31 Dec (where listed) refused; reasons corrected |
+| IS 2026-2027 | yes: EMA 2026 and 2027 (2027 link replaced, the old one was 404) | none: a plain list of dates; 24 and 31 Dec are on it | 24 and 31 Dec refused; reason corrected |
+| IT 2026-2027 | yes: EMA 2026 and 2027 (2027 link replaced, the old one was 404) | Rome's patron-saint day is listed as if national | 29 June refused; the answer says city saints' days are not included |
+| JP 2021-2027 | yes | none; the bank closing days follow from the Banking Act order, not on the page | flat; the answer says "bank closing days" |
+| LT 2026-2027 | yes: EMA 2026 and 2027 (2027 link replaced, the old one was 404) | none: a plain list of dates | flat |
+| LU 2026-2027 | yes: EMA 2026 and 2027 (2027 link replaced, the old one was 404) | none: a plain list of dates | Good Friday, 24 and 31 Dec refused, each with its reason; the rest flat |
+| LV 2026-2027 | yes: EMA 2026 and 2027 (2027 link replaced, the old one was 404) | the 2026 list has days moved in the public sector | the moved days of 2026 refused, each with its reason; the rest flat |
+| MO 2024-2027 | yes: the four yearly pages, now linked | only starred days are obligatory for private employers; rest days and afternoons off are for public employees | only starred days flat; the other 27 holidays, 23 rest days and 8 afternoons refused (new; most were flat) |
+| MT 2026-2027 | yes: EMA 2026 and 2027 (2027 link replaced, the old one was 404) | none: a plain list of dates | flat |
+| MX 2026-2027 | yes: the 2027 notice; the 2026 one, now linked | closing days of financial institutions, more than the statutory holidays | bank-only days refused; the answer now says "statutory holidays on which banks close" |
+| NL 2026-2027 | yes: EMA 2026 and 2027 (2027 link replaced, the old one was 404); also rijksoverheid.nl on each feast day | no law gives any feast day off; most staff work on Good Friday; 5 May is up to the employer | Good Friday and 5 May refused in both years; the others flat, with a note |
+| NO 2026-2027 | yes: Norges Bank; EMA 2026 and 2027 | the settlement system also closes on 24 Dec; EMA lists that day for 2026 only | 24 Dec refused, reason for 2026 corrected; the rest flat |
+| NZ 2026-2027 | yes | anniversary days by region; holidays on a weekend are moved only for some | anniversary days asked for by region |
+| NZ-AUK 2026-2027 | yes | check the date with the local council | flat, with a note |
+| NZ-CAN 2026-2027 | yes | check the date with the local council | flat, with a note |
+| NZ-CIT 2026-2027 | yes | check the date with the local council | flat, with a note |
+| NZ-HKB 2026-2027 | yes | check the date with the local council | flat, with a note |
+| NZ-MBH 2026-2027 | yes | check the date with the local council | flat, with a note |
+| NZ-NSN 2026-2027 | yes | check the date with the local council | flat, with a note |
+| NZ-OTA 2026-2027 | yes | Otago has no single day; employment agreement or custom decides | Otago Anniversary Day refused (new) |
+| NZ-STL 2026-2027 | yes | "normally" Easter Tuesday; check the date with the local council | flat, with a note |
+| NZ-South Canterbury 2026-2027 | yes | check the date with the local council | flat, with a note |
+| NZ-TKI 2026-2027 | yes | check the date with the local council | flat, with a note |
+| NZ-WGN 2026-2027 | yes | check the date with the local council | flat, with a note |
+| NZ-WTC 2026-2027 | yes | the day varies in Westland; Greymouth keeps the official one | the anniversary day refused (new) |
+| PL 2026-2027 | yes: EMA 2026 and 2027 (2027 link replaced, the old one was 404) | none: a plain list of dates | flat |
+| PT 2026-2027 | yes: EMA 2026 and 2027 (2027 link replaced, the old one was 404) | none: a plain list of dates | Carnival, 2026-06-19, 24 and 31 Dec refused, each with its reason; the rest flat |
+| RO 2026-2027 | yes: EMA 2026 and 2027 (2027 link replaced, the old one was 404) | none: a plain list of dates | 2026-04-07 refused, each with its reason; the rest flat |
+| SE 2025-2028 | yes: the Riksbank's terms | none: a closed list | flat; the answer says "bank closing days" |
+| SG 2026-2027 | yes | the Monday after a Sunday holiday is off for those whose rest day is Sunday | flat, with a note |
+| SI 2026-2027 | yes: EMA 2026 and 2027 (2027 link replaced, the old one was 404) | none: a plain list of dates | 2026-04-27 refused, each with its reason; the rest flat |
+| SK 2027 | yes: EMA 2027 (link replaced) | none: a plain list of dates | flat |
+| US 2021-2030 | yes | Inauguration Day, Washington area only | 2021-01-20 refused; the rest flat |
+| ZA 2026-2027 | yes; election day is on the President's declaration, which opens | the Monday rule for Sunday holidays | flat, with a note |
+
+Not checked: the EUR-Lex page of the Official Journal's 2026 list (http://data.europa.eu/eli/C/2025/6771/oj) answered empty or 403 in this round. Several `source` texts still name that list, which was read when the entries were made; no answer links to it any more. mygov.scot (Scottish local holidays) and gov.ie did not open either; neither is cited.
+
+Refused share of the days of 2026 and 2027, before and after: Queensland 3% to 47%, New South Wales 1% to 16%, Macao 0% to 16%, Western Australia 0% to 3%, the Netherlands 1% to 3%, Canada 1% to 2%, France and Alsace-Moselle 0% to 2%, Otago and West Coast 0% to 1%. A refused day takes its neighbours with it, because the answer names the next and previous business day.
+
+Queensland's special holidays are the one place where a listed day is not refused: they are not public holidays and bind small districts only. Refusing them too would bring Queensland to about 69%.
 
 ## Adding a country or a year
 
-Read the official list, enter its closing days with source and link in `verified-calendars.json`, move `VERIFIED_CALENDARS_AS_OF` when all of it was read again, run `npx tsx scripts/holidays/write-checked-countries.ts` from `apps/api` (it writes the countries into the three manifests), then run `verified-calendars.test.ts`. A day that fails there is a gap in the table: mark it `unsettled` or leave the country out. Most entries end with 2027, so the 2028 lists are due during 2027.
+Read the official list, enter its closing days with source and link in `verified-calendars.json`, move `VERIFIED_CALENDARS_AS_OF` when all of it was read again, run `npx tsx scripts/holidays/write-checked-countries.ts` from `apps/api` (it writes the countries into the three manifests), then run `verified-calendars.test.ts`. A day that fails there is a gap in the table: mark it `unsettled` or leave the country out. No test can see an exception that stands only on the source's page (a district with its own date, a day the employer decides on), so read the page for those, open every link, and put the day under `unsettled` or the exception in `note`. Most entries end with 2027, so the 2028 lists are due during 2027.
 
 Looked at and left out: Bulgaria, Hungary, Liechtenstein, Slovakia 2026, Greece 2027, the Canary Islands, Ceuta, Melilla and Navarre, and five Spanish regions for 2027 (the table and the official list differ); the UAE and Saudi Arabia (dates depend on the moon); Switzerland, India, South Korea, the rest of Australia and most German states (no official list could be read quickly).
 
