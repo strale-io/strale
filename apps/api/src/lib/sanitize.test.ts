@@ -14,6 +14,7 @@
  */
 
 import { describe, it, expect } from "vitest";
+import { readsLongValuesWithin } from "../test-support/long-values.js";
 import { sanitizeFailureReason } from "./sanitize.js";
 
 describe("sanitizeFailureReason — allowlisted vendor names", () => {
@@ -400,4 +401,23 @@ describe("sanitizeFailureReason — the caller's own host", () => {
       }
     }
   });
+});
+
+describe("sanitizeFailureReason removes stack frames", () => {
+  it.each([
+    ["one frame", "Bad input\n    at parse (/app/src/a.ts:1:2)", "Bad input"],
+    ["several frames", "Bad input\n    at Object.parse (/app/a.ts:1:2)\n    at async.run (/app/b.ts:3:4)", "Bad input"],
+    ["text after a frame", "Bad input at parse (a.ts:1) for this row", "Bad input for this row"],
+    ["up to the first closing bracket", "Bad input at parse (a (b) c) end", "Bad input c) end"],
+    ["not a bracket closed on a later line", "Bad input at parse (a\nb) end", "Bad input at parse (a b) end"],
+    ["a frame after an unclosed one", "Bad at one (a\n at two (b) end", "Bad at one (a end"],
+    ["not the word at in a sentence", "Send it at noon, at most 5 rows (or fewer)", "Send it at noon, at most 5 rows (or fewer)"],
+  ])("%s", (_label, raw, want) => expect(sanitizeFailureReason(raw)).toBe(want));
+
+  it("answers long messages within the time budget", async () => {
+    const parts = ["", " at x(", " at x (y", "\n at x(y)", " at "];
+    for (const part of parts) {
+      expect(await readsLongValuesWithin(5_000, 20_000, (value) => sanitizeFailureReason(part.repeat(4_000) + value))).toBe(true);
+    }
+  }, 300_000);
 });

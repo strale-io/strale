@@ -1,22 +1,12 @@
 import { createAnthropicClient } from "../lib/anthropic-client.js";
 import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { requireHost, toBareHost } from "../lib/target-input.js";
 import { fetchRenderedHtml, htmlToText } from "./lib/browserless-extract.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
 
 // Trustpilot score/review extraction via Browserless + Claude
-
-function cleanDomain(input: string): string {
-  let domain = input.trim();
-  // Remove protocol
-  domain = domain.replace(/^https?:\/\//, "");
-  // Remove www.
-  domain = domain.replace(/^www\./, "");
-  // Remove trailing slash and path
-  domain = domain.replace(/\/.*$/, "");
-  return domain.toLowerCase();
-}
 
 registerCapability("trustpilot-score", async (input: CapabilityInput) => {
   const raw =
@@ -27,7 +17,7 @@ registerCapability("trustpilot-score", async (input: CapabilityInput) => {
     );
   }
 
-  const domain = cleanDomain(raw);
+  const domain = requireHost(toBareHost(raw));
   const trustpilotUrl = `https://www.trustpilot.com/review/${domain}`;
 
   const html = await fetchRenderedHtml(trustpilotUrl);

@@ -11,6 +11,8 @@
  * address they meant.
  */
 
+import { inputRefusal } from "./capability-refusal.js";
+
 const HAS_SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
 /** `https:/example.com`, `http:example.com`: a web scheme missing its slashes. */
 const WEB_SCHEME_NO_SLASHES = /^https?:(?!\/\/)/i;
@@ -40,6 +42,23 @@ export const MAX_URL_CHARS = 8192;
 /** Longest DNS hostname in text form, without its trailing dot (RFC 1035). */
 export const MAX_HOSTNAME_CHARS = 253;
 
+/** What is left of a domain or URL without its scheme, credentials, path, query and fragment. */
+function hostPart(raw: string): string {
+  let v = String(raw ?? "").trim();
+  if (v.length > MAX_URL_CHARS || /[\r\n\u2028\u2029]/.test(v)) return "";
+  v = v.replace(HAS_SCHEME, "").replace(/^\/\//, "");
+  const rest = v.search(/[/?#]/);
+  if (rest !== -1) v = v.slice(0, rest);
+  return v.slice(v.indexOf("@") + 1);
+}
+
+/** Cuts the port from `host:port` and `[v6]:port`. A bare IPv6 address has no port to cut. */
+function withoutPort(host: string): string {
+  const colon = host.lastIndexOf(":");
+  const hostEnds = host.startsWith("[") ? host[colon - 1] === "]" : host.indexOf(":") === colon;
+  return colon !== -1 && hostEnds && /^\d*$/.test(host.slice(colon + 1)) ? host.slice(0, colon) : host;
+}
+
 /**
  * A bare lowercase hostname from a domain or URL as typed: scheme, credentials,
  * path, query, fragment, port, trailing dots and a leading `www.` removed.
@@ -48,15 +67,24 @@ export const MAX_HOSTNAME_CHARS = 253;
  * Otherwise it does not validate.
  */
 export function toBareHost(raw: string): string {
-  let v = String(raw ?? "").trim();
-  if (v.length > MAX_URL_CHARS || /[\r\n\u2028\u2029]/.test(v)) return "";
-  v = v.toLowerCase().replace(HAS_SCHEME, "").replace(/^\/\//, "");
-  const rest = v.search(/[/?#]/);
-  if (rest !== -1) v = v.slice(0, rest);
-  v = v.slice(v.indexOf("@") + 1);
-  v = v.replace(/:\d*$/, "");
+  let v = withoutPort(hostPart(raw)).toLowerCase();
   let end = v.length;
   while (end > 0 && v[end - 1] === ".") end--;
   v = v.slice(0, end).replace(/^www\./, "");
   return v.length > MAX_HOSTNAME_CHARS ? "" : v;
+}
+
+/**
+ * The same host as typed: in its own letter case and with its port, `www.` and
+ * trailing dots, for a tool where one of those changes the answer. Empty when
+ * {@link toBareHost} is.
+ */
+export function toTypedHost(raw: string): string {
+  return toBareHost(raw) && hostPart(raw);
+}
+
+/** The host one of the two readers returned; a refusal, unbilled, when the value held none. */
+export function requireHost(host: string, field = "domain"): string {
+  if (host) return host;
+  throw inputRefusal(`'${field}' must be one domain name or URL.`, field, `Send '${field}' as a DNS hostname such as example.com.`);
 }

@@ -1,5 +1,6 @@
 import { domainToASCII } from "node:url";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { requireHost, toBareHost } from "../lib/target-input.js";
 import { safeFetch } from "../lib/safe-fetch.js";
 import { MAX_FETCHED_API_RESPONSE_BYTES, readJsonWithLimit } from "../lib/resource-limits.js";
 import { meteredVendorFetch } from "../lib/metered-vendor-fetch.js";
@@ -43,7 +44,10 @@ registerCapability("backlink-check", async (input: CapabilityInput) => {
   if (!raw) throw new Error("'domain' is required. Provide a domain to check backlinks for.");
   if (raw.length < 3) throw new Error("'domain' must be at least 3 characters.");
 
-  const domain = normaliseDomain(raw);
+  // The ASCII (punycode) form, so "Google.COM:443", "google.com." and
+  // "google.com" are one domain to the own-host filter (PR #1017 review).
+  // Empty when the name is not a valid domain.
+  const domain = domainToASCII(requireHost(toBareHost(raw)));
   if (!domain) throw new Error("'domain' must be a valid domain name, such as example.com.");
 
   const serperKey = process.env.SERPER_API_KEY;
@@ -165,25 +169,6 @@ registerCapability("backlink-check", async (input: CapabilityInput) => {
     },
   };
 });
-
-/**
- * The host to search for: scheme, path, user info, port, trailing dots and a
- * leading `www.` removed, lower case, and an internationalised name in its
- * ASCII (punycode) form, so "Google.COM:443", "google.com." and "google.com"
- * are one domain to the own-host filter (PR #1017 review). Empty when the
- * name is not a valid domain.
- */
-function normaliseDomain(raw: string): string {
-  const host = raw
-    .toLowerCase()
-    .replace(/^[a-z][a-z0-9+.-]*:\/\//, "")
-    .replace(/[/?#].*$/, "")
-    .replace(/^[^@]*@/, "")
-    .replace(/:\d*$/, "")
-    .replace(/\.+$/, "")
-    .replace(/^www\./, "");
-  return domainToASCII(host);
-}
 
 /** The domain itself or one of its subdomains: a page that cannot be a backlink to it. */
 function isOwnHost(host: string, domain: string): boolean {

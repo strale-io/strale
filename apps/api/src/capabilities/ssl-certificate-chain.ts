@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { requireHost, toTypedHost } from "../lib/target-input.js";
 import { validateHost } from "../lib/url-validator.js";
 import { connectTlsVetted, portInput } from "../lib/vetted-connect.js";
 
@@ -6,8 +7,8 @@ registerCapability("ssl-certificate-chain", async (input: CapabilityInput) => {
   let host = ((input.host as string) ?? (input.domain as string) ?? (input.url as string) ?? (input.task as string) ?? "").trim();
   if (!host) throw new Error("'host' (hostname or domain) is required.");
 
-  // Strip protocol/path
-  host = host.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  // `www.` stays: that host can have a certificate of its own.
+  host = requireHost(toTypedHost(host), "host");
   // Strip a port only from `host:port`; a bare IPv6 literal has many colons and
   // its last group is not a port.
   if (host.split(":").length === 2) host = host.replace(/:\d+$/, "");

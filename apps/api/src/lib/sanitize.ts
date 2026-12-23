@@ -33,8 +33,34 @@ const URL_PATTERN =
 const HOSTNAME_PATTERN =
   /\b[a-z0-9][-a-z0-9]*\.[a-z]{2,}(?:\.[a-z]{2,})?\b/gi;
 
-const STACK_TRACE_PATTERN =
-  /\s+at\s+[\w$.]+\s*\(.*?\)/g;
+/** The beginning of a stack frame: ` at name (`. */
+const STACK_FRAME_START = /(?<!\s)\s+at\s+[\w$.]+\s*\(/g;
+const LINE_END = /[\r\n\u2028\u2029]/g;
+
+/**
+ * Removes each stack frame, from the space before `at` to the first `)` on the
+ * line of its `(`. Reads the text once, whatever it holds.
+ */
+function withoutStackFrames(text: string): string {
+  let out = "";
+  let done = 0;
+  let close = -1;
+  let lineEnd = -1;
+  for (const frame of text.matchAll(STACK_FRAME_START)) {
+    if (frame.index < done) continue;
+    const inside = frame.index + frame[0].length;
+    if (close < inside) close = text.indexOf(")", inside);
+    if (close === -1) break;
+    if (lineEnd < inside) {
+      LINE_END.lastIndex = inside;
+      lineEnd = LINE_END.exec(text)?.index ?? text.length;
+    }
+    if (close > lineEnd) continue;
+    out += text.slice(done, frame.index);
+    done = close + 1;
+  }
+  return out + text.slice(done);
+}
 
 const PROVIDER_NAMES = [
   /\bBrowserless\b/gi,
@@ -350,7 +376,7 @@ export function sanitizeFailureReason(raw: string | null, call?: CallerCall): st
 
   // Strip stack traces first: they can contain both hostnames and the network
   // tokens the branches test for, and none of it should influence either.
-  let msg = raw.replace(STACK_TRACE_PATTERN, "")
+  let msg = withoutStackFrames(raw)
     .replace(TARGET_NOT_ANSWERING, (_, code: string) => TARGET_NOT_ANSWERING_WORDS[code]!);
 
   if (NETWORK_ERROR_PATTERN.test(msg)) {

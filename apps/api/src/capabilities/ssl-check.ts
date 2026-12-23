@@ -1,16 +1,18 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type { TLSSocket } from "node:tls";
+import { requireHost, toTypedHost } from "../lib/target-input.js";
 import { validateHost } from "../lib/url-validator.js";
 import { connectTlsVetted, portInput } from "../lib/vetted-connect.js";
 
 registerCapability("ssl-check", async (input: CapabilityInput) => {
-  const domain = ((input.domain as string) ?? (input.task as string) ?? "").trim().toLowerCase();
+  const domain = ((input.domain as string) ?? (input.task as string) ?? "").trim();
   if (!domain) {
     throw inputRefusal("'domain' is required. Provide a domain name (e.g. example.com).", "domain", "Send 'domain' as a DNS hostname such as example.com.");
   }
 
-  const cleaned = domain.replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "");
+  // The port stays: a certificate from 443 is no answer for `example.com:8443`.
+  const cleaned = requireHost(toTypedHost(domain)).toLowerCase().replace(/^www\./, "");
   const port = input.port === undefined || input.port === null ? 443 : portInput(input.port, "port");
   await validateHost(cleaned);
 

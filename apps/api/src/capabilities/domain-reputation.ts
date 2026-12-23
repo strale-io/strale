@@ -1,6 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import dns from "node:dns/promises";
 import { dnsOrEmpty, isConnectionFailure, targetUnavailable } from "../lib/upstream-result.js";
+import { requireHost, toBareHost } from "../lib/target-input.js";
 import { UrlValidationError, validateHost } from "../lib/url-validator.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { SiteAccessRefusedError, SourceBlockedError, isChallengeResponse, siteAccessRefusal } from "../lib/site-access.js";
@@ -15,10 +16,10 @@ function isResolverRetry(err: unknown): boolean {
 }
 
 registerCapability("domain-reputation", async (input: CapabilityInput) => {
-  let domain = ((input.domain as string) ?? (input.url as string) ?? (input.task as string) ?? "").trim().toLowerCase();
+  let domain = ((input.domain as string) ?? (input.url as string) ?? (input.task as string) ?? "").trim();
   if (!domain) throw new Error("'domain' (domain name) is required.");
 
-  domain = domain.replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "");
+  domain = requireHost(toBareHost(domain));
   await validateHost(domain);
 
   const checks: Record<string, unknown> = {};

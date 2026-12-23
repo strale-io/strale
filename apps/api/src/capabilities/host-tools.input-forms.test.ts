@@ -1,0 +1,176 @@
+/**
+ * The tools that take a host out of a domain or URL read it with the shared
+ * reader (lib/target-input.ts). Each looks up the same host as before for the
+ * values people send, refuses what cannot be a host before any lookup, and
+ * answers an over-long value promptly.
+ */
+import { EventEmitter } from "node:events";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { readsLongValuesWithin } from "../test-support/long-values.js";
+
+/** What each tool asked for, in order. Nothing leaves the process. */
+const { asked, stop } = vi.hoisted(() => {
+  const asked: string[] = [];
+  /** Records the request and ends the call there. */
+  const stop = (what: string): never => {
+    asked.push(what);
+    throw Object.assign(new Error("stopped by the test"), { code: "ESERVFAIL" });
+  };
+  return { asked, stop };
+});
+
+const { dnsMock } = vi.hoisted(() => {
+  const m = {
+    resolve4: async () => ["93.184.215.14"],
+    resolve6: async () => [] as string[],
+    resolveMx: async (name: string) => stop(`mx ${name}`),
+    resolveNs: async () => [] as string[],
+    resolveSoa: async () => null,
+    resolveTxt: async () => [] as string[][],
+    Resolver: class {},
+  };
+  return { dnsMock: { default: m, ...m } };
+});
+vi.mock("node:dns/promises", () => dnsMock);
+vi.mock("dns/promises", () => dnsMock);
+vi.mock("node:net", async (importOriginal) => {
+  const net = await importOriginal<typeof import("node:net")>();
+  const createConnection = (_port: number, server: string, connected: () => void) => {
+    const socket = Object.assign(new EventEmitter(), {
+      write: (line: string) => {
+        asked.push(`whois ${server} ${line.trim()}`);
+        socket.emit("error", new Error("stopped by the test"));
+      },
+      destroy: () => {},
+    });
+    queueMicrotask(connected);
+    return socket;
+  };
+  return { ...net, default: { ...net, createConnection }, createConnection };
+});
+vi.mock("../lib/vetted-connect.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/vetted-connect.js")>()),
+  connectTlsVetted: ({ host, port }: { host: string; port: number }) => stop(`tls ${host} ${port}`),
+}));
+vi.mock("./lib/browserless-extract.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./lib/browserless-extract.js")>()),
+  fetchRenderedHtml: async (url: string) => stop(`page ${url}`),
+}));
+vi.mock("./lib/tech-dns.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./lib/tech-dns.js")>()),
+  lookupTechDns: async (options: { domain: string; cnameHosts: string[] }) => {
+    asked.push(`dns ${options.domain} ${options.cnameHosts.join()}`);
+    return {};
+  },
+}));
+vi.mock("../lib/metered-vendor-fetch.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/metered-vendor-fetch.js")>()),
+  meteredVendorFetch: async (_vendor: string, _url: string, init: { body: string }) =>
+    stop(`search ${(JSON.parse(init.body) as { q: string }).q}`),
+}));
+
+import "./backlink-check.js";
+import "./company-tech-stack.js";
+import "./domain-reputation.js";
+import "./email-deliverability-check.js";
+import "./mx-lookup.js";
+import "./ssl-certificate-chain.js";
+import "./ssl-check.js";
+import "./trustpilot-score.js";
+import "./website-to-company.js";
+import "./whois-lookup.js";
+import { outcomeFromError } from "../lib/execution-outcome.js";
+import { getDirectExecutor } from "./index.js";
+
+/** How each tool shows the host it read, given the host without `www.` and the host as typed. */
+const TOOLS: Record<string, { field: string; asks: (bare: string, typed: string) => string[] }> = {
+  "backlink-check": { field: "domain", asks: (bare) => [`search "${bare}" -site:${bare}`] },
+  "company-tech-stack": { field: "domain", asks: (bare, typed) => [`page https://${typed}`, `dns ${bare} ${typed}`] },
+  "domain-reputation": { field: "domain", asks: (bare) => [`mx ${bare}`] },
+  "email-deliverability-check": { field: "domain", asks: (bare) => [`mx ${bare}`] },
+  "mx-lookup": { field: "domain", asks: (bare) => [`mx ${bare}`] },
+  "ssl-certificate-chain": { field: "host", asks: (_bare, typed) => [`tls ${typed} 443`] },
+  "ssl-check": { field: "domain", asks: (bare) => [`tls ${bare} 443`] },
+  "trustpilot-score": { field: "domain", asks: (bare) => [`page https://www.trustpilot.com/review/${bare}`] },
+  "website-to-company": { field: "url", asks: (bare) => [`whois whois.verisign-grs.com ${bare}`] },
+  "whois-lookup": { field: "domain", asks: (bare) => [`whois whois.verisign-grs.com ${bare}`] },
+};
+const SLUGS = Object.keys(TOOLS);
+
+/** The refusal or failure the call ended with, or null when it answered. */
+async function call(slug: string, value: string): Promise<Error | null> {
+  asked.length = 0;
+  return getDirectExecutor(slug)!({ [TOOLS[slug]!.field]: value }).then(() => null, (err: Error) => err);
+}
+
+beforeEach(() => {
+  vi.stubEnv("SERPER_API_KEY", "test-key");
+  vi.stubEnv("ANTHROPIC_API_KEY", "");
+});
+afterEach(() => vi.unstubAllEnvs());
+
+describe.each(SLUGS)("%s reads the same host as before", (slug) => {
+  it.each([
+    ["example.com", "example.com", "example.com"],
+    ["  example.com  ", "example.com", "example.com"],
+    ["www.example.com", "example.com", "www.example.com"],
+    ["https://example.com", "example.com", "example.com"],
+    ["http://www.example.com/", "example.com", "www.example.com"],
+    ["https://example.com/a/b?c=1#d", "example.com", "example.com"],
+    ["https://www.example.com//a//b", "example.com", "www.example.com"],
+  ])("from %j", async (value, bare, typed) => {
+    await call(slug, value);
+    expect(asked).toEqual(TOOLS[slug]!.asks(bare, typed));
+  });
+});
+
+describe.each(SLUGS)("%s and a value that holds no host", (slug) => {
+  it.each([
+    ["a hostname over the limit", `${"a".repeat(300)}.com`],
+    ["a URL over the limit", `https://example.com/${"a".repeat(9_000)}`],
+    ["a value spread over lines", "example.com\nexample.org"],
+    ["a scheme alone", "https://"],
+  ])("refuses %s, unbilled and as the caller's to change, before any lookup", async (_label, value) => {
+    const refusal = await call(slug, value);
+    expect(asked).toEqual([]);
+    expect(refusal!.message).toBe(`'${TOOLS[slug]!.field}' must be one domain name or URL.`);
+    expect(outcomeFromError(refusal)).toMatchObject({ billable: false, fault: "caller", counts_against_capability: false });
+  });
+});
+
+it.each(SLUGS)("%s answers long values within the time budget", async (slug) => {
+  expect(await readsLongValuesWithin(5_000, 60_000, (value) => call(slug, value))).toBe(true);
+}, 300_000);
+
+describe("a query, a fragment and a sign-in are not part of the host", () => {
+  it.each(SLUGS)("%s", async (slug) => {
+    for (const value of ["https://example.com?c=1", "example.com#d", "https://user:pass@example.com/a"]) {
+      await call(slug, value);
+      expect(asked).toEqual(TOOLS[slug]!.asks("example.com", "example.com"));
+    }
+  });
+});
+
+describe("a port in the value", () => {
+  it.each(SLUGS.filter((s) => !["company-tech-stack", "ssl-check"].includes(s)))("%s leaves it out", async (slug) => {
+    await call(slug, "https://example.com:8443/a");
+    expect(asked).toEqual(TOOLS[slug]!.asks("example.com", "example.com"));
+  });
+
+  // The page is fetched on the port the caller gave.
+  it("company-tech-stack keeps it for the page", async () => {
+    await call("company-tech-stack", "example.com:8443");
+    expect(asked[0]).toBe("page https://example.com:8443");
+  });
+
+  // Never the certificate of port 443 as the answer for another port.
+  it("ssl-check does not check port 443 instead", async () => {
+    await call("ssl-check", "example.com:8443");
+    expect(asked).toEqual(["tls example.com:8443 443"]);
+  });
+});
+
+it.each(["ssl-check", "ssl-certificate-chain", "domain-reputation"])("%s keeps an IPv6 address whole", async (slug) => {
+  await call(slug, "2606:4700:4700::1111");
+  expect(asked[0]).toContain(" 2606:4700:4700::1111");
+});
