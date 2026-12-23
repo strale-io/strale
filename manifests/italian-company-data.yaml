@@ -28,7 +28,7 @@ output_schema:
     registration_status: active
     legal_situation: null
     legal_situation_code: null
-    legal_situation_description: active, with no proceeding reported
+    legal_situation_description: active; the source has no status value for insolvency or liquidation
     legal_situation_category: normal
     registered_date: "1992-07-30"
     registered_address: "PIAZZALE ENRICO MATTEI 1, 00144, ROMA, RM, IT"
@@ -53,8 +53,9 @@ output_schema:
       type: string
       enum: [active, inactive, dissolved, bankrupt, liquidation, restructuring, unknown]
       description: >-
-        "active" only when the source reports the company as active. "unknown" when the source's
-        wording does not settle it; the wording is in legal_situation.
+        "active" only when the source reports the company as active; the source has no value for insolvency or
+        liquidation. "unknown" when the source's wording does not settle it, or when an active company has a past end
+        date or a name ending in "in liquidazione"; the wording is in legal_situation.
     is_active:
       type: [boolean, "null"]
       description: Follows status. Null when status is "unknown".
@@ -150,6 +151,13 @@ limitations:
       This tool is currently unavailable and returns a capability-unavailable error.
     category: availability
     severity: warning
+  - title: Insolvency and liquidation are not reported
+    text: >-
+      The Chamber of Commerce status values have none for bankruptcy, liquidation or another proceeding, so a company in
+      one can read "active". Only a past end date or a name ending in "in liquidazione" turns that into "unknown".
+    category: accuracy
+    severity: warning
+    workaround: Check a current Chamber of Commerce extract (visura camerale) for proceedings.
   - title: Status can be unknown
     text: >-
       The Chamber of Commerce values for suspended, registered and registration in progress do not say that a company is

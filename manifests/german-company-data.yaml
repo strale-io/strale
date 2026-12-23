@@ -73,9 +73,11 @@ output_schema:
         - unknown
       type: string
       description: >-
-        "active" only when the source lists the company as active and shows no insolvency proceeding. "unknown" when an
-        insolvency entry does not settle whether the company still trades, such as a petition, a refusal for lack of
-        assets, or proceedings that were lifted or discontinued.
+        "active" only when the source lists the company as active and shows no insolvency proceeding, current liquidator
+        or insolvency administrator, merger into another company, or name ending in a mark of liquidation. "unknown"
+        when one of those is there without a liquidation or open proceeding on record, or when an insolvency entry does
+        not settle whether the company still trades, such as a petition, a refusal for lack of assets, or proceedings
+        that were lifted or discontinued.
     is_active:
       type:
         - boolean
@@ -91,8 +93,9 @@ output_schema:
         - string
         - "null"
       description: >-
-        The source's own word for the liquidation or insolvency entry that decided the status. Null when there is none,
-        or when the entry concerns a private person.
+        The source's own word for the entry that decided the status, such as an insolvency status, the office of a
+        liquidator or the mark in the name. Null when there is none, for a merger, or when the entry concerns a private
+        person.
     legal_situation_code:
       type:
         - string
@@ -199,11 +202,13 @@ limitations:
     workaround: >-
       Use `company_id` when known and reuse results within the permitted refresh window to avoid
       repeated lookups.
-  - title: Status can be unknown after an insolvency
+  - title: Status can be unknown after an insolvency or with signs of a winding-up
     text: >-
       `status` is read from the source's status and its list of insolvency proceedings. The list does not say how
       ended proceedings turned out, so a company that came out of insolvency can read "unknown"; `legal_situation`
-      has the source's word.
+      has the source's word and `legal_situation_description` the closing date where the source gives one. A company
+      listed as active that has a current liquidator, was merged into another company or carries a mark of liquidation
+      at the end of its name also reads "unknown".
     category: accuracy
     severity: warning
     workaround: Check the current Handelsregister extract to confirm that the company still trades.

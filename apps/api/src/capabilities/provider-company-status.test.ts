@@ -164,6 +164,110 @@ describe("german-company-data status", () => {
   });
 });
 
+const LIQUIDATOR = { code: "LIQUIDATOR", label_de: "Liquidator:in" };
+/** CompanyRepresentativeV1, with made-up people. */
+const person = (role: string, code: string, extra: Record<string, unknown> = {}) => ({
+  id: null, name: "Erika Beispiel", type: "natural_person", role, role_detail: { ...LIQUIDATOR, code }, start_date: "2019-01-02", end_date: null, ...extra,
+});
+const director = person("DIRECTOR", "DIRECTOR");
+
+describe("a German company listed as active, against the rest of the answer", () => {
+  const SIGNS: Array<[string, Record<string, unknown>, string | null, string]> = [
+    ["a current liquidator", { representation: [director, person("LIQUIDATOR", "LIQUIDATOR")] }, "LIQUIDATOR", "a current liquidator, with no liquidation on record"],
+    ["a current insolvency administrator", { representation: [person("LIQUIDATOR", "INSOLVENCY_DIRECTOR")] }, "INSOLVENCY_DIRECTOR", "a current insolvency administrator, with no open proceeding on record"],
+    ["a current preliminary administrator", { representation: [person("LIQUIDATOR", "PRELIMINARY_INSOLVENCY_DIRECTOR")] }, "PRELIMINARY_INSOLVENCY_DIRECTOR", "a current preliminary insolvency administrator, with no open proceeding on record"],
+    ["a liquidator without the exact office", { representation: [{ ...person("LIQUIDATOR", ""), role_detail: null }] }, "LIQUIDATOR", "a current liquidator, with no liquidation on record"],
+    ["a liquidator whose office ends later", { representation: [person("LIQUIDATOR", "LIQUIDATOR", { end_date: "2999-01-01" })] }, "LIQUIDATOR", "a current liquidator, with no liquidation on record"],
+    ["a merger into another company", { merged_into: { company_id: "DE-HRB-X0000-2", name: "Andere GmbH", registration_date: "2021-05-06", agreement_date: null } }, null, "recorded as merged into another company on 2021-05-06"],
+    ["a name in liquidation", { name: { name: "Beispiel GmbH i.L." } }, "i.L.", "the company name ends in a mark of liquidation, with no liquidation on record"],
+  ];
+  it.each(SIGNS)("%s makes it unknown", async (_sign, company, wording, description) => {
+    expect(await german({ status: "active", ...company })).toMatchObject({
+      status: "unknown", is_active: null, registration_status: "active", legal_situation_category: "other", legal_situation: wording, legal_situation_description: description,
+    });
+  });
+
+  it("an insolvency administrator is named before a liquidator", async () => {
+    const representation = [person("LIQUIDATOR", "LIQUIDATOR"), person("LIQUIDATOR", "INSOLVENCY_DIRECTOR")];
+    expect(await german({ status: "active", representation })).toMatchObject({ legal_situation: "INSOLVENCY_DIRECTOR" });
+  });
+
+  it.each(["i. L.", "iL", "i L", "I.L.", "i.Liq.", "i. Liqu.", "in Liquidation", "IN LIQUIDATION", "(in Liquidation)", "in Liqu.", "in Abwicklung", "i. Abw.", "- in Liquidation -"])(
+    "a name ending in %s is a mark of liquidation",
+    async (mark) => {
+      expect(await german({ status: "active", name: { name: `Beispiel GmbH ${mark}` } })).toMatchObject({ status: "unknown", legal_situation_category: "other" });
+    },
+  );
+
+  it.each<[string, Record<string, unknown>]>([
+    ["a past liquidator", { representation: [director, person("LIQUIDATOR", "LIQUIDATOR", { end_date: "2020-01-02" })] }],
+    ["a past insolvency administrator", { representation: [person("LIQUIDATOR", "INSOLVENCY_DIRECTOR", { end_date: "2020-01-02" })] }],
+    ["another company absorbed", { merged_into: null, acquisitions: [{ company_id: "DE-HRB-X0000-3", name: "Kleine GmbH", registration_date: "2020-01-02", agreement_date: null }] }],
+    ...["Liquid Beispiel GmbH", "Beispiel Liquid", "Beispiel Liquidationsberatung GmbH", "Hilfe in Liquidation GmbH", "Beispiel i.L. Verwaltungs GmbH", "Beispiel IL", "Beispiel Civil", "Beispiel Abwicklung GmbH"]
+      .map((name): [string, Record<string, unknown>] => [`the name ${name}`, { name: { name } }]),
+  ])("stays active with %s", async (_what, company) => {
+    expect(await german({ status: "active", ...company })).toMatchObject({ status: "active", is_active: true, legal_situation: null, legal_situation_category: "normal" });
+  });
+
+  it("a definite status is not changed by these signs", async () => {
+    const signs = { representation: [person("LIQUIDATOR", "LIQUIDATOR")], name: { name: "Beispiel GmbH i.L." } };
+    expect(await german({ status: "liquidation", ...signs })).toMatchObject({ status: "liquidation" });
+    expect(await german({ status: "inactive", ...signs })).toMatchObject({ status: "inactive" });
+    expect(await german({ status: "active", insolvencies: [proceeding("opened")], ...signs })).toMatchObject({ status: "bankrupt" });
+  });
+});
+
+describe("which German insolvency entry is shown, and how old it is", () => {
+  const described = async (...insolvencies: unknown[]) => (await german({ status: "active", insolvencies })).legal_situation_description;
+
+  it.each([
+    ["lifted", "insolvency proceedings were lifted (closed on 2009-08-07); the source does not say whether after a plan or after the assets were distributed"],
+    ["discontinued", "insolvency proceedings were discontinued (closed on 2009-08-07); the source does not say why"],
+    ["opened", "insolvency proceedings recorded as closed on 2009-08-07; the source does not say how they ended"],
+    ["preliminary", "an insolvency petition whose examination is recorded as closed on 2009-08-07; the source does not say how it ended"],
+    ["unknown", "insolvency proceedings recorded as closed on 2009-08-07, whose outcome the source does not give"],
+  ])("gives the closing date of %s", async (status, description) => {
+    expect(await described(proceeding(status, { closed_at: "2009-08-07" }))).toBe(description);
+  });
+
+  it("says when an ended proceeding has no closing date", async () => {
+    expect(await described(proceeding("lifted"))).toContain("were lifted (closing date not given);");
+  });
+
+  it("keeps the date of a private person's proceeding out", async () => {
+    const output = await german({ status: "active", insolvencies: [proceeding("discharge_granted", { closed_at: "2009-08-07" })] });
+    expect(JSON.stringify(output)).not.toContain("2009");
+  });
+
+  it("shows a pending petition first, then one that may still run, then the latest ended one", async () => {
+    const steps = [
+      [proceeding("preliminary"), /is being examined/],
+      [proceeding("rejected_no_assets"), /was refused/],
+      [proceeding("lifted"), /lifted \(closing date not given\)/],
+      [proceeding("discontinued", { closed_at: "2022-03-04" }), /discontinued \(closed on 2022-03-04\)/],
+      [proceeding("preliminary", { closed_at: "2010-03-04" }), /closed on 2010-03-04/],
+    ] as const;
+    for (let i = 0; i < steps.length; i++) {
+      const rest = steps.slice(i).map(([entry]) => entry);
+      expect(await described(...rest)).toMatch(steps[i][1]);
+      expect(await described(...[...rest].reverse())).toMatch(steps[i][1]);
+    }
+  });
+
+  it("says what a final refusal for lack of assets normally means, without concluding it", async () => {
+    const output = await german({ status: "active", insolvencies: [proceeding("rejected_no_assets")] });
+    expect(output.status).toBe("unknown");
+    expect(output.legal_situation_description).toMatch(/once final, such a refusal normally dissolves a limited company$/);
+  });
+
+  it("reads the kinds whatever their case", async () => {
+    expect(await german({ status: "active", insolvencies: [proceeding("OPENED", { proceeding_kind: "Consumer_Insolvency" })] }))
+      .toMatchObject({ status: "unknown", legal_situation: null });
+    expect(await german({ status: "active", insolvencies: [proceeding("opened", { administration_kind: "PROTECTIVE_SHIELD" })] })).toMatchObject({ status: "restructuring" });
+    expect(await described(proceeding("opened", { administration_kind: "Self_Administration" }))).toMatch(/own management$/);
+  });
+});
+
 /** Both activityStatus lists in https://console.openapi.com/oas/en/company.openapi.json, read 2026-12-23. */
 const WORLDWIDE: Array<[string, string, boolean | null, string]> = [
   ["ACTIVE", "active", true, "normal"],
@@ -193,9 +297,9 @@ const ITALY: Array<[string, string, boolean | null, string]> = [
   ["CESSATA", "inactive", false, "ceased"],
 ];
 
-function stubOpenapi(activityStatus: unknown): void {
+function stubOpenapi(activityStatus: unknown, extra: Record<string, unknown> = {}): void {
   vi.stubGlobal("fetch", vi.fn(async (url: string | URL) =>
-    String(url).includes("oauth.openapi.it") ? json({ token: "t" }) : json({ success: true, data: [{ id: "1", companyName: "Example", activityStatus }] })));
+    String(url).includes("oauth.openapi.it") ? json({ token: "t" }) : json({ success: true, data: [{ id: "1", companyName: "Example", activityStatus, ...extra }] })));
 }
 
 describe("Openapi.com status", () => {
@@ -236,6 +340,39 @@ describe("Openapi.com status", () => {
     expect((await executeOpenapiCapability(config, "X")).output).toMatchObject({ status: "unknown", is_active: null, legal_situation: null, legal_situation_category: "unknown" });
   });
 
+  describe("an Italian company listed as ATTIVA", () => {
+    const italian = async (extra: Record<string, unknown>) => {
+      stubOpenapi("ATTIVA", extra);
+      return run("italian-company-data", example("italian-company-data").test_fixtures.health_check_input);
+    };
+
+    it.each<[string, Record<string, unknown>, string]>([
+      ["a past end date", { endDate: "2020-01-02" }, "listed as active, but with an end date of its activity (2020-01-02)"],
+      ["an end date that cannot be read", { endDate: "02/01/2020" }, "listed as active, but with an end date of its activity"],
+      ["a name in liquidation", { companyName: "ESEMPIO S.R.L. IN LIQUIDAZIONE" }, 'listed as active, but the company name ends in "in liquidazione"'],
+      ["a native name in liquidation", { nativeCompanyName: "Esempio S.r.l. (in liquidazione)" }, 'listed as active, but the company name ends in "in liquidazione"'],
+    ])("is unknown with %s", async (_what, extra, description) => {
+      expect(await italian(extra)).toMatchObject({
+        status: "unknown", is_active: null, registration_status: "active", legal_situation: "ATTIVA", legal_situation_category: "other", legal_situation_description: description,
+      });
+    });
+
+    it.each<[string, Record<string, unknown>]>([
+      ["no end date", { endDate: null }],
+      ["an end date to come", { endDate: "2999-01-01" }],
+      ["the tax office flag, which its documentation leaves unclear", { taxCodeCeased: 1622452306 }],
+      ["a name about liquidations", { companyName: "Esperti in Liquidazione Sinistri S.r.l." }],
+    ])("stays active with %s", async (_what, extra) => {
+      expect(await italian(extra)).toMatchObject({ status: "active", is_active: true, legal_situation: null });
+    });
+
+    it("does not claim that there is no proceeding", async () => {
+      const { legal_situation_description } = await italian({});
+      expect(legal_situation_description).toBe("active; the source has no status value for insolvency or liquidation");
+      expect(JSON.stringify(example("italian-company-data"))).toContain(legal_situation_description as string);
+    });
+  });
+
   it("the German manifest lists every status and category the tool can return", async () => {
     const { properties } = example("german-company-data").output_schema;
     expect(properties.status.enum.sort()).toEqual(["active", "bankrupt", "inactive", "liquidation", "restructuring", "terminated", "unknown"]);
@@ -269,6 +406,10 @@ describe("the narratives flag it by rule", () => {
     ["a protective shield", "restructuring", () => german({ status: "active", insolvencies: [proceeding("opened", { administration_kind: "protective_shield" })] }), /undergoing restructuring/],
     ["proceedings that were lifted", "unknown", () => german({ status: "active", insolvencies: [proceeding("lifted")] }),
       /^The German register lists the registration as active, with an entry \("lifted"\): insolvency proceedings were lifted/],
+    ["a current liquidator only", "unknown", () => german({ status: "active", representation: [person("LIQUIDATOR", "LIQUIDATOR")] }),
+      /^The German register lists the registration as active, with an entry \("LIQUIDATOR"\): a current liquidator, with no liquidation on record\.$/],
+    ["a merger into another company", "unknown", () => german({ status: "active", merged_into: { registration_date: "2021-05-06" } }),
+      /^The German register lists the registration as active, with an entry: recorded as merged into another company on 2021-05-06\.$/],
     ["a value that is not on the list", "unknown", () => german({ status: "inaktiv" }), /with an entry \("inaktiv"\): a status that is not on the source's published list/],
   ];
 

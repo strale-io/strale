@@ -16,6 +16,12 @@ Intent: stop the German company tool from selling closed or insolvent companies 
 - Every unclear entry is a high finding in the narrative, a dormant company at the Openapi.com tools included. Only a missing status is medium.
 - `ACTIVE (INSOLVENCY PROCEEDINGS)` reads `unknown` with the wording, not `bankrupt`: Openapi.com has a separate `BANKRUPTCY` value.
 
+**After the review (PASS WITH NITS at 3eeebda0):**
+- A German company listed as active reads `unknown` when the same answer shows a current liquidator or insolvency administrator, a merger into another company, or a name that ends in a mark of liquidation ("i.L.", "in Liquidation", "in Abwicklung"). A past office, an absorbed company or "Liquid" inside a name changes nothing.
+- Ended insolvencies show their closing date. A pending petition is shown before older, ended entries.
+- A refusal for lack of assets stays `unknown`; the description says that a final one normally dissolves a limited company (GmbHG § 60(1) no. 5).
+- Italy's status list has no value for proceedings. The tool says so, and an active company with a past end date or a name ending in "in liquidazione" reads `unknown`. `taxCodeCeased` is not used: its documentation calls it a boolean and shows a timestamp.
+
 **Done after PR 1305 landed** (it replaced PR 1273):
 1. `risk-narrative-generate.ts` flags every status except `active` by rule for the German and the nine Openapi.com tools. `lib/registry-legal-situation.ts` words the unclear cases.
 2. `config/reference-data.yaml` has a row for `PROVIDER_COMPANY_STATUS_AS_OF`.
@@ -28,4 +34,4 @@ Intent: stop the German company tool from selling closed or insolvent companies 
 
 **Not verified:** no live OpenRegister or Openapi.com answer was requested. Neither provider defines its values one by one, so the German meanings follow the Insolvency Code sections named in the file.
 
-Receipts: `archive/receipts/2026-12-23-test-run-german-status-fix-before.json` (old code, 157 of 158 fail) and `archive/receipts/2026-12-23-test-run-german-status-fix.json` (all pass). For the narrative: `archive/receipts/2026-12-23-test-run-german-status-fix-narrative-before.json` (63 of 447 fail) and `archive/receipts/2026-12-23-test-run-german-status-fix-narrative.json` (all pass).
+Receipts: `archive/receipts/2026-12-23-test-run-german-status-fix-before.json` (old code, 157 of 158 fail) and `archive/receipts/2026-12-23-test-run-german-status-fix.json` (all pass). For the narrative: `archive/receipts/2026-12-23-test-run-german-status-fix-narrative-before.json` (63 of 447 fail) and `archive/receipts/2026-12-23-test-run-german-status-fix-narrative.json` (all pass). For the review fixes: `archive/receipts/2026-12-23-test-run-german-status-fix-signs-before.json` and `archive/receipts/2026-12-23-test-run-german-status-fix-signs.json`.

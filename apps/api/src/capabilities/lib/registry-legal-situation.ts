@@ -562,7 +562,7 @@ type AustrianKind =
 /**
  * Texts are compared as a whole, piece by piece between semicolons, after the
  * wording is made plain: lower case, "ae" for "ä", no punctuation. A real entry
- * starts with the court's decision (FN 230533 w: "Beschluss des Gerichtes  vom
+ * starts with the court's decision (as in the recorded extract: "Beschluss des Gerichtes  vom
  * 28.12.2022 36 S 5/18d", then the court's name); exactly that header is taken
  * off, then one more date and the paragraph of one of the two reasons below.
  *
@@ -757,7 +757,7 @@ export function austrianLegalSituation(facts: readonly AustrianLegalFact[], cont
     const plainRole = germanPlain(role ?? "");
     const administrator = /verwalter|reorganisationspruefer|restrukturierungsbeauftragt/.test(plainRole);
     if (!administrator && !/liquidator|abwickler/.test(plainRole)) continue;
-    // The administrator of a lifted case stays listed (FN 230533 w).
+    // The administrator of a lifted case stays listed, as the recorded extract shows.
     const since = dayKey(start_date);
     if (administrator && since !== null && ends.some((e) => e.kind.endsWith(" ended") && !e.kind.startsWith("perhaps") && (dayKey(e.fact.date) ?? "") >= since)) continue;
     add({ ...UNCLEAR, description: administrator ? "a current insolvency administrator, with no open proceeding on record" : "a current liquidator, with no liquidation on record" }, said(role as string));

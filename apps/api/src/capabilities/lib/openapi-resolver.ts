@@ -28,7 +28,7 @@
 
 import { assertPaidCallAllowed } from "../../lib/paid-call-guard.js";
 import { log } from "../../lib/log.js";
-import { openapiCompanyStatus } from "./provider-company-status.js";
+import { italianCompanyStatus, openapiCompanyStatus } from "./provider-company-status.js";
 
 export type OpenapiProduct =
   | "ww-top"
@@ -464,7 +464,9 @@ function mapItAdvancedOutput(
     vat_number: data.vatCode ?? trimmed,
     country_code: config.countryCode,
     legal_form: legalForm,
-    ...openapiCompanyStatus(data.activityStatus),
+    ...italianCompanyStatus({
+      activityStatus: data.activityStatus, endDate: data.endDate, names: [data.companyName, data.nativeCompanyName],
+    }),
     registered_date: data.registrationDate ?? data.startDate ?? null,
     registered_address: composeItAdvancedAddress(data.address?.registeredOffice),
     lei_code: data.leiCode ?? null,

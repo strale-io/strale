@@ -2,7 +2,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { classifyNameMatch, nameCandidateRefusal } from "../lib/company-name-match.js";
 import { CapabilityRefusalError } from "../lib/capability-refusal.js";
 import { meteredVendorFetch } from "../lib/metered-vendor-fetch.js";
-import { openRegisterCompanyStatus, type OpenRegisterInsolvency } from "./lib/provider-company-status.js";
+import { openRegisterCompanyStatus, type OpenRegisterInsolvency, type OpenRegisterRepresentative } from "./lib/provider-company-status.js";
 
 // German company data via OpenRegister (https://api.openregister.de).
 // Replaces the deactivated northdata.com scraper (DEC-20260427-I) with a
@@ -72,9 +72,8 @@ interface CompanyV1Address {
   formatted_value?: string | null;
   co?: string | null;
 }
-interface CompanyV1Representative {
+interface CompanyV1Representative extends OpenRegisterRepresentative {
   name?: string | null;
-  role?: string | null;
   type?: string | null;
   natural_person?: { first_name?: string | null; last_name?: string | null } | null;
   legal_person?: { name?: string | null } | null;
@@ -93,6 +92,7 @@ interface CompanyV1 {
   lei?: string | null;
   incorporated_at?: string | null;
   terminated_at?: string | null;
+  merged_into?: { registration_date?: string | null } | null;
   /** Present when the company has insolvency proceedings. */
   insolvencies?: OpenRegisterInsolvency[] | null;
   industry_codes?: Array<{ code?: string | null; description?: string | null }> | null;
@@ -400,7 +400,7 @@ registerCapability("german-company-data", async (input: CapabilityInput) => {
       court: company.register?.register_court?.trim() || null,
       country_code: "DE",
       legal_form: company.legal_form?.trim() || null,
-      ...openRegisterCompanyStatus(company),
+      ...openRegisterCompanyStatus({ ...company, name: resolvedName }),
       registered_address: buildAddress(company.address),
       business_description: businessDescription,
       industry_codes: Array.isArray(company.industry_codes)

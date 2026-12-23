@@ -1327,7 +1327,7 @@ datasets:
     recheck_against: The value lists in the same two documents
     trigger: When a provider changes its value list; annually
     as_of: 2026-12-23
-    evidence: "https://docs.openregister.de/endpoint/company.md and https://console.openapi.com/oas/en/company.openapi.json read 2026-12-23; every listed value is pinned in provider-company-status.test.ts. Neither provider defines its values one by one."
+    evidence: "https://docs.openregister.de/endpoint/company.md and https://console.openapi.com/oas/en/company.openapi.json read 2026-12-23; every listed value is pinned in provider-company-status.test.ts. Neither provider defines its values one by one. The liquidator and administrator offices are listed at https://docs.openregister.de/roles.md, and that a final refusal for lack of assets dissolves a GmbH in GmbHG § 60(1) no. 5 at https://www.gesetze-im-internet.de/gmbhg/__60.html, both read 2026-12-23."
     review_days: 365
     as_of_symbol: PROVIDER_COMPANY_STATUS_AS_OF
   - id: eurostat-data-eurostat-allowed-datasets
