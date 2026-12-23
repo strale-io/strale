@@ -1,7 +1,7 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { resolve4, resolve6, resolveMx, resolveNs, resolveTxt, resolveCname } from "node:dns/promises";
-import { dnsOrEmpty } from "../lib/upstream-result.js";
+import type { MxRecord } from "node:dns";
+import { queryName } from "./lib/bounded-dns.js";
 import { toBareHost } from "../lib/target-input.js";
 
 // F-0-006 Bucket C: pure DNS resolution on a user-supplied hostname. No
@@ -28,16 +28,23 @@ registerCapability("dns-lookup", async (input: CapabilityInput) => {
   const results: Record<string, unknown> = { domain: cleaned };
 
   // Run all lookups in parallel. A record type the domain does not have comes
-  // back empty; a resolver that could not answer throws, so a partial outage
-  // never reads as "this domain has no MX/TXT records".
-  const [a, aaaa, mx, ns, txt, cname] = await Promise.all([
-    dnsOrEmpty(() => resolve4(cleaned), "DNS A query"),
-    dnsOrEmpty(() => resolve6(cleaned), "DNS AAAA query"),
-    dnsOrEmpty(() => resolveMx(cleaned), "DNS MX query"),
-    dnsOrEmpty(() => resolveNs(cleaned), "DNS NS query"),
-    dnsOrEmpty(() => resolveTxt(cleaned), "DNS TXT query"),
-    dnsOrEmpty(() => resolveCname(cleaned), "DNS CNAME query"),
+  // back empty; a type nobody answered throws, so a partial outage never reads
+  // as "this domain has no MX/TXT records". The _dmarc name is asked beside
+  // them but judged on its own: it usually does not exist, which says nothing
+  // about the domain.
+  const dmarcAnswer = queryName([
+    { label: "DNS DMARC TXT query", run: (r) => r.resolveTxt(`_dmarc.${cleaned}`) },
+  ]).then((value) => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
+  const { exists, records } = await queryName([
+    { label: "DNS A query", run: (r) => r.resolve4(cleaned) },
+    { label: "DNS AAAA query", run: (r) => r.resolve6(cleaned) },
+    { label: "DNS MX query", run: (r) => r.resolveMx(cleaned) },
+    { label: "DNS NS query", run: (r) => r.resolveNs(cleaned) },
+    { label: "DNS TXT query", run: (r) => r.resolveTxt(cleaned) },
+    { label: "DNS CNAME query", run: (r) => r.resolveCname(cleaned) },
   ]);
+  if (!exists) throw new Error(`No DNS records found for "${cleaned}". Domain may not exist.`);
+  const [a, aaaa, mx, ns, txt, cname] = records as [string[], string[], MxRecord[], string[], string[][], string[]];
 
   results.a_records = a;
   results.aaaa_records = aaaa;
@@ -54,7 +61,9 @@ registerCapability("dns-lookup", async (input: CapabilityInput) => {
   results.has_dmarc = false;
 
   // Check DMARC separately
-  const dmarc = await dnsOrEmpty(() => resolveTxt(`_dmarc.${cleaned}`), "DNS DMARC TXT query");
+  const dmarcResult = await dmarcAnswer;
+  if (!dmarcResult.ok) throw dmarcResult.error;
+  const dmarc = dmarcResult.value.records[0] as string[][];
   results.has_dmarc = dmarc.some((r) => r.join("").startsWith("v=DMARC1"));
   if (results.has_dmarc) {
     results.dmarc_record = dmarc.map((r) => r.join("")).find((r) => r.startsWith("v=DMARC1")) ?? null;
@@ -62,7 +71,17 @@ registerCapability("dns-lookup", async (input: CapabilityInput) => {
 
   const hasAny = (results.a_records as string[]).length > 0 || (results.aaaa_records as string[]).length > 0;
   if (!hasAny) {
-    throw new Error(`No DNS records found for "${cleaned}". Domain may not exist.`);
+    // Still refused, unbilled, as before. But a name with mail or name-server
+    // records does exist, so the message says so. "No DNS records found" stays
+    // in both: the breaker and the taxonomy recognise the refusal by it.
+    const found = [["MX", mx], ["NS", ns], ["TXT", txt], ["CNAME", cname]]
+      .filter(([, list]) => list!.length > 0)
+      .map(([type]) => type);
+    throw new Error(
+      found.length > 0
+        ? `"${cleaned}" exists but has no address: No DNS records found of type A or AAAA. It has ${found.join(", ")} records.`
+        : `No DNS records found for "${cleaned}". Domain may not exist.`,
+    );
   }
 
   return {

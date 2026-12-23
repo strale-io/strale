@@ -25,8 +25,10 @@ input_schema:
       description: "Full page vs viewport (default: true)"
     viewport_width:
       type: integer
+      minimum: 0
     viewport_height:
       type: integer
+      minimum: 0
 output_schema:
   type: object
   example:
