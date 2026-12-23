@@ -343,6 +343,8 @@ switch-off is one line in the deactivation list.
 - `google-search`, the plainest of the eight, meets the condition: it maps Serper's response into Strale's own result schema, with provenance and an audit trail, one search per request. It does not pass Serper's response through as it comes.
 - Still open, separately: renewing the prepaid allowance before 2026-11-08 is a purchase, so it is Petter's.
 
+**Extended 2026-12-23 by Petter, in session:** "Allow 12 searches", to "Is it OK for the 10-keyword tool to use up to 12 Serper searches per paid call?". `keyword-rank-batch` may make up to 12 searches per paid call (10 keywords plus at most 2 retries), each processed into Strale's own ranking schema. "One search per request" was our own description of the use, not a limit in Serper's quoted reply. Every other Serper tool keeps it.
+
 **DQ-38** · `answered` · owner Petter · raised 2026-10-24 · answered 2026-10-24 — **the web3 methodology claims OFAC crypto-address screening and Travel Rule support that do not exist; a correction is drafted for you**
 The independent review of DQ-37 found claims in the public web3 methodology
 (`/v1/web3-assurance/methodology`) that are false, and they are more serious
