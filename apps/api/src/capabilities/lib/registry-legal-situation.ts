@@ -203,8 +203,7 @@ const PL_RESTRUCTURING_CLOSED = "zakonczeniePostepowaniaRestrukturyzacyjnegoNapr
  * extracts on the date above. PL_ROWS below does the same for the fields of the
  * rows whose meaning decides. Current content under any other key settles
  * nothing: `uchylenieUkladu`, the revocation of an arrangement, stood in the
- * restructuring element for two years before the company went bankrupt (KRS
- * 0000305753).
+ * restructuring element of one company for years before it went bankrupt.
  */
 const PL_ELEMENTS: Readonly<Record<string, readonly string[]>> = {
   postepowanieUpadlosciowe: ["informacjaOOgloszeniuUpadlosci", "opisZakonczeniaProcesuUpadlosci", "sposobProwadzeniaPostepowania", "daneSyndyka", "daneOsobyReprezentujacejUpadlego"],
@@ -282,11 +281,11 @@ const PL_RULING_DETAILS: readonly RegExp[] = [
   /(?:^| )z dnia \d{1,2} \d{1,2} \d{4}(?: ?r(?:oku)?)?(?= |$)/,
 ];
 const PL_APPROVED: ReadonlySet<string> = new Set([
-  "zakonczenie przez zatwierdzenie ukladu", // KRS 0000413997, 0000305753
-  "postanowienie o zatwierdzeniu ukladu", // KRS 0000048341
-  "postanowienie zakonczenie postepowania upadlosciowego w zwiazku z prawomocnym zatwierdzeniem ukladu", // KRS 0000184276
+  "zakonczenie przez zatwierdzenie ukladu",
+  "postanowienie o zatwierdzeniu ukladu",
+  "postanowienie zakonczenie postepowania upadlosciowego w zwiazku z prawomocnym zatwierdzeniem ukladu",
 ]);
-/** Arrangement proceedings under the law before 2016 that a court declared completed (KRS 0000047877). */
+/** Arrangement proceedings under the law before 2016 that a court declared completed. */
 const PL_COMPLETED = "postanowienie o uznanie postepowania ukladowego za ukonczone";
 const PL_LEGAL_FORM = "(?:s a|spolka akcyjna|sp z o o|spolka z ograniczona odpowiedzialnoscia)";
 const flat = (text: string): string => plain(text).replace(/[\s.,;:"'„”“«»]+/g, " ").replace(/ ?- ?/g, "-").trim();
@@ -301,7 +300,7 @@ const isCompleted = (end: any, name: string | null): boolean => {
   if (text === PL_COMPLETED) return true;
   return own !== "" && text.replace(new RegExp(` ${escaped(own)}(?: ${PL_LEGAL_FORM})?(?: z siedziba ${PL_CITY})?(?= za ukonczone$)`), "") === PL_COMPLETED;
 };
-/** The Restructuring Law applies from 2016-01-01, and its cases are filed in the arrangement element too (KRS 0000013785, 0000053415). */
+/** The Restructuring Law applies from 2016-01-01, and its cases are filed in the arrangement element too. */
 const openedBefore2016 = (section: unknown): boolean => {
   const openings = list(section).flatMap((element) => list(element?.otwarciePostepowaniaUkladowego));
   return openings.length > 0 && openings.every((o) => Number(String(o?.dataNadaniaKlauzuliWykonalnosci ?? "").match(/^\d{2}\.\d{2}\.(\d{4})$/)?.[1] ?? 9999) < 2016);
@@ -352,9 +351,8 @@ const otherKeys = (block: object, known: readonly string[]): string[] =>
 /**
  * Pairs ends with openings. Entries are numbered in the order they were made, so
  * the numbers decide and the order of the list never does. An end closes the last
- * opening before it that was in force when it was entered, struck out later or not
- * (KRS 0000053415: the end of a first case is entry 63, the opening of the
- * bankruptcy that still runs is entry 64).
+ * opening before it that was in force when it was entered, struck out later or not:
+ * the end of a first case can be the entry right before the opening of a second.
  *
  * When several openings were in force at an end and one of them never gets an end
  * of its own, the register does not say which of them ended, and all of them are
@@ -383,7 +381,7 @@ interface Proceedings { open: any[]; ends: any[]; unclear: boolean; looseEnds: a
  * the register filed under another kind of element.
  *
  * An end that holds only entry numbers is an empty form field, not an end: it
- * stands beside open bankruptcies (KRS 0000034143).
+ * stands beside open bankruptcies on live extracts.
  */
 function openProceedings(section: unknown, openedKey: string, closedKey: string, extraEnds: any[] = []): Proceedings {
   const waiting: any[] = [], ends: any[] = [], loose: any[] = [];
@@ -419,7 +417,7 @@ function openProceedings(section: unknown, openedKey: string, closedKey: string,
 /**
  * `section4` is read only for a refused bankruptcy petition. `name` is the
  * current registered name: when it still says that a case runs and no entry
- * does, the answer is unclear (KRS 0000048341).
+ * does, the answer is unclear.
  */
 export function polishLegalSituation(section6: unknown, section4?: unknown, name?: string | null): LegalSituation {
   const found: LegalSituation[] = [];
@@ -477,9 +475,8 @@ export function polishLegalSituation(section6: unknown, section4?: unknown, name
 
   // The register files arrangement proceedings of both the old and the new law here, and
   // also the approval of an arrangement for a case opened in the restructuring element
-  // (KRS 0000048341: opened as GR 6/2024, approved as GRp 3/2024 by the same court),
-  // and approval ends a restructuring (article 324 of the Restructuring Law). That
-  // company's name still says "w restrukturyzacji", so the name check above applies.
+  // (seen on a live extract, by the same court under another case number), and approval
+  // ends a restructuring (article 324 of the Restructuring Law).
   const arrangement = openProceedings(s.postepowanieUkladowe, "otwarciePostepowaniaUkladowego", "zakonczeniePostepowaniaUkladowego");
   const restructuring = openProceedings(s[PL_RESTRUCTURING], PL_RESTRUCTURING_OPENED, PL_RESTRUCTURING_CLOSED, arrangement.looseEnds);
   if (arrangement.open.length > 0) {
@@ -621,6 +618,18 @@ const lifted = (name: string, genitive: string, reason: string): RegExp =>
   new RegExp(`^(?:(?:(?:der|das) )?${name}${AT_IS}(?:${AT_REASON} aufgehoben| aufgehoben${AT_REASON}${reason ? "" : "| aufgehoben"})|aufhebung des ${genitive}(?:${AT_REASON})${reason ? "" : "?"})$`);
 const AT_BODY = "(?:gesellschaft|genossenschaft|privatstiftung)";
 
+/** Why a company is dissolved. Listed, not free words, so that no negation or lifting can hide between "ist" and "aufgelöst". */
+const AT_CASE = "(?:konkurs|insolvenz|sanierungs)verfahrens";
+const AT_WHY = `(?:${[
+  "gemaess §§? ?\\d+[a-z]?(?: abs \\d+)?(?: (?:z|ziffer) \\d+)? (?:fbg|amtslg|gmbhg|aktg|ugb|geng|psg|io|ko)",
+  `(?:infolge|durch|wegen|aufgrund|auf grund|nach|mit) (?:der |des |dem )?(?:rechtskraeftige[rnsm]? )?(?:${[
+    `eroeffnung (?:des|eines) (?:${AT_CASE}|konkurses)`,
+    `abweisung (?:des|eines) (?:(?:konkurs|insolvenz)?antrag(?:e?s)(?: auf eroeffnung (?:des|eines) (?:${AT_CASE}|konkurses))?|${AT_CASE}|konkurses)(?: mangels (?:(?:kostendeckenden|hinreichenden) )?vermoegens)?`,
+    "gesellschafterbeschluss(?:es)?", "(?:general|haupt)versammlungsbeschluss(?:es)?", "beschluss(?:es)? der (?:gesellschafter|generalversammlung|hauptversammlung)",
+    "kuendigung(?: (?:des|eines) gesellschafters)?", "tod(?:es)? (?:des|eines) gesellschafters", "zeitablaufs?", "ablaufs? der zeit",
+  ].join("|")})`,
+].join("|")})`;
+
 const AT_SHAPES: ReadonlyArray<readonly [AustrianKind, RegExp]> = [
   ["harmless", AT_HARMLESS_WHOLE],
   ["bankruptcy", new RegExp(`^(?:(?:(?:der|das) )?konkurs(?:verfahren)?${AT_IS} eroeffnet|eroeffnung des konkurs(?:es|verfahrens)|bezeichnung des ${AT_RESCUE}s in (?:ein )?konkursverfahren geaendert|umwandlung (?:des ${AT_RESCUE}s )?in (?:ein(?:en)? )?konkurs(?:verfahren)?)$`)],
@@ -630,9 +639,13 @@ const AT_SHAPES: ReadonlyArray<readonly [AustrianKind, RegExp]> = [
   ["insolvency ended", lifted("insolvenzverfahren", "insolvenzverfahrens", "required")],
   ["reorganisation ended", lifted(`${AT_RESCUE}(?: (?:mit|ohne) eigenverwaltung)?`, `${AT_RESCUE}s`, "")],
   ["continued", new RegExp(`^(?:die ${AT_BODY} (?:ist|wird|wurde) fortgesetzt|fortsetzung der ${AT_BODY})$`)],
-  ["dissolved", new RegExp(`^(?:(?:die|diese) ${AT_BODY} ist (?:(?:infolge|gemaess|durch|nach|wegen|mit) (?:(?!nicht )[^ ]+ ){1,14})?aufgeloest|aufloesung (?:der ${AT_BODY}|der ${AT_BODY} durch gesellschafterbeschluss|durch gesellschafterbeschluss))$`)],
+  ["dissolved", new RegExp(`^(?:(?:(?:die |diese )?${AT_BODY} (?:ist |wurde )?)?(?:${AT_WHY} ){0,2}aufgeloest(?: ${AT_WHY}){0,2}(?: und (?:(?:befindet sich|ist) in (?:liquidation|abwicklung)|wird (?:abgewickelt|liquidiert)))?|aufloesung (?:der ${AT_BODY}|der ${AT_BODY} durch gesellschafterbeschluss|durch gesellschafterbeschluss))$`)],
   ["liquidation", new RegExp(`^(?:(?:(?:die|diese) ${AT_BODY} (?:befindet sich|ist) )?in (?:liquidation|abwicklung)|liquidation|abwicklung|die ${AT_BODY} wird (?:abgewickelt|liquidiert)|(?:abwickler|liquidator)(?:in)? bestellt)$`)],
 ];
+const AT_DISSOLUTION_DOUBT = /(?:^| )(?:nicht|kein|nie)|aufgehoben|aufhebung|behoben|behebung|widerruf|unwirksam|rueckgaengig/;
+/** An entry about a dissolution that may say it was denied or lifted. It says nothing about an insolvency case. */
+const doubtsDissolution = (text: string): boolean =>
+  germanPlain(text).split(";").some((piece) => /aufloesung|aufgeloest/.test(piece) && AT_DISSOLUTION_DOUBT.test(piece));
 /** Nothing was lifted or continued yet, so an opening beside such an entry still runs. */
 const AT_NOT_DONE = /\bnicht|\bkein|antrag|rekurs|rechtsmittel|abgelehnt|abgewiesen|abweisung|einstweilig|vorlaeufig|ueberwach|eigenverwaltung/;
 
@@ -713,6 +726,7 @@ export function austrianLegalSituation(facts: readonly AustrianLegalFact[], cont
   const ended: AustrianLegalFact | null = ends[0]?.fact ?? null;
   const continued = read.some((r) => r.kind === "continued" || r.kind === "perhaps continued");
   const dissolution = read.find((r) => r.kind === "dissolved")?.fact ?? null;
+  const undone = continued || facts.some((f) => f.text && doubtsDissolution(f.text));
 
   for (const { fact, kind } of read) {
     if (kind === "unclear" || kind.startsWith("perhaps")) add(UNCLEAR, fact);
@@ -736,7 +750,9 @@ export function austrianLegalSituation(facts: readonly AustrianLegalFact[], cont
   }
   const nameWords = wordsOf(germanPlain(context.name ?? ""));
   const inName = AT_NAME_MARKERS.map((marker) => nameWords.match(marker)?.[1]).find(Boolean);
-  if (inName) add(/konkurs|insolvenz/.test(inName) || continued ? UNCLEAR : WOUND_UP, said(context.name as string));
+  // "I. L." can be initials; only at the end, after the legal form, is it the winding-up.
+  const initials = inName === "i l" && !new RegExp(` ${AT_FORM} i l$`).test(nameWords);
+  if (inName) add(initials || /konkurs|insolvenz/.test(inName) || continued ? UNCLEAR : WOUND_UP, said(context.name as string));
   for (const { role, start_date } of context.roles ?? []) {
     const plainRole = germanPlain(role ?? "");
     const administrator = /verwalter|reorganisationspruefer|restrukturierungsbeauftragt/.test(plainRole);
@@ -747,11 +763,11 @@ export function austrianLegalSituation(facts: readonly AustrianLegalFact[], cont
     add({ ...UNCLEAR, description: administrator ? "a current insolvency administrator, with no open proceeding on record" : "a current liquidator, with no liquidation on record" }, said(role as string));
   }
   if (dissolution) {
-    add(continued ? UNCLEAR : { category: "dissolution", description: "dissolved, still registered while it is wound up" }, dissolution);
+    add(undone ? UNCLEAR : { category: "dissolution", description: "dissolved, still registered while it is wound up" }, dissolution);
   }
 
   const decided = mostSevere(found);
-  if (dissolution && !continued) return { situation: decided ?? UNCLEAR, dissolved: true, note: dissolution.text };
+  if (dissolution && !undone) return { situation: decided ?? UNCLEAR, dissolved: true, note: dissolution.text };
   if (decided) return { situation: decided, dissolved: false, note: found.find((f) => f.category === decided.category)?.note ?? null };
   if (ended) return { situation: { ...ENDED, term: ended.text, code: ended.code }, dissolved: false, note: ended.text };
   return { situation: NO_PROCEEDINGS, dissolved: false, note: null };
