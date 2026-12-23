@@ -2428,7 +2428,7 @@
         "M105",
         "M117"
       ],
-      "note": "Added 2026-12-22 when M117 (block 0177) joined this column. M105 (blocks 0162/0171) write only the solutions and steps they name by slug (kyb officer screen; the repaired bundles), never website-launch-check; M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug."
+      "note": "Added 2026-12-22 when M117 (block 0177) joined this column. M105 (block 0162) writes only the solution and steps it names by slug (the kyb officer screen), never website-launch-check; M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug."
     },
     {
       "column": "solution_steps.capability_slug",
@@ -2436,7 +2436,7 @@
         "M105",
         "M117"
       ],
-      "note": "Added 2026-12-22 when M117 (block 0177) joined this column. M105 (blocks 0162/0171) write only the solutions and steps they name by slug (kyb officer screen; the repaired bundles), never website-launch-check; M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug."
+      "note": "Added 2026-12-22 when M117 (block 0177) joined this column. M105 (block 0162) writes only the solution and steps it names by slug (the kyb officer screen), never website-launch-check; M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug."
     },
     {
       "column": "solution_steps.parallel_group",
@@ -2444,7 +2444,7 @@
         "M105",
         "M117"
       ],
-      "note": "Added 2026-12-22 when M117 (block 0177) joined this column. M105 (blocks 0162/0171) write only the solutions and steps they name by slug (kyb officer screen; the repaired bundles), never website-launch-check; M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug."
+      "note": "Added 2026-12-22 when M117 (block 0177) joined this column. M105 (block 0162) writes only the solution and steps it names by slug (the kyb officer screen), never website-launch-check; M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug."
     },
     {
       "column": "solution_steps.solution_id",
@@ -2452,7 +2452,7 @@
         "M105",
         "M117"
       ],
-      "note": "Added 2026-12-22 when M117 (block 0177) joined this column. M105 (blocks 0162/0171) write only the solutions and steps they name by slug (kyb officer screen; the repaired bundles), never website-launch-check; M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug."
+      "note": "Added 2026-12-22 when M117 (block 0177) joined this column. M105 (block 0162) writes only the solution and steps it names by slug (the kyb officer screen), never website-launch-check; M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug."
     },
     {
       "column": "solutions.example_input",
@@ -2460,7 +2460,7 @@
         "M112",
         "M117"
       ],
-      "note": "Added 2026-12-22 when M117 (block 0177) joined this column. M112 (blocks 0162/0171) write only the solutions and steps they name by slug (kyb officer screen; the repaired bundles), never website-launch-check; M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug."
+      "note": "Added 2026-12-22 when M117 (block 0177) joined this column. M112 (block 0171) writes only the solutions and steps it names by slug (the repaired bundles), never website-launch-check; M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug."
     },
     {
       "column": "solutions.geography",
@@ -2468,7 +2468,7 @@
         "M112",
         "M117"
       ],
-      "note": "Added 2026-12-22 when M117 (block 0177) joined this column. M112 (blocks 0162/0171) write only the solutions and steps they name by slug (kyb officer screen; the repaired bundles), never website-launch-check; M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug."
+      "note": "Added 2026-12-22 when M117 (block 0177) joined this column. M112 (block 0171) writes only the solutions and steps it names by slug (the repaired bundles), never website-launch-check; M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug."
     },
     {
       "column": "solutions.input_schema",
@@ -2476,7 +2476,7 @@
         "M112",
         "M117"
       ],
-      "note": "Added 2026-12-22 when M117 (block 0177) joined this column. M112 (blocks 0162/0171) write only the solutions and steps they name by slug (kyb officer screen; the repaired bundles), never website-launch-check; M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug."
+      "note": "Added 2026-12-22 when M117 (block 0177) joined this column. M112 (block 0171) writes only the solutions and steps it names by slug (the repaired bundles), never website-launch-check; M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug."
     },
     {
       "column": "solutions.price_cents",
@@ -2484,7 +2484,7 @@
         "M112",
         "M117"
       ],
-      "note": "Added 2026-12-22 when M117 (block 0177) joined this column. M112 (blocks 0162/0171) write only the solutions and steps they name by slug (kyb officer screen; the repaired bundles), never website-launch-check; M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug."
+      "note": "Added 2026-12-22 when M117 (block 0177) joined this column. M112 (block 0171) writes only the solutions and steps it names by slug (the repaired bundles), never website-launch-check; M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug."
     }
   ]
 }

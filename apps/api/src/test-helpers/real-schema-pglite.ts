@@ -5,7 +5,9 @@
  * NOT NULL, default, foreign key and unique index the live tables have,
  * rather than a hand-written subset that can drift.
  *
- * Test-only. Generating takes about a second; call it once per file.
+ * Test-only. Generating the DDL takes about a second, so realSchemaDdl caches
+ * it for the process; realSchemaDb is cheap after that and is meant to be
+ * called once per test, each call returning a fresh, empty database.
  */
 import { PGlite } from "@electric-sql/pglite";
 import { PgDialect } from "drizzle-orm/pg-core";

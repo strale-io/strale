@@ -6,13 +6,16 @@ cost_class: paid_prepaid
 quota_window: none
 price_cents: 20
 is_free_tier: false
-# Up to ten Serper searches (one credit each at the default depth of 10) plus
-# Serper's /resolve for Google's /goto links, which reports credits: 0. A
-# credit costs USD 0.00125 incl. VAT (50,000 for USD 62.50, renewed
-# 2026-11-05), so ten searches are about EUR 0.012, rising to about EUR 0.024
-# if every keyword needs its one retry. Rounded up to 3 cents. Serper documents
-# no credit schedule for num above 10, so depth beyond 10 may cost more; even
-# at three credits per search the call stays far under the 20-cent price.
+# Up to 12 Serper searches per paid call: 10 keywords plus at most 2 retries,
+# shared by the call (RETRY_SEARCHES in the executor). Each is one credit at
+# the default depth of 10; Serper's /resolve for Google's /goto links reports
+# credits: 0. A credit costs USD 0.00125 incl. VAT (50,000 for USD 62.50,
+# renewed 2026-11-05), so twelve searches are about EUR 0.014. Rounded up to 3
+# cents. Whether num above 10 costs more is unknown: serper.dev (read
+# 2026-12-23) pairs one credit with one query and says nothing about num, and
+# docs/research/2026-10-26-serp-vendor-replacement.md did not verify it. Even
+# at three credits per search, twelve searches are about EUR 0.042, far under
+# the 20-cent price.
 external_cost_cents: 3
 input_schema:
   type: object
@@ -185,10 +188,10 @@ output_field_reliability:
 limitations:
   - title: All keywords answered, or none billed
     text: >-
-      The call returns rankings only when every keyword was answered. If any search still fails after one retry (a
-      Serper error, a rate limit, or an opaque Google result position that could be the domain), the whole call fails,
-      names each keyword that failed and why, and is not billed. A batch of ten is more exposed to one such failure
-      than a single check.
+      The call returns rankings only when every keyword was answered. A call retries at most two searches in all, so
+      if any keyword is still unanswered (a Serper error, a rate limit, or an opaque Google result position that could
+      be the domain), the whole call fails, names each failed keyword by its position in the list and why, and is not
+      billed. A batch of ten is more exposed to one such failure than a single check.
     category: availability
     severity: info
     workaround: Retry the call; the conditions are upstream and usually transient. For a keyword that keeps failing, use keyword-rank-check on it alone.

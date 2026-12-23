@@ -35,6 +35,19 @@ import {
  * "HTTP 503"; this tool has already spent its one retry per keyword, so a
  * second whole run would double the Serper searches and push the call past
  * the 15 s sync wall (review of PR #1260, F1).
+ *
+ * The message carries no caller text: no keyword and no domain, only
+ * keyword positions and fixed reason labels (failureLabel). /v1/do passes
+ * err.message to the circuit breaker, which classifies it by substring, so
+ * a keyword such as "301 redirect" or "403 forbidden error" would otherwise
+ * open the breaker for every caller, and one containing "not found" would
+ * hide a real outage from it (review round 3, M1). The failed keywords
+ * themselves are on the error's `failedKeywords` field, which recordFailure
+ * never reads.
+ *
+ * Searches per call are capped at the keyword count plus RETRY_SEARCHES, so
+ * ten keywords cost at most twelve searches however many need a retry
+ * (review round 3, L1).
  */
 /** Upstream label in the unbilled error, as backlink-check names Serper. */
 export const SERPER_UPSTREAM = "Serper Google search API";
@@ -56,6 +69,8 @@ export const BATCH_BUDGET_MS = 13_000;
 const MIN_SEARCH_MS = 1_500;
 /** A retry is attempted only with at least this much of the budget left. */
 const MIN_RETRY_MS = 4_000;
+/** Retries the whole call may spend, shared by its keywords: at most keywords + 2 searches. */
+export const RETRY_SEARCHES = 2;
 
 /** Upstream conditions worth one more search: rate limits, 5xx, an opaque position. */
 const RETRYABLE = /HTTP (?:429|5\d\d)|opaque redirect links for result position/i;
@@ -144,6 +159,30 @@ type Outcome =
   | { keyword: string; ok: true; result: KeywordRankResult }
   | { keyword: string; ok: false; reason: string };
 
+/**
+ * A fixed, caller-free label for one keyword's failure. The raw error can
+ * repeat the caller's domain (the opaque-redirect refusal names it) and
+ * Serper's error body; neither may reach the message the breaker classifies.
+ * The HTTP status is kept: it is Serper's own signal, and a real 401 or 403
+ * from Serper should read as an expired credential.
+ */
+export function failureLabel(raw: string): string {
+  const status = /Serper API returned HTTP (\d{3})/.exec(raw)?.[1];
+  if (status) return `Serper returned HTTP ${status}`;
+  if (/opaque redirect links for result position/.test(raw)) {
+    return "Google result positions could not be resolved to a site";
+  }
+  if (/budget ran out/.test(raw)) return "the call's time budget ran out before its search";
+  if (/timeout|timed out|aborted/i.test(raw)) return "the search timed out";
+  return "Serper gave an unusable response";
+}
+
+/** "keyword 3", "keywords 3 and 7", "keywords 1, 4 and 9" (1-based, in the order sent). */
+function keywordPositions(positions: number[]): string {
+  if (positions.length === 1) return `keyword ${positions[0]}`;
+  return `keywords ${positions.slice(0, -1).join(", ")} and ${positions[positions.length - 1]}`;
+}
+
 registerCapability("keyword-rank-batch", async (input: CapabilityInput) => {
   const deadline = Date.now() + BATCH_BUDGET_MS;
 
@@ -181,6 +220,7 @@ registerCapability("keyword-rank-batch", async (input: CapabilityInput) => {
   };
 
   let anyFailed = false;
+  let retriesLeft = RETRY_SEARCHES;
   const lookup = async (keyword: string): Promise<Outcome> => {
     try {
       return { keyword, ok: true, result: await attempt(keyword) };
@@ -189,18 +229,20 @@ registerCapability("keyword-rank-batch", async (input: CapabilityInput) => {
       // failed outcome makes the whole call throw below, unbilled.
       const reason = errorText(first);
       // No retry once another keyword has definitely failed: the call will
-      // throw unbilled either way, so a retry would only spend a credit.
-      if (!anyFailed && RETRYABLE.test(reason) && deadline - Date.now() >= MIN_RETRY_MS) {
+      // throw unbilled either way, so a retry would only spend a credit. No
+      // retry either once the call's shared retries are spent (L1).
+      if (!anyFailed && retriesLeft > 0 && RETRYABLE.test(reason) && deadline - Date.now() >= MIN_RETRY_MS) {
+        retriesLeft -= 1;
         try {
           return { keyword, ok: true, result: await attempt(keyword) };
         } catch (second) {
           // degraded-ok: as above; kept as the outcome and thrown below.
           anyFailed = true;
-          return { keyword, ok: false, reason: errorText(second) };
+          return { keyword, ok: false, reason: failureLabel(errorText(second)) };
         }
       }
       anyFailed = true;
-      return { keyword, ok: false, reason };
+      return { keyword, ok: false, reason: failureLabel(reason) };
     }
   };
   const outcomes = await mapBounded(
@@ -211,17 +253,30 @@ registerCapability("keyword-rank-batch", async (input: CapabilityInput) => {
     (keyword): Outcome => ({ keyword, ok: false, reason: "not searched, because an earlier keyword failed" }),
   );
 
-  const failed = outcomes.filter((o): o is Extract<Outcome, { ok: false }> => !o.ok);
-  if (failed.length > 0) {
-    throw new UpstreamUnavailableError(
+  const failedAt = outcomes.flatMap((o, i) => (o.ok ? [] : [i + 1]));
+  if (failedAt.length > 0) {
+    // Positions and fixed labels only; see the header comment (M1).
+    const byReason = new Map<string, number[]>();
+    for (const i of failedAt) {
+      const reason = (outcomes[i - 1] as Extract<Outcome, { ok: false }>).reason;
+      byReason.set(reason, [...(byReason.get(reason) ?? []), i]);
+    }
+    const detail = [...byReason].map(([reason, at]) => `${keywordPositions(at)}: ${reason}`).join("; ");
+    const err = new UpstreamUnavailableError(
       SERPER_UPSTREAM,
-      `${failed.length} of ${keywords.length} keyword lookups were not answered, so no rankings are ` +
-        `reported and this call is not billed: ` +
-        failed.map((f) => `"${f.keyword}": ${f.reason}`).join("; ") +
-        `. Retry the call; these are upstream conditions.`,
-      // Not retryable by the rail: each keyword already had its one retry.
+      `${failedAt.length} of ${keywords.length} keyword lookups were not answered (${detail}), ` +
+        `counting distinct keywords in the order sent, so no rankings are reported and this call is ` +
+        `not billed. Retry the call; these are upstream conditions.`,
+      // Not retryable by the rail: the call already spent its retries.
       { code: "partial_batch", retryable: false },
     );
+    throw Object.assign(err, {
+      failedKeywords: failedAt.map((i) => ({
+        position: i,
+        keyword: keywords[i - 1],
+        reason: (outcomes[i - 1] as Extract<Outcome, { ok: false }>).reason,
+      })),
+    });
   }
 
   const results = outcomes.map((o) => {

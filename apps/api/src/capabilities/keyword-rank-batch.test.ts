@@ -10,7 +10,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDirectExecutor, type CapabilityInput } from "./index.js";
 import "./keyword-rank-batch.js";
 import "./keyword-rank-check.js";
-import { parseBatchKeywords, BATCH_CONCURRENCY, MAX_BATCH_KEYWORDS } from "./keyword-rank-batch.js";
+import {
+  parseBatchKeywords,
+  BATCH_CONCURRENCY,
+  MAX_BATCH_KEYWORDS,
+  RETRY_SEARCHES,
+} from "./keyword-rank-batch.js";
+import { categorizeFailureReason, isRetryableFailure } from "../lib/trust-helpers.js";
+import { isPlatformRefusal, isUserInputError } from "../lib/circuit-breaker.js";
 import { readFileSync } from "node:fs";
 import { executeWithTransientRetry } from "../lib/retry.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
@@ -201,16 +208,138 @@ describe("keyword-rank-batch", () => {
     expect(searchCalls()).toHaveLength(3);
   });
 
-  it("throws (unbilled) and names the failed keyword when one stays unanswered", async () => {
+  it("throws (unbilled) and names the failed keyword by position when one stays unanswered", async () => {
     stubSearch((q) => (q === "beta term" ? new Response("busy", { status: 503 }) : okJson(serp(q, 1))));
 
-    await expect(
-      run({ domain: "mysite.example", keywords: ["alpha term", "beta term"] }),
-    ).rejects.toThrow(
-      /1 of 2 keyword lookups were not answered, so no rankings are reported and this call is not billed: "beta term": Serper API returned HTTP 503/,
+    const error = await run({ domain: "mysite.example", keywords: ["alpha term", "beta term"] }).then(
+      () => null,
+      (e: unknown) => e,
     );
+    expect((error as Error).message).toMatch(
+      /1 of 2 keyword lookups were not answered \(keyword 2: Serper returned HTTP 503\).*so no rankings are reported and this call is not billed/,
+    );
+    expect((error as Error).message).not.toContain("beta term");
+    // The keyword itself is on a structured field the circuit breaker never reads.
+    expect((error as { failedKeywords?: unknown }).failedKeywords).toEqual([
+      { position: 2, keyword: "beta term", reason: "Serper returned HTTP 503" },
+    ]);
     // One try and one retry for the failing keyword, one for the other.
     expect(searchCalls()).toHaveLength(3);
+  });
+
+  describe("the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1)", () => {
+    // /v1/do calls recordFailure(slug, err.message), and the breaker classifies
+    // that text by substring. A keyword that reads like an HTTP status must not
+    // open the breaker for every caller, and one containing "not found" must
+    // not hide a real Serper outage from it.
+    const adversarial = [
+      "301 redirect",
+      "404 page design",
+      "403 forbidden error",
+      "page not found fix",
+      "410 gone status",
+      "api key is required",
+    ];
+
+    it.each(adversarial)("a Serper 503 on %j classifies as transient and reaches the breaker", async (keyword) => {
+      stubSearch(() => new Response("Service Unavailable: 404 not found upstream", { status: 503 }));
+
+      const error = await run({ domain: "mysite.example", keywords: [keyword] }).then(
+        () => null,
+        (e: unknown) => e,
+      );
+      const message = (error as Error).message;
+      expect(message).not.toContain(keyword);
+      expect(categorizeFailureReason(message)).toBe("transient");
+      expect(isRetryableFailure(categorizeFailureReason(message))).toBe(true);
+      expect(isUserInputError(message)).toBe(false);
+      expect(isPlatformRefusal(message)).toBe(false);
+    });
+
+    it("the same holds for a full batch of them with mixed failures", async () => {
+      stubSearch((q) => (q === "301 redirect" ? okJson(serp(q, 1)) : new Response("busy", { status: 503 })));
+
+      const error = await run({ domain: "mysite.example", keywords: adversarial }).then(
+        () => null,
+        (e: unknown) => e,
+      );
+      const message = (error as Error).message;
+      for (const keyword of adversarial) expect(message).not.toContain(keyword);
+      expect(message).not.toContain("mysite.example");
+      expect(categorizeFailureReason(message)).toBe("transient");
+      expect(isUserInputError(message)).toBe(false);
+    });
+
+    it("the opaque-redirect refusal does not carry the caller's domain into the message", async () => {
+      fetchMock.mockImplementation((url: string | URL) => {
+        if (String(url).includes("/resolve")) return Promise.resolve(new Response("down", { status: 503 }));
+        return Promise.resolve(
+          okJson({
+            searchParameters: { q: "x" },
+            organic: [{ title: "w", link: "https://www.google.com/goto?url=CAES2", snippet: "s", position: 1 }],
+          }),
+        );
+      });
+
+      const error = await run({ domain: "404-not-found.example", keywords: ["alpha term"] }).then(
+        () => null,
+        (e: unknown) => e,
+      );
+      const message = (error as Error).message;
+      expect(message).not.toContain("404-not-found");
+      expect(categorizeFailureReason(message)).not.toMatch(/^(endpoint_gone|permanent_move|auth_expired)$/);
+      expect(isUserInputError(message)).toBe(false);
+    });
+  });
+
+  describe("a call spends at most its keyword count plus two searches (review round 3, L1)", () => {
+    it("ten keywords that all need a retry cost at most 12 searches", async () => {
+      const seen = new Set<string>();
+      stubSearch((q) => {
+        if (!seen.has(q)) {
+          seen.add(q);
+          return new Response("busy", { status: 503 });
+        }
+        return okJson(serp(q, 1));
+      });
+      const keywords = Array.from({ length: 10 }, (_, i) => `term ${i}`);
+
+      const error = await run({ domain: "mysite.example", keywords }).then(() => null, (e: unknown) => e);
+      // The bound first: without it every keyword is retried, 20 searches.
+      expect(searchCalls().length).toBeLessThanOrEqual(keywords.length + 2);
+      expect((error as Error).message).toMatch(/keyword lookups were not answered/);
+      expect(MAX_BATCH_KEYWORDS + RETRY_SEARCHES).toBe(12);
+    });
+
+    it("two keywords that need a retry share the budget and the call still answers", async () => {
+      const retryOnce = new Set(["term 2", "term 7"]);
+      stubSearch((q) => {
+        if (retryOnce.delete(q)) return new Response("busy", { status: 503 });
+        return okJson(serp(q, 1));
+      });
+      const keywords = Array.from({ length: 10 }, (_, i) => `term ${i}`);
+
+      const out = (await run({ domain: "mysite.example", keywords })).output as any;
+      expect(out.keywords_checked).toBe(10);
+      expect(searchCalls()).toHaveLength(12);
+    });
+
+    it("a third keyword needing a retry, once the two are spent, counts as failed", async () => {
+      const retryOnce = new Set(["term 0", "term 1", "term 2"]);
+      stubSearch(async (q) => {
+        // Staggered so the three failures arrive in order.
+        await new Promise((r) => setTimeout(r, Number(q.split(" ")[1]) * 5));
+        if (retryOnce.delete(q)) return new Response("busy", { status: 503 });
+        return okJson(serp(q, 1));
+      });
+
+      const error = await run({ domain: "mysite.example", keywords: ["term 0", "term 1", "term 2"] }).then(
+        () => null,
+        (e: unknown) => e,
+      );
+      expect((error as Error).message).toMatch(/1 of 3 keyword lookups were not answered \(keyword 3: Serper returned HTTP 503\)/);
+      expect(searchCalls()).toHaveLength(5);
+    });
   });
 
   it("throws an error the rail's whole-call retry does not repeat (review F1)", async () => {
@@ -230,7 +359,7 @@ describe("keyword-rank-batch", () => {
 
     expect(error).toBeInstanceOf(UpstreamUnavailableError);
     expect((error as UpstreamUnavailableError).retryable).toBe(false);
-    expect((error as Error).message).toMatch(/"term 3": Serper API returned HTTP 503/);
+    expect((error as Error).message).toMatch(/keyword 4: Serper returned HTTP 503/);
     // One run only: "term 3" is searched twice (its own retry), the keywords
     // that started before it failed once each, and "term 9" is never started.
     // A second whole run by the rail would make this 20.
@@ -272,7 +401,7 @@ describe("keyword-rank-batch", () => {
 
     const keywords = Array.from({ length: 10 }, (_, i) => `term ${i}`);
     await expect(run({ domain: "mysite.example", keywords })).rejects.toThrow(
-      /"term 5": not searched, because an earlier keyword failed/,
+      /keywords 6, 7, 8, 9 and 10: not searched, because an earlier keyword failed/,
     );
     expect(searchCalls()).toHaveLength(BATCH_CONCURRENCY);
   });
@@ -292,7 +421,7 @@ describe("keyword-rank-batch", () => {
     });
 
     await expect(run({ domain: "mysite.example", keywords: ["alpha term"] })).rejects.toThrow(
-      /"alpha term": Google returned opaque redirect links for result position\(s\) 2/,
+      /keyword 1: Google result positions could not be resolved to a site/,
     );
   });
 
