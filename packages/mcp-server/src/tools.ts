@@ -15,6 +15,20 @@
 import { readFileSync } from "node:fs";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import {
+  cleanApiKey,
+  FAILED_BEFORE,
+  idempotencyKeyFor,
+  isFailedReplay,
+  lostAnswer,
+  mayHaveBeenCharged,
+  neverSent,
+  notCharged,
+  nothingWasSent,
+  saysWhatHappened,
+  strangeAnswer,
+  withoutApiKey,
+} from "./charge-safety.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -212,18 +226,20 @@ export async function straleGet<T>(
     // Channel attribution: identifies the MCP rail on the API side.
     "X-Strale-Client": STRALE_CLIENT_ID,
   };
-  if (opts.apiKey) {
-    headers.Authorization = `Bearer ${opts.apiKey}`;
+  const apiKey = cleanApiKey(opts.apiKey);
+  if (apiKey) {
+    headers.Authorization = `Bearer ${apiKey}`;
   }
 
   const resp = await fetch(`${opts.baseUrl}${path}`, { headers });
   if (!resp.ok) {
     const text = await resp.text().catch(() => "");
-    throw new Error(`Strale API ${resp.status}: ${text.slice(0, 200)}`);
+    throw new Error(`Strale API ${resp.status}: ${withoutApiKey(text, apiKey).slice(0, 200)}`);
   }
   return resp.json() as Promise<T>;
 }
 
+/** An answer that is not JSON, or that was cut off, comes back as `{}`: check it with saysWhatHappened. */
 export async function stralePost<T>(
   path: string,
   body: Record<string, unknown>,
@@ -237,8 +253,9 @@ export async function stralePost<T>(
     // Channel attribution: identifies the MCP rail on the API side.
     "X-Strale-Client": STRALE_CLIENT_ID,
   };
-  if (opts.apiKey) {
-    headers.Authorization = `Bearer ${opts.apiKey}`;
+  const apiKey = cleanApiKey(opts.apiKey);
+  if (apiKey) {
+    headers.Authorization = `Bearer ${apiKey}`;
   }
   if (opts.clientIp) {
     headers["X-Forwarded-For"] = opts.clientIp;
@@ -410,6 +427,66 @@ export function closestSlugs(input: string, candidates: readonly string[], limit
 
 // ─── Capability execution ───────────────────────────────────────────────────
 
+/** Input for a retry, on every tool that can charge. */
+export const IDEMPOTENCY_KEY_INPUT = z
+  .string()
+  .max(255)
+  .optional()
+  .describe(
+    "Only for a retry: the idempotency_key that an earlier call returned. With the same inputs, within 90 days, it returns that call's result without a second charge. Leave it out for a new call.",
+  );
+
+/**
+ * Send a call that can be charged. The answer comes back only when it says
+ * what happened to the call; otherwise `failure` tells the caller whether
+ * anything was sent and gives the key that collects the result.
+ */
+async function postCharged(
+  path: string,
+  body: Record<string, unknown>,
+  opts: StraleClientOptions,
+  call: { tool: string; idempotencyKey?: string; free?: boolean },
+): Promise<{ data: Record<string, unknown>; status: number } | { failure: ToolResult }> {
+  // Without an account there is no wallet to charge, and the API ignores the key.
+  const chargeable = Boolean(opts.apiKey) && !call.free;
+  const again = `Call ${call.tool} again`;
+  let key: string;
+  try {
+    key = idempotencyKeyFor(call.idempotencyKey);
+  } catch (err) {
+    return { failure: toolError(JSON.stringify({ error: (err as Error).message })) };
+  }
+  const unclear = (what: string): { failure: ToolResult } => ({
+    failure: toolError(JSON.stringify(
+      chargeable ? { error: mayHaveBeenCharged(what, again), idempotency_key: key } : { error: notCharged(what) },
+    )),
+  });
+  try {
+    const answer = await stralePost<Record<string, unknown>>(
+      path, body, opts, opts.apiKey ? { "Idempotency-Key": key } : undefined,
+    );
+    return saysWhatHappened(answer.status, answer.data) ? answer : unclear(strangeAnswer(answer.status));
+  } catch (err) {
+    if (!neverSent(err)) return unclear(lostAnswer(err));
+    const repeated = chargeable && call.idempotencyKey != null;
+    return {
+      failure: toolError(JSON.stringify({
+        error: nothingWasSent(err, repeated, again),
+        ...(repeated ? { idempotency_key: key } : {}),
+      })),
+    };
+  }
+}
+
+/** `opts` with a clean API key, or the reason it cannot be used. */
+function withCleanKey(opts: StraleClientOptions): { opts: StraleClientOptions } | { refused: ToolResult } {
+  try {
+    return { opts: { ...opts, apiKey: cleanApiKey(opts.apiKey) } };
+  } catch (err) {
+    return { refused: toolError(JSON.stringify({ error: (err as Error).message })) };
+  }
+}
+
 /**
  * `context` lets a caller other than strale_execute (the narrow entry points
  * in entry-points.ts) label its funnel events with its own tool name and
@@ -418,10 +495,13 @@ export function closestSlugs(input: string, candidates: readonly string[], limit
 export async function executeCapability(
   slug: string,
   inputs: Record<string, unknown>,
-  opts: StraleClientOptions,
+  options: StraleClientOptions,
   capabilities?: Capability[],
-  context?: { tool?: string; nextSteps?: string[]; isSolution?: boolean },
+  context?: { tool?: string; nextSteps?: string[]; isSolution?: boolean; idempotencyKey?: string },
 ): Promise<ToolResult> {
+  const checked = withCleanKey(options);
+  if ("refused" in checked) return checked.refused;
+  const { opts } = checked;
   const tool = context?.tool ?? "strale_execute";
   // Determine if this is a free-tier capability
   const cap = capabilities?.find((c) => c.slug === slug);
@@ -479,13 +559,15 @@ export async function executeCapability(
   // A bundle runs at its own route: POST /v1/do answers a solution slug with
   // 400 "is a solution" (apps/api/src/routes/do.ts unknownSlugAnswer).
   const isSolution = context?.isSolution === true;
-  const { data, status } = isSolution
-    ? await stralePost<Record<string, unknown>>(
+  const call = { tool, idempotencyKey: context?.idempotencyKey, free: !isSolution && cap?.is_free_tier === true };
+  const answer = isSolution
+    ? await postCharged(
         `/v1/solutions/${encodeURIComponent(slug)}/execute`,
         { inputs, max_price_cents: opts.maxPriceCents },
         opts,
+        call,
       )
-    : await stralePost<Record<string, unknown>>(
+    : await postCharged(
         "/v1/do",
         {
           capability_slug: slug,
@@ -493,7 +575,10 @@ export async function executeCapability(
           max_price_cents: opts.maxPriceCents,
         },
         opts,
+        call,
       );
+  if ("failure" in answer) return answer.failure;
+  const { data, status } = answer;
 
   // Without a loaded catalogue a bundle slug reaches /v1/do, which names it
   // as a solution and charges nothing. Run it at the bundle route instead.
@@ -579,6 +664,9 @@ export async function executeCapability(
     return toolError(errorText);
   }
 
+  // A repeated key returns the recorded answer, also when that was a failure.
+  if (isFailedReplay(data)) return toolError(JSON.stringify({ error: FAILED_BEFORE }));
+
   // ── Success ──
   // Support both new nested (result/meta) and legacy flat response shapes
   const r = (data as any).result ?? data;
@@ -643,9 +731,12 @@ export async function executeBatch(
     idempotency_key?: string;
     dry_run?: boolean;
   },
-  opts: StraleClientOptions,
+  options: StraleClientOptions,
 ): Promise<ToolResult> {
   const tool = "strale_execute_batch";
+  const checked = withCleanKey(options);
+  if ("refused" in checked) return checked.refused;
+  const { opts } = checked;
   if (!opts.apiKey) {
     emitFunnelEvent(opts, { type: "auth_rejected", tool, slug: args.slug });
     return toolError(JSON.stringify({
@@ -656,7 +747,7 @@ export async function executeBatch(
     }));
   }
 
-  const { data, status } = await stralePost<Record<string, unknown>>(
+  const answer = await postCharged(
     "/v1/do/batch",
     {
       capability_slug: args.slug,
@@ -665,8 +756,10 @@ export async function executeBatch(
       ...(args.dry_run ? { dry_run: true } : {}),
     },
     opts,
-    args.idempotency_key ? { "Idempotency-Key": args.idempotency_key } : undefined,
+    { tool, idempotencyKey: args.idempotency_key, free: args.dry_run === true },
   );
+  if ("failure" in answer) return answer.failure;
+  const { data, status } = answer;
 
   if (status === 429) emitFunnelEvent(opts, { type: "rate_limited", tool, slug: args.slug });
 
@@ -827,6 +920,7 @@ export function registerStraleTools(
   trustData?: Map<string, TrustBatchEntry>,
   solutionTrustData?: Map<string, SolutionTrustEntry>,
 ): void {
+  opts = { ...opts, apiKey: (opts.apiKey ?? "").trim() };
   // strale_execute looks categories up in the full list, so an excluded slug
   // is refused by category even though search no longer shows it.
   const allCapabilities = capabilities;
@@ -1020,9 +1114,10 @@ export function registerStraleTools(
           .describe(
             "Maximum price in EUR cents. Default: 200 (€2.00). Execution fails if capability costs more.",
           ),
+        idempotency_key: IDEMPOTENCY_KEY_INPUT,
       }),
     },
-    async ({ slug, inputs, max_price_cents }) => {
+    async ({ slug, inputs, max_price_cents, idempotency_key }) => {
       if (excludedSolutionSlugs.has(slug)) {
         return toolError(JSON.stringify({ error: `'${slug}' is not available in this connector.`, details: { fix: CONNECTOR_UNAVAILABLE_FIX } }));
       }
@@ -1051,7 +1146,7 @@ export function registerStraleTools(
         inputs as Record<string, unknown>,
         { ...opts, maxPriceCents: max_price_cents ?? opts.maxPriceCents },
         allCapabilities,
-        isSolution ? { isSolution } : undefined,
+        { isSolution, idempotencyKey: idempotency_key },
       );
     },
   );
@@ -1500,7 +1595,7 @@ Public methodology: https://strale.io/security`;
             content: [
               {
                 type: "text" as const,
-                text: `Failed to fetch trust profile: HTTP ${resp.status} — ${text.slice(0, 200)}`,
+                text: `Failed to fetch trust profile: HTTP ${resp.status} — ${withoutApiKey(text, opts.apiKey).slice(0, 200)}`,
               },
             ],
           };
@@ -1568,9 +1663,10 @@ Public methodology: https://strale.io/security`;
       // Build headers — include API key if available, but don't require it
       // Anonymous free-tier lookups return redacted metadata only.
       const headers: Record<string, string> = { Accept: "application/json" };
-      if (opts.apiKey) headers.Authorization = `Bearer ${opts.apiKey}`;
 
       try {
+        const apiKey = cleanApiKey(opts.apiKey);
+        if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
         const resp = await fetch(
           `${opts.baseUrl}/v1/transactions/${encodeURIComponent(transaction_id)}`,
           {
@@ -1613,7 +1709,7 @@ Public methodology: https://strale.io/security`;
             content: [
               {
                 type: "text" as const,
-                text: `Error fetching transaction: HTTP ${resp.status} — ${text.slice(0, 200)}`,
+                text: `Error fetching transaction: HTTP ${resp.status} — ${withoutApiKey(text, opts.apiKey).slice(0, 200)}`,
               },
             ],
           };
@@ -1704,6 +1800,10 @@ Public methodology: https://strale.io/security`;
           input as Record<string, unknown>,
           { baseUrl: opts.baseUrl, apiKey: opts.apiKey },
         );
+        // This endpoint does not charge, so an answer that was cut off is only an error.
+        if (status < 400 && Object.keys(data ?? {}).length === 0) {
+          return toolError(`Failed to call Web3 Assurance: ${notCharged(strangeAnswer(status))}`);
+        }
         if (status >= 400) {
           return {
           isError: true,
