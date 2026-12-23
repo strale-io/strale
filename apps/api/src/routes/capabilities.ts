@@ -5,7 +5,7 @@ import { capabilities, solutions, solutionSteps } from "../db/schema.js";
 import { apiError } from "../lib/errors.js";
 import { authMiddleware } from "../lib/middleware.js";
 import { getAllHealth } from "../lib/circuit-breaker.js";
-import { SYSTEM_ACCOUNT_EMAIL } from "../lib/internal-accounts.js";
+import { internalAccountEmailExclusionSql } from "../lib/internal-accounts.js";
 import type { AppEnv } from "../types.js";
 
 // Capabilities are public — no auth required (lets developers browse before signing up)
@@ -52,9 +52,9 @@ capabilitiesRoute.get("/", async (c) => {
 
   // Phase A0c.1.v3: batch-fetch last_customer_call_at per capability via a
   // single GROUP BY query. Same filter convention as the detail handler
-  // (lib/daily-digest/fetch-platform.ts:20-24): exclude transactions whose
-  // user_id is the system test user. Customer paths set user_id = real_user
-  // or NULL (free-tier); test-runner.ts:1270 writes user_id = system user.
+  // (lib/daily-digest/fetch-platform.ts:20-24): exclude transactions of
+  // Strale's own accounts (lib/internal-accounts.ts), the test runner's
+  // included. Customer paths set user_id = real_user or NULL (free-tier).
   //
   // Performance note: the new compound index
   // `transactions_capability_id_created_at_idx` (Block 0078, added in this
@@ -65,8 +65,8 @@ capabilitiesRoute.get("/", async (c) => {
     SELECT t.capability_id, MAX(t.created_at) AS last_customer_call_at
       FROM transactions t
      WHERE t.status = 'completed'
-       AND (t.user_id IS NULL OR t.user_id != (
-         SELECT id FROM users WHERE email = ${SYSTEM_ACCOUNT_EMAIL} LIMIT 1
+       AND (t.user_id IS NULL OR t.user_id NOT IN (
+         SELECT id FROM users WHERE ${internalAccountEmailExclusionSql()}
        ))
      GROUP BY t.capability_id
   `);
@@ -172,9 +172,9 @@ capabilitiesRoute.get("/:slug", async (c) => {
 
   // Phase A0c.1: last_customer_call_at via the daily-digest filter
   // convention (lib/daily-digest/fetch-platform.ts:20-24, 56, 63, 70,
-  // 78, 92). Excludes internal test-runner transactions, identified by
-  // user_id = the system user. Customer paths set a real user_id or
-  // NULL (free-tier); test-runner.ts:1270 writes user_id = system user.
+  // 78, 92). Excludes transactions of Strale's own accounts
+  // (lib/internal-accounts.ts), the test runner's included. Customer paths
+  // set a real user_id or NULL (free-tier).
   //
   // Run as a separate query rather than a correlated subquery in the
   // outer SELECT — Drizzle's `${capabilities.id}` interpolation inside
@@ -187,8 +187,8 @@ capabilitiesRoute.get("/:slug", async (c) => {
       FROM transactions t
      WHERE t.capability_id = ${cap.id}
        AND t.status = 'completed'
-       AND (t.user_id IS NULL OR t.user_id != (
-         SELECT id FROM users WHERE email = ${SYSTEM_ACCOUNT_EMAIL} LIMIT 1
+       AND (t.user_id IS NULL OR t.user_id NOT IN (
+         SELECT id FROM users WHERE ${internalAccountEmailExclusionSql()}
        ))
   `);
   const lccRows = Array.isArray(lastCustomerCallRows)

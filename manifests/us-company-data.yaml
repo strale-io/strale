@@ -58,7 +58,14 @@ output_schema:
     ein: "261379210"
     sic: "6798"
     state: VA
-    status: active
+    status: unknown
+    status_reason: >-
+      SEC EDGAR does not record whether a company legally exists, is in good standing or is insolvent. This is a limit
+      of the source, not a finding about the company.
+    latest_periodic_report_form: 10-Q
+    latest_periodic_report_date: "2026-11-05"
+    reporting_end_notice_form: null
+    reporting_end_notice_date: null
     ticker: APLE
     address: 814 EAST MAIN STREET, RICHMOND, VA, 23219
     exchange: NYSE
@@ -72,9 +79,39 @@ output_schema:
     resolution_method: ticker
   properties:
     status:
+      type: string
+      enum:
+        - unknown
+      description: >-
+        Always "unknown". SEC EDGAR has no legal status, so none is given. It is not a warning about the company.
+    status_reason:
+      type: string
+      description: Why no legal status is given
+    latest_periodic_report_form:
       type:
         - string
         - "null"
+      description: >-
+        Form type of the newest annual or quarterly report (10-K, 10-Q, 20-F or 40-F; amendments not counted). Null when
+        none is in the SEC's list of recent filings, which covers at least one year or 1,000 filings.
+    latest_periodic_report_date:
+      type:
+        - string
+        - "null"
+      description: Date that report was filed (YYYY-MM-DD)
+    reporting_end_notice_form:
+      type:
+        - string
+        - "null"
+      description: >-
+        Form 15 or 15F filing (for example 15-12G) in which the company tells the SEC that it is ending a registration
+        or its duty to report. Given only when no annual or quarterly report was filed after it. Companies file it after
+        a takeover, a bankruptcy or a choice to leave the stock market, so it does not say that the company has closed.
+    reporting_end_notice_date:
+      type:
+        - string
+        - "null"
+      description: Date that notice was filed (YYYY-MM-DD)
     vat_number:
       type:
         - string
@@ -135,15 +172,27 @@ output_field_reliability:
   match_confidence: guaranteed
   is_exact_match: guaranteed
   resolution_method: guaranteed
+  status: guaranteed
+  status_reason: guaranteed
+  latest_periodic_report_form: common
+  latest_periodic_report_date: common
+  reporting_end_notice_form: rare
+  reporting_end_notice_date: rare
   searched_name: common
 limitations:
-  - title: State registry coverage varies
+  - title: Legal status is not available from this source
     text: >-
-      Coverage varies by state — Delaware, California, New York most complete. Some states have limited electronic
-      registry access
+      SEC EDGAR does not record whether a company legally exists, is in good standing or is insolvent, so `status` is
+      always "unknown". The dates of the newest periodic report and of any notice ending SEC reporting are given instead.
     category: coverage
     severity: warning
-    workaround: For states with limited coverage, supplement with the state's Secretary of State website directly
+    workaround: Check the Secretary of State register of the company's home state, for example with us-company-data-cobalt.
+  - title: Only companies that file with the SEC are covered
+    text: >-
+      The answer comes from SEC EDGAR alone. No state company register is read, so most private companies are not found.
+    category: coverage
+    severity: warning
+    workaround: Use the Secretary of State register of the company's home state for a company that does not file with the SEC.
   - title: Name searches can match filings by another company
     text: >-
       Name and ticker searches find SEC filings mentioning the query, which can belong to another
@@ -160,11 +209,6 @@ limitations:
     category: coverage
     severity: info
     workaround: Request privately held financial information directly from the company.
-  - title: State filings can lag by 1–5 business days
-    text: Secretary of State filings may lag 1-5 business days behind actual filing date
-    category: freshness
-    severity: info
-    workaround: For time-critical checks, compare the filing_date in the response against SEC EDGAR for publicly traded companies
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
