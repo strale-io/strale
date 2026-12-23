@@ -7,21 +7,30 @@ interface DpaEntry {
   country_name: string;
   authority_name: string;
   website: string;
-  // null where the authority's complaint page returned 404 on 2026-12-21 and no
-  // current page was confirmed; use `website` instead.
+  // The authority's own complaint page; null where one page would mislead (DE).
   complaint_url: string | null;
   contact_email: string | null;
   phone: string | null;
   address: string;
 }
 
-const DPA_DIRECTORY: Record<string, DpaEntry> = {
+/**
+ * Every entry was compared on this date with the EDPB members page
+ * (https://www.edpb.europa.eu/about-edpb/our-members_en) and the authority's
+ * own website; where the two differ the authority's own site is used and the
+ * entry says so. Complaint pages answered HTTP 200 on this date unless a
+ * comment names a secondary source. Values marked unverified were kept.
+ */
+export const DPA_DIRECTORY_AS_OF = "2026-12-23";
+
+export const DPA_DIRECTORY: Record<string, DpaEntry> = {
   AT: {
     country_code: "AT",
     country_name: "Austria",
     authority_name: "Österreichische Datenschutzbehörde",
     website: "https://www.dsb.gv.at",
-    complaint_url: "https://www.dsb.gv.at/download-links/dokumente.html",
+    // Secondary source: search index of the authority's own site; its server could not be read from here.
+    complaint_url: "https://dsb.gv.at/eingabe-an-die-dsb/beschwerde",
     contact_email: "dsb@dsb.gv.at",
     phone: "+43 1 52 152-0",
     address: "Barichgasse 40-42, 1030 Vienna, Austria",
@@ -41,7 +50,8 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Bulgaria",
     authority_name: "Commission for Personal Data Protection (CPDP)",
     website: "https://www.cpdp.bg",
-    complaint_url: "https://www.cpdp.bg/en/index.php?p=pages&aid=6",
+    // Secondary source: search index of the authority's own site; its server could not be read from here.
+    complaint_url: "https://cpdp.bg/en/lodging-complaints-and-alerts/",
     contact_email: "kzld@cpdp.bg",
     phone: "+359 2 915 3580",
     address: "2 Prof. Tsvetan Lazarov Blvd., 1592 Sofia, Bulgaria",
@@ -50,8 +60,9 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_code: "CY",
     country_name: "Cyprus",
     authority_name: "Commissioner for Personal Data Protection",
-    website: "http://www.dataprotection.gov.cy",
-    complaint_url: "http://www.dataprotection.gov.cy/dataprotection/dataprotection.nsf/page3e_en/page3e_en",
+    website: "https://www.gov.cy/dataprotection/",
+    // Secondary source: search index of the authority's own site; its server could not be read from here.
+    complaint_url: "https://www.gov.cy/dataprotection/en/information-for-the-public/lodge-a-complaint/",
     contact_email: "commissioner@dataprotection.gov.cy",
     phone: "+357 22 818 456",
     address: "15 Kypranoros Street, 1061 Nicosia, P.O. Box 23378, 1682 Nicosia, Cyprus",
@@ -60,8 +71,8 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_code: "CZ",
     country_name: "Czech Republic",
     authority_name: "Úřad pro ochranu osobních údajů (ÚOOÚ)",
-    website: "https://www.uoou.cz",
-    complaint_url: null,
+    website: "https://uoou.gov.cz",
+    complaint_url: "https://uoou.gov.cz/verejnost/stiznost-na-spravce-nebo-zpracovatele",
     contact_email: "posta@uoou.gov.cz",
     phone: "+420 234 665 111",
     address: "Pplk. Sochora 27, 170 00 Prague 7, Czech Republic",
@@ -71,6 +82,7 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Germany",
     authority_name: "Der Bundesbeauftragte für den Datenschutz und die Informationsfreiheit (BfDI)",
     website: "https://www.bfdi.bund.de",
+    // Null on purpose: BfDI handles federal bodies, telecoms and post; most companies fall under a state (Land) authority.
     complaint_url: null,
     contact_email: "poststelle@bfdi.bund.de",
     phone: "+49 228 997799-0",
@@ -91,9 +103,10 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Estonia",
     authority_name: "Andmekaitse Inspektsioon (AKI)",
     website: "https://www.aki.ee",
-    complaint_url: null,
+    complaint_url: "https://www.aki.ee/meist/vota-uhendust/kaebus-isikuandmete-kaitse-asjas",
     contact_email: "info@aki.ee",
-    phone: "+372 6828 712",
+    // https://www.aki.ee/kontakt; the EDPB page still prints the former number.
+    phone: "+372 627 4135",
     address: "Tatari 39, 10134 Tallinn, Estonia",
   },
   ES: {
@@ -101,7 +114,8 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Spain",
     authority_name: "Agencia Española de Protección de Datos (AEPD)",
     website: "https://www.aepd.es",
-    complaint_url: "https://www.aepd.es/en/areas-of-action/know-your-rights/right-to-complain",
+    // Secondary source: search index of the authority's own site; its server could not be read from here.
+    complaint_url: "https://sedeaepd.gob.es/sede-electronica-web/vistas/infoSede/tramitesCiudadanoReclamaciones.jsf",
     contact_email: "internacional@aepd.es",
     phone: "900 293 183",
     address: "C/ Jorge Juan 6, 28001 Madrid, Spain",
@@ -111,7 +125,7 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Finland",
     authority_name: "Tietosuojavaltuutetun toimisto (Office of the Data Protection Ombudsman)",
     website: "https://tietosuoja.fi",
-    complaint_url: "https://tietosuoja.fi/en/notification-to-the-data-protection-ombudsman",
+    complaint_url: "https://www.tietosuoja.fi/en/about-us/our-services/",
     contact_email: "tietosuoja@om.fi",
     phone: "+358 29 566 6700",
     address: "Lintulahdenkuja 4, 00530 Helsinki, Finland",
@@ -121,7 +135,7 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "France",
     authority_name: "Commission Nationale de l'Informatique et des Libertés (CNIL)",
     website: "https://www.cnil.fr",
-    complaint_url: null,
+    complaint_url: "https://www.cnil.fr/fr/adresser-une-plainte",
     contact_email: null,
     phone: "+33 1 53 73 22 22",
     address: "3 Place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, France",
@@ -131,7 +145,7 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Greece",
     authority_name: "Hellenic Data Protection Authority (HDPA)",
     website: "https://www.dpa.gr",
-    complaint_url: "https://www.dpa.gr/en/individuals/applyings-to-authority/complaint",
+    complaint_url: "https://www.dpa.gr/el/wizard_kataggelion",
     contact_email: "contact@dpa.gr",
     phone: "+30 210 647 5600",
     address: "Kifissias 1-3, 115 23 Athens, Greece",
@@ -141,7 +155,7 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Croatia",
     authority_name: "Agencija za zaštitu osobnih podataka (AZOP)",
     website: "https://azop.hr",
-    complaint_url: null,
+    complaint_url: "https://azop.hr/zahtjev-za-utvrdivanje-povrede-prava/",
     contact_email: "azop@azop.hr",
     phone: "+385 1 4609 000",
     address: "Ulica Metela Ožegovića 16, 10000 Zagreb, Croatia",
@@ -151,8 +165,9 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Hungary",
     authority_name: "Nemzeti Adatvédelmi és Információszabadság Hatóság (NAIH)",
     website: "https://www.naih.hu",
-    complaint_url: null,
-    contact_email: "privacy@naih.hu",
+    complaint_url: "https://www.naih.hu/online-ugyinditas",
+    // The authority's own contact page (naih.hu, 1.1 Kapcsolat); the EDPB page prints another address.
+    contact_email: "ugyfelszolgalat@naih.hu",
     phone: "+36 1 391 1400",
     address: "Falk Miksa utca 9-11, 1055 Budapest, Hungary",
   },
@@ -162,7 +177,9 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     authority_name: "Data Protection Commission (DPC)",
     website: "https://www.dataprotection.ie",
     complaint_url: "https://forms.dataprotection.ie/contact",
+    // Unverified as of 2026-12-23, kept: the DPC's own site gives a web form, not this address.
     contact_email: "info@dataprotection.ie",
+    // Unverified as of 2026-12-23, kept.
     phone: "+353 57 868 4800",
     address: "6 Pembroke Row, Dublin 2, D02 X963, Ireland",
   },
@@ -172,7 +189,8 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     authority_name: "Garante per la protezione dei dati personali",
     website: "https://www.garanteprivacy.it",
     complaint_url: "https://www.garanteprivacy.it/web/guest/home/docweb/-/docweb-display/docweb/4535524",
-    contact_email: "garante@gpdp.it",
+    // Secondary source: search index of https://www.garanteprivacy.it/it/urp; the page itself refused the read.
+    contact_email: "protocollo@gpdp.it",
     phone: "+39 06 69677 1",
     address: "Piazza Venezia 11, 00187 Rome, Italy",
   },
@@ -181,7 +199,8 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Lithuania",
     authority_name: "Valstybinė duomenų apsaugos inspekcija (VDAI)",
     website: "https://vdai.lrv.lt",
-    complaint_url: "https://vdai.lrv.lt/en/activities/complaints",
+    // Secondary source: search index of the authority's own site; its server could not be read from here.
+    complaint_url: "https://vdai.lrv.lt/en/structure-and-contacts/handling-of-complaints/",
     contact_email: "ada@ada.lt",
     phone: "+370 5 271 2804",
     address: "L. Sapiegos g. 17, 10312 Vilnius, Lithuania",
@@ -201,7 +220,8 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Latvia",
     authority_name: "Datu valsts inspekcija (Data State Inspectorate)",
     website: "https://www.dvi.gov.lv",
-    complaint_url: "https://www.dvi.gov.lv/en/individuals/how-to-file-complaint",
+    // Secondary source: search index of the authority's own site; its server could not be read from here.
+    complaint_url: "https://www.dvi.gov.lv/en/services/complaint-concerning-processing-personal-data",
     contact_email: "pasts@dvi.gov.lv",
     phone: "+371 67 22 31 31",
     address: "Elijas iela 17, Riga, LV-1050, Latvia",
@@ -211,7 +231,7 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Malta",
     authority_name: "Office of the Information and Data Protection Commissioner (IDPC)",
     website: "https://idpc.org.mt",
-    complaint_url: null,
+    complaint_url: "https://idpc.org.mt/file-a-complaint/",
     contact_email: "idpc.info@idpc.org.mt",
     phone: "+356 2328 7100",
     address: "Floor 2, Airways House, High Street, Sliema, SLM 1549, Malta",
@@ -221,17 +241,18 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Netherlands",
     authority_name: "Autoriteit Persoonsgegevens (AP)",
     website: "https://autoriteitpersoonsgegevens.nl",
-    complaint_url: null,
+    complaint_url: "https://www.autoriteitpersoonsgegevens.nl/en/submitting-a-tip-off-or-a-complaint-to-the-ap",
     contact_email: null,
     phone: "+31 70 888 85 00",
-    address: "Hoge Nieuwstraat 8, P.O. Box 93374, 2509 AJ The Hague, Netherlands",
+    address: "PO Box 93374, 2509 AJ The Hague (post); Hoge Nieuwstraat 8, 2514 EL The Hague (visits by appointment), Netherlands",
   },
   PL: {
     country_code: "PL",
     country_name: "Poland",
     authority_name: "Urząd Ochrony Danych Osobowych (UODO)",
     website: "https://uodo.gov.pl",
-    complaint_url: "https://uodo.gov.pl/en/559/930",
+    // Secondary source: search index of the authority's own site; its server could not be read from here.
+    complaint_url: "https://uodo.gov.pl/en/681/2080",
     contact_email: "kancelaria@uodo.gov.pl",
     phone: "+48 22 531 03 00",
     address: "ul. Stanisława Moniuszki 1A, 00-014 Warsaw, Poland",
@@ -241,7 +262,7 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Portugal",
     authority_name: "Comissão Nacional de Proteção de Dados (CNPD)",
     website: "https://www.cnpd.pt",
-    complaint_url: null,
+    complaint_url: "https://www.cnpd.pt/cidadaos/participacoes/",
     contact_email: "geral@cnpd.pt",
     phone: "+351 21 392 84 00",
     address: "Av. D. Carlos I, 134, 1º, 1200-651 Lisbon, Portugal",
@@ -251,7 +272,7 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Romania",
     authority_name: "Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (ANSPDCP)",
     website: "https://www.dataprotection.ro",
-    complaint_url: "https://www.dataprotection.ro/?page=Plangeri",
+    complaint_url: "https://www.dataprotection.ro/?page=Plangeri_pagina_principala",
     contact_email: "anspdcp@dataprotection.ro",
     phone: "+40 318 059 211",
     address: "B-dul G-ral. Gheorghe Magheru nr. 28-30, Sector 1, 010336 Bucharest, Romania",
@@ -261,7 +282,7 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Sweden",
     authority_name: "Integritetsskyddsmyndigheten (IMY)",
     website: "https://www.imy.se",
-    complaint_url: null,
+    complaint_url: "https://www.imy.se/en/individuals/forms-and-e-services/report-incorrect-processing-of-your-personal-data/",
     contact_email: "imy@imy.se",
     phone: "+46 8 657 61 00",
     address: "Fleminggatan 14, plan 7, Box 8114, 104 20 Stockholm, Sweden",
@@ -271,7 +292,7 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Slovenia",
     authority_name: "Informacijski pooblaščenec (Information Commissioner)",
     website: "https://www.ip-rs.si",
-    complaint_url: null,
+    complaint_url: "https://www.ip-rs.si/en/data-protection/my-rights",
     contact_email: "gp.ip@ip-rs.si",
     phone: "+386 1 230 97 30",
     address: "Dunajska cesta 22, 1000 Ljubljana, Slovenia",
@@ -281,7 +302,7 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Slovakia",
     authority_name: "Úrad na ochranu osobných údajov Slovenskej republiky",
     website: "https://dataprotection.gov.sk",
-    complaint_url: null,
+    complaint_url: "https://dataprotection.gov.sk/sk/ine/vyhladavanie-sluzby-formulara-elektronicku-komunikaciu/podavanie-navrhu-zacatie-konania/",
     contact_email: "statny.dozor@pdp.gov.sk",
     phone: "+421 2 323 132 14",
     address: "Galvaniho 7/B, 821 04 Bratislava, Slovakia",
@@ -292,8 +313,9 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Iceland",
     authority_name: "Persónuvernd",
     website: "https://www.personuvernd.is",
-    complaint_url: null,
-    contact_email: "postur@dpa.is",
+    complaint_url: "https://island.is/kvortun-til-personuverndar",
+    // https://island.is/s/personuvernd
+    contact_email: "postur@personuvernd.is",
     phone: "+354 510 9600",
     address: "Laugavegur 166, 105 Reykjavik, Iceland",
   },
@@ -302,7 +324,7 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Liechtenstein",
     authority_name: "Datenschutzstelle Fürstentum Liechtenstein",
     website: "https://www.datenschutzstelle.li",
-    complaint_url: null,
+    complaint_url: "https://www.datenschutzstelle.li/services-und-downloads/formulare",
     contact_email: "info.dss@llv.li",
     phone: "+423 236 60 90",
     address: "Kirchstrasse 8, 9490 Vaduz, Liechtenstein",
@@ -312,9 +334,10 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Norway",
     authority_name: "Datatilsynet",
     website: "https://www.datatilsynet.no",
-    complaint_url: null,
+    complaint_url: "https://www.datatilsynet.no/en/about-us/contact-us/how-to-complain-to-the-norwegian-dpa/",
     contact_email: "postkasse@datatilsynet.no",
     phone: "+47 22 39 69 00",
+    // Postcode from the authority's own page; the EDPB page prints 0150.
     address: "Postboks 458 Sentrum, 0105 Oslo, Norway",
   },
 };

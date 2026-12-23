@@ -106,7 +106,7 @@ output_field_reliability:
   available_terms: rare
 limitations:
   - title: Contract changes and local customs are not considered
-    text: AI-generated explanation of Incoterms 2020 — does not account for contractual modifications or local trade customs
+    text: Fixed summary of Incoterms 2020 checked against ICC's public overview on 2026-12-23, not the paid rule text — does not account for contractual modifications or local trade customs
     category: accuracy
     severity: info
     workaround: Verify specific obligations against the ICC Incoterms 2020 publication and your actual contract terms

@@ -84,8 +84,8 @@ output_field_reliability:
   warnings: guaranteed
   summary: guaranteed
 limitations:
-  - title: Covers 30+ common licences
-    text: "Unknown SPDX identifiers are flagged as 'unknown' and treated conservatively: they are reported as not compatible (compatible: false, with a conflict naming the licence) because compatibility cannot be confirmed. Business Source License is recognised as SPDX BUSL-1.1."
+  - title: Covers 27 common licences
+    text: "Unknown SPDX identifiers are flagged as 'unknown' and treated conservatively: they are reported as not compatible (compatible: false, with a conflict naming the licence) because compatibility cannot be confirmed. Business Source is SPDX BUSL-1.1; the short form BSL is not accepted because SPDX uses BSL-1.0 for the Boost licence. A family name without a version (BSD, Apache, LGPL, AGPL, MPL) is read as one version, named in a warning."
     category: coverage
     severity: info
 

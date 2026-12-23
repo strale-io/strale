@@ -135,12 +135,14 @@ datasets:
       - data-protection-authority-lookup
     active: true
     holds: "National data protection authorities: names, websites, contacts"
-    source: null
+    source: "EDPB members page (https://www.edpb.europa.eu/about-edpb/our-members_en) and each authority's own website"
     recheck_against: EDPB members list (edpb.europa.eu)
     trigger: Annually; on EDPB membership change
-    as_of: null
+    as_of: 2026-12-23
+    as_of_symbol: DPA_DIRECTORY_AS_OF
+    evidence: "All 30 entries compared 2026-12-23 with the EDPB members page and the authorities' own sites; corrections pinned in reference-lookups.test.ts"
     review_days: 90
-    first_review_by: 2026-12-15
+    note: "Unverified, kept and marked in the code: Ireland's email and phone. Complaint pages for AT, BG, CY, ES, LT, LV, PL and Italy's email come from a search index of the authority's own site, because the site itself could not be read; re-check those first."
   - id: invoice-validate-eu-required-fields
     harm: A
     file: apps/api/src/capabilities/invoice-validate.ts
@@ -163,13 +165,15 @@ datasets:
       - dangerous-goods-classify
     active: true
     holds: UN numbers, shipping names, classes, packing groups
-    source: 49 CFR 172.101 Hazardous Materials Table (eCFR, as of 2026-12-17)
-    note: "2026-12-21: all entries compared with eCFR 172.101; UN0012, UN1050, UN1448, UN1490, UN2790, UN3101, UN1613, UN1845, UN3499, UN3268, UN2590 and UN1987 corrected. Not yet reconciled, so no as_of: UN1300 and UN1863 packing group (repo III, eCFR lists I), UN3373 label, UN2908/UN2910/UN2911 labels, UN3480 wording, ERG guide numbers, ADR/IATA differences."
+    source: "RID 2025 Table A (OTIF, aligned with ADR) and 49 CFR 172.101 with Appendix B (eCFR, as of 2026-12-17)"
+    note: "Unverified, kept and marked in the code: every ERG guide number, flash points and other free text, and marine_pollutant for UN1267, UN1941, UN1999 and UN2588. ADR was checked through RID because unece.org refuses automated reads; the IATA DGR and IMDG Code are paid and were not read. RID/ADR 2027 applies from 2027-01-01 (transition to 2027-06-30)."
     recheck_against: UN Model Regulations (UNECE), ADR, IATA DGR
     trigger: Biennially (UN Model Regs revision; ADR odd years 1 Jan)
-    as_of: null
+    as_of: 2026-12-23
+    as_of_symbol: DANGEROUS_GOODS_AS_OF
+    evidence: "All 161 entries compared 2026-12-23 with RID 2025 chapter 3.2 Table A (otif.org) and eCFR 172.101 plus Appendix B; corrections pinned in dangerous-goods-classify.test.ts"
     review_days: 90
-    first_review_by: 2026-12-15
+    next_review_by: 2027-01-31
   - id: incoterms-explain-incoterms
     harm: A
     file: apps/api/src/capabilities/incoterms-explain.ts
@@ -178,12 +182,14 @@ datasets:
       - incoterms-explain
     active: true
     holds: ICC Incoterms 2020 rule texts and risk/cost transfer
-    source: null
+    source: "ICC public summary (https://iccwbo.org/business-solutions/incoterms-rules/) and the US ITA guide (https://www.trade.gov/know-your-incoterms)"
     recheck_against: ICC (iccwbo.org)
     trigger: On the next ICC Incoterms revision (watch ~2030)
-    as_of: null
+    as_of: 2026-12-23
+    as_of_symbol: INCOTERMS_AS_OF
+    evidence: "All 11 rules compared 2026-12-23 with the two public pages; corrections pinned in reference-lookups.test.ts"
     review_days: 90
-    first_review_by: 2026-12-15
+    note: "The full ICC rules (publication 723) are paid and were not read. Unverified, kept and marked in the code: proof of delivery under FCA and FOB, packaging, notice and inspection duties, common use cases."
   - id: license-compatibility-check-licenses
     harm: A
     file: apps/api/src/capabilities/license-compatibility-check.ts
@@ -192,12 +198,14 @@ datasets:
       - license-compatibility-check
     active: true
     holds: "SPDX licences: OSI approval, copyleft, SaaS and patent flags"
-    source: null
+    source: "SPDX License List (licenses.json and licence texts, list version 4103e93, released 2026-11-25)"
     recheck_against: SPDX License List; OSI approved licences
     trigger: Quarterly (SPDX releases)
-    as_of: null
+    as_of: 2026-12-23
+    as_of_symbol: LICENSES_AS_OF
+    evidence: "All ids and OSI flags compared 2026-12-23 with https://raw.githubusercontent.com/spdx/license-list-data/main/json/licenses.json; patent and network-use flags with the licence texts there; pinned in reference-lookups.test.ts"
     review_days: 90
-    first_review_by: 2026-12-15
+    note: "Not checked: the FSF's GPL-compatibility list (gnu.org not reachable). The pair rules leave out GPL-2.0-only with LGPL-3.0 or AGPL-3.0, and CDDL-1.0 or EPL-2.0 with the GPL."
   - id: package-security-audit-copyleft-licenses
     harm: A
     file: apps/api/src/capabilities/package-security-audit.ts
@@ -220,12 +228,14 @@ datasets:
       - uk-cop-check
     active: true
     holds: Confirmation of Payee response codes mapped to match verdicts
-    source: null
+    source: "eSortcode developer guide, CoP/PNV Response Codes (https://esortcode.com/developer-guide)"
     recheck_against: Pay.UK CoP standards / vendor API docs
     trigger: On Pay.UK rulebook release; semi-annually
-    as_of: null
+    as_of: 2026-12-23
+    as_of_symbol: COP_CODES_AS_OF
+    evidence: "All 14 codes and their documented actions compared 2026-12-23 with the vendor's guide; no value changed; pinned in uk-cop-check.errors.test.ts"
     review_days: 90
-    first_review_by: 2026-12-15
+    note: "Pay.UK's own CoP rulebook is for scheme participants and was not read."
   - id: risk-narrative-generate-non-active-registry-statuses
     harm: A
     file: apps/api/src/capabilities/risk-narrative-generate.ts
@@ -234,28 +244,32 @@ datasets:
       - risk-narrative-generate
     active: true
     holds: Registry status codes treated as non-active, and their phrases
-    source: executor file:line refs (internal); uk-company-data checked 2026-12-21 against Companies House api-enumerations constants.yml (company_status 'removed' added)
-    note: "Only the UK list was re-checked against its source on 2026-12-21. Canada (Active - ... pending statuses) and Belgium were not verifiable from here and are unchanged, so no as_of."
+    source: "Each register's or vendor's own status list, named per country in the code"
+    note: "Other countries were compared only with the words their executor emits. Unverified: Greece (GEMI's list needs a key; unmapped Greek labels pass unflagged), Lithuania (data.gov.lt answered 500; repo copy used), Brazil and Japan. Belgium's bankruptcy and liquidation show only in juridical_situation, which belgian-company-data does not return."
     recheck_against: Each national business register's status codelist
     trigger: When an upstream register changes its codelist; quarterly
-    as_of: null
+    as_of: 2026-12-23
+    as_of_symbol: REGISTRY_STATUSES_AS_OF
+    evidence: "Status lists read 2026-12-23 for UK, Ireland (services.cro.ie/companystatuses.aspx), Canada (ised-isde.canada.ca search tips), Belgium (cbeapi.be/docs/api.json), Estonia, Switzerland, Australia and Finland; pinned in risk-narrative-generate.registry-status.test.ts"
     review_days: 90
-    first_review_by: 2026-12-15
   - id: aml-risk-score-secrecy-jurisdictions
     harm: A
     file: apps/api/src/capabilities/aml-risk-score.ts
-    symbol: SECRECY_JURISDICTIONS
+    symbol: EU_TAX_NON_COOPERATIVE
     tools:
       - aml-risk-score
     active: true
     holds: Tax-haven / secrecy jurisdictions used in risk score
-    source: null
+    source: "Annex I, EU list of non-cooperative jurisdictions for tax purposes, OJ C, C/2026/5413, 16.10.2026"
     recheck_against: EU Council list of non-cooperative jurisdictions (Annex I), or Tax Justice Network FSI
     trigger: After each EU Council revision (Feb, Oct)
-    as_of: null
+    as_of: 2026-10-16
+    as_of_symbol: EU_TAX_LIST_AS_OF
+    checked_on: 2026-12-23
+    evidence: "Annex I read 2026-12-23 at https://publications.europa.eu/resource/celex/52026XG05413; the eight jurisdictions are pinned in aml-risk-score.test.ts"
     review_days: 90
-    first_review_by: 2026-12-15
-    note: No source, no date (comment admits it)
+    note: "The Council revises Annex I each February and October. The 13 offshore centres in OFFSHORE_CENTRES_OWN_LIST are Strale's own selection with no source, unverified as of 2026-12-23; the answer says so."
+    next_review_by: 2027-03-01
   - id: work-permit-requirements-salary-thresholds
     harm: A
     file: apps/api/src/capabilities/work-permit-requirements.ts
