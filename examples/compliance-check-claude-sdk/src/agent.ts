@@ -50,7 +50,7 @@ const sanctionsPepCheck = tool(
       const raw = await strale.do({
         capability_slug: "pep-check",
         inputs: { name: args.name },
-        max_price_cents: 10,
+        max_price_cents: 30,
       });
       recordAudit(raw);
       return { content: [{ type: "text" as const, text: JSON.stringify(unwrapOutput(raw), null, 2) }] };
