@@ -21,7 +21,7 @@ Branch `claude/pause-four-tools`. Builder lane; the master session reviews and m
 
 ## Left alone, on purpose
 
-- The four executors. The three holiday ones are being moved to another source on `claude/source-terms-fixes`.
+- The four executors. `claude/source-terms-fixes` proposes new sources for all four; it changes some of the same files, so it merges `main` after this lands.
 - `packages/mcp-server/src/entry-points.ts` still lists `brazilian-company-data`: the server registers only the listed tools that the live catalogue has.
 - `config/vendors.yaml` has no ReceitaWS or Nager.Date row, so nothing to change there.
 - `EXCLUDED_COUNTRIES.BR` in `company-status/routing.ts`: Brazil is not routed today either; the test's production country list is a dated snapshot.
@@ -42,4 +42,4 @@ One change does all of this for each slug:
 ## Next
 
 - After deploy, check production: `GET /v1/capabilities/<slug>` answers 404 for all four, `/x402/catalog` omits them, and the four rows carry the block 0181 reason with all three flags false.
-- Brazilian company data needs a new source.
+- Relist each tool by the steps above once its new source is merged (`claude/source-terms-fixes`). That branch lowers the replay tests' floor from 30 to 28; with the two replacement recordings here, 30 still holds.

@@ -118,7 +118,7 @@ Still left out after tightening, with the reason:
 
 | Slug | Reason |
 |---|---|
-| holiday-calendar, public-holiday-lookup | the tools are paused because Nager.Date's terms do not permit our use, and the contract test refuses a recording of a paused tool. Record them again from the new source when they are relisted. |
+| holiday-calendar, public-holiday-lookup | the tools are paused because Nager.Date's terms do not permit our use, and the contract test refuses a recording of a paused tool. When they are relisted, record them again only if they still fetch from an upstream. |
 
 `meta-extract` and `url-to-text` were recorded in their place, on their
 existing known_answer inputs, so the number of recorded tools stays at 30.
