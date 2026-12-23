@@ -182,15 +182,21 @@ const NOT_BILLABLE_ALONE_IN_A_BUNDLE: Record<string, { flag: string; when: (outp
 const BUNDLE_FLAGS = Object.values(NOT_BILLABLE_ALONE_IN_A_BUNDLE).map((rule) => rule.flag);
 
 /**
- * Tools that only restate the other steps' results (`$all_results`). They
- * answer even when every check failed, so inside a bundle their answer never
- * counts towards the charge. Sold on its own, such a tool is billed as usual.
- * execution-outcome.test.ts fails if a bundle maps `$all_results` into a tool
- * that is missing here.
+ * What a bundle step's answer rests on. The executor reads it from the step's
+ * definition and the values the step really got (`stepBasis`):
+ *
+ * - `subject`: something the caller sent to be checked, or a result derived
+ *   from it. In a bundle that takes nothing to check, every answer.
+ * - `general`: fixed values and settings only, so the answer is the same for
+ *   every caller (a national index, the authority of a country).
+ * - `summary`: the other steps' results (`$all_results`).
+ *
+ * Inside a bundle only a `subject` answer counts towards the charge. Sold on
+ * its own, the same tool is billed as usual.
  */
-export const SUMMARY_TOOLS: ReadonlySet<string> = new Set(["risk-narrative-generate"]);
-const SUMMARY_FLAG = "summary_of_other_steps";
-const isSummary = (o: ExecutionOutcome) => o.output_assessment?.quality_flags.includes(SUMMARY_FLAG) ?? false;
+export type StepBasis = "subject" | "general" | "summary";
+const BASIS_FLAG = { general: "not_about_the_subject", summary: "summary_of_other_steps" } as const;
+const hasFlag = (o: ExecutionOutcome, flag: string) => o.output_assessment?.quality_flags.includes(flag) ?? false;
 
 /**
  * Assess a capability's output value.
@@ -202,6 +208,7 @@ const isSummary = (o: ExecutionOutcome) => o.output_assessment?.quality_flags.in
 export function assessOutput(
   slug: string,
   output: unknown,
+  basis: StepBasis = "subject",
 ): OutputAssessment {
   const quality_flags: string[] = [];
 
@@ -247,7 +254,7 @@ export function assessOutput(
 
   const bundleRule = NOT_BILLABLE_ALONE_IN_A_BUNDLE[slug];
   if (semantically_usable && bundleRule?.when(obj)) quality_flags.push(bundleRule.flag);
-  if (semantically_usable && SUMMARY_TOOLS.has(slug)) quality_flags.push(SUMMARY_FLAG);
+  if (semantically_usable && basis !== "subject") quality_flags.push(BASIS_FLAG[basis]);
 
   const contract = CAPABILITY_OUTPUT_CONTRACTS[slug];
   let contract_valid: boolean | null = null;
@@ -294,8 +301,10 @@ function hasPath(root: Record<string, unknown>, path: string): boolean {
 export function outcomeFromOutput(
   slug: string,
   output: unknown,
+  /** For a bundle step: what the executor says its answer rests on. */
+  basis?: StepBasis,
 ): ExecutionOutcome {
-  const assessment = assessOutput(slug, output);
+  const assessment = assessOutput(slug, output, basis);
 
   if (!assessment.semantically_usable) {
     const skipped = assessment.quality_flags.includes("step_skipped");
@@ -596,7 +605,7 @@ export interface SolutionOutcome extends ExecutionOutcome {
  * sold for. Otherwise at least one usable step is billable — a bundle is priced
  * as a bundle, and partial delivery is disclosed in the audit trail rather than
  * priced by the step. The exception is a run whose every usable step is one of
- * `NOT_BILLABLE_ALONE_IN_A_BUNDLE` or `SUMMARY_TOOLS`.
+ * `NOT_BILLABLE_ALONE_IN_A_BUNDLE`, or has a `StepBasis` other than `subject`.
  */
 export function aggregateSolutionOutcome(
   stepOutcomes: ExecutionOutcome[],
@@ -641,7 +650,7 @@ export function aggregateSolutionOutcome(
     return { ...outcomeFromGate(gate), steps_total, steps_succeeded };
   }
 
-  const answers = stepOutcomes.filter((o) => o.success && !isSummary(o));
+  const answers = stepOutcomes.filter((o) => o.success && !hasFlag(o, BASIS_FLAG.general) && !hasFlag(o, BASIS_FLAG.summary));
   if (answers.length === 0) {
     const anyRetryable = stepOutcomes.some((o) => o.retryable);
     return {
@@ -654,7 +663,9 @@ export function aggregateSolutionOutcome(
       counts_against_capability: false,
       error_message: steps_succeeded === 0
         ? "no step produced usable output"
-        : "no check returned a result, so there was nothing to summarise",
+        : stepOutcomes.some((o) => hasFlag(o, BASIS_FLAG.summary))
+          ? "no check returned a result, so there was nothing to summarise"
+          : "only general information came back; no check returned a result about what was sent",
       steps_total,
       steps_succeeded,
     };

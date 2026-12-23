@@ -32,6 +32,7 @@ import {
   outcomeFromError,
   outcomeFromOutput,
   outcomeFromPlatformFault,
+  type StepBasis,
 } from "./execution-outcome.js";
 import { recordPaidInvocation } from "./invocation-facts.js";
 import { enrichCompanyOutput } from "../capabilities/lib/enrich-company-output.js";
@@ -226,6 +227,72 @@ export function resolveInputRef(
   return sourceExpr;
 }
 
+/** A value that comes from the caller or another step, not one fixed in the definition. */
+const isReference = (ref: string) => INPUT_REF.test(ref) || STEP_REF.test(ref) || ref === ALL_RESULTS_REF;
+
+/**
+ * Input fields that say how to check, not what to check. An answer that rests on
+ * these alone tells the caller nothing about what they sent. A bundle input that
+ * is not named here counts as something to check. solution-step-basis.test.ts
+ * fails until a new input of a seeded bundle is sorted one way or the other.
+ */
+export const SETTING_INPUTS: ReadonlySet<string> = new Set([
+  "chain_id", "context", "country_code", "deployment_country", "ecosystem",
+  "source_currency", "target_currency", "use_case", "version",
+]);
+
+/** The first field of a path such as `license.spdx_list` or `items[0].name`. */
+const topField = (path: string) => /^[^.[]*/.exec(path)![0];
+
+const isSubjectInput = (path: string | undefined) => path !== undefined && !SETTING_INPUTS.has(topField(path));
+
+/**
+ * Does the bundle take something to check? One that does not (a market
+ * snapshot, the rules of a country) is sold for its general information, and
+ * its answers count as what the caller asked about.
+ */
+export const takesSubject = (inputMaps: Array<Record<string, string>>) =>
+  inputMaps.some((inputMap) => Object.values(inputMap).some((ref) => isSubjectInput(INPUT_REF.exec(ref)?.[1])));
+
+/** What a step's answer rests on, given its definition and the values it got, in a bundle that takes a subject. */
+export function stepBasis(
+  inputMap: Record<string, string>,
+  stepInput: Record<string, unknown>,
+  completedSteps: Array<Record<string, unknown> | null>,
+  basisOfSteps: ReadonlyArray<StepBasis | undefined>,
+): StepBasis {
+  if (Object.values(inputMap).includes(ALL_RESULTS_REF)) return "summary";
+  const aboutSubject = Object.entries(inputMap).some(([field, ref]) => {
+    if (isAbsentStepInput(stepInput[field])) return false;
+    const fromStep = STEP_REF.exec(ref);
+    // Resolved without the caller's inputs, so a value here is the step's own
+    // and not the `$input` fallback.
+    if (fromStep && !isAbsentStepInput(resolveInputRef(ref, {}, completedSteps, {}))) {
+      return basisOfSteps[Number(fromStep[1])] === "subject";
+    }
+    return isSubjectInput(fromStep?.[2] ?? INPUT_REF.exec(ref)?.[1]);
+  });
+  return aboutSubject ? "subject" : "general";
+}
+
+/**
+ * Why a step must not run, or null when it can.
+ *
+ * Its inputs are optional one by one, so a missing one is left out. Two gaps
+ * would make the tool answer from its own defaults instead of the caller's
+ * values: every referenced input is missing, or one that an earlier step was to
+ * supply is. An empty list counts as missing: a registry that lists no officers
+ * returns [] where another omits the field, and the officer screen in KYB
+ * Complete must skip on both rather than fail the bundle.
+ */
+export function missingInputReason(inputMap: Record<string, string>, stepInput: Record<string, unknown>): string | null {
+  const referenced = Object.entries(inputMap).filter(([, ref]) => isReference(ref));
+  const missing = referenced.filter(([field]) => isAbsentStepInput(stepInput[field]));
+  if (referenced.length > 0 && missing.length === referenced.length) return "All required inputs were not provided";
+  const fromSteps = missing.filter(([, ref]) => STEP_REF.test(ref)).map(([field]) => `'${field}'`);
+  return fromSteps.length > 0 ? `An earlier step returned no value for ${fromSteps.join(", ")}` : null;
+}
+
 export interface StepTiming {
   capabilitySlug: string;
   latencyMs: number;
@@ -243,6 +310,11 @@ export interface SolutionExecutionResult {
   latency_ms: number;
   step_count: number;
   stepTimings: StepTiming[];
+  /**
+   * What each answer rests on, by slug: hand it to `outcomeFromOutput` with
+   * the step's output, or an answer about nothing the caller sent is charged.
+   */
+  basis: Record<string, StepBasis>;
   /**
    * Set when a gate step's precondition tripped. The remaining steps were not
    * executed and the caller must not be charged: the bundle could not do the
@@ -430,6 +502,9 @@ export async function executeSolution(
   const stepIndex = new Map<typeof steps[number], number>();
   for (let i = 0; i < steps.length; i++) stepIndex.set(steps[i], i);
   const stepTimings: StepTiming[] = [];
+  const basisOfSteps: Array<StepBasis | undefined> = new Array(steps.length).fill(undefined);
+  const basis: Record<string, StepBasis> = {};
+  const hasSubject = takesSubject(steps.map((step) => step.inputMap as Record<string, string>));
 
   // Group steps for execution ordering:
   // - Steps with parallelGroup != null share a group and run concurrently
@@ -591,27 +666,24 @@ export async function executeSolution(
           stepInput[stepField] = resolveInputRef(sourceExpr, inputs, completedSteps, stepResults);
         }
 
-        // Skip steps where ALL mapped inputs resolved to null (optional
-        // fields the caller didn't provide). No point calling a capability
-        // with entirely empty inputs — it would just error. An empty list
-        // counts as nothing provided too: a registry that lists no officers
-        // returns [] where another omits the field, and the officer screen
-        // in KYB Complete must skip on both rather than fail the bundle.
-        const allNull = Object.values(stepInput).every(isAbsentStepInput);
-        if (allNull && Object.keys(stepInput).length > 0) {
-          stepResults[step.capabilitySlug] = { skipped: true, reason: "All required inputs were not provided" };
+        const missingInput = missingInputReason(inputMap, stepInput);
+        if (missingInput) {
+          stepResults[step.capabilitySlug] = { skipped: true, reason: missingInput };
           // F-B-016: index by step position, not append order.
           completedSteps[stepIndex.get(step)!] = {};
           stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: 0 });
           return;
         }
 
+        const restsOn = stepBasis(inputMap, stepInput, completedSteps, basisOfSteps);
+        const ownBasis = restsOn === "general" && !hasSubject ? "subject" : restsOn;
+
         // A step that only summarises the others has nothing to work on when
-        // none of them returned a result. Running it would pay a model to
+        // none of them returned a result about what was sent. Running it would pay a model to
         // describe a list of failures that the caller is not charged for.
         if (
-          Object.values(inputMap).includes(ALL_RESULTS_REF) &&
-          !Object.entries(stepResults).some(([slug, output]) => outcomeFromOutput(slug, output).success)
+          ownBasis === "summary" &&
+          !Object.entries(stepResults).some(([slug, output]) => basis[slug] === "subject" && outcomeFromOutput(slug, output).success)
         ) {
           stepResults[step.capabilitySlug] = { skipped: true, reason: "No other step returned a result to summarise" };
           completedSteps[stepIndex.get(step)!] = {};
@@ -675,6 +747,8 @@ export async function executeSolution(
           outcome: outcomeFromOutput(step.capabilitySlug, output),
         });
         stepResults[step.capabilitySlug] = output;
+        basisOfSteps[stepIndex.get(step)!] = ownBasis;
+        basis[step.capabilitySlug] = ownBasis;
         // F-B-016: index by step position, not completion order.
         completedSteps[stepIndex.get(step)!] = output;
         stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: Date.now() - stepStartMs });
@@ -755,6 +829,7 @@ export async function executeSolution(
     latency_ms: latencyMs,
     step_count: steps.length,
     stepTimings,
+    basis,
     ...(gated ? { gated } : {}),
   };
 }

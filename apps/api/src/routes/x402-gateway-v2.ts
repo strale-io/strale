@@ -1459,7 +1459,7 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
   // available here the whole time; nothing read it.
   const outcome = aggregateSolutionOutcome(
     Object.entries(result.steps).map(([stepSlug, stepOutput]) =>
-      outcomeFromOutput(stepSlug, stepOutput),
+      outcomeFromOutput(stepSlug, stepOutput, result.basis[stepSlug]),
     ),
     result.gated,
   );
