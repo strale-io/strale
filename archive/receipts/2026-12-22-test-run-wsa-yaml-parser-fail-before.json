@@ -1,0 +1,251 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "ceb6646adf84ec3df4fe885368736f20259c269d"
+  },
+  "at": "2026-12-22T23:27:03.140Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/failbefore.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 14,
+    "numPassedTests": 5,
+    "numFailedTests": 9,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797981915793,
+    "success": false
+  },
+  "topic": "wsa-yaml-parser-fail-before",
+  "raw": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 14,
+    "numPassedTests": 5,
+    "numFailedTests": 9,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797981915793,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "no global prototype is patched"
+            ],
+            "fullName": "no global prototype is patched Array.prototype.toString is not assigned during or after a call",
+            "status": "failed",
+            "title": "Array.prototype.toString is not assigned during or after a call",
+            "duration": 9.904795999999976,
+            "failureMessages": [
+              "Error: promise resolved \"{ risk_level: 'low', …(7) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1659:22)\n    at refused (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.yaml-parser.test.ts:25:30)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.yaml-parser.test.ts:45:15\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no global prototype is patched"
+            ],
+            "fullName": "no global prototype is patched TypedArray.prototype.toString is not assigned during or after a call",
+            "status": "failed",
+            "title": "TypedArray.prototype.toString is not assigned during or after a call",
+            "duration": 2.4828789999999685,
+            "failureMessages": [
+              "AssertionError: expected 6 to be +0 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.yaml-parser.test.ts:49:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "YAML 1.2, as GitHub reads a workflow"
+            ],
+            "fullName": "YAML 1.2, as GitHub reads a workflow 'on' is a string key",
+            "status": "passed",
+            "title": "'on' is a string key",
+            "duration": 0.6736070000000041,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "YAML 1.2, as GitHub reads a workflow"
+            ],
+            "fullName": "YAML 1.2, as GitHub reads a workflow 'on' is a string key even under %YAML 1.1",
+            "status": "passed",
+            "title": "'on' is a string key even under %YAML 1.1",
+            "duration": 0.4823600000000283,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "YAML 1.2, as GitHub reads a workflow"
+            ],
+            "fullName": "YAML 1.2, as GitHub reads a workflow yes stays a string; true and 7 do not become names",
+            "status": "passed",
+            "title": "yes stays a string; true and 7 do not become names",
+            "duration": 0.7334960000000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "YAML 1.2, as GitHub reads a workflow"
+            ],
+            "fullName": "YAML 1.2, as GitHub reads a workflow << merges a list of mappings; a written key wins over a merged one",
+            "status": "passed",
+            "title": "<< merges a list of mappings; a written key wins over a merged one",
+            "duration": 0.5861709999999789,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tree check refuses"
+            ],
+            "fullName": "what the tree check refuses repeated keys, including 1 and \"1\"",
+            "status": "failed",
+            "title": "repeated keys, including 1 and \"1\"",
+            "duration": 1.2806899999999928,
+            "failureMessages": [
+              "Error: expected [Function] to throw error matching /duplicated mapping key \"on\"/ but got 'Invalid YAML: duplicated mapping key …'\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1659:22)\n    at refused (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.yaml-parser.test.ts:25:30)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.yaml-parser.test.ts:91:11\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tree check refuses"
+            ],
+            "fullName": "what the tree check refuses a mapping as a key, written or aliased",
+            "status": "failed",
+            "title": "a mapping as a key, written or aliased",
+            "duration": 0.9853119999999649,
+            "failureMessages": [
+              "Error: promise resolved \"{ risk_level: 'low', …(7) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1659:22)\n    at refused (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.yaml-parser.test.ts:25:30)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.yaml-parser.test.ts:96:11\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tree check refuses"
+            ],
+            "fullName": "what the tree check refuses tags that would build other object types, a second document, a missing anchor",
+            "status": "failed",
+            "title": "tags that would build other object types, a second document, a missing anchor",
+            "duration": 1.3988710000000424,
+            "failureMessages": [
+              "Error: promise resolved \"{ risk_level: 'low', …(7) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1659:22)\n    at refused (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.yaml-parser.test.ts:25:30)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.yaml-parser.test.ts:101:11\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tree check refuses"
+            ],
+            "fullName": "what the tree check refuses a merge of a mapping into itself",
+            "status": "failed",
+            "title": "a merge of a mapping into itself",
+            "duration": 1.030774000000008,
+            "failureMessages": [
+              "Error: promise resolved \"{ risk_level: 'low', …(7) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1659:22)\n    at refused (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.yaml-parser.test.ts:25:30)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.yaml-parser.test.ts:108:11\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tree check refuses"
+            ],
+            "fullName": "what the tree check refuses 21,000 aliases: converting them took 4.8 s",
+            "status": "failed",
+            "title": "21,000 aliases: converting them took 4.8 s",
+            "duration": 16.265243999999996,
+            "failureMessages": [
+              "Error: promise resolved \"{ risk_level: 'low', …(7) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1659:22)\n    at refused (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.yaml-parser.test.ts:25:30)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.yaml-parser.test.ts:112:11\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tree check refuses"
+            ],
+            "fullName": "what the tree check refuses merge expansion that doubles at each level",
+            "status": "failed",
+            "title": "merge expansion that doubles at each level",
+            "duration": 1.1807549999999765,
+            "failureMessages": [
+              "Error: promise resolved \"{ risk_level: 'low', …(7) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1659:22)\n    at refused (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.yaml-parser.test.ts:25:30)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.yaml-parser.test.ts:118:11\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tree check refuses"
+            ],
+            "fullName": "what the tree check refuses one large value merged many times",
+            "status": "failed",
+            "title": "one large value merged many times",
+            "duration": 5.0035179999999855,
+            "failureMessages": [
+              "Error: promise resolved \"{ risk_level: 'low', …(7) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1659:22)\n    at refused (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.yaml-parser.test.ts:25:30)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.yaml-parser.test.ts:124:11\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tree check refuses"
+            ],
+            "fullName": "what the tree check refuses thousands of levels of nesting",
+            "status": "passed",
+            "title": "thousands of levels of nesting",
+            "duration": 1.2791950000000156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797981916204,
+        "endTime": 1797981916247.2793,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.yaml-parser.test.ts"
+      }
+    ]
+  }
+}

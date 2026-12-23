@@ -4,20 +4,37 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
 
+/**
+ * Every caller-supplied string that reaches the prompt is bounded (PR #1259
+ * review, 2026-12-22: `context` and `focus` were unbounded). Each is cut to its
+ * cap, and `truncated_inputs` in the output names the fields that were cut.
+ * Tests: diff-review.input-caps.test.ts.
+ */
+export const DIFF_REVIEW_INPUT_CAPS = { diff: 12_000, context: 2_000, focus: 200 } as const;
+
 registerCapability("diff-review", async (input: CapabilityInput) => {
-  const diff = ((input.diff as string) ?? (input.code as string) ?? (input.task as string) ?? "").trim();
-  if (!diff || diff.length < 10) {
+  const rawDiff = ((input.diff as string) ?? (input.code as string) ?? (input.task as string) ?? "").trim();
+  if (!rawDiff || rawDiff.length < 10) {
     throw new Error("'diff' is required. Provide a unified diff (output of `git diff`).");
   }
 
-  const context = ((input.context as string) ?? "").trim();
-  const focus = ((input.focus as string) ?? "all").trim();
+  const truncatedInputs: Array<keyof typeof DIFF_REVIEW_INPUT_CAPS> = [];
+  const bounded = (field: keyof typeof DIFF_REVIEW_INPUT_CAPS, value: string): string => {
+    const cap = DIFF_REVIEW_INPUT_CAPS[field];
+    if (value.length <= cap) return value;
+    truncatedInputs.push(field);
+    return value.slice(0, cap);
+  };
+  const diff = bounded("diff", rawDiff);
+  const context = bounded("context", typeof input.context === "string" ? input.context.trim() : "");
+  const focus = bounded("focus", typeof input.focus === "string" && input.focus.trim() ? input.focus.trim() : "all");
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new Error("ANTHROPIC_API_KEY is required.");
 
-  // Parse diff metadata before sending to LLM
-  const files = parseDiffFiles(diff);
+  // Parse diff metadata before sending to LLM (the whole diff: the stats are
+  // computed locally and cost nothing, only the prompt copy is cut)
+  const files = parseDiffFiles(rawDiff);
   const stats = {
     files_changed: files.length,
     lines_added: files.reduce((s, f) => s + f.added, 0),
@@ -43,7 +60,7 @@ registerCapability("diff-review", async (input: CapabilityInput) => {
 This is a unified diff (git diff format). Focus ONLY on what changed (+ and - lines). Return ONLY valid JSON.
 
 \`\`\`diff
-${diff.slice(0, 12000)}
+${diff}
 \`\`\`
 
 Return JSON:
@@ -80,6 +97,7 @@ Rules:
     output: {
       ...analysis,
       diff_stats: stats,
+      truncated_inputs: truncatedInputs,
     },
     provenance: { source: "claude-haiku-diff-analysis", fetched_at: new Date().toISOString() },
   };

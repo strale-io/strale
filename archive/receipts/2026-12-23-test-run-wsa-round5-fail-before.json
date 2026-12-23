@@ -1,0 +1,891 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "00f3d9850b3c9e558eaa8cddf0c4c4d74a4d64ab"
+  },
+  "at": "2026-12-23T00:10:32.423Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/fz/fail5.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 7,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 5,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 66,
+    "numPassedTests": 49,
+    "numFailedTests": 17,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797984576221,
+    "success": false
+  },
+  "topic": "wsa-round5-fail-before",
+  "raw": {
+    "numTotalTestSuites": 7,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 5,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 66,
+    "numPassedTests": 49,
+    "numFailedTests": 17,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797984576221,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "long whitespace runs are refused before parsing"
+            ],
+            "fullName": "long whitespace runs are refused before parsing spaces in a single-quoted scalar",
+            "status": "failed",
+            "title": "spaces in a single-quoted scalar",
+            "duration": 5.593169999999986,
+            "failureMessages": [
+              "AssertionError: expected '\\'workflow\\' must be free of runs of …' to match /^'workflow' must be free of runs of m…/\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:95:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long whitespace runs are refused before parsing"
+            ],
+            "fullName": "long whitespace runs are refused before parsing spaces in a double-quoted scalar",
+            "status": "failed",
+            "title": "spaces in a double-quoted scalar",
+            "duration": 0.680831000000012,
+            "failureMessages": [
+              "AssertionError: expected '\\'workflow\\' must be free of runs of …' to match /^'workflow' must be free of runs of m…/\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:95:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long whitespace runs are refused before parsing"
+            ],
+            "fullName": "long whitespace runs are refused before parsing spaces in a plain scalar",
+            "status": "failed",
+            "title": "spaces in a plain scalar",
+            "duration": 0.548813999999993,
+            "failureMessages": [
+              "AssertionError: expected '\\'workflow\\' must be free of runs of …' to match /^'workflow' must be free of runs of m…/\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:95:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long whitespace runs are refused before parsing"
+            ],
+            "fullName": "long whitespace runs are refused before parsing tabs in a single-quoted scalar",
+            "status": "failed",
+            "title": "tabs in a single-quoted scalar",
+            "duration": 0.49337099999991096,
+            "failureMessages": [
+              "AssertionError: expected '\\'workflow\\' must be free of runs of …' to match /^'workflow' must be free of runs of m…/\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:95:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long whitespace runs are refused before parsing"
+            ],
+            "fullName": "long whitespace runs are refused before parsing tabs and spaces mixed",
+            "status": "failed",
+            "title": "tabs and spaces mixed",
+            "duration": 0.6147479999999632,
+            "failureMessages": [
+              "AssertionError: expected '\\'workflow\\' must be free of runs of …' to match /^'workflow' must be free of runs of m…/\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:95:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long whitespace runs are refused before parsing"
+            ],
+            "fullName": "long whitespace runs are refused before parsing lone CRs around the run",
+            "status": "failed",
+            "title": "lone CRs around the run",
+            "duration": 0.5243460000000368,
+            "failureMessages": [
+              "AssertionError: expected '\\'workflow\\' must be free of runs of …' to match /^'workflow' must be free of runs of m…/\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:95:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long whitespace runs are refused before parsing"
+            ],
+            "fullName": "long whitespace runs are refused before parsing one more than the bound",
+            "status": "failed",
+            "title": "one more than the bound",
+            "duration": 1.6471910000000207,
+            "failureMessages": [
+              "AssertionError: expected 'audited' to match /^'workflow' must be free of runs of m…/\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:95:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long whitespace runs are refused before parsing"
+            ],
+            "fullName": "long whitespace runs are refused before parsing 101 tabs",
+            "status": "failed",
+            "title": "101 tabs",
+            "duration": 0.9036479999999756,
+            "failureMessages": [
+              "AssertionError: expected 'audited' to match /^'workflow' must be free of runs of m…/\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:95:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long whitespace runs are refused before parsing"
+            ],
+            "fullName": "long whitespace runs are refused before parsing a run of exactly the bound is audited",
+            "status": "passed",
+            "title": "a run of exactly the bound is audited",
+            "duration": 1.259988999999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly a run at the bound, then a long single-quoted line",
+            "status": "passed",
+            "title": "a run at the bound, then a long single-quoted line",
+            "duration": 50.17671599999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly a run at the bound, then a long plain line",
+            "status": "passed",
+            "title": "a run at the bound, then a long plain line",
+            "duration": 51.84713499999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly runs at the bound all along one line",
+            "status": "passed",
+            "title": "runs at the bound all along one line",
+            "duration": 51.22959900000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly many scalars each with a run at the bound",
+            "status": "passed",
+            "title": "many scalars each with a run at the bound",
+            "duration": 24.66575499999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly short lines of spaces in single quotes",
+            "status": "passed",
+            "title": "short lines of spaces in single quotes",
+            "duration": 5.059811999999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly short lines of spaces in double quotes",
+            "status": "passed",
+            "title": "short lines of spaces in double quotes",
+            "duration": 2.8388259999999264,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly newline and space pairs in quotes",
+            "status": "passed",
+            "title": "newline and space pairs in quotes",
+            "duration": 3.937979999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly tabs and newlines mixed in quotes",
+            "status": "passed",
+            "title": "tabs and newlines mixed in quotes",
+            "duration": 1.989524000000074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly escaped newlines in double quotes",
+            "status": "passed",
+            "title": "escaped newlines in double quotes",
+            "duration": 1.948853999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly short lines of spaces in a plain scalar",
+            "status": "passed",
+            "title": "short lines of spaces in a plain scalar",
+            "duration": 4.1606859999999415,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly whitespace lines in a literal block",
+            "status": "passed",
+            "title": "whitespace lines in a literal block",
+            "duration": 6.846743999999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly whitespace lines in a folded block",
+            "status": "passed",
+            "title": "whitespace lines in a folded block",
+            "duration": 4.844718000000057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly trailing blank lines in a kept block",
+            "status": "passed",
+            "title": "trailing blank lines in a kept block",
+            "duration": 13.02526499999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly tab lines after a block",
+            "status": "passed",
+            "title": "tab lines after a block",
+            "duration": 203.98187000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly comment lines",
+            "status": "passed",
+            "title": "comment lines",
+            "duration": 123.34605099999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly flow sequence of commas",
+            "status": "failed",
+            "title": "flow sequence of commas",
+            "duration": 1422.08904,
+            "failureMessages": [
+              "AssertionError: expected 435.3061030000001 to be less than 400\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:134:18\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly unbalanced closing brackets",
+            "status": "failed",
+            "title": "unbalanced closing brackets",
+            "duration": 1562.6392330000003,
+            "failureMessages": [
+              "AssertionError: expected 511.8509650000001 to be less than 400\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:134:18\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly unterminated quotes on every line",
+            "status": "passed",
+            "title": "unterminated quotes on every line",
+            "duration": 152.03251400000045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly an error on every line of a flow mapping",
+            "status": "failed",
+            "title": "an error on every line of a flow mapping",
+            "duration": 1955.1143030000003,
+            "failureMessages": [
+              "AssertionError: expected 573.563905 to be less than 400\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:134:18\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly an error on every line of a flow sequence",
+            "status": "failed",
+            "title": "an error on every line of a flow sequence",
+            "duration": 1791.5524099999993,
+            "failureMessages": [
+              "AssertionError: expected 496.0504040000005 to be less than 400\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:134:18\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly a directive on every line",
+            "status": "passed",
+            "title": "a directive on every line",
+            "duration": 306.14254000000074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a lone CR is a line break"
+            ],
+            "fullName": "a lone CR is a line break a comment before the trigger",
+            "status": "passed",
+            "title": "a comment before the trigger",
+            "duration": 2.34661000000051,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a lone CR is a line break"
+            ],
+            "fullName": "a lone CR is a line break CR only",
+            "status": "passed",
+            "title": "CR only",
+            "duration": 0.7634989999987738,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a lone CR is a line break"
+            ],
+            "fullName": "a lone CR is a line break CRLF",
+            "status": "passed",
+            "title": "CRLF",
+            "duration": 0.6853869999995368,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a lone CR is a line break"
+            ],
+            "fullName": "a lone CR is a line break a comment line of its own",
+            "status": "passed",
+            "title": "a comment line of its own",
+            "duration": 0.8831469999986439,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a lone CR is a line break"
+            ],
+            "fullName": "a lone CR is a line break a comment before write-all permissions",
+            "status": "passed",
+            "title": "a comment before write-all permissions",
+            "duration": 0.6175579999999172,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Unicode line breaks, which GitHub reads and `yaml` does not, are refused"
+            ],
+            "fullName": "Unicode line breaks, which GitHub reads and `yaml` does not, are refused U+0085 cannot hide a trigger behind a comment",
+            "status": "failed",
+            "title": "U+0085 cannot hide a trigger behind a comment",
+            "duration": 1.2028730000001815,
+            "failureMessages": [
+              "Error: expected a refusal\n    at refusalOf (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:47:9)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:167:17\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Unicode line breaks, which GitHub reads and `yaml` does not, are refused"
+            ],
+            "fullName": "Unicode line breaks, which GitHub reads and `yaml` does not, are refused U+2028 cannot hide a trigger behind a comment",
+            "status": "failed",
+            "title": "U+2028 cannot hide a trigger behind a comment",
+            "duration": 0.8996079999997164,
+            "failureMessages": [
+              "Error: expected a refusal\n    at refusalOf (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:47:9)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:167:17\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Unicode line breaks, which GitHub reads and `yaml` does not, are refused"
+            ],
+            "fullName": "Unicode line breaks, which GitHub reads and `yaml` does not, are refused U+2029 cannot hide a trigger behind a comment",
+            "status": "failed",
+            "title": "U+2029 cannot hide a trigger behind a comment",
+            "duration": 0.645488000000114,
+            "failureMessages": [
+              "Error: expected a refusal\n    at refusalOf (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:47:9)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:167:17\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "control characters and depth"
+            ],
+            "fullName": "control characters and depth refuses U+0000",
+            "status": "passed",
+            "title": "refuses U+0000",
+            "duration": 0.37386700000024575,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "control characters and depth"
+            ],
+            "fullName": "control characters and depth refuses U+0001",
+            "status": "passed",
+            "title": "refuses U+0001",
+            "duration": 0.17103700000006938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "control characters and depth"
+            ],
+            "fullName": "control characters and depth refuses U+000b",
+            "status": "passed",
+            "title": "refuses U+000b",
+            "duration": 0.10920999999871128,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "control characters and depth"
+            ],
+            "fullName": "control characters and depth refuses U+000c",
+            "status": "passed",
+            "title": "refuses U+000c",
+            "duration": 0.06188800000018091,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "control characters and depth"
+            ],
+            "fullName": "control characters and depth refuses U+001b",
+            "status": "passed",
+            "title": "refuses U+001b",
+            "duration": 0.050028999999994994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "control characters and depth"
+            ],
+            "fullName": "control characters and depth refuses U+001f",
+            "status": "passed",
+            "title": "refuses U+001f",
+            "duration": 0.04551699999865377,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "control characters and depth"
+            ],
+            "fullName": "control characters and depth tab, CR and LF are allowed",
+            "status": "passed",
+            "title": "tab, CR and LF are allowed",
+            "duration": 0.727469999999812,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "control characters and depth"
+            ],
+            "fullName": "control characters and depth a stack overflow in flow sequences is reported as the depth limit",
+            "status": "passed",
+            "title": "a stack overflow in flow sequences is reported as the depth limit",
+            "duration": 136.4253119999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "control characters and depth"
+            ],
+            "fullName": "control characters and depth a stack overflow in flow mappings is reported as the depth limit",
+            "status": "passed",
+            "title": "a stack overflow in flow mappings is reported as the depth limit",
+            "duration": 94.31109199999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "control characters and depth"
+            ],
+            "fullName": "control characters and depth a stack overflow in compact sequences is reported as the depth limit",
+            "status": "passed",
+            "title": "a stack overflow in compact sequences is reported as the depth limit",
+            "duration": 100.77306999999928,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched empty input",
+            "status": "passed",
+            "title": "empty input",
+            "duration": 2.271273000000292,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched too large",
+            "status": "passed",
+            "title": "too large",
+            "duration": 0.6912810000012541,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched control character",
+            "status": "passed",
+            "title": "control character",
+            "duration": 0.289545999999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched whitespace run",
+            "status": "failed",
+            "title": "whitespace run",
+            "duration": 0.9654010000012931,
+            "failureMessages": [
+              "Error: expected a refusal\n    at refusalOf (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:47:9)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:221:21\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched Unicode line break",
+            "status": "failed",
+            "title": "Unicode line break",
+            "duration": 0.9435630000007222,
+            "failureMessages": [
+              "Error: expected a refusal\n    at refusalOf (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:47:9)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts:221:21\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched error token",
+            "status": "passed",
+            "title": "error token",
+            "duration": 0.695079999999507,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched second document",
+            "status": "passed",
+            "title": "second document",
+            "duration": 0.8442740000009508,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched parse error",
+            "status": "passed",
+            "title": "parse error",
+            "duration": 0.5363539999998466,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched not a mapping",
+            "status": "passed",
+            "title": "not a mapping",
+            "duration": 0.591748999999254,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched duplicate key",
+            "status": "passed",
+            "title": "duplicate key",
+            "duration": 0.7260929999993095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched depth",
+            "status": "passed",
+            "title": "depth",
+            "duration": 4.476896000000124,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched aliases",
+            "status": "passed",
+            "title": "aliases",
+            "duration": 49.993657999999414,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched merge budget",
+            "status": "passed",
+            "title": "merge budget",
+            "duration": 34.0758220000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched key named timeout",
+            "status": "passed",
+            "title": "key named timeout",
+            "duration": 0.7585260000014387,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched key named like a secret",
+            "status": "passed",
+            "title": "key named like a secret",
+            "duration": 0.6269790000005742,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched key naming an upstream error",
+            "status": "passed",
+            "title": "key naming an upstream error",
+            "duration": 0.6795619999993505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched tag naming an internal error",
+            "status": "passed",
+            "title": "tag naming an internal error",
+            "duration": 1.3674109999992652,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched alias named timeout",
+            "status": "passed",
+            "title": "alias named timeout",
+            "duration": 0.8711120000007213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797984577095,
+        "endTime": 1797984585293.871,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts"
+      }
+    ]
+  }
+}

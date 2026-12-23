@@ -20,6 +20,9 @@ output_schema:
   properties:
     risk_level:
       type: string
+      description: >-
+        critical, high, medium or low, over every finding detected; unknown when steps were left unaudited
+        and no critical finding was seen
     findings_count:
       type: number
     findings:
@@ -28,6 +31,18 @@ output_schema:
       type: object
     checks_performed:
       type: array
+    truncated:
+      type: boolean
+      description: True when findings were left out of the list or steps were not audited
+    incomplete:
+      type: boolean
+      description: True when the step cap left some steps unaudited
+    truncation_reason:
+      type: string
+      description: What was left out; present only when truncated is true
+    steps_audited:
+      type: number
+      description: Steps examined, counting a step list shared by a YAML alias once
 data_source: Static analysis (YAML parsing + pattern matching)
 data_source_type: computed
 transparency_tag: algorithmic
@@ -78,7 +93,41 @@ output_field_reliability:
   findings: guaranteed
   summary: guaranteed
   checks_performed: guaranteed
+  truncated: guaranteed
+  incomplete: guaranteed
+  steps_audited: guaranteed
+  truncation_reason: rare
 limitations:
+  - title: Input and work are capped
+    text: >-
+      Workflows over 64 KB are refused before parsing. Also refused: a list or mapping used as a key,
+      repeated keys, custom or binary tags, more than one document, over 100 levels of nesting, over
+      5,000 anchors and aliases, very large merge-key expansion, control characters other than tab, CR and
+      LF, the line separators U+0085, U+2028 and U+2029, and runs of more than 100 spaces or tabs. These refusals are not charged. At most 2,000 steps are examined. When steps are left over, incomplete and truncated are true and risk_level is
+      unknown unless a critical finding was already seen.
+    category: coverage
+    severity: info
+    workaround: Audit one workflow file per call
+  - title: Non-standard indentation may be refused
+    text: >-
+      Workflows with non-standard indentation inside flow collections or quoted strings may be refused as
+      invalid YAML; such refusals are not charged.
+    category: coverage
+    severity: info
+    workaround: Indent continuation lines further than the key they belong to
+  - title: Returned findings are capped
+    text: >-
+      At most 500 findings (768 KB) are returned, most severe first, and truncated is true when some are
+      left out. risk_level and the summary counts cover every finding detected, so the summary can add up
+      to more than findings_count. Text copied from the workflow is cut to 200 characters.
+    category: coverage
+    severity: info
+  - title: Shared YAML anchors are audited once
+    text: >-
+      A job, step list, env map or permissions block reused through a YAML alias is audited once in that
+      role, at the first place it appears, so its findings are not repeated for every job that reuses it.
+    category: coverage
+    severity: info
   - title: GitHub Actions only
     text: Only supports GitHub Actions workflow YAML. Does not audit GitLab CI, CircleCI, or other CI systems.
     category: coverage
