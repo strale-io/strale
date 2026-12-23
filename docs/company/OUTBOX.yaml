@@ -238,9 +238,10 @@ threads:
     subject: "Automated access to the Ariregister open-data file from our server"
     asked: Whether our server may download the daily open-data file, and if so what we should do to be allowed
     unblocks: Estonian directors in estonian-company-data (production-watch issue 856)
-    sent:
-    follow_up_by:
-    status: draft
+    sent: 2026-12-23
+    sent_by: petter (drafted by session)
+    follow_up_by: 2027-01-08
+    status: awaiting_reply
     note: Written 2026-10-31 by the morning run. The server's outbound address is not stated; add it from Railway if RIK asks. Do not route around the block in the meantime (DEC-20261023-A).
     updated: >-
       2026-11-17. Address checked: the open-data site (avaandmed.ariregister.rik.ee, "Help information
@@ -531,3 +532,13 @@ threads:
     follow_up_by: null
     status: draft
     note: Drafted in petter@strale.io's Outlook 2026-12-23; Petter sends (DEC-20261221-A).
+  - id: dilisense-resale-confirmation
+    to: "Dilisense (Mirko); address in the petter@strale.io mailbox"
+    subject: "RE: API Starter plan — reseller use case confirmation"
+    asked: Written confirmation of our per-call resale use on the current plan
+    unblocks: A settled supplier-terms record for the screening tools
+    sent: 2026-12-23
+    sent_by: petter (drafted by session)
+    follow_up_by: 2027-01-08
+    status: awaiting_reply
+    note: Confirmed in Sent Items, 13:37 CET.
