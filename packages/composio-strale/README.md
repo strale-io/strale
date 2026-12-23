@@ -3,7 +3,7 @@
 > **Maintenance only (frozen 2026-10-29).** This package keeps working and
 > gets fixes for breakage, but no new features. For new work, connect to the Strale MCP server at `https://api.strale.io/mcp?src=pypi-readme`, which any MCP client can use.
 
-[Composio](https://composio.dev) integration for [Strale](https://strale.io?src=pypi-readme&utm_source=pypi-readme&utm_medium=listing&utm_campaign=distribution-d0-d1) — available pay-per-call tools as Composio custom tools.
+[Composio](https://composio.dev) integration for [Strale](https://strale.io?src=pypi-readme&utm_source=pypi-readme&utm_medium=listing&utm_campaign=distribution-d0-d1) — available pay-per-call tools as Composio local tools.
 
 ## Install
 
@@ -11,64 +11,65 @@
 pip install composio-strale
 ```
 
-Works with `composio` 0.11 to 0.13. Composio 0.14 removed the custom-tool registration this package uses, so installing it next to a newer `composio` makes pip replace that with 0.13. To keep a newer `composio`, connect to the MCP server above instead.
+Tested with `composio` 0.20 to 0.37 (Python 3.10 or later; `composio` 0.28 and newer need 3.11). It uses Composio's local tools, which Composio calls experimental and may change.
 
 ## Quick start
 
+You need a Composio API key (`COMPOSIO_API_KEY`) and a Strale API key.
+
 ```python
 from composio import Composio
-from composio_strale import register_strale_tools
+from composio_strale import strale_tools
 
 composio = Composio()
-register_strale_tools(composio, api_key="sk_live_...")
-
-# Search for capabilities
-result = composio.tools.execute(
-    user_id="default",
-    slug="STRALE_SEARCH",
-    arguments={"query": "sanctions screening"},
+session = composio.create(
+    user_id="user_1",
+    experimental={"local_tools": strale_tools(composio, api_key="sk_live_...")},
 )
 
-# Execute a capability
-result = composio.tools.execute(
-    user_id="default",
-    slug="STRALE_EXECUTE",
+# Search for capabilities
+found = session.execute("STRALE_SEARCH", arguments={"query": "sanctions screening"})
+print(found.data)
+
+# Execute a capability (paid from your Strale wallet)
+result = session.execute(
+    "STRALE_EXECUTE",
     arguments={
         "capability_slug": "sanctions-check",
         "inputs": {"name": "Acme Corp"},
     },
 )
+print(result.data)
 ```
+
+With `composio` 0.20 to 0.31, write `custom_tools` instead of `local_tools`: those versions ignore the new name.
 
 ## Use with an agent
 
-Install the OpenAI provider at the matching version first: `pip install "composio-openai<0.14"`.
+`session.tools()` includes the Strale tools next to Composio's own. This example also needs `OPENAI_API_KEY`, and reads the Strale key from `STRALE_API_KEY`.
 
 ```python
 from composio import Composio
-from composio_openai import OpenAIProvider
-from composio_strale import register_strale_tools
+from composio_strale import strale_tools
+from openai import OpenAI
 
-composio = Composio(provider=OpenAIProvider())
-register_strale_tools(composio)
-
-tools = composio.tools.get(
-    user_id="default",
-    tools=["STRALE_SEARCH", "STRALE_EXECUTE", "STRALE_BALANCE"],
+composio = Composio()
+session = composio.create(
+    user_id="user_1",
+    experimental={"local_tools": strale_tools(composio)},
 )
 
-from openai import OpenAI
-client = OpenAI()
-response = client.chat.completions.create(
+response = OpenAI().chat.completions.create(
     model="gpt-4o",
-    tools=tools,
+    tools=session.tools(),
     messages=[{"role": "user", "content": "Run a sanctions check on 'Acme Corp'"}],
 )
+results = composio.provider.handle_tool_calls(session=session, response=response)
 ```
 
 ## What's included
 
-Three custom tools:
+Three local tools. In `session.tools()` their names start with `LOCAL_`, for example `LOCAL_STRALE_SEARCH`; `session.execute()` takes either name.
 
 | Tool | Description |
 |------|-------------|

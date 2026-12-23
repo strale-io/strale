@@ -1,4 +1,4 @@
-"""Register Strale capabilities as Composio custom tools."""
+"""Strale capabilities as Composio local tools."""
 
 # No `from __future__ import annotations` here: Composio reads each tool's input
 # model from the function's annotation and fails on a string.
@@ -10,6 +10,7 @@ import uuid
 from typing import Any, Optional
 
 import httpx
+from composio import Composio
 from pydantic import BaseModel, Field
 
 
@@ -98,27 +99,7 @@ class StraleBalanceInput(BaseModel):
 
 
 class StraleToolkit:
-    """Registers Strale tools with a Composio instance.
-
-    Usage::
-
-        from composio import Composio
-        from composio_strale import StraleToolkit
-
-        composio = Composio()
-        toolkit = StraleToolkit(api_key="sk_live_...")
-        toolkit.register(composio)
-
-        # Now use composio.tools.get() or composio.tools.execute() with Strale tools
-        result = composio.tools.execute(
-            user_id="default",
-            slug="STRALE_EXECUTE",
-            arguments={
-                "capability_slug": "iban-validate",
-                "inputs": {"iban": "DE89370400440532013000"},
-            },
-        )
-    """
+    """Your Strale key and the tools that use it. ``strale_tools`` is the short way in."""
 
     def __init__(
         self,
@@ -134,17 +115,18 @@ class StraleToolkit:
             h["Authorization"] = f"Bearer {self.api_key}"
         return h
 
-    def register(self, composio: Any) -> None:
-        """Register all Strale tools with the given Composio instance."""
+    def tools(self, composio: Composio) -> list:
+        """Build STRALE_SEARCH, STRALE_EXECUTE and STRALE_BALANCE for a Composio session."""
         toolkit = self  # capture for closures
-        if not hasattr(composio.tools, "custom_tool"):
+        tool = getattr(getattr(composio, "experimental", None), "tool", None)
+        if tool is None:
             raise RuntimeError(
-                "composio-strale needs composio>=0.11,<0.14: composio 0.14 removed composio.tools.custom_tool, "
-                "which registers these tools. With a newer composio, connect to the Strale MCP server instead: "
-                "https://api.strale.io/mcp"
+                "This Composio client has no composio.experimental.tool, which composio-strale needs. The versions it "
+                "is tested with are listed at https://pypi.org/project/composio-strale/. Without it, connect to the "
+                "Strale MCP server instead: https://api.strale.io/mcp"
             )
 
-        @composio.tools.custom_tool()
+        @tool(preload=True)
         def strale_search(request: StraleSearchInput) -> dict:
             """Search Strale's available API capabilities. Returns matching capabilities with slugs, names, descriptions and categories. Prices are not part of search results; max_price_cents on strale_execute caps what a call can cost. Use this first to discover available capabilities, then use strale_execute to run one."""
             query = request.query.strip()
@@ -186,7 +168,7 @@ class StraleToolkit:
             ]
             return {"capabilities": _matches(caps, request.category)}
 
-        @composio.tools.custom_tool()
+        @tool(preload=True)
         def strale_execute(request: StraleExecuteInput) -> dict:
             """Execute a Strale capability. Pass the slug from strale_search and the required inputs. Returns structured output with execution status, latency, and data provenance."""
             if not toolkit.api_key:
@@ -230,7 +212,7 @@ class StraleToolkit:
                 data = flat
             return data
 
-        @composio.tools.custom_tool()
+        @tool(preload=True)
         def strale_balance(request: StraleBalanceInput) -> dict:
             """Check your Strale wallet balance in EUR cents."""
             if not toolkit.api_key:
@@ -242,22 +224,28 @@ class StraleToolkit:
             )
             return resp.json()
 
+        return [strale_search, strale_execute, strale_balance]
 
-def register_strale_tools(
-    composio: Any,
+
+def strale_tools(
+    composio: Composio,
     api_key: str | None = None,
     base_url: str = _BASE_URL,
-) -> StraleToolkit:
-    """Convenience function: create a StraleToolkit and register it.
+) -> list:
+    """The Strale tools, ready to attach to a Composio session.
 
     Usage::
 
         from composio import Composio
-        from composio_strale import register_strale_tools
+        from composio_strale import strale_tools
 
         composio = Composio()
-        register_strale_tools(composio, api_key="sk_live_...")
+        session = composio.create(
+            user_id="user_1",
+            experimental={"local_tools": strale_tools(composio, api_key="sk_live_...")},
+        )
+        session.execute("STRALE_SEARCH", arguments={"query": "iban"})
+
+    Before composio 0.32 the option is called ``custom_tools``.
     """
-    toolkit = StraleToolkit(api_key=api_key, base_url=base_url)
-    toolkit.register(composio)
-    return toolkit
+    return StraleToolkit(api_key=api_key, base_url=base_url).tools(composio)

@@ -7,8 +7,8 @@ Usage:
   python apps/api/scripts/pypi-release.py unpublished --name langchain-strale --version 0.2.0
   python apps/api/scripts/pypi-release.py smoke --dir packages/langchain-strale --version 0.2.0
 
-`resolve` writes `dir`, `name`, `version` to $GITHUB_OUTPUT when set, and prints
-them either way, so it runs the same on a laptop as in CI (the npm resolver,
+`resolve` writes `dir`, `name`, `version` (and `oldest_framework`, for a package that
+names its framework below) to $GITHUB_OUTPUT when set, and prints them either way, so it runs the same on a laptop as in CI (the npm resolver,
 npm-release-resolve.mjs, has the same contract).
 
 `smoke` must run in an environment where the package is INSTALLED (the built
@@ -60,6 +60,9 @@ PACKAGES = {
         "name": "composio-strale",
         "module": "composio_strale",
         "client_prefix": "composio-strale",
+        # Composio changes its tool API often, so the release also runs against
+        # the oldest version pyproject.toml claims.
+        "framework": "composio",
     },
 }
 
@@ -117,6 +120,12 @@ def cmd_resolve(args: argparse.Namespace) -> None:
         fail(f"{pkg_dir}/pyproject.toml [project.urls] Repository must be {REPOSITORY}")
 
     out = {"dir": pkg_dir, "name": name, "version": version, "module": PACKAGES[pkg_dir]["module"]}
+    framework = PACKAGES[pkg_dir].get("framework")
+    if framework:
+        floors = [m[1] for d in project.get("dependencies", []) if (m := re.match(rf"{framework}>=([0-9.]+)", d))]
+        if len(floors) != 1:
+            fail(f"{pkg_dir}/pyproject.toml must require {framework}>=<oldest supported version>")
+        out["oldest_framework"] = f"{framework}=={floors[0]}"
     for k, v in out.items():
         print(f"{k}={v}")
     gh_out = os.environ.get("GITHUB_OUTPUT")
@@ -165,6 +174,24 @@ class _CatalogHandler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def do_POST(self) -> None:  # noqa: N802 (stdlib name)
+        """Composio's session API, which gives each local tool its final slug."""
+        request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        tools = request["experimental"]["custom_tools"]
+        body = json.dumps({
+            "session_id": "trs_smoke",
+            "config_version": 1,
+            "config": {"user_id": request["user_id"], "preload": {"tools": []}},
+            "mcp": {"type": "http", "url": f"http://127.0.0.1:{self.server.server_port}/mcp"},
+            "tool_router_tools": [],
+            "experimental": {"custom_tools": [{"slug": f"LOCAL_{t['slug']}", "original_slug": t["slug"]} for t in tools]},
+        }).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def log_message(self, *_: object) -> None:
         pass
 
@@ -199,12 +226,19 @@ def cmd_smoke(args: argparse.Namespace) -> None:
         elif pkg["module"] == "composio_strale":
             # On the real Composio client pip resolved: 0.1.6 passed this smoke
             # with a stand-in registry and could not register on any release.
-            composio = importlib.import_module("composio").Composio(api_key="smoke_fixture", allow_tracking=False)
-            module.register_strale_tools(composio, api_key="sk_smoke_fixture", base_url=base_url)
-            answer = composio.tools.execute(user_id="default", slug="STRALE_SEARCH", arguments={"query": "smoke"})
-            if not answer["successful"]:
-                fail(f"STRALE_SEARCH failed on Composio: {answer['error']}")
-            result = [c["slug"] for c in answer["data"]["capabilities"]]
+            composio_version = installed_version("composio")
+            print(f"on composio {composio_version}")
+            composio = importlib.import_module("composio").Composio(
+                api_key="smoke_fixture", base_url=base_url, allow_tracking=False
+            )
+            tools = module.strale_tools(composio, api_key="sk_smoke_fixture", base_url=base_url)
+            # composio 0.32 renamed the option; see the package README.
+            renamed = tuple(int(n) for n in composio_version.split(".")[:2]) >= (0, 32)
+            session = composio.create(user_id="smoke", experimental={"local_tools" if renamed else "custom_tools": tools})
+            answer = session.execute("LOCAL_STRALE_SEARCH", arguments={"query": "smoke"})
+            if answer.error:
+                fail(f"LOCAL_STRALE_SEARCH failed on Composio: {answer.error}")
+            result = [c["slug"] for c in answer.data["capabilities"]]
         else:
             client = importlib.import_module(f"{pkg['module']}.client").StraleClient(api_key="sk_smoke_fixture", base_url=base_url)
             result = client.list_capabilities()

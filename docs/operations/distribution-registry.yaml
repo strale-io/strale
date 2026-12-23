@@ -550,10 +550,10 @@ surfaces:
     status_date: 2026-12-23
     evidence: https://pypi.org/project/composio-strale/
     notes: >-
-      PyPI serves 0.1.6 (2026-11-12); the repository is at 0.1.7, not released.
+      PyPI serves 0.1.6 (2026-11-12); the repository is at 0.2.0, not released.
       0.1.6 could not run its tools on any Composio release tried (0.8.0, 0.13.1,
-      0.37.0). 0.1.7 works with composio 0.11 to 0.13 only; Composio 0.14
-      (2026-06-18) removed the registration it uses. Frozen 2026-10-29
+      0.37.0). 0.2.0 uses Composio's session-based local tools and is tested with
+      composio 0.20 to 0.37. Frozen 2026-10-29
       (distribution T12): maintenance only.
 
   - id: pkg-google-adk-strale

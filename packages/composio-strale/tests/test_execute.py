@@ -14,37 +14,29 @@ from unittest.mock import Mock, patch
 import httpx
 import pytest
 
-from composio_strale import StraleToolkit
-from composio_strale.toolkit import StraleExecuteInput
-
 SERVER_MAX_SECONDS = 60
 
 
-def _execute(request, **post):
-    tools = {}
+@pytest.fixture
+def execute(run):
+    """STRALE_EXECUTE through a real Composio session, with only the paid request stood in for."""
 
-    class Registry:
-        def custom_tool(self, **kwargs):
-            def register(fn):
-                tools[fn.__name__] = fn
-                return fn
+    def call(arguments, **post):
+        with patch("composio_strale.toolkit.httpx.post", **post) as sent:
+            return run("STRALE_EXECUTE", arguments), sent
 
-            return register
-
-    StraleToolkit(api_key="sk_test_123").register(Mock(tools=Registry()))
-    with patch("composio_strale.toolkit.httpx.post", **post) as sent:
-        return tools["strale_execute"](request), sent
+    return call
 
 
 def _request(**extra):
-    return StraleExecuteInput(capability_slug="page-speed-test", inputs={"url": "https://example.com"}, **extra)
+    return {"capability_slug": "page-speed-test", "inputs": {"url": "https://example.com"}, **extra}
 
 
 OK = {"return_value": Mock(json=lambda: {"result": {"status": "completed"}, "meta": {}})}
 
 
-def test_waits_longer_than_the_server_may_run():
-    _, sent = _execute(_request(), **OK)
+def test_waits_longer_than_the_server_may_run(execute):
+    _, sent = execute(_request(), **OK)
     assert sent.call_args.kwargs["timeout"] > SERVER_MAX_SECONDS
 
 
@@ -56,28 +48,28 @@ def test_the_server_maximum_above_is_the_servers_own():
     assert found and int(found[1]) == SERVER_MAX_SECONDS
 
 
-def test_every_call_carries_its_own_idempotency_key():
-    keys = [_execute(_request(), **OK)[1].call_args.kwargs["headers"]["Idempotency-Key"] for _ in range(2)]
+def test_every_call_carries_its_own_idempotency_key(execute):
+    keys = [execute(_request(), **OK)[1].call_args.kwargs["headers"]["Idempotency-Key"] for _ in range(2)]
     assert all(0 < len(k) <= 255 for k in keys)
     assert keys[0] != keys[1]
 
 
-def test_a_key_the_caller_sends_is_used():
-    _, sent = _execute(_request(idempotency_key="order-7"), **OK)
+def test_a_key_the_caller_sends_is_used(execute):
+    _, sent = execute(_request(idempotency_key="order-7"), **OK)
     assert sent.call_args.kwargs["headers"]["Idempotency-Key"] == "order-7"
     assert "idempotency_key" not in sent.call_args.kwargs["json"]
 
 
-def test_a_timeout_hands_back_the_key_that_collects_the_result():
-    result, sent = _execute(_request(), side_effect=httpx.ReadTimeout("timed out"))
+def test_a_timeout_hands_back_the_key_that_collects_the_result(execute):
+    result, sent = execute(_request(), side_effect=httpx.ReadTimeout("timed out"))
     assert sent.call_count == 1
     assert result["idempotency_key"] == sent.call_args.kwargs["headers"]["Idempotency-Key"]
     assert "may still have completed and been charged" in result["error"]
 
 
 @pytest.mark.parametrize("error", [httpx.ConnectError, httpx.ReadError, httpx.RemoteProtocolError])
-def test_a_lost_connection_hands_back_the_key_too(error):
-    result, sent = _execute(_request(), side_effect=error("gone"))
+def test_a_lost_connection_hands_back_the_key_too(execute, error):
+    result, sent = execute(_request(), side_effect=error("gone"))
     assert result["idempotency_key"] == sent.call_args.kwargs["headers"]["Idempotency-Key"]
     assert "may still have completed and been charged" in result["error"]
 
@@ -89,33 +81,33 @@ def test_a_lost_connection_hands_back_the_key_too(error):
         httpx.Response(500, json={"error_code": "internal_error", "message": "Internal error"}),
     ],
 )
-def test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key(response):
-    result, sent = _execute(_request(), return_value=response)
+def test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key(execute, response):
+    result, sent = execute(_request(), return_value=response)
     assert result["idempotency_key"] == sent.call_args.kwargs["headers"]["Idempotency-Key"]
     assert f"HTTP {response.status_code}" in result["error"]
 
 
-def test_a_failure_the_server_explains_is_passed_on_unchanged():
+def test_a_failure_the_server_explains_is_passed_on_unchanged(execute):
     body = {"error_code": "execution_failed", "message": "The tool failed. You were not charged."}
-    result, _ = _execute(_request(), return_value=httpx.Response(500, json=body))
+    result, _ = execute(_request(), return_value=httpx.Response(500, json=body))
     assert result == body
 
 
-def test_replaying_a_failed_call_says_it_was_free_and_to_drop_the_key():
+def test_replaying_a_failed_call_says_it_was_free_and_to_drop_the_key(execute):
     body = {"status": "failed", "price_cents": 5, "output": None, "meta": {"idempotency_replay": True}}
-    result, _ = _execute(_request(idempotency_key="order-7"), return_value=httpx.Response(200, json=body))
+    result, _ = execute(_request(idempotency_key="order-7"), return_value=httpx.Response(200, json=body))
     assert result["status"] == "failed"
     assert "was not charged" in result["error"]
     assert "without idempotency_key" in result["error"]
 
 
-def test_replaying_a_completed_call_is_not_an_error():
+def test_replaying_a_completed_call_is_not_an_error(execute):
     body = {"status": "completed", "output": {"ok": True}, "meta": {"idempotency_replay": True}}
-    result, _ = _execute(_request(idempotency_key="order-7"), return_value=httpx.Response(200, json=body))
+    result, _ = execute(_request(idempotency_key="order-7"), return_value=httpx.Response(200, json=body))
     assert result == body
 
 
-def test_a_timeout_and_a_retry_charge_once():
+def test_a_timeout_and_a_retry_charge_once(session_with):
     """Against a local server that charges each new Idempotency-Key, listening client or not."""
     charged, by_key, first_done = [], {}, threading.Event()
 
@@ -155,15 +147,18 @@ def test_a_timeout_and_a_retry_charge_once():
                 f"http://127.0.0.1:{server.server_port}/v1/do", timeout=0.5 if not charged else 10, **kwargs
             )
 
+    session = session_with()
+
+    def call(**arguments):
+        with patch("composio_strale.toolkit.httpx.post", side_effect=post):
+            return session.execute("STRALE_EXECUTE", arguments=_request(**arguments)).data
+
     try:
-        try:
-            first, _ = _execute(_request(), side_effect=post)
-        except httpx.TimeoutException:  # 0.1.6 let the timeout escape
-            first = {}
+        first = call()
         timed_out.set()
         assert first_done.wait(10)
         returned = {"idempotency_key": first["idempotency_key"]} if "idempotency_key" in first else {}
-        second, _ = _execute(_request(**returned), side_effect=post)
+        second = call(**returned)
     finally:
         server.shutdown()
         server.server_close()
