@@ -78,6 +78,7 @@
         "apps/api/src/lib/solution-pricing.ts",
         "apps/api/src/lib/startup-migration-0153.test.ts",
         "apps/api/src/lib/startup-migration-0168.test.ts",
+        "apps/api/src/lib/startup-migration-0181.test.ts",
         "apps/api/src/lib/startup-migrations.test.ts",
         "apps/api/src/startup-migrations/applied.test.ts",
         "apps/api/src/startup-migrations/blocks/0092-x402-growth-bundles.ts",
@@ -267,7 +268,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "959ec28292607d57a1cb4c0bd1196b55d85012506d93c4b56abe56c38dc4fc7c",
+      "sha256": "7d32475c3cc10869a88996e66084344d963f54f06ef46a1c75c40732bf06fbd8",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -386,7 +387,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "b472f7a2250527529a3c7efb7a44855fef343be9784b258a1d7b865f11a2fa63",
+      "sha256": "fa4f8cf29d9ed8fe40529367a163ef713a5a10542a193185c9b98bd856e9acc2",
       "detected_references": [
         "AGENTS.md",
         "CLAUDE.md",
@@ -409,6 +410,7 @@
         "apps/api/src/startup-migrations/blocks/0159-correct-pep-check-accuracy-limitation.ts",
         "apps/api/src/startup-migrations/blocks/0168-deactivate-vendor-terms-tools.ts",
         "apps/api/src/startup-migrations/blocks/0175-paid-monitors.ts",
+        "apps/api/src/startup-migrations/blocks/0181-pause-vendor-terms-tools.ts",
         "config/env-manifest.yaml",
         "config/vendors.schema.json",
         "config/vendors.yaml",

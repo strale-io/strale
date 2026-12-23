@@ -51,6 +51,9 @@ threads:
       translation if the original is not in English. Developer Support wrote the same day that a
       colleague had been contacted. Next step is Petter's: send a Bolagsverket registration
       certificate (registreringsbevis, English version) as a PDF reply to servicedrm@hmrc.gov.uk.
+    reply_2: >-
+      Petter sent the certificate 2026-12-23. HMRC answered the same day that Developer Support will
+      be in contact shortly about the next steps in the production credentials request.
   - id: datacircle-benchmark
     to: wayne@datacircle.dev
     subject: Benchmark of Strale on GTM API lists
@@ -235,9 +238,10 @@ threads:
     subject: "Automated access to the Ariregister open-data file from our server"
     asked: Whether our server may download the daily open-data file, and if so what we should do to be allowed
     unblocks: Estonian directors in estonian-company-data (production-watch issue 856)
-    sent:
-    follow_up_by:
-    status: draft
+    sent: 2026-12-23
+    sent_by: petter (drafted by session)
+    follow_up_by: 2027-01-08
+    status: awaiting_reply
     note: Written 2026-10-31 by the morning run. The server's outbound address is not stated; add it from Railway if RIK asks. Do not route around the block in the meantime (DEC-20261023-A).
     updated: >-
       2026-11-17. Address checked: the open-data site (avaandmed.ariregister.rik.ee, "Help information
@@ -501,3 +505,41 @@ threads:
     status: awaiting_reply
     note: >-
       Arrived 2026-12-22 10:14 CET. Drafted in petter@strale.io's Outlook 2026-12-23; Petter sent it the same day, 10:27 CET (confirmed in Sent Items). Next: when their tool list arrives, check each tool against the vendor-terms record and draft the per-tool answer. The written permission is a legal commitment for Moonlighter AB, so sending it and any later written agreement is Petter's decision, as is any discount or revenue share.
+  - id: growthepie-stablecoin-data
+    to: "growthepie (contact named on their API docs page); address in the petter@strale.io draft"
+    subject: "Using growthepie stablecoin data in a paid API"
+    asked: >-
+      Whether we may sell per-call answers on stablecoin supply per chain and its 1, 7 and 30 day
+      change built on their data, credited to them; how often to refresh at most and which endpoint
+      they prefer; how they want to be credited. Their terms allow commercial products with credit
+      (CC BY 4.0) and ask commercial users to make contact first.
+    unblocks: Rebuilding stablecoin-flow-check on a permitted source
+    sent: null
+    sent_by: petter
+    follow_up_by: null
+    status: draft
+    note: Drafted in petter@strale.io's Outlook 2026-12-23; Petter sends (DEC-20261221-A).
+  - id: alchemy-use-confirmation
+    to: legal@alchemy.com
+    subject: "Written confirmation of our use under Terms of Service 2.1 and 2.2(v)"
+    asked: >-
+      Written confirmation that our server may use their API to answer paid wallet, gas price and
+      ENS questions, returning our own structured answer and never access to the service, and that
+      it covers token balances and supply read from public contracts; if it needs a plan or an
+      agreement, which one and at what cost.
+    unblocks: Certainty for the six tools on this provider, and a narrow rebuild of protocol-tvl-lookup
+    sent: null
+    sent_by: petter
+    follow_up_by: null
+    status: draft
+    note: Drafted in petter@strale.io's Outlook 2026-12-23; Petter sends (DEC-20261221-A).
+  - id: dilisense-resale-confirmation
+    to: "Dilisense; address in the petter@strale.io mailbox"
+    subject: "RE: API Starter plan — reseller use case confirmation"
+    asked: Written confirmation of our per-call resale use on the current plan
+    unblocks: A settled supplier-terms record for the screening tools
+    sent: 2026-12-23
+    sent_by: petter (drafted by session)
+    follow_up_by: 2027-01-08
+    status: awaiting_reply
+    note: Confirmed in Sent Items, 13:37 CET.
