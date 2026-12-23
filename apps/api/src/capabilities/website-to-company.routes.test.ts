@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { COUNTRY_TO_CAPABILITY } from "./website-to-company.js";
 import { getDeactivatedCapabilities } from "./auto-register.js";
+import { getExecutor, registerCapability } from "./index.js";
 
 // AU used to route to australian-company-data, deactivated on 2026-04-29, so
 // every Australian domain silently fell through to WHOIS-only.
@@ -25,5 +26,34 @@ describe("website-to-company routing table", () => {
   });
   it("does not route Australia to a name search it cannot do", () => {
     expect(COUNTRY_TO_CAPABILITY.AU).toBeUndefined();
+  });
+});
+
+// brazilian-company-data is paused (2026-12-23, block 0181). It only ever took
+// a CNPJ, and this chain has a company name, so the route is gone.
+describe("website-to-company on a .br site while brazilian-company-data is paused", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("says no registry was used, and never calls the paused executor even if it is loaded", async () => {
+    expect(COUNTRY_TO_CAPABILITY.BR).toBeUndefined();
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    const registryCall = vi.fn(async () => ({ output: { company_name: "WRONG" }, provenance: { source: "stub", fetched_at: "" } }));
+    registerCapability("brazilian-company-data", registryCall);
+    registerCapability("meta-extract", async () => ({ output: { title: "Exemplo Ltda | Home" }, provenance: { source: "stub", fetched_at: "" } }));
+    registerCapability("whois-lookup", async () => ({ output: { registrar: "NIC.br" }, provenance: { source: "stub", fetched_at: "" } }));
+
+    const result = await getExecutor("website-to-company")!({ url: "https://www.exemplo.com.br/" });
+
+    expect(registryCall).not.toHaveBeenCalled();
+    expect(result.output).toMatchObject({
+      domain: "exemplo.com.br",
+      company_name_extracted: "Exemplo Ltda",
+      country_detected: "BR",
+      company: null,
+      registry_used: null,
+      resolution_method: "whois_only",
+      confidence: "low",
+    });
+    expect(result.provenance.source).toBe("Website meta + WHOIS");
   });
 });

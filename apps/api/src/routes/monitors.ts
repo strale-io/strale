@@ -14,21 +14,21 @@
 import { Hono, type Context } from "hono";
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { getDb } from "../db/index.js";
-import { capabilities, monitorRuns, monitors } from "../db/schema.js";
+import { monitorRuns, monitors } from "../db/schema.js";
 import { apiError } from "../lib/errors.js";
 import { logError } from "../lib/log.js";
 import { authMiddleware } from "../lib/middleware.js";
 import { rateLimitByKey } from "../lib/rate-limit.js";
 import {
   MAX_MONITORS_PER_ACCOUNT,
-  monitorableSlugs,
   monitorableTool,
   monitorInternalAccountIds,
   monitorsMode,
 } from "../lib/monitors/config.js";
-import { dispatchToolCall, readOutcome } from "../lib/monitors/dispatch.js";
+import { createMonitor } from "../lib/monitors/create.js";
+import { deleteMonitor } from "../lib/monitors/delete.js";
 import { updateMonitor, type MonitorPatch, type MonitorRow } from "../lib/monitors/update.js";
-import { capBelowPriceProblem, capProblem, inputsProblem, intervalProblem, nameProblem, webhookProblem } from "../lib/monitors/validate.js";
+import { capBelowPriceProblem, capProblem, intervalProblem, nameProblem, webhookProblem } from "../lib/monitors/validate.js";
 import type { AppEnv, User } from "../types.js";
 
 export const monitorsRoute = new Hono<AppEnv>();
@@ -119,96 +119,9 @@ monitorsRoute.post("/monitors", authMiddleware, rateLimitByKey(5, 1000), async (
     return c.json(apiError("invalid_request", `Unknown field(s): ${unknownKeys.join(", ")}.`), 400);
   }
 
-  const slug = body.capability_slug;
-  const tool = typeof slug === "string" ? monitorableTool(slug) : null;
-  if (typeof slug !== "string" || !tool) {
-    return c.json(apiError("invalid_request", "This tool cannot be monitored.", { monitorable: monitorableSlugs() }), 400);
-  }
-  const badInputs = inputsProblem(body.inputs);
-  if (badInputs) return refuse(c, badInputs);
-  const inputs = body.inputs as Record<string, unknown>;
-  const settingsProblem =
-    intervalProblem(body.interval_seconds, tool) ??
-    capProblem(body.monthly_cap_cents) ??
-    (body.name !== undefined ? nameProblem(body.name) : null) ??
-    (body.webhook_url !== undefined && body.webhook_url !== null ? await webhookProblem(body.webhook_url) : null);
-  if (settingsProblem) return refuse(c, settingsProblem);
-  const interval = body.interval_seconds as number;
-  const cap = body.monthly_cap_cents as number;
-  const name = body.name as string | undefined;
-  const webhookUrl = (body.webhook_url as string | null | undefined) ?? null;
-
-  const db = getDb();
-  const [cap0] = await db
-    .select({ priceCents: capabilities.priceCents, isFreeTier: capabilities.isFreeTier, inputSchema: capabilities.inputSchema })
-    .from(capabilities)
-    .where(eq(capabilities.slug, slug))
-    .limit(1);
-  if (!cap0) return c.json(apiError("not_found", `Tool '${slug}' is not available.`), 404);
-  if (cap0.isFreeTier || cap0.priceCents <= 0) {
-    return c.json(apiError("invalid_request", "Free tools cannot be monitored."), 400);
-  }
-  const belowPrice = capBelowPriceProblem(cap, cap0.priceCents);
-  if (belowPrice) return refuse(c, belowPrice);
-
-  // A dry run stops before /v1/do's required-field check (and schema checks
-  // only report while INPUT_VALIDATION_MODE is not enforce), so check the
-  // top-level required fields here rather than create a monitor whose every
-  // run would be refused.
-  const required = (cap0.inputSchema as { required?: unknown } | null)?.required;
-  if (Array.isArray(required)) {
-    const missing = required.filter((f) => typeof f === "string" && (inputs[f] ?? "") === "");
-    if (missing.length) {
-      return c.json(apiError("invalid_request", `Missing required input(s): ${missing.join(", ")}.`), 400);
-    }
-  }
-
-  // The same checks a real call would make (tool servable, input valid,
-  // price), without running or charging anything.
-  const dry = await dispatchToolCall(user, {
-    userId: user.id, apiKeyId, capabilitySlug: slug, inputs,
-    maxPriceCents: cap0.priceCents, idempotencyKey: null, dryRun: true,
-  });
-  if (dry.httpStatus !== 200 || dry.body?.dry_run !== true) {
-    const o = readOutcome(dry);
-    return c.json(
-      apiError("invalid_request", "A check run of this monitor was refused, so it was not created.", {
-        reason: o.errorCode ?? `http_${dry.httpStatus}`,
-        upstream_message: typeof dry.body?.message === "string" ? dry.body.message : null,
-      }),
-      400,
-    );
-  }
-
-  const created = await db.transaction(async (tx) => {
-    // Serialise creates per account so the per-account limit holds.
-    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${"monitors:" + user.id}))`);
-    const [count] = (await tx.execute(sql`
-      SELECT count(*)::int AS n FROM monitors WHERE user_id = ${user.id} AND status <> 'deleted'
-    `)) as unknown as Array<{ n: number }>;
-    if ((count?.n ?? 0) >= MAX_MONITORS_PER_ACCOUNT) return null;
-    const [row] = await tx
-      .insert(monitors)
-      .values({
-        userId: user.id,
-        apiKeyId,
-        capabilitySlug: slug,
-        inputs,
-        name: name ?? null,
-        intervalSeconds: interval,
-        maxPriceCents: cap0.priceCents,
-        monthlyCapCents: cap,
-        webhookUrl,
-        status: "active",
-        nextRunAt: sql`now()` as unknown as Date,
-      })
-      .returning();
-    return row;
-  });
-  if (!created) {
-    return c.json(apiError("invalid_request", `An account can have at most ${MAX_MONITORS_PER_ACCOUNT} monitors.`), 400);
-  }
-  return c.json({ monitor: present(created) }, 201);
+  const created = await createMonitor(user, apiKeyId, body);
+  if (!created.ok) return c.json(created.error, created.status);
+  return c.json({ monitor: present(created.monitor) }, 201);
 });
 
 // ─── Read ───────────────────────────────────────────────────────────────────
@@ -327,19 +240,6 @@ monitorsRoute.post("/monitors/:id/resume", authMiddleware, rateLimitByKey(5, 100
 monitorsRoute.delete("/monitors/:id", authMiddleware, rateLimitByKey(5, 1000), async (c) => {
   const m = await findOwned(c, c.req.param("id") ?? "");
   if (!m) return c.json(apiError("not_found", "Monitor not found."), 404);
-  const db = getDb();
-  await db.transaction(async (tx) => {
-    // The monitor's content (its input, name, the watched values) goes with it,
-    // as when the account is closed (lib/account-closure.ts).
-    await tx.execute(sql`
-      UPDATE monitors SET status = 'deleted', deleted_at = now(), updated_at = now(),
-        inputs = NULL, name = NULL, last_snapshot = NULL, webhook_url = NULL
-      WHERE id = ${m.id}
-    `);
-    await tx.execute(sql`
-      UPDATE monitor_runs SET alert_state = 'cancelled', alert_next_attempt_at = NULL
-      WHERE monitor_id = ${m.id} AND alert_state = 'pending'
-    `);
-  });
+  await getDb().transaction((tx) => deleteMonitor(tx, m.id));
   return c.json({ deleted: true, id: m.id });
 });

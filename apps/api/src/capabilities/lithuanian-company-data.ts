@@ -3,6 +3,7 @@ import { logWarn } from "../lib/log.js";
 import {
   CLASSIFIER_SNAPSHOT_FETCHED_AT,
   FORMA_SNAPSHOT,
+  isActiveLithuanianStatus,
   STATUSAS_SNAPSHOT,
 } from "./lib/lithuanian-classifiers.js";
 
@@ -233,7 +234,7 @@ registerCapability("lithuanian-company-data", async (input: CapabilityInput) => 
     status_date: record.stat_data ?? null,
     registration_date: record.reg_data ?? null,
     deregistration_date: record.isreg_data ?? null,
-    is_active: !isDeregistered,
+    is_active: isDeregistered ? false : isActiveLithuanianStatus(statusLt),
     jurisdiction: "LT",
   };
 

@@ -60,7 +60,12 @@ output_schema:
     deregistration_date:
       type: string
     is_active:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: >-
+        Follows the legal status. False for a company in bankruptcy, liquidation or restructuring and for a removed one,
+        true when the register shows none of these, null when the status is missing or does not settle it.
     jurisdiction:
       type: string
 data_source: Lithuanian Open Data Portal (data.gov.lt) — Registrų centras / JAR Spinta JSON API
@@ -108,7 +113,7 @@ output_field_reliability:
   status_date: guaranteed
   registration_date: guaranteed
   deregistration_date: rare
-  is_active: guaranteed
+  is_active: common
   jurisdiction: guaranteed
 limitations:
   - title: Address is not included in this response
