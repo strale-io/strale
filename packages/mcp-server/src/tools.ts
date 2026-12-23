@@ -1123,8 +1123,9 @@ export function registerStraleTools(
     },
     async ({ query, category, offset }) => {
       const skip = offset ?? 0;
-      // The typeahead endpoint reads the first 200 characters; both paths do.
-      const searchText = (query ?? "").slice(0, SEARCH_QUERY_CHARS);
+      // The typeahead endpoint trims a query and reads its first 200 characters; both
+      // paths do. Half an emoji, left by the cut or sent that way, cannot be put in a URL.
+      const searchText = (query ?? "").trim().slice(0, SEARCH_QUERY_CHARS).replace(/\p{Surrogate}/gu, "");
 
       // ─── Try the /v1/suggest/typeahead endpoint first ────────────────
       // It has smarter ranking, solution deduplication, and geography awareness.

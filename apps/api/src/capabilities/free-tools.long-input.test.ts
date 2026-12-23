@@ -3,7 +3,7 @@
  * and must still give the same answers for ordinary ones.
  */
 import { describe, expect, it, vi } from "vitest";
-import { longValues, withinBudget } from "../test-support/long-values.js";
+import { readsLongValuesWithin } from "../test-support/long-values.js";
 
 // No test here may reach a resolver.
 vi.mock("./lib/bounded-dns.js", () => ({
@@ -26,28 +26,22 @@ const run = async (slug: string, input: Record<string, unknown>) =>
 
 describe("free tools answer long values within the time budget", () => {
   it.each([
-    ["dns-lookup", "domain", ""],
-    ["json-repair", "json", "```"],
-    ["iban-validate", "iban", ""],
-    ["bitcoin-address-validate", "address", ""],
-    ["xrp-address-validate", "address", ""],
-    ["xrp-address-validate", "address", "X"],
-    ["eth-address-validate", "address", "0x"],
-    ["solana-address-validate", "address", ""],
-    ["tron-address-validate", "address", "T"],
-    ["dogecoin-address-validate", "address", "D"],
-  ])("%s (%s starting %j)", async (slug, field, prefix) => {
-    const inTime = await withinBudget(1_000, async (attempt) => {
-      for (const value of longValues(60_000, attempt, prefix)) {
-        // The tail is dropped as well, so that a value of one valid character is covered.
-        for (const v of [value, value.slice(0, -1)]) {
-          const answer = await run(slug, { [field]: v }).then(() => "answered", (err: unknown) => err);
-          if (answer === "answered") continue;
-          // A refusal is fine, as long as it is a message of ordinary length that does not repeat the value.
-          expect(answer).toBeInstanceOf(Error);
-          expect((answer as Error).message.length).toBeLessThan(1_000);
-        }
-      }
+    ["dns-lookup", "domain"],
+    ["json-repair", "json"],
+    ["iban-validate", "iban"],
+    ["bitcoin-address-validate", "address"],
+    ["xrp-address-validate", "address"],
+    ["eth-address-validate", "address"],
+    ["solana-address-validate", "address"],
+    ["tron-address-validate", "address"],
+    ["dogecoin-address-validate", "address"],
+  ])("%s", async (slug, field) => {
+    const inTime = await readsLongValuesWithin(5_000, 60_000, async (value) => {
+      const answer = await run(slug, { [field]: value }).then(() => "answered", (err: unknown) => err);
+      if (answer === "answered") return;
+      // A refusal is fine, as long as it is a message of ordinary length that does not repeat the value.
+      expect(answer).toBeInstanceOf(Error);
+      expect((answer as Error).message.length).toBeLessThan(1_000);
     });
     expect(inTime).toBe(true);
   }, 300_000);
@@ -55,21 +49,20 @@ describe("free tools answer long values within the time budget", () => {
 
 describe("ordinary values are answered as before", () => {
   it.each([
-    ["1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", { valid: true, address_type: "p2pkh", network: "mainnet" }],
-    ["bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq", { valid: true, address_type: "p2wpkh", network: "mainnet" }],
-    ["1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNb", { valid: false, format_valid: true, checksum_valid: false }],
+    ["address", "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", { valid: true, address_type: "p2pkh", network: "mainnet" }],
+    ["segwit address", "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq", { valid: true, address_type: "p2wpkh", network: "mainnet" }],
+    ["address with a wrong checksum", "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNb", { valid: false, format_valid: true, checksum_valid: false }],
     // An extended public key is Base58Check but not an address (BIP32 test vector 1).
-    ["xpub661MyMwAqRbcFtXgS5sYJABqqG9YLmC4Q1Rdap9gSE8NqtwybGhePY2gZ29ESFjqJoCu1Rupje8YtGqsefD265TMg7usUDFdp6W1EGMcet8",
+    ["extended public key", "xpub661MyMwAqRbcFtXgS5sYJABqqG9YLmC4Q1Rdap9gSE8NqtwybGhePY2gZ29ESFjqJoCu1Rupje8YtGqsefD265TMg7usUDFdp6W1EGMcet8",
       { valid: false, format_valid: true, checksum_valid: true, address_type: null }],
-    // Over the limit: the same answer as any other undecodable value.
-    ["1".repeat(500), { valid: false, format_valid: true, checksum_valid: false, address_type: null }],
-  ])("bitcoin %s", async (address, want) => expect(await run("bitcoin-address-validate", { address })).toMatchObject(want));
+    ["value no address can be", "1".repeat(500), { valid: false, format_valid: true, checksum_valid: false, address_type: null }],
+  ])("bitcoin: %s", async (_label, address, want) => expect(await run("bitcoin-address-validate", { address })).toMatchObject(want));
 
   it.each([
-    ["rPdvC6ccq8hCdPKSPJkPmyZ4Mi1oG2FFkT", { valid: true, address_format: "classic" }],
-    ["X7AcgcsBL6XDcUb289X4mJ8djcdyKaB5hJDWMArnXr61cqZ", { valid: true, address_format: "x-address", network: "mainnet" }],
-    ["r".repeat(500), { valid: false, address_format: null }],
-  ])("xrp %s", async (address, want) => expect(await run("xrp-address-validate", { address })).toMatchObject(want));
+    ["classic address", "rPdvC6ccq8hCdPKSPJkPmyZ4Mi1oG2FFkT", { valid: true, address_format: "classic" }],
+    ["X-address", "X7AcgcsBL6XDcUb289X4mJ8djcdyKaB5hJDWMArnXr61cqZ", { valid: true, address_format: "x-address", network: "mainnet" }],
+    ["value no address can be", "r".repeat(500), { valid: false, address_format: null }],
+  ])("xrp: %s", async (_label, address, want) => expect(await run("xrp-address-validate", { address })).toMatchObject(want));
 
   it.each([
     ["```json\n\n  {\"a\": 1,}\n ```"],

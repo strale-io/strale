@@ -79,8 +79,9 @@ const WHOLE_HOST =
 /**
  * Names that only exist inside a network, and code tokens that only look like a
  * host. Never shown, whoever typed them. No public site ends in one of these,
- * except rlwy.net, where our own host exposes its services; and process.com is
- * the price of hiding every property of Node's process object.
+ * except rlwy.net, where our own host exposes its services. Hiding every
+ * property of Node's process object has a price: each domain whose first label
+ * is "process", on any ending, stays masked for its owner too.
  */
 const NOT_A_PUBLIC_HOST = new RegExp(
   "\\.(?:" + [

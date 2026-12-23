@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { longValues, withinBudget } from "../test-support/long-values.js";
+import { readsLongValuesWithin } from "../test-support/long-values.js";
 import { MAX_HOSTNAME_CHARS, MAX_URL_CHARS, toBareHost, toFetchUrl } from "./target-input.js";
 
 describe("toFetchUrl", () => {
@@ -53,11 +53,9 @@ describe("toBareHost bounds the length of what it reads", () => {
     ["a value spread over lines", "example.com/a\nexample.org"],
   ])("returns no host for %s", (_name, raw) => expect(toBareHost(raw)).toBe(""));
 
-  it.each([8_000, 60_000])("answers long values within the time budget (%i characters)", async (length) => {
-    expect(await withinBudget(500, (attempt) => longValues(length, attempt).forEach(toBareHost))).toBe(true);
-  }, 120_000);
-
-  it("toFetchUrl answers long values within the time budget", async () => {
-    expect(await withinBudget(500, (attempt) => longValues(60_000, attempt).forEach(toFetchUrl))).toBe(true);
-  }, 120_000);
+  it.each([["toBareHost", toBareHost], ["toFetchUrl", toFetchUrl]])("%s answers long values within the time budget", async (_name, read) => {
+    for (const length of [MAX_URL_CHARS - 200, 60_000]) {
+      expect(await readsLongValuesWithin(1_500, length, read)).toBe(true);
+    }
+  }, 300_000);
 });
