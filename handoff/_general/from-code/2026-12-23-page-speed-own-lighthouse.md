@@ -20,3 +20,5 @@ Intent: page-speed-test measures pages with our own Lighthouse run instead of Go
 - Source maps are not fetched, so an audit names the script, not its source file.
 
 **Open question for the founder.** The browser service runs the unmodified Browserless v1 image, which is offered under GPL-3.0 or a commercial licence, and its README asks closed-source commercial users to buy the latter. About 40 tools already depend on it; this change adds one.
+
+Receipts in `archive/receipts/`: `2026-12-23-test-run-page-speed-own-lighthouse-before.json` (the new tests against the old code: 19 of 24 fail), `2026-12-23-test-run-page-speed-own-lighthouse.json` (after: 138 pass) and `2026-12-23-test-run-page-speed-bundle-migration.json` (run alone; in a larger batch on the busy machine 13 of its tests ran past their 10-second limit).
