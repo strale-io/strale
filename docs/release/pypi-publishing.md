@@ -162,6 +162,16 @@ The contract, per package, with no key (the catalogue is public):
   list (the constructor insists on a key; the catalogue route ignores it).
 - **`crewai-strale`:** `crewai_strale.client.StraleClient(api_key="").list_capabilities()`
   returns a non-empty list.
+- **`composio-strale`:** on the real `composio` client pip installed (no
+  stand-in), `STRALE_SEARCH` returns matches:
+
+  ```python
+  from composio import Composio
+  from composio_strale import register_strale_tools
+  c = Composio(api_key="fixture", allow_tracking=False)
+  register_strale_tools(c, api_key="")
+  print(c.tools.execute(user_id="default", slug="STRALE_SEARCH", arguments={"query": "iban"}))
+  ```
 
 Read the whole output, including warnings the package prints and then carries
 on from; that is the class of defect CI cannot see. After the first real call

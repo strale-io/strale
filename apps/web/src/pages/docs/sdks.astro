@@ -102,7 +102,7 @@ const frameworks = [
     name: "Composio",
     install: "pip install composio-strale",
     code: `import os\nfrom composio import Composio\nfrom composio_strale import register_strale_tools\n\ncomposio = Composio()\nregister_strale_tools(composio, api_key=os.environ["STRALE_API_KEY"])`,
-    note: "Python 3.10 or later. Registers STRALE_SEARCH, STRALE_EXECUTE and STRALE_BALANCE under the strale toolkit.",
+    note: "Python 3.10 or later and composio 0.11 to 0.13. Registers STRALE_SEARCH, STRALE_EXECUTE and STRALE_BALANCE as custom tools.",
   },
 ];
 

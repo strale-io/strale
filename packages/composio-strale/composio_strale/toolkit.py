@@ -1,6 +1,7 @@
 """Register Strale capabilities as Composio custom tools."""
 
-from __future__ import annotations
+# No `from __future__ import annotations` here: Composio reads each tool's input
+# model from the function's annotation and fails on a string.
 
 from importlib.metadata import PackageNotFoundError, version
 
@@ -23,6 +24,17 @@ def _client_version() -> str:
         return version("composio-strale")
     except PackageNotFoundError:
         return "unknown"
+
+
+def _no_clear_answer(what: str, key: str) -> dict:
+    """The request may have reached the server, so only a retry with the same key is safe."""
+    return {
+        "error": (
+            f"{what} The call may still have completed and been charged. Call strale_execute again with the "
+            "same inputs and this idempotency_key to collect the result without a second charge."
+        ),
+        "idempotency_key": key,
+    }
 
 
 def _matches(items: list, category: Optional[str]) -> list[dict]:
@@ -75,8 +87,8 @@ class StraleExecuteInput(BaseModel):
         min_length=1,
         max_length=255,
         description=(
-            "Leave out for a new call. After a timeout, send the key that error returned, "
-            "with the same inputs, to collect the result without a second charge."
+            "Leave out for a new call. After a timeout or a lost connection, send the key that error "
+            "returned, with the same inputs, to collect the result without a second charge."
         ),
     )
 
@@ -125,8 +137,14 @@ class StraleToolkit:
     def register(self, composio: Any) -> None:
         """Register all Strale tools with the given Composio instance."""
         toolkit = self  # capture for closures
+        if not hasattr(composio.tools, "custom_tool"):
+            raise RuntimeError(
+                "composio-strale needs composio>=0.11,<0.14: composio 0.14 removed composio.tools.custom_tool, "
+                "which registers these tools. With a newer composio, connect to the Strale MCP server instead: "
+                "https://api.strale.io/mcp"
+            )
 
-        @composio.tools.custom_tool(toolkit="strale")
+        @composio.tools.custom_tool()
         def strale_search(request: StraleSearchInput) -> dict:
             """Search Strale's available API capabilities. Returns matching capabilities with slugs, names, descriptions and categories. Prices are not part of search results; max_price_cents on strale_execute caps what a call can cost. Use this first to discover available capabilities, then use strale_execute to run one."""
             query = request.query.strip()
@@ -168,7 +186,7 @@ class StraleToolkit:
             ]
             return {"capabilities": _matches(caps, request.category)}
 
-        @composio.tools.custom_tool(toolkit="strale")
+        @composio.tools.custom_tool()
         def strale_execute(request: StraleExecuteInput) -> dict:
             """Execute a Strale capability. Pass the slug from strale_search and the required inputs. Returns structured output with execution status, latency, and data provenance."""
             if not toolkit.api_key:
@@ -186,22 +204,33 @@ class StraleToolkit:
                     timeout=_EXECUTE_TIMEOUT_SECONDS,
                 )
             except httpx.TimeoutException:
+                return _no_clear_answer(f"No answer within {_EXECUTE_TIMEOUT_SECONDS} seconds.", key)
+            except httpx.TransportError as exc:
+                return _no_clear_answer(f"The connection to Strale failed ({type(exc).__name__}).", key)
+            try:
+                data = resp.json()
+            except ValueError:
+                data = None
+            # A gateway's error page, or a server fault with no word on the charge.
+            if not isinstance(data, dict) or data.get("error_code") == "internal_error":
+                return _no_clear_answer(f"Strale answered HTTP {resp.status_code} without a result.", key)
+            # The key belongs to a call that already failed: sending it again
+            # only repeats that failure. Failed calls are never charged.
+            if data.get("status") == "failed" and (data.get("meta") or {}).get("idempotency_replay"):
                 return {
+                    **data,
                     "error": (
-                        f"No answer within {_EXECUTE_TIMEOUT_SECONDS} seconds. The call may still have completed and been "
-                        "charged. Call strale_execute again with the same inputs and this idempotency_key to collect "
-                        "the result without a second charge."
+                        "The call with this idempotency_key failed and was not charged. "
+                        "To run it again, call strale_execute without idempotency_key."
                     ),
-                    "idempotency_key": key,
                 }
-            data = resp.json()
             # Unwrap nested { result, meta } response shape
             if "result" in data and isinstance(data["result"], dict):
                 flat = {**data["result"], "meta": data.get("meta", {})}
                 data = flat
             return data
 
-        @composio.tools.custom_tool(toolkit="strale")
+        @composio.tools.custom_tool()
         def strale_balance(request: StraleBalanceInput) -> dict:
             """Check your Strale wallet balance in EUR cents."""
             if not toolkit.api_key:

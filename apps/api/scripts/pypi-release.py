@@ -197,21 +197,14 @@ def cmd_smoke(args: argparse.Namespace) -> None:
             finally:
                 client.close()
         elif pkg["module"] == "composio_strale":
-            tools = {}
-
-            class Registry:
-                def custom_tool(self, **_kwargs: object):
-                    def register(fn):
-                        tools[fn.__name__] = fn
-                        return fn
-                    return register
-
-            class Composio:
-                tools = Registry()
-
-            module.StraleToolkit(api_key="sk_smoke_fixture", base_url=base_url).register(Composio())
-            request = importlib.import_module(f"{pkg['module']}.toolkit").StraleSearchInput(query="smoke")
-            result = [c["slug"] for c in tools["strale_search"](request)["capabilities"]]
+            # On the real Composio client pip resolved: 0.1.6 passed this smoke
+            # with a stand-in registry and could not register on any release.
+            composio = importlib.import_module("composio").Composio(api_key="smoke_fixture", allow_tracking=False)
+            module.register_strale_tools(composio, api_key="sk_smoke_fixture", base_url=base_url)
+            answer = composio.tools.execute(user_id="default", slug="STRALE_SEARCH", arguments={"query": "smoke"})
+            if not answer["successful"]:
+                fail(f"STRALE_SEARCH failed on Composio: {answer['error']}")
+            result = [c["slug"] for c in answer["data"]["capabilities"]]
         else:
             client = importlib.import_module(f"{pkg['module']}.client").StraleClient(api_key="sk_smoke_fixture", base_url=base_url)
             result = client.list_capabilities()

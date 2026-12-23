@@ -11,6 +11,8 @@
 pip install composio-strale
 ```
 
+Works with `composio` 0.11 to 0.13. Composio 0.14 removed the custom-tool registration this package uses, so installing it next to a newer `composio` makes pip replace that with 0.13. To keep a newer `composio`, connect to the MCP server above instead.
+
 ## Quick start
 
 ```python
@@ -40,6 +42,8 @@ result = composio.tools.execute(
 
 ## Use with an agent
 
+Install the OpenAI provider at the matching version first: `pip install "composio-openai<0.14"`.
+
 ```python
 from composio import Composio
 from composio_openai import OpenAIProvider
@@ -48,7 +52,10 @@ from composio_strale import register_strale_tools
 composio = Composio(provider=OpenAIProvider())
 register_strale_tools(composio)
 
-tools = composio.tools.get(user_id="default", toolkits=["strale"])
+tools = composio.tools.get(
+    user_id="default",
+    tools=["STRALE_SEARCH", "STRALE_EXECUTE", "STRALE_BALANCE"],
+)
 
 from openai import OpenAI
 client = OpenAI()
@@ -61,13 +68,15 @@ response = client.chat.completions.create(
 
 ## What's included
 
-Three tools registered under the `strale` toolkit:
+Three custom tools:
 
 | Tool | Description |
 |------|-------------|
 | `STRALE_SEARCH` | Search available capabilities by keyword or category |
 | `STRALE_EXECUTE` | Execute any capability with structured input |
 | `STRALE_BALANCE` | Check your wallet balance |
+
+`STRALE_EXECUTE` waits up to 65 seconds. After a timeout or a lost connection the call may still have run, so the error returns an `idempotency_key`: call again with the same inputs and that key to collect the result without a second charge.
 
 ## Get an API key
 
