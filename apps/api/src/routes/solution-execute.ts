@@ -537,7 +537,7 @@ solutionExecuteRoute.post(
     // the rule now lives in one place, so the other rail cannot disagree.
     const outcome = aggregateSolutionOutcome(
       Object.entries(execResult.steps).map(([stepSlug, stepOutput]) =>
-        outcomeFromOutput(stepSlug, stepOutput, execResult.basis[stepSlug]),
+        outcomeFromOutput(stepSlug, stepOutput, undefined, execResult.basis[stepSlug]),
       ),
       execResult.gated,
     );

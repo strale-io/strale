@@ -130,7 +130,7 @@ vi.mock("../lib/matching.js", () => ({ matchCapability: async () => ({ capabilit
   isFreeTier: false, capabilityType: state.capabilityType, transparencyTag: "algorithmic", processesPersonalData: false,
   inputSchema: { type: "object", properties: { value: { type: "string" } }, required: ["value"] },
 } }) }));
-vi.mock("../lib/circuit-breaker.js", () => ({ checkCircuitBreaker: async () => ({ allowed: true }), recordSuccess: vi.fn(), recordFailure: vi.fn() }));
+vi.mock("../lib/circuit-breaker.js", () => ({ checkCircuitBreaker: async () => ({ allowed: true }), peekCircuitBreaker: async () => ({ allowed: true, state: "closed" }), recordSuccess: vi.fn(), recordFailure: vi.fn() }));
 vi.mock("../lib/quality-capture.js", () => ({ recordQuality: vi.fn() }));
 vi.mock("../lib/event-triggers.js", () => ({ triggerOnFailure: vi.fn() }));
 vi.mock("../lib/piggyback-monitor.js", () => ({ recordPiggybackResult: vi.fn() }));
