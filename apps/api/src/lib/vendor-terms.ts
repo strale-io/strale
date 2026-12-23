@@ -50,6 +50,11 @@ export const PROHIBITED_UPSTREAM_HOSTS: ReadonlyMap<string, string> = new Map([
   // stock-quote and ticker-lookup). Recorded in VENDOR_TERMS_RECORDS below.
   ["api.sec-api.io", "sec-api.io permits redistribution and reselling only on its Enterprise & Institutions plan, which Strale does not hold"],
   ["query1.finance.yahoo.com", "undocumented Yahoo Finance endpoint; Yahoo's terms bar automated collection and reuse for any commercial purpose"],
+  // 2026-12-23 (Petter: "Pause all four tools"; brazilian-company-data,
+  // public-holiday-lookup, holiday-calendar and business-day-check). Recorded
+  // in VENDOR_TERMS_RECORDS below.
+  ["receitaws.com.br", "ReceitaWS allows the returned data only for the user's own benefit and permits no commercialisation"],
+  ["date.nager.at", "Nager.Date's Web API is for private or non-profit projects; commercial use requires active sponsorship, and none is on record"],
   // 2026-12-22: the address tools moved to Geoapify (DQ-49) and the
   // Nominatim path was removed. Recorded in VENDOR_TERMS_RECORDS below.
   ["nominatim.openstreetmap.org", "OSMF Nominatim usage policy forbids reselling geocoding results and API resellers"],

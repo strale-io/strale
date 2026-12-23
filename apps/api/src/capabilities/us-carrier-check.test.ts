@@ -174,7 +174,7 @@ const PRIVATE_CENSUS = {
 // ─── Verdicts ────────────────────────────────────────────────────────────────
 
 describe("us-carrier-check verdicts", () => {
-  it("[success] an active carrier with active motor-carrier authority may haul", async () => {
+  it("an active carrier with active motor-carrier authority may haul", async () => {
     serve({ [DATASETS.census]: { body: [FEDEX_CENSUS] }, [DATASETS.authority]: { body: FEDEX_AUTHORITY } });
     const { output, provenance } = await run({ usdot_number: "USDOT 239039" });
 
@@ -216,7 +216,7 @@ describe("us-carrier-check verdicts", () => {
     expect(provenance.datasets).toEqual([DATASETS.census, DATASETS.authority, DATASETS.outOfService]);
   });
 
-  it("[not-found] an unknown USDOT number is an answer (exists: false), not an error", async () => {
+  it("an unknown USDOT number is an answer (exists: false), not an error", async () => {
     serve({});
     const { output } = await run({ usdot_number: "99999998" });
     expect(output.exists).toBe(false);
@@ -552,7 +552,7 @@ describe("us-carrier-check personal data", () => {
 // ─── Upstream failures ───────────────────────────────────────────────────────
 
 describe("us-carrier-check upstream failures", () => {
-  it("[upstream-failure] a 429 from the keyless pool is a retryable upstream condition, unbilled", async () => {
+  it("a 429 from the keyless pool is a retryable upstream condition, unbilled", async () => {
     serve({ [DATASETS.census]: { body: [FEDEX_CENSUS] }, [DATASETS.outOfService]: { status: 429 } });
     const err = await run({ usdot_number: "239039" }).catch((e) => e);
     expect(err).toBeInstanceOf(UpstreamUnavailableError);
@@ -566,7 +566,7 @@ describe("us-carrier-check upstream failures", () => {
     expect(outcome.fault).toBe("provider");
   });
 
-  it("[upstream-failure] a failed census leg is never read as 'no record'", async () => {
+  it("a failed census leg is never read as 'no record'", async () => {
     serve({ [DATASETS.census]: { status: 500 } });
     await expect(run({ usdot_number: "239039" })).rejects.toBeInstanceOf(UpstreamUnavailableError);
   });

@@ -2,15 +2,6 @@ slug: us-carrier-check
 name: "US Carrier Check"
 description: "Check a US motor carrier by USDOT, MC number or name in FMCSA open data: exists, active, may haul for hire, out-of-service orders."
 category: company-data
-search_tags:
-  - trucking company check
-  - USDOT number lookup
-  - MC number lookup
-  - FMCSA carrier search
-  - motor carrier authority
-  - freight broker check
-  - out of service order
-  - carrier vetting
 cost_class: free_unlimited
 quota_window: none
 price_cents: 5

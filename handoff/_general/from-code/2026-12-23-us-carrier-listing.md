@@ -1,32 +1,33 @@
-Intent: give the merged us-carrier-check tool a one-shot listing step, and check whether it is ready for onboarding.
+Intent: record what still stops us-carrier-check going on sale, and how it will be listed.
 
-# us-carrier-check listing — 2026-12-23
+# us-carrier-check: listing and source terms (2026-12-23)
 
-## What was built
+## How it gets listed
 
-- Block 0185 / ledger M125 (`apps/api/src/startup-migrations/blocks/0185-list-us-carrier-check.ts`). On the first boot after onboarding it sets the row active, visible and on x402, writes the `capability_promotion` event, and records its own ledger row. It acts only on the exact dark onboarding shape at €0.05, once. Same pattern as block 0177 part 2.
-- M121 to M124 (0181 to 0184) belong to other open branches, so the ledger has a gap until they merge. `migrations:check` accepts the gap.
-- `search_tags` in the manifest, and `[success]`, `[not-found]` and `[upstream-failure]` tags on four existing test titles (DEC-20261223-A form).
+No startup listing block; one was drafted here as block 0185 and dropped. The tool is `cost_class: free_unlimited`, so once it is onboarded its test suites run hourly and the daily promotion job (`apps/api/src/lib/capability-promotion.ts`) can list it after a green week: at least 40 results on at least five separate days. It fits what that job needs: hidden after onboarding, x402 method POST by default, and 600 ms, far below the 10-second limit for background jobs.
 
-## Open before onboarding: source terms
+## What stops it today: source terms
 
-`us-carrier-check` has no record in `apps/api/src/lib/vendor-terms.data.json`, and this session could not write an honest `permitted` one.
+No record in `apps/api/src/lib/vendor-terms.data.json` names `us-carrier-check`, and nobody has recorded a deciding sentence. Under DEC-20261223-A unclear counts as no.
 
 - Portal metadata, read 2026-12-23: `az4n-8mr2`, `inys-ebih` and `p2mt-9ige` give no licence, only "Rights: public". `b7hi-urve` says "Rights: CC0 1.0".
 - FMCSA's copyright and attribution notice, its website policies and DOT's web policies all answer 403 to our reader. That was not worked around.
-- `docs/programs/agent-verticals/tracks.yaml` says the terms were read and passed on 2026-12-21, but no sentence was recorded anywhere in the repo.
+- `docs/programs/agent-verticals/tracks.yaml` said on 2026-12-21 that the free test, terms included, had passed. The rewrite in #1283 dropped that and said the tool was waiting for an onboarding run; this change says what is missing. The 2026-12-21 research lists the FMCSA terms as unread (403).
+- `docs/plan/PLAN.md` P-005 still includes this tool in the next onboarding run. That line is not changed here.
 
-What closes it: someone opens https://www.fmcsa.dot.gov/mission/copyrightattribution-notice in an ordinary browser and records the deciding sentence, with the date, as a `permitted` record for these four datasets. Under DEC-20261223-A unclear counts as no, so do not dispatch onboarding before that. The listing block does nothing until onboarding runs.
+What closes it: someone opens https://www.fmcsa.dot.gov/mission/copyrightattribution-notice in an ordinary browser and records the deciding sentence, with the date, as a `permitted` record for these four datasets.
 
-An `unverified` record was not added: `vendor-terms.test.ts` requires each one in use to have an open founder decision, and a page anyone can open is not a founder question yet.
+The stop in code is the source-terms gate in the promotion job, in PR #1292: without a permitted record the job holds the tool, however green it is. Until #1292 is merged, nothing in code stops it, so do not onboard this tool before then. Callers cannot run a hidden tool.
+
+## Personal data
+
+The manifest says `processes_personal_data: true`, `personal_data_categories: [name, address]`, `gdpr_art_22_classification: data_lookup`. DEC-20261221-B item 1 approved building the tool and says nothing about personal data. No approval of the classification is on record, and it is Petter's to give.
 
 ## Next
 
-1. Record the FMCSA terms.
-2. After merge and deploy, dispatch onboarding for `us-carrier-check`. `checkReadiness`, `onboard.ts` and the smoke test need a database and were not run.
-3. After the next boot, read `startup_migration_ledger` for `0185_listUsCarrierCheck` with `rows_affected = 1`, and check the row is active, visible and on x402.
+1. Merge #1292.
+2. Petter: yes or no on the classification.
+3. Record the FMCSA terms.
+4. Then dispatch onboarding. `checkReadiness`, `onboard.ts` and the smoke test need a database and were not run.
 
-## Evidence
-
-- Tests: `archive/receipts/2026-12-23-test-run-us-carrier-listing.json`.
-- The same block tests with the price guard and the act-once guard removed: `archive/receipts/2026-12-23-test-run-us-carrier-listing-fail-before.json` (they fail, as they should).
+The manifest has no `search_tags`. They need #1278 merged first, which adds the field; a drafted list is at commit 35977da3.
