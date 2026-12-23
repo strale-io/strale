@@ -100,7 +100,7 @@ registerCapability("google-news-search", async (input: CapabilityInput) => {
     throw inputRefusal(
       `'query' must be a search Google News has articles for; it has none for '${query.slice(0, 100)}'${timeRange ? ` in the last ${timeRange}` : ""}.`,
       "query",
-      timeRange ? "Use broader words, or a longer time_range." : "Use broader words, or drop country and language.",
+      "Send 'query' as broader search words, or send a longer 'time_range' (hour, day, week, month or year; omit it for all time).",
     );
   }
 
