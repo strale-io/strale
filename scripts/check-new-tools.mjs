@@ -12,8 +12,9 @@
  */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CONDITIONS, checkPendingList, checkTool, loadContext, loadManifests, slugsAtBase, slugsBeforeGate } from "./new-tools-lib.mjs";
+import { CONDITIONS, checkPendingList, checkTool, loadContext, loadManifests, slugsAtBase, slugsBeforeGate, untracedRequests } from "./new-tools-lib.mjs";
 import { parseSlugs } from "../.github/scripts/onboard-capability.mjs";
+import { upstreamsOf } from "./new-tool-upstreams.mjs";
 import { requireInputs } from "./require-inputs.mjs";
 
 export async function run(root, args = []) {
@@ -44,6 +45,8 @@ export async function run(root, args = []) {
     for (const slug of onboarding) {
       const tool = tools.find(t => t.slug === slug);
       if (!tool) return { ok: false, lines: [`FAIL no manifest has slug "${slug}"`] };
+      // The pipeline opens manifests/<slug>.yaml, so that is the file that must be checked.
+      if (tool.file !== `manifests/${slug}.yaml`) return { ok: false, lines: [`FAIL "${slug}" is in ${tool.file}; onboarding reads manifests/${slug}.yaml`] };
       if (older.has(slug)) lines.push(`skip ${slug}: older than this check`); else selected.push(tool);
     }
   } else if (only) selected = tools.filter(t => t.slug === only);
@@ -60,6 +63,10 @@ export async function run(root, args = []) {
     failed += findings.length;
     lines.push(`${findings.length ? "FAIL" : "ok  "} ${tool.slug}`);
     for (const f of findings) lines.push(`  ${f.condition} ${f.code}: ${f.detail}`);
+    if (tool.manifest.upstream_note) {
+      lines.push(`  for the reviewer, upstream_note: ${tool.manifest.upstream_note.trim()}`);
+      lines.push(...untracedRequests(upstreamsOf(tool.slug, ctx.sources).open).map(where => `    ${where}`));
+    }
     if (tool.manifest.gdpr_art_22_classification && tool.manifest.gdpr_art_22_classification !== "data_lookup") {
       lines.push(`  note: ${tool.manifest.gdpr_art_22_classification} output. Sanctions-type lists and bulk screening data still need Petter's own yes (DEC-20260428-B)`);
     }

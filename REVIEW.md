@@ -89,7 +89,9 @@ given.
       a manifest, `output_field_reliability` for every output field (only
       `guaranteed` fields asserted `not_null`), at least one limitation,
       `validate-capability.ts` passing and readiness `ready: true`. The
-      `/onboard-capability` skill runs these steps.
+      `/onboard-capability` skill runs these steps. For a new tool, also look for
+      the requests `new-tools:check` cannot see (the list in that skill), and
+      judge its `upstream_note` and any new `NOT_REQUESTED` line.
 - [ ] **Test cost principles** ("Test Infrastructure Cost Principles" A/B/C).
       Health probes on paid APIs send no auth (`skipAuth: true`). A paid call
       rejects empty or sub-2-character input before calling. Piggyback suites

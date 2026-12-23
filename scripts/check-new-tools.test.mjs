@@ -94,7 +94,7 @@ const PLANTED = {
   "TERMS CHECKS_PENDING": manifest({ data_access: { lane: "allowed_with_checks", acquisition_method: "vendor_api", checks: "pending" } }),
   "TERMS COMPUTED_CALLS_OUT": [manifest(COMPUTED),
     { manifest: COMPUTED, executor: `import { registerCapability } from "./index.js";\nregisterCapability("${SLUG}", async (i) => fetch(i.url));` }],
-  "TERMS NO_UPSTREAM_FOUND": { executor: `import { registerCapability } from "./index.js";\nimport dns from "node:dns/promises";\nregisterCapability("${SLUG}", async (i) => dns.resolve(i.domain));` },
+  "TERMS NO_UPSTREAM_NOTE": { executor: `import { registerCapability } from "./index.js";\nimport dns from "node:dns/promises";\nregisterCapability("${SLUG}", async (i) => dns.resolve(i.domain));` },
   // 2. tests
   "TESTS NO_TEST_FILE": { tests: null },
   "TESTS TEST_CASES_MISSING": [{ tests: cases("success", "not-found") }, { tests: cases("success", "upstream-failure") }, { tests: cases("not-found", "upstream-failure") }],
@@ -153,6 +153,12 @@ const OTHER_HOST = {
   "template with a constant": also(`const HOST = "api.unrecorded.net";\n${HANDLER("return fetch(`https://${HOST}/v1`);")}`),
   "https.request options": also(HANDLER(`return https.request({ hostname: "api.unrecorded.net", path: "/" });`), HTTPS),
   "https.get options in a constant": also(`const options = { host: "api.unrecorded.net" };\n${HANDLER(`return https.request({ ...options, path: "/" });`)}`, HTTPS),
+  // Text that looks like a label counts like any other address (reviewer's cases of 2026-12-23).
+  "a source field in another file": { ...also(HANDLER("return fetch(FEEDS.flood.source);"), `import { FEEDS } from "../lib/feeds.js";\n`),
+    files: { "apps/api/src/lib/feeds.ts": `export const FEEDS = { flood: { label: "Floods", source: "https://api.unrecorded.net/f.csv" } };\n` } },
+  "a query with spaces": also(HANDLER("return fetch(`https://api.unrecorded.net/q?where=NAME = '${input.n}'`);")),
+  "a data file": { ...also("", `import feeds from "./lib/feeds.json" with { type: "json" };\n`), files: { "apps/api/src/capabilities/lib/feeds.json": `{"flood":"https://api.unrecorded.net/f.csv"}` } },
+  "a sentence": also(HANDLER("return { note: 'Details at https://api.unrecorded.net/about.' };")),
   "destructured source_url": also(`const SOURCE = { source_url: "https://api.unrecorded.net/v1" };\n${HANDLER(`const { source_url } = SOURCE; return fetch(source_url);`)}`),
   "destructured and renamed": also(`const SOURCE = { source_url: "https://api.unrecorded.net/v1" };\nconst { source_url: address } = SOURCE;\n${HANDLER("return fetch(address);")}`),
   "host set on a URL": also(HANDLER(`const u = new URL(LISTED); u.hostname = "api.unrecorded.net"; return fetch(u);`)),
@@ -163,7 +169,7 @@ for (const [form, change] of Object.entries(OTHER_HOST)) {
     const { ok, lines } = await run(repo(change));
     assert.equal(ok, false);
     assert.ok(lines.some(l => l.startsWith("  TERMS NO_TERMS_RECORD: api.unrecorded.net ")), lines.join("\n"));
-    assert.ok(!lines.some(l => l.includes("HOST_UNKNOWN")), lines.join("\n"));
+    assert.ok(!lines.some(l => l.includes("NO_UPSTREAM_NOTE")), lines.join("\n"));
   });
 }
 
@@ -184,16 +190,42 @@ const OPEN_ADDRESS = {
   "a page rendered for the caller": HANDLER("return fetchRenderedHtml(input.url);"),
   "a socket": HANDLER("return new WebSocket(input.url);"),
 };
+Object.assign(OPEN_ADDRESS, {
+  "https.request with a host from the caller": HANDLER("return https.request({ hostname: input.host });"),
+  "https.request under another name": HANDLER("return ask(input.url);"),
+  "a host set from the input": HANDLER("let u; u = new URL(LISTED); u.hostname = input.host; return fetch(u);"),
+  "a default the caller overrides": `async function call(path, { base = LISTED } = {}) { return fetch(base + path); }\n${HANDLER("return call('/v1', { base: input.base });")}`,
+  "a parameter that is changed": `async function get(u) { u = (await (await fetch(u)).json()).next; return fetch(u); }\n${HANDLER("return get(LISTED);")}`,
+  "a generator": `function* pages(i) { yield i.url; }\n${HANDLER("for (const u of pages(input)) await fetch(u);")}`,
+});
+const NOTE = "Fetches the page the caller names, once, and stops when the site refuses.";
 for (const [form, code] of Object.entries(OPEN_ADDRESS)) {
-  test(`an address nobody wrote down is refused: ${form}`, async () => {
-    const { ok, lines } = await run(repo(also(code)));
-    assert.equal(ok, false);
-    assert.ok(lines.some(l => l.startsWith(`  TERMS HOST_UNKNOWN: apps/api/src/capabilities/${SLUG}.ts:`)), lines.join("\n"));
+  test(`an address nobody wrote down needs a sentence for the reviewer: ${form}`, async () => {
+    const executor = { ...also(code, `import https, { request as ask } from "node:https";\n`), terms: { metered_id: "demo" } };
+    const where = new RegExp(`apps/api/src/capabilities/${SLUG}\\.ts:\\d+ requests an address`);
+    for (const upstream_note of [undefined, "", "see code"]) {
+      const { ok, lines } = await run(repo({ ...executor, manifest: { upstream_note } }));
+      assert.equal(ok, false);
+      assert.ok(lines.some(l => l.startsWith("  TERMS NO_UPSTREAM_NOTE: ") && where.test(l)), lines.join("\n"));
+    }
+    const { ok, lines } = await run(repo({ ...executor, manifest: { upstream_note: NOTE } }));
+    assert.ok(ok, lines.join("\n"));
+    assert.ok(lines.includes(`  for the reviewer, upstream_note: ${NOTE}`) && lines.some(l => where.test(l)), lines.join("\n"));
   });
 }
-test("https.request with a host from the caller is refused", async () => {
-  const { lines } = await run(repo(also(HANDLER(`return https.request({ hostname: input.host });`), HTTPS)));
-  assert.ok(lines.some(l => l.includes("TERMS HOST_UNKNOWN")), lines.join("\n"));
+test("the sentence does not replace a terms record, and does not make a computed tool computed", async () => {
+  const manifest = { upstream_note: NOTE };
+  assert.equal((await run(repo({ manifest, terms: { hosts: ["elsewhere.example-gov.net"] } }))).ok, false);
+  assert.equal((await run(repo({ manifest: { ...COMPUTED, ...manifest }, executor: PURE.replace("async () => (", "async (i) => fetch(i.url) && (") }))).ok, false);
+});
+
+test("an address that is rewritten many times is given up on, not followed forever", { timeout: 60_000 }, async () => {
+  for (const [n, passes] of [[4, true], [40, true], [400, false]]) {
+    const steps = Array.from({ length: n }, (_, i) => `if (input.a${i}) url = url + "&a${i}=1";`).join(" ");
+    const { ok, lines } = await run(repo(also(HANDLER(`let url = LISTED; ${steps} return fetch(url);`))));
+    assert.equal(ok, passes, lines.join("\n"));
+    if (!passes) assert.match(lines.join("\n"), /NO_UPSTREAM_NOTE: \S+ could not be traced in \d+ steps/);
+  }
 });
 
 test("an address that starts from a recorded host passes, however it is built", async () => {
@@ -206,10 +238,17 @@ test("an address that starts from a recorded host passes, however it is built", 
     `async function get(path, base = LISTED) { return fetch(base + path); }\n${HANDLER("return get('/v1');")}`,
     `const pages = (n) => { if (!n) return null; return LISTED + "/" + n; };\n${HANDLER("for (const u of [pages(1), pages(2)]) await fetch(u);")}`,
     HANDLER("let u = LISTED; if (input.old) u = LISTED + '/old'; return fetch(u);"),
-    // Text for the reader, not a request.
-    HANDLER("return { file: 'node.js', note: 'see docs.other.net', source_url: 'https://docs.other.net/about' };"),
+    // Not requests.
+    HANDLER("return { file: 'node.js', note: 'see docs.other.net', license_url: 'https://creativecommons.org/licenses/by/4.0/' };"),
+    // Once false alarms.
+    `async function get(u) { const r = await fetch(u); if (r.headers.get("retry-after")) throw 1; return r.json(); }\n${HANDLER("return get(LISTED);")}`,
+    `import { other } from "../lib/other.js";\nasync function getJson(u) { return fetch(u); }\n${HANDLER("await other(); return getJson(LISTED);")}`,
+    `import * as C from "../lib/other.js";\nimport { BASE as B } from "../lib/other.js";\n${HANDLER("await fetch(`${C.BASE}/x`); return fetch(B + '/x');")}`,
+    `const PATH = "/v1";\n${HANDLER("return fetch(new URL(PATH, LISTED));")}`,
+    `function pick(k) { if (k === "a") return LISTED; return undefined; }\n${HANDLER("return fetch(pick(input.k));")}`,
   ]) {
-    const { ok, lines } = await run(repo(also(code)));
+    const files = { "apps/api/src/lib/other.ts": `export const BASE = "https://register.example-gov.net";\nasync function getJson(label, u) { return fetch(u); }\nexport const other = () => getJson("x", BASE);\n` };
+    const { ok, lines } = await run(repo({ ...also(code), files }));
     assert.ok(ok, `${code}\n${lines.join("\n")}`);
   }
 });
@@ -231,6 +270,8 @@ test("before an onboarding run, a tool added after the check is held to it again
   assert.ok(mixed.lines.some(l => l.startsWith("  TEXT SEARCH_TERMS")), mixed.lines.join("\n"));
   assert.equal((await run(root, ["--onboarding", "old-tool"])).ok, true);
   assert.equal((await run(root, ["--onboarding", "nobody"])).ok, false);
+  renameSync(join(root, "manifests/later-tool.yaml"), join(root, "manifests/later.yaml"));
+  assert.match((await run(root, ["--onboarding", "later-tool"])).lines.join("\n"), /FAIL "later-tool" is in manifests\/later\.yaml; onboarding reads manifests\/later-tool\.yaml/);
   for (const bad of ["", "all", "--all", "a b"]) await assert.rejects(run(root, ["--onboarding", bad]), /lowercase capability slugs/);
 });
 

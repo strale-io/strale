@@ -22,21 +22,31 @@ needs a reviewed change to the check.
 
 | Condition | What the check wants | What you still have to judge |
 |---|---|---|
-| Terms | Every host the executor reaches has a row in `apps/api/src/lib/vendor-terms.data.json` with `resale: permitted`, `terms_url`, `accessed`, `deciding_quote` (the sentence that allows resale, in the vendor's words) and the slug under `capabilities` | That the sentence really allows resale, and that the source is official or licensed. The check cannot see DNS, WHOIS or raw socket calls, a client library's own connection, an address inside a request body, `fetch` handed on as a value, or where a host redirects: look for those |
+| Terms | Every host the executor reaches has a row in `apps/api/src/lib/vendor-terms.data.json` with `resale: permitted`, `terms_url`, `accessed`, `deciding_quote` (the sentence that allows resale, in the vendor's words) and the slug under `capabilities`. A request whose address is not written in the code needs `upstream_note` in the manifest | That the sentence really allows resale, that the source is official or licensed, that `upstream_note` is true, and the requests the check cannot see (below) |
 | Tests | `apps/api/src/capabilities/<slug>.test.ts` with test titles tagged `[success]`, `[not-found]` and `[upstream-failure]` (computed tools: `[success]` and `[bad-input]`, plus `[upstream-failure]` if it calls a model); a known answer; a `cost_class`; for a paid source, a health probe that costs nothing | That the tests would fail if the tool broke |
 | Website | The category or slug is placed in `apps/web/src/content/jobs.ts`; a `<country>-company-data` tool has its country in `countries.ts`; the tool is not hidden or deactivated. The page and lists come from the live API at the next daily rebuild; hand-written copy in `tool-pages.ts` is optional | Whether the tool deserves its own page copy |
 | External text | `name`, `description` (50 to 160 characters) and at least three `search_tags`, all passing `npm run claims:check`; a row in `docs/release/pending-tool-releases.yaml` | That the text is true and says what a buyer would search for |
 | Price | `price_cents` of at least 2 and above `external_cost_cents`, with no ceiling; a paid source must state `external_cost_cents` | That the stated cost is the most one call can cost |
 
-Write every host out in the code: a request whose address does not start from a
-written host fails the terms check.
+Every web address written in the tool's code counts as a source, wherever it
+stands. If one is only text for the reader, such as a licence link, add it to
+`NOT_REQUESTED` in `scripts/new-tool-upstreams.mjs` with the reason. If a request
+goes to an address the code does not write out (the page the caller names, a link
+in an answer), say where it goes and why that is allowed in one sentence:
+`upstream_note: "..."` in the manifest. The check prints it for the reviewer.
+
+**The reviewer of a new tool looks for what the check does not see:** a helper
+picked from a map; `fetch` injected or handed on as a value, or `http` loaded with
+`import()`; an address changed after it was made (`list.push`, `options.url =`);
+an address inside a request body, such as a page a vendor fetches for us;
+`"https://a.example" + x`; where a host redirects; DNS, WHOIS, raw sockets and
+client libraries with their own connection; and any new `NOT_REQUESTED` line.
 
 Outside the standing approval, whatever the check says: sanctions-type lists,
 bulk screening data and other DEC-20260428-B builds, any new fixed cost,
-sign-ups, accepting terms, contracts, never-lane sources, classifying personal
-data (`approval_required` in `docs/company/CHARTER.md`), and tools that fetch a
-page the caller names. Petter also still approves each run of the
-`production-onboarding` environment.
+sign-ups, accepting terms, contracts, never-lane sources, and classifying
+personal data (`approval_required` in `docs/company/CHARTER.md`). Petter also
+still approves each run of the `production-onboarding` environment.
 
 ## 0. Before writing code
 

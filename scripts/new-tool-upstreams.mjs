@@ -7,24 +7,23 @@
  * vendor it finds. Used by new-tools-lib.mjs to hold a new tool's hosts to the
  * vendor-terms register (DEC-20261223-A).
  *
- * It errs towards finding too much: a shared helper that names a host the new
- * tool never calls still counts. A URL inside a sentence, and a literal under a
- * label such as `source_url` or `license_url` that the file never reads back,
- * is text for the reader and does not count.
+ * Every web address written in any text of those files counts, whether or not
+ * the tool requests it. One that is only text for the reader goes on
+ * NOT_REQUESTED below, with a reason. The rule is blunt on purpose: guessing
+ * which address is a label let a real source through.
  *
- * new-tool-fetches.mjs traces each request to where its address starts. One that
- * does not start from a host in the code (the caller's page, configuration, a
- * link in an answer) comes back in `open` and fails the gate. What neither file
- * can see is listed there.
+ * new-tool-fetches.mjs adds hosts written without a scheme, and points at the
+ * requests whose address is not written in the code (`open`). It lists what
+ * neither file can see.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, posix, resolve } from "node:path";
 import ts from "typescript";
-import { indexFile, traceRequests, TRANSPORT } from "./new-tool-fetches.mjs";
+import { indexFile, literal, traceRequests, TRANSPORT } from "./new-tool-fetches.mjs";
 
 const CAPS = "apps/api/src/capabilities";
 const LIB = "apps/api/src/lib";
-const URL_START = /^(?:https?|wss?):\/\/([^/?#:\s"'`]*)/i;
+const URLS = /(?:https?|wss?):\/\/([^/?#:\s"'`<>()[\]{},;]*)[^\s"'`<>()]*/gi;
 const HOST = /^(?:[a-z0-9_-]+\.)+[a-z]{2,}$/i;
 /** Hosts that are never an upstream: ourselves, documentation names, XML namespace ids. */
 const NOT_UPSTREAM = [/(^|\.)strale\.(io|dev)$/, /(^|\.)example\.(com|org|net)$/, /^www\.w3\.org$/, /^schemas\.xmlsoap\.org$/];
@@ -50,9 +49,25 @@ export const PLUMBING = {
   "chromium-health.ts": "asks whether our page renderer is up",
   "retry.ts": "repeats a call the tool makes; imports the SDK for its error types",
 };
+/**
+ * Web addresses that appear in tool code as text and are never requested, by
+ * how they start, with the reason. A reviewer reads every line added here.
+ * Write the whole address, not only the host: a host we also read data from
+ * needs a terms record.
+ */
+export const NOT_REQUESTED = {
+  "https://creativecommons.org/licenses/": "names the licence of the data returned",
+  "https://creativecommons.org/publicdomain/": "names the licence of the data returned",
+  "https://www.nationalarchives.gov.uk/doc/open-government-licence/": "names the licence of the data returned",
+  "http://os.uk/opendata/licence": "attribution Ordnance Survey requires, word for word",
+  "https://data.norge.no/nlod/": "names the licence of the data returned",
+  "https://www.openstreetmap.org/copyright": "attribution OpenStreetMap requires",
+  "https://console.anthropic.com/settings/billing": "tells the operator where to add credit, in lib/anthropic-client.ts",
+  "https://serper.dev/": "where the price of a search was read, in lib/call-cost.ts; requests go to google.serper.dev",
+};
 const NETWORK_MODULES = /^(?:node:)?(?:dns|dns\/promises|net|tls|http|https|http2|dgram)$|^(?:undici|ws|whoiser|axios|got|node-fetch)$/;
-const LABELS = new Set(["source", "source_url", "upstream_vendor", "primary_source_reference", "label", "name",
-  "attribution", "license", "license_url", "licence", "licence_url", "terms_url", "documentation_url", "docs_url"]);
+/** Every URL in a piece of text whose host is written out. */
+const urlsIn = text => [...text.matchAll(URLS)].map(([url, host]) => ({ host: host.replace(/\.$/, "").toLowerCase(), url })).filter(u => HOST.test(u.host));
 
 function sourceFiles(root, dir = CAPS, out = []) {
   if (!existsSync(join(root, dir))) return out;
@@ -64,8 +79,6 @@ function sourceFiles(root, dir = CAPS, out = []) {
   return out;
 }
 
-const textOf = node => ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) ? node.text : undefined;
-
 /** The callee's last name: fetch, globalThis.fetch and deps.fetch all give "fetch". */
 function calleeName(call) {
   const e = call.expression;
@@ -76,22 +89,18 @@ function parse(root, path) {
   const code = readFileSync(join(root, path), "utf8");
   const tree = ts.createSourceFile(path, code, ts.ScriptTarget.Latest, true);
   const info = { path, tree, registers: [], imports: [], hosts: [], metered: [], runs: [], strings: [],
-    dynamicRun: false, network: false, isRegistry: false };
+    dynamicRun: undefined, network: false, isRegistry: false };
   const consts = new Map();
-  const readBack = new Set();
   const collect = node => {
     if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
-      const value = textOf(ts.isAsExpression(node.initializer) ? node.initializer.expression : node.initializer);
+      const value = literal(ts.isAsExpression(node.initializer) ? node.initializer.expression : node.initializer);
       if (value !== undefined) consts.set(node.name.text, value);
     }
-    if (ts.isPropertyAccessExpression(node)) readBack.add(node.name.text);
-    if (ts.isBindingElement(node)) readBack.add((node.propertyName ?? node.name).getText(tree).replace(/^['"]|['"]$/g, ""));
-    if (ts.isElementAccessExpression(node)) { const key = textOf(node.argumentExpression); if (key) readBack.add(key); }
     if (ts.isFunctionDeclaration(node) && node.name?.text === "registerCapability") info.isRegistry = true;
     ts.forEachChild(node, collect);
   };
   collect(tree);
-  const value = node => node && (textOf(node) ?? (ts.isIdentifier(node) ? consts.get(node.text) : undefined));
+  const value = node => node && (literal(node) ?? (ts.isIdentifier(node) ? consts.get(node.text) : undefined));
 
   const visit = node => {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
@@ -105,7 +114,6 @@ function parse(root, path) {
     if (ts.isPropertyAssignment(node)) {
       const key = node.name.getText(tree).replace(/^['"]|['"]$/g, "");
       if (key === "capabilitySlug") { const slug = value(node.initializer); if (slug) info.registers.push(slug); }
-      if (LABELS.has(key) && !readBack.has(key) && textOf(node.initializer) !== undefined) return;
     }
     if (ts.isCallExpression(node)) {
       const name = calleeName(node);
@@ -113,19 +121,15 @@ function parse(root, path) {
       if (node.expression.kind === ts.SyntaxKind.ImportKeyword && first) info.imports.push(first);
       if (name === "registerCapability" && first) info.registers.push(first);
       if (name === "getDirectExecutor" || name === "getExecutor") {
-        if (first) info.runs.push(first); else info.dynamicRun = true;
+        if (first) info.runs.push(first); else info.dynamicRun = node;
       }
       if (name === "meteredVendorFetch" && first && !TRANSPORT.has(path)) info.metered.push(first);
       if (name === "browserlessFetch") info.metered.push("browserless");
       if (/fetch/i.test(name)) info.network = true;
     }
-    const head = ts.isTemplateHead(node);
-    const text = textOf(node) ?? (head ? node.text : undefined);
-    if (text !== undefined) {
-      const url = text.match(URL_START);
-      if (url && !/\s/.test(text) && HOST.test(url[1])) info.hosts.push({ host: url[1].toLowerCase(), url: text });
-      if (!head) info.strings.push(text);
-    }
+    // Any text: a string, or a piece of a template.
+    if (ts.isTemplateLiteralToken(node) || ts.isStringLiteral(node)) info.hosts.push(...urlsIn(node.text));
+    if (literal(node) !== undefined) info.strings.push(node.text);
     ts.forEachChild(node, visit);
   };
   visit(tree);
@@ -145,16 +149,17 @@ export function sourceIndex(root) {
 
 /**
  * @returns {{ executor: string[], hosts: Map<string, {url: string, file: string}[]>, metered: string[],
- *   unresolved: string[], network: boolean }}
+ *   open: {node: ts.Node, why: string}[], network: boolean }}
  */
 export function upstreamsOf(slug, index) {
   const hosts = new Map();
   const metered = new Set();
-  const unresolved = new Set();
+  const open = [];
   let network = false;
   const seen = new Set();
   const reached = [];
   const add = (host, url, file) => {
+    if (Object.keys(NOT_REQUESTED).some(start => url.startsWith(start))) return;
     if (NOT_UPSTREAM.some(re => re.test(host))) return;
     hosts.set(host, [...(hosts.get(host) ?? []), { url, file }]);
   };
@@ -169,19 +174,19 @@ export function upstreamsOf(slug, index) {
     network ||= file.network;
     reached.push(file);
     const runs = file.dynamicRun ? file.strings.filter(s => index.bySlug.has(s)) : file.runs;
-    if (file.dynamicRun && !runs.length) unresolved.add(`${path} runs another tool whose slug is not written in the file`);
+    if (file.dynamicRun && !runs.length) open.push({ node: file.dynamicRun, why: "runs another tool whose slug is not written in the file" });
     for (const other of runs) for (const next of index.bySlug.get(other) ?? []) walk(next);
     for (const specifier of file.imports) {
       if (SDK_HOSTS[specifier]) { add(SDK_HOSTS[specifier], `https://${SDK_HOSTS[specifier]}/`, path); network = true; }
       if (NETWORK_MODULES.test(specifier)) network = true;
       if (!specifier.startsWith(".")) continue;
       const target = posix.join(dirname(path), specifier.replace(/\.js$/, ".ts"));
-      if (target.endsWith(".ts") && existsSync(resolve(index.root, target))) walk(target);
+      if (/\.(?:ts|json)$/.test(target) && existsSync(resolve(index.root, target))) walk(target);
     }
   };
   const executor = index.bySlug.get(slug) ?? [];
   executor.forEach(walk);
   const traced = traceRequests(reached.map(f => (f.index ??= indexFile(f.tree))));
   for (const { host, url, tree } of traced.hosts) add(host, url, tree.fileName);
-  return { executor, hosts, metered: [...metered], unresolved: [...unresolved], open: traced.open, network };
+  return { executor, hosts, metered: [...metered], open: [...open, ...traced.open], network };
 }

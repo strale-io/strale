@@ -38,7 +38,7 @@
     {
       "path": "CLAUDE.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "d218ac5f5136d01f7d4f590f3f281dccb3023dffd9003bbdbc89090e2788f312",
+      "sha256": "9414249fa9112cbafdd948d3a7a7fdb93a6c507425d53c0ca56a542ddadca1a8",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -238,7 +238,7 @@
     {
       "path": ".agents/skills",
       "owner_area": "shared-agent-skills",
-      "sha256": "6d01b61500687e6c5cb3c271acc6b7de21e8dbf59a1f827158ad8fffb0a1eb48",
+      "sha256": "3d250ad79ad79841f57ae2cee315e1bae8b192a20d7246b8b3e767399fa3602d",
       "detected_references": [
         ".github/workflows/ci.yml",
         "AGENTS.md",
@@ -390,7 +390,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "21978c16ed7ec2634249cff0d533736e7e4b7222976beaf16445aac687d5c432",
+      "sha256": "72a17b7f726e84a13f85c5761f8dbd9fe8ba900ba52986e37378f493100f294b",
       "detected_references": [
         "AGENTS.md",
         "CLAUDE.md",

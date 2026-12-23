@@ -164,20 +164,27 @@ function termsRecordFor(url, host, terms) {
   return onHost.find(r => r.url_prefixes?.some(p => url.startsWith(p) || p.startsWith(url))) ?? onHost.find(r => !r.url_prefixes);
 }
 
+/** Each request whose address the code does not write out, as a line with its place. */
+export function untracedRequests(open) {
+  return [...new Set(open.map(({ node, why }) => {
+    const tree = node.getSourceFile();
+    while (node.parent.expression === node && (ts.isPropertyAccessExpression(node.parent) || ts.isElementAccessExpression(node.parent))) node = node.parent;
+    return `${tree.fileName}:${tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1} ${why}: ${node.getText(tree).replace(/\s+/g, " ").slice(0, 60)}`;
+  }))];
+}
+
 export function checkTerms({ slug, manifest }, ctx) {
   const out = [];
   const fail = (code, detail) => out.push([code, detail]);
-  const { executor, hosts, metered, unresolved, open, network } = upstreamsOf(slug, ctx.sources);
+  const { executor, hosts, metered, open, network } = upstreamsOf(slug, ctx.sources);
   if (!executor.length) return [["NO_EXECUTOR", `no file under apps/api/src/capabilities registers "${slug}"`]];
   const access = manifest.data_access ?? {};
   const computed = access.acquisition_method === "computed";
   if (!access.lane) fail("NO_DATA_ACCESS", "the manifest has no data_access block");
   if (access.lane === "allowed_with_checks" && access.checks !== "recorded") fail("CHECKS_PENDING", "data_access.checks is not `recorded`: the source's terms are not settled yet");
-  for (const reason of unresolved) fail("HOST_UNKNOWN", `${reason}; write the host out so its terms can be checked`);
-  for (const { tree, call } of open) {
-    const line = tree.getLineAndCharacterOfPosition(call.getStart(tree)).line + 1;
-    fail("HOST_UNKNOWN", `${tree.fileName}:${line} requests an address whose host is not written in the code. Write the host out so its terms can be checked. A page or host the caller names has no licence to check, so it is outside the standing approval and needs Petter's own yes`);
-  }
+  const untraced = untracedRequests(open);
+  const noted = (manifest.upstream_note ?? "").trim().length >= 20;
+  if (!noted) for (const where of untraced) fail("NO_UPSTREAM_NOTE", `${where}. Write the host out, or say in the manifest's upstream_note where the request goes and why that is allowed; the reviewer reads it`);
 
   const records = new Map();
   for (const [host, uses] of hosts) {
@@ -198,12 +205,12 @@ export function checkTerms({ slug, manifest }, ctx) {
     if ((record.deciding_quote ?? "").trim().length < 20) fail("NO_DECIDING_QUOTE", `${record.vendor}: add deciding_quote, the sentence in the terms that allows resale, in the vendor's own words`);
     if (!record.capabilities?.includes(slug)) fail("NOT_ON_TERMS_RECORD", `${record.vendor}: the record does not list "${slug}" under capabilities`);
   }
-  if (!hosts.size && !metered.length && !unresolved.length && !open.length) {
-    if (!computed) fail("NO_UPSTREAM_FOUND", `the executor names no upstream, but the manifest says it gets data by ${access.acquisition_method ?? "(nothing)"}. A page or host the caller names has no licence to check, so it is outside the standing approval and needs Petter's own yes`);
-    else if (network) fail("COMPUTED_CALLS_OUT", "the manifest says computed, but the executor uses the network");
+  if (!hosts.size && !metered.length && !untraced.length) {
+    if (!computed && !noted) fail("NO_UPSTREAM_NOTE", `the executor names no upstream, but the manifest says it gets data by ${access.acquisition_method ?? "(nothing)"}. Say in upstream_note where the data comes from and why that is allowed; the reviewer reads it`);
+    if (computed && network) fail("COMPUTED_CALLS_OUT", "the manifest says computed, but the executor uses the network");
   }
   const dataHosts = [...hosts.keys()].filter(h => h !== "api.anthropic.com");
-  if (computed && (dataHosts.length || open.length)) fail("COMPUTED_CALLS_OUT", `the manifest says computed, but the executor ${dataHosts.length ? `names ${dataHosts.join(", ")}` : "makes a request"}`);
+  if (computed && (dataHosts.length || untraced.length)) fail("COMPUTED_CALLS_OUT", `the manifest says computed, but the executor ${dataHosts.length ? `names ${dataHosts.join(", ")}` : "makes a request"}`);
   return dedupe(out);
 }
 

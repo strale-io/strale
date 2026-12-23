@@ -50,8 +50,10 @@ longer a ceiling for them.
   environment is unchanged. He still approves every run.
 
 A tool that misses a condition is not covered. It needs his own yes, as before.
-Two kinds are outside it by the reading above: tools that fetch a page or host
-the caller names (no licence to check), and free tools (below the €0.02 floor).
+Free tools are outside it by the reading above (below the €0.02 floor). A tool
+that fetches a page the caller names has no source licence to check: its manifest
+says so in one sentence, and the independent reviewer judges it under
+DEC-20261023-A.
 
 ## What it amends
 
