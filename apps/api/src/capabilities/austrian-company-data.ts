@@ -31,6 +31,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { firstString } from "./lib/input-aliases.js";
 import { CapabilityRefusalError } from "../lib/capability-refusal.js";
 import { pickByName } from "../lib/company-name-match.js";
+import { austrianLegalSituation, isActiveStatus, statusFromSituation } from "./lib/registry-legal-situation.js";
 
 const FBW_ENDPOINT = "https://justizonline.gv.at/jop/api/at.gv.justiz.fbw/ws";
 
@@ -250,12 +251,13 @@ function toIsoDate(yyyymmdd: string | null | undefined): string | null {
  * entry was ever amended.
  */
 function currentIn(scope: string, tag: string): string | null {
-  for (const m of scope.matchAll(
-    new RegExp(`<${tag}([^>]*)>([\\s\\S]*?)</${tag}>`, "g"),
-  )) {
-    if (m[1].includes('AUFRECHT="true"')) return m[2];
-  }
-  return null;
+  return allCurrentIn(scope, tag)[0] ?? null;
+}
+
+function allCurrentIn(scope: string, tag: string): string[] {
+  return [...scope.matchAll(new RegExp(`<${tag}([^>]*)>([\\s\\S]*?)</${tag}>`, "g"))]
+    .filter((m) => m[1].includes('AUFRECHT="true"'))
+    .map((m) => m[2]);
 }
 
 export function parseAuszug(xml: string) {
@@ -315,6 +317,9 @@ export function parseAuszug(xml: string) {
   }
 
   const representatives: Representative[] = [];
+  // Every current role, also when its holder is a company or cannot be joined:
+  // a liquidator or an insolvency administrator says something about the status.
+  const currentRoles: Array<{ role: string | null; start_date: string | null }> = [];
   for (const fm of plain.matchAll(/<FUN([^>]*)>([\s\S]*?)<\/FUN>/g)) {
     const funAttrs = fm[1];
     const roleCode = funAttrs.match(/FKEN="([^"]*)"/)?.[1]?.trim() || null;
@@ -322,6 +327,7 @@ export function parseAuszug(xml: string) {
     const pnr = funAttrs.match(/PNR="([^"]*)"/)?.[1]?.trim() || null;
     const dkz = currentIn(fm[2], "FU_DKZ10");
     if (!dkz) continue; // former officer, or amended entry with no current block
+    currentRoles.push({ role: roleText, start_date: toIsoDate(grabIn(dkz, "DATVON")) });
     const person = pnr ? persons.get(pnr) : undefined;
     if (!person?.name) continue;
     const reprText = [...dkz.matchAll(/<TEXT>([^<]*)<\/TEXT>/g)]
@@ -355,17 +361,22 @@ export function parseAuszug(xml: string) {
   for (const rm of plain.matchAll(
     /<RECHTSTATSACHE[^>]*>([\s\S]*?)<\/RECHTSTATSACHE>/g,
   )) {
-    const dkz = currentIn(rm[1], "RTS_DKZ50");
-    if (!dkz) continue;
-    const texts = [...dkz.matchAll(/<TEXT>([^<]*)<\/TEXT>/g)]
-      .map((t) => decodeXml(t[1].trim()))
-      .join(" ");
-    legalFacts.push({
-      code: grabIn(dkz, "CODE"),
-      date: grabIn(dkz, "DATUM_VOM"),
-      reference: grabIn(dkz, "ZEICHEN"),
-      text: texts || null,
-    });
+    const blocks = allCurrentIn(rm[1], "RTS_DKZ50");
+    // A current entry in another kind of block is kept without a text, so that it is not taken for nothing.
+    if (blocks.length === 0 && rm[1].includes('AUFRECHT="true"')) {
+      legalFacts.push({ code: grabIn(rm[1], "CODE"), date: null, reference: null, text: null });
+    }
+    for (const dkz of blocks) {
+      const texts = [...dkz.matchAll(/<TEXT>([^<]*)<\/TEXT>/g)]
+        .map((t) => decodeXml(t[1].trim()))
+        .join(" ");
+      legalFacts.push({
+        code: grabIn(dkz, "CODE"),
+        date: grabIn(dkz, "DATUM_VOM"),
+        reference: grabIn(dkz, "ZEICHEN"),
+        text: texts || null,
+      });
+    }
   }
 
   return {
@@ -387,6 +398,7 @@ export function parseAuszug(xml: string) {
     // <EUID> text node is the value, and [^<]* skips the wrapper.
     euid: grabIn(plain, "EUID"),
     representatives,
+    current_roles: currentRoles,
     legal_facts: legalFacts,
     source_as_of: attr("ABFRAGEZEITPUNKT"),
     source_checksum: attr("PRUEFSUMME"),
@@ -454,16 +466,18 @@ registerCapability("austrian-company-data", async (input: CapabilityInput) => {
     );
   }
 
-  // Status: the register has no boolean status field. Dissolution surfaces
-  // as a current RECHTSTATSACHE ("…aufgelöst", e.g. on insolvency); an entity
-  // can be dissolved yet still registered while winding up. The raw facts are
-  // in legal_facts; status_note carries the dissolution wording (or, on the
-  // name path, the search STATUS marker).
-  const dissolution = parsed.legal_facts.find((f) =>
-    /aufgel(ö|oe?)st/i.test(f.text ?? ""),
-  );
-  const status = dissolution ? "dissolved" : "active";
-  const statusNote = dissolution?.text ?? searchStatus ?? null;
+  // Status: the register has no status field. Dissolution, insolvency and
+  // liquidation surface as current RECHTSTATSACHE entries, and an entity in any
+  // of them is still registered. The raw facts are in legal_facts; status_note
+  // carries the wording that decided (or, on the name path, the search STATUS
+  // marker).
+  const { situation, dissolved, note } = austrianLegalSituation(parsed.legal_facts, {
+    searchMarker: searchStatus,
+    name: parsed.company_name,
+    roles: parsed.current_roles,
+  });
+  const status = statusFromSituation(dissolved ? "dissolved" : "active", situation.category);
+  const statusNote = note ?? searchStatus;
 
   return {
     output: {
@@ -475,7 +489,11 @@ registerCapability("austrian-company-data", async (input: CapabilityInput) => {
       legal_form_code: parsed.legal_form_code,
       status,
       status_note: statusNote,
-      is_active: status === "active",
+      is_active: isActiveStatus(status),
+      legal_situation: situation.term ?? null,
+      legal_situation_code: situation.code ?? null,
+      legal_situation_description: situation.description,
+      legal_situation_category: situation.category,
       registered_address: parsed.address,
       seat: parsed.seat,
       court: parsed.court,
