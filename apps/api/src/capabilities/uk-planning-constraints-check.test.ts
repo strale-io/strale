@@ -488,7 +488,7 @@ describe("flood warnings at a point", () => {
     ["a polygon without rings", [{ type: "Polygon", coordinates: [] }]],
     ["an empty ring", [{ type: "Polygon", coordinates: [[]] }]],
     ["a ring of three positions", [{ type: "Polygon", coordinates: [sq(-2, 51, 1).slice(0, 3)] }]],
-    ["a multipolygon without polygons", [{ type: "MultiPolygon", coordinates: [] }]],
+    ["an empty multipolygon beside a whole polygon", [whole, { type: "MultiPolygon", coordinates: [] }]],
     ["one empty polygon beside a whole one", [{ type: "MultiPolygon", coordinates: [whole.coordinates, []] }]],
     ["latitude and longitude swapped", [{ type: "Polygon", coordinates: [sq(-2, 51, 1).map(([lon, lat]) => [lat, lon])] }]],
   ])("[upstream-failure] is incomplete when an outline comes back with %s", async (_what, geometries) => {
