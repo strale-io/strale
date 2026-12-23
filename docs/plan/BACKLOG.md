@@ -59,7 +59,7 @@ Asked one at a time when they matter, not in a batch.
 - Automatic refund for an x402 buyer who paid and got nothing.
 - Point-in-time database recovery (costs money; today up to a day could be lost).
 - The website build as a required check before a merge: approved 20 December, one GitHub setting still to click.
-- Estonian register email: approved 20 December, still a draft in OUTBOX.yaml (was B-4).
+- Estonian register email: approved 20 December, in the founder's Outlook drafts since 23 December (was B-4).
 - Past charges for failed lookups: refund or close (was B-6).
 - Better Stack log store; Railway settings as a file; the daily AI cost cap (was B-19, C-5).
 - Text approvals: aml-risk-score's own list of offshore centres; sanctions and PEP input descriptions (#1235); French insolvency tools and sole traders.
