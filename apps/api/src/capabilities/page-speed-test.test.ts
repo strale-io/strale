@@ -97,7 +97,7 @@ describe("a normal page", () => {
         browser: "Chrome 121",
         data_type: "lab",
         device: expect.stringContaining("simulated phone"),
-        location: expect.stringContaining("United States"),
+        location: expect.stringContaining("Netherlands"),
         warnings: ["The page loaded too slowly to finish within the time limit."],
       },
     });

@@ -56,7 +56,7 @@ output_schema:
       browser: "Chrome 121"
       data_type: "lab"
       device: "simulated phone (412x823 screen, slow 4G, 4x slower processor)"
-      location: "Strale's server in the United States"
+      location: "Strale's server in the Netherlands"
       warnings:
         - "The page loaded too slowly to finish within the time limit. Results may be incomplete."
   properties:
@@ -118,13 +118,13 @@ limitations:
     severity: info
     workaround: Run several tests with the same strategy and compare the trend rather than relying on a single measurement
   - title: One location may not reflect every user’s experience
-    text: Results are measured from a single location in the United States, so a page that is served from far away or changes by region can behave differently for its visitors
+    text: Results are measured from a single location in the Netherlands, so a page that is served from far away or changes by region can behave differently for its visitors
     category: accuracy
     severity: info
     workaround: Compare runs of the same page over time instead of reading one result as what visitors everywhere see
   - title: Slow pages can run out of time
     text: >-
-      A test takes 10 to 50 seconds. A page that has not finished loading in time is measured as far as it
+      A test takes about 15 to 50 seconds. A page that has not finished loading in time is measured as far as it
       got, and measurement.warnings says so. When no result is ready within the call's time limit, or all
       measuring slots are busy, the call fails with an error and is not billed. A time limit under 15
       seconds is refused before the test starts.

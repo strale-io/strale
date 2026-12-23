@@ -7,7 +7,7 @@ Intent: page-speed-test measures pages with our own Lighthouse run instead of Go
 **To go back.** Revert the pull request's one merge commit. `PAGESPEED_API_KEY` stays in Railway for that; nothing reads it now.
 
 **After deploy.** Check `/health` for the commit, then:
-1. Call page-speed-test once on a light page and once on a heavy one, mobile and desktop. Note the time, `measurement` (Lighthouse 13.9.1, Chrome 121) and any `measurement.warnings`. Local times: 16 s light, 41 to 47 s heavy, on a busy 4-core machine.
+1. Call page-speed-test once on a light page and once on a heavy one, mobile and desktop. Note the time, `measurement` (Lighthouse 13.9.1, Chrome 121) and any `measurement.warnings`. Expect about 15 to 25 s for a light page and 45 s for a heavy one.
 2. Read the capability row: description, data source and seven limitations describe the Lighthouse run and no longer name Google. `cost_class`, `quota_window`, `data_source_type` and `maintenance_class` in the database keep their old values, because the boot sync does not cover them.
 3. Read the next known_answer test. It measures google.com and wants a score above 50; the result with our browser is not known. If it fails, choose a better test page (a migration); do not lower the number.
 4. Watch for a week: `lighthouse-worker-stopped` and `lighthouse-run-failed` log lines, timeouts, "busy" failures, and the API's memory (each child used about 180 to 220 MB).
@@ -15,6 +15,7 @@ Intent: page-speed-test measures pages with our own Lighthouse run instead of Go
 6. When the new way has proved itself, delete `PAGESPEED_API_KEY` from Railway and its row in `config/env-manifest.yaml`.
 
 **Known limits.**
+- The browser service runs in the Netherlands and the API in the US, so Lighthouse steers the browser across the Atlantic. With 48 ms added each way locally, a light page took 23 s instead of 14 s and a heavy one 44 s, with similar scores. If production is slower than that, move the browser service or the API closer together before touching the time limits. The `measurement.location` text is fixed in the code; change it if the service moves.
 - The per-request address check sees HTTP requests. A WebSocket a page opens, or a request from a service worker, is covered only for `localhost` and `*.internal` names, not for a private IP address written out.
 - Scores move with the load on the measuring machine, so they are not comparable one to one with earlier results.
 - Source maps are not fetched, so an audit names the script, not its source file.

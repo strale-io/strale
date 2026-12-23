@@ -29,12 +29,15 @@ import { STRALE_LIGHTHOUSE_USER_AGENTS } from "../lib/user-agent.js";
 const DEFAULT_BUDGET_MS = PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS * 1000;
 /** A caller who asked for longer (timeout_seconds on /v1/do) gets it. */
 const MAX_BUDGET_MS = DO_MAX_TIMEOUT_SECONDS * 1000;
-/** With less than this left, even a light page does not finish. */
+/** With less than this left, even a light page is unlikely to finish. */
 const MIN_BUDGET_SECONDS = 15;
 /** Slack for the milliseconds between the route setting the deadline and this reading it. */
 const BUDGET_TOLERANCE_MS = 500;
 /** Kept back so our own answer, or our own failure, arrives before the rail's timeout. */
 const ANSWER_MARGIN_MS = 1_500;
+
+/** Where the browser service runs (Railway europe-west4, read 2026-12-23), not the API; change it if the service moves. */
+const LOCATION = "Strale's server in the Netherlands";
 
 /** What Lighthouse simulates for each strategy (its default phone and desktop settings). */
 const DEVICES: Record<Strategy, string> = {
@@ -227,7 +230,7 @@ registerCapability("page-speed-test", async (input: CapabilityInput) => {
         browser: report.chromeVersion === null ? null : `Chrome ${report.chromeVersion}`,
         data_type: "lab",
         device: DEVICES[strategy],
-        location: "Strale's server in the United States",
+        location: LOCATION,
         warnings: report.warnings,
       },
     },

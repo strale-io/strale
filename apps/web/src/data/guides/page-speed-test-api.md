@@ -7,7 +7,7 @@ framework: "REST API"
 language: "cURL"
 tools: [page-speed-test, header-security-check]
 ---
-Use `page-speed-test` to test a public URL with Lighthouse and return selected results as JSON. Strale runs Lighthouse itself, in Chrome on a server in the United States. A successful API-key call costs {{price:page-speed-test}}. The result contains lab measurements and suggestions, not a real-user Core Web Vitals assessment.
+Use `page-speed-test` to test a public URL with Lighthouse and return selected results as JSON. Strale runs Lighthouse itself, in Chrome on a server in the Netherlands. A successful API-key call costs {{price:page-speed-test}}. The result contains lab measurements and suggestions, not a real-user Core Web Vitals assessment.
 
 ## Run a mobile test
 
@@ -24,7 +24,7 @@ curl -X POST https://api.strale.io/v1/do \
   }'
 ```
 
-Use a public URL that Lighthouse can load without signing in. `strategy` accepts `mobile` or `desktop` and defaults to `mobile`. Keep it the same when comparing results before and after a change. If the page cannot be loaded, handle the error separately from a low performance score. A test takes 10 to 50 seconds; pages that refuse automated visitors are not tested, and a failed test is not charged.
+Use a public URL that Lighthouse can load without signing in. `strategy` accepts `mobile` or `desktop` and defaults to `mobile`. Keep it the same when comparing results before and after a change. If the page cannot be loaded, handle the error separately from a low performance score. A test takes about 15 to 50 seconds; pages that refuse automated visitors are not tested, and a failed test is not charged.
 
 ## Read the measurements
 
