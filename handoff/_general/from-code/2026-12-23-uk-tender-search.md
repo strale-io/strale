@@ -21,7 +21,7 @@ The manifest proposes `processes_personal_data: true` with name, email and phone
 - Buyers write contact people into the description. On 2026-12-23, 27 of 635 open notices had an email address there.
 - The description is read and searched, never returned. Emails and phone numbers are taken out before the search, and a search for one is refused. A match Contracts Finder made on them alone is dropped.
 - A person's name in a description can still be matched. Searching for that name returns the notices that mention it (title, buyer, reference, dates), not the text around it. `matched_words` repeats only forms of the caller's own words.
-- A person's name in a title, buyer or reference is returned as published. Emails and phone numbers there are blanked.
+- A person's name in a title, buyer or reference is returned as published. I found none in the 635 open notices. Emails and phone numbers there are blanked.
 - The answer and the caller's keywords are stored as for any other tool, and redacted after 90 days.
 
 ## How matching works
@@ -50,5 +50,5 @@ What the comparison with the source showed is in the receipt below. The stemmer 
 
 ## Evidence
 
-- `archive/receipts/2026-12-23-check-uk-tender-search-source-comparison.json`: 94 words, 48 phrases and 1,908 word pairs against the source, on all 635 open notices.
+- `archive/receipts/2026-12-23-check-uk-tender-search-source-comparison-committed-code.json`: 94 words, 48 phrases and 1,908 word pairs against the source, on all 635 open notices. It supersedes `2026-12-23-check-uk-tender-search-source-comparison.json`, which has the same numbers but was written before the code was committed.
 - `archive/receipts/2026-12-23-test-run-uk-tender-search.json`: the tool's tests, the failure-replay sweep, the source-terms tests, the manifest data-access tests and the two x402 metadata tests, 2,020 passing.

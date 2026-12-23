@@ -2,9 +2,9 @@
   "kind": "check",
   "produced_by": {
     "script": "scripts/write-receipt.mjs",
-    "commit": "8334bb752d01f48b8057b5ccb9807a5828b030ec"
+    "commit": "b9a21b0867105356201582ba045d09a6db84e223"
   },
-  "at": "2026-12-23T19:28:07.375Z",
+  "at": "2026-12-23T19:21:40.563Z",
   "inputs": {
     "what": "Open notices on Contracts Finder read on 2026-12-23: all of them, then one search per word and per phrase, about one request every seven seconds with a generic user agent. The tool matching ran on those recorded replies. The replies hold contact details and are not kept in the repository.",
     "words": "The tool result for one word, against the source list for that word. missing_at_source counts notices that the stemmer alone would add.",
