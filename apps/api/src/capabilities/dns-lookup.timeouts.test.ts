@@ -4,7 +4,7 @@
  * were timeouts: one lost answer among seven queries failed the call after
  * c-ares' own ~21 seconds, a domain with dead nameservers counted against the
  * tool and could open the breaker for every caller, and a domain with only
- * mail records was told it "may not exist". Since DEC-20261223-A that last one
+ * mail records was told it "may not exist". Since DEC-20261223-B that last one
  * is a normal, billed result.
  *
  * Each case is scripted per query name and record type; the module-level
@@ -191,7 +191,7 @@ describe("no records", () => {
   });
 });
 
-// DEC-20261223-A: any record we look up is an answer worth the price.
+// DEC-20261223-B: any record we look up is an answer worth the price.
 describe("a domain that has records but no address", () => {
   const EMPTY = { a_records: [], aaaa_records: [], mx_records: [], ns_records: [], txt_records: [], cname_records: [] };
   it.each<[string, unknown[], Record<string, unknown>]>([

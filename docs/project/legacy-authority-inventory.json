@@ -386,7 +386,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "823a81f522cf934734c1dfc779dd94a1ba7a2c3d653b94ca2b14bbb41ac66f40",
+      "sha256": "118651eae3b7afcb3ff6e3249e14136784a0397e297532126fa1649f03c2bdf7",
       "detected_references": [
         "AGENTS.md",
         "CLAUDE.md",

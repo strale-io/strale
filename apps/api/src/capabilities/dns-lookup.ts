@@ -71,7 +71,7 @@ registerCapability("dns-lookup", async (input: CapabilityInput) => {
 
   // Any record we look up is an answer, billed as usual: a domain with only
   // mail, name-server, TXT or CNAME records comes back with empty address lists
-  // (DEC-20261223-A). Every type was answered by here (queryName throws
+  // (DEC-20261223-B). Every type was answered by here (queryName throws
   // otherwise), so an empty list always means DNS said there are none.
   // "No DNS records found" is how the breaker and the taxonomy recognise the
   // unbilled refusal of a name with nothing at all.

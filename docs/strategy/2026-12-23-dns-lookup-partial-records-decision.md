@@ -1,4 +1,4 @@
-# A domain lookup that finds only mail or name-server records is charged (DEC-20261223-A)
+# A domain lookup that finds only mail or name-server records is charged (DEC-20261223-B)
 
 Petter, 2026-12-23: **"charge the normal €0.03 when a domain lookup finds only
 mail or name-server records."**

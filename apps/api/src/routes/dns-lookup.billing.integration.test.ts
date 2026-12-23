@@ -1,5 +1,5 @@
 /**
- * What a domain lookup costs, on both rails (DEC-20261223-A: Petter, "charge
+ * What a domain lookup costs, on both rails (DEC-20261223-B: Petter, "charge
  * the normal €0.03 when a domain lookup finds only mail or name-server
  * records").
  *
