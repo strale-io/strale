@@ -253,6 +253,10 @@ export const LIMITATIONS: LimitationDef[] = [
     title: "SMTP verification may be blocked by some mail servers, so deliverable results are not guaranteed",
     limitationText: "SMTP verification may be blocked by some mail servers — a 'deliverable' result is not guaranteed delivery",
     workaround: "Treat SMTP-verified results as 'likely deliverable' and implement bounce handling in your email pipeline for definitive status" },
+  { capabilitySlug: "email-deliverability-check", category: "coverage", severity: "warning",
+    title: "Only one public blocklist is checked",
+    limitationText: "Only SpamCop's public blocklist is checked, and only for the first IPv4 address the domain itself resolves to, not for its mail servers' addresses. A false result for blacklisted means SpamCop did not list that address at the time; other blocklists may. If SpamCop gives no usable answer, or the domain has no IPv4 address, blacklisted is null and the score leaves out its 20 blocklist points.",
+    workaround: "Check your sending addresses with the blocklists your recipients use before relying on this result" },
 
   // ── page-speed-test ──
   { capabilitySlug: "page-speed-test", category: "accuracy", severity: "info",
