@@ -1184,6 +1184,21 @@ datasets:
     as_of: null
     review_days: 365
     first_review_by: 2027-06-30
+  - id: official-economic-indicators-series
+    harm: C
+    file: apps/api/src/capabilities/official-economic-indicators.ts
+    symbol: SERIES
+    as_of_symbol: SERIES_VERIFIED_ON
+    tools:
+      - official-economic-indicators
+    active: true
+    holds: Ten series codes of four official publishers, with unit, seasonal adjustment, first period and longest normal wait
+    source: Each publisher's own release for the same figure
+    recheck_against: Each publisher's latest release for the same figure
+    trigger: Yearly, or when a publisher retires or rebases a series
+    as_of: 2026-12-23
+    evidence: Each newest value compared with the publisher's release (official-economic-indicators.test.ts)
+    review_days: 365
   - id: company-fundamentals-metrics
     harm: D
     file: apps/api/src/capabilities/company-fundamentals.ts

@@ -680,6 +680,103 @@
     }
   },
   {
+    "vendor": "UK Office for National Statistics (time series API)",
+    "hosts": [
+      "api.beta.ons.gov.uk"
+    ],
+    "url_prefixes": [
+      "https://api.beta.ons.gov.uk/v1/"
+    ],
+    "capabilities": [
+      "official-economic-indicators"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://www.ons.gov.uk/help/terms-conditions",
+    "accessed": "2026-12-23",
+    "how_read": "Read the whole terms page (last updated 8 May 2026), the developer hub's pages on access and fair use, and the Open Government Licence v3.0 it links to.",
+    "deciding_quote": "Most content on this website is available under the Open Government Licence (OGL).",
+    "findings": [
+      "The licence lets us \"exploit the Information commercially and non-commercially for example, by combining it with other Information, or by including it in your own product or application.\"",
+      "Credit is required: \"Source: Office for National Statistics licensed under the Open Government Licence v.3.0\". The tool returns it as source_notice. Use no logo and imply no endorsement.",
+      "The exceptions are some photographs, illustrations and videos. The four time series the tool reads are statistics.",
+      "The ONS asks for its permission before charging people to follow a link to its pages. The tool returns no such links.",
+      "The developer hub says the API is open and needs no key. Limits: 120 requests in 10 seconds and 200 a minute; a caller that ignores a 429 can be blocked for up to an hour. The tool stops asking for as long as the 429 says."
+    ],
+    "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence); docs/research/2026-12-23-api-expansion-backlog.md",
+    "basis": "published_terms"
+  },
+  {
+    "vendor": "Statistics Canada (Web Data Service)",
+    "hosts": [
+      "www150.statcan.gc.ca"
+    ],
+    "url_prefixes": [
+      "https://www150.statcan.gc.ca/t1/wds/rest/"
+    ],
+    "capabilities": [
+      "official-economic-indicators"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://www.statcan.gc.ca/en/terms-conditions/open-licence",
+    "accessed": "2026-12-23",
+    "how_read": "Read the whole Statistics Canada Open Licence (modified 2025-07-10) and the Web Data Service user guide.",
+    "deciding_quote": "use, reproduce, publish, freely distribute, or sell the Information;",
+    "findings": [
+      "The licence grants the same rights over products made from the Information.",
+      "Figures passed on as published carry: \"Source: Statistics Canada, name of product, reference date. Reproduced and distributed on an \"as is\" basis with the permission of Statistics Canada.\" Figures worked out from the data (the 12-month CPI change) carry the \"Adapted from\" notice with its no-endorsement sentence.",
+      "Its name, crest, logos, insignia and domain names may not be used on material about our product without authorisation. So its name appears in the notice only: not in the description, website, listings, manifest or messages. A test holds the code to this.",
+      "Do not combine the data with other data to identify a person or business.",
+      "Limits: 25 requests a second per address and 50 for the whole service. It answers 409 while its tables are being updated, which fails the call unbilled."
+    ],
+    "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence); docs/research/2026-12-23-api-expansion-backlog.md",
+    "basis": "published_terms"
+  },
+  {
+    "vendor": "Bank of Canada (Valet API)",
+    "hosts": [
+      "www.bankofcanada.ca"
+    ],
+    "url_prefixes": [
+      "https://www.bankofcanada.ca/valet/"
+    ],
+    "capabilities": [
+      "official-economic-indicators"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://www.bankofcanada.ca/terms/",
+    "accessed": "2026-12-23",
+    "how_read": "Read the whole terms page and the metadata of the series the tool reads.",
+    "deciding_quote": "If You provide content from this website through paid services or incorporate any content in documents for sale (regardless of the medium), You must inform any prospective purchaser, prior to its distribution or sale, that said content was obtained from this website and that such information is available on this website free of charge.",
+    "findings": [
+      "Buyers are told before they pay: the tool's description names bankofcanada.ca and says the data is free there. A test holds the description to this. The answer repeats it in source_notice.",
+      "Covered: series V39079, the target for the overnight rate, only. Third-party content is excluded from the terms: exchange rates come from a commercial supplier, and the benchmark bond yield series are marked proprietary to CanDeal with commercial use not authorised. The tool reads neither.",
+      "Credit the Bank, say what was changed, imply no endorsement, use no logo or wordmark.",
+      "Do not get around the request limits of the Valet API. The tool sends one request per call and stops on 429."
+    ],
+    "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence); docs/research/2026-12-23-api-expansion-backlog.md",
+    "basis": "published_terms"
+  },
+  {
+    "vendor": "US Treasury Fiscal Data (Bureau of the Fiscal Service)",
+    "hosts": [
+      "api.fiscaldata.treasury.gov"
+    ],
+    "capabilities": [
+      "official-economic-indicators"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://fiscaldata.treasury.gov/api-documentation/",
+    "accessed": "2026-12-23",
+    "how_read": "Read the licence and authorisation section of the API documentation.",
+    "deciding_quote": "The data is offered free, without restriction, and available to copy, adapt, redistribute, or otherwise use for non-commercial or commercial purposes.",
+    "findings": [
+      "No key and no credit are required. The tool credits the Treasury anyway and says it does not endorse the tool.",
+      "Read: Debt to the Penny and Average Interest Rates on U.S. Treasury Securities. The auction results were left out because the feed's newest row was from 30 October 2026 when read on 23 December 2026."
+    ],
+    "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence); docs/research/2026-12-23-api-expansion-backlog.md",
+    "basis": "published_terms"
+  },
+  {
     "vendor": "SpamCop (Cisco)",
     "hosts": [
       "bl.spamcop.net"

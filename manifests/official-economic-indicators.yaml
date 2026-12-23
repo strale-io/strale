@@ -1,0 +1,207 @@
+slug: official-economic-indicators
+name: "Official Economic Indicators (UK, Canada, US)"
+description: "Latest official UK and Canada inflation, unemployment and GDP growth; UK and US public debt; Canada's policy rate, from bankofcanada.ca and free there."
+search_tags:
+  - latest inflation rate
+  - UK CPI
+  - Canada CPI
+  - monthly unemployment rate
+  - quarterly GDP growth
+  - Bank of Canada policy rate
+  - US national debt
+  - government debt figures
+  - official statistics
+category: finance
+cost_class: free_unlimited
+quota_window: none
+price_cents: 3
+avg_latency_ms: 700
+is_free_tier: false
+input_schema:
+  type: object
+  required: [country, indicator]
+  properties:
+    country:
+      type: string
+      enum: [GB, UK, CA, US]
+      description: "GB (or UK), CA or US. For other countries use country-economic-indicators, eurostat-data or nordic-statistics."
+    indicator:
+      type: string
+      enum: [inflation, unemployment, gdp_growth, public_debt, policy_rate, average_debt_interest_rate]
+      description: "GB: inflation, unemployment, gdp_growth, public_debt. CA: inflation, unemployment, gdp_growth, policy_rate. US: public_debt, average_debt_interest_rate. Any other pair is refused and not charged."
+    periods:
+      type: integer
+      minimum: 1
+      maximum: 60
+      description: "How many of the newest months, quarters or business days to return. Default: 12."
+    up_to:
+      type: string
+      description: "Last period to include, as a month (2026-11), a quarter (2026-Q3) or a day (2026-11-30). Leave out for the latest."
+output_schema:
+  type: object
+  example:
+    country: GB
+    indicator: inflation
+    name: "UK consumer price inflation (CPI), all items"
+    definition: "Change in the Consumer Prices Index over 12 months."
+    value: 3.6
+    unit: percent
+    period: "2026-11"
+    period_end: "2026-11-30"
+    frequency: monthly
+    seasonal_adjustment: not seasonally adjusted
+    series_id: D7G7
+    dataset: MM23
+    released_on: "2026-12-16"
+    next_release_on: "2027-01-20"
+    days_since_period_end: 23
+    older_than_expected: false
+    observations:
+      - period: "2026-11"
+        period_end: "2026-11-30"
+        value: 3.6
+        released_on: "2026-12-16"
+      - period: "2026-10"
+        period_end: "2026-10-31"
+        value: 3.6
+        released_on: "2026-11-18"
+    revisions: "Past values are normally not revised."
+    source_notice: "Source: Office for National Statistics licensed under the Open Government Licence v.3.0 (https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/)."
+  properties:
+    country: { type: string, enum: [GB, CA, US] }
+    indicator: { type: string }
+    name: { type: string }
+    definition: { type: string, description: "What the figure measures, and any calculation done here." }
+    value: { type: number, description: "The newest figure in the answer. Read it with unit: UK public debt is a share of GDP, US public debt is in dollars." }
+    unit: { type: string, enum: [percent, percent of GDP, US dollars] }
+    period:
+      type: string
+      description: "What the value covers: 2026-11, 2026-Q3, 2026-12-22, or 2026-08/2026-10 for a three-month average."
+    period_end: { type: string, description: "Last day of the period (YYYY-MM-DD)." }
+    frequency: { type: string, enum: [monthly, quarterly, business daily] }
+    seasonal_adjustment: { type: string, enum: [seasonally adjusted, not seasonally adjusted, not applicable] }
+    series_id: { type: string, description: "The publisher's own series code." }
+    dataset: { type: string, description: "The publisher's dataset or table." }
+    released_on: { type: [string, "null"], description: "Date the publisher last released or revised this figure. Null when it does not say." }
+    next_release_on: { type: [string, "null"], description: "Date of the next release, for UK series only. Null when up_to is given." }
+    days_since_period_end: { type: integer }
+    older_than_expected:
+      type: [boolean, "null"]
+      description: "True when a newer figure should be out by now, so the source may have stopped or been delayed. Null when up_to is given."
+    observations:
+      type: array
+      description: "Newest first."
+      items:
+        type: object
+        properties:
+          period: { type: string }
+          period_end: { type: string }
+          value: { type: number }
+          released_on: { type: [string, "null"] }
+    revisions: { type: string, description: "Whether the publisher changes past values." }
+    source_notice: { type: string, description: "The credit the publisher requires. Pass it on with the figures." }
+data_source: "UK Office for National Statistics, US Treasury Fiscal Data, Bank of Canada (bankofcanada.ca, free of charge there) and Canada's national statistics agency"
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: live-fetch
+maintenance_class: free-stable-api
+processes_personal_data: false
+geography: global
+gdpr_art_22_classification: data_lookup
+test_fixtures:
+  # Four sources, each on a value its publisher does not revise.
+  known_answer:
+    - input: { country: CA, indicator: policy_rate, periods: 2, up_to: "2024-07-25" }
+      expected_fields:
+        - { field: value, operator: equals, reliability: guaranteed, value: 4.5 }
+        - { field: period, operator: equals, reliability: guaranteed, value: "2024-07-25" }
+        - { field: observations.1.value, operator: equals, reliability: guaranteed, value: 4.75 }
+        - { field: series_id, operator: equals, reliability: guaranteed, value: V39079 }
+        - { field: source_notice, operator: not_null, reliability: guaranteed }
+    - input: { country: GB, indicator: inflation, periods: 1, up_to: "2022-10" }
+      expected_fields:
+        - { field: value, operator: equals, reliability: guaranteed, value: 11.1 }
+        - { field: period, operator: equals, reliability: guaranteed, value: "2022-10" }
+        - { field: series_id, operator: equals, reliability: guaranteed, value: D7G7 }
+        - { field: source_notice, operator: not_null, reliability: guaranteed }
+    - input: { country: CA, indicator: inflation, periods: 1, up_to: "2026-11" }
+      expected_fields:
+        - { field: value, operator: equals, reliability: guaranteed, value: 2.4 }
+        - { field: period, operator: equals, reliability: guaranteed, value: "2026-11" }
+        - { field: source_notice, operator: not_null, reliability: guaranteed }
+    - input: { country: US, indicator: public_debt, periods: 1, up_to: "2024-12-31" }
+      expected_fields:
+        - { field: value, operator: equals, reliability: guaranteed, value: 36218605311689.91 }
+        - { field: period, operator: equals, reliability: guaranteed, value: "2024-12-31" }
+        - { field: source_notice, operator: not_null, reliability: guaranteed }
+  health_check_input: { country: CA, indicator: policy_rate, periods: 1 }
+output_field_reliability:
+  country: guaranteed
+  indicator: guaranteed
+  name: guaranteed
+  definition: guaranteed
+  value: guaranteed
+  unit: guaranteed
+  period: guaranteed
+  period_end: guaranteed
+  frequency: guaranteed
+  seasonal_adjustment: guaranteed
+  series_id: guaranteed
+  dataset: guaranteed
+  released_on: common
+  next_release_on: common
+  days_since_period_end: guaranteed
+  older_than_expected: common
+  observations: guaranteed
+  revisions: guaranteed
+  source_notice: guaranteed
+limitations:
+  - title: Ten series for three countries
+    text: >-
+      UK and Canada: inflation, unemployment and quarterly GDP growth. UK and US: public debt. Canada: policy rate. US:
+      average interest rate on Treasury debt. There is no US inflation, unemployment, GDP or policy rate, and no UK
+      policy rate. Any other request is refused and not charged.
+    category: coverage
+    severity: warning
+    workaround: >-
+      For yearly figures on almost any country use country-economic-indicators; for the EU use eurostat-data; for Sweden,
+      Norway and Finland use nordic-statistics.
+  - title: Bank of Canada data is free at the source
+    text: >-
+      The Canadian policy rate is obtained from bankofcanada.ca, where it is available free of charge. This tool saves
+      reading it yourself; it is not endorsed by the Bank of Canada.
+    category: legal
+    severity: info
+  - title: The figures are not comparable across countries
+    text: >-
+      Each publisher uses its own definition. UK unemployment is a three-month average from age 16; Canada's is monthly
+      from age 15. UK public debt is a share of GDP; US public debt is in dollars.
+    category: accuracy
+    severity: warning
+    workaround: Read definition and unit. For one definition across countries use country-economic-indicators.
+  - title: No market bond yields or exchange rates
+    text: >-
+      The published Canadian benchmark yields and exchange rates belong to third parties who do not permit reuse, and no
+      current US yield was found in the source used here.
+    category: coverage
+    severity: info
+    workaround: Use exchange-rate for exchange rates.
+  - title: Canadian inflation is worked out here
+    text: >-
+      The 12-month change is calculated from the published index and rounded to one decimal. It matched the official
+      releases for October and November 2026.
+    category: accuracy
+    severity: info
+  - title: Figures are revised
+    text: >-
+      GDP, unemployment and UK debt figures change when the publisher revises them. The answer holds the values current
+      at the time of the call, also for past periods.
+    category: freshness
+    severity: info
+    workaround: Read released_on and revisions.
+
+# Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
+data_access:
+  lane: preferred
+  acquisition_method: direct_api
+  upstream_vendor: UK ONS, US Treasury Fiscal Data, Bank of Canada and Canada's national statistics agency
