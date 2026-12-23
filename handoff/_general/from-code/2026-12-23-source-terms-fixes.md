@@ -7,6 +7,7 @@ Intent: move four tools to sources whose terms cover paid use, and add the licen
 - **Licence notices.** `croatian-company-data`, `greek-company-data`, `vat-rate-lookup`, `fr-bodacc-lookup`, `french-insolvency-check`, `food-safety-rating-uk`, `vasp-verify`, `vasp-non-compliant-check` and `us-product-recall-search` carry attribution, license and license_url. `hs-code-lookup` says its code is AI-generated and must be checked before use.
 - **Source line.** `charity-lookup-uk` names findthatcharity.uk, which is what the code reads.
 - **Vendor-terms register.** 13 rows with quotes, read 2026-12-23. Four compared sources that are not used are on the prohibited-host list. DQ-51 is open for findthatcharity.uk.
+- **Alchemy.** The six tools that read blockchain data through Alchemy have a vendor-terms row, `unverified`, quoting its Terms of Service 3.0 (effective 2026-11-12). DQ-53 asks for written confirmation. `requireAddress` moved to `capabilities/lib/evm-address.ts`, because `contract-verify-check` only checks an address and does not call Alchemy.
 - **Outbox.** Three rows brought up to date; one draft row added (Dilisense paperwork).
 - **DPIA wording.** The two Dilisense assessments (`docs/dpia/sanctions-and-pep-check.md`, `docs/dpia/adverse-media-check.md`) say that no signed reseller agreement or DPA is on file and that both are being requested.
 
@@ -25,3 +26,4 @@ Pin the new library version in `apps/api/scripts/holidays/generate-public-holida
 - The French insolvency tools' public limitation texts are held for Petter (compliance category). They say no personal data is processed, but a notice can name a sole trader.
 - The reuse terms of the four non-EU VAT sources (GB, NO, CH, IS) were not read. Those rows credit the authority and claim no licence.
 - Dilisense has no row in the vendor-terms register. An `unverified` row for a source in use must name an open question in `docs/company/DECISION-QUEUE.md`, and none covers it.
+- `docs/security/2026-09-10-vendor-terms-audit-batch-2.md` is a dated record and is unchanged. Its Alchemy line ("Permitted") rested on a sentence that is not in Terms of Service 3.0; the vendor-terms row replaces it, and `config/vendors.yaml` now says `unknown` for Alchemy's redistribution until Alchemy answers.

@@ -266,7 +266,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "1e2283063898548fd94ccdffa68e2a264d2b26d568c75b43d03a59cbd7d48db3",
+      "sha256": "bdb85cc9dad2a3ca318ac42075b54958729d3f7c4c1958310eeace787af61694",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -282,6 +282,7 @@
         "apps/api/scripts/lib/design-system.ts",
         "apps/api/scripts/migration-ledger.test.mjs",
         "apps/api/scripts/pii-identifier-allowlist.txt",
+        "apps/api/src/capabilities/lib/alchemy-client.ts",
         "apps/api/src/capabilities/lib/geoapify.ts",
         "apps/api/src/jobs/revenue-heartbeat.ts",
         "apps/api/src/lib/ai-spend-breaker.ts",

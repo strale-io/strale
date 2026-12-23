@@ -891,5 +891,31 @@
     ],
     "decision_ref": "DEC-20261023-A",
     "basis": "published_terms"
+  },
+  {
+    "vendor": "Alchemy",
+    "hosts": [
+      "g.alchemy.com"
+    ],
+    "capabilities": [
+      "ens-resolve",
+      "ens-reverse-lookup",
+      "gas-price-check",
+      "wallet-age-check",
+      "wallet-balance-lookup",
+      "wallet-transactions-lookup"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://legal.alchemy.com/",
+    "accessed": "2026-12-23",
+    "how_read": "Read the Terms of Service on legal.alchemy.com (HTTP 200, plain request) and its PDF (https://alchemy.pactsafe.io/versions/6af61c093196bb4ba18adad1.pdf): version 3.0, effective 12 November 2026, text headed 'Last Updated: June 27, 2025'. The page was also searched for the wording quoted in the code until 2026-12-23; it is not there.",
+    "findings": [
+      "2.1: 'the right to Use the Services solely for your internal business purposes in accordance with, and subject to, the Licensed Volume'.",
+      "2.2(v): not to 'frame, mirror, sell, resell, rent or lease use of the Services to any other Third Party, or otherwise allow any Third Party to use the Services for any purpose other than for your benefit in accordance with this Agreement, unless otherwise agreed in writing by Alchemy'.",
+      "1.5: 'End User' means 'a third-party individual or entity that utilizes or accesses applications you provide or create using the Services', so applications with outside users are foreseen.",
+      "Not settled: the terms do not say on which side a paid API falls that returns its own answer built on Alchemy's data. Written confirmation is being requested; the earlier reading in docs/security/2026-09-10-vendor-terms-audit-batch-2.md is superseded by this row.",
+      "Strale returns its own answer per call (a balance, fee levels, a wallet's age, a name) and gives no customer access to Alchemy or its key."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-53 (open: ask Alchemy in writing); DEC-20261023-A, allowed with checks, checks pending"
   }
 ]

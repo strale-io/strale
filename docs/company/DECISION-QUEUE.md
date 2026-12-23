@@ -14,6 +14,22 @@ fill the expanded panel.
 
 ## OPEN
 
+**DQ-53** · `your_call` · owner Petter · raised 2026-12-23 · no deadline — **six blockchain tools read their data through Alchemy, whose current terms do not say plainly whether a paid service like ours is covered; ask Alchemy in writing**
+
+*What is established (2026-12-23):*
+- The six tools are `wallet-balance-lookup`, `wallet-transactions-lookup`, `wallet-age-check`, `gas-price-check`, `ens-resolve` and `ens-reverse-lookup`. Each returns its own answer; no customer gets access to Alchemy.
+- Alchemy's Terms of Service, version 3.0, took effect on 12 November 2026. They grant use "solely for your internal business purposes" (2.1) and do not allow a customer to "sell, resell, rent or lease use of the Services" to others "unless otherwise agreed in writing by Alchemy" (2.2). They also describe end users of applications built on Alchemy (1.5), so outside users are foreseen.
+- The September reading in our records rested on a sentence that is not in this version. The record now says "unverified" and quotes the clauses above.
+
+*The options:*
+1. Ask Alchemy in writing and keep the six tools running until they answer. No cost.
+2. Move the six tools to another node provider now, without asking.
+3. Pause the six tools until Alchemy answers.
+
+*My recommendation:* option 1: ask Alchemy in writing; keep the six tools running until they answer; replace the node provider if they refuse.
+
+*Consequence:* option 1 gives a written answer either way, and the tools stay up on terms that are not settled until it comes. Option 2 costs a rebuild that may prove unnecessary. Option 3 removes six tools from sale for as long as the answer takes.
+
 **DQ-51** · `your_call` · owner Petter · raised 2026-12-23 · no deadline — **our UK charity lookup reads findthatcharity.uk, a free site that does not say whether a paid service may use it; ask them, or move to the regulator's own service**
 
 *What is established (2026-12-23):*
