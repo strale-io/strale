@@ -40,6 +40,7 @@ flagship (DEC-20261023-B).
    - Being right is not permission. An `approval_required` item stays in his queue until
      he moves it. Production writes go through `apps/api/src/lib/production-authority.ts`.
      A missing permission is a stop, not something to work around.
+   - Explicit current founder instructions take precedence over repository copies.
 3. **Email is drafted, never sent** (DEC-20261221-A). Write the draft in Petter's Outlook
    and add a row to `docs/company/OUTBOX.yaml`. Never write to customers or prospects.
 4. **Accounts and secrets** (DEC-20261027-C). Petter makes the final sign-up click,
@@ -91,6 +92,7 @@ its steps are mandatory even when the request doesn't mention them.
 | Switch a vendor | `vendor-switch` skill |
 | Add a health probe or paid upstream call, or schedule a test | `TEST_INFRASTRUCTURE_COST_PRINCIPLES.md` |
 | Work on test scheduling, free tier, x402 or KYB solutions | `CAPABILITIES_AND_QUALITY.md` |
+| Change pricing, search, the website, positioning or payments | the current entries in `docs/decisions/ACTIVE.md` |
 | Return money, scores or dates from an endpoint | `WIRE_SHAPE_TRUST_ENDPOINTS.md` |
 | Change a fact shown in several places | `DRIFT_PREVENTION_SURFACES.md`, `CROSS_REPO_UPDATES.md` |
 | Change startup migrations or cite evidence | `EVIDENCE_RECEIPTS_MIGRATION_LEDGER.md` |

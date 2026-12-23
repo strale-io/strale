@@ -6,7 +6,7 @@
     {
       "path": "AGENTS.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "601b48a63729e85e12151a922a4febba158d6d1d348dd35f5543c60166cc8456",
+      "sha256": "29383e07a2ec5b308186cf7778f86741e5f9f0400c5557cea558c1384dc207b2",
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -77,6 +77,7 @@
         "apps/api/src/lib/solution-pricing.ts",
         "apps/api/src/lib/startup-migration-0153.test.ts",
         "apps/api/src/lib/startup-migration-0168.test.ts",
+        "apps/api/src/lib/startup-migration-0181.test.ts",
         "apps/api/src/lib/startup-migrations.test.ts",
         "apps/api/src/startup-migrations/applied.test.ts",
         "apps/api/src/startup-migrations/blocks/0092-x402-growth-bundles.ts",
@@ -95,6 +96,7 @@
         "docs/operations/distribution-registry.yaml",
         "docs/operations/operator-actions.yaml",
         "docs/operations/orchestrator-carryover-facts.md",
+        "docs/plan/BACKLOG.md",
         "docs/programs/brand-website/SWITCHOVER-REFERENCES.md",
         "docs/programs/codex-review-backlog.yaml",
         "docs/programs/cto-readiness/PROGRAM.md",
@@ -255,7 +257,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "19b39bbe5170f7b4d722511243e8ace94bf6015422212857984e3f8b49556b53",
+      "sha256": "c670e7727404d7427eddf87a142d27e814d009977a1d3c8eb0c3840e9c3e09ba",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -309,13 +311,12 @@
         "docs/operations/vendor-permissions/2026-12-22-geoapify-cobalt-acceptance.md",
         "docs/operations/vendor-permissions/2026-12-22-geoapify.md",
         "docs/operations/weekly-revenue-checks.md",
+        "docs/plan/BACKLOG.md",
         "docs/plan/BASELINE-2026-11-11.md",
         "docs/plan/PLAN.md",
         "docs/programs/GROWTH-READINESS.md",
         "docs/programs/agent-verticals/PROGRAM.md",
-        "docs/programs/agent-verticals/tracks.yaml",
         "docs/programs/agentic-commerce/PROGRAM.md",
-        "docs/programs/agentic-commerce/tracks.yaml",
         "docs/programs/brand-website/PROGRAM.md",
         "docs/programs/brand-website/SWITCHOVER-REFERENCES.md",
         "docs/programs/brand-website/homepage-brief.json",
@@ -374,7 +375,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "4925e343eee6bc8bf4446c56c06c9ffffeb3d609ac4e5e1a5ec405d2499b0295",
+      "sha256": "fa4f8cf29d9ed8fe40529367a163ef713a5a10542a193185c9b98bd856e9acc2",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",
@@ -396,6 +397,7 @@
         "apps/api/src/startup-migrations/blocks/0159-correct-pep-check-accuracy-limitation.ts",
         "apps/api/src/startup-migrations/blocks/0168-deactivate-vendor-terms-tools.ts",
         "apps/api/src/startup-migrations/blocks/0175-paid-monitors.ts",
+        "apps/api/src/startup-migrations/blocks/0181-pause-vendor-terms-tools.ts",
         "config/env-manifest.yaml",
         "config/vendors.schema.json",
         "config/vendors.yaml",
@@ -569,6 +571,7 @@
         "docs/operations/orchestrator-carryover-facts.md",
         "docs/operations/run-onboarding.md",
         "docs/operations/weekly-revenue-checks.md",
+        "docs/plan/BACKLOG.md",
         "docs/programs/GROWTH-READINESS.md",
         "docs/programs/agentic-commerce/PROGRAM.md",
         "docs/programs/agentic-commerce/tracks.yaml",
