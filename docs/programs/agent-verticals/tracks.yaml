@@ -36,7 +36,7 @@ tracks:
     gate: none
     depends_on: [T2]
     owner: session
-    next_action: "Done. The synthesis merged in PR 1177 and Petter answered the shortlist the same day (DEC-20261221-B): the three blocks are live and the US carrier check is built (PR 1182) but not ready for the onboarding run in docs/plan/PLAN.md P-005: the terms part of its free test (FMCSA attribution notice, data.transportation.gov terms) is not recorded, and its personal-data classification has no recorded approval (handoff/_general/from-code/2026-12-23-us-carrier-listing.md). The two production test rows that may still point at Amazon are in docs/plan/BACKLOG.md."
+    next_action: "Done. The synthesis merged in PR 1177 and Petter answered the shortlist the same day (DEC-20261221-B): the three blocks are live and the US carrier check is built (PR 1182) but not ready for the onboarding run in docs/plan/PLAN.md P-005: the terms part of its free test (FMCSA attribution notice, data.transportation.gov terms) is not recorded (handoff/_general/from-code/2026-12-23-us-carrier-listing.md). The two production test rows that may still point at Amazon are in docs/plan/BACKLOG.md."
     resume_file: docs/programs/agent-verticals/PROGRAM.md
     exit:
       - "The synthesis is merged and the shortlist has been sent to Petter."
