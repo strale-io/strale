@@ -1040,6 +1040,66 @@ describe("a worker that is still loading is not stopped", () => {
     expect(workers[0]!.terminated).toBe(0);
   });
 
+  it("keeps the process up while it waits for a worker to load, but not for its exit", async () => {
+    const timeouts = vi.spyOn(globalThis, "setTimeout");
+    const hasRef = (ms: number) =>
+      timeouts.mock.calls.flatMap((call, i) =>
+        call[1] === ms
+          ? [(timeouts.mock.results[i]!.value as NodeJS.Timeout).hasRef()]
+          : []
+      );
+    try {
+      const worker = await expireWhileLoading();
+      expect(hasRef(CONVERSION_LIMITS.loadWaitMs)).toEqual([true]);
+      worker.ready();
+      expect(hasRef(CONVERSION_LIMITS.exitWatchdogMs)).toEqual([false]);
+    } finally {
+      timeouts.mockRestore();
+    }
+  });
+
+  it("the real worker has loaded everything a conversion needs when it says it is ready", async () => {
+    vi.useRealTimers();
+    // The real worker file, with each message it posts also saying which
+    // packages the thread has finished loading by then.
+    const entry = new URL("./readability-worker.ts", import.meta.url).href;
+    const tsx = import.meta.resolve("tsx/esm/api");
+    const worker = new Worker(
+      `const { parentPort } = require("node:worker_threads");
+       const cache = require("node:module")._cache;
+       const post = parentPort.postMessage.bind(parentPort);
+       parentPort.postMessage = (message) =>
+         post({ ...message, loaded: Object.keys(cache).filter((f) => cache[f].loaded) });
+       import(${JSON.stringify(tsx)}).then((m) => {
+         m.register();
+         return import(${JSON.stringify(entry)});
+       });`,
+      { eval: true }
+    );
+    type Message = { ready?: true; ok?: boolean; loaded: string[] };
+    const messages: Message[] = [];
+    await new Promise<void>((resolve, reject) => {
+      worker.on("error", reject);
+      worker.on("message", (message: Message) => {
+        messages.push(message);
+        if (messages.length === 2) resolve();
+      });
+      worker.postMessage({ id: 1, html: ARTICLE, url: URL_ });
+    });
+    const [ready, reply] = messages;
+    expect(ready!.ready).toBe(true);
+    expect(reply!.ok).toBe(true);
+    for (const name of ["jsdom", "@mozilla/readability", "turndown"])
+      expect(
+        ready!.loaded.some((file) => file.includes(`/node_modules/${name}/`)),
+        `${name} loaded when ready`
+      ).toBe(true);
+    // Nothing is left to load for the conversion itself.
+    const atReady = new Set(ready!.loaded);
+    expect(reply!.loaded.filter((file) => !atReady.has(file))).toEqual([]);
+    await worker.terminate();
+  }, 30_000);
+
   it("the real worker says it is ready before it is stopped", async () => {
     vi.useRealTimers();
     __setWorkerFactoryForTests(null);

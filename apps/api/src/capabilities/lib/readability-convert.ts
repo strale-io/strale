@@ -469,7 +469,7 @@ class Slot {
     this.closing = false;
     if (job) releaseCaller(job);
     job?.reject(new ConversionBusyError());
-    // Bounded: a worker that never loads or never exits must not hang shutdown.
+    // Bounded: a worker that never loads or never exits must not hang the caller.
     if (thread) {
       const stopped = await new Promise<{ exit: Promise<unknown> }>((resolve) =>
         thread.stop((exit) => resolve({ exit }))
@@ -661,7 +661,12 @@ export function boundInput(html: string): string {
   return html.slice(0, cut);
 }
 
-/** Stops every converter (tests, shutdown). Queued pages are refused. */
+/**
+ * Stops every converter; queued pages are refused. For tests and scripts: the
+ * API's shutdown does not call it, and could not wait for it (at most
+ * loadWaitMs plus exitWatchdogMs, 35 s, against 25 s in lib/shutdown.ts).
+ * Await it before converting again, or a new worker starts beside the old one.
+ */
 export async function stopConversionWorkers(): Promise<void> {
   refuseQueue();
   const old = slots;
