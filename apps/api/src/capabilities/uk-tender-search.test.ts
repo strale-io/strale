@@ -1,27 +1,33 @@
 /**
- * uk-tender-search against Contracts Finder replies (no network). FRAMEWORK is
- * a real notice read on 2026-12-23, except its description. Everything else is
- * invented in the source's shape. The people and contact details stand in for
- * what buyers write in a description, to prove that none of it is returned.
+ * uk-tender-search against Contracts Finder replies (no network). RECORDED
+ * holds real notices as the source served them, escapes included, with their
+ * descriptions withheld. FRAMEWORK is a real notice too, except its
+ * description. Everything else is invented in the source's shape. The people
+ * and contact details stand in for what buyers write in a description, to
+ * prove that none of it is returned.
+ *
+ * The tool reads the whole open list and matches it itself, so every reply
+ * here is a whole list: list() adds notices that match nothing here.
  */
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "./uk-tender-search.js";
 import { getExecutor } from "./index.js";
 import {
   ATTRIBUTION,
   COVERAGE_NOTE,
-  MAX_HITS,
-  askSource,
+  MAX_NOTICES,
+  MIN_NOTICES,
+  holdsListForTests,
   otherCurrency,
   plainText,
   readTerms,
   resetCooldownForTests,
-  resetRequestsForTests,
+  resetListForTests,
   sameWord,
   searchableText,
   withoutContacts,
 } from "./uk-tender-search.js";
-import { runAsCaller } from "../lib/caller-scope.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
@@ -68,7 +74,15 @@ const FRAMEWORK = notice({
   end: "2029-02-13T00:00:00Z",
 });
 
-const list = (...items: Out[]) => ({ hitCount: items.length, noticeList: items.map((item) => ({ score: 1, item })), maxHits: 1000 });
+const FILLER = Array.from({ length: MIN_NOTICES }, (_, i) =>
+  notice({
+    id: `filler-${i}`, noticeIdentifier: `filler-${i}`, title: "Filler", description: "Filler", organisationName: "Filler", cpvCodes: "98000000",
+    regionText: "Wales", valueLow: 5000, valueHigh: 5000, noticeType: ALL_TYPES[i % 3],
+  }),
+);
+const reply = (items: Out[]) => ({ hitCount: items.length, noticeList: items.map((item) => ({ score: 1, item })), maxHits: 1000 });
+/** A whole open list with these notices in it. */
+const list = (...items: Out[]) => reply([...items.map((item, i) => ({ ...item, id: items.some((o, j) => j < i && o.id === item.id) ? `${item.id}-${i}` : item.id })), ...FILLER]);
 const sent: { url: string; criteria: Out; size: number; init: RequestInit }[] = [];
 
 function serve(reply: { status?: number; body?: unknown; text?: string } | Error) {
@@ -82,14 +96,14 @@ function serve(reply: { status?: number; body?: unknown; text?: string } | Error
 
 const search = async (input: Record<string, unknown>) =>
   (await getExecutor("uk-tender-search")!(input)) as { output: Out; provenance: Out };
-/** One search on its own: nothing kept from an earlier one, and no turn to wait for. */
+/** One search on its own: no list kept from an earlier one. */
 const run = (input: Record<string, unknown>) => {
-  resetRequestsForTests();
+  resetListForTests();
   return search(input);
 };
 const failure = (input: Record<string, unknown>) => run(input).then(() => null, (e: unknown) => e);
 const ids = (o: Out) => o.notices.map((n: Out) => n.reference);
-const NONE_LEFT_OUT = { value_not_stated: 0, region_not_stated: 0, deadline_not_stated: 0, deadline_passed: 0, only_some_words: 0, not_confirmed: 0 };
+const NONE_LEFT_OUT = { value_not_stated: 0, region_not_stated: 0, deadline_not_stated: 0, deadline_passed: 0, only_some_words: 0 };
 const WORD_FORMS = /matched by rule: as typed, plurals, and forms in -ing and -ed.*cleaning as well as cleaner/;
 
 beforeEach(() => {
@@ -106,13 +120,15 @@ describe("uk-tender-search", () => {
     serve({ body: list(FRAMEWORK, notice()) });
     const { output, provenance } = await run({ keywords: "Cyber Security", match: "exact_phrase" });
     expect(sent[0].url).toBe("https://www.contractsfinder.service.gov.uk/api/rest/2/search_notices/json");
-    expect(sent[0].criteria).toEqual({ statuses: ["Open"], types: ALL_TYPES, keyword: '"cyber security"' });
-    expect(sent[0].size).toBe(MAX_HITS);
+    expect(sent[0].criteria).toEqual({ statuses: ["Open"], types: ALL_TYPES });
+    expect(sent[0].size).toBe(MAX_NOTICES);
     expect(output).toMatchObject({
       result: "found",
       summary: '2 open tenders on Contracts Finder for the phrase "cyber security".',
       total_matches: 2,
+      matches_without_filters: 2,
       matches_by_type: { tender: 2, early_engagement: 0, future_opportunity: 0 },
+      open_notices_searched: MIN_NOTICES + 2,
       returned: 2,
       truncated: false,
       coverage_note: COVERAGE_NOTE,
@@ -141,7 +157,8 @@ describe("uk-tender-search", () => {
       suitable_for_vcse: false,
     });
     expect(output.notices[0].value_low_gbp).toBeNull();
-    expect(provenance.source).toBe("contractsfinder.service.gov.uk");
+    expect(provenance).toEqual({ source: "contractsfinder.service.gov.uk", fetched_at: output.list_read_at });
+    expect(Math.abs(Date.parse(output.list_read_at) - Date.now())).toBeLessThan(60_000);
   });
 
   it("[success] returns no contact details, description, supplier, address or link", async () => {
@@ -160,7 +177,7 @@ describe("uk-tender-search", () => {
     });
   });
 
-  it("keeps only notices with every word, because the source answers with either", async () => {
+  it("keeps only notices with every word", async () => {
     serve({
       body: list(
         notice({ noticeIdentifier: "both", title: "School cleaning", description: PLAIN }),
@@ -176,7 +193,6 @@ describe("uk-tender-search", () => {
     ]);
     expect(output.left_out).toEqual({ ...NONE_LEFT_OUT, only_some_words: 1 });
     expect(output.summary).toContain("1 more holds only some of the words and is left out; set match to any_word to see them.");
-    expect(sent[0].criteria.keyword).toBe("cleaning schools");
     expect(ids((await run({ keywords: "school cleaning", match: "any_word" })).output)).toEqual(["both", "split", "one"]);
   });
 
@@ -185,12 +201,14 @@ describe("uk-tender-search", () => {
       body: list(
         notice({ noticeIdentifier: "wider", cpvCodes: "90000000", publishedDate: "2026-12-01T00:00:00Z" }),
         notice({ noticeIdentifier: "narrower", cpvCodes: "90911200" }),
+        notice({ noticeIdentifier: "one of two codes", cpvCodes: "45000000 90910000" }),
+        notice({ noticeIdentifier: "beside it", cpvCodes: "90920000 90500000 09100000" }),
       ),
     });
     const { output } = await run({ cpv_code: "90910000-9" });
-    expect(sent[0].criteria).toEqual({ statuses: ["Open"], types: ALL_TYPES, cpvCodes: ["90910000"] });
     expect(output.notices.map((n: Out) => [n.reference, n.cpv_match])).toEqual([
       ["narrower", "code_or_narrower"],
+      ["one of two codes", "code_or_narrower"],
       ["wider", "broader"],
     ]);
   });
@@ -204,14 +222,16 @@ describe("uk-tender-search", () => {
         notice({ noticeIdentifier: "too big", regionText: "Wales", valueLow: 200000, valueHigh: 200000 }),
         notice({ noticeIdentifier: "too late", valueLow: 70000, deadlineDate: "2030-01-01T00:00:00Z" }),
         notice({ noticeIdentifier: "no value", regionText: "Wales" }),
-        notice({ noticeIdentifier: "no region", regionText: "" }),
+        notice({ noticeIdentifier: "no region", regionText: "", valueLow: 70000 }),
         notice({ noticeIdentifier: "no deadline", valueLow: 70000, deadlineDate: null }),
       ),
     });
     const { output } = await run({ keywords: "security", region: "wales", min_value_gbp: 60000, max_value_gbp: 100000, deadline_to: "2029-05-31" });
     expect(ids(output)).toEqual(["fits", "anywhere"]);
     expect(output.left_out).toEqual({ ...NONE_LEFT_OUT, value_not_stated: 1, region_not_stated: 1, deadline_not_stated: 1 });
-    expect(output.summary).toContain("3 more left out");
+    expect(output.summary).toContain(
+      "2 open tenders on Contracts Finder for all of: security, region Wales, value £60,000 to £100,000, deadline up to 2029-05-31. 3 more may fit but are left out",
+    );
   });
 
   it("drops anything that is not open or not the type asked for, even if the source sends it", async () => {
@@ -224,7 +244,6 @@ describe("uk-tender-search", () => {
     });
     expect(ids((await run({ keywords: "security" })).output)).toEqual(["tender"]);
     expect(ids((await run({ keywords: "security", notice_type: "any" })).output)).toEqual(["early", "tender"]);
-    expect(sent[1].criteria.types).toEqual(ALL_TYPES);
   });
 
   it("names the type it searched, and counts matches of the other types", async () => {
@@ -238,17 +257,16 @@ describe("uk-tender-search", () => {
       left_out: { value_not_stated: 0 },
     });
     expect(output.summary).toContain(
-      "No open tender on Contracts Finder for all of: security. " +
+      "No open tender on Contracts Finder for all of: security, value up to £10,000. " +
         "The same search also matches 2 open early engagement notices; set notice_type to see them.",
     );
     const any = (await run({ keywords: "security", notice_type: "any" })).output;
     expect(any.summary).toBe("3 open notices of all types on Contracts Finder for all of: security.");
   });
 
-  it("finds a notice by its reference, which the source searches as well", async () => {
+  it("finds a notice by its reference", async () => {
     serve({ body: list(FRAMEWORK) });
     const { output } = await run({ keywords: "RM3764" });
-    expect(sent[0].criteria.keyword).toBe("rm3764");
     expect(output.result).toBe("found");
     expect(output.notices[0].matched_words).toEqual([{ word: "rm3764", as_typed: true, found_as: ["rm3764"], found_in: ["reference"] }]);
 
@@ -261,27 +279,16 @@ describe("uk-tender-search", () => {
 
   describe("a notice is a match only when the words are found in it", () => {
     const say = (noticeIdentifier: string, title: string, over: Out = {}) => notice({ noticeIdentifier, title, description: PLAIN, ...over });
-    const many = (count: number, title: string) => Array.from({ length: count }, (_, i) => say(`other-${i}`, title));
 
-    it("cleaner: the source's cleaning notices are counted, not returned and not an error", async () => {
-      serve({ body: list(say("yes", "Cleaner for a library"), ...many(30, "Cleaning services")) });
-      const { output } = await run({ keywords: "cleaner", notice_type: "any" });
-      expect(ids(output)).toEqual(["yes"]);
-      expect(output.total_matches).toBe(1);
-      expect(output.matches_by_type.tender).toBe(1);
-      expect(output.left_out).toEqual({ ...NONE_LEFT_OUT, not_confirmed: 30 });
-      expect(output.summary).toContain("30 more were returned by Contracts Finder's own word rules, but your words were not found in them, so they are left out.");
-      expect(output.summary).toMatch(WORD_FORMS);
-    });
-
-    it("LED: only notices that hold it, with LED in capitals before 'led'", async () => {
-      const served = [
-        say("small", "A clinician-led service", { publishedDate: "2026-12-01T00:00:00Z" }),
-        say("capitals", "LED street lights"),
-        say("plural", "Supply of LEDs"),
-        ...many(40, "Lead contractor"),
-      ];
-      serve({ body: list(...served) });
+    it("LED: capitals before 'led', and never Lead", async () => {
+      serve({
+        body: list(
+          say("small", "A clinician-led service", { publishedDate: "2026-12-01T00:00:00Z" }),
+          say("capitals", "LED street lights"),
+          say("plural", "Supply of LEDs"),
+          say("no", "Lead contractor"),
+        ),
+      });
       const { output } = await run({ keywords: "LED" });
       expect(ids(output)).toEqual(["capitals", "plural", "small"]);
       expect(output.notices.map((n: Out) => n.matched_words[0])).toEqual([
@@ -290,94 +297,225 @@ describe("uk-tender-search", () => {
         { word: "LED", as_typed: false, found_as: ["led"], found_in: ["title"] },
       ]);
       expect(output.summary).toContain("1 of them has a word only in another form or in small letters, which can mean something else: see found_as.");
-      expect(output.left_out.not_confirmed).toBe(40);
-
-      const withCode = (await run({ keywords: "LED", cpv_code: "45000000", notice_type: "any" })).output;
-      expect([withCode.total_matches, withCode.left_out.not_confirmed]).toEqual([3, 40]);
-      expect(sent[1].criteria).toEqual({ statuses: ["Open"], types: ALL_TYPES, keyword: "led", cpvCodes: ["45000000"] });
     });
 
-    it("any_word: the same rule for cleaner janitor", async () => {
-      serve({ body: list(say("yes", "Janitors for schools"), ...many(30, "Cleaning services")) });
-      const { output } = await run({ keywords: "cleaner janitor", match: "any_word", notice_type: "any" });
-      expect(ids(output)).toEqual(["yes"]);
-      expect(output.left_out).toEqual({ ...NONE_LEFT_OUT, not_confirmed: 30 });
-    });
-
-    it("exact_phrase: a notice the source returned without the phrase is left out", async () => {
-      serve({ body: list(say("yes", "Fire doors"), say("no", "Doors, fire rated")) });
-      const { output } = await run({ keywords: "fire doors", match: "exact_phrase" });
-      expect(ids(output)).toEqual(["yes"]);
-      expect(output.summary).toContain("1 more was returned by Contracts Finder's own word rules, but the phrase was not found in it, so it is left out.");
+    it("any_word needs one of the words, exact_phrase all of them side by side", async () => {
+      serve({ body: list(say("janitor", "Janitors for schools"), say("cleaning", "Cleaning services"), say("doors", "Fire doors"), say("apart", "Doors, fire rated")) });
+      expect(ids((await run({ keywords: "cleaner janitor", match: "any_word" })).output)).toEqual(["janitor"]);
+      expect(ids((await run({ keywords: "fire doors", match: "exact_phrase" })).output)).toEqual(["doors"]);
     });
 
     it.each([
       ["school cleaner", "School cleaning", { only_some_words: 1 }],
-      ["cleaners", "School cleaning", { not_confirmed: 1 }],
-    ])("an empty answer for %s says what was left out and which forms to try", async (keywords, title, left) => {
+      ["cleaners", "School cleaning", {}],
+    ])("an empty answer for %s says which forms to try", async (keywords, title, left) => {
       serve({ body: list(say("cleaning", title)) });
       const { output } = await run({ keywords });
       expect(output).toMatchObject({ result: "not_found", total_matches: 0, notices: [], left_out: { ...NONE_LEFT_OUT, ...left } });
-      expect(output.summary).toMatch(/^No open tender .* 1 more /);
       expect(output.summary).toMatch(WORD_FORMS);
     });
+  });
 
-    it("counts only notices of the type asked for that pass the filters", async () => {
+  describe("filters", () => {
+    const say = (noticeIdentifier: string, over: Out = {}) => notice({ noticeIdentifier, title: "Cleaning", description: PLAIN, ...over });
+
+    it("names every filter in force, and says when they emptied the answer", async () => {
+      serve({ body: list(...Array.from({ length: 20 }, (_, i) => say(`n${i}`, { valueLow: 900_000, valueHigh: 900_000 }))) });
+      const one = (await run({ keywords: "cleaning", min_value_gbp: 1, max_value_gbp: 20_000 })).output;
+      expect(one).toMatchObject({ result: "not_found", matches_without_filters: 20, left_out: NONE_LEFT_OUT });
+      expect(one.summary).toBe(
+        "No open tender on Contracts Finder for all of: cleaning, value £1 to £20,000. 20 open tenders match without the value filter.",
+      );
+      const all = (
+        await run({
+          keywords: "cleaning", cpv_code: "90910000", region: "Wales", min_value_gbp: 1_000_000, published_from: "2026-01-01",
+          deadline_from: "2027-01-01", deadline_to: "2028-01-01",
+        })
+      ).output;
+      expect(all.summary).toBe(
+        "No open tender on Contracts Finder for all of: cleaning, CPV 90910000, region Wales, value from £1,000,000, " +
+          "published from 2026-01-01, deadline 2027-01-01 to 2028-01-01. " +
+          "20 open tenders match without the CPV code, region, value, publication date and deadline filters.",
+      );
+      // The words themselves are not there, so the filters are not to blame.
+      const none = (await run({ keywords: "cleaner", max_value_gbp: 20_000 })).output;
+      expect(none.summary).toMatch(/^No open tender on Contracts Finder for all of: cleaner, value up to £20,000\. Words are matched by rule/);
+      expect(none.matches_without_filters).toBe(0);
+      const code = (await run({ cpv_code: "72000000", deadline_from: "2040-01-01" })).output;
+      expect(code.summary).toBe("No open tender on Contracts Finder for CPV 72000000, deadline from 2040-01-01. 20 open tenders match without the deadline filter.");
+    });
+
+    it("counts a notice as left out only when nothing it states rules it out", async () => {
+      const wales = { regionText: "Wales", valueLow: 5000, valueHigh: 5000, deadlineDate: "2028-01-10T12:00:00Z", publishedDate: "2026-06-01T12:00:00Z" };
+      const query = { keywords: "cleaning", region: "Wales", max_value_gbp: 10_000, deadline_to: "2028-01-31", published_from: "2026-01-01" };
+      const noValue = { valueLow: 0, valueHigh: 0 };
+      const cases: [string, Out, Out][] = [
+        ["fits", {}, {}],
+        ["no value", noValue, { value_not_stated: 1 }],
+        ["no region", { regionText: "" }, { region_not_stated: 1 }],
+        ["no deadline", { deadlineDate: null }, { deadline_not_stated: 1 }],
+        ["nothing stated is counted once", { ...noValue, regionText: "", deadlineDate: null }, { value_not_stated: 1 }],
+        ["no value, other region", { ...noValue, regionText: "London" }, {}],
+        ["no value, closes too late", { ...noValue, deadlineDate: "2029-01-01T00:00:00Z" }, {}],
+        ["no region, too dear", { regionText: "", valueLow: 50_000 }, {}],
+        ["no deadline, other region", { deadlineDate: null, regionText: "London" }, {}],
+        ["no value, too old", { ...noValue, publishedDate: "2025-06-01T12:00:00Z" }, {}],
+        ["closed", { deadlineDate: "2026-01-10T12:00:00Z" }, { deadline_passed: 1 }],
+        ["closed, other region", { deadlineDate: "2026-01-10T12:00:00Z", regionText: "London" }, {}],
+        ["one word, no value", { ...noValue, title: "Windows" }, {}],
+        ["one word", { title: "Windows" }, {}],
+        ["other type, no value", { ...noValue, noticeType: "Pipeline" }, {}],
+      ];
+      for (const [name, over, left] of cases) {
+        serve({ body: list(say(name, { ...wales, ...over })) });
+        const { output } = await run(query);
+        expect([name, output.total_matches, output.left_out]).toEqual([name, name === "fits" ? 1 : 0, { ...NONE_LEFT_OUT, ...left }]);
+      }
+      serve({ body: list(say("some", { ...wales, title: "Windows" }), say("some, too dear", { ...wales, title: "Windows", valueLow: 50_000 }),
+          say("some, no value", { ...wales, ...noValue, title: "Windows" }), say("some, closed", { ...wales, title: "Windows", deadlineDate: "2026-01-10T12:00:00Z" })) });
+      expect((await run({ ...query, keywords: "window cleaning" })).output.left_out).toEqual({ ...NONE_LEFT_OUT, only_some_words: 1 });
+    });
+
+    it("a value with one end stated fits, does not fit, or is counted", async () => {
       serve({
         body: list(
-          say("fits", "Cleaning", { valueLow: 5000 }),
-          say("too big", "Cleaning", { valueLow: 50_000 }),
-          say("other type", "Cleaning", { valueLow: 5000, noticeType: "Pipeline" }),
+          say("up to 12m", { valueLow: 0, valueHigh: 12_000_000 }),
+          say("up to 8m", { valueLow: 0, valueHigh: 8_000_000 }),
+          say("from 2m", { valueLow: 2_000_000, valueHigh: 0 }),
         ),
       });
-      expect((await run({ keywords: "cleaner", max_value_gbp: 10_000 })).output.left_out).toEqual({ ...NONE_LEFT_OUT, not_confirmed: 1 });
+      const left = async (input: Out) => {
+        const { output } = await run({ keywords: "cleaning", ...input });
+        return [ids(output), output.left_out.value_not_stated];
+      };
+      expect(await left({ max_value_gbp: 10_000_000 })).toEqual([["up to 8m", "from 2m"], 1]);
+      expect(await left({ min_value_gbp: 10_000_000 })).toEqual([["up to 12m"], 1]);
+      expect(await left({ max_value_gbp: 1_000_000 })).toEqual([[], 2]);
     });
 
-    it("answers from what it finds even when the source ignores the word and returns everything", async () => {
-      serve({ body: list(...many(30, "Road works"), say("yes", "Plumbing repairs")) });
-      const { output } = await run({ keywords: "plumbing" });
-      expect([ids(output), output.left_out.not_confirmed]).toEqual([["yes"], 30]);
+    it("takes the first and last day whole, by the clock in the UK", async () => {
+      serve({
+        body: list(
+          // 23:30 UTC on 30 June is 1 July in London.
+          say("first", { publishedDate: "2026-06-30T23:30:00Z", deadlineDate: "2028-06-30T23:30:00Z" }),
+          say("day before", { publishedDate: "2026-06-30T22:30:00Z", deadlineDate: "2028-06-30T22:30:00Z" }),
+        ),
+      });
+      expect(ids((await run({ keywords: "cleaning", published_from: "2026-07-01" })).output)).toEqual(["first"]);
+      expect(ids((await run({ keywords: "cleaning", published_from: "2026-06-30" })).output)).toEqual(["first", "day before"]);
+      expect(ids((await run({ keywords: "cleaning", deadline_from: "2028-07-01" })).output)).toEqual(["first"]);
+      expect(ids((await run({ keywords: "cleaning", deadline_to: "2028-06-30" })).output)).toEqual(["day before"]);
+      expect((await run({ keywords: "cleaning", published_from: "2026-07-01" })).output.notices[0].published_date).toBe("2026-07-01");
     });
+  });
 
-    it("does not count what it asked for more widely itself", async () => {
-      serve({ body: list(say("yes", "E-learning"), say("no", "Learning resources")) });
-      const { output } = await run({ keywords: "e-learning" });
-      expect([ids(output), output.left_out]).toEqual([["yes"], NONE_LEFT_OUT]);
-      expect((await run({ cpv_code: "72000000" })).output).toMatchObject({ total_matches: 2, left_out: NONE_LEFT_OUT });
+  describe("phrases with signs in them, on notices as the source served them", () => {
+    const RECORDED: Out[] = JSON.parse(readFileSync(new URL("./__fixtures__/contracts-finder-open-notices-2026-12-23.json", import.meta.url), "utf8")).notices;
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-23T12:00:00Z") });
+      serve({ body: list(...RECORDED) });
+    });
+    it.each([
+      ["children's services", "IT-285-6738-HCC2113140"],
+      ["children\u2019s services", "IT-285-6738-HCC2113140"],
+      ["Children's Services (CS) & Adult Care Services", "IT-285-6738-HCC2113140"],
+      ["Enfield & Haringey", "ENFLD001-DN758068-24304138"],
+      ["Enfield and Haringey Children's", "ENFLD001-DN758068-24304138"],
+      ["Wigan & Leigh College", "83d3c433-492c-4ebc-9a0a-5c85bfa99d5f"],
+      ["South Holland/South Kesteven", "LINCOLN001-DN779356-31446453"],
+      ["South Holland / South Kesteven", "LINCOLN001-DN779356-31446453"],
+      ["pickup-type vehicles", "PFRU2-2025-859"],
+      ["canopy, towbar, and winch", "PFRU2-2025-859"],
+      ["Newcastle-under-Lyme", "MT238725"],
+      ["Newcastle under Lyme", "MT238725"],
+      ["\u201cInternal Fit-out\u201d", "YPO001-DN347206-57231038"],
+      ["Slipway, Dhekelia", "tender_561623/1634516"],
+    ])("%s", async (keywords, reference) => {
+      const { output } = await run({ keywords, match: "exact_phrase", notice_type: "any" });
+      expect(ids(output)).toEqual([reference]);
+      expect(ids((await run({ keywords, notice_type: "any" })).output)).toContain(reference);
+    });
+    it("needs the same words in the same order", async () => {
+      for (const keywords of ["Haringey & Enfield", "Enfield Haringey", "children's service", "towbar winch"]) {
+        expect((await run({ keywords, match: "exact_phrase", notice_type: "any" })).output.total_matches).toBe(0);
+      }
+    });
+    it("finds every notice by its own title and reference", async () => {
+      for (const n of RECORDED) {
+        // Twelve words is the most a search takes.
+        const title = plainText(n.title).split(" ").slice(0, 8).join(" ");
+        for (const keywords of [title, n.noticeIdentifier as string]) {
+          const { output } = await run({ keywords, match: "exact_phrase", notice_type: "any" });
+          expect(ids(output)).toEqual([n.noticeIdentifier]);
+        }
+      }
+    });
+    it("shows the phrase as typed and as found", async () => {
+      const { output } = await run({ keywords: "Enfield & Haringey", match: "exact_phrase", notice_type: "any" });
+      expect(output.query.keywords).toBe("enfield & haringey");
+      expect(output.summary).toBe('1 open notice of any type on Contracts Finder for the phrase "enfield & haringey".');
+      expect(output.notices[0].matched_words).toEqual([
+        { word: "enfield & haringey", as_typed: true, found_as: ["enfield & haringey"], found_in: ["title"] },
+      ]);
+    });
+  });
+
+  describe("signs other search boxes act on", () => {
+    const hint = async (input: Out) => {
+      serve({ body: list(notice()) });
+      return (await run(input)).output.summary as string;
+    };
+    it.each([
+      [{ keywords: '"cyber security"' }, /Quotation marks have no effect; set match to exact_phrase/],
+      [{ keywords: '"cyber security" fire', match: "exact_phrase" }, /Quotation marks have no effect inside a phrase/],
+      [{ keywords: "security OR audit" }, /OR is an ordinary word here, not a command; match sets how the words combine\./],
+      [{ keywords: "security NOT audit" }, /NOT is an ordinary word here.*no word can be excluded/],
+      [{ keywords: "secur* services" }, /A \*, \+ or - beside a word has no effect/],
+      [{ keywords: "security -audit" }, /A \*, \+ or - beside a word has no effect/],
+    ])("%o says so", async (input, message) => {
+      expect(await hint(input)).toMatch(message);
+    });
+    it.each([
+      { keywords: '"cyber security"', match: "exact_phrase" },
+      { keywords: "managed cyber security" },
+      { keywords: "security or audit" },
+      { keywords: "OR and audit", match: "any_word" },
+      { keywords: "BIP-916 - audit" },
+    ])("%o needs no such note", async (input) => {
+      expect(await hint(input)).not.toMatch(/no effect|ordinary word/);
     });
   });
 
   describe("joined parts are looked for side by side", () => {
     const text = (title: string) => ({ title, description: PLAIN });
     it.each([
-      ["R&D", "R&D tax advice", "Road repairs, section D", null],
-      ["R & D", "Research (R & D)", "D and R", null],
-      ["M&E", "M&E works", "E and M", null],
-      ["e-learning", "E-learning platform", "Learning about e numbers", "learning"],
-      ["e-learning", "e learning", "Learning", "learning"],
-      ["24/7", "A 24/7 helpdesk", "7 days, 24 vans", "24"],
-      ["i.t.", "IT helpdesk", "Is it open", null],
-      ["I.t.", "i.t. helpdesk", "Is it open", null],
-      ["in-house", "In-house catering", "A house in town", "house"],
-    ])("%s finds '%s', not '%s'", async (keywords, yes, no, keyword) => {
+      ["R&D", "R&D tax advice", "Road repairs, section D"],
+      ["R & D", "Research (R & D)", "D and R"],
+      ["R&D", "R and D work", "R D"],
+      ["M&E", "M&E works", "E and M"],
+      ["e-learning", "E-learning platform", "Learning about e numbers"],
+      ["e-learning", "e learning", "Learning"],
+      ["24/7", "A 24/7 helpdesk", "7 days, 24 vans"],
+      ["AB/21/339", "Tender AB/21/339", "AB 339 of 21"],
+      ["i.t.", "IT helpdesk", "Is it open"],
+      ["I.t.", "i.t. helpdesk", "Is it open"],
+      ["in-house", "In-house catering", "A house in town"],
+    ])("%s finds '%s', not '%s'", async (keywords, yes, no) => {
       serve({ body: list(notice({ noticeIdentifier: "yes", ...text(yes) }), notice({ noticeIdentifier: "no", ...text(no) })) });
       const { output } = await run({ keywords });
       expect(ids(output)).toEqual(["yes"]);
-      expect(sent[0].criteria.keyword ?? null).toBe(keyword);
       expect(output.summary).not.toContain("matched by rule");
     });
 
-    it("never sends a single letter", () => {
-      for (const keywords of ["R&D tax", "M&E", "vitamin C", "Women's health", "e-learning a/v", "plan B 7"]) {
-        for (const match of ["all_words", "any_word", "exact_phrase"] as const) {
-          const terms = readTerms(keywords);
-          const q = match === "exact_phrase" ? [{ text: keywords, parts: terms.flatMap((t) => t.parts), capitals: false }] : terms;
-          expect(askSource({ terms: q, match }).keyword ?? "").not.toMatch(/(^|[ "])\S([ "]|$)/);
-        }
-      }
+    it("says how to look for a joined word that is not found", async () => {
+      serve({ body: list(notice({ ...text("Elearning platform") })) });
+      const empty = (await run({ keywords: "e-learning" })).output;
+      expect(empty.summary).toContain("e-learning is matched only with its parts side by side; also try it as one word (elearning).");
+      expect((await run({ keywords: "carpark" })).output.summary).toContain("car park as well as carpark");
+      expect((await run({ keywords: "elearning" })).output.total_matches).toBe(1);
     });
 
-    it("reads a slash between longer words as two words", () => {
+    it("reads a slash between words as two words, and keeps a reference together", () => {
       expect(readTerms("cleaning/maintenance").map((t) => t.text)).toEqual(["cleaning", "maintenance"]);
       expect(readTerms("2019/S 061-140763").map((t) => t.parts)).toEqual([["2019", "s"], ["061", "140763"]]);
     });
@@ -390,49 +528,36 @@ describe("uk-tender-search", () => {
     expect(cut.summary).toContain("raise limit");
   });
 
-  it("[bad-input] refuses, unbilled, when the source has too many notices to check", async () => {
-    serve({ body: list(...Array.from({ length: MAX_HITS }, () => notice())) });
-    for (const [input, message] of [[{ keywords: "IT" }, /'keywords' must be narrower.*cpv_code/], [{ cpv_code: "72000000" }, /'cpv_code' must be narrower/]] as const) {
-      const err = await failure(input);
-      expect((err as Error).message).toMatch(message);
-      expect(outcomeFromError(err)).toMatchObject({ billable: false, fault: "caller", counts_against_capability: false });
-    }
-  });
-
-  describe("IT, which the source drops as the word 'it'", () => {
+  describe("IT, which is also the word 'it'", () => {
     const bothWords = notice({ noticeIdentifier: "both", title: "IT systems support", description: PLAIN });
     const catering = notice({ noticeIdentifier: "catering", title: "Catering service", description: "It must use our booking systems" });
     const dotted = notice({ noticeIdentifier: "dotted", title: "I.T. equipment", description: PLAIN });
-    const served = () => serve({ body: list(bothWords, catering, dotted) });
-    /** What the source returns for "systems". */
-    const servedSystems = () => serve({ body: list(bothWords, catering) });
 
     it.each(["IT systems", "it systems", "It systems", "I.T. systems", "i.t. systems"])("%s finds only notices that say IT and systems", async (keywords) => {
-      servedSystems();
+      serve({ body: list(bothWords, catering, dotted) });
       const { output } = await run({ keywords });
       expect(ids(output)).toEqual(["both"]);
       expect(output.query).toMatchObject({ keywords: "IT systems", ignored_words: [] });
       expect(output.summary).toContain("all of: IT systems");
       expect(output.summary).toContain("IT is read as information technology");
-      expect(sent[0].criteria.keyword).toBe("systems");
     });
 
-    it.each(["IT", "it"])("%s alone checks every open notice instead of sending a word the source ignores", async (keywords) => {
-      served();
+    it.each(["IT", "it"])("%s alone", async (keywords) => {
+      serve({ body: list(bothWords, catering, dotted) });
       expect(ids((await run({ keywords })).output)).toEqual(["both", "dotted"]);
-      expect(sent[0].criteria).toEqual({ statuses: ["Open"], types: ALL_TYPES });
     });
 
     it("is not a tender number that starts with IT", async () => {
       serve({ body: list(notice({ noticeIdentifier: "IT-379-1798", title: "Catering", description: PLAIN })) });
       expect((await run({ keywords: "IT" })).output.result).toBe("not_found");
-      expect((await run({ keywords: "IT-379-1798" })).output.result).toBe("found");
+      const byReference = (await run({ keywords: "IT-379-1798" })).output;
+      expect(byReference.result).toBe("found");
+      expect(byReference.summary).not.toContain("information technology");
     });
 
     it("any_word also finds a notice that says only IT", async () => {
-      served();
+      serve({ body: list(bothWords, catering, dotted) });
       expect(ids((await run({ keywords: "IT catering", match: "any_word" })).output)).toEqual(["both", "catering", "dotted"]);
-      expect(sent[0].criteria).not.toHaveProperty("keyword");
     });
 
     it("exact_phrase needs IT in its place, within one field", async () => {
@@ -440,7 +565,6 @@ describe("uk-tender-search", () => {
       const other = notice({ noticeIdentifier: "other form", title: "An IT system", description: PLAIN });
       serve({ body: list(bothWords, catering, split, other) });
       expect(ids((await run({ keywords: "it systems", match: "exact_phrase" })).output)).toEqual(["both"]);
-      expect(sent[0].criteria.keyword).toBe("systems");
     });
   });
 
@@ -456,7 +580,6 @@ describe("uk-tender-search", () => {
       const { output } = await run({ keywords: `${word} services` });
       expect(ids(output)).toEqual(["hit"]);
       expect(output.query.ignored_words).toEqual([]);
-      expect(sent[0].criteria.keyword).toBe(`${word.toLowerCase()} services`);
     }
   });
 
@@ -476,7 +599,6 @@ describe("uk-tender-search", () => {
     const phrase = (await run({ keywords: "supply of vehicles", match: "exact_phrase" })).output;
     expect(ids(phrase)).toEqual(["said"]);
     expect(phrase.query.ignored_words).toEqual([]);
-    expect(sent[1].criteria.keyword).toBe('"supply of vehicles"');
   });
 
   it("reads the source's year 1 as not stated, in every date", async () => {
@@ -546,21 +668,24 @@ describe("uk-tender-search", () => {
     expect(otherCurrency("The currency will be in euros")).toBe("EUR");
   });
 
-  it("does not match an email address or phone number the source matched on", async () => {
+  it("does not match a piece of an email address or phone number", async () => {
     serve({ body: list(notice()) });
-    // The source finds "example" and "7946" in the contact details of this description.
     for (const keywords of ["7946", "0958", "com"]) {
       const { output } = await run({ keywords });
-      expect([output.result, output.notices, output.left_out.not_confirmed]).toEqual(["not_found", [], 1]);
+      expect([output.result, output.notices, output.left_out]).toEqual(["not_found", [], NONE_LEFT_OUT]);
     }
     serve({ body: list(notice({ description: "Write to a.sample@mail.test or b.sample @ mail.test" })) });
     for (const match of ["all_words", "any_word", "exact_phrase"]) {
       expect((await run({ keywords: "sample", match })).output.result).toBe("not_found");
     }
+    // The words on either side of a contact detail are not a phrase, and the gap cannot be searched for.
+    serve({ body: list(notice({ title: "Works", description: "Please call 020 7946 0958 before Friday" })) });
+    expect((await run({ keywords: "call before friday", match: "exact_phrase" })).output.result).toBe("not_found");
+    expect((await run({ keywords: "works \uFFFC", match: "exact_phrase" })).output.result).toBe("found");
   });
 
-  it("[not-found] an empty reply is an answer that names what was not searched", async () => {
-    serve({ body: { hitCount: 0, noticeList: [], maxHits: 1000 } });
+  it("[not-found] a whole list without the words is an answer that names what was not searched", async () => {
+    serve({ body: list(notice()) });
     const { output } = await run({ keywords: "zzqxqv" });
     expect(output).toMatchObject({ result: "not_found", total_matches: 0, notices: [], truncated: false });
     expect(output.summary).toMatch(/^No open tender on Contracts Finder for all of: zzqxqv\. Words are matched by rule/);
@@ -575,10 +700,34 @@ describe("uk-tender-search", () => {
     ["a null reply", { text: "null" }, "unexpected_reply"],
     ["a reply without a list", { body: { hitCount: 0 } }, "unexpected_reply"],
     ["a count without its notices", { body: { hitCount: 7, noticeList: [] } }, "unexpected_reply"],
+    ["an empty list, which the source never has", { body: { hitCount: 0, noticeList: [], maxHits: 1000 } }, "unexpected_reply"],
+    ["far fewer notices than it has", { body: reply(FILLER.slice(1)) }, "unexpected_reply"],
+    ["the same notice twice", { body: reply([...FILLER, FILLER[0]]) }, "unexpected_reply"],
+    ["more notices than one reply holds", { body: { ...list(), hitCount: MAX_NOTICES + 1 } }, "list_capped"],
     ["notices in another shape", { body: list({ name: "x" }) }, "unexpected_reply"],
-    ["notices that all have another status", { body: list(notice({ noticeStatus: "Live" }), notice({ noticeStatus: "Live" })) }, "unexpected_reply"],
-    ["notices that all have an unknown type", { body: list(notice({ noticeType: "Tender" })) }, "unexpected_reply"],
-    ["notices that all lack a description", { body: list(notice({ description: undefined }), notice({ description: "" })) }, "unexpected_reply"],
+    ["notices that all have another status", { body: reply(FILLER.map((n) => ({ ...n, noticeStatus: "Live" }))) }, "unexpected_reply"],
+    ["one notice of an unknown type", { body: list(notice(), notice({ noticeType: "Tender" })) }, "unexpected_reply"],
+    ...(["description", "noticeIdentifier", "organisationName", "cpvCodes", "regionText", "valueLow", "valueHigh", "publishedDate", "deadlineDate"] as const).map(
+      (field): [string, Parameters<typeof serve>[0], string] => [
+        `${field} under another name`,
+        { body: reply(FILLER.map(({ [field]: value, ...n }) => ({ ...n, [`${field}2`]: value }))) },
+        "unexpected_reply",
+      ],
+    ),
+    ...(
+      [
+        ["descriptions", { description: "" }],
+        ["buyers", { organisationName: null }],
+        ["CPV codes", { cpvCodes: "cleaning" }],
+        ["regions", { regionText: "" }],
+        ["values", { valueLow: "5000", valueHigh: "5000" }],
+        ["deadlines", { deadlineDate: "31/12/2027" }],
+      ] as [string, Out][]
+    ).map(([name, over]): [string, Parameters<typeof serve>[0], string] => [
+      `${name} that are all empty or unreadable`,
+      { body: reply(FILLER.map((n) => ({ ...n, ...over }))) },
+      "unexpected_reply",
+    ]),
   ];
   it.each(failures)("[upstream-failure] %s fails unbilled and never reads as no tenders", async (_name, reply, code) => {
     serve(reply);
@@ -636,12 +785,6 @@ describe("uk-tender-search", () => {
     expect(sent).toHaveLength(0);
   });
 
-  it("keeps search syntax out of the query", async () => {
-    serve({ body: list(notice()) });
-    await run({ keywords: 'cyber" title:* -security', match: "exact_phrase" });
-    expect(sent[0].criteria.keyword).toBe('"cyber title security"');
-  });
-
   describe("two forms of a word: plurals, -ing and -ed", () => {
     const joined = `tax/taxes box/boxes bus/buses gas/gases lens/lenses ev/evs gp/gps tree/trees church/churches glass/glasses
       tie/ties taxi/taxis fly/flies supply/supplies supply/supplied supply/supplying woman/women child/children house/housing
@@ -696,20 +839,36 @@ describe("uk-tender-search", () => {
       ["an accented domain", "a.sample@caf\u00e9.example"],
       ["'at' as a word", "sample at council.gov.uk"],
       ["'at' and 'dot'", "sample [at] council [dot] gov [dot] uk"],
+      ["(a) for @", "a.sample(a)council.gov.uk"],
+      ["an extension", "020 7946 0958 ext 12"],
+      ["a second number after a slash", "01632 960001 / 960002"],
+      ["a second number after 'or'", "01632 960001 or 960002"],
+      ["two numbers and a slash", "020 7946 0958 / 01632 960001".replace(" / ", "/")],
+      ["a space after every digit", "0 7 7 0 0 9 0 0 1 2 3"],
+      ["middle dots", "07700\u00b7900\u00b7123"],
+      ["dots", "07.700.900.123"],
+      ["underscores", "07700_900_123"],
+      ["a comma", "01632,960001"],
+      ["a colon", "01632:960001"],
+      ["the country code in brackets", "(+44) 1632 960001"],
+      ["the country code and dots", "+44.1632.960001"],
+      ["no area code", "7946 0958"],
+      ["a short free number", "0800 1111"],
     ];
     it.each(contacts)("%s: blanked, never matched, refused as a search", async (_name, contact) => {
-      expect(withoutContacts(`Call ${contact} today`)).toBe("Call [contact removed] today");
+      expect(withoutContacts(`Call ${contact} today`)).toMatch(/^Call \[contact removed\](?:\/\[contact removed\])? today$/);
+      const blanked = withoutContacts(`Call ${contact}`);
       serve({
         body: list(
-          notice({ title: `Lifts ${contact}`, organisationName: `Lifts ${contact}`, noticeIdentifier: contact, description: `Lifts ${contact}` }),
+          notice({ title: `Lifts, call ${contact}`, organisationName: `Lifts, call ${contact}`, noticeIdentifier: `Call ${contact}`, description: `Lifts, call ${contact}` }),
         ),
       });
       const { output } = await run({ keywords: "lifts" });
-      expect(output.notices[0]).toMatchObject({ title: "Lifts [contact removed]", buyer: "Lifts [contact removed]", reference: null });
-      for (const keywords of ["900123", "0958", "sample council"]) expect((await run({ keywords })).output.total_matches).toBe(0);
+      expect(output.notices[0]).toMatchObject({ title: `Lifts, ${blanked.replace("Call", "call")}`, buyer: `Lifts, ${blanked.replace("Call", "call")}`, reference: null });
+      for (const keywords of ["900123", "0958", "960001", "960002", "1111", "sample council"]) expect((await run({ keywords })).output.total_matches).toBe(0);
 
       sent.length = 0;
-      expect(((await failure({ keywords: contact })) as Error).message).toMatch(/not an email address or phone number/);
+      expect(((await failure({ keywords: `call ${contact}` })) as Error).message).toMatch(/not an email address or phone number/);
       expect(sent).toHaveLength(0);
     });
 
@@ -721,85 +880,108 @@ describe("uk-tender-search", () => {
       for (const text of [
         "Works \u2013 phase 2 \u00bd", "Opens 01/02/2026 12:00", "2019/S 061-140763", "DN 700/900 pipes", "Meet at St. Mary's", "Care at Home",
         "Apply at www.example.gov.uk", "Lot 44 1234", "ref 2024/0123", "PR012345", "Framework 2026-2030",
+        "Call 2026-2030", "Open call 01/02/2026", "Call for 100000 meals", "09.30 1/2/2026", "Lots 0, 1, 2, 3, 4", "\u00a30 - \u00a3100,000,000", "tender_561623/1634516",
       ]) {
         expect(withoutContacts(text)).toBe(text);
       }
     });
   });
 
-  describe("asking the source no more than needed", () => {
+  describe("one list for every caller", () => {
+    const MINUTE = 60_000;
     beforeEach(() => {
-      resetRequestsForTests();
+      resetListForTests();
       vi.useFakeTimers({ now: new Date("2026-12-23T12:00:00Z") });
     });
-    const settle = (p: Promise<unknown>) => p.then((v) => v, (e: unknown) => e);
+    const settle = (p: Promise<unknown>) => p.then((v) => v as { output: Out }, (e: unknown) => e as Error);
+    /** The source answers only when told to. */
+    const serveSlowly = () => {
+      const answer: ((body: unknown) => void)[] = [];
+      vi.stubGlobal("fetch", (_url: string, init: RequestInit) => {
+        sent.push({ url: _url, criteria: {}, size: 0, init });
+        return new Promise((done) => answer.push((body) => done(new Response(JSON.stringify(body)))));
+      });
+      return answer;
+    };
 
-    it("answers the same question from memory for five minutes, with the time it was read", async () => {
-      serve({ body: list(notice()) });
-      const first = await search({ keywords: "security" });
-      vi.setSystemTime(Date.now() + 299_000);
-      // Another limit or filter asks the source the same question.
-      const second = await search({ keywords: "security", limit: 5, region: "Wales" });
+    it("ten searches in a batch, five at a time, all answer from one read", async () => {
+      const answer = serveSlowly();
+      const words = Array.from({ length: 10 }, (_, i) => `word${i}`);
+      const results: Out[] = [];
+      let next = 0;
+      const batch = Promise.all(Array.from({ length: 5 }, async () => { while (next < words.length) results.push((await search({ keywords: words[next++] })).output); }));
+      await vi.advanceTimersByTimeAsync(8_000);
       expect(sent).toHaveLength(1);
-      expect(second.output.total_matches).toBe(1);
-      expect([first.provenance.fetched_at, second.provenance.fetched_at]).toEqual(["2026-12-23T12:00:00.000Z", "2026-12-23T12:00:00.000Z"]);
-      vi.setSystemTime(Date.now() + 2_000);
-      expect((await search({ keywords: "security" })).provenance.fetched_at).toBe("2026-12-23T12:05:01.000Z");
-      expect(sent).toHaveLength(2);
+      answer[0](list(notice({ title: "word7" })));
+      await batch;
+      expect(results).toHaveLength(10);
+      expect(results.filter((o) => o.result === "found").map((o) => o.query.keywords)).toEqual(["word7"]);
+      expect(sent).toHaveLength(1);
     });
 
-    it("keeps no failed answer, and few answers", async () => {
+    it("answers from the list for five minutes, then reads it again behind the answer", async () => {
+      serve({ body: list(notice()) });
+      await search({ keywords: "security" });
+      await vi.advanceTimersByTimeAsync(5 * MINUTE - 1);
+      expect((await search({ keywords: "other words" })).output.list_read_at).toBe("2026-12-23T12:00:00.000Z");
+      expect(sent).toHaveLength(1);
+
+      await vi.advanceTimersByTimeAsync(1);
+      const [a, b] = await Promise.all([search({ keywords: "security" }), search({ keywords: "cyber" })]);
+      expect([a.output.list_read_at, b.output.list_read_at, b.provenance.fetched_at]).toEqual(Array(3).fill("2026-12-23T12:00:00.000Z"));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(sent).toHaveLength(2);
+      expect((await search({ keywords: "security" })).output.list_read_at).toBe("2026-12-23T12:05:00.000Z");
+    });
+
+    it("[upstream-failure] sells a list for at most fifteen minutes, then fails unbilled", async () => {
+      serve({ body: list(notice()) });
+      await search({ keywords: "security" });
       serve({ status: 500, body: {} });
-      await settle(search({ keywords: "security" }));
-      serve({ body: list(notice()) });
-      for (let i = 0; i < 14; i++) {
-        vi.setSystemTime(Date.now() + 3_000);
-        await search({ keywords: `security word${i}` });
-      }
-      expect(sent).toHaveLength(15);
-      vi.setSystemTime(Date.now() + 3_000);
-      await search({ keywords: "security word13" });
-      expect(sent).toHaveLength(15);
-      await search({ keywords: "security word0" });
-      expect(sent).toHaveLength(16);
-    });
-
-    it("sends two callers' same question once", async () => {
-      serve({ body: list(notice()) });
-      const both = await Promise.all([search({ keywords: "security" }), search({ keywords: "security" })]);
-      expect(both.map((r) => r.output.total_matches)).toEqual([1, 1]);
-      expect(sent).toHaveLength(1);
-    });
-
-    it("starts requests three seconds apart, and refuses, unbilled, what would wait longer", async () => {
-      serve({ body: list(notice()) });
-      const [a, b, c] = ["one", "two", "three"].map((w) => settle(search({ keywords: w })));
-      expect(await c).toMatchObject({ code: "rate_budget_spent", ownBudget: true, retryAfterSeconds: 3 });
-      expect(outcomeFromError(await c)).toMatchObject({ billable: false, counts_against_capability: false });
-      await a;
-      expect(sent).toHaveLength(1);
-      await vi.advanceTimersByTimeAsync(2_900);
-      expect(sent).toHaveLength(1);
-      await vi.advanceTimersByTimeAsync(200);
-      expect(await b).toMatchObject({ output: { result: "not_found" } });
+      await vi.advanceTimersByTimeAsync(6 * MINUTE);
+      expect((await search({ keywords: "security" })).output.result).toBe("found");
+      await vi.advanceTimersByTimeAsync(1_000);
+      // One failed read, then the source is left alone for a minute.
+      await search({ keywords: "security" });
       expect(sent).toHaveLength(2);
+      await vi.advanceTimersByTimeAsync(MINUTE);
+      await search({ keywords: "security" });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(sent).toHaveLength(3);
+
+      vi.setSystemTime(new Date("2026-12-23T12:15:00Z"));
+      const err = await settle(search({ keywords: "security" }));
+      expect(err).toMatchObject({ code: "HTTP 500" });
+      expect(outcomeFromError(err)).toMatchObject({ billable: false, fault: "provider" });
     });
 
-    it("stops one busy caller after eight new searches in a minute, and not the next caller", async () => {
+    it("drops the list from memory after fifteen minutes, though nobody asks", async () => {
       serve({ body: list(notice()) });
-      const ask = (who: string, keywords: string) => settle(runAsCaller(who, () => search({ keywords })));
-      for (let i = 0; i < 8; i++) {
-        expect(await ask("busy", `word${i}`)).toHaveProperty("output");
-        vi.setSystemTime(Date.now() + 3_000);
-      }
-      const refused = await ask("busy", "word8");
-      expect(refused).toMatchObject({ code: "rate_budget_spent", ownBudget: true });
-      expect(outcomeFromError(refused)).toMatchObject({ billable: false, counts_against_capability: false });
-      expect(await ask("other", "word9")).toHaveProperty("output");
-      expect(await ask("busy", "word7")).toHaveProperty("output"); // kept, so nothing is sent
-      expect(sent).toHaveLength(9);
-      vi.setSystemTime(Date.now() + 60_000);
-      expect(await ask("busy", "word8")).toHaveProperty("output");
+      await search({ keywords: "security" });
+      await vi.advanceTimersByTimeAsync(15 * MINUTE - 1);
+      expect(holdsListForTests()).toBe(true);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(holdsListForTests()).toBe(false);
+    });
+
+    it("[upstream-failure] stops waiting after thirteen seconds, unbilled, and the next call has the list", async () => {
+      const answer = serveSlowly();
+      const slow = settle(search({ keywords: "security" }));
+      await vi.advanceTimersByTimeAsync(13_000);
+      const err = await slow;
+      expect(err).toMatchObject({ code: "list_being_read", retryable: false });
+      expect((err as Error).message).toContain("Retry in 10 seconds");
+      expect(outcomeFromError(err)).toMatchObject({ billable: false, fault: "provider" });
+      await vi.advanceTimersByTimeAsync(5_000);
+      answer[0](list(notice()));
+      await vi.advanceTimersByTimeAsync(0);
+      const { output } = await search({ keywords: "security" });
+      expect([output.result, output.list_read_at, sent.length]).toEqual(["found", "2026-12-23T12:00:00.000Z", 1]);
+    });
+
+    it("keeps no contact details in memory", async () => {
+      const text = searchableText(notice({ title: "Works, call 020 7946 0958", noticeIdentifier: "a.sample@example.com" }));
+      expect(JSON.stringify(text)).not.toMatch(/7946|0958|sample@|alex@|example\.com/);
     });
   });
 
@@ -814,7 +996,7 @@ describe("uk-tender-search", () => {
   });
 
   it("cleans long repeated text quickly", () => {
-    for (const piece of ["a", "a.", "1 ", "+", "(", "0 ", "€ ", "currency ", "a@"]) {
+    for (const piece of ["a", "a.", "1 ", "+", "(", "0 ", "0", "call ", "0. ", "€ ", "currency ", "a@"]) {
       const long = piece.repeat(100_000 / piece.length);
       const started = performance.now();
       searchableText({ title: long, description: long });

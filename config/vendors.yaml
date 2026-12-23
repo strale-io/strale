@@ -2803,7 +2803,7 @@ vendors:
       - state: evaluating
         date: 2026-12-23
         decision: unknown
-        reason: "Source of open UK tender notices for uk-tender-search, read per call without a key or account. The tool is not onboarded; this becomes active once it is."
+        reason: "Source of open UK tender notices for uk-tender-search, read when a caller asks and shared for minutes, without a key or account. The tool is not onboarded; this becomes active once it is."
     reevaluation_triggers: []
     verification:
       terms:

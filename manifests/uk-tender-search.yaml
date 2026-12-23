@@ -13,7 +13,7 @@ category: data-extraction
 cost_class: free_unlimited
 quota_window: none
 price_cents: 5
-avg_latency_ms: 4200
+avg_latency_ms: 8000
 is_free_tier: false
 input_schema:
   type: object
@@ -25,11 +25,11 @@ input_schema:
     keywords:
       type: string
       maxLength: 200
-      description: "Words to look for in the title, description, buyer and reference (e.g. school cleaning, or RM3764). Plurals and forms in -ing and -ed also match; other forms do not, so search cleaning as well as cleaner. Joined parts such as R&D stay together. IT is read as information technology. No email addresses, phone numbers or single letters."
+      description: "Words to look for in the title, description, buyer and reference (e.g. school cleaning, or RM3764). Plurals and forms in -ing and -ed also match; other forms do not, so search cleaning as well as cleaner. Joined parts such as R&D stay together. IT is read as information technology. Quotation marks, OR, NOT and * do nothing. No email addresses, phone numbers or single letters."
     match:
       type: string
       enum: [all_words, any_word, exact_phrase]
-      description: "How keywords must match. any_word also takes several forms of one word (cleaner cleaning). exact_phrase takes the words exactly as written, side by side. Default: all_words."
+      description: "How keywords must match. any_word also takes several forms of one word (cleaner cleaning). exact_phrase takes the words exactly as written, side by side; signs between them do not matter, and & is the same as and. Default: all_words."
     cpv_code:
       type: string
       description: "8-digit CPV code (e.g. 90910000, cleaning services). Narrower and wider codes also match; cpv_match says which."
@@ -44,7 +44,7 @@ input_schema:
     min_value_gbp:
       type: number
       minimum: 0
-      description: "Lowest contract value in pounds. Notices that state no value, or £1 or less, are left out and counted in left_out."
+      description: "Lowest contract value in pounds. Notices that state no value, or £1 or less, are left out and counted in left_out. So are those that state only the end that does not settle it, such as up to £12m when you ask for £10m at most."
     max_value_gbp:
       type: number
       minimum: 0
@@ -81,6 +81,7 @@ output_schema:
     result: found
     summary: "2 open tenders on Contracts Finder for the phrase \"cyber security\". The list holds the first 1; raise limit for more."
     total_matches: 2
+    matches_without_filters: 2
     matches_by_type:
       tender: 2
       early_engagement: 0
@@ -93,7 +94,6 @@ output_schema:
       deadline_not_stated: 0
       deadline_passed: 0
       only_some_words: 0
-      not_confirmed: 0
     notices:
       - notice_id: 4c8a6f7a-ea75-4463-b05a-a56c140a7582
         reference: RM3764.iii.
@@ -118,6 +118,8 @@ output_schema:
         regions_total: 12
         suitable_for_sme: true
         suitable_for_vcse: false
+    list_read_at: "2026-12-23T12:00:00.000Z"
+    open_notices_searched: 635
     coverage_note: "Covers notices open on Contracts Finder only. Find a Tender is not searched, and most UK notices under the Procurement Act 2023 are published there, so nothing found here does not mean there is no tender. Read the full notice on Contracts Finder, by its reference or title, before you act on it."
     attribution: "Contains public sector information licensed under the Open Government Licence v3.0. Source: Contracts Finder. Strale is not affiliated with or endorsed by the UK government."
   properties:
@@ -133,6 +135,9 @@ output_schema:
     total_matches:
       type: integer
       description: "Notices of the type asked for that match, whether or not all are returned. With keywords, each has the words in its title, description, buyer or reference."
+    matches_without_filters:
+      type: integer
+      description: "Notices of the type asked for that match the keywords, whatever the other filters say. With a cpv_code and no keywords, those that match the code. Those past their deadline are not counted."
     matches_by_type:
       type: object
       description: "The same search counted for every notice type, whatever notice_type was asked for."
@@ -147,14 +152,13 @@ output_schema:
       description: "True when matching notices are missing from the list."
     left_out:
       type: object
-      description: "Notices of the type asked for that were left out. The first three do not state the value in pounds, region or deadline you filter on, and may still fit. deadline_passed: still marked open after closing. only_some_words: hold some of the keywords, not all. not_confirmed: returned by Contracts Finder's own word rules, but the keywords were not found in them."
+      description: "Notices of the type asked for that were left out although nothing they state rules them out. The first three hold the keywords but do not state the value in pounds, region or deadline you filter on, or state only one end of the value; each is counted once, under the first of the three. deadline_passed: still marked open after closing. only_some_words: pass every filter but hold only some of the keywords."
       properties:
         value_not_stated: { type: integer }
         region_not_stated: { type: integer }
         deadline_not_stated: { type: integer }
         deadline_passed: { type: integer }
         only_some_words: { type: integer }
-        not_confirmed: { type: integer }
     notices:
       type: array
       description: "Notices with every keyword as typed come first, then other word forms; newest first within each. With a CPV code, notices with that code or a narrower one come before wider ones."
@@ -189,6 +193,12 @@ output_schema:
           regions_total: { type: integer }
           suitable_for_sme: { type: [boolean, "null"], description: "The buyer marked it suitable for small and medium-sized businesses." }
           suitable_for_vcse: { type: [boolean, "null"], description: "The buyer marked it suitable for voluntary and community organisations." }
+    list_read_at:
+      type: string
+      description: "When the list of open notices was read from Contracts Finder (ISO 8601), at most 15 minutes before the answer."
+    open_notices_searched:
+      type: integer
+      description: "How many open notices that list held, of every type."
     coverage_note:
       type: string
       description: "Which source was searched and which was not. Pass it on with the result."
@@ -202,7 +212,7 @@ maintenance_class: free-stable-api
 # Proposed; awaiting the founder. Not onboarded or listed before that answer.
 # Buyers write contact names, emails and phone numbers into the description,
 # which is read and searched. Emails and phone numbers are taken out before the
-# search and never returned. A person's name there can still be matched, and one
+# list is kept (15 minutes at most, in memory only) and are never returned. A person's name there can still be matched, and one
 # written in a title, buyer or reference is returned as published.
 processes_personal_data: true
 personal_data_categories:
@@ -248,11 +258,14 @@ output_field_reliability:
   result: guaranteed
   summary: guaranteed
   total_matches: guaranteed
+  matches_without_filters: guaranteed
   matches_by_type: guaranteed
   returned: guaranteed
   truncated: guaranteed
   left_out: guaranteed
   notices: guaranteed
+  list_read_at: guaranteed
+  open_notices_searched: guaranteed
   coverage_note: guaranteed
   attribution: guaranteed
 limitations:
@@ -284,11 +297,12 @@ limitations:
     category: accuracy
     severity: warning
     workaround: Search the other forms too, or list them with match set to any_word. Read matched_words on each notice.
-  - title: Counts can be lower than on Contracts Finder
+  - title: Counts differ from a search on Contracts Finder
     text: >-
-      Contracts Finder has word rules of its own and also searches emails and phone numbers. A notice is returned here only
-      when the keywords are found in its title, description, buyer or reference. The others are counted in left_out.
-    category: coverage
+      Contracts Finder joins words by rules of its own, such as electric with electricity and LED with lead, and also
+      searches emails and phone numbers. This tool reads its whole open list and does the matching itself, so the same
+      words can give fewer or more notices.
+    category: accuracy
     severity: info
   - title: Values of £1 or less are read as not stated
     text: >-
@@ -296,17 +310,17 @@ limitations:
       shown as null, and left out and counted when you filter by value.
     category: accuracy
     severity: info
-  - title: An answer can be five minutes old
+  - title: An answer can be 15 minutes old
     text: >-
-      The same question asked again within five minutes is answered from memory, so that Contracts Finder is not asked more
-      than needed. The answer's provenance gives the time it was read.
+      The list of open notices is kept for a few minutes and shared between callers, so that Contracts Finder is not asked
+      more than needed. After five minutes it is read again; after fifteen it is no longer used, and a call that cannot get
+      a new one fails and is not charged. list_read_at gives the time.
     category: freshness
     severity: info
   - title: IT is matched only in capitals
     text: >-
       The word IT, typed in any case, is read as information technology and matched where a notice writes IT or I.T. in
       capitals, outside its reference. A notice that writes it in lower case, or says only ICT or digital, is not found by it.
-      A search for IT alone reads every open notice and takes about ten seconds.
     category: accuracy
     severity: info
     workaround: Search also for ICT or digital, or use a CPV code such as 72000000 (IT services).
@@ -330,14 +344,20 @@ limitations:
     category: accuracy
     severity: info
     workaround: Set published_from.
-  - title: The source limits how often it can be asked
+  - title: The first call can be slow or need a retry
     text: >-
-      When Contracts Finder is asked too often it refuses requests for five minutes. To avoid that, searches start three
-      seconds apart and one caller can make eight new ones a minute. Calls refused for either reason are not charged, and
-      are never reported as no tenders.
+      When no recent list is at hand, the call waits for a new one, which took 5 to 11 seconds when tested. After 13 seconds
+      it fails, is not charged and says when to retry; the reading goes on, so the next call usually has it. Contracts
+      Finder refuses requests for five minutes when it is asked too often. No such failure is reported as no tenders.
     category: availability
     severity: info
     workaround: Retry after the time given in the error.
+  - title: It stops working at more than 1,000 open notices
+    text: >-
+      Contracts Finder gives at most 1,000 notices at a time; 635 were open on 2026-12-23. Should there be more, calls fail
+      and are not charged, because part of the list would hide tenders.
+    category: availability
+    severity: info
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
