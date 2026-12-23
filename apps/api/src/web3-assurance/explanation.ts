@@ -93,7 +93,7 @@ const EXPLAINERS: Record<string, ExplainerSpec> = {
     severity: REVIEW,
     why: (e) => {
       const incidents = e.incidents as Record<string, unknown> | undefined;
-      return `Protocol has ${incidents?.count ?? "≥3"} documented incidents in DefiLlama Hacks DB. Pattern suggests structural rather than incidental security weakness.`;
+      return `Protocol has ${incidents?.count ?? "≥3"} documented incidents in the incident data checked. Pattern suggests structural rather than incidental security weakness.`;
     },
   },
   PROTOCOL_NOT_INDEXED: {
@@ -101,7 +101,7 @@ const EXPLAINERS: Record<string, ExplainerSpec> = {
     evidence_keys: ["found", "note"],
     severity: REVIEW,
     why: () =>
-      "Protocol target not found in DefiLlama. Treat as unknown rather than safe — DefiLlama indexes most protocols above $1M TVL, so absence implies either very small TVL, very new, or untracked.",
+      "Protocol target not found in the protocol data checked. Treat as unknown rather than safe: it may be very small, very new, or untracked.",
   },
 
   MIXER_SANCTIONED: {

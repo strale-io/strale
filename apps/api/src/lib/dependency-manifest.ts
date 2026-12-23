@@ -71,6 +71,10 @@ export interface DependencyProvider {
   replacedFrom?: string;
   migratedAt?: string;
   retired?: boolean;
+  /** Kept on record but not called: every capability it serves is paused, and
+   *  its terms do not cover our use, so it is not probed either. Unlike
+   *  `retired`, the paused executors may still name its baseUrl. */
+  held?: boolean;
 }
 
 export const PROVIDERS: DependencyProvider[] = [
@@ -511,6 +515,8 @@ export const PROVIDERS: DependencyProvider[] = [
       "protocol-tvl-lookup", "protocol-fees-lookup", "stablecoin-flow-check",
     ],
     tier: "free",
+    // Paused 2026-12-23 (Petter, block 0189): its terms do not cover our use.
+    held: true,
   },
   {
     name: "etherscan",
@@ -842,9 +848,9 @@ export const CAPABILITY_OVERRIDES: Record<string, { required_region?: string; no
   },
 };
 
-/** Returns only active (non-retired) providers */
+/** Returns only active providers: not retired, not held */
 export function getActiveProviders(): DependencyProvider[] {
-  return PROVIDERS.filter((p) => !p.retired);
+  return PROVIDERS.filter((p) => !p.retired && !p.held);
 }
 
 /** Returns only retired providers */
