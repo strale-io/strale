@@ -17,8 +17,10 @@ import {
   outcomeFromError,
   outcomeFromGate,
   outcomeFromOutput,
+  shouldCountAgainstCapability,
   SUMMARY_TOOLS,
   transactionStatusFor,
+  UnbillableOutputError,
 } from "./execution-outcome.js";
 import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
 import { SOLUTIONS } from "../db/solution-catalogue.js";
@@ -353,6 +355,48 @@ describe("error classification drives retry and blame", () => {
     for (const e of [new Error("x"), "a string", null, { weird: true }]) {
       expect(outcomeFromError(e).billable).toBe(false);
     }
+  });
+});
+
+describe("a failure on inputs outside the tool's declared schema does not count against it", () => {
+  const inputSchema = { type: "object", required: ["name"], properties: { name: { type: "string" } } };
+  const mismatch = { inputSchema, inputs: { name: 1 } };
+  const match = { inputSchema, inputs: { name: "a" } };
+  const internal = new TypeError("Cannot read properties of undefined (reading 'rows')");
+
+  it("an internal failure becomes the caller's input, unbilled", () => {
+    expect(outcomeFromError(internal, mismatch)).toMatchObject({
+      success: false, failure_class: "caller_input_invalid", fault: "caller", billable: false, retryable: false, counts_against_capability: false,
+    });
+    expect(shouldCountAgainstCapability(internal, mismatch)).toBe(false);
+  });
+
+  it("an upstream failure keeps its class and its retry advice", () => {
+    expect(outcomeFromError(new Error("registry returned HTTP 503"), mismatch)).toMatchObject({
+      failure_class: "provider_unavailable", fault: "provider", retryable: true, counts_against_capability: false,
+    });
+  });
+
+  it("an unusable answer does not count either", () => {
+    const outcome = outcomeFromOutput("x", { error: "no" }, mismatch);
+    expect(outcome).toMatchObject({ failure_class: "output_unusable", billable: false, counts_against_capability: false });
+    const thrown = new UnbillableOutputError("x", outcome.output_assessment!, "no");
+    expect(shouldCountAgainstCapability(thrown, mismatch)).toBe(false);
+    expect(shouldCountAgainstCapability(thrown, match)).toBe(true);
+  });
+
+  it.each([
+    ["inputs that match", match],
+    ["a tool without a schema", { inputSchema: null, inputs: { name: 1 } }],
+    ["a schema that cannot be used", { inputSchema: { type: "no-such-type" }, inputs: { name: 1 } }],
+    ["a caller that passes no call", undefined],
+  ])("%s: counted as before", (_name, call) => {
+    expect(outcomeFromError(internal, call)).toEqual(outcomeFromError(internal));
+    expect(shouldCountAgainstCapability(internal, call)).toBe(true);
+  });
+
+  it("a good answer stays billable whatever the inputs were", () => {
+    expect(outcomeFromOutput("x", { answer: 1 }, mismatch)).toEqual(outcomeFromOutput("x", { answer: 1 }));
   });
 });
 

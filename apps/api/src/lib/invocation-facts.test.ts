@@ -526,9 +526,9 @@ describe("no serving path may skip the fact", () => {
     // solution-executor was already pinned; do.ts and x402 were not. Same shape
     // as five earlier findings -- one writer file guarded, the next one not.
     const doRoute = readFileSync(join(SRC, "lib/do/dispatch.ts"), "utf8");
-    expect(doRoute).toContain("outcome: outcomeFromOutput(capability.slug, result?.output)");
+    expect(doRoute).toContain("outcome: outcomeFromOutput(capability.slug, result?.output, { inputSchema: capability.inputSchema, inputs: input }),");
     const x402 = readFileSync(join(SRC, "routes/x402-gateway-v2.ts"), "utf8");
-    expect(x402).toContain("outcome: outcomeFromOutput(cap.slug, result.output)");
+    expect(x402).toContain("outcome: outcomeFromOutput(cap.slug, result.output, { inputSchema: cap.inputSchema, inputs }),");
   });
 });
 
