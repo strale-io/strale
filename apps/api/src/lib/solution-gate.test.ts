@@ -89,14 +89,23 @@ describe("gateTrips", () => {
 });
 
 describe("the catalogue's use of gates", () => {
-  it("gates page-seo-check on reachability, and nothing else yet", () => {
+  it("gates page-seo-check and website-launch-check on reachability, and nothing else yet", () => {
     const gated = SOLUTIONS.filter((s) => s.steps.some((st) => st.gateCondition));
-    expect(gated.map((s) => s.slug)).toEqual(["page-seo-check"]);
+    expect(gated.map((s) => s.slug)).toEqual(["page-seo-check", "website-launch-check"]);
 
     const step = SOLUTIONS.find((s) => s.slug === "page-seo-check")!.steps
       .find((st) => st.gateCondition)!;
     expect(step.capabilitySlug).toBe("url-health-check");
     expect(step.gateCondition).toMatchObject({ field: "is_up", equals: false });
+
+    // Its first step only, uptime-check, which answers status "down" when no
+    // HTTP response came back at all.
+    const launch = SOLUTIONS.find((s) => s.slug === "website-launch-check")!.steps
+      .filter((st) => st.gateCondition);
+    expect(launch).toHaveLength(1);
+    expect(launch[0].capabilitySlug).toBe("uptime-check");
+    expect(launch[0].stepOrder).toBe(1);
+    expect(launch[0].gateCondition).toMatchObject({ field: "status", equals: "down" });
   });
 
   it("only ever gates on a step that runs before the ones it protects", () => {

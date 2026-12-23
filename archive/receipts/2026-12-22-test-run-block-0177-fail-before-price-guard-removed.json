@@ -1,0 +1,307 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "1bf5f386a21ec67987d49b69bc3d8d4e586f793f"
+  },
+  "at": "2026-12-22T23:53:40.322Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/b0177-before2.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 20,
+    "numPassedTests": 19,
+    "numFailedTests": 1,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797983534807,
+    "success": false
+  },
+  "topic": "block-0177-fail-before-price-guard-removed",
+  "raw": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 20,
+    "numPassedTests": 19,
+    "numFailedTests": 1,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797983534807,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "block 0177 frozen literals"
+            ],
+            "fullName": "block 0177 frozen literals equal the catalogue entry in the columns the seed writes",
+            "status": "passed",
+            "title": "equal the catalogue entry in the columns the seed writes",
+            "duration": 3.586873999999625,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 frozen literals"
+            ],
+            "fullName": "block 0177 frozen literals is registered, after 0175, as every_boot (a waiting return is not completion)",
+            "status": "passed",
+            "title": "is registered, after 0175, as every_boot (a waiting return is not completion)",
+            "duration": 0.9729350000002341,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 against the real schema"
+            ],
+            "fullName": "block 0177 against the real schema inserts the bundle and its eight steps, gate included, on x402, and records the ledger",
+            "status": "passed",
+            "title": "inserts the bundle and its eight steps, gate included, on x402, and records the ledger",
+            "duration": 2623.5923250000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 against the real schema"
+            ],
+            "fullName": "block 0177 against the real schema acts once: a second boot is a no-op, and a later delisting or deletion is not undone",
+            "status": "passed",
+            "title": "acts once: a second boot is a no-op, and a later delisting or deletion is not undone",
+            "duration": 1656.080027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 against the real schema"
+            ],
+            "fullName": "block 0177 against the real schema waits while a component is missing, then inserts once it exists",
+            "status": "passed",
+            "title": "waits while a component is missing, then inserts once it exists",
+            "duration": 1770.7737580000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 against the real schema"
+            ],
+            "fullName": "block 0177 against the real schema waits while a component is hidden",
+            "status": "passed",
+            "title": "waits while a component is hidden",
+            "duration": 1685.8172959999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 against the real schema"
+            ],
+            "fullName": "block 0177 against the real schema waits while a component is validating (dark onboarding)",
+            "status": "passed",
+            "title": "waits while a component is validating (dark onboarding)",
+            "duration": 1443.9781719999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 against the real schema"
+            ],
+            "fullName": "block 0177 against the real schema waits while a component is suspended",
+            "status": "passed",
+            "title": "waits while a component is suspended",
+            "duration": 1361.380384,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 against the real schema"
+            ],
+            "fullName": "block 0177 against the real schema waits while a component is inactive",
+            "status": "passed",
+            "title": "waits while a component is inactive",
+            "duration": 1586.536795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 against the real schema"
+            ],
+            "fullName": "block 0177 against the real schema treats a probation component as servable, as the solution executor does",
+            "status": "passed",
+            "title": "treats a probation component as servable, as the solution executor does",
+            "duration": 1500.2242370000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 against the real schema"
+            ],
+            "fullName": "block 0177 against the real schema leaves x402 off when a sibling web bundle is off x402",
+            "status": "passed",
+            "title": "leaves x402 off when a sibling web bundle is off x402",
+            "duration": 1463.426331999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 against the real schema"
+            ],
+            "fullName": "block 0177 against the real schema leaves a hand-seeded row exactly as it is and records the ledger",
+            "status": "passed",
+            "title": "leaves a hand-seeded row exactly as it is and records the ledger",
+            "duration": 1627.338767000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 part 2: list keyword-rank-batch, against the real schema"
+            ],
+            "fullName": "block 0177 part 2: list keyword-rank-batch, against the real schema waits, writing nothing, until onboarding has created the row",
+            "status": "passed",
+            "title": "waits, writing nothing, until onboarding has created the row",
+            "duration": 1631.7279709999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 part 2: list keyword-rank-batch, against the real schema"
+            ],
+            "fullName": "block 0177 part 2: list keyword-rank-batch, against the real schema lists the dark onboarding row once, with its promotion event, and binds no Date or Buffer",
+            "status": "passed",
+            "title": "lists the dark onboarding row once, with its promotion event, and binds no Date or Buffer",
+            "duration": 1827.0804900000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 part 2: list keyword-rank-batch, against the real schema"
+            ],
+            "fullName": "block 0177 part 2: list keyword-rank-batch, against the real schema leaves a row that is already visible untouched, and records the ledger",
+            "status": "passed",
+            "title": "leaves a row that is already visible untouched, and records the ledger",
+            "duration": 1903.6988810000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 part 2: list keyword-rank-batch, against the real schema"
+            ],
+            "fullName": "block 0177 part 2: list keyword-rank-batch, against the real schema leaves a row that is suspended untouched, and records the ledger",
+            "status": "passed",
+            "title": "leaves a row that is suspended untouched, and records the ledger",
+            "duration": 1671.3545230000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 part 2: list keyword-rank-batch, against the real schema"
+            ],
+            "fullName": "block 0177 part 2: list keyword-rank-batch, against the real schema leaves a row that is inactive untouched, and records the ledger",
+            "status": "passed",
+            "title": "leaves a row that is inactive untouched, and records the ledger",
+            "duration": 1582.9910399999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 part 2: list keyword-rank-batch, against the real schema"
+            ],
+            "fullName": "block 0177 part 2: list keyword-rank-batch, against the real schema leaves a row that is deactivated with a reason untouched, and records the ledger",
+            "status": "passed",
+            "title": "leaves a row that is deactivated with a reason untouched, and records the ledger",
+            "duration": 2052.723868000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 part 2: list keyword-rank-batch, against the real schema"
+            ],
+            "fullName": "block 0177 part 2: list keyword-rank-batch, against the real schema leaves a row that is repriced untouched, and records the ledger",
+            "status": "failed",
+            "title": "leaves a row that is repriced untouched, and records the ledger",
+            "duration": 2312.737677000001,
+            "failureMessages": [
+              "AssertionError: expected 'website-launch-check: waiting, compon…' to match /keyword-rank-batch: exists but not in…/\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/lib/startup-migration-0177.pglite.test.ts:318:23\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 part 2: list keyword-rank-batch, against the real schema"
+            ],
+            "fullName": "block 0177 part 2: list keyword-rank-batch, against the real schema runs both parts in one boot, each to its own ledger key",
+            "status": "passed",
+            "title": "runs both parts in one boot, each to its own ledger key",
+            "duration": 2382.610158000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797983538310,
+        "endTime": 1797983570406.61,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/lib/startup-migration-0177.pglite.test.ts"
+      }
+    ]
+  }
+}

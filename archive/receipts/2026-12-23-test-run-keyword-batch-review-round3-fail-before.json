@@ -1,0 +1,603 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "e57c161a3541efd76c078f21ee8a129612106629"
+  },
+  "at": "2026-12-23T00:39:06.842Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r3-fail-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 7,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 40,
+    "numPassedTests": 26,
+    "numFailedTests": 14,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797986252735,
+    "success": false
+  },
+  "topic": "keyword-batch-review-round3-fail-before",
+  "raw": {
+    "numTotalTestSuites": 7,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 40,
+    "numPassedTests": 26,
+    "numFailedTests": 14,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797986252735,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects no keywords without fetching",
+            "status": "passed",
+            "title": "rejects no keywords without fetching",
+            "duration": 8.730706000000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects empty array without fetching",
+            "status": "passed",
+            "title": "rejects empty array without fetching",
+            "duration": 0.9223610000001372,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a one-character keyword without fetching",
+            "status": "passed",
+            "title": "rejects a one-character keyword without fetching",
+            "duration": 0.7990819999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects an empty entry without fetching",
+            "status": "passed",
+            "title": "rejects an empty entry without fetching",
+            "duration": 0.38239400000020396,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a non-string entry without fetching",
+            "status": "passed",
+            "title": "rejects a non-string entry without fetching",
+            "duration": 0.9983210000000327,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a non-array, non-string value without fetching",
+            "status": "passed",
+            "title": "rejects a non-array, non-string value without fetching",
+            "duration": 0.7372450000000299,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects eleven distinct keywords without fetching",
+            "status": "passed",
+            "title": "rejects eleven distinct keywords without fetching",
+            "duration": 0.6020479999999679,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a huge raw list without fetching",
+            "status": "passed",
+            "title": "rejects a huge raw list without fetching",
+            "duration": 0.36485400000015034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects no domain without fetching",
+            "status": "passed",
+            "title": "rejects no domain without fetching",
+            "duration": 1.1885420000000977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a bare public suffix without fetching",
+            "status": "passed",
+            "title": "rejects a bare public suffix without fetching",
+            "duration": 0.7976800000001276,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a bare name without fetching",
+            "status": "passed",
+            "title": "rejects a bare name without fetching",
+            "duration": 0.4504770000000917,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a bad country without fetching",
+            "status": "passed",
+            "title": "rejects a bad country without fetching",
+            "duration": 0.7615970000001653,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a bad depth without fetching",
+            "status": "passed",
+            "title": "rejects a bad depth without fetching",
+            "duration": 0.8624519999998483,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a missing key before fetching",
+            "status": "passed",
+            "title": "rejects a missing key before fetching",
+            "duration": 0.6076709999999821,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "parseBatchKeywords"
+            ],
+            "fullName": "keyword-rank-batch parseBatchKeywords de-duplicates ignoring case and spacing, keeping the first spelling",
+            "status": "passed",
+            "title": "de-duplicates ignoring case and spacing, keeping the first spelling",
+            "duration": 1.040651999999909,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "parseBatchKeywords"
+            ],
+            "fullName": "keyword-rank-batch parseBatchKeywords splits a string on commas and new lines and skips blank pieces",
+            "status": "passed",
+            "title": "splits a string on commas and new lines and skips blank pieces",
+            "duration": 0.6436419999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "parseBatchKeywords"
+            ],
+            "fullName": "keyword-rank-batch parseBatchKeywords counts the cap after de-duplication",
+            "status": "passed",
+            "title": "counts the cap after de-duplication",
+            "duration": 1.0366879999999128,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch answers every keyword with the single tool's logic and one search each",
+            "status": "passed",
+            "title": "answers every keyword with the single tool's logic and one search each",
+            "duration": 46.08658300000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch matches the single-keyword tool's answer for the same SERP",
+            "status": "passed",
+            "title": "matches the single-keyword tool's answer for the same SERP",
+            "duration": 1.788094000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch keeps at most 5 Serper searches in flight",
+            "status": "passed",
+            "title": "keeps at most 5 Serper searches in flight",
+            "duration": 14.364495000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch retries a keyword once on a transient upstream error and still bills a complete answer",
+            "status": "passed",
+            "title": "retries a keyword once on a transient upstream error and still bills a complete answer",
+            "duration": 1.643282999999883,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch throws (unbilled) and names the failed keyword by position when one stays unanswered",
+            "status": "failed",
+            "title": "throws (unbilled) and names the failed keyword by position when one stays unanswered",
+            "duration": 5.137784000000011,
+            "failureMessages": [
+              "AssertionError: expected 'Upstream unavailable: Serper Google s…' to match /1 of 2 keyword lookups were not answe…/\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/capabilities/keyword-rank-batch.test.ts:218:38\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1)"
+            ],
+            "fullName": "keyword-rank-batch the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1) a Serper 503 on \"301 redirect\" classifies as transient and reaches the breaker",
+            "status": "failed",
+            "title": "a Serper 503 on \"301 redirect\" classifies as transient and reaches the breaker",
+            "duration": 3.2310600000000704,
+            "failureMessages": [
+              "AssertionError: expected 'Upstream unavailable: Serper Google s…' not to contain '301 redirect'\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/capabilities/keyword-rank-batch.test.ts:257:27\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1)"
+            ],
+            "fullName": "keyword-rank-batch the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1) a Serper 503 on \"404 page design\" classifies as transient and reaches the breaker",
+            "status": "failed",
+            "title": "a Serper 503 on \"404 page design\" classifies as transient and reaches the breaker",
+            "duration": 1.8178669999999784,
+            "failureMessages": [
+              "AssertionError: expected 'Upstream unavailable: Serper Google s…' not to contain '404 page design'\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/capabilities/keyword-rank-batch.test.ts:257:27\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1)"
+            ],
+            "fullName": "keyword-rank-batch the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1) a Serper 503 on \"403 forbidden error\" classifies as transient and reaches the breaker",
+            "status": "failed",
+            "title": "a Serper 503 on \"403 forbidden error\" classifies as transient and reaches the breaker",
+            "duration": 1.8176300000000083,
+            "failureMessages": [
+              "AssertionError: expected 'Upstream unavailable: Serper Google s…' not to contain '403 forbidden error'\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/capabilities/keyword-rank-batch.test.ts:257:27\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1)"
+            ],
+            "fullName": "keyword-rank-batch the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1) a Serper 503 on \"page not found fix\" classifies as transient and reaches the breaker",
+            "status": "failed",
+            "title": "a Serper 503 on \"page not found fix\" classifies as transient and reaches the breaker",
+            "duration": 1.6448370000000523,
+            "failureMessages": [
+              "AssertionError: expected 'Upstream unavailable: Serper Google s…' not to contain 'page not found fix'\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/capabilities/keyword-rank-batch.test.ts:257:27\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1)"
+            ],
+            "fullName": "keyword-rank-batch the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1) a Serper 503 on \"410 gone status\" classifies as transient and reaches the breaker",
+            "status": "failed",
+            "title": "a Serper 503 on \"410 gone status\" classifies as transient and reaches the breaker",
+            "duration": 1.9852959999998347,
+            "failureMessages": [
+              "AssertionError: expected 'Upstream unavailable: Serper Google s…' not to contain '410 gone status'\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/capabilities/keyword-rank-batch.test.ts:257:27\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1)"
+            ],
+            "fullName": "keyword-rank-batch the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1) a Serper 503 on \"api key is required\" classifies as transient and reaches the breaker",
+            "status": "failed",
+            "title": "a Serper 503 on \"api key is required\" classifies as transient and reaches the breaker",
+            "duration": 1.237243000000035,
+            "failureMessages": [
+              "AssertionError: expected 'Upstream unavailable: Serper Google s…' not to contain 'api key is required'\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/capabilities/keyword-rank-batch.test.ts:257:27\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1)"
+            ],
+            "fullName": "keyword-rank-batch the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1) the same holds for a full batch of them with mixed failures",
+            "status": "failed",
+            "title": "the same holds for a full batch of them with mixed failures",
+            "duration": 2.0198639999998704,
+            "failureMessages": [
+              "AssertionError: expected 'Upstream unavailable: Serper Google s…' not to contain '404 page design'\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/capabilities/keyword-rank-batch.test.ts:272:62\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1)"
+            ],
+            "fullName": "keyword-rank-batch the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1) the opaque-redirect refusal does not carry the caller's domain into the message",
+            "status": "failed",
+            "title": "the opaque-redirect refusal does not carry the caller's domain into the message",
+            "duration": 4.251275999999962,
+            "failureMessages": [
+              "AssertionError: expected 'Upstream unavailable: Serper Google s…' not to contain '404-not-found'\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/capabilities/keyword-rank-batch.test.ts:294:27\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "a call spends at most its keyword count plus two searches (review round 3, L1)"
+            ],
+            "fullName": "keyword-rank-batch a call spends at most its keyword count plus two searches (review round 3, L1) ten keywords that all need a retry cost at most 12 searches",
+            "status": "failed",
+            "title": "ten keywords that all need a retry cost at most 12 searches",
+            "duration": 2.660278000000062,
+            "failureMessages": [
+              "AssertionError: expected 20 to be less than or equal to 12\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/capabilities/keyword-rank-batch.test.ts:314:36\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "a call spends at most its keyword count plus two searches (review round 3, L1)"
+            ],
+            "fullName": "keyword-rank-batch a call spends at most its keyword count plus two searches (review round 3, L1) two keywords that need a retry share the budget and the call still answers",
+            "status": "passed",
+            "title": "two keywords that need a retry share the budget and the call still answers",
+            "duration": 2.0719249999999647,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "a call spends at most its keyword count plus two searches (review round 3, L1)"
+            ],
+            "fullName": "keyword-rank-batch a call spends at most its keyword count plus two searches (review round 3, L1) a third keyword needing a retry, once the two are spent, counts as failed",
+            "status": "failed",
+            "title": "a third keyword needing a retry, once the two are spent, counts as failed",
+            "duration": 22.184653000000026,
+            "failureMessages": [
+              "TypeError: Cannot read properties of null (reading 'message')\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/capabilities/keyword-rank-batch.test.ts:345:31\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch throws an error the rail's whole-call retry does not repeat (review F1)",
+            "status": "failed",
+            "title": "throws an error the rail's whole-call retry does not repeat (review F1)",
+            "duration": 2.6951739999999518,
+            "failureMessages": [
+              "AssertionError: expected 'Upstream unavailable: Serper Google s…' to match /keyword 4: Serper returned HTTP 503/\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/capabilities/keyword-rank-batch.test.ts:367:38\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch does not retry a keyword once another keyword has definitely failed (review F5)",
+            "status": "passed",
+            "title": "does not retry a keyword once another keyword has definitely failed (review F5)",
+            "duration": 21.859689000000117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch does not retry an error that a retry cannot fix",
+            "status": "passed",
+            "title": "does not retry an error that a retry cannot fix",
+            "duration": 0.9035049999999956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch starts no further searches once a keyword has definitely failed",
+            "status": "failed",
+            "title": "starts no further searches once a keyword has definitely failed",
+            "duration": 12.878038999999944,
+            "failureMessages": [
+              "Error: expected [Function] to throw error matching /keywords 6, 7, 8, 9 and 10: not searc…/ but got 'Upstream unavailable: Serper Google s…'\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/capabilities/keyword-rank-batch.test.ts:408:62\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch refuses, like the single tool, when an opaque position could be the domain",
+            "status": "failed",
+            "title": "refuses, like the single tool, when an opaque position could be the domain",
+            "duration": 2.4247700000000805,
+            "failureMessages": [
+              "Error: expected [Function] to throw error matching /keyword 1: Google result positions co…/ but got 'Upstream unavailable: Serper Google s…'\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/capabilities/keyword-rank-batch.test.ts:428:78\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "manifest (offline onboarding gates; the DB-backed ones run at onboarding)"
+            ],
+            "fullName": "keyword-rank-batch manifest (offline onboarding gates; the DB-backed ones run at onboarding) passes the authoring and structural gates",
+            "status": "passed",
+            "title": "passes the authoring and structural gates",
+            "duration": 1.5821750000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "manifest (offline onboarding gates; the DB-backed ones run at onboarding)"
+            ],
+            "fullName": "keyword-rank-batch manifest (offline onboarding gates; the DB-backed ones run at onboarding) schemas accept the fixtures and describe the executor's real output",
+            "status": "passed",
+            "title": "schemas accept the fixtures and describe the executor's real output",
+            "duration": 35.502173000000084,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797986253972,
+        "endTime": 1797986254186.5022,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/capabilities/keyword-rank-batch.test.ts"
+      }
+    ]
+  }
+}

@@ -229,6 +229,7 @@
       "brand-mention-search",
       "google-news-search",
       "google-search",
+      "keyword-rank-batch",
       "keyword-rank-check",
       "serp-analyze",
       "serp-related-questions"

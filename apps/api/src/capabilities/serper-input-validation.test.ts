@@ -25,6 +25,7 @@ import { getExecutor, type CapabilityInput } from "./index.js";
 import "./google-search.js";
 import "./serp-analyze.js";
 import "./keyword-rank-check.js";
+import "./keyword-rank-batch.js";
 
 /** Minimum valid input per capability, before `country` is layered on. */
 const CAPABILITIES: Array<{ slug: string; baseInput: CapabilityInput }> = [
@@ -33,6 +34,10 @@ const CAPABILITIES: Array<{ slug: string; baseInput: CapabilityInput }> = [
   {
     slug: "keyword-rank-check",
     baseInput: { domain: "example.com", keyword: "phone contact" },
+  },
+  {
+    slug: "keyword-rank-batch",
+    baseInput: { domain: "example.com", keywords: ["phone contact"] },
   },
 ];
 
@@ -51,6 +56,26 @@ const ACCEPTED = ["mx", "MX", "MEX", "484", "Mexico", "uk", "SE"];
 
 let fetchSpy: ReturnType<typeof vi.fn>;
 let originalKey: string | undefined;
+
+/**
+ * The call got past validation and died at the fetch spy. keyword-rank-batch
+ * keeps upstream text out of its message, because /v1/do hands that message
+ * to the circuit breaker (review of PR #1260, round 3), and carries each
+ * keyword's raw error as `failedKeywords[].detail` instead (a non-enumerable
+ * property since round 6, read here by name); the single tools surface it in
+ * the message.
+ */
+async function expectFetchBoundary(call: Promise<unknown>): Promise<void> {
+  const error = await call.then(
+    () => {
+      throw new Error("expected the call to reject at the fetch spy");
+    },
+    (e: unknown) => e,
+  );
+  const failed = (error as { failedKeywords?: Array<{ detail?: string }> }).failedKeywords ?? [];
+  const texts = [(error as Error).message, ...failed.map((f) => f.detail ?? "")];
+  expect(texts.some((t) => /fetch called/.test(t)), texts.join(" | ")).toBe(true);
+}
 
 beforeEach(() => {
   fetchSpy = vi.fn(() => {
@@ -88,9 +113,7 @@ describe.each(CAPABILITIES)("$slug — country validation", ({ slug, baseInput }
     // The spy throws, so the call rejects either way — what distinguishes a
     // pass is *which* error surfaces. An accepted country must get past
     // validation and die at the fetch boundary instead.
-    await expect(
-      run({ ...baseInput, country }, {} as never),
-    ).rejects.toThrow(/fetch called/);
+    await expectFetchBoundary(run({ ...baseInput, country }, {} as never));
 
     expect(fetchSpy).toHaveBeenCalledOnce();
   });
@@ -110,7 +133,7 @@ describe("gl parameter", () => {
     input: CapabilityInput,
   ): Promise<Record<string, unknown>> {
     fetchSpy.mockClear();
-    await expect(run!(input, {} as never)).rejects.toThrow(/fetch called/);
+    await expectFetchBoundary(run!(input, {} as never));
     return JSON.parse(fetchSpy.mock.calls[0][1].body as string);
   }
 
@@ -173,9 +196,7 @@ describe("language validation", () => {
 
     it("sends a valid tag through to hl, lowercased", async () => {
       const run = getExecutor(slug)!;
-      await expect(
-        run({ ...baseInput, language: "pt-BR" }, {} as never),
-      ).rejects.toThrow(/fetch called/);
+      await expectFetchBoundary(run({ ...baseInput, language: "pt-BR" }, {} as never));
 
       const body = JSON.parse(fetchSpy.mock.calls[0][1].body as string);
       expect(body.hl).toBe("pt-br");
@@ -184,9 +205,7 @@ describe("language validation", () => {
 
   it("google-search omits hl entirely when no language is given", async () => {
     const run = getExecutor("google-search")!;
-    await expect(
-      run({ query: "phone contact" }, {} as never),
-    ).rejects.toThrow(/fetch called/);
+    await expectFetchBoundary(run({ query: "phone contact" }, {} as never));
 
     const body = JSON.parse(fetchSpy.mock.calls[0][1].body as string);
     expect(body).not.toHaveProperty("hl");
@@ -196,7 +215,7 @@ describe("language validation", () => {
     "$slug defaults to hl=en when no language is given",
     async ({ slug, baseInput }) => {
       const run = getExecutor(slug)!;
-      await expect(run(baseInput, {} as never)).rejects.toThrow(/fetch called/);
+      await expectFetchBoundary(run(baseInput, {} as never));
 
       const body = JSON.parse(fetchSpy.mock.calls[0][1].body as string);
       expect(body.hl).toBe("en");
