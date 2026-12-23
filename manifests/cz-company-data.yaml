@@ -2,8 +2,18 @@ slug: cz-company-data
 name: "Czech Company Data"
 description: "Look up a Czech company in ARES, the Ministry of Finance register, by IČO or company name."
 category: company-data
-cost_class: paid_prepaid
-quota_window: none
+# The registry lookup is free. The paid step (a Claude call) runs only when the
+# input is free text; a registration number skips it, and lib/paid-call-guard.ts
+# refuses it inside a test run (free-registry-number-path.test.ts).
+# ARES may restrict access above 500 queries a minute or when the same queries
+# are repeated; quota_cap is our own daily ceiling, far below that.
+cost_class: free_quota
+quota_window: daily
+quota_cap: 600
+known_rate_limit:
+  value: 500
+  unit: per_minute
+  source_url: https://mf.gov.cz/cs/ministerstvo/informacni-systemy/ares
 price_cents: 5
 is_free_tier: false
 data_source: ARES (Czech Ministry of Finance)
@@ -94,42 +104,59 @@ personal_data_categories:
   - professional
 test_fixtures:
   known_answer:
-    input:
-      ico: "00177041"
-    expected_fields:
-      - field: ico
-        operator: not_null
-        reliability: guaranteed
-      - field: company_name
-        operator: not_null
-        reliability: guaranteed
-      - field: address
-        operator: not_null
-        reliability: guaranteed
-      - field: legal_form_code
-        operator: not_null
-        reliability: guaranteed
-      - field: vat_number
-        operator: not_null
-        reliability: guaranteed
-      - field: nace_codes
-        operator: not_null
-        reliability: guaranteed
-      - field: registration_date
-        operator: not_null
-        reliability: guaranteed
-      - field: last_updated
-        operator: not_null
-        reliability: guaranteed
-      - field: status
-        operator: not_null
-        reliability: guaranteed
-      - field: primary_source
-        operator: not_null
-        reliability: guaranteed
-      - field: jurisdiction
-        operator: not_null
-        reliability: guaranteed
+    - input:
+        ico: "00177041"
+      expected_fields:
+        - field: ico
+          operator: not_null
+          reliability: guaranteed
+        - field: company_name
+          operator: not_null
+          reliability: guaranteed
+        - field: address
+          operator: not_null
+          reliability: guaranteed
+        - field: legal_form_code
+          operator: not_null
+          reliability: guaranteed
+        - field: vat_number
+          operator: not_null
+          reliability: guaranteed
+        - field: nace_codes
+          operator: not_null
+          reliability: guaranteed
+        - field: registration_date
+          operator: not_null
+          reliability: guaranteed
+        - field: last_updated
+          operator: not_null
+          reliability: guaranteed
+        - field: status
+          operator: not_null
+          reliability: guaranteed
+        - field: primary_source
+          operator: not_null
+          reliability: guaranteed
+        - field: jurisdiction
+          operator: not_null
+          reliability: guaranteed
+    # A company the register shows in liquidation, verified in
+    # lib/company-status/__fixtures__/dead-entities.json. The status may move on to
+    # insolvency or dissolved; it must never read active.
+    - input:
+        ico: "01485377"
+      expected_fields:
+        - field: ico
+          operator: equals
+          reliability: guaranteed
+          value: "01485377"
+        - field: status
+          operator: in
+          reliability: guaranteed
+          values:
+            - liquidation
+            - insolvency
+            - dissolved
   health_check_input:
     ico: "00177041"
 limitations:
