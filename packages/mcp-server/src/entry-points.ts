@@ -25,6 +25,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
   buildInputSchema,
   executeCapability,
+  IDEMPOTENCY_KEY_INPUT,
   type Capability,
   type StraleClientOptions,
 } from "./tools.js";
@@ -145,12 +146,16 @@ export function registerEntryPointTools(
           ? { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }
           : { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
         description,
-        inputSchema: buildInputSchema(cap),
+        // A tool also takes the key of an earlier call, for a retry. A free one
+        // too: it may have a price by the time it is called.
+        inputSchema: buildInputSchema(cap).extend({ idempotency_key: IDEMPOTENCY_KEY_INPUT }),
       },
-      async (inputs) => {
-        return executeCapability(slug, inputs as Record<string, unknown>, entryOpts, capabilities, {
+      async (args) => {
+        const { idempotency_key: idempotencyKey, ...inputs } = args as Record<string, unknown>;
+        return executeCapability(slug, inputs, entryOpts, capabilities, {
           tool: slug,
           nextSteps: [],
+          idempotencyKey: idempotencyKey as string | undefined,
         });
       },
     );

@@ -29,7 +29,9 @@ class DoRequest:
     """If True, returns what would execute without charging."""
 
     idempotency_key: Optional[str] = None
-    """Idempotency key for safe retries."""
+    """Idempotency key for safe retries. Leave it out for a new call: the client
+    makes one, and an error that leaves the charge unclear returns it in
+    ``details["idempotency_key"]``."""
 
 
 @dataclass
