@@ -146,6 +146,20 @@ jobs:
           smoke-venv/bin/pip install "$GITHUB_WORKSPACE"/dist/*.whl
           smoke-venv/bin/python "$GITHUB_WORKSPACE/apps/api/scripts/pypi-release.py" smoke --dir "$DIR" --version "$VERSION"
 
+      # The steps above ran on the newest framework version pip allows. Only
+      # packages that name their framework in pypi-release.py have this output.
+      - name: Tests and smoke on the oldest framework version claimed
+        if: ${{ steps.target.outputs.oldest_framework != '' }}
+        env:
+          DIR: ${{ steps.target.outputs.dir }}
+          VERSION: ${{ steps.target.outputs.version }}
+          OLDEST: ${{ steps.target.outputs.oldest_framework }}
+        run: |
+          python -m venv "$RUNNER_TEMP/oldest-venv"
+          "$RUNNER_TEMP/oldest-venv/bin/pip" install dist/*.whl "$OLDEST" "pytest>=8,<9"
+          "$RUNNER_TEMP/oldest-venv/bin/python" -m pytest "$DIR/tests" -q -rs --import-mode=importlib -p no:cacheprovider
+          "$RUNNER_TEMP/oldest-venv/bin/python" apps/api/scripts/pypi-release.py smoke --dir "$DIR" --version "$VERSION"
+
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: dist

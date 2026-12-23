@@ -745,31 +745,6 @@
     "basis": "published_terms"
   },
   {
-    "vendor": "NHTSA Recalls Data (data.transportation.gov dataset 6axg-epim)",
-    "hosts": [
-      "data.transportation.gov"
-    ],
-    "url_prefixes": [
-      "https://data.transportation.gov/resource/"
-    ],
-    "capabilities": [
-      "us-vehicle-recall-search"
-    ],
-    "resale": "permitted",
-    "terms_url": "https://data.transportation.gov/api/views/6axg-epim.json",
-    "accessed": "2026-12-23",
-    "how_read": "Read the dataset's own metadata record, whose licence field links to https://www.usa.gov/government-works.",
-    "deciding_quote": "Public Domain U.S. Government",
-    "findings": [
-      "The metadata gives licence \"Public Domain U.S. Government\" (USGOV_WORKS), attribution \"National Highway Traffic Safety Administration\" and rights \"public\".",
-      "This record covers dataset 6axg-epim only. Other datasets on the same host have their own licence fields, and some have none: the FMCSA datasets that us-carrier-check reads are not covered here.",
-      "NHTSA's own API at api.nhtsa.gov is not used and its terms are not covered.",
-      "Use no DOT or NHTSA logo and imply no endorsement. US government works can still be protected by copyright outside the United States."
-    ],
-    "decision_ref": "DEC-20261023-A; docs/research/2026-12-23-api-expansion-backlog.md",
-    "basis": "published_terms"
-  },
-  {
     "vendor": "SpamCop (Cisco)",
     "hosts": [
       "bl.spamcop.net"

@@ -162,6 +162,36 @@ describe("us-medical-device-check", () => {
     expect(calls).toHaveLength(0);
   });
 
+  it("searches both plain spellings of an accented name, because openFDA refuses accents and its records use either", async () => {
+    // Checked live 2026-12-23: Draeger 109 and Drager 0 registrations; Molnlycke 109 and Moelnlycke 0.
+    for (const name of ["Dräger GmbH", "Dra\u0308ger GmbH"]) {
+      calls.length = 0;
+      serve({ body: live.clearances }, { body: live.listings });
+      expect((await run({ company_name: name })).output.result).toBe("found");
+      const searches = calls.map((u) => u.searchParams.get("search")!);
+      expect(searches).toHaveLength(2);
+      for (const s of searches) {
+        expect(s).toMatch(/^[ -~]+$/);
+        expect(s).toContain('"Drager"');
+        expect(s).toContain('"Draeger"');
+      }
+    }
+    expect(clearanceSearch(readQuery({ company_name: "Mölnlycke" }))).toBe('(applicant:"Molnlycke" OR applicant:"Moelnlycke")');
+    expect(clearanceSearch(readQuery({ company_name: "Łódź Ørsted Weiß" }))).toBe('(applicant:"Lodz Orsted Weiss" OR applicant:"Lodz Oersted Weiss")');
+    expect(clearanceSearch(readQuery({ company_name: "Cardioméd™" }))).toBe('(applicant:"Cardiomed")');
+  });
+
+  it.each(["日本光電", "Медтроник", "Nihon 光電"])("refuses %s, which openFDA cannot search, as the caller's input and before any request", async (name) => {
+    serve(NONE, NONE);
+    for (const input of [{ company_name: name }, { device_name: name }]) {
+      const err = await run(input).then(() => null, (e: unknown) => e);
+      expect(String(err)).toMatch(/must be in Latin letters/);
+      expect(err).not.toBeInstanceOf(UpstreamUnavailableError);
+      expect(outcomeFromError(err)).toMatchObject({ fault: "caller" });
+    }
+    expect(calls).toHaveLength(0);
+  });
+
   it("drops the legal form from a company name, and keeps names that are only that", () => {
     expect(companyPhrase("Dexcom Inc.")).toBe("Dexcom");
     expect(companyPhrase("Becton Dickinson and Company")).toBe("Becton Dickinson");

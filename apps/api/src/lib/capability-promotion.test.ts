@@ -137,7 +137,7 @@ describe("evaluatePromotion — a green tool whose source terms are not recorded
 
   it("reads the register: a permitted record lists a tool, and its absence holds it", () => {
     const green = (slug: string) => only(toPromotionStats([row({ slug })]));
-    expect(green("us-vehicle-recall-search").action).toBe("promote");
+    expect(green("us-medical-device-check").action).toBe("promote");
     registerDataAccess("promotion-test-unrecorded", { lane: "preferred", acquisition_method: "direct_api" });
     registerDataAccess("promotion-test-computed", { lane: "not_applicable", acquisition_method: "computed" });
     expect(green("promotion-test-unrecorded").action).toBe("none");
@@ -598,7 +598,7 @@ describe("toPromotionStats", () => {
 
   it("carries a correctness failure through the mapping into a refusal", () => {
     // A tool with a permitted terms record, so the refusal is about correctness.
-    const d = only(toPromotionStats([row({ slug: "us-vehicle-recall-search", passed_tests: 97, ka_total: 10, ka_passed: 1 })]));
+    const d = only(toPromotionStats([row({ slug: "us-medical-device-check", passed_tests: 97, ka_total: 10, ka_passed: 1 })]));
     expect(d.action).toBe("none");
     expect(d.reason).toContain("failing correctness");
   });

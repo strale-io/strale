@@ -12,5 +12,3 @@
 tools:
   - slug: us-medical-device-check
     needs: [strale-capabilities]
-  - slug: us-vehicle-recall-search
-    needs: [strale-capabilities]

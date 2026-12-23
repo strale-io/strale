@@ -71,12 +71,32 @@ function present(v: unknown): boolean {
   return v !== undefined && v !== null && !(typeof v === "string" && v.trim() === "");
 }
 
+/** Letters that do not come apart into a plain letter and an accent. */
+const PLAIN: Record<string, string> = { ß: "ss", ẞ: "SS", æ: "ae", Æ: "AE", œ: "oe", Œ: "OE", ø: "o", Ø: "O", ł: "l", Ł: "L", đ: "d", Đ: "D", ð: "d", Ð: "D", þ: "th", Þ: "Th", ı: "i" };
+/** The German and Nordic way of writing the same letters without accents. */
+const EXPANDED: Record<string, string> = { ä: "ae", Ä: "Ae", ö: "oe", Ö: "Oe", ü: "ue", Ü: "Ue", ø: "oe", Ø: "Oe", å: "aa", Å: "Aa" };
+
+const swap = (text: string, table: Record<string, string>) => [...text].map((c) => table[c] ?? c).join("");
+const fold = (text: string) => swap(text, PLAIN).normalize("NFKD").replace(/\p{M}/gu, "");
+
+/**
+ * The spellings to search for. openFDA answers any accented letter with HTTP
+ * 400, and its records use both plain forms: Dräger is mostly "Draeger",
+ * Mölnlycke is "Molnlycke". Searching for one would hide the other.
+ */
+export function spellings(value: string): string[] {
+  return [...new Set([fold(value), fold(swap(value, EXPANDED))])];
+}
+
 /** Letters, digits and spaces: openFDA's own index drops the rest, and quotes would end the phrase. */
 function cleanPhrase(raw: unknown, field: string): string {
-  const text = typeof raw === "string" ? raw : "";
+  const text = (typeof raw === "string" ? raw : "").normalize("NFC");
   const cleaned = text.replace(/[^\p{L}\p{N}&'.\- ]/gu, " ").replace(/\s+/g, " ").trim();
   if (cleaned.replace(/[^\p{L}\p{N}]/gu, "").length < 2) {
     throw new Error(`'${field}' must have at least 2 letters or digits.`);
+  }
+  if (/[^ -~]/.test(fold(cleaned))) {
+    throw new Error(`'${field}' must be in Latin letters: the FDA's search does not take other scripts. Use the name the FDA would have on file.`);
   }
   if (cleaned.length > 120) throw new Error(`'${field}' must be at most 120 characters.`);
   return cleaned;
@@ -133,7 +153,7 @@ export function readQuery(input: CapabilityInput): DeviceQuery {
 
 /** One phrase in any of these fields. Values are cleaned above, so no quote can end the phrase. */
 function anyOf(fields: string[], value: string): string {
-  return `(${fields.map((f) => `${f}:"${value}"`).join(" OR ")})`;
+  return `(${fields.flatMap((f) => spellings(value).map((s) => `${f}:"${s}"`)).join(" OR ")})`;
 }
 
 export function clearanceSearch(q: DeviceQuery): string {
@@ -259,7 +279,7 @@ function matchesFirst<T>(items: T[], matches: (item: T) => boolean, max: number)
 export function mapListing(r: Row, q: DeviceQuery) {
   const reg = obj(r.registration);
   const status = str(reg.status_code);
-  const wanted = q.device_name?.toLowerCase() ?? null;
+  const wanted = q.device_name === null ? [] : spellings(q.device_name).map((s) => s.toLowerCase());
   const names = strings(r.proprietary_name);
   const products = (Array.isArray(r.products) ? r.products : []).map((p) => {
     const row = obj(p);
@@ -280,7 +300,7 @@ export function mapListing(r: Row, q: DeviceQuery) {
     registration_status: status === null ? null : REGISTRATION_STATUS[status] ?? `code ${status}`,
     registration_expires_year: str(reg.reg_expiry_date_year),
     establishment_types: strings(r.establishment_type),
-    trade_names: matchesFirst(names, (n) => wanted !== null && n.toLowerCase().includes(wanted), MAX_NAMES),
+    trade_names: matchesFirst(names, (n) => wanted.some((w) => n.toLowerCase().includes(w)), MAX_NAMES),
     trade_names_total: names.length,
     products: matchesFirst(products, (p) => q.product_code !== null && p.product_code === q.product_code, MAX_PRODUCTS),
     products_total: products.length,

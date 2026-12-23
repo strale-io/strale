@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { getExecutor } from "../../capabilities/index.js";
-import { PROMOTION_EVIDENCE_SQL, toPromotionStats, type PromotionEvidenceRow } from "../../jobs/capability-promotion.js";
+import { PROMOTION_EVIDENCE_SQL, isEnforceMode, toPromotionStats, type PromotionEvidenceRow } from "../../jobs/capability-promotion.js";
 import { DEFAULT_PROMOTION_CONFIG, evaluatePromotion, type PromotionConfig } from "../../lib/capability-promotion.js";
 import { sourceTermsFor, VENDOR_TERMS_RECORDS } from "../../lib/vendor-terms.js";
 import type { MigrationExecutor, BlockResult } from "../types.js";
@@ -28,6 +28,8 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  * by hand only after his yes, and without onboarding this block does nothing.
  *
  * On top of the green week, all of this must hold:
+ *   - promotion is armed: CAPABILITY_PROMOTION_ENFORCE is "true", the same
+ *     switch that holds the job back;
  *   - onboarding finished: the exact dark shape it leaves (active, not visible,
  *     lifecycle 'validating', no deactivation_reason) at the manifest price, and
  *     all five generated suites present and active, each with its most recent
@@ -89,7 +91,8 @@ export async function runMigration0191_listUsMedicalDeviceCheck(
   // The device check always fetches, so no lane is passed: only a permitted record will do.
   const sourceTerms = sourceTermsFor(SLUG, undefined, register);
   let blocked =
-    sourceTerms !== "permitted" ? "no permitted source-terms record"
+    !isEnforceMode() ? "no promotion while CAPABILITY_PROMOTION_ENFORCE is off"
+    : sourceTerms !== "permitted" ? "no permitted source-terms record"
     : !getExecutor(SLUG) ? "no registered executor"
     : null;
   let greenWeek = "";

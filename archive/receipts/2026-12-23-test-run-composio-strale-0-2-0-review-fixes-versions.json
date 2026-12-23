@@ -1,0 +1,239 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "d8cafa8e1b851d898c484ed4693feab318f26af3"
+  },
+  "at": "2026-12-23T15:11:27.001Z",
+  "inputs": {
+    "source": "pytest packages/composio-strale/tests, one clean environment per Python and Composio version"
+  },
+  "summary": {
+    "runner": "pytest",
+    "package": "packages/composio-strale",
+    "installed": "built 0.2.0 wheel",
+    "wheel_sha256": "92481f993b1c2081553a837e065b86f9f58c5d0f7668911ded24c24ffe406e1a",
+    "numTotalTests": 3799,
+    "numPassedTests": 3799,
+    "numFailedTests": 0,
+    "numSkippedTests": 0,
+    "composio": "every stable release from 0.20.0 to 0.37.0"
+  },
+  "topic": "composio-strale-0-2-0-review-fixes-versions",
+  "raw": {
+    "runner": "pytest",
+    "package": "packages/composio-strale",
+    "installed": "built 0.2.0 wheel",
+    "wheel_sha256": "92481f993b1c2081553a837e065b86f9f58c5d0f7668911ded24c24ffe406e1a",
+    "numTotalTests": 3799,
+    "numPassedTests": 3799,
+    "numFailedTests": 0,
+    "numSkippedTests": 0,
+    "composio": "every stable release from 0.20.0 to 0.37.0",
+    "runs": [
+      {
+        "python": "3.10",
+        "composio": "0.20.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.10",
+        "composio": "0.27.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.11",
+        "composio": "0.20.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.11",
+        "composio": "0.37.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.20.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.21.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.21.1",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.22.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.23.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.24.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.25.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.26.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.27.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.28.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.29.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.29.1",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.30.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.31.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.32.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.33.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.34.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.35.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.35.1",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.36.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.36.1",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.36.2",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.12",
+        "composio": "0.37.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.13",
+        "composio": "0.20.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      },
+      {
+        "python": "3.13",
+        "composio": "0.37.0",
+        "numPassedTests": 131,
+        "numFailedTests": 0,
+        "numSkippedTests": 0
+      }
+    ]
+  }
+}

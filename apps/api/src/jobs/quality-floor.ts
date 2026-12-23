@@ -42,6 +42,10 @@
  *      event_type='quality_floor'" is a real DEC-20260504-C proof query
  *      even on a zero-decision tick (M-3).
  *
+ *   6. Raise a finding for each tool whose known-answer test gave a wrong
+ *      answer three runs in a row (jobs/known-answer-streak.ts). It never
+ *      changes a listing.
+ *
  * Deactivation is NEVER applied here — proposals only (escalation contract).
  * Promotion/recovery is handled by jobs/capability-promotion.ts, which is
  * explicitly allowed to auto-reverse a floor quarantine on recovery
@@ -70,6 +74,8 @@ import { INTERNAL_EMAIL_LIKE_PATTERNS, EXTRA_EXCLUDED_EMAILS } from "../lib/inte
 import { FACT_WRITE_FAILED_EVENT } from "../lib/invocation-facts.js";
 import { logError, logWarn } from "../lib/log.js";
 import { registerJobSync } from "../lib/job-coordinator.js";
+import { noteJobFailure } from "../lib/job-run-context.js";
+import { raiseKnownAnswerStreaks } from "./known-answer-streak.js";
 
 const STARTUP_DELAY_MS = 15 * 60 * 1000; // let boot rush + first traffic settle
 const INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -690,12 +696,21 @@ export async function runQualityFloorOnce(): Promise<{
         },
       });
 
+      // A wrong answer still completes, so the floor above cannot see it. This
+      // raises findings only and must not cost the floor its own result.
+      const wrongAnswers = await raiseKnownAnswerStreaks().catch((err) => {
+        noteJobFailure();
+        logError("known-answer-streak-failed", err);
+        return [] as string[];
+      });
+
       logWarn("quality-floor-tick", "floor evaluation complete", {
         mode,
         evaluated: stats.length,
         decisions: decisions.length,
         quarantined,
         proposals,
+        wrong_answers: wrongAnswers,
       });
       return { outcome: "ok", mode, quarantined, proposals };
     } finally {

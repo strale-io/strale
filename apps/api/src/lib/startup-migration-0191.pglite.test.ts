@@ -8,7 +8,7 @@
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import yaml from "js-yaml";
@@ -35,8 +35,13 @@ vi.mock("../capabilities/index.js", async (original) => {
   return { ...real, getExecutor: (slug: string) => (executor.missing ? undefined : real.getExecutor(slug)) };
 });
 
+beforeEach(() => {
+  vi.stubEnv("CAPABILITY_PROMOTION_ENFORCE", "true");
+});
+
 afterEach(() => {
   executor.missing = false;
+  vi.unstubAllEnvs();
 });
 
 beforeAll(async () => {
@@ -212,6 +217,11 @@ describe("block 0191: list us-medical-device-check", { timeout: 30_000 }, () => 
   it.each<[string, Step, Step, "checkReadiness says no too"?]>([
     ["the onboarding hook failed", cap("lifecycle_state = 'hook_failed'"), cap("lifecycle_state = 'validating'")],
     ["the price differs from the manifest", cap("price_cents = 25"), cap("price_cents = 10")],
+    [
+      "promotion is not armed",
+      async () => { vi.stubEnv("CAPABILITY_PROMOTION_ENFORCE", undefined); },
+      async () => { vi.stubEnv("CAPABILITY_PROMOTION_ENFORCE", "true"); },
+    ],
     [
       "no executor is registered",
       async () => { executor.missing = true; },

@@ -109,7 +109,7 @@ output_schema:
   properties:
     query:
       type: object
-      description: "What was searched, after cleaning. company_searched is the company name without its legal form."
+      description: "What was searched, after cleaning. company_searched is the company name without its legal form. Accented letters are searched in both plain spellings (Dräger as Drager and Draeger)."
     result:
       type: string
       enum: [found, not_found]
