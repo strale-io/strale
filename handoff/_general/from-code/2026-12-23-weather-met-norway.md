@@ -2,9 +2,9 @@ Intent: move weather-lookup, a paid tool, off Open-Meteo's non-commercial free A
 
 **What changed.** The forecast comes from MET Norway's Locationforecast 2.0 (`apps/api/src/capabilities/lib/met-norway.ts`). Place names are resolved by Geoapify, an existing vendor; coordinates make no geocoder call and take their time zone from the `geo-tz` package shipped in the image. Strale now computes the local days, feels-like temperature and condition texts. Both Open-Meteo hosts are in `PROHIBITED_UPSTREAM_HOSTS`.
 
-**Gate before merge.** MET's terms are "a legally binding agreement" that "must be read, understood and accepted by a human in authority" "before using our service". Petter reads and accepts https://docs.api.met.no/doc/TermsOfService first, because merging starts production calls.
+**Terms accepted.** MET's terms are "a legally binding agreement" that "must be read, understood and accepted by a human in authority" "before using our service". Petter accepted them on 2026-12-23, about 15:15 Stockholm time ("yes", to "Do you accept MET Norway's terms for the weather tool…?"; relayed by the coordinating session): https://docs.api.met.no/doc/TermsOfService.
 
-**Not verified.** No live call to MET (this session may not identify the project from here, and MET forbids unidentified calls) or to Geoapify. Fixtures are MET's documented example and bodies built in its shape. The onboarding steps that need the database (validate-capability, readiness, smoke test) were not run.
+**Not verified.** No live call to MET, also after the terms were accepted (MET bans "fake or random strings" as identification, and this session may not name the project in outside requests unless Petter asks for it) or to Geoapify. Fixtures are MET's documented example and bodies built in its shape. The onboarding steps that need the database (validate-capability, readiness, smoke test) were not run.
 
 **After deploy.** Check `/health` for the commit, then:
 1. Call weather-lookup once with coordinates and once by place name; compare with yr.no's forecast for the same place.

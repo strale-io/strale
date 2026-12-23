@@ -2688,7 +2688,7 @@ vendors:
       - state: active
         date: 2026-12-23
         decision: unknown
-        reason: "Forecast source for weather-lookup (Locationforecast 2.0, api.met.no), replacing Open-Meteo's non-commercial free API. Free and keyless, no account. Its terms must be accepted by a person in authority before use, which is Petter's step before the switch is merged."
+        reason: "Forecast source for weather-lookup (Locationforecast 2.0, api.met.no), replacing Open-Meteo's non-commercial free API. Free and keyless, no account. Petter accepted its terms on 2026-12-23."
     reevaluation_triggers: []
     verification:
       terms:
