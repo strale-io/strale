@@ -23,7 +23,6 @@ const REQUEST_TIMEOUT_MS = 30_000;
 export interface MonitorToolOptions {
   baseUrl: string;
   apiKey: string;
-  clientIp?: string;
   onFunnelEvent?: (event: McpFunnelEvent) => void;
 }
 
@@ -48,6 +47,10 @@ export function billingText(prices: readonly PricedTool[]): string {
   );
 }
 
+/**
+ * Forwards to /v1/monitors. No client address is passed on: /mcp has already
+ * applied its per-IP limit, and the monitor routes are limited per key.
+ */
 async function request(
   opts: MonitorToolOptions,
   tool: string,
@@ -75,7 +78,6 @@ async function request(
       Authorization: `Bearer ${opts.apiKey}`,
       "X-Strale-Client": STRALE_CLIENT_ID,
       ...(body ? { "Content-Type": "application/json" } : {}),
-      ...(opts.clientIp ? { "X-Forwarded-For": opts.clientIp } : {}),
     },
     ...(body ? { body: JSON.stringify(body) } : {}),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),

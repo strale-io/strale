@@ -97,6 +97,23 @@ describe("monitor tools on /mcp", () => {
     expect(JSON.parse(String(fetchMock.mock.calls[0]![1].body))).toEqual(args);
   });
 
+  it("forward no client address: /v1/monitors is limited per key and reads none", async () => {
+    process.env.STRALE_MONITORS_ENABLED = "true";
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => Response.json({ monitors: [] }));
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await new Hono().route("/mcp", mcpRoute).request("/mcp", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json", Accept: "application/json, text/event-stream",
+        Authorization: "Bearer sk_live_synthetic", "X-Forwarded-For": "203.0.113.7, 198.51.100.9",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "strale_monitor_list", arguments: {} } }),
+    });
+    await res.text();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect([...new Headers(fetchMock.mock.calls[0]![1].headers).keys()].sort()).toEqual(["accept", "authorization", "x-strale-client"]);
+  });
+
   it("report the API's refusal as an error", async () => {
     process.env.STRALE_MONITORS_ENABLED = "true";
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error_code: "not_found", message: "Monitor not found." }, { status: 404 })));
