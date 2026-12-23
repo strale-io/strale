@@ -13,6 +13,8 @@ import { Hono } from "hono";
 import type { PGlite } from "@electric-sql/pglite";
 import * as schema from "../db/schema.js";
 import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
+import { requestContext } from "../middleware/request-context.js";
+import type { AppEnv } from "../types.js";
 import { realSchemaDb } from "../test-helpers/real-schema-pglite.js";
 
 const state = vi.hoisted(() => ({ db: null as unknown }));
@@ -49,9 +51,9 @@ const { x402GatewayV2, __resetX402CacheForTests } = await import("./x402-gateway
 const { solutionExecuteRoute } = await import("./solution-execute.js");
 
 const KEY = "sk_live_" + "cd".repeat(32);
-const quiet = { info: () => {}, warn: () => {}, error: () => {}, debug: () => {}, child: () => quiet as unknown };
-const app = new Hono<{ Variables: { log: unknown } }>()
-  .use(async (c, next) => { c.set("log", quiet); await next(); })
+// The app's own first middleware, so a call has its deadline and the retry sees it.
+const app = new Hono<AppEnv>()
+  .use("*", requestContext())
   .route("/v1", doRoute).route("/v1/solutions", solutionExecuteRoute).route("/x402", x402GatewayV2);
 
 const TOOLS = {

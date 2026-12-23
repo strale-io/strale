@@ -6,15 +6,16 @@ Intent: when the screening vendor fails for a moment, pay only for the lookup th
 
 **What stayed the same.** Lookup parameters, matching, thresholds and output. Timeouts are still not retried. A lookup that fails after its repeat still fails the sale without a charge. pep-check and adverse-media-check already stay at one charged lookup and were not touched.
 
-**Two small differences.** If one officer's lookup fails for a moment and another's times out, the call now fails; before, a rerun could rescue it. `compose.ts` (invoice counterparty) and the web3 assurance evaluator call sanctions-check without a rail retry of their own, so they now get one repeat of a failed lookup where they had none.
+**Behaviour differences.** A call now fails, unbilled, when one of its lookups fails for a moment and another fails in any way that is not retried: a time-out, a 403, a 400 or an unreadable body. Before, a rerun of the whole tool could rescue it. This applies to officer-pep-screen and sanctions-check. `compose.ts` (invoice counterparty) and the web3 assurance evaluator call sanctions-check without a rail retry of their own, so they now get one repeat of a failed lookup where they had none.
 
-**Why sanctions-check keeps two lookups.** The vendor has one endpoint that covers people and companies together, which would halve the cost of an unclear name. It is not used: its documentation does not promise the company-name handling (legal-form variants) that the company endpoint has, and losing a company hit is worse than ten cents.
+**Why sanctions-check keeps two lookups.** The vendor has one endpoint that covers people and companies together, which would need one lookup instead of two for an unclear name. It is not used: its documentation does not promise the company-name handling (legal-form variants) that the company endpoint has, and losing a company hit is worse than one extra lookup.
 
 **Assumptions.**
-- €0.10 per lookup is the vendor's public first-tier price after 100 included lookups a month, read 2026-12-23 on dilisense.com. Which plan applies to us was not checked.
-- Only HTTP 200 answers are charged, as the vendor's error documentation says. A connection that drops after the vendor answered may still be charged, so a dropped connection can cost one extra lookup.
-- At that price officer-pep-screen costs at most €0.50 per sale (five lookups) and sanctions-check €0.20 (two).
+- Only HTTP 200 answers are charged, as the vendor's public error documentation says (read 2026-12-23). A connection that drops after the vendor answered may still be charged, so a dropped connection can cost one extra lookup.
+- So one call makes at most five charged lookups in officer-pep-screen and two in sanctions-check.
 
 **Tests.** `screening-retry-cost.test.ts` runs the real tools inside the rail retry; `screening-retry-cost.pglite.test.ts` sells them through the real wallet, x402 and bundle routes on the real schema. Fail-before, with the old source: `archive/receipts/2026-12-23-test-run-screening-retry-cost-fail-before.json`. Pass-after: `archive/receipts/2026-12-23-test-run-screening-retry-cost-pass-after.json`.
 
-**Next.** The officer-pep-screen price change (`claude/officer-pep-price`) relies on the five-lookup maximum, so it lands after this and after #1304.
+**Follow-ups.**
+- The web3-assurance `reverse-call` cuts each check at 600 ms, before the new repeat can start, so it gains nothing from it. It is off unless `WEB3_ASSURANCE_ENABLED=true`.
+- The officer-pep-screen price change (`claude/officer-pep-price`) relies on the five-lookup maximum, so it lands after this and after #1304.
