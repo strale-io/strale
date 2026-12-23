@@ -254,7 +254,7 @@ export function formatJson(s: string): string {
   const nl = () => {
     if (out.length > MAX_RESULT_CHARS) {
       throw inputRefusal(`'json' must be smaller: indented, the repaired text is over ${MAX_RESULT_CHARS.toLocaleString("en")} characters.`,
-        "json", "Send the document in smaller parts.");
+        "json", "Send 'json' in smaller parts, one call for each.");
     }
     return "\n" + "  ".repeat(depth);
   };
@@ -284,7 +284,7 @@ export function formatJson(s: string): string {
       } else {
         if (++depth > MAX_DEPTH) {
           throw inputRefusal(`'json' must be nested at most ${MAX_DEPTH} levels deep.`,
-            "json", "Send the inner part as its own document.");
+            "json", "Send the inner part on its own as 'json'.");
         }
         out += c + nl();
       }
