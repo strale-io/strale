@@ -202,7 +202,7 @@ output_schema:
           council_page_url: { type: ["string", "null"] }
     constraints_truncated:
       type: boolean
-      description: "True when more areas cover the point than were read."
+      description: "True when more areas cover the point than were read, so constraints and constraints_found are a minimum."
     nearby:
       type: object
       description: "Listed buildings and individually protected trees, which are published as points, within radius_m. Up to 25 of each, nearest first."
@@ -211,14 +211,14 @@ output_schema:
         listed_buildings:
           type: object
           properties:
-            status: { type: string, enum: [checked, unavailable] }
+            status: { type: string, enum: [checked, incomplete, unavailable], description: "incomplete: some matching records could not be read, so the number is a minimum. Neither incomplete nor unavailable is a finding of none." }
             count: { type: ["integer", "null"], description: "Null when the source could not be read." }
             count_is_minimum: { type: boolean }
             items: { type: ["array", "null"] }
         protected_trees:
           type: object
           properties:
-            status: { type: string, enum: [checked, unavailable] }
+            status: { type: string, enum: [checked, incomplete, unavailable], description: "incomplete: some matching records could not be read, so the number is a minimum. Neither incomplete nor unavailable is a finding of none." }
             count: { type: ["integer", "null"] }
             count_is_minimum: { type: boolean }
             items: { type: ["array", "null"] }
@@ -234,7 +234,7 @@ output_schema:
         covering_location: { type: ["array", "null"] }
         nearby: { type: ["array", "null"], description: "Active warnings centred within search_radius_km that do not, or may not, cover the point." }
         active_in_england: { type: ["integer", "null"] }
-        undetermined_count: { type: ["integer", "null"], description: "Active warnings that may or may not cover the point because their boundary was not read. Null when the list itself could not be read." }
+        undetermined_count: { type: ["integer", "null"], description: "Active warnings that may or may not cover the point because their boundary was not read. Null when the list itself could not be read in full." }
         search_radius_km: { type: integer }
         list_read_at: { type: ["string", "null"] }
     datasets_checked:
@@ -246,7 +246,7 @@ output_schema:
           dataset: { type: string }
           type: { type: string }
           test: { type: string, enum: [covers_location, within_radius] }
-          status: { type: string, enum: [checked, unavailable] }
+          status: { type: string, enum: [checked, incomplete, unavailable], description: "incomplete: some matching records could not be read, so the number is a minimum. Neither incomplete nor unavailable is a finding of none." }
           matches: { type: ["integer", "null"] }
           compiled: { type: string, enum: [nationally, from_councils] }
           council_coverage:
@@ -263,7 +263,7 @@ output_schema:
       type: array
       items:
         type: string
-        enum: [nearby_listed_buildings, nearby_protected_trees, flood_warnings, council_coverage]
+        enum: [constraints, nearby_listed_buildings, nearby_protected_trees, flood_warnings, council_coverage]
       description: "Parts of this answer that were not read in full. flood_warnings is listed whenever an active warning could not be checked, even if another one covers the point. Empty when all were read."
     attribution:
       type: array
@@ -380,8 +380,9 @@ limitations:
     severity: warning
   - title: A part can be missing from an answer
     text: >-
-      If listed buildings, trees, flood warnings or council coverage cannot be read, the answer is
-      still given and charged, with that part marked unavailable and named in unavailable_parts. If the
+      If listed buildings, trees, flood warnings or council coverage cannot be read in full, the answer
+      is still given and charged, with that part marked incomplete or unavailable and named in
+      unavailable_parts. If the
       planning constraints themselves cannot be read, the call fails and is not charged.
     category: availability
     severity: info

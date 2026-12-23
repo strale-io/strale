@@ -37,12 +37,20 @@ export const EA_FLOOD_ATTRIBUTION =
 
 /**
  * Warnings whose area is centred further away than this are not examined. The
- * furthest an outline was seen to reach from its own centre is 58.7 km, on a
- * sample of areas (2026-12-23), not on all 4,225, so the limit leaves 70% above
- * that. The answer states the limit rather than claiming every area was read.
+ * furthest any of the 4,225 outlines reaches from its own centre is 58.7 km
+ * (121WAC921; the Agency's published boundaries, 2026-12-23), so this leaves
+ * room for areas redrawn since. The answer states the limit.
  */
 export const FLOOD_SEARCH_KM = 100;
-/** Outlines run to about 0.4 MB, so at most this many, nearest first; the rest count as undetermined. */
+/** Asked for by name because the service may apply its own limit when none is sent. More than there are areas. */
+export const FLOOD_LIST_LIMIT = 5_000;
+/**
+ * Outlines run to about 0.4 MB, so at most this many, nearest first; the rest
+ * count as undetermined. The Agency's guide prefers a local copy of all outlines to
+ * on-demand downloads. All of them are about 150 MB, so only those of warnings
+ * in force within reach are read, each at most once a day while it stays in the
+ * cache: a burst of warnings costs one round of downloads, not one per call.
+ */
 export const MAX_OUTLINES = 40;
 const CONCURRENCY = 8;
 const MAX_NEARBY_LISTED = 15;
@@ -77,6 +85,8 @@ interface ActiveFlood {
 export interface FloodList {
   floods: ActiveFlood[];
   readAt: string;
+  /** The reply reached its limit, so more may be in force than are listed. */
+  cutOff: boolean;
 }
 
 /** One ring as a flat [lon, lat, lon, lat, ...] array. */
@@ -84,7 +94,7 @@ type Ring = Float64Array;
 
 const listCache = new ResultCache<FloodList>({ ttlMs: 5 * 60 * 1000, maxEntries: 1 });
 const newCentreCache = new ResultCache<Centre>({ ttlMs: DAY_MS, maxEntries: 500 });
-const outlineCache = new ResultCache<Ring[]>({ ttlMs: DAY_MS, maxEntries: 80 });
+const outlineCache = new ResultCache<Ring[]>({ ttlMs: DAY_MS, maxEntries: 200 });
 
 /** Test seam. */
 export function clearFloodCaches(): void {
@@ -121,9 +131,13 @@ function itemsOf(body: unknown): Record<string, unknown>[] {
 export async function currentFloods(timeoutMs: number): Promise<FloodList> {
   const hit = listCache.get("current");
   if (hit) return hit.value;
-  const items = itemsOf(await getJson("floods", timeoutMs));
+  const body = await getJson<{ meta?: { limit?: unknown } } | null>(`floods?_limit=${FLOOD_LIST_LIMIT}`, timeoutMs);
+  const items = itemsOf(body);
+  // The reply names the limit it applied, which may be lower than the one asked for.
+  const applied = typeof body?.meta?.limit === "number" ? Math.min(body.meta.limit, FLOOD_LIST_LIMIT) : FLOOD_LIST_LIMIT;
   const list: FloodList = {
     readAt: new Date().toISOString(),
+    cutOff: items.length >= applied,
     floods: items
       // Level 4 is "Warning no longer in force". An unknown level is kept.
       .filter((i) => i.severityLevel !== 4)
@@ -159,15 +173,25 @@ async function centreOf(areaId: string, timeoutMs: number): Promise<Centre> {
   return centre;
 }
 
-/** The rings of a GeoJSON Polygon or MultiPolygon collection. */
+const unreadableOutline = () =>
+  new UpstreamUnavailableError(LABEL, "a flood-area outline could not be read.", { code: "unparseable", retryable: false });
+
+/** The rings of a GeoJSON Polygon or MultiPolygon collection. Throws rather than skip a part it cannot read. */
 export function ringsOf(geojson: unknown): Ring[] {
   const rings: Ring[] = [];
   const features = (geojson as { features?: unknown } | null)?.features;
   for (const f of Array.isArray(features) ? features : []) {
     const g = (f as { geometry?: { type?: string; coordinates?: unknown } } | null)?.geometry;
-    const polygons = g?.type === "MultiPolygon" ? g.coordinates : g?.type === "Polygon" ? [g.coordinates] : [];
-    for (const polygon of polygons as number[][][][]) {
-      for (const ring of polygon) rings.push(Float64Array.from(ring.flatMap(([lon, lat]) => [lon!, lat!])));
+    const polygons = g?.type === "MultiPolygon" ? g.coordinates : g?.type === "Polygon" ? [g.coordinates] : null;
+    if (!Array.isArray(polygons)) throw unreadableOutline();
+    for (const polygon of polygons) {
+      if (!Array.isArray(polygon)) throw unreadableOutline();
+      for (const ring of polygon) {
+        if (!Array.isArray(ring)) throw unreadableOutline();
+        const flat = ring.flatMap((p: unknown) => (Array.isArray(p) ? [p[0], p[1]] : [NaN]));
+        if (!flat.every((n) => Number.isFinite(n))) throw unreadableOutline();
+        rings.push(Float64Array.from(flat as number[]));
+      }
     }
   }
   return rings;
@@ -215,7 +239,7 @@ export interface FloodSection {
   covering_location: FloodWarningItem[] | null;
   nearby: FloodWarningItem[] | null;
   active_in_england: number | null;
-  /** In-force warnings within reach not confirmed either way; null when the list was not read. */
+  /** In-force warnings within reach not confirmed either way; null when the list was not read in full. */
   undetermined_count: number | null;
   search_radius_km: number;
   list_read_at: string | null;
@@ -266,7 +290,7 @@ export async function floodsAt(lat: number, lon: number, pending: Promise<FloodL
     return unavailable("The Environment Agency's list of current warnings could not be read, so this answer does not say whether one is in force. Check again shortly.");
   }
   const base = { active_in_england: list.floods.length, search_radius_km: FLOOD_SEARCH_KM, list_read_at: list.readAt };
-  if (list.floods.length === 0) {
+  if (list.floods.length === 0 && !list.cutOff) {
     return { status: "none_covering_location", explanation: "No flood warning or alert is in force anywhere in England.", covering_location: [], nearby: [], undetermined_count: 0, ...base };
   }
 
@@ -301,15 +325,16 @@ export async function floodsAt(lat: number, lon: number, pending: Promise<FloodL
   const covering = items.filter((i) => i.covers_location === true);
   const undetermined = items.filter((i) => i.covers_location === null).length + unplaced;
 
-  const status = covering.length > 0 ? "in_force" : undetermined > 0 ? "incomplete" : "none_covering_location";
-  const gap = undetermined > 0
-    ? ` For ${undetermined} other active warning(s) or alert(s) the area's position or boundary was not read, so it is not known whether they cover it.`
-    : "";
+  const status = covering.length > 0 ? "in_force" : undetermined > 0 || list.cutOff ? "incomplete" : "none_covering_location";
+  const gap =
+    (undetermined > 0
+      ? ` For ${undetermined} other active warning(s) or alert(s) the area's position or boundary was not read, so it is not known whether they cover it.`
+      : "") + (list.cutOff ? " The Agency's list was cut short, so more warnings may be in force than were read." : "");
   const explanation =
     status === "in_force"
       ? `${covering.length} flood warning(s) or alert(s) in force cover this location.${gap}`
       : status === "incomplete"
         ? `No active warning was confirmed to cover this location, but the check is incomplete.${gap}`
         : `No flood warning or alert now in force has a boundary covering this location (${list.floods.length} in force in England; areas centred more than ${FLOOD_SEARCH_KM} km away were not examined).`;
-  return { status, explanation, covering_location: covering, nearby: items.filter((i) => i.covers_location !== true).slice(0, MAX_NEARBY_LISTED), undetermined_count: undetermined, ...base };
+  return { status, explanation, covering_location: covering, nearby: items.filter((i) => i.covers_location !== true).slice(0, MAX_NEARBY_LISTED), undetermined_count: list.cutOff ? null : undetermined, ...base };
 }

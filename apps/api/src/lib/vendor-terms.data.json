@@ -720,7 +720,9 @@
     "findings": [
       "\"These APIs are provided as open data under the Open Government Licence with no requirement for registration.\"",
       "Asks for the credit \"this uses Environment Agency flood and river level data from the real-time data API (Beta)\", returned with every answer.",
-      "No service guarantee, and it \"should not be relied upon for safety critical applications\"; stated in the tool's limitations. Data is refreshed every 15 minutes and crawling is discouraged: the current list is read whole and kept five minutes."
+      "No service guarantee, and it \"should not be relied upon for safety critical applications\"; stated in the tool's limitations. Data is refreshed every 15 minutes and crawling is discouraged: the current list is read whole and kept five minutes.",
+      "The guide says \"A typical application should maintain a local copy of the geographic information rather that reply on on-demand downloads of the rather large polygon files.\" Only outlines of warnings in force within 100 km are read, at most 40 per call and each kept in memory for a day; area centres are a held copy.",
+      "robots.txt on this host disallows /geoservices. The Agency's map services are not used, and are not an open option for this tool."
     ],
     "deciding_quote": "These APIs are provided as open data under the Open Government Licence with no requirement for registration.",
     "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence)"

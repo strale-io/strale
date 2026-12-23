@@ -19,7 +19,7 @@ import {
   attributionLines,
   clearCoverageCache,
 } from "./uk-planning-constraints-check.js";
-import { EA_FLOOD_ATTRIBUTION, FLOOD_SEARCH_KM, MAX_OUTLINES, clearFloodCaches, currentFloods, floodsAt, pointInRings, ringsOf } from "./lib/ea-flood-warnings.js";
+import { EA_FLOOD_ATTRIBUTION, FLOOD_LIST_LIMIT, FLOOD_SEARCH_KM, MAX_OUTLINES, clearFloodCaches, currentFloods, floodsAt, pointInRings, ringsOf } from "./lib/ea-flood-warnings.js";
 import { formatPostcode } from "./lib/uk-postcode-point.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import type { Manifest } from "../lib/capability-manifest-types.js";
@@ -149,6 +149,44 @@ describe(SLUG, () => {
     for (const { url } of calls.filter((c) => c.kind === "council")) expect(url.searchParams.get("period")).toBe("current");
   });
 
+  // The Black Horse Hotel (Grade II) as the source returned it on 2026-12-23, 0.000065 degrees east of Greenwich.
+  const HOTEL = { entity: 31501416, dataset: "listed-building", name: "THE BLACK HORSE HOTEL", reference: "1043685", "entry-date": "2026-12-23", "end-date": "", "listed-building-grade": "II", point: "POINT (6.5e-5 50.873085)" };
+  const hotelReplies = (point: string): typeof overrides => ({
+    area: { body: planningReplies["area 51.55847"] },
+    near: (url) => (url.searchParams.get("dataset") === "listed-building" ? { body: { count: 1, entities: [{ ...HOTEL, point }] } } : undefined),
+  });
+
+  it("[success] finds a listed building whose position is written with an exponent", async () => {
+    overrides = hotelReplies(HOTEL.point);
+    const { output } = await run({ latitude: 50.873085, longitude: 0.000065 });
+    expect(output.nearby.listed_buildings).toMatchObject({ status: "checked", count: 1, count_is_minimum: false });
+    expect(output.nearby.listed_buildings.items[0]).toMatchObject({ name: "THE BLACK HORSE HOTEL", grade: "II", distance_m: 0 });
+  });
+
+  it.each(["", "POINT EMPTY", "POINT (x 50.873085)"])("[upstream-failure] marks the count as a minimum when a position cannot be read (%j)", async (point) => {
+    overrides = hotelReplies(point);
+    const { output } = await run({ latitude: 50.873085, longitude: 0.000065 });
+    expect(output.nearby.listed_buildings).toMatchObject({ status: "incomplete", count: 0, count_is_minimum: true });
+    expect(datasetRow(output, "listed-building")).toMatchObject({ status: "incomplete", matches: 0 });
+    expect(datasetRow(output, "listed-building").if_none_found).toContain("not a finding of none");
+    expect(output.unavailable_parts).toEqual(["nearby_listed_buildings"]);
+    expect(output.summary).toContain("listed buildings at least 0");
+  });
+
+  it("sends coordinates in plain decimals", async () => {
+    overrides = hotelReplies(HOTEL.point);
+    await run({ latitude: 50.873085, longitude: 0.0000004 });
+    expect(calls.find((c) => c.kind === "area")!.url.searchParams.get("longitude")).toBe("0");
+    for (const { url } of calls.filter((c) => c.kind === "near")) expect(url.searchParams.get("geometry")).not.toContain("e-");
+  });
+
+  it("[upstream-failure] fails unbilled when an English postcode's reply holds no boundary at all", async () => {
+    overrides = { area: { body: EMPTY } };
+    const err = await failure({ postcode: "SW1A 2AA" });
+    expect(err).toBeInstanceOf(UpstreamUnavailableError);
+    expect(isCapabilityRefusal(err)).toBe(false);
+  });
+
   it("says a council's count is a minimum when the source stopped counting", async () => {
     overrides = { council: { body: { ...EMPTY, count: 10_000, count_is_capped: true } } };
     const { output } = await run({ postcode: "SN5 7DL" });
@@ -169,6 +207,11 @@ describe(SLUG, () => {
     const { output } = await run({ postcode: "SN5 7DL" });
     expect(output.constraints_truncated).toBe(true);
     expect(output.summary).toContain("the list is not complete");
+    expect(output.summary).not.toContain("No area constraint is recorded");
+    expect(output.unavailable_parts).toEqual(["constraints"]);
+    expect(datasetRow(output, "green-belt")).toMatchObject({ status: "incomplete", matches: 0 });
+    expect(datasetRow(output, "green-belt").if_none_found).toContain("not a finding of none");
+    expect(datasetRow(output, "listed-building").status).toBe("checked");
   });
 
   it("[upstream-failure] names flood_warnings as incomplete when one covers the point and another could not be read", async () => {
@@ -268,7 +311,8 @@ describe(SLUG, () => {
     const { output } = await run({ postcode: "SN5 7DL" });
     expect(output.constraints).toHaveLength(1);
     expect(output.constraints[0]).toMatchObject({ name: "Old Town", council_page_url: null });
-    expect(output.nearby.listed_buildings).toMatchObject({ count: 1, count_is_minimum: true });
+    expect(output.nearby.listed_buildings).toMatchObject({ status: "incomplete", count: 1, count_is_minimum: true });
+    expect(output.unavailable_parts).toContain("nearby_listed_buildings");
     expect(output.nearby.listed_buildings.items[0].distance_m).toBe(0);
     // No council boundary at the point: coverage cannot be known.
     expect(datasetRow(output, "conservation-area").council_coverage).toBe("unknown");
@@ -324,7 +368,7 @@ describe("flood warnings at a point", () => {
   });
 
   it("[success] finds a covering warning whose area is centred far away", async () => {
-    // Outlines reach up to 58.7 km from their centre; this one's centre is put 78 km off.
+    // Outlines reach at most 58.7 km from their centre; this one's centre is put 78 km off.
     overrides = { floods: NEW_AREA, "area-record": { body: { items: { lat: 52.1, long: -0.5328 } } } };
     const section = await floodsAt(...CHERTSEY, currentFloods(1000), 5000);
     expect(section.status).toBe("in_force");
@@ -342,6 +386,30 @@ describe("flood warnings at a point", () => {
     overrides = { floods: NEW_AREA };
     expect((await floodsAt(...CHERTSEY, currentFloods(1000), 5000)).status).toBe("in_force");
     expect(calls.map((c) => c.kind)).toEqual(["floods", "area-record", "outline"]);
+  });
+
+  it("[upstream-failure] is incomplete, not none, when the Agency's list reached its limit", async () => {
+    const items = saved.floods.items;
+    overrides = { floods: { body: { meta: { limit: items.length }, items } } };
+    const section = await floodsAt(52.22, -2.74, currentFloods(1000), 5000);
+    expect(section).toMatchObject({ status: "incomplete", covering_location: [], undetermined_count: null });
+    expect(section.explanation).toContain("cut short");
+    expect(calls[0]!.url.searchParams.get("_limit")).toBe(String(FLOOD_LIST_LIMIT));
+
+    clearFloodCaches();
+    overrides = { floods: { body: { meta: { limit: 2 }, items: Array(2).fill({ ...savedAlert(), severityLevel: 4 }) } } };
+    expect((await floodsAt(52.22, -2.74, currentFloods(1000), 5000)).status).toBe("incomplete");
+  });
+
+  it("[upstream-failure] reads exponents in outlines, and is incomplete when part of one cannot be read", async () => {
+    const ring = [[-6.5e-5, 50], [1e-1, 50], [1e-1, 52], [-6.5e-5, 52], [-6.5e-5, 50]];
+    const polygon = { geometry: { type: "Polygon", coordinates: [ring] } };
+    expect(pointInRings(51, 1e-5, ringsOf(JSON.parse(JSON.stringify({ features: [polygon] }))))).toBe(true);
+    for (const bad of [{ geometry: { type: "GeometryCollection", geometries: [] } }, { geometry: null }, { geometry: { type: "Polygon", coordinates: [[[null, 50], ...ring]] } }]) {
+      clearFloodCaches();
+      overrides = { outline: { body: { features: [polygon, bad] } } };
+      expect(await floodsAt(51.5034, -0.1277, currentFloods(1000), 5000), JSON.stringify(bad)).toMatchObject({ status: "incomplete", undetermined_count: 1 });
+    }
   });
 
   it("treats a hole in an outline as outside", () => {

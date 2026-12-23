@@ -183,10 +183,16 @@ function constraintOf(e: Entity) {
   };
 }
 
+/** Latitude and longitude, or null. The source writes values under 0.0001 as "6.5e-5", so exponents count. */
 function pointOf(e: Entity): [number, number] | null {
-  const m = /^POINT \((-?[\d.]+) (-?[\d.]+)\)$/.exec(String(e.point ?? ""));
-  return m ? [Number(m[2]), Number(m[1])] : null;
+  const m = /^POINT ?\((\S+) (\S+)\)$/.exec(String(e.point ?? ""));
+  const lon = Number(m?.[1]);
+  const lat = Number(m?.[2]);
+  return Number.isFinite(lat) && Number.isFinite(lon) ? [lat, lon] : null;
 }
+
+/** A coordinate as plain decimals (0.1 m steps): JavaScript writes values under 0.000001 with an exponent. */
+const decimal = (n: number): string => String(Number(n.toFixed(6)));
 
 /** A square of side 2r around the point; the corners are cut to a circle afterwards. */
 function square(lat: number, lon: number, radiusM: number): string {
@@ -198,9 +204,10 @@ function square(lat: number, lon: number, radiusM: number): string {
 
 type NearbyItem = ReturnType<typeof describe> & { grade: string | null; distance_m: number };
 interface NearbyGroup {
-  status: "checked" | "unavailable";
+  /** "incomplete": records matched that were not read or whose position could not be, so `count` is a floor. */
+  status: "checked" | "incomplete" | "unavailable";
   count: number | null;
-  /** True when more records matched than were read, so `count` is a floor. */
+  /** True exactly when `status` is "incomplete". */
   count_is_minimum: boolean;
   items: NearbyItem[] | null;
 }
@@ -219,19 +226,24 @@ async function nearbyOf(slug: string, lat: number, lon: number, radiusM: number,
     if (!(err instanceof UpstreamUnavailableError)) throw err;
     return UNAVAILABLE_GROUP;
   }
+  let unplaced = false;
   const items = reply.entities
     .filter((e) => e.dataset === slug && inForce(e, today))
     .flatMap((e): NearbyItem[] => {
       const p = pointOf(e);
-      if (!p) return [];
+      if (!p) {
+        unplaced = true;
+        return [];
+      }
       const distance = Math.round(haversineMetres(lat, lon, p[0], p[1]));
       return distance <= radiusM ? [{ ...describe(e, NEARBY_DATASETS[slug]!), grade: str(e["listed-building-grade"]), distance_m: distance }] : [];
     })
     .sort((a, b) => a.distance_m - b.distance_m);
+  const isMinimum = unplaced || reply.count > reply.entities.length || reply.countIsCapped;
   return {
-    status: "checked",
+    status: isMinimum ? "incomplete" : "checked",
     count: items.length,
-    count_is_minimum: reply.count > reply.entities.length || reply.countIsCapped,
+    count_is_minimum: isMinimum,
     items: items.slice(0, MAX_NEARBY_ITEMS),
   };
 }
@@ -396,14 +408,17 @@ registerCapability("uk-planning-constraints-check", async (input: CapabilityInpu
   const [areas, listed, trees, floods] = await Promise.all([
     (async () => {
       const reply = await planning(
-        [["latitude", String(latitude)], ["longitude", String(longitude)], ["limit", String(AREA_LIMIT)], ...datasetParams([...CONTEXT_DATASETS, ...Object.keys(AREA_DATASETS)])],
+        [["latitude", decimal(latitude)], ["longitude", decimal(longitude)], ["limit", String(AREA_LIMIT)], ...datasetParams([...CONTEXT_DATASETS, ...Object.keys(AREA_DATASETS)])],
         PLANNING_TIMEOUT_MS,
       );
       const current = reply.entities.filter((e) => inForce(e, today));
+      const truncated = reply.count > reply.entities.length || reply.countIsCapped;
       const lpa = current.find((e) => e.dataset === "local-planning-authority");
       // The boundary is England's own, so a point outside it matches neither.
-      if (place.postcode === null && !lpa && !current.some((e) => e.dataset === "border")) {
-        throw pointOutside("the point sent is outside England's boundary");
+      if (!lpa && !current.some((e) => e.dataset === "border")) {
+        if (place.postcode === null && !truncated) throw pointOutside("the point sent is outside England's boundary");
+        // The postcode is in England, or the reply was cut off: the reply is at fault, not the place.
+        throw new UpstreamUnavailableError(PLANNING_LABEL, "the reply held neither England's boundary nor a planning authority; retry shortly.", { code: "empty" });
       }
       const council = (await organisations)?.get(str(lpa?.reference) ?? "") ?? null;
       const councilCounts = new Map(
@@ -412,7 +427,7 @@ registerCapability("uk-planning-constraints-check", async (input: CapabilityInpu
       return {
         lpa,
         councilCounts,
-        truncated: reply.count > reply.entities.length,
+        truncated,
         constraints: current.filter((e) => String(e.dataset) in AREA_DATASETS).map(constraintOf),
       };
     })(),
@@ -423,7 +438,7 @@ registerCapability("uk-planning-constraints-check", async (input: CapabilityInpu
 
   const nearby = { "listed-building": listed, tree: trees };
   const checked = [
-    ...Object.entries(AREA_DATASETS).map(([slug, d]) => ({ slug, d, test: "covers_location" as const, status: "checked" as const, matches: areas.constraints.filter((c) => c.dataset === slug).length as number | null })),
+    ...Object.entries(AREA_DATASETS).map(([slug, d]) => ({ slug, d, test: "covers_location" as const, status: areas.truncated ? ("incomplete" as const) : ("checked" as const), matches: areas.constraints.filter((c) => c.dataset === slug).length as number | null })),
     ...Object.entries(NEARBY_DATASETS).map(([slug, d]) => {
       const group = nearby[slug as keyof typeof nearby];
       return { slug, d, test: "within_radius" as const, status: group.status, matches: group.count };
@@ -443,13 +458,19 @@ registerCapability("uk-planning-constraints-check", async (input: CapabilityInpu
       council_coverage: coverage,
       council_records: records?.count ?? null,
       council_records_is_minimum: records?.isMinimum ?? null,
-      if_none_found: status === "unavailable" ? "Not checked: the source did not answer. This is not a finding of none." : meaningOfZero(d.publisher, coverage),
+      if_none_found:
+        status === "unavailable"
+          ? "Not checked: the source did not answer. This is not a finding of none."
+          : status === "incomplete"
+            ? "Not fully checked: some records that matched could not be read, so matches is a minimum. 0 is not a finding of none."
+            : meaningOfZero(d.publisher, coverage),
     };
   });
 
   const unavailableParts = [
-    ...(listed.status === "unavailable" ? ["nearby_listed_buildings"] : []),
-    ...(trees.status === "unavailable" ? ["nearby_protected_trees"] : []),
+    ...(areas.truncated ? ["constraints"] : []),
+    ...(listed.status !== "checked" ? ["nearby_listed_buildings"] : []),
+    ...(trees.status !== "checked" ? ["nearby_protected_trees"] : []),
     ...(floods.undetermined_count !== 0 ? ["flood_warnings"] : []),
     ...(datasetsChecked.some((d) => d.council_coverage === "unknown") ? ["council_coverage"] : []),
   ];
@@ -459,7 +480,11 @@ registerCapability("uk-planning-constraints-check", async (input: CapabilityInpu
   const types = [...new Set(areas.constraints.map((c) => c.type.toLowerCase()))];
   const count = (g: NearbyGroup) => (g.status === "unavailable" ? "could not be checked" : `${g.count_is_minimum ? "at least " : ""}${g.count}`);
   const summary = [
-    types.length > 0 ? `Recorded at this location: ${types.join(", ")}.` : "No area constraint is recorded at this location in the national planning dataset.",
+    types.length > 0
+      ? `Recorded at this location: ${types.join(", ")}.`
+      : areas.truncated
+        ? "No area constraint was among the records that could be read for this location."
+        : "No area constraint is recorded at this location in the national planning dataset.",
     ...cutOff,
     `Within ${radiusM} m: listed buildings ${count(listed)}, trees under a preservation order ${count(trees)}.`,
     ...(unpublished.length > 0 ? [`The dataset holds no record in force from ${council ?? "this council"} on: ${unpublished.join(", ")}; ask the council about these.`] : []),
