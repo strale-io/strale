@@ -27,6 +27,7 @@ The manifest proposes `processes_personal_data: true` with category `address`, b
 - Flood warnings centred more than 100 km away are not examined, and the answer says so. The largest distance from an area's centre to its boundary is 58.7 km (121WAC921), over all 4,225 areas, from the Agency's published boundaries on 2026-12-23.
 - The Agency's guide advises keeping a local copy of the outlines instead of downloading them on demand. All 4,225 come to about 150 MB, so the tool reads only those of warnings in force within 100 km: at most 40 per call, each kept in memory for a day (200 at a time). A burst of warnings costs one round of downloads, not one per call. If the Agency objects or volume grows, hold a copy.
 - The Agency's map service is not an open option: `robots.txt` on `environment.data.gov.uk` disallows `/geoservices`.
+- The list of current warnings is asked for with a limit of 2,000. A limit of 5,000 is refused with a 503. A list that reaches the limit makes the flood part incomplete.
 - planning.data.gov.uk writes coordinates under 0.0001 with an exponent (`POINT (6.5e-5 50.873085)`), which happens along the Greenwich meridian. A position that cannot be read marks the count as a minimum.
 
 ## Not verified

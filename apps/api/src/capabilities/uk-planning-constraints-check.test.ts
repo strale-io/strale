@@ -19,7 +19,7 @@ import {
   attributionLines,
   clearCoverageCache,
 } from "./uk-planning-constraints-check.js";
-import { EA_FLOOD_ATTRIBUTION, FLOOD_LIST_LIMIT, FLOOD_SEARCH_KM, MAX_OUTLINES, clearFloodCaches, currentFloods, floodsAt, pointInRings, ringsOf } from "./lib/ea-flood-warnings.js";
+import { EA_FLOOD_ATTRIBUTION, FLOOD_SEARCH_KM, MAX_OUTLINES, clearFloodCaches, currentFloods, floodsAt, pointInRings, ringsOf } from "./lib/ea-flood-warnings.js";
 import { formatPostcode } from "./lib/uk-postcode-point.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import type { Manifest } from "../lib/capability-manifest-types.js";
@@ -394,7 +394,8 @@ describe("flood warnings at a point", () => {
     const section = await floodsAt(52.22, -2.74, currentFloods(1000), 5000);
     expect(section).toMatchObject({ status: "incomplete", covering_location: [], undetermined_count: null });
     expect(section.explanation).toContain("cut short");
-    expect(calls[0]!.url.searchParams.get("_limit")).toBe(String(FLOOD_LIST_LIMIT));
+    // The live service answers 503 to a limit of 5,000 and 200 to 2,000.
+    expect(calls[0]!.url.searchParams.get("_limit")).toBe("2000");
 
     clearFloodCaches();
     overrides = { floods: { body: { meta: { limit: 2 }, items: Array(2).fill({ ...savedAlert(), severityLevel: 4 }) } } };

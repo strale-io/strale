@@ -42,8 +42,12 @@ export const EA_FLOOD_ATTRIBUTION =
  * room for areas redrawn since. The answer states the limit.
  */
 export const FLOOD_SEARCH_KM = 100;
-/** Asked for by name because the service may apply its own limit when none is sent. More than there are areas. */
-export const FLOOD_LIST_LIMIT = 5_000;
+/**
+ * Sent because the service may apply its own limit when none is. 2,000 answers;
+ * 5,000 was refused with a 503 every time (2026-12-23). A list this long is
+ * reported as cut short, not as complete.
+ */
+export const FLOOD_LIST_LIMIT = 2_000;
 /**
  * Outlines run to about 0.4 MB, so at most this many, nearest first; the rest
  * count as undetermined. The Agency's guide prefers a local copy of all outlines to
