@@ -128,8 +128,8 @@ function parseKrsResponse(data: any, krsNumber: string, register: "P" | "S"): Re
     ? "deregistered" : latest ? "active" : "unknown";
   // A company in liquidation or bankruptcy stays registered until it is removed;
   // section 6 of the same extract says which one is under way, and section 4
-  // holds a bankruptcy petition refused for lack of assets.
-  const found = polishLegalSituation(dane?.dzial6, dane?.dzial4);
+  // holds a bankruptcy petition refused for lack of assets. The name is a cross-check.
+  const found = polishLegalSituation(dane?.dzial6, dane?.dzial4, nazwa);
   const situation = registrationStatus === "deregistered" ? whenClosed(found) : found;
 
   // Capital
