@@ -31,6 +31,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { firstString } from "./lib/input-aliases.js";
 import { CapabilityRefusalError } from "../lib/capability-refusal.js";
 import { pickByName } from "../lib/company-name-match.js";
+import { austrianLegalSituation, isActiveStatus, statusFromSituation } from "./lib/registry-legal-situation.js";
 
 const FBW_ENDPOINT = "https://justizonline.gv.at/jop/api/at.gv.justiz.fbw/ws";
 
@@ -454,16 +455,14 @@ registerCapability("austrian-company-data", async (input: CapabilityInput) => {
     );
   }
 
-  // Status: the register has no boolean status field. Dissolution surfaces
-  // as a current RECHTSTATSACHE ("…aufgelöst", e.g. on insolvency); an entity
-  // can be dissolved yet still registered while winding up. The raw facts are
-  // in legal_facts; status_note carries the dissolution wording (or, on the
-  // name path, the search STATUS marker).
-  const dissolution = parsed.legal_facts.find((f) =>
-    /aufgel(ö|oe?)st/i.test(f.text ?? ""),
-  );
-  const status = dissolution ? "dissolved" : "active";
-  const statusNote = dissolution?.text ?? searchStatus ?? null;
+  // Status: the register has no status field. Dissolution, insolvency and
+  // liquidation surface as current RECHTSTATSACHE entries, and an entity in any
+  // of them is still registered. The raw facts are in legal_facts; status_note
+  // carries the wording that decided (or, on the name path, the search STATUS
+  // marker).
+  const { situation, dissolved, note } = austrianLegalSituation(parsed.legal_facts, searchStatus);
+  const status = statusFromSituation(dissolved ? "dissolved" : "active", situation.category);
+  const statusNote = note ?? searchStatus;
 
   return {
     output: {
@@ -475,7 +474,11 @@ registerCapability("austrian-company-data", async (input: CapabilityInput) => {
       legal_form_code: parsed.legal_form_code,
       status,
       status_note: statusNote,
-      is_active: status === "active",
+      is_active: isActiveStatus(status),
+      legal_situation: situation.term ?? null,
+      legal_situation_code: situation.code ?? null,
+      legal_situation_description: situation.description,
+      legal_situation_category: situation.category,
       registered_address: parsed.address,
       seat: parsed.seat,
       court: parsed.court,

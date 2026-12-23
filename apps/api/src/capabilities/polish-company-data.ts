@@ -1,6 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatPL } from "../lib/vat-derivation.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
+import { polishLegalSituation, statusFromSituation, whenClosed } from "./lib/registry-legal-situation.js";
 
 // Polish company data via KRS API — FREE, no auth
 const KRS_API = "https://api-krs.ms.gov.pl/api/krs";
@@ -123,8 +124,12 @@ function parseKrsResponse(data: any, krsNumber: string, register: "P" | "S"): Re
   );
   const latest = statusEvents.reduce((a: any, b: any) =>
     !a || Number(b.numerWpisu) > Number(a.numerWpisu) ? b : a, null);
-  const status = latest?.opis?.trim().toUpperCase() === "WYKREŚLENIE Z KRAJOWEGO REJESTRU SĄDOWEGO"
+  const registrationStatus = latest?.opis?.trim().toUpperCase() === "WYKREŚLENIE Z KRAJOWEGO REJESTRU SĄDOWEGO"
     ? "deregistered" : latest ? "active" : "unknown";
+  // A company in liquidation or bankruptcy stays registered until it is removed;
+  // section 6 of the same extract says which one is under way.
+  const found = polishLegalSituation(dane?.dzial6);
+  const situation = registrationStatus === "deregistered" ? whenClosed(found) : found;
 
   // Capital
   const kapitalRaw = dzial1?.kapital?.wysokoscKapitaluZakladowego;
@@ -156,7 +161,11 @@ function parseKrsResponse(data: any, krsNumber: string, register: "P" | "S"): Re
     legal_form: forma,
     address: address || null,
     registration_date: rejestracja,
-    status,
+    status: statusFromSituation(registrationStatus, situation.category),
+    registration_status: registrationStatus,
+    legal_situation: situation.term ?? null,
+    legal_situation_description: situation.description,
+    legal_situation_category: situation.category,
     share_capital: kapital ? `${kapital} ${waluta}` : null,
     jurisdiction: "PL",
   };

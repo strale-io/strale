@@ -1,0 +1,287 @@
+/**
+ * A company in bankruptcy or liquidation stays registered until it is removed.
+ * The Danish, Swedish, Polish and Austrian tools received the proceeding from
+ * the register and still answered "active", so a KYB narrative passed it.
+ *
+ * Every case runs the real tool on the source's documented payload shape. The
+ * companies are made up, except OMV and NIKI (public Firmenbuch fixtures) and
+ * ORLEN (public KRS fixture).
+ */
+import { readFileSync } from "node:fs";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getDirectExecutor } from "./index.js";
+import "./danish-company-data.js";
+import "./swedish-company-data.js";
+import "./polish-company-data.js";
+import "./austrian-company-data.js";
+import "./risk-narrative-generate.js";
+
+const { messageCreate } = vi.hoisted(() => ({ messageCreate: vi.fn(async () => { throw new Error("no network in tests"); }) }));
+vi.mock("@anthropic-ai/sdk", () => ({ default: class { messages = { create: messageCreate }; } }));
+beforeEach(() => {
+  vi.stubEnv("BOLAGSVERKET_CLIENT_ID", "test");
+  vi.stubEnv("BOLAGSVERKET_CLIENT_SECRET", "test");
+  vi.stubEnv("JUSTIZONLINE_API_KEY", "test");
+  vi.stubEnv("ANTHROPIC_API_KEY", "test");
+});
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
+
+type Output = Record<string, any>;
+const run = async (slug: string, input: Record<string, unknown>) => (await getDirectExecutor(slug)!(input)).output as Output;
+const answers = (body: unknown) => vi.stubGlobal("fetch", vi.fn(async () => Response.json(body)));
+const file = (name: string) => readFileSync(new URL(`./__fixtures__/${name}`, import.meta.url), "utf8");
+
+// ── Denmark ──
+const danish = (over: Record<string, unknown> = {}) => {
+  answers({
+    vat: 99999999, name: "Eksempel Test ApS", address: "Testvej 1", zipcode: "2100", city: "København Ø",
+    startdate: "01/01 - 2010", enddate: null, companydesc: "Anpartsselskab",
+    creditstartdate: null, creditbankrupt: false, creditstatus: null, ...over,
+  });
+  return run("danish-company-data", { cvr_number: "99999999" });
+};
+
+// ── Sweden ──
+const swedish = (procedures: unknown, over: Record<string, unknown> = {}) => {
+  vi.stubGlobal("fetch", vi.fn(async (url: unknown) => Response.json(String(url).includes("/token")
+    ? { access_token: "test", expires_in: 3600 }
+    : { organisationer: [{
+        organisationsidentitet: { identitetsbeteckning: "5560000000" },
+        organisationsnamn: { organisationsnamnLista: [{ namn: "Exempel Test AB", organisationsnamntyp: { kod: "FORETAGSNAMN" } }] },
+        verksamOrganisation: { kod: "JA" },
+        pagaendeAvvecklingsEllerOmstruktureringsforfarande: procedures, ...over,
+      }] })));
+  return run("swedish-company-data", { org_number: "556000-0000" });
+};
+const procedure = (kod: string | undefined, klartext: string | null) => ({
+  dataproducent: "Bolagsverket", fel: null,
+  pagaendeAvvecklingsEllerOmstruktureringsforfarandeLista: [{ kod, klartext, fromDatum: "2026-10-01" }],
+});
+
+// ── Poland: element and field names as in the live extracts ──
+const RESTRUCTURING = "postepowanieRestrukturyzacyjneNaprawczePrzymusowaRestrukturyzacjaUporzadkowanaLikwidacja";
+const RESTRUCTURING_OPENED = "otwarciePostepowaniaRestrukturyzacyjnegoNaprawczegoPrzymusowejRestrukturyzacjiUporzadkowanejLikwidacji";
+const RESTRUCTURING_CLOSED = "zakonczeniePostepowaniaRestrukturyzacyjnegoNaprawczegoPrzymusowejRestrukturyzacjiUporzadkowanejLikwidacji";
+const NO_DISSOLUTION = { rozwiazanieUniewaznienie: { okreslenieOkolicznosci: [] } };
+const bankruptcyOpened = { informacjaOOgloszeniuUpadlosci: [{ organWydajacy: "SĄD REJONOWY", sposobProwadzeniaPostepowania: "UPADŁOŚĆ", nrWpisuWprow: "10" }] };
+const registered = [{ numerWpisu: 1, opis: "REJESTRACJA W KRAJOWYM REJESTRZE SĄDOWYM", dataWpisu: "02.01.2010" }];
+const removed = [...registered, { numerWpisu: 20, opis: "WYKREŚLENIE Z KRAJOWEGO REJESTRU SĄDOWEGO", dataWpisu: "02.01.2026" }];
+const polish = (section6: unknown, wpis: unknown = registered) => {
+  answers({ odpis: { naglowekP: { wpis }, dane: { dzial1: {}, dzial6: section6 } } });
+  return run("polish-company-data", { krs_number: "0000999999" });
+};
+
+// ── Austria ──
+const austrianXml = (xml: string) => {
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(xml)));
+  return run("austrian-company-data", { registration_number: "FN 93363 z" });
+};
+const entry = (text: string, date = "2026-10-01", reference = "1 S 1/26a") =>
+  `<ns6:RECHTSTATSACHE ns6:UNR="001"><ns6:RTS_DKZ50 ns6:AUFRECHT="true" ns6:VNR="099"><ns6:CODE>0930</ns6:CODE>` +
+  `<ns6:DATUM_VOM>${date}</ns6:DATUM_VOM><ns6:ZEICHEN>${reference}</ns6:ZEICHEN><ns6:TEXT>${text}</ns6:TEXT></ns6:RTS_DKZ50></ns6:RECHTSTATSACHE>`;
+const austrian = (...entries: string[]) =>
+  austrianXml(file("at-firmenbuch-auszug-omv.xml").replace("</ns6:FIRMA>", `${entries.join("")}</ns6:FIRMA>`));
+
+const narrate = (slug: string, company: Output, context = "kyb") =>
+  run("risk-narrative-generate", { context, check_results: { [slug]: company, "vat-validate": { valid: true } } });
+
+type Case = [name: string, lookup: () => Promise<Output>, status: string, category: string];
+
+describe("danish-company-data", () => {
+  it.each<Case>([
+    ["bankrupt flag", () => danish({ creditbankrupt: true, creditstatus: 3 }), "bankrupt", "bankruptcy"],
+    ["bankrupt status code only", () => danish({ creditbankrupt: null, creditstatus: "3" }), "bankrupt", "bankruptcy"],
+    ["in liquidation by registered name", () => danish({ name: "Eksempel Test ApS i likvidation" }), "liquidation", "liquidation"],
+    ["compulsory dissolution by registered name", () => danish({ name: "Eksempel Test ApS under tvangsopløsning" }), "liquidation", "liquidation"],
+    ["reconstruction by registered name", () => danish({ name: "EKSEMPEL TEST A/S UNDER REKONSTRUKTIONSBEHANDLING" }), "restructuring", "reorganisation"],
+    ["healthy", () => danish(), "active", "normal"],
+    ["ended: decree lifted", () => danish({ creditstatus: 2 }), "active", "normal"],
+    ["a decree, not a bankruptcy", () => danish({ creditstatus: 1 }), "unknown", "other"],
+    ["an unlisted status code", () => danish({ creditstatus: 9 }), "unknown", "other"],
+    ["fields that contradict each other", () => danish({ creditbankrupt: false, creditstatus: 3 }), "unknown", "other"],
+    ["an empty bankruptcy field", () => danish({ creditbankrupt: null }), "unknown", "unknown"],
+    ["closed", () => danish({ enddate: "01/10 - 2026" }), "ceased", "ceased"],
+    ["closed by bankruptcy", () => danish({ enddate: "01/10 - 2026", creditbankrupt: true, creditstatus: 3 }), "ceased", "bankruptcy"],
+  ])("%s", async (_name, lookup, status, category) => {
+    expect(await lookup()).toMatchObject({ status, legal_situation_category: category });
+  });
+
+  it("does not read a word inside a name as a proceeding", async () => {
+    expect((await danish({ name: "Konkurs og Likvidation Rådgivning ApS" })).status).toBe("active");
+  });
+
+  it("keeps the registration visible beside the proceeding", async () => {
+    expect(await danish({ creditbankrupt: true, creditstatus: 3 })).toMatchObject({
+      registration_status: "active", legal_situation_code: "3", legal_situation_description: "bankruptcy",
+    });
+  });
+});
+
+describe("swedish-company-data", () => {
+  it.each<Case>([
+    ["bankrupt", () => swedish(procedure("KK", "Konkurs")), "bankrupt", "bankruptcy"],
+    ["bankrupt by text only", () => swedish(procedure(undefined, "Konkurs inledd")), "bankrupt", "bankruptcy"],
+    ["in liquidation", () => swedish(procedure("LI", "Likvidation")), "liquidation", "liquidation"],
+    ["reorganisation", () => swedish(procedure("FR", "Företagsrekonstruktion")), "restructuring", "reorganisation"],
+    ["healthy, no block", () => swedish(null), "active", "normal"],
+    ["healthy, empty list", () => swedish({ fel: null, pagaendeAvvecklingsEllerOmstruktureringsforfarandeLista: [] }), "active", "normal"],
+    ["an ended procedure", () => swedish(procedure("XX", "Konkurs avslutad")), "unknown", "other"],
+    ["a petition", () => swedish(procedure("XX", "Ansökan om konkurs")), "unknown", "other"],
+    ["a merger", () => swedish(procedure("FU", "Fusion")), "unknown", "other"],
+    ["an entry with no code or text", () => swedish(procedure(undefined, null)), "unknown", "other"],
+    ["a list Bolagsverket could not load", () => swedish({ fel: { typ: "OTILLGANGLIG" }, pagaendeAvvecklingsEllerOmstruktureringsforfarandeLista: null }), "unknown", "unknown"],
+    ["deregistered", () => swedish(null, { avregistreradOrganisation: { avregistreringsdatum: "2026-10-01" } }), "deregistered", "ceased"],
+    ["not operating and bankrupt", () => swedish(procedure("KK", "Konkurs"), { verksamOrganisation: { kod: "NEJ" } }), "deregistered", "bankruptcy"],
+  ])("%s", async (_name, lookup, status, category) => {
+    expect(await lookup()).toMatchObject({
+      status, legal_situation_category: category, is_active: status === "active" ? true : status === "unknown" ? null : false,
+    });
+  });
+
+  it("reads the key as Bolagsverket's own example misspells it", async () => {
+    const output = await swedish(undefined, {
+      pagandeAvvecklingsEllerOmstruktureringsforfarande: { pagandeAvvecklingsEllerOmstruktureringsforfarandeLista: [{ kod: "KK", klartext: "Konkurs" }] },
+    });
+    expect(output.status).toBe("bankrupt");
+    expect(output.ongoing_procedures).toHaveLength(1);
+  });
+
+  it("reports the most serious of several procedures", async () => {
+    const both = procedure("LI", "Likvidation");
+    both.pagaendeAvvecklingsEllerOmstruktureringsforfarandeLista.push({ kod: "KK", klartext: "Konkurs", fromDatum: "2026-11-01" });
+    expect(await swedish(both)).toMatchObject({ status: "bankrupt", legal_situation: "Konkurs", legal_situation_code: "KK" });
+  });
+});
+
+describe("polish-company-data", () => {
+  const restructuring = (kind: string, ...more: unknown[]) => ({
+    ...NO_DISSOLUTION,
+    [RESTRUCTURING]: [{ [RESTRUCTURING_OPENED]: [{ rodzajPostepowania: kind, nrWpisuWprow: "10" }] }, ...more],
+  });
+  it.each<Case>([
+    ["bankrupt", () => polish({ ...NO_DISSOLUTION, postepowanieUpadlosciowe: [bankruptcyOpened] }), "bankrupt", "bankruptcy"],
+    ["in liquidation", () => polish({
+      rozwiazanieUniewaznienie: { okreslenieOkolicznosci: [{ okreslenieOkolicznosci: "ROZWIĄZANIE", nrWpisuWprow: "9" }] },
+      likwidacja: [{ otwarcieLikwidacji: [{ dataOtwarciaLikwidacji: "01.10.2026", nrWpisuWprow: "10" }] }],
+    }), "liquidation", "liquidation"],
+    ["dissolved, no liquidation entry", () => polish({
+      rozwiazanieUniewaznienie: { okreslenieOkolicznosci: [{ okreslenieOkolicznosci: "ROZWIĄZANIE", nrWpisuWprow: "9" }] },
+    }), "dissolved", "dissolution"],
+    ["in restructuring", () => polish(restructuring("POSTĘPOWANIE SANACYJNE")), "restructuring", "reorganisation"],
+    ["orderly liquidation", () => polish(restructuring("UPORZĄDKOWANA LIKWIDACJA")), "liquidation", "liquidation"],
+    ["healthy", () => polish(NO_DISSOLUTION), "active", "normal"],
+    ["healthy after a merger", () => polish({ ...NO_DISSOLUTION, polaczeniePodzialPrzeksztalcenie: [{ okreslenieOkolicznosci: [{ okreslenieOkolicznosci: "PRZEJĘCIE INNEJ SPÓŁKI", nrWpisuWprow: "5" }] }] }), "active", "normal"],
+    ["ended bankruptcy", () => polish({ ...NO_DISSOLUTION, postepowanieUpadlosciowe: [{
+      ...bankruptcyOpened, opisZakonczeniaProcesuUpadlosci: [{ sposobZakonczeniaPostepowania: "UKOŃCZENIE", nrWpisuWprow: "12" }],
+    }] }), "active", "normal"],
+    ["completed restructuring, recorded in a later element", () => polish(restructuring("POSTĘPOWANIE UKŁADOWE",
+      { [RESTRUCTURING_CLOSED]: [{ sposobZakonczeniaPostepowania: "ZAWARCIE UKŁADU", nrWpisuWprow: "12" }] })), "active", "normal"],
+    ["a bankruptcy entry that was struck out", () => polish({ ...NO_DISSOLUTION, postepowanieUpadlosciowe: [{
+      informacjaOOgloszeniuUpadlosci: [{ organWydajacy: "SĄD REJONOWY", nrWpisuWprow: "10", nrWpisuWykr: "11" }],
+    }] }), "active", "normal"],
+    ["an element of an unknown kind", () => polish({ ...NO_DISSOLUTION, nowyRodzajPostepowania: [{ opis: "COŚ NOWEGO", nrWpisuWprow: "10" }] }), "unknown", "other"],
+    ["a bankruptcy element with neither start nor end", () => polish({ ...NO_DISSOLUTION, postepowanieUpadlosciowe: [{ cos: [{ opis: "COŚ", nrWpisuWprow: "10" }] }] }), "unknown", "other"],
+    ["no section 6", () => polish(undefined), "unknown", "unknown"],
+    ["removed from the register", () => polish(NO_DISSOLUTION, removed), "deregistered", "ceased"],
+    ["removed after a bankruptcy", () => polish({ ...NO_DISSOLUTION, postepowanieUpadlosciowe: [bankruptcyOpened] }, removed), "deregistered", "bankruptcy"],
+  ])("%s", async (_name, lookup, status, category) => {
+    expect(await lookup()).toMatchObject({ status, legal_situation_category: category });
+  });
+
+  it("the live ORLEN extract stays active", async () => {
+    answers(JSON.parse(file("registry-status/pl-orlen.json")).response);
+    expect(await run("polish-company-data", { krs_number: "0000028860" })).toMatchObject({ status: "active", registration_status: "active" });
+  });
+
+  it("never passes on the free text of section 6, which can name people", async () => {
+    const output = await polish({
+      rozwiazanieUniewaznienie: { okreslenieOkolicznosci: [{ okreslenieOkolicznosci: "ROZWIĄZANIE", nrWpisuWprow: "9" }], opis: [{ opis: "NOTARIUSZ PRZYKŁADOWA OSOBA", nrWpisuWprow: "9" }] },
+      likwidacja: [{ otwarcieLikwidacji: [{ sposob: "LIKWIDATOR PRZYKŁADOWA OSOBA", nrWpisuWprow: "10" }] }],
+    });
+    expect(output.status).toBe("liquidation");
+    expect(JSON.stringify(output)).not.toMatch(/PRZYKŁADOWA/i);
+  });
+});
+
+describe("austrian-company-data", () => {
+  it.each<Case>([
+    ["bankrupt", () => austrian(entry("KONKURS eröffnet")), "bankrupt", "bankruptcy"],
+    ["Sanierungsverfahren changed to Konkurs", () => austrian(entry("Bezeichnung des Sanierungsverfahrens in Konkursverfahren geändert")), "bankrupt", "bankruptcy"],
+    ["in liquidation", () => austrian(entry("Die Gesellschaft befindet sich in Liquidation.")), "liquidation", "liquidation"],
+    ["Sanierungsverfahren open", () => austrian(entry("Sanierungsverfahren mit Eigenverwaltung eröffnet")), "restructuring", "reorganisation"],
+    ["healthy", () => austrian(), "active", "normal"],
+    ["an unrelated entry", () => austrian(entry("Verschmelzungsvertrag vom 01.10.2026")), "active", "normal"],
+    ["ended: opening followed by a lifting", () => austrian(entry("KONKURS eröffnet"), entry("Konkurs nach Sanierungsplan aufgehoben", "2026-12-01")), "active", "normal"],
+    ["ended: only the lifting is left", () => austrian(entry("Sanierungsverfahren aufgehoben")), "active", "normal"],
+    ["reopened after a lifting", () => austrian(entry("Konkurs aufgehoben", "2020-01-01", "1 S 1/19a"), entry("KONKURS eröffnet")), "bankrupt", "bankruptcy"],
+    ["a lifting in another case", () => austrian(entry("KONKURS eröffnet"), entry("Sanierungsverfahren aufgehoben", "2026-12-01", "9 S 9/20z")), "unknown", "other"],
+    ["a petition", () => austrian(entry("Antrag auf Eröffnung des Konkursverfahrens")), "unknown", "other"],
+    ["refused for lack of assets", () => austrian(entry("Insolvenzverfahren mangels kostendeckenden Vermögens nicht eröffnet")), "unknown", "other"],
+    ["interim measures", () => austrian(entry("Einstweilige Vorkehrungen vor Eröffnung des Insolvenzverfahrens")), "unknown", "other"],
+    ["insolvency of an unnamed kind", () => austrian(entry("Insolvenzverfahren eröffnet")), "unknown", "other"],
+    ["continued with no recorded end", () => austrian(entry("KONKURS eröffnet"), entry("Die Gesellschaft wird fortgesetzt.")), "unknown", "other"],
+    ["dissolved by the owners", () => austrian(entry("Die Gesellschaft ist aufgelöst.")), "dissolved", "dissolution"],
+    ["dissolved with the Konkurs still open", () => austrian(entry("KONKURS eröffnet"), entry("Die Gesellschaft ist infolge Eröffnung des Konkursverfahrens aufgelöst.")), "dissolved", "bankruptcy"],
+    ["dissolved, then continued", () => austrian(entry("Die Gesellschaft ist aufgelöst."), entry("Die Gesellschaft wird fortgesetzt.")), "unknown", "other"],
+    ["NIKI: Konkurs lifted, still dissolved", () => austrianXml(file("at-firmenbuch-auszug-niki.xml")), "dissolved", "dissolution"],
+  ])("%s", async (_name, lookup, status, category) => {
+    expect(await lookup()).toMatchObject({
+      status, legal_situation_category: category, is_active: status === "active" ? true : status === "unknown" ? null : false,
+    });
+  });
+
+  it("status_note carries the entry that decided", async () => {
+    expect(await austrian(entry("KONKURS eröffnet"))).toMatchObject({ status_note: "KONKURS eröffnet", legal_situation: "KONKURS eröffnet", legal_situation_code: "0930" });
+  });
+});
+
+describe("the KYB and invoice narratives see it", () => {
+  const bankrupt: Array<[string, string, () => Promise<Output>]> = [
+    ["danish-company-data", "Danish", () => danish({ creditbankrupt: true, creditstatus: 3 })],
+    ["swedish-company-data", "Swedish", () => swedish(procedure("KK", "Konkurs"))],
+    ["polish-company-data", "Polish", () => polish({ ...NO_DISSOLUTION, postepowanieUpadlosciowe: [bankruptcyOpened] })],
+    ["austrian-company-data", "Austrian", () => austrian(entry("KONKURS eröffnet"))],
+  ];
+  const liquidating: typeof bankrupt = [
+    ["danish-company-data", "Danish", () => danish({ name: "Eksempel Test ApS i likvidation" })],
+    ["swedish-company-data", "Swedish", () => swedish(procedure("LI", "Likvidation"))],
+    ["polish-company-data", "Polish", () => polish({ ...NO_DISSOLUTION, likwidacja: [{ otwarcieLikwidacji: [{ data: "01.10.2026", nrWpisuWprow: "10" }] }] })],
+    ["austrian-company-data", "Austrian", () => austrian(entry("Die Gesellschaft befindet sich in Liquidation."))],
+  ];
+  const unclear: typeof bankrupt = [
+    ["danish-company-data", "Danish", () => danish({ creditbankrupt: null })],
+    ["swedish-company-data", "Swedish", () => swedish(procedure("FU", "Fusion"))],
+    ["polish-company-data", "Polish", () => polish(undefined)],
+    ["austrian-company-data", "Austrian", () => austrian(entry("Einstweilige Vorkehrungen vor Eröffnung des Insolvenzverfahrens"))],
+  ];
+  const healthy: typeof bankrupt = [
+    ["danish-company-data", "Danish", () => danish()],
+    ["swedish-company-data", "Swedish", () => swedish(null)],
+    ["polish-company-data", "Polish", () => polish(NO_DISSOLUTION)],
+    ["austrian-company-data", "Austrian", () => austrian()],
+  ];
+
+  it.each([...bankrupt, ...liquidating])("%s: a %s proceeding is flagged without asking a model", async (slug, country, lookup) => {
+    const company = await lookup();
+    for (const context of ["kyb", "invoice_fraud"]) {
+      const output = await narrate(slug, company, context);
+      expect(output.risk_level).toBe("high");
+      expect(output.passed_checks).not.toContain(slug.replace(/-/g, " "));
+      expect(output.flags).toEqual([expect.objectContaining({ source_check: slug, severity: "high" })]);
+      expect(output.flags[0].finding).toMatch(new RegExp(`^The ${country} company registry lists this company as .*(bankrupt|liquidation)`));
+    }
+    expect(messageCreate).not.toHaveBeenCalled();
+  });
+
+  it.each(unclear)("%s: an unclear %s entry is reported as not confirmed", async (slug, country, lookup) => {
+    const output = await narrate(slug, await lookup());
+    expect(output.risk_level).not.toBe("none");
+    expect(output.flags).toHaveLength(1);
+    expect(output.flags[0].finding).toBe(`The ${country} company register data does not confirm that this company is active.`);
+  });
+
+  it.each(healthy)("%s: a healthy %s company raises no flag and goes to the model as before", async (slug, _country, lookup) => {
+    expect(await narrate(slug, await lookup())).toMatchObject({ risk_level: "none", flags: [] });
+    expect(messageCreate).toHaveBeenCalledOnce();
+  });
+});

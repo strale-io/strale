@@ -21,6 +21,11 @@ output_schema:
   example:
     status: active
     is_active: true
+    registration_status: active
+    legal_situation: null
+    legal_situation_code: null
+    legal_situation_description: no open bankruptcy, liquidation or restructuring in the register data
+    legal_situation_category: normal
     sni_codes:
       - code: "60100"
         description: Radiosändning och distribution av ljudinspelningar
@@ -49,12 +54,41 @@ output_schema:
       enum:
         - active
         - deregistered
+        - bankrupt
+        - liquidation
+        - restructuring
         - unknown
       type: string
+      description: >-
+        "active" only when the company is registered as operating and Bolagsverket lists no open procedure. "unknown" when
+        the procedure is of another kind (a merger, for example) or the list could not be loaded.
     is_active:
       type:
         - boolean
         - "null"
+      description: Follows status. Null when status is "unknown".
+    registration_status:
+      type: string
+      description: >-
+        "active", "deregistered" or "unknown", from the registration alone. A company in liquidation or bankruptcy stays "active" here until it is deregistered.
+    legal_situation:
+      type:
+        - string
+        - "null"
+      description: >-
+        The open procedure in Swedish, such as "Konkurs" or "Likvidation". Null when there is none.
+    legal_situation_code:
+      type:
+        - string
+        - "null"
+      description: >-
+        Bolagsverket code for the open procedure, such as KK (konkurs) or LI (likvidation).
+    legal_situation_description:
+      type: string
+      description: What the register data shows, in English.
+    legal_situation_category:
+      type: string
+      enum: [normal, bankruptcy, liquidation, dissolution, reorganisation, ceased, other, unknown]
     sni_codes:
       type: array
     legal_form:
@@ -178,6 +212,12 @@ test_fixtures:
     org_number: 556703-7485
 output_field_reliability:
   status: guaranteed
+  # New fields: always set by the code, "common" until a live answer is captured (check-tier-coverage).
+  registration_status: common
+  legal_situation: rare
+  legal_situation_code: rare
+  legal_situation_description: common
+  legal_situation_category: common
   is_active: guaranteed
   sni_codes: guaranteed
   legal_form: common
@@ -196,6 +236,13 @@ output_field_reliability:
   business_description: common
   deregistration_reason: rare
 limitations:
+  - title: Status follows the open procedures Bolagsverket lists
+    text: >-
+      Bolagsverket has not published a full list of procedure codes. Konkurs, likvidation and företagsrekonstruktion are
+      recognised by code or wording; any other open procedure gives status "unknown". All of them are listed in
+      `ongoing_procedures`.
+    category: coverage
+    severity: info
   - title: Registry data only; no financial statements
     text: >-
       Bolagsverket’s open company data covers names, legal forms, status, addresses, SNI codes,

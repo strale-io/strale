@@ -21,6 +21,10 @@ output_schema:
   type: object
   example:
     status: deregistered
+    registration_status: deregistered
+    legal_situation: null
+    legal_situation_description: registration ended
+    legal_situation_category: ceased
     address: null
     krs_number: "0000033945"
     legal_form: SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ
@@ -35,7 +39,26 @@ output_schema:
         - "null"
     status:
       type: string
-      enum: ["active", "deregistered", "unknown"]
+      enum: ["active", "deregistered", "bankrupt", "liquidation", "dissolved", "restructuring", "unknown"]
+      description: >-
+        "active" only when the company is registered and section 6 of the KRS extract shows no open proceeding. "unknown"
+        when the extract does not settle it.
+    registration_status:
+      type: string
+      description: >-
+        "active", "deregistered" or "unknown", from the registration entries alone. A company in liquidation or bankruptcy stays "active" here until it is removed.
+    legal_situation:
+      type:
+        - string
+        - "null"
+      description: >-
+        Polish term for the open proceeding, such as "likwidacja". Null when there is none.
+    legal_situation_description:
+      type: string
+      description: What the register data shows, in English.
+    legal_situation_category:
+      type: string
+      enum: [normal, bankruptcy, liquidation, dissolution, reorganisation, ceased, other, unknown]
     address:
       type: string
     krs_number:
@@ -106,6 +129,11 @@ test_fixtures:
     krs_number: "0000028860"
 output_field_reliability:
   status: guaranteed
+  # New fields: always set by the code, "common" until a live answer is captured (check-tier-coverage).
+  registration_status: common
+  legal_situation: rare
+  legal_situation_description: common
+  legal_situation_category: common
   # address and registration_date are downgraded from `guaranteed` to `common`
   # following the 2026-05-15 audit Batch 3 finding: 0/3 fixtures (MARTOM,
   # PKN Orlen, KGHM) returned address/registration_date despite manifest
@@ -138,7 +166,7 @@ limitations:
     category: coverage
     severity: info
   - title: Registry status interpretation
-    text: "Status uses the latest KRS registration or registry-deletion entry and is unknown when neither exists; removal of a historical field does not mean deregistration. Liquidation and bankruptcy are not classified."
+    text: "Status uses the latest KRS registration or deletion entry, then the open proceedings in section 6 of the extract (dissolution, liquidation, bankruptcy, restructuring). Proceedings recorded as ended are not counted. An entry that does not settle it gives \"unknown\". An application for bankruptcy that a court has not yet decided is not covered."
     category: coverage
     severity: info
   - title: Sole traders registered only in CEIDG are not covered

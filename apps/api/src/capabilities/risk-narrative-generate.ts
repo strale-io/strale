@@ -134,7 +134,7 @@ const NON_ACTIVE_REGISTRY_STATUSES: Readonly<Record<string, readonly string[]>> 
   // norwegian-company-data.ts:120-124
   "norwegian-company-data": ["deleted", "bankrupt", "compulsory_dissolution", "dissolving"],
   // polish-company-data.ts:117-119
-  "polish-company-data": ["deregistered"],
+  "polish-company-data": ["deregistered", "bankrupt", "liquidation", "dissolved", "restructuring", "unknown"],
   // cz-company-data.ts:210-220
   "cz-company-data": ["dissolved", "insolvency", "liquidation"],
   // finnish-company-data.ts:214-219 (pending/unknown are not distress findings).
@@ -142,13 +142,13 @@ const NON_ACTIVE_REGISTRY_STATUSES: Readonly<Record<string, readonly string[]>> 
   // greek-company-data.ts:160-165
   "greek-company-data": ["inactive", "bankrupt", "liquidation", "dissolved"],
   // danish-company-data.ts:111
-  "danish-company-data": ["ceased"],
+  "danish-company-data": ["ceased", "bankrupt", "liquidation", "restructuring", "unknown"],
   // french-company-data.ts:64
   "french-company-data": ["closed"],
   // german-company-data.ts:304-308
   "german-company-data": ["terminated"],
   // swedish-company-data.ts:183-189
-  "swedish-company-data": ["deregistered"],
+  "swedish-company-data": ["deregistered", "bankrupt", "liquidation", "restructuring", "unknown"],
   // uk-company-data.ts:149-160 (values after statusMap, not upstream keys). "removed" is a
   // Companies House company_status with no statusMap entry, so it passes through raw:
   // https://github.com/companieshouse/api-enumerations/blob/master/constants.yml (read 2026-12-21).
@@ -172,7 +172,7 @@ const NON_ACTIVE_REGISTRY_STATUSES: Readonly<Record<string, readonly string[]>> 
   // slovak-company-data.ts:147-152
   "slovak-company-data": ["inactive"],
   // austrian-company-data.ts:465
-  "austrian-company-data": ["dissolved"],
+  "austrian-company-data": ["dissolved", "bankrupt", "liquidation", "restructuring", "unknown"],
   // spanish-company-data.ts:237-243
   "spanish-company-data": ["inactive"],
   // belgian-company-data.ts:120,178-180 (vendor status / canonical alias).
@@ -262,6 +262,8 @@ function registryFinding(checkName: string, result: any): string {
     checkName.replace(/-company-data$/, "").replace(/^./, c => c.toUpperCase());
   const status = typeof result.status === "string" ? result.status : result.is_deleted ? "deleted" : "showing signs of financial distress";
   const plainStatus = REGISTRY_STATUS_PHRASES[status as keyof typeof REGISTRY_STATUS_PHRASES] ?? REGISTRY_STATUS_PHRASES[status.toLowerCase() as keyof typeof REGISTRY_STATUS_PHRASES] ?? (status.startsWith("Normal (Form E8") ? "subject to a notice of appointment of a receiver" : status.replace(/_/g, " ").replace(/\(/g, " (").toLowerCase());
+  // Listed only for registers whose tool reports "unknown" when an entry leaves the question open.
+  if (status === "unknown") return `The ${country} company register data does not confirm that this company is active.`;
   return `The ${country} company registry lists this company as ${plainStatus}.`;
 }
 
