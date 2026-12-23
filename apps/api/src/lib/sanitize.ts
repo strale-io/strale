@@ -4,6 +4,7 @@
  */
 
 import { sliceStorable } from "./storable-json.js";
+import { toBareHost } from "./target-input.js";
 
 const NETWORK_ERROR_PATTERN =
   /\b(getaddrinfo|ENOTFOUND|ECONNRESET|ETIMEDOUT|ECONNREFUSED|EPIPE|EAI_AGAIN)\b/i;
@@ -73,6 +74,37 @@ const HOSTNAME_ALLOWLIST = [
   "linkedin.com",
   "patents.google.com",
 ];
+
+const WHOLE_HOST = /^(?=.{1,253}$)(?:[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/;
+/** Names that only exist inside a network. Never shown, whoever typed them. */
+const INTERNAL_SUFFIX = /\.(?:internal|intranet|local|localhost|localdomain|lan|home|corp|private)$/;
+
+/**
+ * Matches a host the caller named themselves, or null when there is none.
+ *
+ * A refusal read `No DNS records found for "[service]"`: the domain the caller
+ * had just asked about, hidden from them. A host counts as theirs only when it
+ * is the WHOLE value of a top-level input field, as a domain or as the host of
+ * one URL; one quoted inside a longer text does not count.
+ *
+ * It matches the whole host and nothing near it. `db.example.com`,
+ * `example.com.internal` and `user@example.com` are other names than
+ * `example.com`, and stay masked for someone who sent `example.com`.
+ */
+function callerHostPattern(input: unknown): RegExp | null {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const hosts = new Set<string>();
+  for (const value of Object.values(input)) {
+    if (typeof value !== "string" || value.length > 2048 || /[\s@]/.test(value.trim())) continue;
+    const bare = toBareHost(value);
+    if (!WHOLE_HOST.test(bare) || INTERNAL_SUFFIX.test(bare)) continue;
+    hosts.add(bare);
+    if (/^(?:[a-z][a-z0-9+.-]*:)?(?:\/\/)?www\./i.test(value.trim())) hosts.add(`www.${bare}`);
+  }
+  if (hosts.size === 0) return null;
+  const names = [...hosts].map((h) => h.replace(/[.-]/g, "\\$&")).join("|");
+  return new RegExp(`(?<![\\w.@-])(?:${names})(?!\\.?[\\w-]|@)`, "gi");
+}
 
 /**
  * Keys inside an audit body whose value is a failure message.
@@ -152,7 +184,7 @@ export const AUDIT_ERROR_KEY_NAMES: readonly string[] = [...AUDIT_ERROR_KEYS];
  * Extracted so it can run on EVERY path out of `sanitizeFailureReason`. It
  * used to be inline, after two early returns that skipped it entirely.
  */
-function redact(input: string): string {
+function redact(input: string, callerHosts: RegExp | null): string {
   let msg = input;
 
   // Replace provider names
@@ -169,7 +201,7 @@ function redact(input: string): string {
 
   // Strip raw hostnames (but preserve common words that match the pattern)
   // Only strip if it looks like a real hostname (has dots, not just "error.message")
-  msg = msg.replace(HOSTNAME_PATTERN, (match) => {
+  const maskHostnames = (text: string) => text.replace(HOSTNAME_PATTERN, (match) => {
     // ANCHORED, not a substring test.
     //
     // `includes` let any hostname CONTAINING an allowlist entry through:
@@ -184,8 +216,15 @@ function redact(input: string): string {
     if (HOSTNAME_ALLOWLIST.some((p) => token === p || token.endsWith(`.${p}`))) return match;
     return "[service]";
   });
+  if (!callerHosts) return maskHostnames(msg);
 
-  return msg;
+  // Mask the text between the caller's own hosts, and leave those as they are.
+  let out = "", from = 0;
+  for (const m of msg.matchAll(callerHosts)) {
+    out += maskHostnames(msg.slice(from, m.index)) + m[0];
+    from = m.index + m[0].length;
+  }
+  return out + maskHostnames(msg.slice(from));
 }
 
 /**
@@ -235,8 +274,16 @@ function namePrefix(msg: string): string {
  *
  * Detection still runs on the pre-redaction text, so which branch fires is
  * unchanged — only what survives it.
+ *
+ * ## `callerInput`
+ *
+ * Pass the call's input where the text goes to the caller who sent it, and a
+ * host they named themselves stays readable ({@link callerHostPattern}). Every
+ * surface that serves that caller the same failure must pass it, the receipt
+ * included, or the texts differ. Leave it out on anything someone else can read
+ * (audit bodies, trust pages, aggregates): then every host is masked.
  */
-export function sanitizeFailureReason(raw: string | null): string {
+export function sanitizeFailureReason(raw: string | null, callerInput?: unknown): string {
   if (!raw) return "Unknown error";
 
   // Strip stack traces first: they can contain both hostnames and the network
@@ -250,7 +297,8 @@ export function sanitizeFailureReason(raw: string | null): string {
     msg = `${namePrefix(msg)}External service temporarily unavailable`;
   }
 
-  msg = redact(msg);
+  const callerHosts = callerHostPattern(callerInput);
+  msg = redact(msg, callerHosts);
 
   // Collapse multiple spaces and trim
   msg = msg.replace(/\s+/g, " ").trim();
@@ -276,7 +324,11 @@ export function sanitizeFailureReason(raw: string | null): string {
   if (msg.length > 500) {
     const hardCut = 497;
     const lastSpace = msg.lastIndexOf(" ", hardCut);
-    const cut = lastSpace >= hardCut - 32 ? lastSpace : hardCut;
+    let cut = lastSpace >= hardCut - 32 ? lastSpace : hardCut;
+    // A caller's own host can be longer than that window: drop it whole.
+    for (const m of callerHosts ? msg.matchAll(callerHosts) : []) {
+      if (m.index < cut && cut < m.index + m[0].length) cut = m.index;
+    }
     msg = sliceStorable(msg, cut).trimEnd() + "...";
   }
 

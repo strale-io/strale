@@ -69,19 +69,14 @@ registerCapability("dns-lookup", async (input: CapabilityInput) => {
     results.dmarc_record = dmarc.map((r) => r.join("")).find((r) => r.startsWith("v=DMARC1")) ?? null;
   }
 
-  const hasAny = (results.a_records as string[]).length > 0 || (results.aaaa_records as string[]).length > 0;
-  if (!hasAny) {
-    // Still refused, unbilled, as before. But a name with mail or name-server
-    // records does exist, so the message says so. "No DNS records found" stays
-    // in both: the breaker and the taxonomy recognise the refusal by it.
-    const found = [["MX", mx], ["NS", ns], ["TXT", txt], ["CNAME", cname]]
-      .filter(([, list]) => list!.length > 0)
-      .map(([type]) => type);
-    throw new Error(
-      found.length > 0
-        ? `"${cleaned}" exists but has no address: No DNS records found of type A or AAAA. It has ${found.join(", ")} records.`
-        : `No DNS records found for "${cleaned}". Domain may not exist.`,
-    );
+  // Any record we look up is an answer, billed as usual: a domain with only
+  // mail, name-server, TXT or CNAME records comes back with empty address lists
+  // (DEC-20261223-A). Every type was answered by here (queryName throws
+  // otherwise), so an empty list always means DNS said there are none.
+  // "No DNS records found" is how the breaker and the taxonomy recognise the
+  // unbilled refusal of a name with nothing at all.
+  if ([a, aaaa, mx, ns, txt, cname].every((list) => list.length === 0)) {
+    throw new Error(`No DNS records found for "${cleaned}". Domain may not exist.`);
   }
 
   return {

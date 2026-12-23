@@ -1924,7 +1924,7 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
     // the signed authorization expires unused.
     const message = err instanceof Error ? err.message : String(err);
     const latencyMs = Date.now() - startMs;
-    const sanitized = sanitizeFailureReason(message);
+    const sanitized = sanitizeFailureReason(message, inputs);
     if (!factRecorded) {
       await recordPaidInvocation({
         capabilitySlug: cap.slug,

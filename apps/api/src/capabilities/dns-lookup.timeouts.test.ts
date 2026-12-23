@@ -4,7 +4,8 @@
  * were timeouts: one lost answer among seven queries failed the call after
  * c-ares' own ~21 seconds, a domain with dead nameservers counted against the
  * tool and could open the breaker for every caller, and a domain with only
- * mail records was told it "may not exist".
+ * mail records was told it "may not exist". Since DEC-20261223-A that last one
+ * is a normal, billed result.
  *
  * Each case is scripted per query name and record type; the module-level
  * functions answer from the same script, so the cases also run against the
@@ -176,13 +177,43 @@ describe("no records", () => {
     expect(net.asked.filter((k) => k === `MX ${D}`)).toHaveLength(1);
   });
 
-  it("a domain with only mail and name servers is not called nonexistent, and stays an unbilled refusal", async () => {
-    net.script = { [`MX ${D}`]: [[{ priority: 10, exchange: "mx.example.net" }]], [`NS ${D}`]: [["ns.example.net"]] };
+  it("a domain that exists with no record of any kind is refused, unbilled, as before", async () => {
     const err = await failure();
-    expect(err.message).toBe(`"${D}" exists but has no address: No DNS records found of type A or AAAA. It has MX, NS records.`);
+    expect(err.message).toBe(`No DNS records found for "${D}". Domain may not exist.`);
     expect(outcomeFromError(err).billable).toBe(false);
     expect(isUserInputError(err.message)).toBe(true);
     expect(classifyTransactionFailure(err.message)).toBe("caller_input");
-    expect(normalizeErrorSignature(err.message)).toBe("exists but has no address");
+  });
+
+  it("a name whose only record is its _dmarc policy has none of its own, and is refused", async () => {
+    net.script = { [`TXT _dmarc.${D}`]: [[["v=DMARC1; p=none"]]] };
+    expect((await failure()).message).toContain("No DNS records found");
+  });
+});
+
+// DEC-20261223-A: any record we look up is an answer worth the price.
+describe("a domain that has records but no address", () => {
+  const EMPTY = { a_records: [], aaaa_records: [], mx_records: [], ns_records: [], txt_records: [], cname_records: [] };
+  it.each<[string, unknown[], Record<string, unknown>]>([
+    ["MX", [{ priority: 10, exchange: "mx.example.net" }], { mx_records: [{ priority: 10, exchange: "mx.example.net" }] }],
+    ["NS", ["ns.example.net"], { ns_records: ["ns.example.net"] }],
+    ["TXT", [["v=spf1 -all"]], { txt_records: ["v=spf1 -all"], has_spf: true }],
+    ["CNAME", ["gone.example.net"], { cname_records: ["gone.example.net"] }],
+  ])("only %s: a normal result, with an empty list for every other type", async (type, answer, expected) => {
+    net.script = { [`${type} ${D}`]: [answer] };
+    const { output } = await lookup();
+    expect(output).toEqual({ domain: D, has_spf: false, has_dmarc: false, ...EMPTY, ...expected });
+  });
+
+  it.each(["A", "AAAA", "NS", "TXT", "CNAME"])("mail servers found but the %s query unanswered: fails, never an empty list", async (type) => {
+    net.script = { [`MX ${D}`]: [[{ priority: 10, exchange: "mx.example.net" }]], [`${type} ${D}`]: ["ETIMEOUT"] };
+    const err = await failure();
+    expect(err.message).toContain(`DNS ${type} query`);
+    expect(outcomeFromError(err).billable).toBe(false);
+  });
+
+  it("mail servers found but the _dmarc query unanswered: fails, never has_dmarc: false", async () => {
+    net.script = { [`MX ${D}`]: [[{ priority: 10, exchange: "mx.example.net" }]], [`TXT _dmarc.${D}`]: ["ETIMEOUT"] };
+    expect(outcomeFromError(await failure()).billable).toBe(false);
   });
 });

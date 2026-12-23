@@ -270,3 +270,60 @@ describe("sanitizeFailureReason — the allowlist is anchored, not a substring",
     expect(sanitizeFailureReason(once)).toBe(once);
   });
 });
+
+/**
+ * `No DNS records found for "[service]"` hid from the caller the domain they
+ * had just asked about (Petter's brief of 2026-12-23). With the call's input,
+ * that one host stays readable. Everything here that is masked must stay so.
+ */
+describe("sanitizeFailureReason — the caller's own host", () => {
+  const refusal = (host: string) => `No DNS records found for "${host}". Domain may not exist.`;
+
+  it.each<[string, Record<string, unknown>, string]>([
+    ["a domain", { domain: "example.com" }, "example.com"],
+    ["any case, port, path or trailing dot of it", { url: "HTTPS://www.Example.com.:8443/a?b=c" }, "example.com"],
+    ["a www. they typed", { domain: "www.example.com" }, "www.example.com"],
+    ["a deep subdomain", { domain: "a.b.shop.example.co.uk" }, "a.b.shop.example.co.uk"],
+    ["a domain sent as the task", { task: "example.com" }, "example.com"],
+  ])("keeps %s", (_label, input, host) => {
+    expect(sanitizeFailureReason(refusal(host), input)).toBe(refusal(host));
+    expect(sanitizeFailureReason(refusal(host))).toContain("[service]");
+  });
+
+  it.each<[string, string, unknown]>([
+    ["another host", "vendor-api.example.net", { domain: "example.com" }],
+    ["a subdomain of it", "db.example.com", { domain: "example.com" }],
+    ["its parent", "example.com", { domain: "shop.example.com" }],
+    ["a www. they did not type", "www.example.com", { domain: "example.com" }],
+    ["a longer name that starts with it", "example.com.internal", { domain: "example.com" }],
+    ["a longer label that ends with it", "my-example.com", { domain: "example.com" }],
+    ["a host they only quoted inside a text", "vendor.example.net", { text: "is vendor.example.net up?" }],
+    ["a host inside a nested value", "vendor.example.net", { options: { host: "vendor.example.net" } }],
+    ["an internal name, even if they typed it", "postgres.railway.internal", { domain: "postgres.railway.internal" }],
+    ["everything, for an input that is not an object", "example.com", "example.com"],
+  ])("still masks %s", (_label, host, input) => {
+    const out = sanitizeFailureReason(refusal(host), input);
+    expect(out).toContain("[service]");
+    expect(out).not.toContain(host);
+  });
+
+  it("masks the same way as without an input around the caller's host", () => {
+    const raw = "GET https://vendor.example.net/v1?key=abc for example.com via proxy.example.org (ops@example.com) failed";
+    expect(sanitizeFailureReason(raw, { domain: "example.com" })).toBe("GET [service] for example.com via [service] (ops@[service]) failed");
+  });
+
+  it("does not let their host carry a network error past the canned text", () => {
+    expect(sanitizeFailureReason("getaddrinfo ENOTFOUND example.com", { domain: "example.com" })).toBe("Service temporarily unreachable");
+  });
+
+  it("is idempotent and bounded, wherever the cut falls", () => {
+    const host = `${"long-label.".repeat(8)}example.com`;
+    for (let pad = 380; pad < 505; pad++) {
+      for (const gap of [" ", "("]) {
+        const once = sanitizeFailureReason(`${"x".repeat(pad)}${gap}${host}) and more text after it`.repeat(2), { domain: host });
+        expect(once.length).toBeLessThanOrEqual(500);
+        expect(sanitizeFailureReason(once, { domain: host })).toBe(once);
+      }
+    }
+  });
+});
