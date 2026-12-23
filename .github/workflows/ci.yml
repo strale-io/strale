@@ -713,6 +713,11 @@ jobs:
       # Founder-accepted permissions: validate evidence and reject silent downgrades.
       - run: npm run vendor-terms:check
       - run: npm run vendor-terms:test
+      # New tools only (no manifest at the merge base): terms, tests, website,
+      # external text and price, as Petter's standing approval requires
+      # (DEC-20261223-A). REGISTER: always runs. Needs the full history above.
+      - run: npm run new-tools:check
+      - run: npm run new-tools:test
       - run: npm run vendors:check
       - run: npm run vendors:test
       # Claude routines (scheduled tasks as data): schema, no ids or account names.
