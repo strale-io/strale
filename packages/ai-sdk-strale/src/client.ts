@@ -97,7 +97,9 @@ export async function request(
   const text = await resp.text();
   let body: Record<string, unknown>;
   try {
-    const parsed: unknown = text ? JSON.parse(text) : {};
+    // An error can repeat what was sent, so the key is taken out of each of its texts.
+    const clean = (_name: string, value: unknown) => typeof value === "string" ? withoutApiKey(value, opts.apiKey ?? "") : value;
+    const parsed: unknown = text ? JSON.parse(text, resp.status >= 400 ? clean : undefined) : {};
     body = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : { value: parsed };
   } catch {
     body = { error_code: NOT_JSON, message: withoutApiKey(text, opts.apiKey ?? "").slice(0, 300) };

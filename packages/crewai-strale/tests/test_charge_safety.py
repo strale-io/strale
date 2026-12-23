@@ -10,6 +10,7 @@ import pytest
 import requests
 
 from crewai_strale import StraleToolkit
+from crewai_strale._charge_safety import without_api_key
 from crewai_strale.client import StraleClient
 
 from .conftest import REPLAYED, hangs_up, sends
@@ -332,3 +333,30 @@ def test_crewai_does_not_answer_a_retry_from_its_cache(api):
 def test_the_catalogue_tools_have_a_time_limit(api):
     url, _ = api(sends(200, {}))
     assert client_of(toolkit(url)).timeout > 60
+
+
+def repeats_the_key(as_json):
+    """A 401 that repeats the request's Authorization header."""
+
+    def answer(handler):
+        sent = f"Bad header {handler.headers['Authorization']}"
+        body = {"error_code": "unauthorized", "message": sent, "details": {"fix": sent, "seen": [sent]}}
+        sends(401, body if as_json else sent)(handler)
+
+    return answer
+
+
+@pytest.mark.parametrize("as_json", [True, False])
+def test_an_error_that_repeats_the_headers_is_shown_without_the_key(api, as_json):
+    url, _ = api(repeats_the_key(as_json))
+    ok, text = use(toolkit(url), "vat-validate")
+    assert not ok and KEY not in text
+    # An answer that is not JSON is never quoted.
+    assert ("Bad header Bearer [API key]" in text) is as_json
+    assert KEY not in json.dumps(StraleClient(KEY, url).execute("vat-validate"))
+
+
+def test_the_key_is_taken_out_of_text_and_of_json():
+    assert without_api_key(f"Bearer {KEY}", KEY) == "Bearer [API key]"
+    assert without_api_key({"a": [f"Bearer {KEY}", 1, None]}, KEY) == {"a": ["Bearer [API key]", 1, None]}
+    assert without_api_key("Bearer ", "") == "Bearer "

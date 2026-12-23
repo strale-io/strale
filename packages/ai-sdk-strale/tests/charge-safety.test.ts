@@ -196,3 +196,12 @@ test("a blank or damaged idempotency key is refused before anything is sent", as
   }
   assert.equal(calls.length, 0);
 });
+
+test("an error that repeats the request headers is shown without the key", async (t) => {
+  const { run } = await api(t, (req, res) => {
+    const sent = `Bad header ${req.headers.authorization}`;
+    json(res, 401, { error_code: "unauthorized", message: sent, details: { fix: sent, seen: [sent] } });
+  });
+  // `run` checks that the key is nowhere in the answer.
+  assert.match(String((await run(CALL)).message), /^Bad header Bearer \[API key\]/);
+});

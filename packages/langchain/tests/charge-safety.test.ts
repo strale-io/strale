@@ -241,3 +241,9 @@ test("the key that straleio makes without a global crypto is read too", async (t
   await run(`${TASK}\nidempotency_key: mjj1k2x9-4fzyo82mvy-0a1b2c3d4e`);
   assert.equal(calls[0]!.headers["idempotency-key"], "mjj1k2x9-4fzyo82mvy-0a1b2c3d4e");
 });
+
+test("an error that repeats the request headers is shown without the key", async (t) => {
+  const { run } = await api(t, (res, call) => json(res, 401, { error_code: "unauthorized", message: `Bad header ${call.headers.authorization}` }));
+  // `run` checks that the key is nowhere in the answer.
+  assert.equal((await run(TASK)).message, "Bad header Bearer [API key]");
+});

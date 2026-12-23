@@ -77,6 +77,8 @@ class StraleClient:
         )
         try:
             parsed = resp.json() if resp.content else {}
+            if resp.status_code >= 400:
+                parsed = without_api_key(parsed, self.api_key or "")
         except ValueError:
             parsed = {"error_code": "non_json_response", "message": without_api_key(resp.text, self.api_key or "")[:300]}
         body = parsed if isinstance(parsed, dict) else {"value": parsed}

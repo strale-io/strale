@@ -350,3 +350,29 @@ def test_a_stopped_bundle_collected_by_key_is_not_a_success(api):
 
 def test_the_toolkit_does_not_show_its_key():
     assert "sk_live" not in repr(StraleToolkit(api_key=KEY))
+
+
+def repeats_the_key(as_json):
+    """A 401 that repeats the request's Authorization header."""
+
+    def answer(handler):
+        sent = f"Bad header {handler.headers['Authorization']}"
+        body = {"error_code": "unauthorized", "message": sent, "details": {"fix": sent, "seen": [sent]}}
+        sends(401, body if as_json else sent)(handler)
+
+    return answer
+
+
+@pytest.mark.parametrize("as_json", [True, False])
+def test_an_error_that_repeats_the_headers_is_shown_without_the_key(api, as_json):
+    url, _ = api(repeats_the_key(as_json))
+    client = StraleClient(KEY, url)
+    for name in TOOLS:
+        ok, text = use(toolkit(url), name)
+        assert not ok and KEY not in text
+        assert ("Bad header Bearer [API key]" in text) is as_json
+    assert KEY not in json.dumps(client.execute("vat-validate"))
+    # A call that costs nothing quotes the answer, JSON or not.
+    status, body = client.request("POST", "/v1/anything", auth=True)
+    assert status == 401 and body["message"] == "Bad header Bearer [API key]"
+    assert KEY not in json.dumps(body)

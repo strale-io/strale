@@ -316,6 +316,17 @@ test('an error page that repeats the request headers is quoted without the key',
   }
 });
 
+test('an API error that repeats the request headers is shown without the key',async t=>{
+  const {opts}=await api(t,(req,res)=>{
+    const sent=`Bad header ${req.headers.authorization}`;
+    json(res,401,{error_code:'unauthorized',message:sent,details:{fix:sent,seen:[sent]}});
+  });
+  for(const res of [await execute(opts),await batch(opts)]){
+    assert.match(res.content[0].text,/Bad header Bearer \[API key\]/);
+    assert.ok(!JSON.stringify(res).includes(KEY),res.content[0].text);
+  }
+});
+
 test('strale_web3_assurance reports a cut-off answer as an error',async t=>{
   const {opts}=await api(t,broken['a 200 cut off inside its JSON']);
   const res=await broadTools({...opts,web3Assurance:true}).strale_web3_assurance.call({target:'aave'});

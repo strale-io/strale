@@ -1,6 +1,6 @@
 # The other client packages: one charge per call, and a key to collect it (2026-12-23)
 
-Branch `claude/client-charge-safety-2`, on top of `claude/client-charge-safety` (#1303): `langchain-strale`, `crewai-strale`, `strale-cli`, `strale-ai-sdk`, `straleio-langchain`, `n8n-nodes-strale` and `zapier-strale`. What changed and why a repeat cannot charge twice is in `2026-12-23-client-charge-safety.md`. This note has only what differs.
+Branch `claude/client-charge-safety-2`, on top of `claude/client-charge-safety` (#1303): `langchain-strale`, `crewai-strale`, `strale-cli`, `strale-ai-sdk`, `straleio-langchain`, `n8n-nodes-strale` and `zapier-strale`. What changed and why a repeat cannot charge twice is in `2026-12-23-client-charge-safety.md`. This note has only what differs. The fourth review's round also changes `strale-mcp` and both `straleio` packages.
 
 ## Per package
 
@@ -34,6 +34,12 @@ Branch `claude/client-charge-safety-2`, on top of `claude/client-charge-safety` 
 - **strale-cli:** a recorded failure no longer says to leave out a flag that was not used.
 - **n8n and Zapier:** the key field also accepts a key in brackets or after "Key:", and refuses one with a colon, bracket or equals sign inside.
 
+## What the fourth review found (pass with nits at ef074e54)
+
+- **API, a bundle run:** the stored answer holds a refused step's details, such as the names of companies to choose from. A name with a character that the database refuses made the run end in a 500. The answer is now stored through `toStorableJson`, so a repeat shows the name without that character.
+- **All clients:** an API error in JSON that repeats the request's headers was passed on with the API key in it. Now the key is taken out of every text of the error (message and details) when the answer is read, in `langchain-strale`, `crewai-strale`, `strale-ai-sdk`, `strale-mcp`, `straleio` on npm and `straleio` on PyPI. `straleio-langchain` gets it from `straleio`. The CLI, n8n and Zapier already did this.
+- **Tests:** the three Python packages have tests that fail when the function that takes out the key does nothing. `crewai-strale` and `straleio` never quote an answer that is not JSON, so for those the function itself is tested on a plain text. A database test checks that two customers with the same key each get and pay for their own bundle run.
+
 The first answer's own `errors` lines show a tool's error text as the tool gave it, as before; `details.errors`, the stored answer and the repeat use the redacted text. The two can differ when redaction changes the text.
 
 ## Known limits
@@ -44,7 +50,7 @@ The first answer's own `errors` lines show a tool's error text as the tool gave 
 
 ## Releases needed afterwards
 
-None is made here, and the version numbers are unchanged. Each needs Petter's yes: `langchain-strale`, `crewai-strale`, `strale-cli`, `strale-ai-sdk`, `n8n-nodes-strale`, and `straleio-langchain` after `straleio` (raise its minimum `straleio` version in that release). `zapier-strale` is not published yet; the first push will have the change.
+None is made here, and the version numbers are unchanged. Each needs Petter's yes: `strale-mcp`, `straleio` on npm and PyPI, `langchain-strale`, `crewai-strale`, `strale-cli`, `strale-ai-sdk`, `n8n-nodes-strale`, and `straleio-langchain` after `straleio` (raise its minimum `straleio` version in that release). `zapier-strale` is not published yet; the first push will have the change.
 
 ## Evidence
 
@@ -54,4 +60,5 @@ None is made here, and the version numbers are unchanged. Each needs Petter's ye
 - `archive/receipts/2026-12-23-test-run-client-charge-safety-2-replay-and-proxy-fail-before.json` and `…-2-replay-and-proxy-after.json`: the fixes after the failed review, before and after.
 - `archive/receipts/2026-12-23-test-run-client-charge-safety-2-key-line-and-bundle-fail-before.json` and `…-2-key-line-and-bundle-after.json`: the fixes after the second review, before and after.
 - `archive/receipts/2026-12-23-test-run-client-charge-safety-2-stored-answer-fail-before.json` and `…-2-stored-answer-after.json`: the fixes after the third review, before and after.
+- `archive/receipts/2026-12-23-test-run-client-charge-safety-2-error-texts-fail-before.json` and `…-2-error-texts-after.json`: the fixes after the fourth review, before and after.
 - `archive/receipts/2026-12-23-test-run-client-charge-safety-2-with-1315.json`: the first answer against the repeat on a local merge with #1315.

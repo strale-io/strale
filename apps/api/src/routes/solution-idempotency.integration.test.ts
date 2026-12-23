@@ -13,6 +13,7 @@ import { randomUUID } from "node:crypto";
 
 import { useTestDatabase } from "../test-support/integration-db.js";
 import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
+import { CapabilityRefusalError } from "../lib/capability-refusal.js";
 import {
   users,
   wallets,
@@ -53,9 +54,10 @@ describeMaybe("solution execute: Idempotency-Key", () => {
   let solutionId = "";
   let capSlug = "";
   let secondSlug = "";
-  let secondAnswer: Record<string, unknown> | null = {};
+  let secondAnswer: Record<string, unknown> | Error | null = {};
   let solSlug = "";
   let apiKey = "";
+  let other: Awaited<ReturnType<typeof addCustomer>> | undefined;
 
   beforeAll(async () => {
     client = postgres(DATABASE_URL_TEST!, { max: 8 });
@@ -74,6 +76,7 @@ describeMaybe("solution execute: Idempotency-Key", () => {
     secondSlug = `${capSlug}-2`;
     registerCapability(secondSlug, async () => {
       if (!secondAnswer) throw new Error("No such record.");
+      if (secondAnswer instanceof Error) throw secondAnswer;
       return { output: secondAnswer, provenance: { source: "solution-idem-test", fetched_at: new Date().toISOString() } };
     });
     ({ app } = await import("../app.js"));
@@ -89,17 +92,19 @@ describeMaybe("solution execute: Idempotency-Key", () => {
     secondAnswer = { checked: true };
   });
 
+  async function removeCustomer(id: string, wallet: string) {
+    await db.delete(batchOrders).where(eq(batchOrders.userId, id));
+    await db.delete(walletReservations).where(eq(walletReservations.userId, id));
+    await db.delete(transactions).where(eq(transactions.userId, id));
+    await db.delete(walletTransactions).where(eq(walletTransactions.walletId, wallet));
+    await db.delete(wallets).where(eq(wallets.id, wallet));
+    await db.delete(users).where(eq(users.id, id));
+  }
+
   afterEach(async () => {
-    if (userId) {
-      await db.delete(batchOrders).where(eq(batchOrders.userId, userId));
-      await db.delete(walletReservations).where(eq(walletReservations.userId, userId));
-      await db.delete(transactions).where(eq(transactions.userId, userId));
-    }
-    if (walletId) {
-      await db.delete(walletTransactions).where(eq(walletTransactions.walletId, walletId));
-      await db.delete(wallets).where(eq(wallets.id, walletId));
-    }
-    if (userId) await db.delete(users).where(eq(users.id, userId));
+    if (other) await removeCustomer(other.userId, other.walletId);
+    other = undefined;
+    if (userId) await removeCustomer(userId, walletId);
     if (solutionId) {
       await db.delete(solutionSteps).where(eq(solutionSteps.solutionId, solutionId));
       await db.delete(solutions).where(eq(solutions.id, solutionId));
@@ -108,30 +113,33 @@ describeMaybe("solution execute: Idempotency-Key", () => {
     userId = walletId = capabilityId = solutionId = "";
   });
 
-  /** `second` adds a step after the seeded one, on a tool of its own. */
-  async function seed(second?: Partial<typeof capabilities.$inferInsert>) {
-    userId = randomUUID();
-    capabilityId = randomUUID();
-    solutionId = randomUUID();
-    solSlug = `idem-sol-${randomUUID().slice(0, 8)}`;
-    apiKey = `sk_live_${randomUUID().replace(/-/g, "")}`;
-
+  async function addCustomer() {
+    const id = randomUUID();
+    const key = `sk_live_${randomUUID().replace(/-/g, "")}`;
     await db.insert(users).values({
-      id: userId,
-      email: `idem-sol-${userId}@example.test`,
-      apiKeyHash: hashApiKey(apiKey),
-      keyPrefix: getKeyPrefix(apiKey),
+      id,
+      email: `idem-sol-${id}@example.test`,
+      apiKeyHash: hashApiKey(key),
+      keyPrefix: getKeyPrefix(key),
     });
     const walletService = await import("../lib/wallet-service.js");
     const wallet = await db.transaction((tx) =>
       walletService.openWallet(tx, {
-        userId,
+        userId: id,
         grantCents: STARTING_BALANCE,
         type: "trial_credit",
         description: "solution idempotency grant",
       }),
     );
-    walletId = wallet.id;
+    return { userId: id, walletId: wallet.id, apiKey: key };
+  }
+
+  /** `second` adds a step after the seeded one, on a tool of its own. */
+  async function seed(second?: Partial<typeof capabilities.$inferInsert>) {
+    capabilityId = randomUUID();
+    solutionId = randomUUID();
+    solSlug = `idem-sol-${randomUUID().slice(0, 8)}`;
+    ({ userId, walletId, apiKey } = await addCustomer());
 
     await db.insert(capabilities).values({
       id: capabilityId,
@@ -199,8 +207,8 @@ describeMaybe("solution execute: Idempotency-Key", () => {
     return first.result;
   }
 
-  function run(key: string | null, probe = "a") {
-    const headers: Record<string, string> = { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` };
+  function run(key: string | null, probe = "a", as = apiKey) {
+    const headers: Record<string, string> = { "Content-Type": "application/json", Authorization: `Bearer ${as}` };
     if (key) headers["Idempotency-Key"] = key;
     return app.request(`http://localhost/v1/solutions/${solSlug}/execute`, {
       method: "POST",
@@ -209,8 +217,8 @@ describeMaybe("solution execute: Idempotency-Key", () => {
     });
   }
 
-  async function balance(): Promise<number> {
-    const [row] = await db.select({ balanceCents: wallets.balanceCents }).from(wallets).where(eq(wallets.id, walletId)).limit(1);
+  async function balance(wallet = walletId): Promise<number> {
+    const [row] = await db.select({ balanceCents: wallets.balanceCents }).from(wallets).where(eq(wallets.id, wallet)).limit(1);
     return row!.balanceCents;
   }
 
@@ -261,6 +269,40 @@ describeMaybe("solution execute: Idempotency-Key", () => {
     expect(again.result.status).toBe(first.result.status);
     expect(runs).toBe(1);
     expect(await balance()).toBe(STARTING_BALANCE);
+  });
+
+  it("two customers with the same key each get and pay for their own run", async () => {
+    await seed();
+    other = await addCustomer();
+    const key = `k-${randomUUID()}`;
+    const mine = (await (await run(key)).json()) as { result: any; meta: any };
+    const theirs = (await (await run(key, "a", other.apiKey)).json()) as { result: any; meta: any };
+    expect(theirs.result).toMatchObject({ status: "completed", price_cents: SOLUTION_PRICE });
+    expect(theirs.result.transaction_id).not.toBe(mine.result.transaction_id);
+    expect(theirs.meta.idempotency_replay).toBeUndefined();
+    expect(runs).toBe(2);
+    expect([await balance(), await balance(other.walletId)]).toEqual([STARTING_BALANCE - SOLUTION_PRICE, STARTING_BALANCE - SOLUTION_PRICE]);
+    // Each one's repeat returns their own run.
+    const again = (await (await run(key, "a", other.apiKey)).json()) as { result: any; meta: any };
+    expect(again.meta.idempotency_replay).toBe(true);
+    expect(again.result.transaction_id).toBe(theirs.result.transaction_id);
+  });
+
+  it("a refusal whose details hold text that the database cannot store still gives the partial answer", async () => {
+    await seed({});
+    secondAnswer = new CapabilityRefusalError("Ambiguous name.", {
+      fix: "Send the number.",
+      candidates: [{ name: "ACME\u0000 A\ud800B", id: "1", id_field: "company_number", match: "close" }],
+    });
+    const key = `k-${randomUUID()}`;
+    const first = await run(key);
+    expect(first.status).toBe(200);
+    const said = (await first.json()) as { result: any };
+    expect(said.result).toMatchObject({ status: "partial", price_cents: SOLUTION_PRICE });
+    const again = (await (await run(key)).json()) as { result: any };
+    expect(again.result).toMatchObject({ status: "partial", price_cents: SOLUTION_PRICE, transaction_id: said.result.transaction_id });
+    expect(JSON.stringify(again.result)).toContain("ACME AB");
+    expect(await balance()).toBe(STARTING_BALANCE - SOLUTION_PRICE);
   });
 
   describe("a repeat says what the first answer said", () => {

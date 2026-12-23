@@ -47,6 +47,7 @@ import {
   outcomeFromOutput,
 } from "../lib/execution-outcome.js";
 import { sanitizeFailureReason, redactAuditTrail } from "../lib/sanitize.js";
+import { toStorableJson } from "../lib/storable-json.js";
 import { logError, logWarn } from "../lib/log.js";
 import * as walletService from "../lib/wallet-service.js";
 import * as reservations from "../lib/wallet-reservations.js";
@@ -609,7 +610,8 @@ solutionExecuteRoute.post(
       execResult.failures,
       gated,
     );
-    auditTrail.answer = answer;
+    // A step's details can hold text that jsonb refuses.
+    auditTrail.answer = toStorableJson(answer).value;
 
     // ── 7. Update transaction row (phase 2 of two-phase write) ────────
     // F-B-022: AWAIT the phase-2 UPDATE. If it fails, the wallet was debited

@@ -28,6 +28,7 @@ from ._charge_safety import (
     says_what_happened,
     still_running,
     strange_answer,
+    without_api_key,
 )
 
 KEY_DESCRIPTION = (
@@ -126,6 +127,8 @@ def post_charged(
     status = resp.status_code
     try:
         body = resp.json()
+        if status >= 400:
+            body = without_api_key(body, api_key or "")
     except (ValueError, RecursionError):
         return Answer(False, status, {"error_code": "non_json_response", **unclear(strange_answer(status))})
     # A keyless paid call answers with an x402 challenge, which has no error_code.

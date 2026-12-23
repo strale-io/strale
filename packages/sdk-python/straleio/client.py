@@ -401,6 +401,8 @@ class Strale:
 
         try:
             data = response.json()
+            if not response.is_success:
+                data = without_api_key(data, self._api_key)
         except Exception:
             if charge:
                 raise charge.unclear(
