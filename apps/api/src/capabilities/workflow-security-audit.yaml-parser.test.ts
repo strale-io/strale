@@ -103,7 +103,7 @@ describe("what the tree check refuses", () => {
   it("tags that would build other object types, a second document, a missing anchor", async () => {
     await refused(doc("on: [push]", "a: !!binary aGVsbG8="), /binary/);
     await refused(doc("on: [push]", "a: !custom x"), /custom/);
-    await refused(doc("on: [push]", "---", "b: 1"), /multiple documents/i);
+    await expect(run(doc("on: [push]", "---", "b: 1"))).rejects.toThrow(/^'workflow' must be a single YAML document\.$/);
     await refused(doc("on: [push]", "a: *nothing"), /unresolved alias/);
   });
 

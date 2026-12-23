@@ -163,6 +163,7 @@ import { runMigration0171_repairBrokenBundles } from "../startup-migrations/bloc
 import { runMigration0172_dpaTestSuitesRefresh } from "../startup-migrations/blocks/0172-dpa-test-suites-refresh.js";
 import { runMigration0175_paidMonitors } from "../startup-migrations/blocks/0175-paid-monitors.js";
 import { runMigration0176_x402EnableWebDevTools } from "../startup-migrations/blocks/0176-x402-enable-web-dev-tools.js";
+import { runMigration0178_relistCobalt } from "../startup-migrations/blocks/0178-relist-cobalt.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { StartupFatalError } from "./startup-fatal.js";
@@ -412,6 +413,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0172_dpaTestSuitesRefresh,
   runMigration0175_paidMonitors,
   runMigration0176_x402EnableWebDevTools,
+  runMigration0178_relistCobalt,
 ];
 
 /**

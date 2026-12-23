@@ -142,4 +142,5 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0172_dpaTestSuitesRefresh: { policy: "once", reason: "rewrites one capability's test suites, each statement matching exact old values; a re-run changes nothing and must not undo a later edit" },
   runMigration0175_paidMonitors: { policy: "every_boot", reason: "creates the UNIQUE (monitor_id, scheduled_for) index that keeps one run, and so one debit, per monitor slot; schema validation does not check unique indexes, so a re-run is what restores a dropped one" },
   runMigration0176_x402EnableWebDevTools: { policy: "once", reason: "opens x402 for two named listed tools, guarded on the exact servable shape, and ledgered (0176_x402EnableWebDevTools); a re-run must not reopen a tool the floor or an operator later took off x402" },
+  runMigration0178_relistCobalt: { policy: "every_boot", reason: "reads COBALT_API_KEY at the boot it acts on; relists the row the pause left off exactly once through its own ledger row, so a later quarantine or delisting is never undone" },
 };

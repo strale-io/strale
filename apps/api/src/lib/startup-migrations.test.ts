@@ -149,8 +149,8 @@ const NARROWED_AFTER_0124 = new Map([
   ["polish-company-data", "Look up a Polish company in KRS, the National Court Register, by its 10-digit KRS number. Returns name, legal form, address and registration date."],
   // 2026-12-21: sec-edgar-filings gained company_name and since_date (the SEC EDGAR rebuild of us-sec-filings-extended).
   ["sec-edgar-filings", "List a US listed company's SEC filings by ticker, CIK or company name, filtered by form type and date, with accession numbers, document links and SIC code."],
-  // 2026-12-22: us-company-data-cobalt paused for a billing fix (Petter, "Yes, pause Cobalt and fix it"); shortened to fit the "Currently unavailable." prefix.
-  ["us-company-data-cobalt", "Currently unavailable. Look up a US company in one state's Secretary of State records by ID or name, with registration and officer details."],
+  // 2026-12-23: us-company-data-cobalt relisted; the description now says an unclear name match is charged.
+  ["us-company-data-cobalt", "Look up a US company in one state's Secretary of State records by ID or name. A no-match or ambiguous answer is a completed search and is charged."],
 ]);
 
 const pinnedManifestDescription = (slug: string, description: string) =>
@@ -1566,6 +1566,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0172_dpaTestSuitesRefresh",
       "runMigration0175_paidMonitors",
       "runMigration0176_x402EnableWebDevTools",
+      "runMigration0178_relistCobalt",
     ]);
   });
 });
@@ -2485,8 +2486,8 @@ describe("startup-migrations — block identity is unique, not just the function
     // retirement keys (exact keys, written by the build that removed the SQS
     // fields), or block 0162's exact listing key (its once-only listing of
     // officer-pep-screen inside an every_boot block), or block 0170's, the
-    // same shape for us-company-data-cobalt.
-    const lookups = [...src.matchAll(/FROM startup_migration_ledger WHERE block = \$\{(?:BLOCK|SQS_RETIREMENT_MARKER|SQS_RETIREMENT_LAST_BEAT|LISTING_LEDGER_KEY|COBALT_LISTING_LEDGER_KEY)\}/g)];
+    // same shape for us-company-data-cobalt, or block 0178's once-only relist.
+    const lookups = [...src.matchAll(/FROM startup_migration_ledger WHERE block = \$\{(?:BLOCK|SQS_RETIREMENT_MARKER|SQS_RETIREMENT_LAST_BEAT|LISTING_LEDGER_KEY|COBALT_LISTING_LEDGER_KEY|COBALT_RELIST_LEDGER_KEY)\}/g)];
     const anyLedgerRead = [...src.matchAll(/FROM startup_migration_ledger WHERE /g)];
     expect(lookups.length).toBe(anyLedgerRead.length);
     expect(lookups.length).toBeGreaterThanOrEqual(2);
@@ -2524,7 +2525,7 @@ describe("startup-migrations — block identity is unique, not just the function
     const numbers = BLOCKS.map((fn) => Number(/runMigration(\d+)_/.exec(fn.name)?.[1] ?? "0"));
     const sorted = [...numbers].sort((a, b) => a - b);
     expect(numbers).toEqual(sorted);
-    expect(Math.max(...numbers)).toBe(176);
+    expect(Math.max(...numbers)).toBe(178);
   });
 });
 

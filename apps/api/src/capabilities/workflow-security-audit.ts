@@ -199,6 +199,8 @@ function checkTree(doc: Document.Parsed): void {
   });
 }
 
+const SECOND_DOCUMENT = "more than one YAML document";
+
 /** The composer's error callback: `onError` is not part of the library's typed surface. */
 type OnError = (source: unknown, code: string, message: string, warning?: boolean) => void;
 
@@ -232,7 +234,7 @@ function parseStrict(text: string, options: ConstructorParameters<typeof Compose
     for (const doc of composer.next(token)) docs.push(doc);
   }
   for (const doc of composer.end(true, text.length)) docs.push(doc);
-  if (docs.length > 1) fail("Source contains multiple documents");
+  if (docs.length > 1) fail(SECOND_DOCUMENT);
   return docs[0]!;
 }
 
@@ -280,6 +282,9 @@ const YAML_REFUSAL = "'workflow' must be valid YAML. Invalid YAML: ";
  * that happens the reason is left out.
  */
 function yamlRefusal(error: unknown): Error {
+  if (error instanceof Error && error.message === SECOND_DOCUMENT) {
+    return inputError("'workflow' must be a single YAML document.");
+  }
   const reason =
     error instanceof RangeError || (error instanceof Error && error.message.includes("Maximum call stack"))
       ? `nested more than ${MAX_DEPTH} levels deep`

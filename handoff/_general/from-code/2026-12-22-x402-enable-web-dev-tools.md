@@ -88,3 +88,11 @@ It replaces what round 3 says about the 1,000-space bound and about U+2028, U+20
 - **Whitespace bound:** lowered from 1,000 to 100 spaces or tabs.
 - **Parse-error floods (low):** parsing now stops at the first error (`parseStrict`). It replaces the composer's `onError`, which the library's types do not expose; if a later `yaml` stops calling it, the `doc.errors` check still refuses the input, only slower.
 - Receipts: `archive/receipts/2026-12-23-test-run-wsa-round5-fail-before.json` and `archive/receipts/2026-12-23-test-run-wsa-round5-pass-after.json`.
+
+## After #1261 merged
+
+Merged `origin/main` (93a9581a, block 0178/M118); 0176 runs before 0178 and the
+ledger's `known_overlaps` carry both sides. `yaml` is pinned to 2.9.0 in
+`apps/api/package.json`, because the strict parse replaces a callback the
+library does not type. A second YAML document is now refused with
+"'workflow' must be a single YAML document."

@@ -354,6 +354,10 @@ vendors:
         date: 2026-12-22
         decision: unknown
         reason: "Its only capability, us-company-data-cobalt, is in apps/api/src/capabilities/auto-register.ts DEACTIVATED since 2026-12-22: a read-only review found the executor billed Cobalt's no-match, unfinished and failed lookups as found. Petter approved the pause on 2026-12-22 at 16:43 CET ('Yes, pause Cobalt and fix it'); handoff/_general/from-code/2026-12-22-pause-cobalt.md. COBALT_API_KEY stays set; relisted once the validation fix ships."
+      - state: active
+        date: 2026-12-23
+        decision: unknown
+        reason: "us-company-data-cobalt relisted: the billing fix shipped (#1253, #1255) and was verified by four review rounds. Petter approved relisting only after the fix is verified and all relevant checks pass; startup block 0178 switches the row back on."
     reevaluation_triggers: []
     verification:
       terms:
