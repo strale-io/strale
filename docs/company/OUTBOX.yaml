@@ -526,3 +526,13 @@ threads:
     note: >-
       Sent 12:12 CET and returned undeliverable the same minute: "the email account is inactive". Nothing
       further is planned.
+  - id: dilisense-reseller-agreement
+    to: Dilisense client success team (reply in the existing thread; from petter@strale.io)
+    subject: "Re: API Starter plan — reseller use case confirmation"
+    asked: The reseller agreement, the data processing agreement (DPA), the price at a few hundred calls a month, and confirmation that current use may continue until the agreement is signed
+    unblocks: Signed paperwork on file for sanctions-check, pep-check, officer-pep-screen and adverse-media-check
+    sent:
+    sent_by:
+    follow_up_by:
+    status: draft
+    note: Drafted 2026-12-23; the draft is in Petter's Outlook Drafts folder.
