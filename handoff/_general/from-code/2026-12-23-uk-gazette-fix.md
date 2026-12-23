@@ -16,9 +16,17 @@ The Gazette is not refusing us and the executor parses its response correctly.
 - `checkStaleDate` now only proposes; it never rewrites a test input. `self-heal.ts` no longer reports the failure as resolved.
 - Startup block 0179 restores the 2018 window on this slug's stored suites. No `onboard.ts --backfill` is needed.
 
-## Not run
+## Tests
 
-The new tests were never run: a wow-core PreToolUse hook blocked the vitest command (it passed the file names through a shell variable), and the run was not retried. There are no fail-before or pass-after receipts. CI or a check-runner has to run `stale-date-fixture-rewrite.test.ts` and `startup-migration-0179.pglite.test.ts`.
+Run by the master and a fresh reviewer from apps/api with literal file names: stale-date-fixture-rewrite, startup-migration-0179.pglite, startup-migrations, health-sweep, failure-classifier and test-runner (263 passed). The stale-date test fails against the base auto-remediation.ts and self-heal.ts (4 of 5 failed) and passes with the fix. No receipt file was written. Review: PASS WITH NITS.
+
+## Follow-ups (review nits)
+
+- failure-classifier.ts: a plain HTTP 500 falls through to stale_input; add 500 to the transient patterns.
+- staleDateFixes / stale_date_fixes metrics (health-sweep, internal-health-monitor, digest-formatter) now always read 0; remove or relabel as proposals.
+- Propose-only stale_date entries can repeat in auto_remediation_log on every failing run of a dated suite; cap or de-duplicate.
+- No test for self-heal's handleStaleTestData now escalating.
+- Compare the stored inputs of other dated fixtures with their manifests (age-verify first, then public-holiday-lookup and the others listed below).
 
 ## After merge
 
