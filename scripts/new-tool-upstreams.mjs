@@ -88,10 +88,11 @@ function calleeName(call) {
 function parse(root, path) {
   const code = readFileSync(join(root, path), "utf8");
   const tree = ts.createSourceFile(path, code, ts.ScriptTarget.Latest, true);
-  const info = { path, tree, registers: [], imports: [], hosts: [], metered: [], runs: [], strings: [],
-    dynamicRun: undefined, network: false, isRegistry: false };
-  const consts = new Map();
+  const info = { path, tree, registers: [], imports: [], hosts: [], metered: [], paid: [], runs: [], strings: [],
+    unnamedVendor: false, dynamicRun: undefined, network: false, isRegistry: false };
+  const consts = new Map(), renamed = new Map();
   const collect = node => {
+    if (ts.isImportSpecifier(node) && node.propertyName) renamed.set(node.name.text, node.propertyName.text);
     if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
       const value = literal(ts.isAsExpression(node.initializer) ? node.initializer.expression : node.initializer);
       if (value !== undefined) consts.set(node.name.text, value);
@@ -116,14 +117,18 @@ function parse(root, path) {
       if (key === "capabilitySlug") { const slug = value(node.initializer); if (slug) info.registers.push(slug); }
     }
     if (ts.isCallExpression(node)) {
-      const name = calleeName(node);
+      const name = renamed.get(calleeName(node)) ?? calleeName(node);
       const first = value(node.arguments[0]);
-      if (node.expression.kind === ts.SyntaxKind.ImportKeyword && first) info.imports.push(first);
+      if ((node.expression.kind === ts.SyntaxKind.ImportKeyword || name === "require") && first) info.imports.push(first);
       if (name === "registerCapability" && first) info.registers.push(first);
       if (name === "getDirectExecutor" || name === "getExecutor") {
         if (first) info.runs.push(first); else info.dynamicRun = node;
       }
-      if (name === "meteredVendorFetch" && first && !TRANSPORT.has(path)) info.metered.push(first);
+      // The shared client passes on a vendor id it was given; anyone else must write it out.
+      if (!TRANSPORT.has(path)) {
+        if (name === "meteredVendorFetch" || name === "vendorReachabilityFetch") { if (first) info.metered.push(first); else info.unnamedVendor = true; }
+        if (name === "assertPaidCallAllowed") info.paid.push(first ?? "a paid provider");
+      }
       if (name === "browserlessFetch") info.metered.push("browserless");
       if (/fetch/i.test(name)) info.network = true;
     }
@@ -148,12 +153,13 @@ export function sourceIndex(root) {
 }
 
 /**
- * @returns {{ executor: string[], hosts: Map<string, {url: string, file: string}[]>, metered: string[],
- *   open: {node: ts.Node, why: string}[], unread: {specifier: string, file: string}[], network: boolean }}
+ * @returns {{ executor: string[], hosts: Map<string, {url: string, file: string}[]>, metered: string[], paid: string[],
+ *   open: {node: ts.Node, why: string}[], unnamedVendor: string[], imports: {specifier: string, file: string}[], unread: {specifier: string, file: string}[], network: boolean }}
  */
 export function upstreamsOf(slug, index) {
   const hosts = new Map();
-  const metered = new Set();
+  const metered = new Set(), paid = new Set();
+  const unnamedVendor = [], imports = [];
   const open = [];
   const unread = [];
   let network = false;
@@ -172,6 +178,8 @@ export function upstreamsOf(slug, index) {
     if (file.isRegistry) return;
     for (const { host, url } of file.hosts) add(host, url, path);
     for (const id of file.metered) metered.add(id);
+    for (const id of file.paid) paid.add(id);
+    if (file.unnamedVendor) unnamedVendor.push(path);
     network ||= file.network;
     reached.push(file);
     const runs = file.dynamicRun ? file.strings.filter(s => index.bySlug.has(s)) : file.runs;
@@ -180,7 +188,7 @@ export function upstreamsOf(slug, index) {
     for (const specifier of file.imports) {
       if (SDK_HOSTS[specifier]) { add(SDK_HOSTS[specifier], `https://${SDK_HOSTS[specifier]}/`, path); network = true; }
       if (NETWORK_MODULES.test(specifier)) network = true;
-      if (!specifier.startsWith(".")) continue;
+      if (!specifier.startsWith(".")) { imports.push({ specifier, file: path }); continue; }
       // TypeScript is imported under the name it compiles to: ./x.js is x.ts, ./x.mjs is x.mts.
       const target = [specifier.replace(/\.(m?)js$/, ".$1ts"), specifier].map(s => posix.join(dirname(path), s))
         .find(p => statSync(resolve(index.root, p), { throwIfNoEntry: false })?.isFile());
@@ -191,5 +199,5 @@ export function upstreamsOf(slug, index) {
   executor.forEach(walk);
   const traced = traceRequests(reached.map(f => (f.index ??= indexFile(f.tree))));
   for (const { host, url, tree } of traced.hosts) add(host, url, tree.fileName);
-  return { executor, hosts, metered: [...metered], open: [...open, ...traced.open], unread, network };
+  return { executor, hosts, metered: [...metered], paid: [...paid], unnamedVendor, imports, open: [...open, ...traced.open], unread, network };
 }

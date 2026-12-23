@@ -20,7 +20,12 @@
  * - an address inside a request body, such as a page a vendor fetches for us;
  * - where a written host redirects to;
  * - DNS, WHOIS and raw sockets, and client libraries with their own connection;
- * - "https://a.example" + x, where x could lengthen the host.
+ * - "https://a.example" + x, where x could lengthen the host, or
+ *   BASE + "../x", which leaves the path;
+ * - code run in a worker thread;
+ * - that a vendor charges, when nothing here says so: it is not marked paid in
+ *   dependency-manifest.ts, has no metered_id in its terms record, and no file
+ *   guards the call with assertPaidCallAllowed.
  * The independent reviewer of each new tool looks for those (REVIEW.md).
  */
 import ts from "typescript";
@@ -72,7 +77,7 @@ export function indexFile(tree) {
     if ((ts.isVariableDeclaration(node) || ts.isBindingElement(node)) && ts.isIdentifier(node.name)) out.variables.push(node);
     if (isBinary(node, K.EqualsToken)) {
       if (ts.isIdentifier(node.left)) out.assigned.push(node);
-      else if (ts.isPropertyAccessExpression(node.left) && ["host", "hostname", "href"].includes(node.left.name.text)) out.rehosted.push(node);
+      else if (ts.isPropertyAccessExpression(node.left) && ["host", "hostname", "href", "pathname"].includes(node.left.name.text)) out.rehosted.push(node);
     }
     if (ts.isIdentifier(node) && !(ts.isCallExpression(node.parent) && node.parent.expression === node) && node.parent.name !== node && !ts.isExportSpecifier(node.parent)) out.values.add(node.text);
     ts.forEachChild(node, visit);
@@ -100,9 +105,10 @@ export function traceRequests(files) {
   }
 
   // A step is { node, path, bare, soft }: an expression, the properties still to
-  // read off it, whether a scheme came before it, and whether it may be absent.
+  // read off it, whether a scheme came before it, whether it may be absent, and
+  // the relative addresses new URL() resolves against it, innermost first.
   // follow() returns the steps after it; undefined means the trail ends here.
-  const from = ({ path, bare, soft }) => (node, p = path, b = bare, s = soft) => [{ node, path: p, bare: b, soft: s }];
+  const from = ({ path, bare, soft, onto }) => (node, p = path, b = bare, s = soft, o = onto) => [{ node, path: p, bare: b, soft: s, onto: o }];
   function follow(at) {
     const { path, bare, soft } = at, node = unwrap(at.node), go = from(at);
     if (!node) return undefined;
@@ -143,13 +149,18 @@ export function traceRequests(files) {
     if (ts.isNewExpression(node) && node.expression.getText() === "URL") {
       const [address, base] = node.arguments;
       const start = startOf(address); // a full address wins over the base
-      return base && start && !/^(?:\/\/|[a-z][a-z0-9+.-]*:)/i.test(start) ? go(base) : go(address);
+      return base && start && !/^(?:\/\/|[a-z][a-z0-9+.-]*:)/i.test(start) ? go(base, path, bare, soft, [start, ...at.onto]) : go(address);
     }
     return undefined;
   }
   function written(text, at) {
     if (!(at.bare ? HOST : FULL).test(text)) return undefined;
-    if (at.bare) at.hosts.push({ host: text.match(HOST)[0].toLowerCase(), url: `https://${text}`, tree: at.node.getSourceFile() });
+    if (at.bare || at.onto.length) {
+      // new URL("/x", "https://a.example/data/") is https://a.example/x: the terms record must cover that path.
+      let url = at.bare ? `https://${text}` : text;
+      try { url = at.onto.reduce((base, address) => new URL(address, base).href, url); } catch { return undefined; }
+      at.hosts.push({ host: url.replace(/^\w+:\/\//, "").match(HOST)[0].toLowerCase(), url, tree: at.node.getSourceFile() });
+    }
     return [];
   }
   /** The text an expression starts with, if it is written there or in a constant. */
@@ -223,11 +234,11 @@ export function traceRequests(files) {
   }
 
   /** Follow one address to its ends. */
-  function trace(node, path = [], bare = false) {
-    const ends = [], hosts = [], seen = new Map(), queue = [{ node, path, bare, soft: false }];
+  function trace(node, path = [], bare = false, onto = []) {
+    const ends = [], hosts = [], seen = new Map(), queue = [{ node, path, bare, soft: false, onto }];
     for (let steps = 0; queue.length; steps++) {
       const at = queue.pop();
-      const key = `${at.path}|${at.bare}|${at.soft}`;
+      const key = `${at.path}|${at.bare}|${at.soft}|${at.onto.join(" ")}`;
       if (seen.get(at.node)?.has(key)) continue;
       seen.set(at.node, (seen.get(at.node) ?? new Set()).add(key));
       if (steps > BUDGET) return { hosts, ends: [node], why: `could not be traced in ${BUDGET} steps` };
@@ -257,7 +268,11 @@ export function traceRequests(files) {
       record(ways.find(way => !way.ends.length) ?? ways[0]);
     }
     // url.hostname = x
-    for (const { left, right } of file.rehosted) record(trace(right, [], left.name.text !== "href"));
+    for (const { left, right } of file.rehosted) {
+      if (left.name.text !== "pathname") record(trace(right, [], left.name.text !== "href"));
+      // A new path on a written host. One that is not written out counts as the bare host.
+      else hosts.push(...trace(left.expression, [], false, [`/${(startOf(right) ?? "").replace(/^[\\/]+/, "")}`]).hosts);
+    }
   }
   return { hosts, open: [...open.values()] };
 }

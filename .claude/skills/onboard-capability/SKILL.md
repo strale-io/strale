@@ -23,10 +23,10 @@ needs a reviewed change to the check.
 | Condition | What the check wants | What you still have to judge |
 |---|---|---|
 | Terms | Every host the executor reaches has a row in `apps/api/src/lib/vendor-terms.data.json` with `resale: permitted`, `terms_url`, `accessed`, `deciding_quote` (the sentence that allows resale, in the vendor's words) and the slug under `capabilities`. A request whose address is not written in the code needs `upstream_note` in the manifest | That the sentence really allows resale, that the source is official or licensed, that `upstream_note` is true and does not describe a page the caller names, and the requests the check cannot see (below) |
-| Tests | `apps/api/src/capabilities/<slug>.test.ts` with test titles tagged `[success]`, `[not-found]` and `[upstream-failure]` (computed tools: `[success]` and `[bad-input]`, plus `[upstream-failure]` if it calls a model); a known answer; a `cost_class`, a paid one if a metered vendor or the AI model is called; for a paid source, a health probe that costs nothing | That the tests would fail if the tool broke |
+| Tests | `apps/api/src/capabilities/<slug>.test.ts` with test titles tagged `[success]`, `[not-found]` and `[upstream-failure]` (computed tools: `[success]` and `[bad-input]`, plus `[upstream-failure]` if it calls a model); a known answer; a `cost_class`, a paid one if a vendor that charges is called (below); for a paid source, a health probe that costs nothing | That the tests would fail if the tool broke |
 | Website | The category or slug is placed in `apps/web/src/content/jobs.ts`; a `<country>-company-data` tool has its country in `countries.ts`; the tool is not hidden or deactivated. The page and lists come from the live API at the next daily rebuild; hand-written copy in `tool-pages.ts` is optional | Whether the tool deserves its own page copy |
 | External text | `name`, `description` (50 to 160 characters) and at least three `search_tags`, all passing `npm run claims:check`; a row in `docs/release/pending-tool-releases.yaml` | That the text is true and says what a buyer would search for |
-| Price | `price_cents` of at least 2 and above `external_cost_cents`, with no ceiling; a paid source, a metered vendor or the AI model must state `external_cost_cents` | That the stated cost is the most one call can cost |
+| Price | `price_cents` of at least 2 and above `external_cost_cents`, with no ceiling; a tool that calls a vendor that charges must state `external_cost_cents` | That the stated cost is the most one call can cost |
 
 Every web address written in the tool's code counts as a source, wherever it
 stands. If one is only text for the reader, such as a licence link, add it to
@@ -37,11 +37,23 @@ in an answer), say where it goes and why that is allowed in one sentence:
 it is a page or host the caller names, the tool is outside the standing approval:
 it needs Petter's own yes before it merges, even though the check passes.
 
-**The reviewer of a new tool looks for what the check does not see:** a helper
+The check knows that a vendor charges when it is called through
+`meteredVendorFetch` (write the vendor id out as text), its terms record has
+`metered_id`, `apps/api/src/lib/dependency-manifest.ts` marks it `tier: "paid"`,
+a file the tool reaches calls `assertPaidCallAllowed`, or it is the AI model.
+Add a new paid vendor to those before you use it.
+
+It also refuses `child_process`, imports from our own published packages, a path
+outside the one the terms record covers (`new URL("/x", BASE)` and `u.pathname`
+included), and a manifest where `processes_personal_data` is missing, or is
+`false` while `personal_data_categories` is filled in.
+
+**The reviewer of a new tool looks for what the check does not see:** a paid
+vendor the check does not know; code run in a worker thread; a helper
 picked from a map; `fetch` injected or handed on as a value, or `http` loaded with
 `import()`; an address changed after it was made (`list.push`, `options.url =`);
 an address inside a request body, such as a page a vendor fetches for us;
-`"https://a.example" + x`; a host written without `https://` in a request made
+`"https://a.example" + x` or `BASE + "../x"`; a host written without `https://` in a request made
 with axios or another client the check does not know; a module whose name is
 computed; where a host redirects; DNS, WHOIS, raw sockets and
 client libraries with their own connection; and any new `NOT_REQUESTED` line.

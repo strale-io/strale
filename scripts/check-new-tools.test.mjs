@@ -19,7 +19,7 @@ const write = (root, path, text) => { mkdirSync(dirname(join(root, path)), { rec
 const MANIFEST = {
   slug: SLUG, name: "Demo Registry Check", category: "company-data", price_cents: 5, cost_class: "free_unlimited",
   description: "Look up a company in the demo register by its number and return its name and status.",
-  search_tags: ["demo register", "company number", "company status"],
+  search_tags: ["demo register", "company number", "company status"], processes_personal_data: false,
   data_access: { lane: "preferred", acquisition_method: "direct_api" },
   input_schema: { type: "object", required: ["number"], properties: { number: { type: "string" } } },
   test_fixtures: { known_answer: { input: { number: "1" }, expected_fields: [{ field: "name", operator: "not_null", reliability: "guaranteed" }] }, health_check_input: { number: "1" } },
@@ -46,6 +46,7 @@ const BASE = {
   "apps/api/src/lib/vendor-terms.data.json": "[]",
   "packages/strale-capabilities/capabilities.json": `{"capabilities":[{"slug":"old-tool"}]}`,
   "packages/mcp-server/src/entry-points.ts": "export const lists = [];\n",
+  "packages/mcp-server/package.json": `{"name":"strale-mcp"}`,
   "docs/release/pending-tool-releases.yaml": "tools: []\n",
 };
 
@@ -170,8 +171,31 @@ const CLAUDE = `import Anthropic from "@anthropic-ai/sdk";\nimport { registerCap
 const METERED = `import { registerCapability } from "./index.js";\nregisterCapability("${SLUG}", async () => meteredVendorFetch("demo", "https://register.example-gov.net/v1"));`;
 const EUROSTAT = { ...TERMS, vendor: "Eurostat", hosts: ["stats.example-gov.net"], url_prefixes: ["https://stats.example-gov.net/eurostat/"] };
 const STATS = url => ({ records: [EUROSTAT], executor: EXECUTOR.replace("https://register.example-gov.net/v1/", url) });
+/** dependency-manifest.ts with one more provider, which we pay. */
+const PAID_PROVIDER = fields => ({ "apps/api/src/lib/dependency-manifest.ts": BASE["apps/api/src/lib/dependency-manifest.ts"].replace("= [", `= [{ name: "cobalt", authType: "api-key-header", healthProbe: { path: "/" }, tier: "paid", ${fields} }, `) });
+const FREE_CLASS = biller => new RegExp(`TESTS COST_CLASS_WRONG: free_unlimited, but ${biller} bills each call`);
+const PATHS = code => ({ records: [EUROSTAT], executor: `import { registerCapability } from "./index.js";\nconst BASE = "https://stats.example-gov.net/eurostat/";\nregisterCapability("${SLUG}", async (input) => { ${code} });` });
+const OFF_PATH = /TERMS NO_TERMS_RECORD: https:\/\/stats\.example-gov\.net\/(?:taxes\/v1|) \(.*Write the full path/;
 /** Each names the line the check must print. */
 const NAMED = {
+  "a plain request to a metered vendor's host, called free": [{ terms: { metered_id: "demo" } }, FREE_CLASS('metered vendor "demo"')],
+  "a plain request to a paid provider's host, called free": [{ files: PAID_PROVIDER('baseUrl: "https://register.example-gov.net/api", capabilities: []') }, FREE_CLASS('paid provider "cobalt"')],
+  "a paid provider that lists the tool, called free": [{ files: PAID_PROVIDER(`baseUrl: "https://other.example-gov.net", capabilities: ["${SLUG}"]`) }, FREE_CLASS('paid provider "cobalt"')],
+  "a shared client that guards a paid call, called free": [{ ...also("", `import { find } from "./lib/resolver.js";\n`), files: { "apps/api/src/capabilities/lib/resolver.ts": `export const find = () => { assertPaidCallAllowed("openapi.com"); };\n` } }, FREE_CLASS('paid provider "openapi.com"')],
+  "a metered vendor whose id is a variable": [{ executor: METERED.replace("async () =>", "async ({ vendor }) =>").replace('"demo"', "vendor") }, /TERMS VENDOR_NOT_WRITTEN: apps\/api\/src\/capabilities\/demo-registry-check\.ts /],
+  "a metered vendor called under another name": [{ executor: `import { meteredVendorFetch as call } from "../lib/index.js";\n${METERED.replace("meteredVendorFetch(", "call(")}`, files: { "apps/api/src/lib/index.ts": "export {};\n" }, terms: { metered_id: undefined } }, /TERMS NO_TERMS_RECORD: metered vendor "demo"/],
+  "no answer on personal data": [{ manifest: { processes_personal_data: undefined } }, /TERMS NO_PERSONAL_DATA_ANSWER: /],
+  "an empty answer on personal data": [{ manifest: { processes_personal_data: null } }, /TERMS NO_PERSONAL_DATA_ANSWER: /],
+  "kinds of personal data beside the answer no": [{ manifest: { personal_data_categories: ["name"] } }, /TERMS PERSONAL_DATA_MISMATCH: /],
+  "new URL() with a path that replaces the base's": [PATHS(`return fetch(new URL("/taxes/v1", BASE));`), OFF_PATH],
+  "new URL() with a path that climbs out of the base's": [PATHS(`return fetch(new URL("../taxes/v1", BASE));`), OFF_PATH],
+  "new URL() on a new URL()": [PATHS(`const u = new URL("data/v1", BASE); return fetch(new URL("../../taxes/v1", u));`), OFF_PATH],
+  "a written address that climbs out of the covered path": [PATHS(`return fetch("https://stats.example-gov.net/eurostat/../taxes/v1");`), /NO_TERMS_RECORD: https:\/\/stats\.example-gov\.net\/eurostat\/\.\.\/taxes\/v1 .*Write the full path/],
+  "a pathname set to another path": [PATHS(`const u = new URL(BASE); u.pathname = "/taxes/v1"; return fetch(u);`), OFF_PATH],
+  "a pathname set to something not written": [PATHS(`const u = new URL(BASE); u.pathname = input.path; return fetch(u);`), OFF_PATH],
+  "a program that is started": [also(HANDLER(`return execFile("curl", [input.url]);`), `import { execFile } from "node:child_process";\n`), /TERMS STARTS_A_PROGRAM: apps\/api\/src\/capabilities\/demo-registry-check\.ts imports node:child_process/],
+  "a program started in a shared file": [{ ...also("", `import { go } from "./lib/go.js";\n`), files: { "apps/api/src/capabilities/lib/go.ts": `const { spawn } = require("child_process");\nexport const go = () => spawn("curl");\n` } }, /TERMS STARTS_A_PROGRAM: apps\/api\/src\/capabilities\/lib\/go\.ts imports child_process/],
+  "a client from one of our own packages": [{ manifest: COMPUTED, executor: `import { lookup } from "strale-mcp/tools";\n${PURE}` }, /TERMS WORKSPACE_IMPORT: .* imports "strale-mcp\/tools"/],
   "a path the terms record does not cover": [STATS("https://stats.example-gov.net/taxes/v1/"),
     /TERMS NO_TERMS_RECORD: https:\/\/stats\.example-gov\.net\/taxes\/v1\/ .*covers only https:\/\/stats\.example-gov\.net\/eurostat\/\. Write the full path/],
   "a host written without the path the terms record covers": [{ records: [EUROSTAT], executor: `const BASE = "https://stats.example-gov.net";\n${EXECUTOR.replace("https://register.example-gov.net/v1/", "${BASE}/taxes/")}` },
@@ -204,6 +228,9 @@ test("the same tools pass once they are right", async () => {
     "the path the record covers": STATS("https://stats.example-gov.net/eurostat/v1/"),
     "a record for the whole host beside one for a path": { ...STATS("https://stats.example-gov.net/taxes/v1/"), records: [EUROSTAT, { ...EUROSTAT, vendor: "Taxes", url_prefixes: undefined }] },
     "a paid vendor": { ...BILLED, executor: METERED },
+    "new URL() inside the path the record covers": PATHS(`await fetch(new URL("v1", BASE)); return fetch(new URL("/eurostat/v2/" + input.n, BASE));`),
+    "a pathname inside the path the record covers": PATHS(`const u = new URL(BASE); u.pathname = "/eurostat/v2"; return fetch(u);`),
+    "a pathname on a host recorded as a whole": also(HANDLER("const u = new URL(LISTED); u.pathname = input.path; return fetch(u);")),
     "a tool that calls a model": { ...BILLED, records: [model], manifest: { ...BILLED.manifest, ...COMPUTED }, executor: CLAUDE, tests: cases("success", "bad-input", "upstream-failure") },
     "a licence page": also(HANDLER(`return { attribution: "https://www.openstreetmap.org/copyright" };`)),
     "an import written with .mjs": { ...also("", `import { x } from "../lib/x.mjs";\n`), files: { "apps/api/src/lib/x.mts": "export const x = 1;\n" } },

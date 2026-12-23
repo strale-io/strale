@@ -98,11 +98,14 @@ function deactivatedSlugs(root) {
   return out;
 }
 
-/** Slugs whose provider has a health probe that costs nothing: no credentials sent, or none exist. */
-function freelyProbedSlugs(root) {
+/**
+ * From dependency-manifest.ts: slugs whose provider has a health probe that costs
+ * nothing (no credentials sent, or none exist), and the providers we pay, by host and by slug.
+ */
+function providers(root) {
   const source = readFileSync(join(root, "apps/api/src/lib/dependency-manifest.ts"), "utf8");
   const tree = ts.createSourceFile("dependency-manifest.ts", source, ts.ScriptTarget.Latest, true);
-  const out = new Set();
+  const probed = new Set(), paidHosts = new Map(), paidSlugs = new Map();
   const visit = node => {
     if (ts.isObjectLiteralExpression(node)) {
       const prop = name => node.properties.find(p => ts.isPropertyAssignment(p) && p.name.getText(tree) === name)?.initializer;
@@ -112,16 +115,24 @@ function freelyProbedSlugs(root) {
         const free = /\bskipAuth:\s*true\b/.test(probe.getText(tree)) || prop("authType")?.text === "none"
           || (path !== undefined && probe.getText(tree).includes(`path: "${path}"`));
         const retired = prop("retired")?.kind === ts.SyntaxKind.TrueKeyword;
-        if (free && !retired) for (const list of ["capabilities", "fallbackCapabilities"]) {
-          for (const e of prop(list)?.elements ?? []) if (ts.isStringLiteral(e)) out.add(e.text);
+        const slugs = ["capabilities", "fallbackCapabilities"].flatMap(list => [...(prop(list)?.elements ?? [])]).filter(ts.isStringLiteral).map(e => e.text);
+        if (free && !retired) slugs.forEach(slug => probed.add(slug));
+        if (prop("tier")?.text === "paid") {
+          const name = prop("name").text;
+          for (const e of [prop("baseUrl"), ...(prop("fallbackBaseUrls")?.elements ?? [])]) if (URL.canParse(e?.text)) paidHosts.set(new URL(e.text).hostname, name);
+          slugs.forEach(slug => paidSlugs.set(slug, name));
         }
       }
     }
     ts.forEachChild(node, visit);
   };
   visit(tree);
-  return out;
+  return { probed, paidHosts, paidSlugs };
 }
+
+/** The names of the packages in this repository. */
+const workspaceNames = root => readdirSync(join(root, "packages")).map(dir => join(root, "packages", dir, "package.json"))
+  .filter(existsSync).map(file => JSON.parse(readFileSync(file, "utf8")).name);
 
 /** Package source files that a release would have to carry, as { pkg, text }. */
 function packageSources(root) {
@@ -151,7 +162,8 @@ export async function loadContext(root, today = new Date().toISOString().slice(0
     upstreams: slug => { if (!found.has(slug)) found.set(slug, upstreamsOf(slug, sources)); return found.get(slug); },
     terms: JSON.parse(readFileSync(join(root, TERMS_REGISTER), "utf8")),
     deactivated: deactivatedSlugs(root),
-    probed: freelyProbedSlugs(root),
+    ...providers(root),
+    workspace: workspaceNames(root),
     jobFor, countryByPrefix: countries.COUNTRY_BY_PREFIX, companyDataPrefix: countries.companyDataPrefix,
     packaged: new Set(JSON.parse(readFileSync(join(root, PACKAGED_CATALOGUE), "utf8")).capabilities.map(c => c.slug)),
     packages: packageSources(root),
@@ -162,11 +174,29 @@ export async function loadContext(root, today = new Date().toISOString().slice(0
 // ── the conditions; each returns [code, what is wrong and what to do] pairs ──
 
 /** The record for one address: one that names its path, or else one for the whole host. */
-const termsRecordFor = (url, onHost) => onHost.find(r => r.url_prefixes?.some(p => url.startsWith(p))) ?? onHost.find(r => !r.url_prefixes);
+function termsRecordFor(written, onHost) {
+  const url = URL.canParse(written) ? new URL(written).href : written; // resolves ".."
+  return onHost.find(r => r.url_prefixes?.some(p => url.startsWith(p))) ?? onHost.find(r => !r.url_prefixes);
+}
 
-/** Does a call cost us money whatever the manifest says? Names the vendor that bills it. */
-function billedBy({ metered, hosts }) {
-  return [...metered.map(id => `metered vendor "${id}"`), ...(hosts.has("api.anthropic.com") ? ["the AI model (api.anthropic.com)"] : [])].join(" and ");
+/**
+ * Does a call cost us money whatever the manifest says? Names who bills it. It
+ * knows metered vendors, the AI model, providers marked paid in
+ * dependency-manifest.ts, and code that guards a paid call. A vendor that is in
+ * none of those is for the reviewer.
+ */
+function billedBy(slug, ctx) {
+  const { metered, hosts, paid } = ctx.upstreams(slug);
+  const by = metered.map(id => `metered vendor "${id}"`);
+  for (const host of hosts.keys()) {
+    const record = ctx.terms.find(r => r.metered_id && r.hosts.includes(host));
+    if (host === "api.anthropic.com") by.push("the AI model (api.anthropic.com)");
+    else if (record) by.push(`metered vendor "${record.metered_id}"`);
+    else if (ctx.paidHosts.has(host)) by.push(`paid provider "${ctx.paidHosts.get(host)}"`);
+  }
+  if (!by.length) by.push(...paid.map(id => `paid provider "${id}"`));
+  if (!by.length && ctx.paidSlugs.has(slug)) by.push(`paid provider "${ctx.paidSlugs.get(slug)}"`);
+  return [...new Set(by)].join(" and ");
 }
 
 /** Each request whose address the code does not write out, as a line with its place. */
@@ -181,7 +211,7 @@ export function untracedRequests(open) {
 export function checkTerms({ slug, manifest }, ctx) {
   const out = [];
   const fail = (code, detail) => out.push([code, detail]);
-  const { executor, hosts, metered, open, unread, network } = ctx.upstreams(slug);
+  const { executor, hosts, metered, open, unread, unnamedVendor, imports, network } = ctx.upstreams(slug);
   if (!executor.length) return [["NO_EXECUTOR", `no file under apps/api/src/capabilities registers "${slug}"`]];
   const access = manifest.data_access ?? {};
   const computed = access.acquisition_method === "computed";
@@ -191,6 +221,15 @@ export function checkTerms({ slug, manifest }, ctx) {
   const noted = (manifest.upstream_note ?? "").trim().length >= 20;
   if (!noted) for (const where of untraced) fail("NO_UPSTREAM_NOTE", `${where}. Write the host out, or say in the manifest's upstream_note where the request goes and why that is allowed. A page or host the caller names needs Petter's yes`);
   for (const { specifier, file } of unread) fail("IMPORT_NOT_FOUND", `${file} imports "${specifier}", which is no file here, so nobody checked what it reaches`);
+  for (const file of unnamedVendor) fail("VENDOR_NOT_WRITTEN", `${file} calls a metered vendor whose id is not written out. Pass the id as text in that call`);
+  for (const { specifier, file } of imports) {
+    if (/^(?:node:)?child_process$/.test(specifier)) fail("STARTS_A_PROGRAM", `${file} imports ${specifier}. A program it starts can reach anything, and this check cannot see what`);
+    if (ctx.workspace.some(name => specifier === name || specifier.startsWith(`${name}/`))) fail("WORKSPACE_IMPORT", `${file} imports "${specifier}", one of our published packages, which this check does not read. Call the code under apps/api instead`);
+  }
+  // The rule of validateManifest in apps/api/src/lib/onboarding-gates.ts, which loads the database and cannot be imported here.
+  const personal = manifest.processes_personal_data;
+  if (typeof personal !== "boolean") fail("NO_PERSONAL_DATA_ANSWER", "processes_personal_data must be true or false");
+  if (personal === false && [manifest.personal_data_categories ?? []].flat().length) fail("PERSONAL_DATA_MISMATCH", "personal_data_categories is filled in, but processes_personal_data is false");
 
   const records = new Map();
   for (const [host, uses] of hosts) {
@@ -279,7 +318,7 @@ export function checkTests({ slug, manifest }, ctx) {
   if (!FREE.has(cost) && !PAID.has(cost)) fail("NO_COST_CLASS", "cost_class is missing or not a known class, so nothing says how the tool is monitored");
   if ((cost === "free_quota" || cost === "paid_with_free_tier") && !(manifest.quota_cap > 0)) fail("NO_QUOTA_CAP", `${cost} needs quota_cap, or scheduled tests can use up the allowance`);
   if (FREE.has(cost) && manifest.external_cost_cents > 0) fail("COST_CLASS_WRONG", `${cost} but external_cost_cents is ${manifest.external_cost_cents}: scheduled tests would spend money`);
-  const biller = billedBy(ctx.upstreams(slug));
+  const biller = billedBy(slug, ctx);
   if (FREE.has(cost) && biller) fail("COST_CLASS_WRONG", `${cost}, but ${biller} bills each call: use a paid cost_class, so scheduled tests do not spend money`);
   if (PAID.has(cost) && !ctx.probed.has(slug)) fail("PAID_NOT_PROBED", `${cost} is never tested on a schedule, so a provider in dependency-manifest.ts must list "${slug}" with a health probe that sends no credentials (skipAuth: true)`);
   return out;
@@ -323,7 +362,7 @@ export function checkPrice({ slug, manifest }, ctx) {
   const { price_cents: price, external_cost_cents: cost, cost_class: costClass } = manifest;
   if (!Number.isInteger(price) || price < MIN_PRICE_CENTS) fail("BELOW_FLOOR", `price_cents is ${price}; the standing approval starts at ${MIN_PRICE_CENTS} (EUR 0.02)`);
   if (manifest.is_free_tier) fail("FREE_TOOL", "a free tool is outside the standing approval, which is for tools that cost at least EUR 0.02");
-  const payer = PAID.has(costClass) ? costClass : billedBy(ctx.upstreams(slug));
+  const payer = PAID.has(costClass) ? costClass : billedBy(slug, ctx);
   if (payer && !(cost > 0)) fail("COST_UNKNOWN", `${payer} needs external_cost_cents, what one call costs us at most`);
   if (cost > 0 && !(price > cost)) fail("NOT_ABOVE_COST", `price_cents ${price} is not above what a call costs us (${cost})`);
   return out;

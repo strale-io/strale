@@ -78,6 +78,7 @@ what a person still has to judge:
 - whether the source is a sanctions-type list;
 - whether the tool reads a page or host the caller names;
 - whether it processes personal data, whose classification needs Petter's yes;
+- whether it calls a paid vendor the check does not know;
 - whether it brings a new fixed cost.
 
 The check prints a line when the manifest says the tool processes personal data
