@@ -85,8 +85,9 @@ const UNBILLED: Array<[string, Record<string, unknown[] | string>, RegExp]> = [
 ];
 
 const DATABASE_URL_TEST = useTestDatabase();
+const describeMaybe = DATABASE_URL_TEST ? describe : describe.skip;
 
-describe.skipIf(!DATABASE_URL_TEST)("what a dns-lookup call costs", () => {
+describeMaybe("what a dns-lookup call costs", () => {
   let client: ReturnType<typeof postgres>;
   let db: ReturnType<typeof drizzle>;
   let app: Awaited<typeof import("../app.js")>["app"];
