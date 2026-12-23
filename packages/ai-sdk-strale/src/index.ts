@@ -233,7 +233,7 @@ async function runViaApi(opts: ResolvedOptions, slug: string, kind: Kind, inputs
   if (status >= 400) {
     const out = failure(status, body, { slug, kind, hasKey: chargeable });
     const code = String(out.error_code);
-    const retry = repeated || (chargeable && isAlreadyRunning(code)) ? errorOnRetry(code, AGAIN) : null;
+    const retry = repeated || (chargeable && isAlreadyRunning(code)) ? errorOnRetry(code, body.details, AGAIN) : null;
     if (retry) {
       out.message = retry.replaces ? retry.note : `${out.message} ${retry.note}`;
       if (retry.replaces) delete out.fix;

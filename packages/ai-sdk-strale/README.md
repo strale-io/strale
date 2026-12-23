@@ -83,7 +83,8 @@ Every call with an API key carries an idempotency key. When it is unclear whethe
 a call was charged (a timeout, a lost connection, a gateway error), the error or
 result has that `idempotency_key` and says so. The model can call `strale_execute`
 again with the same inputs and that key to collect the result without a second
-charge. This works for 90 days. x402 payments have no such key.
+charge. This works for 90 days, or until you delete the transaction or close the
+account. x402 payments have no such key.
 
 On the x402 route, the tool's output fields come back under `output` and the
 payment and provenance details under `meta`.

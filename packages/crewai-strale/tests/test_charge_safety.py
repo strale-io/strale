@@ -161,11 +161,31 @@ def test_the_recorded_answer_of_a_failed_call_is_an_error(api, tool):
 
 @pytest.mark.parametrize("tool", TOOLS)
 def test_an_error_that_settles_the_call_is_passed_on(api, tool):
-    url, _ = api(sends(500, {"error_code": "execution_failed", "message": "You were not charged."}))
+    settled = {"error_code": "execution_failed", "message": "You were not charged.", "details": {"transaction_id": "t-1"}}
+    url, _ = api(sends(500, settled))
     for key in ({}, {"idempotency_key": "k-1"}):
         ok, text = use(toolkit(url), tool, **key)
         assert not ok
         assert "You were not charged." in text and "idempotency_key" not in text
+
+
+# The API sends these when it never got as far as the earlier call, so they have
+# no transaction and do not say what became of it.
+@pytest.mark.parametrize("tool", TOOLS)
+@pytest.mark.parametrize(
+    "status, error",
+    [
+        (500, {"error_code": "execution_failed", "message": "Failed to process payment."}),
+        (503, {"error_code": "timeout_exceeded", "message": "Wallet busy.", "details": {"postgres_code": "55P03"}}),
+    ],
+    ids=["no payment taken", "wallet busy"],
+)
+def test_a_retry_that_never_reached_the_earlier_call_keeps_the_key(api, tool, status, error):
+    url, _ = api(sends(status, error))
+    ok, text = use(toolkit(url), tool, idempotency_key="k-1")
+    assert not ok
+    assert f"{error['message']} The earlier call may still have been charged." in text
+    assert key_in(text) == "k-1"
 
 
 @pytest.mark.parametrize("tool", TOOLS)
@@ -192,18 +212,22 @@ def test_a_blank_or_damaged_key_is_refused_before_sending(api, tool):
         ok, text = use(toolkit(url), tool, idempotency_key=key)
         assert not ok
         assert "idempotency_key is blank or has a character that cannot be sent. Nothing was sent." in text
+        assert "For a new call, leave idempotency_key out." in text
     assert calls == []
 
 
-def test_a_free_tool_takes_no_key_and_never_warns_of_a_charge(api):
-    url, _ = api(BROKEN["a gateway 502 in JSON"])
+def test_a_tool_the_catalogue_calls_free_gives_the_key_too(api):
+    # The catalogue may be out of date, and the tool may have a price by now.
+    url, calls = api(BROKEN["a gateway 502 in JSON"])
     kit = toolkit(url)
     ok, text = use(kit, "iban-validate")
     assert not ok
-    assert "Nothing was charged. Try again." in text and "idempotency_key" not in text
-    fields = {t.name: set(t.args_schema.model_fields) for t in kit.get_tools()}
-    assert fields["iban-validate"] == {"text"}
-    assert fields["vat-validate"] == {"text", "idempotency_key"}
+    assert "may still have completed and been charged" in text and key_in(text) == calls[0]["key"]
+    use(kit, "iban-validate", idempotency_key="k-1")
+    assert calls[1]["key"] == "k-1"
+    url, calls = api(sends(202, {"result": {"transaction_id": "t-9", "status": "executing"}}))
+    _, text = use(toolkit(url), "iban-validate")
+    assert "The call is still running. Call iban-validate again" in text and key_in(text) == calls[0]["key"]
 
 
 def test_the_key_is_not_an_input_of_the_capability(api):

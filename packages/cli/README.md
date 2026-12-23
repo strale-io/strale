@@ -83,7 +83,7 @@ strale run iban-validate --input '{"iban":"DE89370400440532013000"}' --max-price
 
 If a tool runs asynchronously, `strale run` polls the transaction every 2 seconds for up to `--wait` seconds (default 120) and prints the finished transaction. If it is still running when the wait ends, the CLI exits 1 with `timeout_exceeded` and the transaction id. It is already charged, so collect it with the key described below.
 
-Every paid call carries an idempotency key: yours from `--idempotency-key`, or a new one. When it is unclear whether a call was charged (a timeout, a lost connection, a gateway error, a slow tool that is still running), the error has the key in `details.idempotency_key`. Run the same command with `--idempotency-key <key>` to collect the result without a second charge. This works for 90 days. The same command without the key is a new paid call.
+Every paid call carries an idempotency key: yours from `--idempotency-key`, or a new one. When it is unclear whether a call was charged (a timeout, a lost connection, a gateway error, a slow tool that is still running), the error has the key in `details.idempotency_key`. Run the same command with `--idempotency-key <key>` to collect the result without a second charge. This works for 90 days, or until you delete the transaction or close the account. The same command without the key is a new paid call.
 
 ## Errors
 

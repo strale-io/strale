@@ -82,8 +82,8 @@ such as a gateway error, a paid call may still have run and been charged. The
 tool then returns an `idempotency_key` and says so. Every paid tool takes an
 optional `idempotency_key`: call it again with the same inputs and that key to
 collect the result without a second charge. A slow tool that is still running
-returns its key in the same way. A key works for 90 days, or until the account
-is closed.
+returns its key in the same way. A key works for 90 days, or until you
+delete the transaction or close the account.
 
 ## Get an API key
 

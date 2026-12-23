@@ -595,6 +595,19 @@ test('a repeated run that meets another error keeps its key', async () => {
 	assert.equal(keyIn(reused.description), 'k-1');
 });
 
+// The API sends these when it never got as far as the earlier call, so they
+// have no transaction and do not say what became of it.
+for (const [code, status, details] of [['execution_failed', 500], ['timeout_exceeded', 503, { postgres_code: '55P03' }]]) {
+	test(`a repeated run answered by ${code} without a transaction keeps its key`, async () => {
+		const answer = (details) => () => ({ statusCode: status, body: { error_code: code, message: 'Not run.', details } });
+		const open = await failure(context(withKey(vatItem, 'k-1'), answer(details)));
+		assert.match(open.description, /earlier call may still have been charged/);
+		assert.equal(keyIn(open.description), 'k-1');
+		const settled = await failure(context(withKey(vatItem, 'k-1'), answer({ transaction_id: 'tx-1' })));
+		assert.doesNotMatch(`${settled.message} ${settled.description}`, /earlier call|k-1/);
+	});
+}
+
 test('a slow check gives the key when it is still running or cannot be read', async () => {
 	const running = context(vatItem, (options) =>
 		options.method === 'POST' ? accepted('tx-3') : { statusCode: 200, body: transactionRecord('tx-3', 'executing') },

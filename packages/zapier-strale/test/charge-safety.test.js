@@ -178,6 +178,26 @@ describe("Zapier charge safety", () => {
     assert.equal(keyIn(reused), "k-1");
   });
 
+  // The API sends these when it never got as far as the earlier call, so they
+  // have no transaction and do not say what became of it.
+  for (const [code, status, details] of [
+    ["execution_failed", 500],
+    ["timeout_exceeded", 503, { postgres_code: "55P03" }],
+  ])
+    it(`keeps the key after ${code} without a transaction`, async () => {
+      const again = { ...vat, idempotency_key: "k-1" };
+      const body = { error_code: code, message: "Not run." };
+      api([status, { ...body, details }]);
+      const open = await failure(run("check_eu_vat", again));
+      assert.equal(open.name, "HaltedError");
+      assert.match(open.message, /earlier call may still have been charged/);
+      assert.equal(keyIn(open), "k-1");
+
+      api([status, { ...body, details: { transaction_id: "tx-1" } }]);
+      const settled = await failure(run("check_eu_vat", again));
+      assert.doesNotMatch(settled.message, /earlier call|k-1/);
+    });
+
   it("gives the key of a slow check that is still running at the time limit", async () => {
     const realNow = Date.now;
     let now = realNow();

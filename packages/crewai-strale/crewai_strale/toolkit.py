@@ -280,9 +280,9 @@ class StraleToolkit:
             schema, is_generic = _build_args_schema(
                 cap["slug"], cap.get("input_schema")
             )
-            # A free tool is never charged, so there is nothing to collect with a key.
+            # A free tool takes the key too: it may have a price by the time it is called.
             is_free = cap.get("is_free_tier") is True or cap["price_cents"] == 0
-            schema, takes_key = (schema, False) if is_free else _with_idempotency_key(schema)
+            schema, takes_key = _with_idempotency_key(schema)
             price_eur = cap["price_cents"] / 100
             tool = StraleTool(
                 name=cap["slug"],

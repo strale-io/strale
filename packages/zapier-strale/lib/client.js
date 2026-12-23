@@ -223,9 +223,9 @@ class PaidRun {
 
     const code = data?.error_code ?? "";
     if (isAlreadyRunning(code))
-      throw this.halt(errorOnRetry(code, AGAIN).note);
+      throw this.halt(errorOnRetry(code, data?.details, AGAIN).note);
     if (this.repeated) {
-      const retry = errorOnRetry(code, AGAIN);
+      const retry = errorOnRetry(code, data?.details, AGAIN);
       if (retry?.replaces)
         throw this.halt(
           `${retry.note} To run a new paid check, empty the idempotency_key field.`

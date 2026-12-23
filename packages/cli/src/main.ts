@@ -344,7 +344,7 @@ async function request<T>(deps: CliDeps, opts: RequestOptions): Promise<T> {
     const extra = { ...topLevel, ...rest };
     if (Object.keys(extra).length > 0) out.details = extra;
     const keepsKey = charge?.chargeable && (charge.repeated || isAlreadyRunning(errorCode));
-    const retry = keepsKey ? errorOnRetry(errorCode, AGAIN) : null;
+    const retry = keepsKey ? errorOnRetry(errorCode, details, AGAIN) : null;
     if (charge && retry) {
       out.message = retry.replaces ? retry.note : `${out.message} ${retry.note}`;
       if (retry.replaces || !out.fix) out.fix = rerunFix(charge.key);
@@ -468,7 +468,7 @@ async function cmdRun(deps: CliDeps, argv: string[]): Promise<unknown> {
   try {
     key = idempotencyKeyFor(givenKey);
   } catch (err) {
-    throw usage((err as Error).message, "Pass the key from 'details.idempotency_key' of the earlier error.");
+    throw usage((err as Error).message, "Pass the key from 'details.idempotency_key' of the earlier error, or leave out '--idempotency-key' for a new call.");
   }
 
   const body: Record<string, unknown> = { capability_slug: slug, inputs, max_price_cents: maxPriceCents };

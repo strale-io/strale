@@ -130,6 +130,28 @@ test("a retry that meets another error keeps the key, and a new call adds nothin
   assert.equal((await run(RUN)).error.message, "Slow down.");
 });
 
+// The API sends these when it never got as far as the earlier call, so they
+// have no transaction and do not say what became of it.
+const NOT_REACHED = {
+  "a payment that could not be taken": [500, { error_code: "execution_failed", message: "Failed to process payment." }],
+  "a busy wallet": [503, { error_code: "timeout_exceeded", message: "Wallet busy.", details: { postgres_code: "55P03" } }],
+};
+for (const [name, [status, body]] of Object.entries(NOT_REACHED)) {
+  test(`a retry answered by ${name} keeps the key`, async (t) => {
+    const { run } = await api(t, (_q, res) => json(res, status, body));
+    const { error } = await run([...RUN, "--idempotency-key", "k-1"]);
+    assert.ok(error.message.startsWith(`${body.message} The earlier call may still have been charged.`), error.message);
+    assert.equal(error.details.idempotency_key, "k-1");
+  });
+}
+
+test("a retry that ran and failed is settled", async (t) => {
+  const { run } = await api(t, (_q, res) => json(res, 500, { error_code: "execution_failed", message: "You were not charged.", details: { transaction_id: "t-1" } }));
+  const { error } = await run([...RUN, "--idempotency-key", "k-1"]);
+  assert.equal(error.message, "You were not charged.");
+  assert.deepEqual(error.details, { transaction_id: "t-1" });
+});
+
 test("the key of a failed call says that it was not charged", async (t) => {
   const { run } = await api(t, (_q, res) => json(res, 200, { result: { transaction_id: "t-1", status: "failed" }, meta: { idempotency_replay: true } }));
   const { code, error } = await run([...RUN, "--idempotency-key", "k-1"]);
@@ -175,7 +197,9 @@ test("a key with a trailing line break works, and one that cannot be sent is ref
 test("a blank or damaged idempotency key is refused before anything is sent", async (t) => {
   const { calls, run } = await api(t, (_q, res) => json(res, 200, {}));
   for (const key of ["  ", "k\n1", "kö"]) {
-    assert.equal((await run([...RUN, "--idempotency-key", key])).code, EXIT.USAGE);
+    const { code, error } = await run([...RUN, "--idempotency-key", key]);
+    assert.equal(code, EXIT.USAGE);
+    assert.match(error.fix, /leave out '--idempotency-key' for a new call/);
   }
   assert.equal(calls.length, 0);
 });

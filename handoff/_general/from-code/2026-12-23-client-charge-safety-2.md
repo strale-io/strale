@@ -4,7 +4,8 @@ Branch `claude/client-charge-safety-2`, on top of `claude/client-charge-safety` 
 
 ## Per package
 
-- **langchain-strale, crewai-strale:** every paid tool takes an optional `idempotency_key`; an unclear or still running call returns it.
+- **langchain-strale, crewai-strale:** every tool takes an optional `idempotency_key`; an unclear or still running call returns it. Tools the catalogue calls free too: the catalogue is read once and may be out of date.
+- **All seven:** a repeat answered by `execution_failed` or `timeout_exceeded` without a transaction keeps its key, as in #1303.
 - **strale-cli:** the error has `idempotency_key`, and its fix is to run the same command with `--idempotency-key`. `retryable` is false when the same command could be charged again.
 - **strale-ai-sdk:** `strale_execute` takes an optional `idempotency_key`. Errors that are thrown keep their name and carry the key.
 - **straleio-langchain:** the key goes on the last line of the input, `idempotency_key: <key>`.
@@ -25,3 +26,4 @@ None is made here, and the version numbers are unchanged. Each needs Petter's ye
 
 - `archive/receipts/2026-12-23-test-run-client-charge-safety-2-fail-before.json`: the new tests against the code on main.
 - `archive/receipts/2026-12-23-test-run-client-charge-safety-2-after.json`: the same tests and the existing ones, all passing. Skipped tests make a real call and need an API key.
+- `archive/receipts/2026-12-23-test-run-client-charge-safety-2-key-kept-fail-before.json` and `…-2-key-kept-after.json`: the round on repeats that never reached the earlier call, and on free tools, before and after.

@@ -72,3 +72,10 @@ test("an error that settles the call has no key", async (t) => {
   assert.equal(out.error_code, "insufficient_balance");
   assert.equal(out.idempotency_key, undefined);
 });
+
+test("a repeated call that never reached the earlier one keeps the key", async (t) => {
+  const { run } = await api(t, (res) => json(res, 503, { error_code: "timeout_exceeded", message: "Wallet busy.", details: { postgres_code: "55P03" } }));
+  const out = await run(`${TASK}\nidempotency_key: k-1`);
+  assert.match(String(out.message), /^Wallet busy\. The earlier call may still have been charged\./);
+  assert.equal(out.idempotency_key, "k-1");
+});

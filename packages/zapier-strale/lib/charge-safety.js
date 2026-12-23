@@ -5,7 +5,8 @@
  * Every paid call carries an Idempotency-Key. When no usable answer comes
  * back, the caller gets that key and can collect the result with it: the API
  * returns the recorded result and does not charge again. It keeps the key for
- * 90 days (apps/api/src/lib/data-retention.ts), or until the account closes.
+ * 90 days (apps/api/src/lib/data-retention.ts), or until the transaction is
+ * deleted or the account closes.
  *
  * The same file is kept in packages/mcp-server/src and
  * packages/{sdk-typescript,cli,ai-sdk-strale}/src, because each package is published on its own.
@@ -31,12 +32,15 @@ exports.isAlreadyRunning = isAlreadyRunning;
 exports.errorOnRetry = errorOnRetry;
 exports.notCharged = notCharged;
 exports.nothingWasSent = nothingWasSent;
-/** Errors saying that the call with this key ran, failed and was not charged. */
+/**
+ * With a transaction, these say that the call with this key ran, failed and
+ * was not charged. Without one, the API did not get as far as the earlier call.
+ */
 const RAN_AND_NOT_CHARGED = ["execution_failed", "timeout_exceeded", "transaction_finalization_failed"];
 /** Header values these clients accept: printable ASCII. */
 const SENDABLE = /^[\x20-\x7e]+$/;
 exports.API_KEY_REFUSED = "The Strale API key contains a line break or another character that cannot be sent. Copy it again.";
-exports.IDEMPOTENCY_KEY_REFUSED = "idempotency_key is blank or has a character that cannot be sent. Nothing was sent. Send the key exactly as the earlier call returned it.";
+exports.IDEMPOTENCY_KEY_REFUSED = "idempotency_key is blank or has a character that cannot be sent. Nothing was sent. For a new call, leave idempotency_key out. For a retry, send the key exactly as the earlier call returned it.";
 exports.FAILED_BEFORE = "The call with this idempotency_key failed and was not charged. To run it again, call without idempotency_key.";
 /** The API key without surrounding whitespace. Throws, without quoting it, when it cannot be sent. */
 function cleanApiKey(apiKey) {
@@ -175,8 +179,9 @@ function isAlreadyRunning(code) {
  * text is not to be shown: it would advise a new key, which pays again.
  * Null when the error settles the call.
  */
-function errorOnRetry(code, again = "Call again") {
-    if (RAN_AND_NOT_CHARGED.includes(code))
+function errorOnRetry(code, details, again = "Call again") {
+    const transactionId = details?.transaction_id;
+    if (RAN_AND_NOT_CHARGED.includes(code) && transactionId)
         return null;
     if (isAlreadyRunning(code)) {
         return { note: stillRunning("The call with this idempotency_key is still running.", again), replaces: true };
@@ -192,7 +197,7 @@ function errorOnRetry(code, again = "Call again") {
         replaces: false,
     };
 }
-/** For a call that cannot cost anything: no API key, a free tool or a dry run. */
+/** For a call that cannot cost anything: no API key, or a dry run. */
 function notCharged(what) {
     return `${what} Nothing was charged. Try again.`;
 }

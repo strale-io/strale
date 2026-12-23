@@ -52,8 +52,8 @@ key you use.
   came back, the error gives an **Idempotency Key**. Paste it in the node's
   Idempotency Key field, keep the other fields the same and run that item
   again. Checks that were already paid for are not charged again, and a check
-  that failed without a charge runs anew. A key works for 90 days, or until the
-  account is closed. Empty the field afterwards.
+  that failed without a charge runs anew. A key works for 90 days, or until you
+  delete the transaction or close the account. Empty the field afterwards.
 - **Name lookups.** In the United Kingdom, Norway and Finland, a name lookup
   returns the best match from the registry. Check the returned
   `registration_number` before you rely on it. Swedish lookups need a

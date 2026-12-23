@@ -73,9 +73,12 @@ def post_charged(
 
     A lost connection or a timeout is raised as the same requests exception,
     with a message that says whether the call may have been charged.
+
+    ``free``: the catalogue calls the tool free. That is not proof, because the
+    catalogue may be out of date, so the caller gets the key all the same.
     """
     # Without an account there is no wallet to charge, and the API ignores the key.
-    chargeable = bool(api_key) and not free
+    chargeable = bool(api_key)
     repeated = chargeable and idempotency_key is not None
     try:
         key = idempotency_key_for(idempotency_key)
@@ -135,7 +138,7 @@ def post_charged(
     if status >= 400:
         code = body.get("error_code", "")
         keeps_key = repeated or (chargeable and is_already_running(code))
-        note = error_on_retry(code, again) if keeps_key else None
+        note = error_on_retry(code, body.get("details"), again) if keeps_key else None
         if note:
             text, replaces = note
             body = {**body, "message": text if replaces else f"{body.get('message', 'Unknown error')} {text}", **with_key}
@@ -153,5 +156,6 @@ def post_charged(
             flat["free_tier"] = body["free_tier"]
         body = flat
     if status == 202 and chargeable:
-        body = {**body, "message": still_running(again=again), **with_key}
+        running = {"what": "The call is still running."} if free else {}
+        body = {**body, "message": still_running(again=again, **running), **with_key}
     return Answer(True, status, body)

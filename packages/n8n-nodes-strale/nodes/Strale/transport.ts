@@ -185,7 +185,7 @@ export class PaidItem {
 		if (statusCode < 400) return body;
 
 		const code = (body as ErrorBody).error_code ?? '';
-		const retry = this.repeated || isAlreadyRunning(code) ? errorOnRetry(code, AGAIN) : null;
+		const retry = this.repeated || isAlreadyRunning(code) ? errorOnRetry(code, body.details, AGAIN) : null;
 		if (retry?.replaces) {
 			throw this.error(
 				isAlreadyRunning(code) ? 'This check is still running.' : 'This key belongs to other inputs.',

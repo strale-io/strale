@@ -13,9 +13,9 @@ When a run ends without a result and a check may have been charged, the error
 gives an **Idempotency Key**. To collect the result, paste it in the action's
 Idempotency Key field, keep the other fields the same and run the step again.
 Checks that were already paid for are not charged again, and a check that
-failed without a charge runs anew. A key works for 90 days, or until the
-account is closed. Empty the field afterwards. Replaying a Zap without the key
-pays for its checks again.
+failed without a charge runs anew. A key works for 90 days, or until you
+delete the transaction or close the account. Empty the field afterwards.
+Replaying a Zap without the key pays for its checks again.
 
 Use a Strale checking step when a supplier, customer or contact is added, or
 when an invoice arrives. Results name their source for a person to review.
