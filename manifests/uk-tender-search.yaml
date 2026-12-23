@@ -1,0 +1,328 @@
+slug: uk-tender-search
+name: "UK Tender Search"
+description: "Search open UK public tenders on Contracts Finder by keyword, CPV code, region, value and deadline. Find a Tender is not covered."
+search_tags:
+  - UK tenders
+  - Contracts Finder search
+  - UK government contracts
+  - public procurement opportunities
+  - tender search by CPV code
+  - council tenders
+  - early market engagement notices
+category: data-extraction
+cost_class: free_unlimited
+quota_window: none
+price_cents: 5
+avg_latency_ms: 4200
+is_free_tier: false
+input_schema:
+  type: object
+  required: []
+  anyOf:
+    - required: [keywords]
+    - required: [cpv_code]
+  properties:
+    keywords:
+      type: string
+      maxLength: 200
+      description: "Words to look for in the title, description, buyer and reference (e.g. school cleaning, or RM3764). Word forms match: supply finds supplies. Joined parts such as R&D stay together. IT is read as information technology. No email addresses or phone numbers."
+    match:
+      type: string
+      enum: [all_words, any_word, exact_phrase]
+      description: "How keywords must match. exact_phrase takes the words exactly as written, side by side. Default: all_words."
+    cpv_code:
+      type: string
+      description: "8-digit CPV code (e.g. 90910000, cleaning services). Narrower and wider codes also match; cpv_match says which."
+    notice_type:
+      type: string
+      enum: [tender, early_engagement, future_opportunity, any]
+      description: "tender: open for bids. early_engagement: the buyer is asking the market. future_opportunity: planned. Default: tender."
+    region:
+      type: string
+      enum: [North East, North West, Yorkshire and The Humber, East Midlands, West Midlands, East of England, London, South East, South West, Scotland, Wales, Northern Ireland]
+      description: "Where the work is. Notices open to any region also match."
+    min_value_gbp:
+      type: number
+      minimum: 0
+      description: "Lowest contract value in pounds. Notices that state no value are left out and counted in left_out."
+    max_value_gbp:
+      type: number
+      minimum: 0
+      description: "Highest contract value in pounds."
+    published_from:
+      type: string
+      description: "Published on or after this date, YYYY-MM-DD."
+    deadline_from:
+      type: string
+      description: "Closing on or after this date, YYYY-MM-DD."
+    deadline_to:
+      type: string
+      description: "Closing on or before this date, YYYY-MM-DD."
+    limit:
+      type: integer
+      minimum: 1
+      maximum: 100
+      description: "Most notices to return. Default: 25. total_matches counts them all."
+output_schema:
+  type: object
+  example:
+    query:
+      keywords: cyber security
+      ignored_words: []
+      match: exact_phrase
+      cpv_code: null
+      notice_type: tender
+      region: null
+      min_value_gbp: null
+      max_value_gbp: null
+      published_from: null
+      deadline_from: null
+      deadline_to: null
+    result: found
+    summary: "2 open tenders on Contracts Finder for the phrase \"cyber security\". The list holds the first 1; raise limit for more."
+    total_matches: 2
+    matches_by_type:
+      tender: 2
+      early_engagement: 0
+      future_opportunity: 0
+    returned: 1
+    truncated: true
+    left_out:
+      value_not_stated: 0
+      region_not_stated: 0
+      deadline_not_stated: 0
+      deadline_passed: 0
+    notices:
+      - notice_id: 4c8a6f7a-ea75-4463-b05a-a56c140a7582
+        reference: RM3764.iii.
+        title: Cyber Security Services 3
+        buyer: Government Commercial Agency
+        notice_type: tender
+        matched_words:
+          - word: cyber security
+            found_as: [cyber security]
+            found_in: [title, description]
+        cpv_codes: ["72500000", "72600000", "72800000"]
+        cpv_match: null
+        value_low_gbp: 800000000
+        value_high_gbp: null
+        value_other_currency: null
+        published_date: "2022-12-20"
+        deadline: "2029-02-11T23:59:00Z"
+        contract_start: "2029-02-12"
+        contract_end: "2029-02-13"
+        regions: [North East, North West, Yorkshire and The Humber, East Midlands, West Midlands, East of England, London, South East, South West, Scotland, Wales, Northern Ireland]
+        regions_total: 12
+        suitable_for_sme: true
+        suitable_for_vcse: false
+    coverage_note: "Covers notices open on Contracts Finder only. Find a Tender is not searched, and most UK notices under the Procurement Act 2023 are published there, so nothing found here does not mean there is no tender. Read the full notice on Contracts Finder, by its reference or title, before you act on it."
+    attribution: "Contains public sector information licensed under the Open Government Licence v3.0. Source: Contracts Finder. Strale is not affiliated with or endorsed by the UK government."
+  properties:
+    query:
+      type: object
+      description: "What was searched, after cleaning. ignored_words lists the common words left out, such as of and the."
+    result:
+      type: string
+      enum: [found, not_found]
+      description: "not_found: Contracts Finder answered and no open notice of the type asked for matches. It does not cover Find a Tender. A source that does not answer is an error, never not_found."
+    summary:
+      type: string
+    total_matches:
+      type: integer
+      description: "Notices of the type asked for that match, whether or not all are returned."
+    matches_by_type:
+      type: object
+      description: "The same search counted for every notice type, whatever notice_type was asked for."
+      properties:
+        tender: { type: integer }
+        early_engagement: { type: integer }
+        future_opportunity: { type: integer }
+    returned:
+      type: integer
+    truncated:
+      type: boolean
+      description: "True when matching notices are missing from the list."
+    left_out:
+      type: object
+      description: "Notices left out. The first three do not state the value in pounds, region or deadline you filter on, and may still fit. deadline_passed counts notices still marked open after closing."
+      properties:
+        value_not_stated: { type: integer }
+        region_not_stated: { type: integer }
+        deadline_not_stated: { type: integer }
+        deadline_passed: { type: integer }
+    notices:
+      type: array
+      description: "Newest first. With a CPV code, notices with that code or a narrower one come before wider ones."
+      items:
+        type: object
+        properties:
+          notice_id: { type: string, description: "The notice's id on Contracts Finder." }
+          reference: { type: [string, "null"], description: "The buyer's own reference. Search for it on Contracts Finder to read the full notice." }
+          title: { type: string }
+          buyer: { type: [string, "null"], description: "The organisation that published the notice." }
+          notice_type: { type: string, enum: [tender, early_engagement, future_opportunity] }
+          matched_words:
+            type: array
+            description: "The keywords found, with the forms found and where. Check it: a word form can be another word (office finds officer). A keyword missing here was not found in the notice: Contracts Finder matched it by its own rules or, with any_word, another keyword matched."
+            items:
+              type: object
+              properties:
+                word: { type: string }
+                found_as: { type: array, items: { type: string } }
+                found_in: { type: array, items: { type: string, enum: [reference, title, buyer, description] } }
+          cpv_codes: { type: array, items: { type: string } }
+          cpv_match: { type: [string, "null"], enum: [code_or_narrower, broader, null], description: "How the notice matches cpv_code: that code or one under it, or only a wider code. Null without cpv_code." }
+          value_low_gbp: { type: [number, "null"], description: "Null when the notice states no value, or states it in another currency." }
+          value_high_gbp: { type: [number, "null"] }
+          value_other_currency: { type: [object, "null"], description: "The value when the notice text says it is in euros or US dollars: currency (EUR or USD), low and high." }
+          published_date: { type: [string, "null"] }
+          deadline: { type: [string, "null"], description: "Closing time as published (ISO 8601). Null when the notice states none." }
+          contract_start: { type: [string, "null"] }
+          contract_end: { type: [string, "null"] }
+          regions: { type: array, items: { type: string }, description: "Where the work is, UK regions first, at most 15." }
+          regions_total: { type: integer }
+          suitable_for_sme: { type: [boolean, "null"], description: "The buyer marked it suitable for small and medium-sized businesses." }
+          suitable_for_vcse: { type: [boolean, "null"], description: "The buyer marked it suitable for voluntary and community organisations." }
+    coverage_note:
+      type: string
+      description: "Which source was searched and which was not. Pass it on with the result."
+    attribution:
+      type: string
+data_source: "Contracts Finder (UK government, Open Government Licence v3.0)"
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: live-fetch
+maintenance_class: free-stable-api
+# Proposed; awaiting the founder. Not onboarded or listed before that answer.
+# Buyers write contact names, emails and phone numbers into the description,
+# which is read and searched. Emails and phone numbers are taken out before the
+# search and never returned. A person's name there can still be matched, and one
+# written in a title, buyer or reference is returned as published.
+processes_personal_data: true
+personal_data_categories:
+  - name
+  - email
+  - phone
+geography: uk
+gdpr_art_22_classification: data_lookup
+test_fixtures:
+  known_answer:
+    input:
+      keywords: cleaning
+      cpv_code: "90910000"
+      limit: 5
+    expected_fields:
+      - field: result
+        operator: equals
+        reliability: guaranteed
+        value: found
+      - field: total_matches
+        operator: gt
+        reliability: guaranteed
+        value: 0
+      - field: notices.0.cpv_match
+        operator: equals
+        reliability: guaranteed
+        value: code_or_narrower
+      - field: notices.0.notice_type
+        operator: equals
+        reliability: guaranteed
+        value: tender
+      - field: coverage_note
+        operator: contains
+        reliability: guaranteed
+        value: Find a Tender is not searched
+      - field: attribution
+        operator: not_null
+        reliability: guaranteed
+  health_check_input:
+    keywords: cleaning
+output_field_reliability:
+  query: guaranteed
+  result: guaranteed
+  summary: guaranteed
+  total_matches: guaranteed
+  matches_by_type: guaranteed
+  returned: guaranteed
+  truncated: guaranteed
+  left_out: guaranteed
+  notices: guaranteed
+  coverage_note: guaranteed
+  attribution: guaranteed
+limitations:
+  - title: Find a Tender is not covered
+    text: >-
+      Only Contracts Finder is searched. Most notices under the Procurement Act 2023 are published on Find a Tender, which
+      offers no keyword search to other services, so many current tenders are missing here.
+    category: coverage
+    severity: warning
+    workaround: Also search Find a Tender. For the EU, use ted-procurement.
+  - title: Open notices only
+    text: >-
+      Closed and awarded notices are not returned, and neither are suppliers or award values. Scotland, Wales and
+      Northern Ireland also publish on their own portals, which are not searched.
+    category: coverage
+    severity: info
+  - title: No description, contact details or link
+    text: >-
+      Buyers write names, phone numbers and emails into the description, so it is searched but never returned. The answer
+      gives the reference to look the notice up by, and no link.
+    category: coverage
+    severity: info
+    workaround: Search for the reference or title on Contracts Finder.
+  - title: Word forms are matched by rule, not by meaning
+    text: >-
+      For one word, and for any_word, Contracts Finder's own rules decide. They can join different words: on 2026-12-23
+      "taxes" gave notices about taxis. For all_words with several words, a standard English stemmer decides. It joins office
+      with officer and manager with managed, and misses some pairs, such as cleaning and cleaner, bus and buses, or gas and
+      gases.
+    category: accuracy
+    severity: warning
+    workaround: Read matched_words on each notice. Search the other form as well.
+  - title: Matches on contact details are left out
+    text: >-
+      Contracts Finder also searches the emails and phone numbers in a notice. A notice that matches only there is left out,
+      so a count can be lower than on Contracts Finder.
+    category: coverage
+    severity: info
+  - title: IT is matched only in capitals
+    text: >-
+      The word IT, typed in any case, is read as information technology and matched where a notice writes IT or I.T. in
+      capitals, outside its reference. A notice that writes it in lower case, or says only ICT or digital, is not found by it.
+      A search for IT alone reads every open notice and takes about ten seconds.
+    category: accuracy
+    severity: info
+    workaround: Search also for ICT or digital, or use a CPV code such as 72000000 (IT services).
+  - title: The currency is read from the text
+    text: >-
+      Contracts Finder has no currency field. A value is given in pounds unless the title or description says it is in
+      euros or US dollars.
+    category: accuracy
+    severity: info
+  - title: A wider CPV code can match
+    text: >-
+      A search for one CPV code also returns notices filed under a wider code, which may be about something else. They
+      come last and are marked broader.
+    category: accuracy
+    severity: info
+    workaround: Add keywords, or keep only code_or_narrower.
+  - title: Long-running purchasing systems stay open for years
+    text: >-
+      A notice can be an open supplier list published years ago that still accepts applicants. The published date and
+      deadline show this.
+    category: accuracy
+    severity: info
+    workaround: Set published_from.
+  - title: The source limits how often it can be asked
+    text: >-
+      When Contracts Finder is asked too often it refuses requests for five minutes. Calls in that time fail and are not
+      charged; they are never reported as no tenders.
+    category: availability
+    severity: info
+    workaround: Retry after five minutes.
+
+# Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
+data_access:
+  lane: preferred
+  acquisition_method: direct_api
+  upstream_vendor: Contracts Finder
