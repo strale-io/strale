@@ -418,8 +418,13 @@ test("the branch survey never rules out a branch that git cherry calls landed", 
     writeFileSync(join(t, "main.md"), "moved\n");
     commitAll(t, "main moved");
     git(t, "cherry-pick", "landed");
+    git(t, "config", "log.showRoot", "false");
 
-    const survey = surveyBranches(run, "main");
+    const survey = surveyBranches((args, options) => {
+      // Personal git settings that add or remove lines must not reach the parser.
+      if (args.includes("log")) assert.ok(args.includes("--no-show-signature"));
+      return run(args, options);
+    }, "main");
     assert.deepEqual([...survey.merged].filter((n) => !n.includes("/")), ["main"]);
     assert.ok(survey.merged.has("feat/x"));
     assert.deepEqual([...survey.notEquivalent].sort(), ["other-path", "side"]);

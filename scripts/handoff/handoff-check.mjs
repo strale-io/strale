@@ -183,7 +183,7 @@ export function surveyBranches(git, releaseRef) {
   if (!open.length) return survey;
 
   const readCommits = (revisions) => {
-    const out = git(["log", "--stdin", "-z", "--format=%x01%H %P%x00", "--name-only", "--no-renames", "--no-relative"], { allowFail: true, input: `${revisions.join("\n")}\n` });
+    const out = git(["-c", "log.showRoot=true", "log", "--no-show-signature", "--stdin", "-z", "--format=%x01%H %P%x00", "--name-only", "--no-renames", "--no-relative"], { allowFail: true, input: `${revisions.join("\n")}\n` });
     if (out === null) return null;
     const commits = new Map();
     for (const record of out.split("\x01").slice(1)) {
