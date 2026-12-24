@@ -45,6 +45,8 @@ Nothing else updates an existing bundle's steps or copy, so the block writes the
 
 **After the deploy:** read the block's line in the boot log. It must say 5 bundles repaired and 15 texts corrected, with nothing "left alone". Then read the five bundles on the public API. If `invoice-process` is left alone, its currency step is skipped for callers who send no target currency. The manifests above need the usual sync to production for the new fields to show.
 
+If the API crashes halfway through this block, the next boot names the bundles that were already repaired as "left alone", although their rows are right. Compare the rows with the catalogue before doing anything about it.
+
 ## With PR 1315 merged in (branch `claude/bundle-repairs-with-1315`)
 
 PR 1315 sorts every input that a bundle maps into "names the subject" or "a setting", and runs a step with a missing input only when what is left names the subject. The repairs map four inputs it did not know, so a repository with only one of `package.json` and `requirements.txt` lost its dependency audit. `package_json`, `requirements_txt`, `licenses` and `endpoint_description` are now sorted as naming the subject, and the audit runs with either file. With neither, it is skipped and nothing is listed as missing.
