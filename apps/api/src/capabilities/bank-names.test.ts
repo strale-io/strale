@@ -202,11 +202,16 @@ describe("bank-bic-lookup matches the bank in its own country", () => {
   });
 
   it("carries the notice the GLEIF file asks for", async () => {
-    const notice = { attribution: expect.stringMatching(/^SWIFT © and database rights [A-Z][a-z]+ 20\d\d\. All rights reserved\./) };
+    const notice = { upstream_vendor: "gleif", attribution: expect.stringMatching(/^SWIFT © and database rights [A-Z][a-z]+ 20\d\d\. All rights reserved\./) };
     expect((await bicLookup({ bic: "COBADEFF" })).provenance).toMatchObject(notice);
     expect((await ibanToBank({ iban: ibanFor("NL", "INGB") })).provenance).toMatchObject(notice);
-    expect((await bicLookup({ bic: "PBNKDEFF" })).provenance).not.toHaveProperty("attribution");
-    expect((await ibanToBank({ iban: ibanFor("SE", "500") })).provenance).not.toHaveProperty("attribution");
+    // Answers that do not rest on the file do not name it as their source.
+    for (const run of [bicLookup({ bic: "PBNKDEFF" }), bicLookup({ bic: "123" }), ibanToBank({ iban: ibanFor("SE", "500") }), ibanToBank({ iban: "SE12" })]) {
+      const { provenance } = await run;
+      expect(provenance).toMatchObject({ acquisition_method: "computed", data_access_lane: "not_applicable" });
+      expect(provenance).not.toHaveProperty("attribution");
+      expect(provenance).not.toHaveProperty("upstream_vendor");
+    }
   });
 
   it("knows every ISO country, not only the larger ones", async () => {

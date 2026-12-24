@@ -1,5 +1,5 @@
 import { BANK_NOT_LISTED_PREFIX, CapabilityRefusalError } from "../lib/capability-refusal.js";
-import { GLEIF_BIC_LEI_CREDIT } from "../lib/gleif-bic-lei.js";
+import { GLEIF_BIC_LEI_CREDIT, NOT_FROM_A_LIST } from "../lib/gleif-bic-lei.js";
 import { ALL_ISO_IDENTIFIERS } from "./lib/iso-3166.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
@@ -80,7 +80,7 @@ registerCapability("bank-bic-lookup", async (input: CapabilityInput) => {
   if (!/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(raw)) {
     return {
       output: { bic: raw, valid: false, error: "Invalid BIC format. Must be 8 or 11 alphanumeric characters: 4 bank + 2 country + 2 location + optional 3 branch.", bank_name: null, country: null, is_head_office: null },
-      provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
+      provenance: { source: "algorithmic", fetched_at: new Date().toISOString(), ...NOT_FROM_A_LIST },
     };
   }
 
@@ -94,7 +94,7 @@ registerCapability("bank-bic-lookup", async (input: CapabilityInput) => {
   if (!country) {
     return {
       output: { bic: raw, valid: false, error: `Invalid country code '${countryCode}' in BIC.`, bank_name: null, country: null, is_head_office: null },
-      provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
+      provenance: { source: "algorithmic", fetched_at: new Date().toISOString(), ...NOT_FROM_A_LIST },
     };
   }
 
@@ -120,6 +120,6 @@ registerCapability("bank-bic-lookup", async (input: CapabilityInput) => {
       location_code: locationCode, branch_code: branchCode,
       bank_name: bankName, country, is_head_office: isHeadOffice,
     },
-    provenance: { source: "algorithmic", fetched_at: new Date().toISOString(), ...(NOT_FROM_GLEIF.has(raw.slice(0, 8)) ? {} : GLEIF_BIC_LEI_CREDIT) },
+    provenance: { source: "algorithmic", fetched_at: new Date().toISOString(), ...(NOT_FROM_GLEIF.has(raw.slice(0, 8)) ? NOT_FROM_A_LIST : GLEIF_BIC_LEI_CREDIT) },
   };
 });

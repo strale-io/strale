@@ -11,7 +11,14 @@ export const GLEIF_BIC_LEI_NOTICE =
 
 /** Provenance fields for an answer that rests on the file. */
 export const GLEIF_BIC_LEI_CREDIT = {
+  upstream_vendor: "gleif",
   attribution: GLEIF_BIC_LEI_NOTICE,
   license_url:
     "https://www.gleif.org/lei-data/lei-mapping/download-bic-to-lei-relationship-files/2017-12-21_annex-2_bic-to-lei-mapping-table-license-agreement_final.pdf",
 } as const;
+
+/**
+ * Provenance fields for the other answers: format checks and the rows taken
+ * from the banks' own websites. The manifests declare the file's lane.
+ */
+export const NOT_FROM_A_LIST = { acquisition_method: "computed", data_access_lane: "not_applicable" } as const;

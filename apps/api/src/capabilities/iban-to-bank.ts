@@ -1,5 +1,5 @@
 import { BANK_NOT_LISTED_PREFIX, CapabilityRefusalError } from "../lib/capability-refusal.js";
-import { GLEIF_BIC_LEI_CREDIT } from "../lib/gleif-bic-lei.js";
+import { GLEIF_BIC_LEI_CREDIT, NOT_FROM_A_LIST } from "../lib/gleif-bic-lei.js";
 import { IBAN_LENGTHS, ibanBankCode } from "../lib/iban-registry.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
@@ -90,14 +90,14 @@ registerCapability("iban-to-bank", async (input: CapabilityInput) => {
   if (!expectedLength) {
     return {
       output: { valid_iban: false, iban: raw, country_code: countryCode, country_name: null, bank_code: null, error: "Unknown country code" },
-      provenance: { source: "strale-iban-bank-lookup", fetched_at: new Date().toISOString() },
+      provenance: { source: "strale-iban-bank-lookup", fetched_at: new Date().toISOString(), ...NOT_FROM_A_LIST },
     };
   }
 
   if (iban.length !== expectedLength) {
     return {
       output: { valid_iban: false, iban: raw, country_code: countryCode, country_name: COUNTRY_NAMES[countryCode] ?? countryCode, bank_code: null, error: `Expected ${expectedLength} chars, got ${iban.length}` },
-      provenance: { source: "strale-iban-bank-lookup", fetched_at: new Date().toISOString() },
+      provenance: { source: "strale-iban-bank-lookup", fetched_at: new Date().toISOString(), ...NOT_FROM_A_LIST },
     };
   }
 
@@ -139,7 +139,7 @@ registerCapability("iban-to-bank", async (input: CapabilityInput) => {
       source: "strale-iban-bank-lookup",
       fetched_at: new Date().toISOString(),
       // The rows for these two countries rest on the GLEIF file, which asks for its notice.
-      ...(bankInfo && (countryCode === "GB" || countryCode === "NL") ? GLEIF_BIC_LEI_CREDIT : {}),
+      ...(bankInfo && (countryCode === "GB" || countryCode === "NL") ? GLEIF_BIC_LEI_CREDIT : NOT_FROM_A_LIST),
     },
   };
 });

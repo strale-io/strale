@@ -16,4 +16,4 @@ Intent: `iban-to-bank` and `bank-bic-lookup` name a bank only where a checked so
 
 **Overlap:** pull request 1321 edits the same two executors and manifests. The second to land merges the other in.
 
-Receipts: `archive/receipts/2026-12-24-audit-bank-name-tables-2.json` (tables against their sources), `archive/receipts/2026-12-24-test-run-bank-name-corrections-4-old-code.json` (new tests on the old executors, fails), `archive/receipts/2026-12-24-test-run-bank-name-corrections-4.json` (this branch, passes).
+Receipts: `archive/receipts/2026-12-24-audit-bank-name-tables-2.json` (tables against their sources), `archive/receipts/2026-12-24-test-run-bank-name-corrections-4-old-code.json` (new tests on the old executors, fails), `archive/receipts/2026-12-24-test-run-bank-name-corrections-5.json` (this branch, passes).
