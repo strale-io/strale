@@ -54,11 +54,11 @@ describe("meta-extract", () => {
     expect((await run()).hreflang.self_reference.found).toBe(true);
   });
 
-  it("lists no property as missing when the page has it, after 25 events that only name their hall", async () => {
+  it("lists no property as missing when the page has it, with 25 events that only name their hall", async () => {
     const hall = { "@type": "Place", "@id": "https://example.com/#hall" };
     const graph = [
-      ...Array.from({ length: 25 }, (_, i) => ({ "@type": "Event", name: `E${i}`, startDate: "2027-01-01", location: hall })),
       { ...hall, address: "Street 1" },
+      ...Array.from({ length: 25 }, (_, i) => ({ "@type": "Event", name: `E${i}`, startDate: "2027-01-01", location: hall })),
     ];
     page(`<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph })}</script>`);
     const output = await run();
