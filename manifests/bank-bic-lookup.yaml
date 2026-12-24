@@ -3,7 +3,7 @@
 
 slug: bank-bic-lookup
 name: "Bank BIC Lookup"
-description: "Check the format of a BIC/SWIFT code and name the bank, for a limited list of large banks. Also returns the country and whether it is a head-office code."
+description: "Check the format of a BIC/SWIFT code and name the bank: Austrian and Belgian banks (Belgian list also free at nbb.be) and about 50 large ones elsewhere."
 category: validation
 cost_class: free_unlimited
 quota_window: none
@@ -96,9 +96,10 @@ output_field_reliability:
   branch_code: common
   error: rare
 limitations:
-  - title: Only a limited list of large banks
+  - title: Austria, Belgium and a limited list of large banks
     text: >-
-      The list holds about 50 large banks, mostly European, matched on the first 8 characters of the BIC or on bank and
+      Austrian and Belgian BICs are matched against the bank-code lists of the two central banks. Where several banks share
+      the first 8 characters, only the full 11 characters name one. Elsewhere the list holds about 50 large banks, matched on the first 8 characters of the BIC or on bank and
       country together. A bank's BICs in other countries are mostly not covered. For any other bank, a BIC in the right
       format gets a "not found" error, which is not charged.
     category: coverage
@@ -109,10 +110,17 @@ limitations:
     category: accuracy
     severity: info
     workaround: To confirm a BIC exists, look it up with SWIFT or the national central bank
-  - title: The list is checked by hand, not on a schedule
+  - title: The Belgian list is also free of charge
     text: >-
-      Bank names come from a built-in table, not the SWIFT BIC directory. It was last checked on 24 December 2026
-      against GLEIF's BIC-to-LEI file. A bank that has merged or changed its name since then may show its old name.
+      Belgian answers come from the National Bank of Belgium's list of bank identification codes, which is also available
+      free of charge on its website, www.nbb.be. Austrian answers come from the Oesterreichische Nationalbank's list
+      (CC BY 4.0), which is free too. Each answer names its source.
+    category: coverage
+    severity: info
+  - title: The lists are dated copies, not live
+    text: >-
+      Bank names do not come from the SWIFT BIC directory. The Austrian list is of 23 December 2026 and the Belgian one of
+      11 December 2026. The table of large banks was last checked on 24 December 2026 against GLEIF's BIC-to-LEI file. A bank that has merged or changed its name since then may show its old name.
     category: freshness
     severity: info
 
@@ -120,4 +128,4 @@ limitations:
 data_access:
   lane: preferred
   acquisition_method: licensed_bulk
-  upstream_vendor: gleif
+  upstream_vendor: gleif; oenb; nbb

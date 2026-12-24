@@ -1,0 +1,42 @@
+{
+  "kind": "audit",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "9fc801b7baf3b4a84889e6c82384b872cb4847e4"
+  },
+  "at": "2026-12-24T11:04:50.145Z",
+  "inputs": {
+    "checked": "apps/api/src/lib/bank-lists.data.json",
+    "against": [
+      "OeNB sepa-zv-vz_gesamt.csv, 2026-12-23",
+      "NBB full_list_current.xlsx, version 2026-12-11"
+    ]
+  },
+  "summary": {
+    "ok": true,
+    "austrian_codes": 875,
+    "belgian_codes": 783,
+    "rows_that_differ": 0
+  },
+  "topic": "bank-lists",
+  "raw": {
+    "ok": true,
+    "austria": {
+      "file_dated": "2026-12-23",
+      "sha256": "0c5515798a2fabe8fea9dea8144ed64049ad38f833961bb248a1637af8d0826c",
+      "codes_in_file": 875,
+      "codes_we_name": 875,
+      "with_bic": 869
+    },
+    "belgium": {
+      "file_version": "2026-12-11",
+      "sha256": "f728f06509462f2370c06b1ba184597f30333988bcfba718a1f2f087c18133d9",
+      "codes_in_file": 1000,
+      "unassigned": 209,
+      "not_available": 8,
+      "codes_we_name": 783,
+      "with_bic": 771
+    },
+    "rows_that_differ": []
+  }
+}

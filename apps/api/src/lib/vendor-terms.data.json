@@ -266,6 +266,49 @@
     "basis": "published_terms"
   },
   {
+    "vendor": "Oesterreichische Nationalbank (Austrian bank codes)",
+    "hosts": [
+      "www.oenb.at"
+    ],
+    "capabilities": [
+      "bank-bic-lookup",
+      "iban-to-bank"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://www.oenb.at/serviceportal/impressum-und-haftung.html",
+    "accessed": "2026-12-24",
+    "how_read": "Read section 2.2, 'Nutzungsbedingungen zur Weiterverwendung von Daten der OeNB-Website', on 2026-12-24. The file itself, https://www.oenb.at/docroot/downloads_observ/sepa-zv-vz_gesamt.csv, points to these terms in its first lines. No tool calls the host: a dated copy is kept in the code.",
+    "deciding_quote": "Die Nutzung ist sowohl zu nicht-kommerziellen wie auch zu kommerziellen Zwecken ohne gesonderte Zustimmung/Information der OeNB gestattet.",
+    "findings": [
+      "Section 2.2 puts the data under CC BY 4.0, commercial use included, without asking the bank first.",
+      "Condition: credit the source and the licence and say what was changed. Each Austrian answer carries that in its provenance.",
+      "The file also holds phone numbers and e-mail addresses. They are never read; only the bank code, name and BIC are kept."
+    ],
+    "decision_ref": "DEC-20261023-A (official source whose terms permit resale)",
+    "basis": "published_terms"
+  },
+  {
+    "vendor": "National Bank of Belgium (Belgian bank codes)",
+    "hosts": [
+      "www.nbb.be"
+    ],
+    "capabilities": [
+      "bank-bic-lookup",
+      "iban-to-bank"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://www.nbb.be/en/disclaimer-and-legal-information/copyright-and-use-information",
+    "accessed": "2026-12-24",
+    "how_read": "Read the whole 'Copyright and use of information' page on 2026-12-24. The file is a free download without an account: https://www.nbb.be/doc/be/be/protocol/full_list_current.xlsx. No tool calls the host: a dated copy is kept in the code.",
+    "deciding_quote": "This information may be distributed or reproduced, provided the integrity and accuracy thereof are maintained and the NBB is acknowledged as the source.",
+    "findings": [
+      "Condition for paid use: whoever provides the information for a fee 'must notify those third parties beforehand that the information is also available free of charge on the NBB\u2018s website'. The notice is in the description and limitations of both tools, which a buyer sees before paying, and in each Belgian answer.",
+      "Names and BICs are kept as printed; a dated copy is named as such. Codes the list marks as unassigned or unavailable are left out and answered as not found."
+    ],
+    "decision_ref": "DEC-20261023-A (official source whose terms permit resale)",
+    "basis": "published_terms"
+  },
+  {
     "vendor": "GLEIF BIC-to-LEI file (Mapping Table by SWIFT)",
     "hosts": [
       "www.gleif.org"

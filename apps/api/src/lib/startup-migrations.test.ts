@@ -157,9 +157,9 @@ const NARROWED_AFTER_0124 = new Map([
   ["weather-lookup", "Get the current weather and a 7-day forecast for a place or coordinates, from MET Norway, the Norwegian Meteorological Institute."],
   // 2026-12-23: email-deliverability-check dropped Spamhaus and Barracuda (source terms); only SpamCop is asked.
   ["email-deliverability-check", "Score a domain's email deliverability from 0 to 100 from its SPF, DKIM, DMARC, mail servers and one public blocklist (SpamCop)."],
-  // 2026-12-24: both bank tools name a small checked list of banks, not every bank; no branch is looked up.
-  ["bank-bic-lookup", "Check the format of a BIC/SWIFT code and name the bank, for a limited list of large banks. Also returns the country and whether it is a head-office code."],
-  ["iban-to-bank", "Name the bank and BIC behind an IBAN, for a small list of banks in Germany, Sweden, the UK and the Netherlands. Also checks length and check digits."],
+  // 2026-12-24: both bank tools say which banks they can name, and carry the notice the Belgian list asks for.
+  ["bank-bic-lookup", "Check the format of a BIC/SWIFT code and name the bank: Austrian and Belgian banks (Belgian list also free at nbb.be) and about 50 large ones elsewhere."],
+  ["iban-to-bank", "Name the bank and BIC behind an IBAN: all of Austria and Belgium (Belgian list also free at nbb.be), and a few big German, Swedish, UK and Dutch banks."],
 ]);
 
 const pinnedManifestDescription = (slug: string, description: string) =>

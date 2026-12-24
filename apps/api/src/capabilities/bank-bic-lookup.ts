@@ -1,3 +1,4 @@
+import { BANK_LIST_CREDIT, bankNameByBic, isListCountry } from "../lib/bank-lists.js";
 import { BANK_NOT_LISTED_PREFIX, CapabilityRefusalError } from "../lib/capability-refusal.js";
 import { GLEIF_BIC_LEI_CREDIT, NOT_FROM_A_LIST } from "../lib/gleif-bic-lei.js";
 import { ALL_ISO_IDENTIFIERS } from "./lib/iso-3166.js";
@@ -10,7 +11,8 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 //
 // Every row was checked on the date below against the GLEIF BIC-to-LEI file of
 // 27 November 2026 and the LEI record it points to. PBNKDEFF and BFSWDE33 are
-// not in that file; postbank.de and sozialbank.de state them.
+// not in that file; postbank.de and sozialbank.de state them. Other Austrian and
+// Belgian banks come from their central banks' lists, in lib/bank-lists.ts.
 export const KNOWN_BICS_AS_OF = "2026-12-24";
 
 export const KNOWN_BICS: Readonly<Record<string, string>> = {
@@ -98,7 +100,8 @@ registerCapability("bank-bic-lookup", async (input: CapabilityInput) => {
     };
   }
 
-  const bankName = KNOWN_BICS[raw.slice(0, 8)] ?? KNOWN_BICS[bankCode + countryCode] ?? null;
+  const knownName = KNOWN_BICS[raw.slice(0, 8)] ?? KNOWN_BICS[bankCode + countryCode] ?? null;
+  const bankName = knownName ?? bankNameByBic(raw);
 
   // A well-formed BIC whose bank we do not know is not an answer to "which
   // bank?". Thrown, so it is not charged; "not found" keeps it out of the
@@ -108,7 +111,7 @@ registerCapability("bank-bic-lookup", async (input: CapabilityInput) => {
       `${BANK_NOT_LISTED_PREFIX} for BIC ${raw}. The BIC itself is valid in form: bank code ${bankCode}, country ${country}, ${isHeadOffice ? "head office" : `branch ${branchCode}`}. That does not confirm it is registered or active.`,
       {
         field: "bic",
-        fix: "Do not retry the same BIC. Our list holds a limited set of large banks, matched on the first 8 characters or on bank and country together.",
+        fix: "Do not retry the same BIC. Our list holds Austrian and Belgian banks and a limited set of large banks elsewhere.",
         next_step: "Look the BIC up in SWIFT's online BIC search or the national central bank's list of payment participants. To check only the format, use swift-validate.",
       },
     );
@@ -120,6 +123,11 @@ registerCapability("bank-bic-lookup", async (input: CapabilityInput) => {
       location_code: locationCode, branch_code: branchCode,
       bank_name: bankName, country, is_head_office: isHeadOffice,
     },
-    provenance: { source: "algorithmic", fetched_at: new Date().toISOString(), ...(NOT_FROM_GLEIF.has(raw.slice(0, 8)) ? NOT_FROM_A_LIST : GLEIF_BIC_LEI_CREDIT) },
+    provenance: {
+      source: "algorithmic",
+      fetched_at: new Date().toISOString(),
+      ...(!knownName && isListCountry(countryCode) ? BANK_LIST_CREDIT[countryCode]
+        : NOT_FROM_GLEIF.has(raw.slice(0, 8)) ? NOT_FROM_A_LIST : GLEIF_BIC_LEI_CREDIT),
+    },
   };
 });

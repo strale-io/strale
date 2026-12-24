@@ -1,6 +1,6 @@
 slug: iban-to-bank
 name: "IBAN to Bank"
-description: "Name the bank and BIC behind an IBAN, for a small list of banks in Germany, Sweden, the UK and the Netherlands. Also checks length and check digits."
+description: "Name the bank and BIC behind an IBAN: all of Austria and Belgium (Belgian list also free at nbb.be), and a few big German, Swedish, UK and Dutch banks."
 category: data-extraction
 cost_class: free_unlimited
 quota_window: none
@@ -53,14 +53,14 @@ output_schema:
       type:
         - string
         - "null"
-      description: The bank's main BIC; a branch can have its own. Null or absent with bank_name
+      description: The bank's BIC; a branch can have its own. Null or absent with bank_name, and null for the few Austrian and Belgian codes listed without a BIC
     branch:
       type: "null"
       description: Always null. The branch is not looked up
     error:
       type: string
       description: Why the IBAN is not valid. Absent when it is valid
-data_source: "Built-in table of a few banks in Germany, Sweden, the UK and the Netherlands, checked against the banks' own websites, one code against customers' published bank details, and GLEIF's BIC-to-LEI file (not a national bank-code list)"
+data_source: "Dated copies of the Austrian (Oesterreichische Nationalbank, CC BY 4.0) and Belgian (National Bank of Belgium) bank-code lists, and a built-in table of a few banks in Germany, Sweden, the UK and the Netherlands, checked against the banks' own websites, one code against customers' published bank details, and GLEIF's BIC-to-LEI file"
 data_source_type: reference
 transparency_tag: algorithmic
 freshness_category: reference-data
@@ -109,17 +109,25 @@ output_field_reliability:
   branch: rare
   error: rare
 limitations:
-  - title: Only a small list of banks in four countries
+  - title: Two countries in full, a few banks in four others
     text: >-
-      The list holds Commerzbank, ING, Postbank and SozialBank (some of their bank codes) in Germany; Handelsbanken,
+      Austria and Belgium: every bank code that the central bank's list gives to a named institution. The list also holds Commerzbank, ING, Postbank and SozialBank (some of their bank codes) in Germany; Handelsbanken,
       Nordea, SEB and Swedbank in Sweden; Barclays, HSBC, Lloyds and NatWest in the UK; and ABN AMRO, ING and Rabobank
       in the Netherlands. For any other bank, a valid IBAN gets a "not found" error, which is not charged.
     category: coverage
     severity: warning
     workaround: Use iban-validate to check the IBAN and read its bank code, then look the code up with the country's central bank
-  - title: The list is checked by hand, not on a schedule
+  - title: The Belgian list is also free of charge
     text: >-
-      The list was last checked on 24 December 2026 against the banks' own websites, customers' published bank
+      Belgian answers come from the National Bank of Belgium's list of bank identification codes, which is also available
+      free of charge on its website, www.nbb.be. Austrian answers come from the Oesterreichische Nationalbank's list
+      (CC BY 4.0), which is free too. Each answer names its source.
+    category: coverage
+    severity: info
+  - title: The lists are dated copies, not live
+    text: >-
+      The Austrian list is of 23 December 2026 and the Belgian one of 11 December 2026. Names are as printed there, for
+      Belgium in English where the list has it, else mostly in Dutch. The other banks were last checked on 24 December 2026 against the banks' own websites, customers' published bank
       details (one Commerzbank code) and GLEIF's BIC-to-LEI file. A bank that has merged or changed its name since then
       may show its old name.
     category: freshness
@@ -129,4 +137,4 @@ limitations:
 data_access:
   lane: preferred
   acquisition_method: licensed_bulk
-  upstream_vendor: gleif
+  upstream_vendor: gleif; oenb; nbb

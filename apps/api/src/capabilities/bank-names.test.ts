@@ -12,6 +12,8 @@ import { describe, expect, it } from "vitest";
 import * as yaml from "js-yaml";
 
 import { getExecutor } from "./index.js";
+import { NBB_BANKS_AS_OF, OENB_BANKS_AS_OF, bankByCode } from "../lib/bank-lists.js";
+import LISTS from "../lib/bank-lists.data.json" with { type: "json" };
 import { CapabilityRefusalError, isCapabilityRefusal, isRefusalMessage, refusalDetails } from "../lib/capability-refusal.js";
 import { isUserInputError } from "../lib/circuit-breaker.js";
 import { outcomeFromError, outcomeFromOutput } from "../lib/execution-outcome.js";
@@ -99,6 +101,101 @@ describe("iban-to-bank names the right bank", () => {
 
   it("answers the known-answer case in its manifest", async () => {
     await expectKnownAnswer("iban-to-bank");
+  });
+});
+
+describe("Austria and Belgium, from their central banks' lists", () => {
+  const rows = Object.entries(LISTS).flatMap(([country, banks]) =>
+    Object.entries(banks as unknown as Record<string, [string, string | null]>).map(([code, [name, bic]]) => ({ country, code, name, bic })));
+
+  it.each([
+    ["AT", "12000", "UniCredit Bank Austria AG", "BKAUATWWXXX"],
+    ["AT", "34770", "Raiffeisenbank Wels Süd eGen", "RZOOAT2L770"],
+    ["AT", "00100", "Oesterreichische Nationalbank", "NABAATWWXXX"], // 100 in the file, five digits in an IBAN
+    ["AT", "18170", "KA Finanz AG i.A.", null], // listed without a BIC
+    ["BE", "001", "BNP Paribas Fortis", "GEBABEBB"],
+    ["BE", "300", "ING België", "BBRUBEBB"],
+    ["BE", "510", "VAN DE PUT & CO Private Bankers", "VAPEBE22"], // has an English name
+    ["BE", "967", "Wise Europe SA", "TRWIBEB1"],
+  ])("%s %s is %s", async (country, code, bank_name, bic) => {
+    const { output } = await ibanToBank({ iban: ibanFor(country, code) });
+    expect(output).toMatchObject({ valid_iban: true, country_code: country, bank_code: code, bank_name, bic });
+  });
+
+  it("answers every listed code with the listed bank", async () => {
+    expect(rows.filter((r) => r.country === "AT")).toHaveLength(875);
+    expect(rows.filter((r) => r.country === "BE")).toHaveLength(783);
+    for (const { country, code, name, bic } of rows) {
+      const { output } = await ibanToBank({ iban: ibanFor(country, code) });
+      expect(output, `${country} ${code}`).toMatchObject({ bank_code: code, bank_name: name, bic });
+    }
+  });
+
+  it.each([
+    ["BE", "112"], // "VRIJ": free
+    ["BE", "154"], // "VRIJ", with N/A as its BIC
+    ["BE", "539"], // "Onbeschikbaar": not available. The best-known Belgian example IBAN has it.
+    ["AT", "99999"],
+  ])("names no bank for %s %s, which no bank holds", async (country, code) => {
+    await expect(ibanToBank({ iban: ibanFor(country, code) })).rejects.toThrow("Bank not found in our list");
+  });
+
+  it("names no bank when the check digits are wrong", async () => {
+    const iban = ibanFor("BE", "001").replace(/^(BE\d\d)001/, "$1300");
+    const { output, provenance } = await ibanToBank({ iban });
+    expect(output).toMatchObject({ valid_iban: false, bank_code: "300", bank_name: null, bic: null });
+    expect(provenance).not.toHaveProperty("attribution");
+  });
+
+  it.each([
+    ["RZOOAT2L770", "Raiffeisenbank Wels Süd eGen"],
+    ["RZOOAT2LXXX", "Raiffeisenlandesbank Oberösterreich Aktiengesellschaft"],
+    ["RZOOAT2L", "Raiffeisenlandesbank Oberösterreich Aktiengesellschaft"], // 8 characters mean the head office
+    ["GEBABEBB36A", "BNP Paribas Fortis"], // an unlisted branch of a BIC with one bank
+    ["CMCIBEB1BTB", "Banque Transatlantique Belgium"],
+    ["GIBAATWWXXX", "Erste Bank"], // the short name we had before
+  ])("bank-bic-lookup: %s is %s", async (bic, bank_name) => {
+    expect((await bicLookup({ bic })).output).toMatchObject({ valid: true, bank_name });
+  });
+
+  it.each([
+    "RZOOAT2L999", // 64 banks share the first 8 characters, and none has this branch
+    "CMCIBEB1", // two banks, neither of them the head office
+    "DEGRBEBB", // one BIC, two banks
+  ])("bank-bic-lookup names no bank for %s", async (bic) => {
+    await expect(bicLookup({ bic })).rejects.toThrow("Bank not found in our list");
+  });
+
+  it("never names two different banks for one BIC", async () => {
+    const short: Record<string, string> = { "UniCredit Bank Austria AG": "UniCredit Bank Austria", "Erste Bank der oesterreichischen Sparkassen AG": "Erste Bank", "Wise Europe SA": "Wise" };
+    const refused: string[] = [];
+    for (const { name, bic } of rows) {
+      if (!bic) continue;
+      const answer = await bicLookup({ bic }).catch(() => null);
+      if (answer) expect([name, short[name]], bic).toContain(answer.output.bank_name);
+      else refused.push(bic);
+    }
+    expect([...new Set(refused)]).toEqual(["DEGRBEBB"]);
+  });
+
+  it("credits the list, and says the Belgian one is free", async () => {
+    const austria = { upstream_vendor: "oenb", attribution: expect.stringMatching(new RegExp(`Oesterreichische Nationalbank.*${OENB_BANKS_AS_OF}.*CC BY 4\\.0`)), license_url: "https://creativecommons.org/licenses/by/4.0/" };
+    const belgium = { upstream_vendor: "nbb", attribution: expect.stringMatching(new RegExp(`National Bank of Belgium.*${NBB_BANKS_AS_OF}.*also available free of charge on the NBB's website`)) };
+    expect((await ibanToBank({ iban: ibanFor("AT", "12000") })).provenance).toMatchObject(austria);
+    expect((await bicLookup({ bic: "RZOOAT2L770" })).provenance).toMatchObject(austria);
+    expect((await ibanToBank({ iban: ibanFor("BE", "001") })).provenance).toMatchObject(belgium);
+    expect((await bicLookup({ bic: "GEBABEBB" })).provenance).toMatchObject(belgium);
+  });
+
+  // The Belgian terms: a buyer is told before paying that the list is free.
+  it.each(["iban-to-bank", "bank-bic-lookup"])("%s says so in the text a buyer sees first", (slug) => {
+    const { description } = yaml.load(readFileSync(resolve(import.meta.dirname, `../../../../manifests/${slug}.yaml`), "utf8")) as { description: string };
+    expect(description).toMatch(/Belgian list also free at nbb\.be/);
+  });
+
+  it("does not read a code off the prototype", () => {
+    expect(bankByCode("constructor", "001")).toBeNull();
+    expect(bankByCode("BE", "constructor")).toBeNull();
   });
 });
 
