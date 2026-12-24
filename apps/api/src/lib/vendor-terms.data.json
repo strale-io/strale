@@ -107,7 +107,8 @@
     ],
     "capabilities": [
       "fda-safety-search",
-      "us-medical-device-check"
+      "us-medical-device-check",
+      "us-drug-label-lookup"
     ],
     "resale": "permitted",
     "terms_url": "https://open.fda.gov/terms/",
@@ -115,10 +116,10 @@
     "how_read": "Read the whole Terms of Service page at open.fda.gov/terms/, including the GMDN notice at its end.",
     "deciding_quote": "You can copy, modify, distribute, and perform the work, even for commercial purposes, all without asking permission.",
     "findings": [
-      "The data is dedicated to the public domain under CC0 1.0 \"unless otherwise noted\"; works that are not carry a warning in their documentation. No such warning was seen on the drug, device and food enforcement reports, the 510(k) data or the registration and listing data.",
-      "Credit is asked for, not required: \"Data provided by the U.S. Food and Drug Administration (https://open.fda.gov)\". fda-safety-search names openFDA and the FDA as the source; us-medical-device-check returns the credit line as attribution.",
-      "\"If FDA reasonably believes that you have attempted to exceed or circumvent these limits, your ability to use openFDA may be temporarily or permanently restricted.\" Without a key: 240 requests a minute and 1,000 a day per IP address, shared by both tools. Stop on 429; never spread calls over addresses or keys.",
-      "GMDN terms on the site belong to The GMDN Agency and need its licence for commercial services built on them. Neither tool returns GMDN terms or a contact person; us-medical-device-check also drops the US agent and official correspondent, which are personal data."
+      "The data is dedicated to the public domain under CC0 1.0 \"unless otherwise noted\"; works that are not carry a warning in their documentation. No such warning was seen on the drug, device and food enforcement reports, the 510(k) data, the registration and listing data or the drug label data (read 2026-12-24). The terms do say that some data \"may not be public domain, such as copies of copyrightable works made available to the FDA by private entities\", and label text is written by the companies.",
+      "Credit is asked for, not required: \"Data provided by the U.S. Food and Drug Administration (https://open.fda.gov)\". fda-safety-search names openFDA and the FDA as the source; us-medical-device-check and us-drug-label-lookup return the credit line as attribution.",
+      "\"If FDA reasonably believes that you have attempted to exceed or circumvent these limits, your ability to use openFDA may be temporarily or permanently restricted.\" Without a key: 240 requests a minute and 1,000 a day per IP address, shared by the three tools. Stop on 429; never spread calls over addresses or keys.",
+      "GMDN terms on the site belong to The GMDN Agency and need its licence for commercial services built on them. No tool returns GMDN terms or a contact person; us-medical-device-check also drops the US agent and official correspondent, which are personal data."
     ],
     "decision_ref": "DEC-20261023-A; docs/research/2026-12-23-unsold-tools.md",
     "basis": "published_terms"

@@ -1,0 +1,609 @@
+{
+ "original": {
+  "meta": {
+   "last_updated": "2026-12-24",
+   "results": {
+    "skip": 0,
+    "limit": 3,
+    "total": 1
+   }
+  },
+  "results": [
+   {
+    "spl_product_data_elements": [
+     "ELIQUIS apixaban apixaban apixaban anhydrous lactose MICROCRYSTALLINE CELLULOSE croscarmellose sodium sodium lauryl sulfate magnesium stearate lactose monohydrate HYPROMELLOSE, UNSPECIFIED titanium dioxide triacetin ferric oxide yellow 893;2;1;2 ELIQUIS apixaban apixaban apixaban anhydrous lactose MICROCRYSTALLINE CELLULOSE croscarmellose sodium sodium lauryl sulfate magnesium stearate lactose monohydrate HYPROMELLOSE, UNSPECIFIED titanium dioxide triacetin ferric oxide red 894;5 ELIQUIS 30-Day Starter Pack apixaban ELIQUIS apixaban APIXABAN APIXABAN ANHYDROUS LACTOSE MICROCRYSTALLINE CELLULOSE CROSCARMELLOSE SODIUM SODIUM LAURYL SULFATE MAGNESIUM STEARATE LACTOSE MONOHYDRATE HYPROMELLOSE, UNSPECIFIED TITANIUM DIOXIDE TRIACETIN FERRIC OXIDE RED 894;5 ELIQUIS apixaban APIXABAN APIXABAN ANHYDROUS LACTOSE MICROCRYSTALLINE CELLULOSE CROSCARMELLOSE SODIUM SODIUM LAURYL SULFATE MAGNESIUM STEARATE LACTOSE MONOHYDRATE HYPROMELLOSE, UNSPECIFIED TITANIUM DIOXIDE TRIACETIN FERRIC OXIDE RED 894;5 ELIQUIS apixaban apixaban apixaban MICROCRYSTALLINE CELLULOSE ANHYDROUS LACTOSE CROSCARMELLOSE SODIUM SODIUM LAURYL SULFATE MAGNESIUM STEARATE HYPROMELLOSE, UNSPECIFIED Lactose Monohydrate TITANIUM DIOXIDE Triacetin FERRIC OXIDE RED ELIQUIS SPRINKLE apixaban apixaban apixaban HYPROMELLOSE, UNSPECIFIED SUCROSE WATER ALCOHOL GELATIN, UNSPECIFIED 898"
+    ],
+    "boxed_warning": [
+     "WARNING: (A) PREMATURE DISCONTINUATION OF ELIQUIS INCREASES THE RISK OF THROMBOTIC EVENTS (B) SPINAL/EPIDURAL HEMATOMA (A) PREMATURE DISCONTINUATION OF ELIQUIS INCREASES THE RISK OF THROMBOTIC EVENTS Premature discontinuation of any oral anticoagulant, including ELIQUIS, increases the risk of thrombotic events. If anticoagulation with ELIQUIS is discontinued for a reason other than pathological bleeding or completion of a course of therapy, consider coverage with another anticoagulant [see Dosage and Administration (2.5) , Warnings and Precautions (5.1) , and Clinical Studies (14.1) ] . (B) SPINAL/EPIDURAL HEMATOMA Epidural or spinal hematomas may occur in patients treated with ELIQUIS who are receiving neuraxial anesthesia or undergoing spinal puncture. These hematomas may result in long-term or permanent paralysis. Consider these risks when scheduling patients for spinal procedures. Factors that can increase the risk of developing epidural or spinal hematomas in these patients include: • use of indwelling epidural catheters • concomitant use of other drugs that affect hemostasis, such as nonsteroidal anti-inflammatory drugs (NSAIDs), platelet inhibitors, other anticoagulants • a history of traumatic or repeated epidural or spinal punctures • a history of spinal deformity or spinal surgery • optimal timing between the administration of ELIQUIS and neuraxial procedures is not known [see Warnings and Precautions (5.3) ] Monitor patients frequently for signs and symptoms of neurological impairment. If neurological compromise is noted, urgent treatment is necessary [see Warnings and Precautions (5.3) ] . Consider the benefits and risks before neuraxial intervention in patients anticoagulated or to be anticoagulated [see Warnings and Precautions (5.3) ] . WARNING: (A) PREMATURE DISCONTINUATION OF ELIQUIS INCREASES THE RISK OF THROMBOTIC EVENTS (B) SPINAL/EPIDURAL HEMATOMA See full prescribing information for complete boxed warning. (A) PREMATURE DISCONTINUATION OF ELIQUIS INCREASES THE RISK OF THROMBOTIC EVENTS: Premature discontinuation of any oral anticoagulant, including ELIQUIS, increases the risk of thrombotic events. To reduce this risk, consider coverage with another anticoagulant if ELIQUIS is discontinued for a reason other than pathological bleeding or completion of a course of therapy. ( 2.5 , 5.1 , 14.1 ) (B) SPINAL/EPIDURAL HEMATOMA: Epidural or spinal hematomas may occur in patients treated with ELIQUIS who are receiving neuraxial anesthesia or undergoing spinal puncture. These hematomas may result in long-term or permanent paralysis. Consider these risks when scheduling patients for spinal procedures. ( 5.3 )"
+    ],
+    "indications_and_usage": [
+     "1 INDICATIONS AND USAGE ELIQUIS is a factor Xa inhibitor indicated: • to reduce the risk of stroke and systemic embolism in adult patients with nonvalvular atrial fibrillation. (1.1) • for the prophylaxis of deep vein thrombosis (DVT), which may lead to pulmonary embolism (PE), in adult patients who have undergone hip or knee replacement surgery. (1.2) • for the treatment of DVT and PE, and for the reduction in the risk of recurrent DVT and PE in adult patients following initial therapy. (1.3 , 1.4 , 1.5) • Treatment of venous thromboembolism (VTE) and reduction in the risk of recurrent VTE in pediatric patients from birth and older after at least 5 days of initial anticoagulant treatment. (1.6) 1.1 Reduction of Risk of Stroke and Systemic Embolism in Nonvalvular Atrial Fibrillation ELIQUIS is indicated to reduce the risk of stroke and systemic embolism in adult patients with nonvalvular atrial fibrillation. 1.2 Prophylaxis of Deep Vein Thrombosis Following Hip or Knee Replacement Surgery ELIQUIS is indicated for the prophylaxis of deep vein thrombosis (DVT), which may lead to pulmonary embolism (PE), in adult patients who have undergone hip or knee replacement surgery. 1.3 Treatment of Deep Vein Thrombosis ELIQUIS is indicated for the treatment of adults with deep vein thrombosis (DVT). 1.4 Treatment of Pulmonary Embolism ELIQUIS is indicated for the treatment of adults with pulmonary embolism (PE). 1.5 Reduction in the Risk of Recurrence of Deep Vein Thrombosis and Pulmonary Embolism ELIQUIS is indicated to reduce the risk of recurrent deep vein thrombosis (DVT) and pulmonary embolism (PE) in adult patients following initial therapy. 1.6 Treatment of Venous Thromboembolism and Reduction in the Risk of Recurrent Venous Thromboembolism in Pediatric Patients ELIQUIS is indicated for the treatment of venous thromboembolism (VTE) and reduction in the risk of recurrent VTE in pediatric patients from birth and older after at least 5 days of initial anticoagulant treatment."
+    ],
+    "dosage_and_administration": [
+     "2 DOSAGE AND ADMINISTRATION • Reduction of risk of stroke an"
+    ],
+    "dosage_forms_and_strengths": [
+     "3 DOSAGE FORMS AND STRENGTHS • 0.5 mg, pink, round, film-coa"
+    ],
+    "contraindications": [
+     "4 CONTRAINDICATIONS ELIQUIS is contraindicated in patients w"
+    ],
+    "warnings_and_cautions": [
+     "5 WARNINGS AND PRECAUTIONS • ELIQUIS can cause serious, potentially fatal, bleeding. Promptly evaluate signs and symptoms of blood loss. ( 5.2 ) • Prosthetic heart valves: ELIQUIS use not recommended. ( 5.4 ) • Increased Risk of Thrombosis in Patients with Triple Positive Antiphospholipid Syndrome: ELIQUIS use not recommended. ( 5.6 ) 5.1 Increased Risk of Thrombotic Events after Premature Discontinuation Premature discontinuation of any oral anticoagulant, including ELIQUIS, in the absence of adequate alternative anticoagulation increases the risk of thrombotic events. An increased rate of stroke was observed during the transition from ELIQUIS to warfarin in clinical trials in atrial fibrillation patients. If ELIQUIS is discontinued for a reason other than pathological bleeding or completion of a course of therapy, consider coverage with another anticoagulant [see Dosage and Administration (2.5) and Clinical Studies (14.1) ] . 5.2 Bleeding ELIQUIS increases the risk of bleeding and can cause serious, potentially fatal, bleeding [see Dosage and Administration (2.1) and Adverse Reactions (6.1) ] . Concomitant use of drugs affecting hemostasis increases the risk of bleeding. These include aspirin and other antiplatelet agents, other anticoagulants, heparin, thrombolytic agents, selective serotonin reuptake inhibitors, serotonin norepinephrine reuptake inhibitors, and nonsteroidal anti-inflammatory drugs (NSAIDs) [see Drug Interactions (7.3) ] . Advise patients of signs and symptoms of blood loss and to report them immediately or go to an emergency room. Discontinue ELIQUIS in patients with active pathological hemorrhage. Reversal of Anticoagulant Effect The pharmacodynamic effect of ELIQUIS can be expected to persist for at least 24 hours after the last dose, i.e., for about two drug half-lives. Prothrombin complex concentrate (PCC), activated prothrombin complex concentrate or recombinant factor VIIa may be considered, but have not been evaluated in clinical studies [see Clinical Pharmacology (12.2) ] . When PCCs are used, monitoring for the anticoagulation effect of apixaban using a clotting test (PT, INR, or aPTT) or anti-factor Xa (FXa) activity is not useful and is not recommended. Activated oral charcoal reduces absorption of apixaban, thereby lowering apixaban plasma concentration [see Overdosage (10) ] . Hemodialysis does not appear to have a substantial impact on apixaban exposure [see Clinical Pharmacology (12.3) ] . Protamine sulfate and vitamin K are not expected to affect the anticoagulant activity of apixaban. There is no experience with antifibrinolytic agents (tranexamic acid, aminocaproic acid) in individuals receiving apixaban. There is no experience with systemic hemostatics (desmopressin) in individuals receiving ELIQUIS, and they are not expected to be effective as a reversal agent. 5.3 Spinal/Epidural Anesthesia or Puncture When neuraxial anesthesia (spinal/epidural anesthesia) or spinal/epidural puncture is employed, patients treated with antithrombotic agents for prevention of thromboembolic complications are at risk of developing an epidural or spinal hematoma which can result in long-term or permanent paralysis. The risk of these events may be increased by the postoperative use of indwelling epidural catheters or the concomitant use of medicinal products affecting hemostasis. Indwelling epidural or intrathecal catheters should not be removed earlier than 24 hours after the last administration of ELIQUIS. The next dose of ELIQUIS should not be administered earlier than 5 hours after the removal of the catheter. The risk may also be increased by traumatic or repeated epidural or spinal puncture. If traumatic puncture occurs, delay the administration of ELIQUIS for 48 hours. Monitor patients frequently for signs and symptoms of neurological impairment (e.g., numbness or weakness of the legs, or bowel or bladder dysfunction). If neurological compromise is noted, urgent diagnosis and treatment is necessary. Prior to neuraxial intervention the physician should consider the potential benefit versus the risk in anticoagulated patients or in patients to be anticoagulated for thromboprophylaxis. No data are available on the timing of the placement or removal of neuraxial catheters in pediatric patients while on ELIQUIS. In such cases, discontinue ELIQUIS and consider a short acting parenteral anticoagulant. 5.4 Patients with Prosthetic Heart Valves The safety and efficacy of ELIQUIS have not been studied in patients with prosthetic heart valves. Therefore, use of ELIQUIS is not recommended in these patients. 5.5 Acute PE in Hemodynamically Unstable Patients or Patients who Require Thrombolysis or Pulmonary Embolectomy Initiation of ELIQUIS is not recommended as an alternative to unfractionated heparin for the initial treatment of patients with PE who present with hemodynamic instability or who may receive thrombolysis or pulmonary embolectomy. 5.6 Increased Risk of Thrombosis in Patients with Triple Positive Antiphospholipid Syndrome Direct-acting oral anticoagulants (DOACs), including ELIQUIS, are not recommended for use in patients with triple-positive antiphospholipid syndrome (APS). For patients with APS (especially those who are triple positive [positive for lupus anticoagulant, anticardiolipin, and anti–beta 2-glycoprotein I antibodies]), treatment with DOACs has been associated with increased rates of recurrent thrombotic events compared with vitamin K antagonist therapy."
+    ],
+    "adverse_reactions": [
+     "6 ADVERSE REACTIONS The following clinically significant adv"
+    ],
+    "drug_interactions": [
+     "7 DRUG INTERACTIONS • Combined P-gp and strong CYP3A4 inhibitors increase blood levels of apixaban. Reduce ELIQUIS dose or avoid coadministration. ( 2.6 , 7.1 , 12.3 ) • Simultaneous use of combined P-gp and strong CYP3A4 inducers reduces blood levels of apixaban: Avoid concomitant use. ( 7.2 , 12.3 ) 7.1 Combined P-gp and Strong CYP3A4 Inhibitors For patients receiving ELIQUIS 5 mg or 10 mg twice daily, the dose of ELIQUIS should be decreased by 50% when coadministered with drugs that are combined P-gp and strong CYP3A4 inhibitors (e.g., ketoconazole, itraconazole, ritonavir) [see Dosage and Administration (2.6) and Clinical Pharmacology (12.3) ] . For patients receiving ELIQUIS at a dose of 2.5 mg twice daily, avoid coadministration with combined P-gp and strong CYP3A4 inhibitors [see Dosage and Administration (2.6) and Clinical Pharmacology (12.3) ] . Concomitant administration of combined P-gp and strong CYP3A4 inhibitors has not been studied in pediatric patients. Apixaban is a substrate of both CYP3A4 and P-gp. Concomitant use with drugs that are combined P-gp and strong CYP3A4 inhibitors increases exposure to apixaban [see Clinical Pharmacology (12.3) ] which increases the risk for bleeding. Clarithromycin Although clarithromycin is a combined P-gp and strong CYP3A4 inhibitor, pharmacokinetic data suggest that no dose adjustment is necessary with concomitant administration with ELIQUIS [see Clinical Pharmacology (12.3) ] . 7.2 Combined P-gp and Strong CYP3A4 Inducers Avoid concomitant use of ELIQUIS with combined P-gp and strong CYP3A4 inducers (e.g., rifampin, carbamazepine, phenytoin, St. John’s wort) because such drugs will decrease exposure to apixaban [see Clinical Pharmacology (12.3) ] . Apixaban is a substrate of both CYP3A4 and P-gp. Concomitant use with drugs that are combined P-gp and strong CYP3A4 inducers decreases exposure to apixaban [see Clinical Pharmacology (12.3) ] which increases the risk for stroke and other thromboembolic events. 7.3 Anticoagulants and Antiplatelet Agents Coadministration of antiplatelet agents, fibrinolytics, heparin, aspirin, and chronic NSAID use increases the risk of bleeding. APPRAISE-2, a placebo-controlled clinical trial of ELIQUIS in high-risk, post-acute coronary syndrome patients treated with aspirin or the combination of aspirin and clopidogrel, was terminated early due to a higher rate of bleeding with ELIQUIS compared to placebo. The rate of ISTH major bleeding was 2.8% per year with ELIQUIS versus 0.6% per year with placebo in patients receiving single antiplatelet therapy and was 5.9% per year with ELIQUIS versus 2.5% per year with placebo in those receiving dual antiplatelet therapy. In ARISTOTLE, concomitant use of aspirin increased the bleeding risk on ELIQUIS from 1.8% per year to 3.4% per year and concomitant use of aspirin and warfarin increased the bleeding risk from 2.7% per year to 4.6% per year. In this clinical trial, there was limited (2.3%) use of dual antiplatelet therapy with ELIQUIS."
+    ],
+    "use_in_specific_populations": [
+     "8 USE IN SPECIFIC POPULATIONS • Pregnancy: Not recommended. "
+    ],
+    "pregnancy": [
+     "8.1 Pregnancy Risk Summary The limited available data on ELI"
+    ],
+    "risks": [
+     "Risk Summary The limited available data on ELIQUIS use in pr",
+     "Risk Summary There are no data on the presence of apixaban o"
+    ],
+    "pediatric_use": [
+     "8.4 Pediatric Use The safety and effectiveness of ELIQUIS fo"
+    ],
+    "geriatric_use": [
+     "8.5 Geriatric Use Of the total subjects in the ARISTOTLE and"
+    ],
+    "overdosage": [
+     "10 OVERDOSAGE Overdose of ELIQUIS increases the risk of blee"
+    ],
+    "description": [
+     "11 DESCRIPTION ELIQUIS (apixaban), a factor Xa (FXa) inhibit"
+    ],
+    "clinical_pharmacology": [
+     "12 CLINICAL PHARMACOLOGY 12.1 Mechanism of Action Apixaban i"
+    ],
+    "mechanism_of_action": [
+     "12.1 Mechanism of Action Apixaban is a selective inhibitor o"
+    ],
+    "pharmacodynamics": [
+     "12.2 Pharmacodynamics As a result of FXa inhibition, apixaba"
+    ],
+    "pharmacokinetics": [
+     "12.3 Pharmacokinetics Apixaban demonstrates linear pharmacok"
+    ],
+    "nonclinical_toxicology": [
+     "13 NONCLINICAL TOXICOLOGY 13.1 Carcinogenesis, Mutagenesis, "
+    ],
+    "carcinogenesis_and_mutagenesis_and_impairment_of_fertility": [
+     "13.1 Carcinogenesis, Mutagenesis, Impairment of Fertility Ca"
+    ],
+    "clinical_studies": [
+     "14 CLINICAL STUDIES 14.1 Reduction of Risk of Stroke and Sys"
+    ],
+    "how_supplied": [
+     "16 HOW SUPPLIED/STORAGE AND HANDLING How Supplied ELIQUIS (a",
+     "How Supplied ELIQUIS (apixaban) tablets for oral use, ELIQUI"
+    ],
+    "storage_and_handling": [
+     "Storage and Handling Store ELIQUIS and ELIQUIS SPRINKLE at 2"
+    ],
+    "information_for_patients": [
+     "17 PATIENT COUNSELING INFORMATION Advise patients to read th"
+    ],
+    "spl_medguide": [
+     "MEDICATION GUIDE ELIQUIS ® (ELL eh kwiss) (apixaban) tablets"
+    ],
+    "instructions_for_use": [
+     "Instructions for Use - ELIQUIS TABLETS FOR ORAL SUSPENSION I",
+     "Instructions for Use - ELIQUIS SPRINKLE FOR ORAL SUSPENSION "
+    ],
+    "package_label_principal_display_panel": [
+     "ELIQUIS SPRINKLE 0.15 mg tablets Representative Packaging Se",
+     "ELIQUIS 0.5 mg tablets Representative Packaging See How Supp",
+     "ELIQUIS 2.5 mg tablets Representative Packaging See How Supp",
+     "ELIQUIS 5 mg tablets Representative Packaging 60 Tablets NDC",
+     "Eliquis Starter-Pack 5 mg Tablets, Representative Packaging "
+    ],
+    "set_id": "e9481622-7cc6-418a-acb6-c5450daae9b0",
+    "id": "188961fc-00f8-4848-a611-c3c85764baf8",
+    "effective_time": "20260817",
+    "version": "39",
+    "openfda": {
+     "application_number": [
+      "NDA202155",
+      "NDA220073"
+     ],
+     "brand_name": [
+      "ELIQUIS",
+      "ELIQUIS SPRINKLE",
+      "ELIQUIS 30-Day Starter Pack"
+     ],
+     "generic_name": [
+      "APIXABAN"
+     ],
+     "manufacturer_name": [
+      "E.R. Squibb & Sons, L.L.C."
+     ],
+     "product_ndc": [
+      "0003-0893",
+      "0003-0894",
+      "0003-3764",
+      "0003-1028",
+      "0003-0898"
+     ],
+     "product_type": [
+      "HUMAN PRESCRIPTION DRUG"
+     ],
+     "route": [
+      "ORAL"
+     ],
+     "substance_name": [
+      "APIXABAN"
+     ],
+     "rxcui": [
+      "1364435",
+      "1364441",
+      "1364445",
+      "1364447",
+      "1992427",
+      "1992428",
+      "2749579",
+      "2749583",
+      "2749685",
+      "2749689",
+      "2749694",
+      "2749695",
+      "2749697",
+      "2749698",
+      "2749699",
+      "2749700"
+     ],
+     "spl_id": [
+      "188961fc-00f8-4848-a611-c3c85764baf8"
+     ],
+     "spl_set_id": [
+      "e9481622-7cc6-418a-acb6-c5450daae9b0"
+     ],
+     "package_ndc": [
+      "0003-0893-21",
+      "0003-0893-31",
+      "0003-0893-91",
+      "0003-0894-21",
+      "0003-0894-70",
+      "0003-0894-31",
+      "0003-0894-91",
+      "0003-3764-74",
+      "0003-1028-28",
+      "0003-1028-84",
+      "0003-1028-12",
+      "0003-0898-28"
+     ],
+     "is_original_packager": [
+      true
+     ],
+     "nui": [
+      "N0000175637",
+      "N0000175635"
+     ],
+     "pharm_class_epc": [
+      "Factor Xa Inhibitor [EPC]"
+     ],
+     "pharm_class_moa": [
+      "Factor Xa Inhibitors [MoA]"
+     ],
+     "unii": [
+      "3Z9Y7UWC1J"
+     ]
+    }
+   }
+  ]
+ },
+ "other": {
+  "meta": {
+   "last_updated": "2026-12-24",
+   "results": {
+    "skip": 0,
+    "limit": 9,
+    "total": 13
+   }
+  },
+  "results": [
+   {
+    "spl_product_data_elements": [
+     "ELIQUIS apixaban APIXABAN APIXABAN ANHYDROUS LACTOSE MICROCRYSTALLINE CELLULOSE CROSCARMELLOSE SODIUM SODIUM LAURYL SULFATE MAGNESIUM STEARATE LACTOSE MONOHYDRATE HYPROMELLOSE, UNSPECIFIED TITANIUM DIOXIDE TRIACETIN FERRIC OXIDE RED 894;5"
+    ],
+    "boxed_warning": [
+     "WARNING: (A) PREMATURE DISCONTINUATION OF ELIQUIS INCREASES THE RISK OF THROMBOTIC EVENTS (B) SPINAL/EPIDURAL HEMATOMA (A) PREMATURE DISCONTINUATION OF ELIQUIS INCREASES THE RISK OF THROMBOTIC EVENTS Premature discontinuation of any oral anticoagulant, including ELIQUIS, increases the risk of thrombotic events. If anticoagulation with ELIQUIS is discontinued for a reason other than pathological bl"
+    ],
+    "indications_and_usage": [
+     "1 INDICATIONS AND USAGE ELIQUIS is a factor Xa inhibitor indicated: to reduce the risk of stroke and systemic embolism in adult patients with nonvalvular atrial fibrillation. (1.1) for the prophylaxis of deep vein thrombosis (DVT), which may lead to pulmonary embolism (PE), in adult patients who have undergone hip or knee replacement surgery. (1.2) for the treatment of DVT and PE, and for the redu"
+    ],
+    "dosage_and_administration": [
+     "2 DOSAGE AND ADMINISTRATION Reduction of risk of stroke and "
+    ],
+    "dosage_forms_and_strengths": [
+     "3 DOSAGE FORMS AND STRENGTHS 5 mg, pink, oval-shaped, biconv"
+    ],
+    "contraindications": [
+     "4 CONTRAINDICATIONS ELIQUIS is contraindicated in patients w"
+    ],
+    "warnings_and_cautions": [
+     "5 WARNINGS AND PRECAUTIONS ELIQUIS can cause serious, potentially fatal, bleeding. Promptly evaluate signs and symptoms of blood loss. ( 5.2 ) Prosthetic heart valves: ELIQUIS use not recommended. ( 5.4 ) Increased Risk of Thrombosis in Patients with Triple Positive Antiphospholipid Syndrome: ELIQUIS use not recommended. ( 5.6 ) 5.1 Increased Risk of Thrombotic Events after Premature Discontinuati"
+    ],
+    "adverse_reactions": [
+     "6 ADVERSE REACTIONS The following clinically significant adv"
+    ],
+    "drug_interactions": [
+     "7 DRUG INTERACTIONS Combined P-gp and strong CYP3A4 inhibitors increase blood levels of apixaban. Reduce ELIQUIS dose or avoid coadministration. ( 2.6 , 7.1 , 12.3 ) Simultaneous use of combined P-gp and strong CYP3A4 inducers reduces blood levels of apixaban: Avoid concomitant use. ( 7.2 , 12.3 ) 7.1 Combined P-gp and Strong CYP3A4 Inhibitors For patients receiving ELIQUIS 5 mg or 10 mg twice dai"
+    ],
+    "use_in_specific_populations": [
+     "8 USE IN SPECIFIC POPULATIONS Pregnancy: Not recommended. ( "
+    ],
+    "pregnancy": [
+     "8.1 Pregnancy Risk Summary The limited available data on ELI"
+    ],
+    "risks": [
+     "Risk Summary The limited available data on ELIQUIS use in pr",
+     "Risk Summary There are no data on the presence of apixaban o"
+    ],
+    "pediatric_use": [
+     "8.4 Pediatric Use The safety and effectiveness of ELIQUIS fo"
+    ],
+    "geriatric_use": [
+     "8.5 Geriatric Use Of the total subjects in the ARISTOTLE and"
+    ],
+    "overdosage": [
+     "10 OVERDOSAGE Overdose of ELIQUIS increases the risk of blee"
+    ],
+    "description": [
+     "11 DESCRIPTION ELIQUIS (apixaban), a factor Xa (FXa) inhibit"
+    ],
+    "clinical_pharmacology": [
+     "12 CLINICAL PHARMACOLOGY 12.1 Mechanism of Action Apixaban i"
+    ],
+    "mechanism_of_action": [
+     "12.1 Mechanism of Action Apixaban is a selective inhibitor o"
+    ],
+    "pharmacodynamics": [
+     "12.2 Pharmacodynamics As a result of FXa inhibition, apixaba"
+    ],
+    "pharmacokinetics": [
+     "12.3 Pharmacokinetics Apixaban demonstrates linear pharmacok"
+    ],
+    "nonclinical_toxicology": [
+     "13 NONCLINICAL TOXICOLOGY 13.1 Carcinogenesis, Mutagenesis, "
+    ],
+    "carcinogenesis_and_mutagenesis_and_impairment_of_fertility": [
+     "13.1 Carcinogenesis, Mutagenesis, Impairment of Fertility Ca"
+    ],
+    "clinical_studies": [
+     "14 CLINICAL STUDIES 14.1 Reduction of Risk of Stroke and Sys"
+    ],
+    "how_supplied": [
+     "16 HOW SUPPLIED/STORAGE AND HANDLING How Supplied How Suppli",
+     "How Supplied How Supplied ELIQUIS (apixaban) tablets for ora"
+    ],
+    "storage_and_handling": [
+     "Storage and Handling Store ELIQUIS and ELIQUIS SPRINKLE at 2"
+    ],
+    "information_for_patients": [
+     "17 PATIENT COUNSELING INFORMATION Advise patients to read th"
+    ],
+    "instructions_for_use": [
+     "Instructions for Use - ELIQUIS TABLETS FOR ORAL SUSPENSION I",
+     "Instructions for Use - ELIQUIS SPRINKLE FOR ORAL SUSPENSION "
+    ],
+    "spl_medguide": [
+     "MEDICATION GUIDE ELIQUIS ® (ELL eh kwiss) (apixaban) tablets"
+    ],
+    "package_label_principal_display_panel": [
+     "DRUG: NDC: 70518-4462-0 PACKAGING: 30 in 1 BLISTER PACK ACTI"
+    ],
+    "set_id": "7be1f4c1-bb2f-4ded-ae9a-515d2a22f93e",
+    "id": "61d0bc23-f513-dc19-e063-6394a90a96bd",
+    "effective_time": "20261204",
+    "version": "3",
+    "openfda": {
+     "application_number": [
+      "NDA202155"
+     ],
+     "brand_name": [
+      "ELIQUIS"
+     ],
+     "generic_name": [
+      "APIXABAN"
+     ],
+     "manufacturer_name": [
+      "REMEDYREPACK INC."
+     ],
+     "product_ndc": [
+      "70518-4462"
+     ],
+     "product_type": [
+      "HUMAN PRESCRIPTION DRUG"
+     ],
+     "route": [
+      "ORAL"
+     ],
+     "substance_name": [
+      "APIXABAN"
+     ],
+     "rxcui": [
+      "1364445",
+      "1364447"
+     ],
+     "spl_id": [
+      "61d0bc23-f513-dc19-e063-6394a90a96bd"
+     ],
+     "spl_set_id": [
+      "7be1f4c1-bb2f-4ded-ae9a-515d2a22f93e"
+     ],
+     "package_ndc": [
+      "70518-4462-0"
+     ],
+     "original_packager_product_ndc": [
+      "0003-0894"
+     ],
+     "nui": [
+      "N0000175637",
+      "N0000175635"
+     ],
+     "pharm_class_epc": [
+      "Factor Xa Inhibitor [EPC]"
+     ],
+     "pharm_class_moa": [
+      "Factor Xa Inhibitors [MoA]"
+     ],
+     "unii": [
+      "3Z9Y7UWC1J"
+     ]
+    }
+   },
+   {
+    "spl_product_data_elements": [
+     "ELIQUIS apixaban APIXABAN APIXABAN ANHYDROUS LACTOSE MICROCRYSTALLINE CELLULOSE CROSCARMELLOSE SODIUM SODIUM LAURYL SULFATE MAGNESIUM STEARATE LACTOSE MONOHYDRATE HYPROMELLOSE, UNSPECIFIED TITANIUM DIOXIDE TRIACETIN FERRIC OXIDE YELLOW 893;2;1;2 ARISTOTLE Major Bleeding Forest Plot Apixaban Chemical Structure Effect of Coadministered Drugs on Pharmacokinetics of Apixaban O:\\E-Submissions\\PBO\\PRODU"
+    ],
+    "boxed_warning": [
+     "WARNING: (A) PREMATURE DISCONTINUATION OF ELIQUIS INCREASES THE RISK OF THROMBOTIC EVENTS (B) SPINAL/EPIDURAL HEMATOMA (A) PREMATURE DISCONTINUATION OF ELIQUIS INCREASES THE RISK OF THROMBOTIC EVENTS Premature discontinuation of any oral anticoagulant, including ELIQUIS, increases the risk of thrombotic events. If anticoagulation with ELIQUIS is discontinued for a reason other than pathological bl"
+    ],
+    "indications_and_usage": [
+     "1 INDICATIONS AND USAGE ELIQUIS is a factor Xa inhibitor indicated: • to reduce the risk of stroke and systemic embolism in patients with nonvalvular atrial fibrillation. (1.1) • for the prophylaxis of deep vein thrombosis (DVT), which may lead to pulmonary embolism (PE), in patients who have undergone hip or knee replacement surgery. (1.2) • for the treatment of DVT and PE, and for the reduction "
+    ],
+    "dosage_and_administration": [
+     "2 DOSAGE AND ADMINISTRATION • Reduction of risk of stroke an",
+     "2.1 Recommended Dose Reduction of Risk of Stroke and Systemi",
+     "2.2 Missed Dose If a dose of ELIQUIS is not taken at the sch",
+     "2.3 Temporary Interruption for Surgery and Other Interventio",
+     "2.4 Converting from or to ELIQUIS Switching from warfarin to",
+     "2.5 Combined P-gp and Strong CYP3A4 Inhibitors For patients "
+    ],
+    "dosage_forms_and_strengths": [
+     "3 DOSAGE FORMS AND STRENGTHS • 2.5 mg, yellow, round, biconv"
+    ],
+    "contraindications": [
+     "4 CONTRAINDICATIONS ELIQUIS is contraindicated in patients w"
+    ],
+    "warnings_and_cautions": [
+     "5 WARNINGS AND PRECAUTIONS • ELIQUIS can cause serious, potentially fatal, bleeding. Promptly evaluate signs and symptoms of blood loss. An agent to reverse the anti-factor Xa activity of apixaban is available. (5.2) • Prosthetic heart valves: ELIQUIS use not recommended. (5.4) • Increased Risk of Thrombosis in Patients with Triple Positive Antiphospholipid Syndrome: ELIQUIS use not recommended. (",
+     "5.1 Increased Risk of Thrombotic Events after Premature Discontinuation Premature discontinuation of any oral anticoagulant, including ELIQUIS, in the absence of adequate alternative anticoagulation increases the risk of thrombotic events. An increased rate of stroke was observed during the transition from ELIQUIS to warfarin in clinical trials in atrial fibrillation patients. If ELIQUIS is discon",
+     "5.2 Bleeding ELIQUIS increases the risk of bleeding and can cause serious, potentially fatal, bleeding [see Dosage and Administration (2.1) and Adverse Reactions (6.1) ] . Concomitant use of drugs affecting hemostasis increases the risk of bleeding. These include aspirin and other antiplatelet agents, other anticoagulants, heparin, thrombolytic agents, selective serotonin reuptake inhibitors, sero",
+     "5.4 Patients with Prosthetic Heart Valves The safety and efficacy of ELIQUIS have not been studied in patients with prosthetic heart valves. Therefore, use of ELIQUIS is not recommended in these patients."
+    ],
+    "adverse_reactions": [
+     "6 ADVERSE REACTIONS The following clinically significant adv",
+     "6.1 Clinical Trials Experience Because clinical trials are c",
+     "Bleeding in Patients with Nonvalvular Atrial Fibrillation in",
+     "Other Adverse Reactions Hypersensitivity reactions (includin"
+    ],
+    "drug_interactions": [
+     "7 DRUG INTERACTIONS Apixaban is a substrate of both CYP3A4 and P-gp. Inhibitors of CYP3A4 and P-gp increase exposure to apixaban and increase the risk of bleeding. Inducers of CYP3A4 and P-gp decrease exposure to apixaban and increase the risk of stroke and other thromboembolic events. • Combined P-gp and strong CYP3A4 inhibitors increase blood levels of apixaban. Reduce ELIQUIS dose or avoid coad",
+     "7.1 Combined P-gp and Strong CYP3A4 Inhibitors For patients receiving ELIQUIS 5 mg or 10 mg twice daily, the dose of ELIQUIS should be decreased by 50% when coadministered with drugs that are combined P-gp and strong CYP3A4 inhibitors (e.g., ketoconazole, itraconazole, ritonavir) [see Dosage and Administration (2.5) and Clinical Pharmacology (12.3) ] . For patients receiving ELIQUIS at a dose of 2",
+     "7.2 Combined P-gp and Strong CYP3A4 Inducers Avoid concomitant use of ELIQUIS with combined P-gp and strong CYP3A4 inducers (e.g., rifampin, carbamazepine, phenytoin, St. John’s wort) because such drugs will decrease exposure to apixaban [see Clinical Pharmacology (12.3) ] .",
+     "7.3 Anticoagulants and Antiplatelet Agents Coadministration of antiplatelet agents, fibrinolytics, heparin, aspirin, and chronic NSAID use increases the risk of bleeding. APPRAISE-2, a placebo-controlled clinical trial of ELIQUIS in high-risk, post-acute coronary syndrome patients treated with aspirin or the combination of aspirin and clopidogrel, was terminated early due to a higher rate of bleed"
+    ],
+    "use_in_specific_populations": [
+     "8 USE IN SPECIFIC POPULATIONS • Pregnancy: Not recommended. "
+    ],
+    "pregnancy": [
+     "8.1 Pregnancy Risk Summary The limited available data on ELI"
+    ],
+    "teratogenic_effects": [
+     "Risk Summary The limited available data on ELIQUIS use in pr"
+    ],
+    "pediatric_use": [
+     "8.4 Pediatric Use Safety and effectiveness in pediatric pati"
+    ],
+    "geriatric_use": [
+     "8.5 Geriatric Use Of the total subjects in the ARISTOTLE and"
+    ],
+    "overdosage": [
+     "10 OVERDOSAGE Overdose of ELIQUIS increases the risk of blee"
+    ],
+    "description": [
+     "11 DESCRIPTION ELIQUIS (apixaban), a factor Xa (FXa) inhibit"
+    ],
+    "clinical_pharmacology": [
+     "12 CLINICAL PHARMACOLOGY 12.1 Mechanism of Action Apixaban i"
+    ],
+    "mechanism_of_action": [
+     "12.1 Mechanism of Action Apixaban is a selective inhibitor o"
+    ],
+    "pharmacodynamics": [
+     "12.2 Pharmacodynamics As a result of FXa inhibition, apixaba",
+     "Effect of PCCs on Pharmacodynamics of ELIQUIS There is no cl",
+     "Pharmacodynamic Drug Interaction Studies Pharmacodynamic dru",
+     "Specific Populations Renal impairment: Anti-FXa activity adj",
+     "Cardiac Electrophysiology Apixaban has no effect on the QTc "
+    ],
+    "pharmacokinetics": [
+     "12.3 Pharmacokinetics Apixaban demonstrates linear pharmacok",
+     "Absorption The absolute bioavailability of apixaban is appro",
+     "Distribution Plasma protein binding in humans is approximate",
+     "Metabolism Approximately 25% of an orally administered apixa",
+     "Elimination Apixaban is eliminated in both urine and feces. ",
+     "Drug Interaction Studies In i n vitro apixaban studies at co",
+     "Specific Populations The effects of level of renal impairmen"
+    ],
+    "nonclinical_toxicology": [
+     "13 NONCLINICAL TOXICOLOGY 13.1 Carcinogenesis, Mutagenesis, "
+    ],
+    "carcinogenesis_and_mutagenesis_and_impairment_of_fertility": [
+     "13.1 Carcinogenesis, Mutagenesis, Impairment of Fertility Ca"
+    ],
+    "clinical_studies": [
+     "14 CLINICAL STUDIES 14.1 Reduction of Risk of Stroke and Sys",
+     "14.1 Reduction of Risk of Stroke and Systemic Embolism in No",
+     "14.2 Prophylaxis of Deep Vein Thrombosis Following Hip or Kn"
+    ],
+    "how_supplied": [
+     "16 HOW SUPPLIED/STORAGE AND HANDLING NDC: 63629-8432-2: 30 T"
+    ],
+    "information_for_patients": [
+     "17 PATIENT COUNSELING INFORMATION Advise patients to read th"
+    ],
+    "spl_unclassified_section": [
+     "Marketed by: Bristol-Myers Squibb Company Princeton, New Jer"
+    ],
+    "spl_medguide": [
+     "MEDICATION GUIDE ELIQUIS ® (ELL eh kwiss) (apixaban) tablets"
+    ],
+    "package_label_principal_display_panel": [
+     "Label"
+    ],
+    "set_id": "ca70b23e-6f02-43a8-9c88-9550c0d230cf",
+    "id": "b631de85-e25d-4cd3-85e0-e4678c674ab2",
+    "effective_time": "20260130",
+    "version": "102",
+    "openfda": {}
+   }
+  ]
+ },
+ "otc": {
+  "meta": {
+   "last_updated": "2026-12-24",
+   "results": {
+    "skip": 0,
+    "limit": 1,
+    "total": 16
+   }
+  },
+  "results": [
+   {
+    "spl_product_data_elements": [
+     "Childrens TYLENOL COLD plus COUGH plus RUNNY NOSE Acetaminophen, Chlorpheniramine Maleate, and Dextromethorphan Hydrobromide ACETAMINOPHEN ACETAMINOPHEN CHLORPHENIRAMINE MALEATE CHLORPHENIRAMINE DEXTROMETHORPHAN HYDROBROMIDE DEXTROMETHORPHAN FD&C BLUE NO. 1 ANHYDROUS CITRIC ACID FD&C RED NO. 40 MICROCRYSTALLINE CELLULOSE GLYCERIN CARBOXYMETHYLCELLULOSE SODIUM, UNSPECIFIED FORM WATER SODIUM BENZOATE SORBITOL SOLUTION SUCROSE XANTHAN GUM D&C RED NO. 33"
+    ],
+    "spl_unclassified_section": [
+     "Drug Facts"
+    ],
+    "active_ingredient": [
+     "Active ingredients (in each 5 mL) Purposes Acetaminophen 160 mg Pain reliever/fever reducer Chlorpheniramine maleate 1 mg Antihistamine Dextromethorphan HBr 5 mg Cough suppressant"
+    ],
+    "purpose": [
+     "Active ingredients (in each 5 mL) Purposes Acetaminophen 160"
+    ],
+    "indications_and_usage": [
+     "Uses temporarily relieves the following cold/flu symptoms: minor aches and pains headache sore throat sneezing and runny nose cough temporarily reduces fever"
+    ],
+    "warnings": [
+     "Warnings Liver warning This product contains acetaminophen. Severe liver damage may occur if your child takes more than 5 doses in 24 hours, which is the maximum daily amount with other drugs containing acetaminophen Allergy alert: acetaminophen may cause severe skin reactions. Symptoms may include: skin reddening blisters rash If a skin reaction occurs, stop use and seek medical help right away. Sore throat warning: if sore throat is severe, persists for more than 2 days, is accompanied or followed by fever, headache, rash, nausea, or vomiting, consult a doctor promptly. Do not use with any other drug containing acetaminophen (prescription or nonprescription). If you are not sure whether a drug contains acetaminophen, ask a doctor or pharmacist. to make a child sleepy in a child who is taking a prescription monoamine oxidase inhibitor (MAOI) (certain drugs for depression, psychiatric or emotional conditions, or Parkinson's disease), or for 2 weeks after stopping the MAOI drug. If you do not know if your child's prescription drug contains an MAOI, ask a doctor or pharmacist before giving this product. if your child has ever had an allergic reaction to this product or any of its ingredients Ask a doctor before use if your child has liver disease a breathing problem such as chronic bronchitis glaucoma persistent or chronic cough such as occurs with asthma cough that occurs with too much phlegm (mucus) Ask a doctor or pharmacist before use if your child is taking the blood thinning drug warfarin taking sedatives or tranquilizers When using this product do not exceed recommended dose (see overdose warning ) marked drowsiness may occur sedatives and tranquilizers may increase drowsiness excitability may occur, especially in children Stop use and ask a doctor if pain or cough gets worse or lasts more than 5 days fever gets worse or lasts more than 3 days new symptoms occur redness or swelling is present cough comes back or occurs with rash or headache that lasts These could be signs of a serious condition. Keep out of reach of children. Overdose warning In case of overdose, get medical help or contact a Poison Control Center right away. (1-800-222-1222) Quick medical attention is critical for adults as well as for children even if you do not notice any signs or symptoms."
+    ],
+    "do_not_use": [
+     "Do not use with any other drug containing acetaminophen (prescription or nonprescription). If you are not sure whether a drug contains acetaminophen, ask a doctor or pharmacist. to make a child sleepy in a child who is taking a prescription monoamine oxidase inhibitor (MAOI) (certain drugs for depression, psychiatric or emotional conditions, or Parkinson's disease), or for 2 weeks after stopping the MAOI drug. If you do not know if your child's prescription drug contains an MAOI, ask a doctor or pharmacist before giving this product. if your child has ever had an allergic reaction to this product or any of its ingredients"
+    ],
+    "ask_doctor": [
+     "Ask a doctor before use if your child has liver disease a breathing problem such as chronic bronchitis glaucoma persistent or chronic cough such as occurs with asthma cough that occurs with too much phlegm (mucus)"
+    ],
+    "ask_doctor_or_pharmacist": [
+     "Ask a doctor or pharmacist before use if your child is taking the blood thinning drug warfarin taking sedatives or tranquilizers"
+    ],
+    "when_using": [
+     "When using this product do not exceed recommended dose (see overdose warning ) marked drowsiness may occur sedatives and tranquilizers may increase drowsiness excitability may occur, especially in children"
+    ],
+    "stop_use": [
+     "Stop use and ask a doctor if pain or cough gets worse or lasts more than 5 days fever gets worse or lasts more than 3 days new symptoms occur redness or swelling is present cough comes back or occurs with rash or headache that lasts These could be signs of a serious condition."
+    ],
+    "keep_out_of_reach_of_children": [
+     "Keep out of reach of children."
+    ],
+    "dosage_and_administration": [
+     "Directions this product does not contain directions or compl"
+    ],
+    "storage_and_handling": [
+     "Other information store between 20-25°C (68-77°F) do not use"
+    ],
+    "inactive_ingredient": [
+     "Inactive ingredients anhydrous citric acid, D&C red no. 33, "
+    ],
+    "questions": [
+     "Questions or comments? call 1-800-458-1635 (toll-free) or 21"
+    ],
+    "package_label_principal_display_panel": [
+     "PRINCIPAL DISPLAY PANEL VALUE SIZE NDC 50580-245-02 Children"
+    ],
+    "set_id": "5b95905e-b729-4caf-921a-fc4ef815289c",
+    "id": "598dbb96-4645-0c9b-e063-6394a90ac1da",
+    "effective_time": "20260825",
+    "version": "10",
+    "openfda": {
+     "application_number": [
+      "M012"
+     ],
+     "brand_name": [
+      "Childrens TYLENOL COLD plus COUGH plus RUNNY NOSE"
+     ],
+     "generic_name": [
+      "ACETAMINOPHEN, CHLORPHENIRAMINE MALEATE, AND DEXTROMETHORPHAN HYDROBROMIDE"
+     ],
+     "manufacturer_name": [
+      "Kenvue Brands LLC"
+     ],
+     "product_ndc": [
+      "50580-245"
+     ],
+     "product_type": [
+      "HUMAN OTC DRUG"
+     ],
+     "route": [
+      "ORAL"
+     ],
+     "substance_name": [
+      "ACETAMINOPHEN",
+      "CHLORPHENIRAMINE MALEATE",
+      "DEXTROMETHORPHAN HYDROBROMIDE"
+     ],
+     "rxcui": [
+      "1086750"
+     ],
+     "spl_id": [
+      "598dbb96-4645-0c9b-e063-6394a90ac1da"
+     ],
+     "spl_set_id": [
+      "5b95905e-b729-4caf-921a-fc4ef815289c"
+     ],
+     "package_ndc": [
+      "50580-245-01",
+      "50580-245-02",
+      "50580-245-12"
+     ],
+     "is_original_packager": [
+      true
+     ],
+     "upc": [
+      "0300450161086"
+     ],
+     "unii": [
+      "362O9ITL9D",
+      "V1Q0O9OJ9Z",
+      "9D2RTI9KYH"
+     ]
+    }
+   }
+  ]
+ },
+ "not_found": {
+  "error": {
+   "code": "NOT_FOUND",
+   "message": "No matches found!"
+  }
+ }
+}

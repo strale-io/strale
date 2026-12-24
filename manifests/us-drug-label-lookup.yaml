@@ -1,0 +1,277 @@
+slug: us-drug-label-lookup
+name: "US Drug Label Lookup"
+description: "Look up US drug labels by brand name, generic name or NDC: boxed warning, indications, warnings and interactions from openFDA. Not medical advice."
+search_tags:
+  - US drug label
+  - FDA drug label
+  - package insert
+  - NDC lookup
+  - boxed warning
+  - drug interactions section
+  - prescribing information
+  - openFDA
+category: data-extraction
+# openFDA without a key: 1,000 requests a day per IP address, shared with
+# fda-safety-search and us-medical-device-check. One call here makes two requests.
+cost_class: free_quota
+quota_window: daily
+quota_cap: 1000
+known_rate_limit:
+  value: 240
+  unit: per_minute
+  source_url: https://open.fda.gov/apis/authentication/
+price_cents: 4
+avg_latency_ms: 400
+is_free_tier: false
+input_schema:
+  type: object
+  required: []
+  anyOf:
+    - required: [brand_name]
+    - required: [generic_name]
+    - required: [ndc]
+  properties:
+    brand_name:
+      type: string
+      description: "Brand name as sold in the US (e.g. Eliquis). Matched as a phrase, not by similarity."
+    generic_name:
+      type: string
+      description: "US generic name or active ingredient (e.g. apixaban, acetaminophen). Matched as a phrase, not by similarity."
+    ndc:
+      type: string
+      description: "US National Drug Code, with hyphens (0003-0894 or 0003-0894-21) or as the 10 or 11 digits of a full code. A name and a code given together must both match."
+    limit:
+      type: integer
+      minimum: 1
+      maximum: 5
+      description: "Most labels to return. Default: 3. labels_total counts every match."
+    section_characters:
+      type: integer
+      minimum: 200
+      maximum: 20000
+      description: "Most characters to return for each label section. Default: 3000. A longer section is shortened and marked cut. A boxed warning is shortened only beyond 10,000 characters."
+output_schema:
+  type: object
+  example:
+    query:
+      brand_name: Eliquis
+      generic_name: null
+      ndc_searched: []
+    result: found
+    summary: >-
+      14 labels match; 1 of them is shown. They are separate labels, from different companies or for different products,
+      and can differ in strength, form and text. None has been chosen for you: compare the name, manufacturer and NDC with
+      the product you mean. Those from an original packager (1) come first, newest first. The rest (13), also newest first,
+      are repackagers' labels, or labels the FDA attaches no name data to.
+    not_medical_advice: >-
+      This is label text as companies submitted it to the FDA, not medical advice. The FDA has not verified it here: a
+      label may differ from the approved one or from the one on the product in hand, and most over-the-counter drugs are
+      not reviewed and approved by the FDA. Do not use it to make decisions about medical care; ask a doctor or pharmacist.
+    labels_total: 14
+    labels_from_original_packager: 1
+    labels_returned: 1
+    labels:
+      - set_id: e9481622-7cc6-418a-acb6-c5450daae9b0
+        label_version: "46"
+        label_date: "2026-08-17"
+        found_by: fda_name_data
+        brand_names: [ELIQUIS, ELIQUIS SPRINKLE, ELIQUIS 30-Day Starter Pack]
+        generic_names: [APIXABAN]
+        active_ingredients: [APIXABAN]
+        active_ingredient_text: null
+        product_text: null
+        manufacturer: "E.R. Squibb & Sons, L.L.C."
+        packager: original
+        routes: [ORAL]
+        product_type: HUMAN PRESCRIPTION DRUG
+        application_numbers: [NDA202155, NDA220073]
+        ndcs: ["0003-0893", "0003-0894"]
+        ndcs_total: 17
+        boxed_warning:
+          text: "WARNING: (A) PREMATURE DISCONTINUATION OF ELIQUIS INCREASES THE RISK OF THROMBOTIC EVENTS (B) SPINAL/EPIDURAL HEMATOMA"
+          from: [boxed_warning]
+          characters: 2667
+          cut: true
+        indications:
+          text: "1 INDICATIONS AND USAGE ELIQUIS is a factor Xa inhibitor indicated: • to reduce the risk of stroke and systemic embolism in adult patients with nonvalvular atrial fibrillation. (1.1)"
+          from: [indications_and_usage]
+          characters: 2002
+          cut: true
+        warnings:
+          text: "5 WARNINGS AND PRECAUTIONS • ELIQUIS can cause serious, potentially fatal, bleeding. Promptly evaluate signs and symptoms of blood loss. ( 5.2 )"
+          from: [warnings_and_cautions]
+          characters: 5495
+          cut: true
+        interactions:
+          text: "7 DRUG INTERACTIONS • Combined P-gp and strong CYP3A4 inhibitors increase blood levels of apixaban. Reduce ELIQUIS dose or avoid coadministration. ( 2.6 , 7.1 , 12.3 )"
+          from: [drug_interactions]
+          characters: 3012
+          cut: true
+        other_sections: [dosage_and_administration, contraindications, adverse_reactions]
+        notes: []
+    data_as_of: "2026-12-24"
+    attribution: "Data provided by the U.S. Food and Drug Administration (openFDA, open.fda.gov). The FDA does not validate openFDA results and does not endorse Strale."
+  properties:
+    query:
+      type: object
+      description: "What was searched. ndc_searched lists every way of writing the given code that was looked up."
+    result:
+      type: string
+      enum: [found, not_found]
+      description: "not_found means no label has these words or this code, not that the drug does not exist. A source that does not answer is an error, never not_found."
+    summary:
+      type: string
+      description: "How many labels match, how they are ordered, that none was chosen, and what an empty answer does not mean."
+    not_medical_advice:
+      type: string
+      description: "What this text is and is not. Pass it on with the result."
+    labels_total:
+      type: integer
+      description: "All matching labels. One drug often has many: other makers, repackagers and forms."
+    labels_from_original_packager:
+      type: integer
+      description: "How many of them the FDA marks as the original packager's. They come first."
+    labels_returned:
+      type: integer
+    labels:
+      type: array
+      items:
+        type: object
+        properties:
+          set_id: { type: [string, "null"], description: "The label's identifier at the FDA; it stays the same between versions." }
+          label_version: { type: [string, "null"] }
+          label_date: { type: [string, "null"], description: "Date of this version of the label." }
+          found_by: { type: string, enum: [fda_name_data, label_text], description: "label_text means that the FDA attaches no name data to the record and only its own text has the words, so it can be another drug." }
+          brand_names: { type: array, items: { type: string } }
+          generic_names: { type: array, items: { type: string } }
+          active_ingredients: { type: array, items: { type: string } }
+          active_ingredient_text: { type: [string, "null"], description: "The active ingredient section of an over-the-counter label, with strengths." }
+          product_text: { type: [string, "null"], description: "Start of the product text, for a label found by its text: names and all ingredients, inactive ones included." }
+          manufacturer: { type: [string, "null"], description: "The company the label is filed under; for a repackager's label, the repackager." }
+          packager: { type: [string, "null"], enum: [original, repackager, null] }
+          routes: { type: array, items: { type: string } }
+          product_type: { type: [string, "null"] }
+          application_numbers: { type: array, items: { type: string }, description: "NDA, ANDA or BLA number, or the over-the-counter monograph." }
+          ndcs: { type: array, items: { type: string }, description: "At most 20, the ones asked for first." }
+          ndcs_total: { type: integer }
+          boxed_warning: { type: [object, "null"], description: "text, the label's section names it is from, its full length in characters, and cut (true when text was shortened). null when the record has no such section." }
+          indications: { type: [object, "null"], description: "As boxed_warning." }
+          warnings: { type: [object, "null"], description: "As boxed_warning." }
+          interactions: { type: [object, "null"], description: "As boxed_warning. On an over-the-counter label this is the part headed \"Ask a doctor or pharmacist before use\"." }
+          other_sections: { type: array, items: { type: string }, description: "Sections the record also has, which are not returned." }
+          notes: { type: array, items: { type: string }, description: "What to check about this label." }
+    data_as_of:
+      type: [string, "null"]
+      description: "openFDA's own update date; null when nothing matched."
+    attribution:
+      type: string
+data_source: "openFDA drug labels (U.S. Food and Drug Administration)"
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: live-fetch
+maintenance_class: free-stable-api
+# Manufacturers are companies, but a few are named after a person.
+processes_personal_data: true
+personal_data_categories:
+  - name
+geography: us
+gdpr_art_22_classification: data_lookup
+test_fixtures:
+  known_answer:
+    input:
+      brand_name: Eliquis
+      limit: 1
+      section_characters: 300
+    expected_fields:
+      - field: result
+        operator: equals
+        reliability: guaranteed
+        value: found
+      - field: labels
+        operator: not_null
+        reliability: guaranteed
+      - field: labels_total
+        operator: type
+        reliability: guaranteed
+        value: number
+      - field: labels.0.generic_names.0
+        operator: contains
+        reliability: common
+        value: APIXABAN
+      - field: labels.0.boxed_warning.text
+        operator: contains
+        reliability: common
+        value: THROMBOTIC
+      - field: not_medical_advice
+        operator: not_null
+        reliability: guaranteed
+  health_check_input:
+    ndc: 0003-0894
+    limit: 1
+output_field_reliability:
+  query: guaranteed
+  result: guaranteed
+  summary: guaranteed
+  not_medical_advice: guaranteed
+  labels_total: guaranteed
+  labels_from_original_packager: guaranteed
+  labels_returned: guaranteed
+  labels: guaranteed
+  data_as_of: common
+  attribution: guaranteed
+limitations:
+  - title: Label text, not medical advice
+    text: >-
+      The text is what companies submitted to the FDA. It may differ from the approved label or from the one on the product
+      in hand, and most over-the-counter drugs are not reviewed and approved by the FDA. Do not use it to make decisions
+      about medical care.
+    category: accuracy
+    severity: warning
+    workaround: Ask a doctor or pharmacist, and read the label that came with the product.
+  - title: Several labels usually match
+    text: >-
+      One drug can have many labels: other makers, repackagers, strengths and forms, some of them older. At most five are
+      returned, those of the original packager first, and none is picked as the right one.
+    category: accuracy
+    severity: warning
+    workaround: Search by NDC, or compare the manufacturer, form and NDC with the product you mean.
+  - title: Many records have no name data
+    text: >-
+      The FDA attaches no name, manufacturer, route or NDC data to about two thirds of its label records. Those are found
+      only by words in their own text, which also lists inactive ingredients, so they can be another drug. They are marked
+      found_by label_text.
+    category: accuracy
+    severity: warning
+  - title: An empty section is not proof that there is none
+    text: >-
+      null means that the record has no section of that name. Older and over-the-counter labels put warnings and
+      interactions elsewhere, such as under Precautions; other_sections names what the record also has.
+    category: coverage
+    severity: warning
+  - title: Long sections are shortened
+    text: >-
+      A section longer than section_characters is shortened and marked cut, with its full length. Shortened text can leave
+      out a warning. Tables are not returned as tables.
+    category: coverage
+    severity: warning
+    workaround: Raise section_characters, up to 20,000.
+  - title: US names, matched as phrases
+    text: >-
+      Names are matched as written, without similarity or spelling correction. Names used elsewhere can differ, such as
+      paracetamol for acetaminophen, and drugs not sold in the US are not covered.
+    category: coverage
+    severity: info
+    workaround: Try the generic name, the US name or the NDC.
+  - title: Shared daily allowance
+    text: >-
+      openFDA allows a limited number of keyless requests a day. When the allowance is used up the call fails and is not
+      charged; it is never reported as nothing found.
+    category: availability
+    severity: info
+    workaround: Retry later.
+
+# Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
+data_access:
+  lane: preferred
+  acquisition_method: direct_api
+  upstream_vendor: openFDA (U.S. Food and Drug Administration)
