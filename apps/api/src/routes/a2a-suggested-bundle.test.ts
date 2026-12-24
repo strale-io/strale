@@ -7,7 +7,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const suggest = vi.hoisted(() => vi.fn());
-vi.mock("../db/index.js", () => ({ getDb: () => { throw new Error("no database on these paths"); } }));
+// No database here: a lookup of the named skill finds no row.
+vi.mock("../db/index.js", () => ({
+  getDb: () => ({ select: () => ({ from: () => ({ where: () => ({ limit: async () => [] }) }) }) }),
+}));
 vi.mock("../lib/suggest.js", async (original) => ({ ...(await original<typeof import("../lib/suggest.js")>()), suggest }));
 
 const { a2aRoute } = await import("./a2a.js");
