@@ -23,6 +23,9 @@ input_schema:
 output_schema:
   type: object
   properties:
+    error:
+      type: string
+      description: Present only when date_of_birth_valid is false. Says what is wrong with the date.
     age_years:
       type: integer
     age_months:
@@ -68,6 +71,7 @@ test_fixtures:
   health_check_input:
     date_of_birth: "1990-01-15"
 output_field_reliability:
+  error: rare
   age_years: guaranteed
   age_months: guaranteed
   age_days: guaranteed

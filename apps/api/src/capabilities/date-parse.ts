@@ -18,6 +18,10 @@ const MONTH_NAMES: Record<string, number> = {
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 registerCapability("date-parse", async (input: CapabilityInput) => {
+  const given = input.date_string ?? input.date ?? input.task;
+  if (given != null && typeof given !== "string") {
+    throw inputRefusal("'date_string' must be text.", "date_string", "Send 'date_string' as text, such as 2026-10-27.");
+  }
   const dateString = ((input.date_string as string) ?? (input.date as string) ?? (input.task as string) ?? "").trim();
   if (!dateString) throw inputRefusal("'date_string' is required.", "date_string", "Send 'date_string' as a non-empty date string such as 2026-10-27.");
 
@@ -126,6 +130,10 @@ function parseDate(input: string, preferredFormat: string): Record<string, unkno
     // Last resort: try native Date parsing
     const d = new Date(input);
     if (!isNaN(d.getTime())) {
+      const [writtenMonth, writtenDay] = monthAndDayIn(cleaned);
+      if (writtenDay && !isCalendarDay(d.getFullYear(), writtenMonth, writtenDay)) {
+        return notInCalendar(input, `${d.getFullYear()}-${pad(writtenMonth)}-${pad(writtenDay)}`);
+      }
       day = d.getDate();
       month = d.getMonth() + 1;
       year = d.getFullYear();
@@ -153,6 +161,17 @@ function parseDate(input: string, preferredFormat: string): Record<string, unkno
     is_ambiguous: isAmbiguous,
     possible_interpretations: possibleInterpretations.length > 0 ? possibleInterpretations : undefined,
   };
+}
+
+/**
+ * The month and day as written, in the order the native parser reads numbers:
+ * year first when the first number is above 31, else month first. That parser
+ * moves 02/30 on to 2 March, so its own answer cannot show the fault. Texts in
+ * brackets and times are left out, as the parser does.
+ */
+function monthAndDayIn(text: string): number[] {
+  const numbers = (text.replace(/\([^)]*\)/g, " ").replace(/\d+:[\d:.]+/g, " ").match(/\d+/g) ?? []).map(Number);
+  return numbers[0] > 31 ? numbers.slice(1, 3) : numbers.slice(0, 2);
 }
 
 /** The answer for a text that reads as a date, on a day (or in a week) that does not exist. */

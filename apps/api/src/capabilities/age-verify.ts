@@ -22,6 +22,7 @@ registerCapability("age-verify", async (input: CapabilityInput) => {
   // 2 March and reads "1990" as 1 January.
   const dobText = (givenDob ?? "").trim();
   if (dobText && !isIsoCalendarDate(dobText)) {
+    const written = /^\d{4}-\d{2}-\d{2}$/.test(dobText);
     return {
       output: {
         date_of_birth: dobText,
@@ -33,7 +34,7 @@ registerCapability("age-verify", async (input: CapabilityInput) => {
         minimum_age_checked: input.minimum_age ?? 18,
         days_until_minimum: null,
         reference_date: givenReference || new Date().toISOString().split("T")[0],
-        error: "Invalid date format. Use YYYY-MM-DD.",
+        error: written ? "This date does not exist in the calendar." : "Invalid date format. Use YYYY-MM-DD.",
       },
       provenance: { source: "strale-age-calculator", fetched_at: new Date().toISOString() },
     };
@@ -84,7 +85,8 @@ registerCapability("age-verify", async (input: CapabilityInput) => {
     months--;
     // Days in the previous month of refDate
     const prevMonth = new Date(Date.UTC(refDate.getUTCFullYear(), refDate.getUTCMonth(), 0));
-    days += prevMonth.getUTCDate();
+    // Born on the 31st and read on 1 March: February is shorter than what is missing.
+    days = Math.max(0, days + prevMonth.getUTCDate());
   }
   if (months < 0) {
     years--;

@@ -44,7 +44,7 @@ output_schema:
       type:
         - boolean
         - "null"
-      description: Null when the input is not in the expected format.
+      description: Null for nine-digit numbers, which have no check digit, and when the input is not in the expected format.
     reason:
       type: string
       description: >-
@@ -106,8 +106,9 @@ limitations:
   - title: Pre-1954 numbers have no checksum
     text: >-
       9-digit birth numbers issued before 1954 have no mod-11 check digit. Format and date are validated, checksum_ok is
-      null, and is_valid says only that the format and date are valid. Nine digits with a year from 54 to 99 are
-      reported as not valid, because a digit is most likely missing.
+      null, and is_valid says only that the format and date are valid. Nine digits with a year from 80 to 99
+      are read as a birth in 1880 to 1899, and the reason says that a digit may be missing instead. Nine digits with a
+      year from 54 to 79 are reported as not valid, because a digit is most likely missing.
     category: coverage
     severity: info
   - title: Personal data handling — treat as sensitive
