@@ -73,14 +73,6 @@ describe("api-health-check never calls an endpoint unhealthy for something else"
     expect(err!.message).toMatch(/^'url' must be a public http or https address/);
   });
 
-  // The site's robots.txt is read first, so a site that is down fails there.
-  it("fails, unbilled, when robots.txt cannot be read because the site refuses connections", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed", { cause: Object.assign(new Error("connect ECONNREFUSED"), { code: "ECONNREFUSED" }) })));
-    const err = await thrown({ url: URL_WITH_TOKEN });
-    expect(err).toMatchObject({ block: { kind: "robots_unavailable" } });
-    expect(outcomeFromError(err, call)).toMatchObject({ billable: false });
-  });
-
   it("reports a name that does not exist as unhealthy, although robots.txt cannot be read either", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed", { cause: Object.assign(new Error("getaddrinfo ENOTFOUND site.test"), { code: "ENOTFOUND" }) })));
     expect((await run({ url: URL_WITH_TOKEN })).output).toMatchObject({ is_healthy: false, status_code: null, error: "getaddrinfo ENOTFOUND site.test" });
@@ -88,7 +80,7 @@ describe("api-health-check never calls an endpoint unhealthy for something else"
 
   it("reports an endpoint that drops the connection as unhealthy when robots.txt can be read", async () => {
     fail(new TypeError("fetch failed", { cause: Object.assign(new Error("other side closed"), { code: "UND_ERR_SOCKET" }) }));
-    expect((await run({ url: URL_WITH_TOKEN })).output).toMatchObject({ is_healthy: false, status_code: null, error: "fetch failed" });
+    expect((await run({ url: URL_WITH_TOKEN })).output).toMatchObject({ is_healthy: false, status_code: null, error: "fetch failed (UND_ERR_SOCKET)" });
   });
 
   it.each([
@@ -118,5 +110,87 @@ describe("api-health-check never calls an endpoint unhealthy for something else"
     endpoint(() => new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode("{")); c.error(new TypeError("terminated")); } }), { status: 206 }));
     const { output } = await run({ url: URL_WITH_TOKEN });
     expect(output).toMatchObject({ is_healthy: false, status_code: 206, error: "terminated", response_body: null });
+  });
+});
+
+/** robots.txt is read before the endpoint, so a site that is down fails there first. No robots.txt that always works here: `site` answers for every address. */
+describe("api-health-check when robots.txt gives no answer", () => {
+  const socket = (code: string) => new TypeError("fetch failed", { cause: Object.assign(new Error(code), { code }) });
+  const timedOut = () => new DOMException("The operation was aborted due to timeout", "TimeoutError");
+  /** Every request made, and what the site does with it; an Error is thrown. */
+  const site = (answer: (url: string) => Response | Error) => {
+    const seen: Array<{ url: string; init: RequestInit }> = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit) => {
+      seen.push({ url, init });
+      const a = answer(url);
+      if (a instanceof Error) throw a;
+      return a;
+    }));
+    return seen;
+  };
+  const isRobots = (url: string) => url.endsWith("/robots.txt");
+  const refusedForRobots = async (input: Record<string, unknown>, status: number) => {
+    const err = await thrown(input);
+    expect(err).toMatchObject({ block: { kind: "robots_unavailable", status } });
+    expect(outcomeFromError(err, call)).toMatchObject({ billable: false });
+  };
+
+  it.each(["ECONNREFUSED", "ECONNRESET", "EHOSTUNREACH", "CERT_HAS_EXPIRED", "UND_ERR_CONNECT_TIMEOUT"])("reports a site that is down as unhealthy with the cause (%s)", async (code) => {
+    site(() => socket(code));
+    expect((await run({ url: URL_WITH_TOKEN })).output).toMatchObject({
+      is_healthy: false, status_code: null, schema_valid: null, response_body: null, error: `fetch failed (${code})`, response_time_ms: expect.any(Number),
+    });
+  });
+
+  it("reports a silent site as unhealthy with a timeout", async () => {
+    site(timedOut);
+    expect((await run({ url: URL_WITH_TOKEN })).output).toMatchObject({ is_healthy: false, status_code: null, error: "timeout" });
+  });
+
+  it("reports the second host of a redirect as unhealthy when that one is down", async () => {
+    site((url) => url.startsWith("https://two.test") ? socket("ECONNREFUSED")
+      : isRobots(url) ? new Response("") : new Response(null, { status: 302, headers: { location: "https://two.test/" } }));
+    expect((await run({ url: URL_WITH_TOKEN })).output).toMatchObject({ is_healthy: false, error: "fetch failed (ECONNREFUSED)" });
+  });
+
+  it.each([["silent", timedOut()], ["cut off", socket("ECONNRESET")]])("stays a refusal when only robots.txt is %s and the site answers", async (_name, failure) => {
+    site((url) => isRobots(url) ? failure : new Response("{}"));
+    await refusedForRobots({ url: URL_WITH_TOKEN }, 0);
+  });
+
+  it("stays a refusal, without asking the endpoint, when robots.txt answers with an error or a rule", async () => {
+    let seen = site(() => new Response("", { status: 503 }));
+    await refusedForRobots({ url: URL_WITH_TOKEN }, 503);
+    expect(seen.every((r) => isRobots(r.url))).toBe(true);
+    __resetRobotsCacheForTests();
+    seen = site(() => new Response("User-agent: *\nDisallow: /"));
+    expect(await thrown({ url: URL_WITH_TOKEN })).toMatchObject({ block: { kind: "robots_disallow" } });
+    expect(seen.map((r) => r.url)).toEqual(["https://site.test/robots.txt"]);
+  });
+
+  it("asks the endpoint without anything the customer sent", async () => {
+    const seen = site((url) => isRobots(url) ? socket("ECONNRESET") : new Response("{}"));
+    await refusedForRobots({ url: URL_WITH_TOKEN, method: "POST", body: { a: 1 }, headers: { Authorization: "Bearer x" } }, 0);
+    const asked = seen.filter((r) => !isRobots(r.url));
+    expect(asked.map((r) => [r.url, r.init.method, r.init.body])).toEqual([[URL_WITH_TOKEN, "GET", undefined]]);
+    expect([...new Headers(asked[0]!.init.headers).keys()]).toEqual(["user-agent"]);
+  });
+
+  it("does not judge a POST by where a GET is redirected", async () => {
+    site((url) => url.startsWith("https://two.test") || isRobots(url) ? socket("ECONNREFUSED") : new Response(null, { status: 302, headers: { location: "https://two.test/" } }));
+    await refusedForRobots({ url: URL_WITH_TOKEN, method: "POST" }, 0);
+  });
+
+  it("does not call a site that answers with redirects down", async () => {
+    site((url) => isRobots(url) ? socket("ECONNRESET") : new Response(null, { status: 302, headers: { location: URL_WITH_TOKEN } }));
+    await refusedForRobots({ url: URL_WITH_TOKEN }, 0);
+  });
+
+  it("does not sell a lookup that fails for now, or a private address, found while asking", async () => {
+    site((url) => socket(isRobots(url) ? "ECONNRESET" : "EAI_AGAIN"));
+    expect(outcomeFromError(await thrown({ url: URL_WITH_TOKEN }), call)).toMatchObject({ billable: false, retryable: true, counts_against_capability: false });
+    __resetRobotsCacheForTests();
+    site((url) => socket(isRobots(url) ? "ECONNRESET" : "ESSRFBLOCKED"));
+    expect((await thrown({ url: URL_WITH_TOKEN }))?.message).toMatch(/^'url' must be a public http or https address/);
   });
 });

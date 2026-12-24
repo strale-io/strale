@@ -1,0 +1,3 @@
+Intent: api-health-check says "unhealthy", with the cause, when the site itself is down, instead of "robots.txt could not be read".
+
+`api-health-check` runs as `customer_directed_fetch`, so robots.txt is read before the endpoint, and a site that is down failed there. Now, when robots.txt gave no answer at all, the tool asks whether the endpoint answers, the way `uptime-check` does (`purpose: "availability_probe"`, nothing of the customer's headers or body, no content used). No answer there either: `is_healthy: false` with the cause. An answer: the robots.txt refusal stands, unbilled. A robots.txt that answers with a rule or a server error is still a refusal, and the endpoint is not asked.

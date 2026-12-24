@@ -6,6 +6,7 @@
  */
 import { inputRefusal, isCapabilityRefusal } from "../../lib/capability-refusal.js";
 import { ssrfBlocked } from "../../lib/upstream-result.js";
+import { SiteAccessRefusedError } from "../../lib/site-access.js";
 import { UrlValidationError } from "../../lib/url-validator.js";
 
 /** Ports fetch refuses to connect to (the Fetch standard's "bad port" list). site-probe.test.ts compares it with the running Node. */
@@ -77,10 +78,28 @@ export function lookupFailedForNow(err: unknown): boolean {
 }
 export const LOOKUP_FAILED_FOR_NOW = "URL did not answer: its host name could not be looked up for now; retry shortly.";
 
+/**
+ * The site's robots.txt could not be fetched at all: no connection, or no
+ * answer in time. The endpoint may be down as well, so ask it before saying
+ * anything. A robots.txt that answered, with a rule or with an error status,
+ * is the site speaking and stays a refusal.
+ */
+export function robotsGaveNoAnswer(err: unknown): boolean {
+  return err instanceof SiteAccessRefusedError && err.block.kind === "robots_unavailable" && err.block.status === 0;
+}
+
 /** Why the site gave no answer, without repeating any URL: one can carry a password or a token. */
 export function failureText(err: unknown): string {
   const message = err instanceof Error ? err.message : String(err);
   const loop = /^Too many redirects \(>(\d+)\)/.exec(message);
   if (loop) return `the site kept redirecting (more than ${loop[1]} redirects)`;
   return message.replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, "[url]");
+}
+
+/** failureText plus the cause: fetch says only "fetch failed", and the code of its cause says why (ENOTFOUND, CERT_HAS_EXPIRED). */
+export function downReason(err: unknown): string {
+  const message = failureText(err);
+  if (message.includes("abort")) return "timeout";
+  const code = (err as { cause?: { code?: unknown } } | null)?.cause?.code;
+  return typeof code === "string" ? `${message} (${code})` : message;
 }

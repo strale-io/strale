@@ -1,6 +1,6 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { safeFetch } from "../lib/safe-fetch.js";
+import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { toFetchUrl } from "../lib/target-input.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import {
@@ -8,7 +8,7 @@ import {
   readTextWithLimit,
   ResourceLimitError,
 } from "../lib/resource-limits.js";
-import { assertSendable, failureText, LOOKUP_FAILED_FOR_NOW, lookupFailedForNow, refusalFor } from "./lib/site-probe.js";
+import { assertSendable, downReason, LOOKUP_FAILED_FOR_NOW, lookupFailedForNow, refusalFor, robotsGaveNoAnswer } from "./lib/site-probe.js";
 
 registerCapability("api-health-check", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? "").trim();
@@ -90,7 +90,29 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
       if (!(err instanceof ResourceLimitError)) throw err;
       responseBody = { note: err.message };
     }
-  } catch (err) {
+  } catch (caught) {
+    let err: unknown = caught;
+    if (robotsGaveNoAnswer(caught)) {
+      try {
+        // Does the endpoint answer at all? As uptime-check asks it: nothing the
+        // customer sent goes along and nothing of the answer is used. Another
+        // method than GET or HEAD may redirect elsewhere, so then no redirect
+        // is followed.
+        const reads = method === "GET" || method === "HEAD";
+        const probe = await safeFetch(fullUrl, {
+          purpose: "availability_probe",
+          method: reads ? method : "GET",
+          maxRedirects: reads ? 3 : 0,
+          returnOnRedirectCap: true,
+          onRequestTiming: ms => { networkMs += ms; },
+          signal: AbortSignal.timeout(timeout),
+        });
+        await discardBody(probe, "api-health-check: only whether the site answers");
+      } catch (probeErr) {
+        // degraded-ok: this failure is the finding; it is judged below in place of the unread robots.txt, by the same rules as a failure of the endpoint itself. When the site does answer, the robots.txt refusal stands, unbilled.
+        err = probeErr;
+      }
+    }
     // degraded-ok: the endpoint under test not answering (timeout, connection or TLS failure) is this check's finding, is_healthy false with the error; what says nothing about the endpoint (a refusal, an SSRF/URL rejection, a failed name lookup) is thrown, unbilled.
     const refusal = refusalFor(err);
     if (refusal) throw refusal;
@@ -103,7 +125,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
         url: fullUrl,
         method,
         is_healthy: false,
-        error: failureText(err),
+        error: downReason(err),
         // The code when the endpoint answered and its body then broke off,
         // else null. Never absent: the manifest promises these.
         status_code: statusCode,

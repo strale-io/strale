@@ -35,7 +35,7 @@ output_schema:
   type: object
   example:
     url: https://example.com
-    error: fetch failed
+    error: fetch failed (ECONNREFUSED)
     method: GET
     is_healthy: false
     status_code: null
@@ -125,18 +125,16 @@ limitations:
     workaround: Check endpoints behind bot protection from an allowlisted monitor of your own.
   - title: No complete answer is reported as unhealthy
     text: >-
-      is_healthy is false and status_code null when the host name does not exist, when the endpoint redirects more than
-      3 times, and when the site's robots.txt can be read but the endpoint itself fails or does not answer in time. The
-      error field is short and can be just "fetch failed" for a failed connection. When the answer breaks off after the
-      status code, status_code holds that code.
+      is_healthy is false and status_code null when the host name does not exist, the connection fails, the TLS
+      certificate is rejected, the endpoint does not answer in time or it redirects more than 3 times. The error field
+      says which. When the answer breaks off after the status code, status_code holds that code.
     category: accuracy
     severity: info
     workaround: Raise timeout for endpoints known to be slow
-  - title: A site that is down usually gives an error instead of a health result
+  - title: A robots.txt that cannot be read stops the check while the site still answers
     text: >-
-      The site's robots.txt is read before the endpoint is called. When it cannot be read because the site refuses the
-      connection, has an invalid certificate, does not answer or returns a server error, the call fails saying so and is
-      not billed. It does not report is_healthy false.
+      The site's robots.txt is read before the endpoint is called. When it returns a server error, or gives no answer
+      while the endpoint does answer, the call fails saying so and is not billed. It does not report a health result.
     category: coverage
     severity: warning
     workaround: Use uptime-check to find out whether the site answers

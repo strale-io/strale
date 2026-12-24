@@ -4,7 +4,7 @@ import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { validateUrl } from "../lib/url-validator.js";
 import { toFetchUrl } from "../lib/target-input.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
-import { assertSendable, failureText, LOOKUP_FAILED_FOR_NOW, lookupFailedForNow, refusalFor } from "./lib/site-probe.js";
+import { assertSendable, downReason, LOOKUP_FAILED_FOR_NOW, lookupFailedForNow, refusalFor } from "./lib/site-probe.js";
 
 const HTTP_TOKEN = /^[A-Z0-9!#$%&'*+.^_`|~-]+$/;
 /** Methods fetch refuses to send. */
@@ -33,14 +33,6 @@ function readTimeout(value: unknown): number {
     );
   }
   return Math.min(Math.trunc(timeout), 30000);
-}
-
-/** fetch says only "fetch failed"; the code of its cause says why (ENOTFOUND, CERT_HAS_EXPIRED). */
-function downReason(err: unknown): string {
-  const message = failureText(err);
-  if (message.includes("abort")) return "timeout";
-  const code = (err as { cause?: { code?: unknown } } | null)?.cause?.code;
-  return typeof code === "string" ? `${message} (${code})` : message;
 }
 
 registerCapability("uptime-check", async (input: CapabilityInput) => {
