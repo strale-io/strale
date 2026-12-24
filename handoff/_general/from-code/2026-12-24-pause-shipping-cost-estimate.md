@@ -20,7 +20,7 @@ The 36 base prices in `apps/api/src/capabilities/shipping-cost-estimate.ts` (Pos
 
 ## Relisting
 
-Rebuild the prices from named carrier price lists whose terms permit the use. Then, in one change: remove the DEACTIVATED entry, add a later once-only block that switches the three flags on and clears the block 0201 reason (block 0178 is the pattern), drop "Currently unavailable." from the manifest, take the slug out of `DELISTED_AFTER_0124` in `startup-migrations.test.ts`, and set the reference-data row active with its source and date.
+Rebuild the prices from named carrier price lists whose terms permit the use. Then, in one change: remove the DEACTIVATED entry, add a later once-only block that switches the three flags on and clears the block 0201 reason (block 0178 is the pattern), drop "Currently unavailable." from the manifest, take the slug out of `DELISTED_AFTER_0124` in `startup-migrations.test.ts` and out of `PAUSED_COMPUTED` in `offline-contract.test.ts` (that test fails until the row is gone), and set the reference-data row active with its source and date.
 
 ## After deploy
 
