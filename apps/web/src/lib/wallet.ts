@@ -23,8 +23,7 @@ export interface ApiErrorBody {
   details?: unknown;
 }
 
-/** Suggested top-up amounts, in EUR cents (the old page's SUGGESTED_CENTS). €25 is selected first. */
-export const SUGGESTED_CENTS = [1000, 2500, 5000, 10000];
+/** Selected first, in EUR cents; one of SUGGESTED_TOPUP_CENTS (code-facts, the API's list). */
 export const DEFAULT_SUGGESTED_CENTS = 2500;
 
 /** `€12.50`, sign dropped: callers add + or − themselves, as the old page did. */
@@ -90,7 +89,7 @@ export function autoTopUpSummary(st: AutoTopUpStatus): string {
     const card = st.card.last4 ? `the card ending ${st.card.last4}` : "your saved card";
     return `On: when your balance falls below ${centsToEur(st.threshold_cents)}, ${card} is charged ${centsToEur(st.amount_cents)}.`;
   }
-  if (st.last_status === "failed") return "Off: the last charge was declined, so auto top-up switched itself off. Top up below to save a card again.";
+  if (st.last_status === "failed") return "Off: the last charge was declined, so auto top-up switched itself off. Top up above to save a card again.";
   return "Off.";
 }
 

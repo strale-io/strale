@@ -25,6 +25,9 @@ vi.mock("./pricing-constants.js", async (importOriginal) => ({
 }));
 
 import { useTestDatabase } from "../test-support/integration-db.js";
+import { bonusFor } from "../../../web/src/lib/wallet.js";
+import { SUGGESTED_TOPUP_CENTS } from "./pricing-constants.js";
+import { TOPUP_BONUS_TIERS } from "./topup-bonus.js";
 import { autoTopupSettings, users, wallets, walletTransactions } from "../db/schema.js";
 
 const DATABASE_URL_TEST = useTestDatabase();
@@ -281,6 +284,16 @@ describeMaybe("auto top-up and bonus against a real database", () => {
     expect(await credit.creditStripeTopUp(db, { userId: a.userId, amountCents: 50_000, stripeRef: ref, label: "Stripe top-up" }))
       .toEqual({ kind: "duplicate" });
     expect(await balance(a.walletId)).toBe(9_999 + 50_000 + 7_500);
+  });
+
+  it.each(SUGGESTED_TOPUP_CENTS)("a top-up of the suggested %i cents credits the bonus the page shows", async (amount) => {
+    const a = await seed(0);
+    const shown = bonusFor(amount, TOPUP_BONUS_TIERS);
+    expect(await credit.creditStripeTopUp(db, { userId: a.userId, amountCents: amount, stripeRef: `cs_test_${randomUUID()}`, label: "Stripe top-up" }))
+      .toEqual({ kind: "credited", amountCents: amount, bonusCents: shown });
+    expect(await balance(a.walletId)).toBe(amount + shown);
+    const rows = await db.select().from(walletTransactions).where(eq(walletTransactions.walletId, a.walletId));
+    expect(rows.filter((r) => r.type === "top_up_bonus").map((r) => r.amountCents)).toEqual(shown > 0 ? [shown] : []);
   });
 
   it("turning it off keeps the row, so a replayed checkout cannot switch it back on", async () => {

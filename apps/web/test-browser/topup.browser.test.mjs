@@ -289,6 +289,32 @@ test("checkout goes to the API's https checkout_url, and nowhere else", async ()
   }
 });
 
+test("a suggested amount shows its bonus and is what checkout asks for; auto top-up is one press away", async () => {
+  const { context, page, calls } = await openPage(async ({ path }) => {
+    if (path === "/v1/wallet/balance") return json({ balance_cents: 1234, currency: "EUR" });
+    if (path === "/v1/wallet/transactions") return json({ transactions: [] });
+    if (path === "/v1/wallet/topup") return json({ checkout_url: "https://checkout.stripe.com/c/pay/cs_test_fixture", session_id: "cs_test_fixture" });
+    return json({}, 404);
+  }, { storedKey: "sk_live_k" });
+  try {
+    await page.waitForSelector("[data-amount-card]:not([hidden])");
+    assert.equal(await page.textContent('[data-amount][aria-pressed="true"]'), "€25.00");
+    for (const [cents, bonus] of [[2500, ""], [10000, "€10.00"], [25000, "€25.00"], [50000, "€75.00"]]) {
+      await page.click(`[data-amount="${cents}"]`);
+      assert.equal(await page.textContent("[data-bonus-now]"), bonus && `This top-up adds ${bonus} bonus credit.`);
+    }
+    await page.click("[data-auto-setup]");
+    assert.equal(await page.evaluate(() => document.activeElement?.hasAttribute("data-auto-enable")), true);
+    assert.equal(await page.isChecked("[data-auto-enable]"), false, "the button never switches it on by itself");
+    await page.check("[data-auto-enable]");
+    await Promise.all([page.waitForURL("https://checkout.stripe.com/**"), page.click("[data-continue]")]);
+    const post = calls.find((c) => c.path === "/v1/wallet/topup");
+    assert.deepEqual(JSON.parse(post.body), { amount_cents: 50000, auto_topup: { threshold_cents: 1000, amount_cents: 50000 } });
+  } finally {
+    await context.close();
+  }
+});
+
 test("after Stripe returns, polling stops after five attempts", async () => {
   const { context, page, calls } = await openPage(async ({ path }) => {
     if (path === "/v1/wallet/balance") return json({ balance_cents: 1234, currency: "EUR" });

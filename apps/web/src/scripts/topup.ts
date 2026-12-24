@@ -138,6 +138,7 @@ if (root) {
       $("[data-auto-card]").hidden = !s.apiKey || !s.autoStatus;
       if (s.autoStatus) $("[data-auto-summary]").textContent = autoTopUpSummary(s.autoStatus);
       $("[data-auto-off]").hidden = !s.autoStatus?.enabled;
+      $("[data-auto-setup]").hidden = !s.autoStatus || s.autoStatus.enabled;
       setBusy($<HTMLButtonElement>("[data-auto-off]"), s.autoBusy, "Turn off auto top-up", "Turning off…");
       setMessage($("[data-auto-error]"), s.autoError);
     }
@@ -384,6 +385,8 @@ if (root) {
   $("[data-banner-dismiss]").addEventListener("click", () => update({ returnBanner: null }));
   if (OFFERS) {
     $<HTMLInputElement>("[data-auto-enable]").addEventListener("change", (e) => update({ autoEnabled: (e.target as HTMLInputElement).checked }));
+    // Goes to the option and no further: ticking it stays the visitor's own act.
+    $("[data-auto-setup]").addEventListener("click", () => $<HTMLInputElement>("[data-auto-enable]").focus());
     $("[data-auto-off]").addEventListener("click", () => void fetchAutoTopUp(s.apiKey, "DELETE"));
   }
 

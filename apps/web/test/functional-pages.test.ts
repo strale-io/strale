@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
   ActiveKey,
+  DEFAULT_SUGGESTED_CENTS,
   RequestGate,
   autoTopUpRequest,
   autoTopUpSummary,
@@ -22,7 +23,7 @@ import {
   validateAmount,
 } from "../src/lib/wallet.ts";
 import { REGULATORY_CHECKLIST, isAiActRow, recordUsesAi, auditOutcome, removalNotice, auditRequestUrl, entityPath, formatPeriod, parseAuditLocation, safeHttpUrl } from "../src/lib/audit-record.ts";
-import { MAX_TOPUP_CENTS, MIN_TOPUP_CENTS, TRIAL_CREDITS_CENTS } from "../src/lib/code-facts.ts";
+import { MAX_TOPUP_CENTS, MIN_TOPUP_CENTS, SUGGESTED_TOPUP_CENTS, TOPUP_BONUS_TIERS, TRIAL_CREDITS_CENTS } from "../src/lib/code-facts.ts";
 import { product } from "../src/lib/load-preview.ts";
 
 const repo = resolve(import.meta.dirname, "../../..");
@@ -90,6 +91,13 @@ test("top-up bounds and the trial credit are read from the API source", () => {
   const trial = readFileSync(resolve(repo, "apps/api/src/lib/trial-eligibility.ts"), "utf8");
   assert.match(trial, new RegExp(`TRIAL_CREDITS_CENTS = ${TRIAL_CREDITS_CENTS};`));
   assert.ok(MIN_TOPUP_CENTS < MAX_TOPUP_CENTS);
+});
+
+test("the suggested amounts are the API's list, with €25 selected first", () => {
+  assert.deepEqual(SUGGESTED_TOPUP_CENTS, [1000, 2500, 5000, 10_000, 25_000, 50_000]);
+  assert.equal(DEFAULT_SUGGESTED_CENTS, 2500);
+  for (const cents of SUGGESTED_TOPUP_CENTS) assert.equal(validateAmount(cents, { custom: false, raw: "", min: MIN_TOPUP_CENTS, max: MAX_TOPUP_CENTS }), "");
+  assert.deepEqual(SUGGESTED_TOPUP_CENTS.map((cents) => bonusFor(cents, TOPUP_BONUS_TIERS)), [0, 0, 0, 1000, 2500, 7500]);
 });
 
 test("errors prefer the API's message, then its code", () => {

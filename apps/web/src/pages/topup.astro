@@ -8,8 +8,8 @@
 //   card processor  facts.static.vendors.payments_card
 import Base from "../layouts/Base.astro";
 import { getSiteData, API_BASE } from "../lib/site-data";
-import { MIN_TOPUP_CENTS, MAX_TOPUP_CENTS, TOPUP_OFFERS_LIVE, TOPUP_BONUS_TIERS, AUTO_TOPUP_MAX_CHARGES_PER_DAY } from "../lib/code-facts";
-import { AUTO_TOPUP_THRESHOLDS_CENTS, DEFAULT_AUTO_TOPUP_THRESHOLD_CENTS, DEFAULT_SUGGESTED_CENTS, SUGGESTED_CENTS, centsToEur } from "../lib/wallet";
+import { MIN_TOPUP_CENTS, MAX_TOPUP_CENTS, SUGGESTED_TOPUP_CENTS, TOPUP_OFFERS_LIVE, TOPUP_BONUS_TIERS, AUTO_TOPUP_MAX_CHARGES_PER_DAY } from "../lib/code-facts";
+import { AUTO_TOPUP_THRESHOLDS_CENTS, DEFAULT_AUTO_TOPUP_THRESHOLD_CENTS, DEFAULT_SUGGESTED_CENTS, centsToEur } from "../lib/wallet";
 // Top-up bonus and auto top-up (growth bet 1) render only while the launch switch is on.
 const [bonusHigh, bonusLow] = TOPUP_BONUS_TIERS;
 
@@ -22,7 +22,7 @@ const checkout = card ? `${card} Checkout` : "card checkout";
     <div class="container narrow stack">
       <p class="label">Wallet</p>
       <h1 class="t-campaign">Top up your wallet</h1>
-      <p class="t-lead">Add funds to pay for tool calls. Paste your API key to check your balance and continue to {checkout}.</p>
+      <p class="t-lead">Add funds to pay for tool calls. Paste your API key to check your balance and continue to {checkout}.{TOPUP_OFFERS_LIVE && " You can also set the wallet to top up automatically."}</p>
     </div>
   </section>
 
@@ -74,7 +74,7 @@ const checkout = card ? `${card} Checkout` : "card checkout";
       <div class="card panel stack" data-amount-card hidden>
         <h2 class="t-subhead">Choose an amount</h2>
         <div class="amounts" role="group" aria-label="Suggested amounts">
-          {SUGGESTED_CENTS.map((cents) => (
+          {SUGGESTED_TOPUP_CENTS.map((cents) => (
             <button class="chip amount" type="button" data-amount={cents} aria-pressed={cents === DEFAULT_SUGGESTED_CENTS ? "true" : "false"}>{centsToEur(cents)}</button>
           ))}
         </div>
@@ -92,7 +92,8 @@ const checkout = card ? `${card} Checkout` : "card checkout";
           </p>
         )}
         {TOPUP_OFFERS_LIVE && (
-          <div class="stack-tight">
+          <div class="stack-tight auto-option">
+            <h3 class="t-subhead">Top up automatically</h3>
             <label class="choice"><input type="checkbox" data-auto-enable /> <span>Top up automatically with this amount when my balance falls below</span></label>
             <div class="field">
               <label class="visually-hidden" for="auto-threshold">Balance level that triggers an automatic top-up</label>
@@ -116,7 +117,7 @@ const checkout = card ? `${card} Checkout` : "card checkout";
           <h2 class="t-subhead">Auto top-up</h2>
           <p class="t-compact" data-auto-summary></p>
           <p class="field-message is-error" role="alert" data-auto-error hidden><svg class="icon icon-sm" aria-hidden="true"><use href="#i-error" /></svg><span></span></p>
-          <div><button class="btn btn-tertiary btn-sm" type="button" data-auto-off hidden><span class="spinner" aria-hidden="true" hidden data-spinner></span><span data-label>Turn off auto top-up</span></button></div>
+          <div><button class="btn btn-secondary btn-sm" type="button" data-auto-setup hidden>Set up auto top-up</button><button class="btn btn-tertiary btn-sm" type="button" data-auto-off hidden><span class="spinner" aria-hidden="true" hidden data-spinner></span><span data-label>Turn off auto top-up</span></button></div>
         </div>
       )}
 
@@ -162,8 +163,9 @@ const checkout = card ? `${card} Checkout` : "card checkout";
   .balance-row { display: flex; gap: var(--space-16); align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
   .balance-row .t-stat { margin: 0; display: flex; gap: var(--space-8); align-items: center; }
   .amounts { display: grid; gap: var(--space-8); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  @media (min-width: 640px) { .amounts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 640px) { .amounts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .amount { justify-content: center; min-height: var(--control-h); }
+  .auto-option { padding-top: var(--space-16); border-top: var(--border-width) solid var(--border); }
   .currency { position: absolute; left: var(--space-12); pointer-events: none; color: var(--text-muted); font-family: var(--type-ui-family); }
   .row-skeleton { height: var(--control-h); }
   .activity { display: grid; }
