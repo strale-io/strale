@@ -79,7 +79,7 @@ output_schema:
       description: Always empty. Trading partners are not covered
     totals_basis:
       type: ["string", "null"]
-      description: goods and services for World Bank totals; goods only, estimate for the few answers without them
+      description: goods and services for World Bank totals; goods only, estimate for the few answers without them. Null when no totals are given
     products_year:
       type: ["number", "null"]
       description: Year of the product estimates. Null when there are none for the country
@@ -90,8 +90,21 @@ output_schema:
     trade_balance_usd:
       type: ["number", "null"]
     totals_year:
+      type: ["number", "null"]
+      description: Year the totals are for, up to five years before the year you asked for. Null when no totals are given
+    country_code:
+      type: string
+    country_name:
+      type: string
+    year:
       type: number
-      description: Year the totals are for, up to five years before the year you asked for
+      description: The year you asked for, or 2023
+    note:
+      type: string
+      description: Which year the totals are for and what is estimated or missing
+    data_source:
+      type: string
+      description: World Bank API, World Bank API + embedded product data, or embedded-trade-data
 data_source: World Bank API totals; built-in 2023 estimates (source not recorded, not updated) for products, and for totals where the World Bank has none
 data_source_type: api
 transparency_tag: algorithmic
@@ -122,10 +135,10 @@ test_fixtures:
         value: array
       - field: totals_year
         operator: not_null
-        reliability: guaranteed
+        reliability: common
       - field: totals_year
         operator: type
-        reliability: guaranteed
+        reliability: common
         value: number
       - field: total_exports_usd
         operator: not_null
@@ -158,9 +171,15 @@ output_field_reliability:
   total_exports_usd: common
   total_imports_usd: common
   trade_balance_usd: common
-  totals_year: guaranteed
-  totals_basis: guaranteed
-  products_year: guaranteed
+  totals_year: common
+  totals_basis: common
+  products_year: common
+  top_partners: guaranteed
+  country_code: guaranteed
+  country_name: guaranteed
+  year: guaranteed
+  note: guaranteed
+  data_source: guaranteed
 limitations:
   - title: Product figures are rough 2023 estimates
     text: >-
@@ -175,9 +194,9 @@ limitations:
       Totals come from the World Bank for the requested year when it has both exports and imports, else for the
       newest of the five years before it that has both. totals_year names the year. Without either, a country with a
       built-in estimate for a year near 2023 gets it, marked goods only, estimate in totals_basis; for a country
-      without product data, the World Bank's single figure is returned beside a null. When the World Bank does not
-      answer (an error status, a timeout, an unreadable response or a rejected request), the call fails with an
-      error and is not billed.
+      without product data, the World Bank's single figure is returned beside a null. When no totals are given,
+      totals_year is null too. When the World Bank does not answer (an error status, a timeout, an unreadable
+      response or a rejected request), the call fails with an error and is not billed.
     category: availability
     severity: info
     workaround: >-

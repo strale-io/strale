@@ -42,9 +42,23 @@ describe("country-trade-data", () => {
   it("gives no 2023 totals for a year far from 2023", async () => {
     worldBank({}, {});
     expect(await run({ country_code: "TW", year: 1990 })).toMatchObject({
-      total_exports_usd: null, total_imports_usd: null, trade_balance_usd: null, totals_basis: null,
+      total_exports_usd: null, total_imports_usd: null, trade_balance_usd: null, totals_basis: null, totals_year: null,
       note: expect.stringContaining("no totals for this country and year"),
     });
+  });
+
+  it("does not say there are no totals when one of the two exists", async () => {
+    const both = /does not have both totals/;
+    worldBank({ 2025: 350e9, 2023: 320e9 }, { 2023: 304e9 });
+    expect((await run({ country_code: "SE", year: 2025 })).note).toMatch(/does not have both totals for 2025, so they are for 2023/);
+    worldBank({ 2023: 320e9 }, {});
+    expect(await run({ country_code: "SE", year: 2023 })).toMatchObject({ totals_basis: "goods only, estimate", totals_year: 2023, note: expect.stringMatching(both) });
+    worldBank({ 1990: 57e9 }, {});
+    expect(await run({ country_code: "SE", year: 1990 })).toMatchObject({ totals_year: null, total_exports_usd: null, note: expect.stringMatching(both) });
+    worldBank({ 2023: 9e9 }, {});
+    const one = await run({ country_code: "ZW", year: 2023 });
+    expect(one).toMatchObject({ totals_year: 2023, total_exports_usd: 9e9, total_imports_usd: null, note: expect.stringMatching(both) });
+    expect(one.note).not.toMatch(/no totals/);
   });
 
   it.each(["US", "SE", "TW", "ZW"])("gives no trading partners for %s, and says so", async (country_code) => {

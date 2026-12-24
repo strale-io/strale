@@ -73,6 +73,7 @@ output_schema:
       type: integer
     chars_per_token_used:
       type: number
+      description: 4 for OpenAI models, 2.5 for Claude 4.7 and later, 3.5 for earlier Claude, 3.8 for others. Rules of thumb
 data_source: Algorithmic (tokenizer estimation, no external data)
 data_source_type: api
 transparency_tag: algorithmic

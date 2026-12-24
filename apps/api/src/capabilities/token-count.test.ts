@@ -41,7 +41,22 @@ describe("token-count", () => {
     for (const model of ["claude-opus-4-7", "claude-opus-5", "claude-sonnet-5-6", "claude-opus-5.6"]) {
       expect((await tokens(model)) / older, model).toBeGreaterThan(1.25);
     }
+    // platform.claude.com, read 2026-12-24: Models overview (2.5) and Glossary (3.5).
+    for (const [model, chars] of [["claude-opus-4-7", 2.5], ["claude-opus-4.8", 2.5], ["claude-haiku-5.5", 2.5], ["claude-mythos-5-2", 2.5],
+      ["claude-mythos-preview", 2.5], ["claude-sonnet-4-6", 3.5], ["claude-3-haiku", 3.5], ["claude-3.5-sonnet", 3.5], ["gpt-4o", 4], ["gemini-2.5-pro", 3.8]] as const) {
+      expect((await run({ text, model })).chars_per_token_used, model).toBe(chars);
+    }
     expect(await tokens("claude-sonnet-4-20250514")).toBe(older);
+  });
+
+  it("reads a Claude version written with a dot as the same model", async () => {
+    for (const name of Object.keys(__pricingMeta.PRICING).filter((n) => /^claude-[a-z]+-\d+-\d+$/.test(n))) {
+      const dotted = name.replace(/-(\d+)$/, ".$1");
+      const { model: _, ...asListed } = await run({ text, model: name });
+      expect(await run({ text, model: dotted }), dotted).toMatchObject(asListed);
+      const cost = (await getExecutor("llm-cost-calculate")!({ model: dotted, prompt_tokens: 10 })).output as Record<string, any>;
+      expect(cost.model, dotted).toBe(name);
+    }
   });
 
   it("refuses an empty text, unbilled", async () => {

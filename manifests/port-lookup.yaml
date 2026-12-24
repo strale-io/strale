@@ -33,6 +33,9 @@ output_schema:
         timezone: Europe/Stockholm
     total_matches: 1
   properties:
+    query:
+      type: string
+      description: The text you sent
     matches:
       type: array
     total_matches:
@@ -71,6 +74,7 @@ test_fixtures:
   health_check_input:
     query: NLRTM
 output_field_reliability:
+  query: guaranteed
   matches: guaranteed
   total_matches: guaranteed
 limitations:
@@ -81,8 +85,8 @@ limitations:
     workaround: For other places, use the UNECE UN/LOCODE list at unece.org/cefact/locode
   - title: Older codes for some Chinese ports
     text: >-
-      Shanghai, Ningbo, Qingdao, Tianjin, Dalian and Xiamen are given with the older codes that trade documents often
-      carry. UN/LOCODE now has separate codes for these seaports
+      Shanghai, Shenzhen, Ningbo, Qingdao, Tianjin, Dalian and Xiamen are given with the older codes that trade
+      documents often carry. UN/LOCODE now has separate codes for these seaports
     category: accuracy
     severity: info
     workaround: Check the code in the UNECE list when a customs or carrier system needs the current one.

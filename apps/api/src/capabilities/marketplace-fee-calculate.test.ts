@@ -20,6 +20,23 @@ describe("marketplace-fee-calculate", () => {
     expect(out.net_revenue).toBeCloseTo(sale_price - fee, 2);
   });
 
+  it.each([
+    ["Books & Magazines", 15.7], ["Movies & TV", 15.7], ["Music", 15.7], ["Coins & Paper Money", 13.65], ["Bullion", 14],
+    ["Women's Bags & Handbags", 15.4], ["Comic Books & Memorabilia", 13.65], ["Non-Sport Trading Cards", 13.65],
+    ["Sports Trading Cards", 13.65], ["Collectible Card Games", 13.65], ["Jewelry & Watches", 15.4], ["Watches, Parts & Accessories", 15.4],
+    ["Art NFTs", 5.4], ["CCG NFTs", 5.4], ["Emerging NFTs", 5.4], ["Movie NFTs", 5.4], ["Music NFTs", 5.4],
+    ["Non-Sport Trading Card NFTs", 5.4], ["Sport Trading Card NFTs", 5.4], ["Heavy Equipment", 3.4],
+    ["Commercial Printing Presses", 3.4], ["Food Trucks, Trailers & Carts", 3.4], ["Guitars & Basses", 7.1], ["Athletic Shoes", 14],
+  ])("finds the rate for %s as eBay's fee table writes it", async (category, total_fees) => {
+    expect(await run({ marketplace: "ebay", category, sale_price: 100 })).toMatchObject({ rate_basis: "category", total_fees });
+  });
+
+  it("says that watches have their own rate when both are named", async () => {
+    const out = await run({ marketplace: "ebay", category: "Jewelry & Watches", sale_price: 6000 });
+    expect(out.total_fees).toBe(540.4);
+    expect(out.breakdown_notes.join(" ")).toMatch(/Watches have their own rate/);
+  });
+
   it("says when eBay's or Amazon's rate for other goods was used", async () => {
     expect((await run({ marketplace: "ebay", sale_price: 100, category: "books" })).rate_basis).toBe("category");
     expect((await run({ marketplace: "ebay", sale_price: 100, category: "electronics" })).rate_basis).toBe("general");

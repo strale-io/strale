@@ -115,16 +115,17 @@ interface EbayRate {
 }
 const ebayUpTo7500 = (rate: number): EbayRate => ({ tiers: [[7500, rate], [Infinity, 0.0235]] });
 const EBAY_GENERAL = ebayUpTo7500(0.136);
+// Names in short form and as eBay's fee table writes them, through categoryKey.
 const EBAY_RATES: { categories: string[]; rate: EbayRate }[] = [
   { categories: ["books", "magazines", "books_magazines", "movies", "tv", "movies_tv", "dvd", "music"], rate: ebayUpTo7500(0.153) },
   { categories: ["coins", "paper_money", "coins_paper_money"], rate: ebayUpTo7500(0.1325) },
   { categories: ["bullion"], rate: { tiers: [[7500, 0.136], [Infinity, 0.07]], whole: true } },
   { categories: ["womens_bags", "womens_handbags", "handbags", "womens_bags_handbags"], rate: { tiers: [[2000, 0.15], [Infinity, 0.09]], whole: true } },
-  { categories: ["comic_books", "comics", "trading_cards", "sports_trading_cards", "collectible_card_games"], rate: ebayUpTo7500(0.1325) },
-  { categories: ["jewelry", "jewellery"], rate: { tiers: [[5000, 0.15], [Infinity, 0.09]], whole: true } },
-  { categories: ["watches"], rate: { tiers: [[1000, 0.15], [7500, 0.065], [Infinity, 0.03]] } },
-  { categories: ["nft", "nfts"], rate: { tiers: [[Infinity, 0.05]] } },
-  { categories: ["heavy_equipment", "food_trucks", "commercial_printing_presses"], rate: { tiers: [[15000, 0.03], [Infinity, 0.005]] } },
+  { categories: ["comic_books", "comics", "comic_books_memorabilia", "trading_cards", "sports_trading_cards", "non_sport_trading_cards", "collectible_card_games"], rate: ebayUpTo7500(0.1325) },
+  { categories: ["jewelry", "jewellery", "jewelry_watches"], rate: { tiers: [[5000, 0.15], [Infinity, 0.09]], whole: true } },
+  { categories: ["watches", "watches_parts_accessories"], rate: { tiers: [[1000, 0.15], [7500, 0.065], [Infinity, 0.03]] } },
+  { categories: ["nft", "nfts", "art_nfts", "ccg_nfts", "emerging_nfts", "movie_nfts", "music_nfts", "non_sport_trading_card_nfts", "sport_trading_card_nfts"], rate: { tiers: [[Infinity, 0.05]] } },
+  { categories: ["heavy_equipment", "food_trucks", "food_trucks_trailers_carts", "commercial_printing_presses"], rate: { tiers: [[15000, 0.03], [Infinity, 0.005]] } },
   { categories: ["guitars", "basses", "guitars_basses"], rate: ebayUpTo7500(0.067) },
 ];
 // Below $150 athletic shoes have the general rate.
@@ -156,7 +157,8 @@ function ebayPercentFee({ tiers, whole }: EbayRate, salePrice: number): { fee: n
 }
 
 function calculateEbayFees(salePrice: number, category: string | null): FeeResult {
-  const special = ebayRate(categoryKey(category), salePrice);
+  const cat = categoryKey(category);
+  const special = ebayRate(cat, salePrice);
   const rate = special ?? EBAY_GENERAL;
   const percentFee = ebayPercentFee(rate, salePrice);
   const perOrderFee = rate.noOrderFeeFrom ? 0 : salePrice > 10 ? 0.40 : 0.30;
@@ -165,7 +167,7 @@ function calculateEbayFees(salePrice: number, category: string | null): FeeResul
   const notes = [
     `Final value fee: ${percentFee.text}${perOrderFee ? ` + $${perOrderFee.toFixed(2)} per order` : ", no per order fee"}`,
     special
-      ? "Rate for this category"
+      ? cat === "jewelry_watches" ? "Rate for jewelry. Watches have their own rate: send 'category' as watches" : "Rate for this category"
       : "Rate for most categories. Other rates apply to books, films, music, coins, bullion, women's bags, comics, trading cards, jewelry, watches, NFTs, heavy equipment, guitars and athletic shoes",
     `eBay takes the fee on the order total with shipping and sales tax; only the sale price is counted here`,
     `Payment processing included in final value fee`,
@@ -269,9 +271,9 @@ function calculateShopifyFees(salePrice: number, _category: string | null): FeeR
   };
 }
 
-/** "Women's Bags" and "womens_bags" are the same category. */
+/** "Women's Bags" and "womens_bags" are the same category, and so are "A, B & C" and "a_b_c". */
 function categoryKey(category: string | null): string | null {
-  return category?.toLowerCase().replace(/['’]/g, "").replace(/\band\b|&/g, " ").trim().replace(/[\s_-]+/g, "_") || null;
+  return category?.toLowerCase().replace(/['’]/g, "").replace(/\band\b|[&,]/g, " ").trim().replace(/[\s_-]+/g, "_") || null;
 }
 
 function round(n: number): number {

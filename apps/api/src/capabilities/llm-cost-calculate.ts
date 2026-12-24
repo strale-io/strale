@@ -83,7 +83,7 @@ const PRICING: Record<string, ModelPrice> = {
   "claude-opus-4-5": { inputPer1K: 0.005, outputPer1K: 0.025, context: 200000, vendor: "anthropic" },
   "claude-sonnet-5": { inputPer1K: 0.002, outputPer1K: 0.01, context: 1000000, vendor: "anthropic" },
   "claude-sonnet-4-6": { inputPer1K: 0.003, outputPer1K: 0.015, context: 1000000, vendor: "anthropic" },
-  "claude-sonnet-4-5": { inputPer1K: 0.003, outputPer1K: 0.015, context: 200000, vendor: "anthropic" },
+  "claude-sonnet-4-5": { inputPer1K: 0.003, outputPer1K: 0.015, context: 200000, vendor: "anthropic", retired: true },
   "claude-haiku-4-5": { inputPer1K: 0.001, outputPer1K: 0.005, context: 200000, vendor: "anthropic" },
   "claude-opus-4-1": { inputPer1K: 0.015, outputPer1K: 0.075, context: 200000, vendor: "anthropic", retired: true },
   "claude-sonnet-4": { inputPer1K: 0.003, outputPer1K: 0.015, context: 200000, vendor: "anthropic", retired: true },
@@ -133,15 +133,26 @@ const MODEL_ALIASES: Record<string, string> = {
   "claude-sonnet-4.5": "claude-sonnet-4-5",
   "claude-sonnet-4.6": "claude-sonnet-4-6",
   "claude-opus-4.5": "claude-opus-4-5",
+  "claude-opus-4.6": "claude-opus-4-6",
+  "claude-opus-4.7": "claude-opus-4-7",
+  "claude-opus-4.8": "claude-opus-4-8",
   "claude-opus-4.1": "claude-opus-4-1",
   "claude-haiku-4.5": "claude-haiku-4-5",
   "claude-haiku-3.5": "claude-haiku-3-5",
 };
 
+/** The table's name for a model: an alias, or a Claude name with its version written with a dot. */
+function resolveModel(requested: string): string {
+  const name = requested.trim().toLowerCase();
+  if (Object.hasOwn(MODEL_ALIASES, name)) return MODEL_ALIASES[name]!;
+  return name.startsWith("claude-") ? name.replace(/(\d)\.(\d)/g, "$1-$2") : name;
+}
+
 /** Exported for the staleness and coverage tests. */
 export const __pricingMeta = {
   PRICING,
   MODEL_ALIASES,
+  resolveModel,
   PRICING_SOURCES,
   PRICING_VERIFIED_ON,
   PRICING_MAX_AGE_DAYS,
@@ -153,8 +164,8 @@ function estimateTokens(text: string): number {
 
 registerCapability("llm-cost-calculate", async (input: CapabilityInput) => {
   const requested = ((input.model as string) ?? "gpt-4o").trim().toLowerCase();
-  const model = MODEL_ALIASES[requested] ?? requested;
-  const pricing = PRICING[model];
+  const model = resolveModel(requested);
+  const pricing = Object.hasOwn(PRICING, model) ? PRICING[model] : undefined;
   if (!pricing) {
     throw new Error(
       `Unknown model '${requested}'. Supported: ${Object.keys(PRICING).join(", ")}`,

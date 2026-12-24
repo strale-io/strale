@@ -72,6 +72,29 @@ output_schema:
       type: array
       items:
         type: string
+    url:
+      type: string
+      description: The address that was read
+    page_size_bytes:
+      type: number
+      description: Size of the HTML document, unpacked
+    methodology:
+      type: string
+    recommendations:
+      type: array
+      items:
+        type: string
+    transfer_encoding:
+      type: string
+      description: How the server packed the document, such as gzip or br; none when it did not say
+    green_hosting:
+      type: string
+      description: Always unknown. The hosting is not looked up
+    annual_co2_kg_custom:
+      type:
+        - number
+        - "null"
+      description: Always null. A number of views of your own cannot be sent
 data_source: HTTP fetch + algorithmic estimation (page weight analysis)
 data_source_type: api
 transparency_tag: algorithmic
@@ -129,6 +152,13 @@ output_field_reliability:
   annual_views_assumed: guaranteed
   cleaner_than_percent: guaranteed
   notes: guaranteed
+  url: guaranteed
+  page_size_bytes: guaranteed
+  methodology: guaranteed
+  recommendations: guaranteed
+  transfer_encoding: guaranteed
+  green_hosting: guaranteed
+  annual_co2_kg_custom: common
 limitations:
   - title: Only the HTML document is measured
     text: >-

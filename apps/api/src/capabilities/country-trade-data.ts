@@ -753,6 +753,8 @@ const figure = (row: WorldBankRow | undefined): number | null =>
 
 interface WorldBankTotals {
   year: number;
+  /** What the World Bank lacks for the requested year; null when it has both totals. */
+  gap: "no totals" | "not both totals" | null;
   total_exports_usd: number | null;
   total_imports_usd: number | null;
 }
@@ -783,16 +785,17 @@ async function fetchWorldBankData(countryCode: string, year: number): Promise<Wo
   };
 
   const [exports, imports] = await both(String(year));
-  const asked = { year, total_exports_usd: figure(exports[0]), total_imports_usd: figure(imports[0]) };
-  if (asked.total_exports_usd !== null && asked.total_imports_usd !== null) return asked;
+  const found = { year, total_exports_usd: figure(exports[0]), total_imports_usd: figure(imports[0]) };
+  if (found.total_exports_usd !== null && found.total_imports_usd !== null) return { ...found, gap: null };
+  const gap = found.total_exports_usd === null && found.total_imports_usd === null ? "no totals" : "not both totals";
 
   const [earlierExports, earlierImports] = await both(`${year - YEARS_BACK}:${year - 1}`);
   const of = (rows: WorldBankRow[], y: number) => figure(rows.find((row) => String(row.date) === String(y)));
   for (let y = year - 1; y >= year - YEARS_BACK; y--) {
     const earlier = { year: y, total_exports_usd: of(earlierExports, y), total_imports_usd: of(earlierImports, y) };
-    if (earlier.total_exports_usd !== null && earlier.total_imports_usd !== null) return earlier;
+    if (earlier.total_exports_usd !== null && earlier.total_imports_usd !== null) return { ...earlier, gap };
   }
-  return asked;
+  return { ...found, gap };
 }
 
 registerCapability("country-trade-data", async (input: CapabilityInput) => {
@@ -859,13 +862,15 @@ registerCapability("country-trade-data", async (input: CapabilityInput) => {
 
   const tradeBalance = totalExports !== null && totalImports !== null ? totalExports - totalImports : null;
 
+  const worldBankHas = live.gap === "not both totals" ? "The World Bank does not have both totals" : "The World Bank has no totals";
+
   const output: Record<string, unknown> = {
     country_code: countryCode,
     country_name: embedded?.country_name ?? rawCountry,
     year,
     // The year the totals are for, which is not always the year asked for
-    // (review round 4, T3).
-    totals_year: liveData?.year ?? embedded!.year,
+    // (review round 4, T3). Null when no totals are given.
+    totals_year: liveData?.year ?? estimate?.year ?? null,
     total_exports_usd: totalExports,
     total_imports_usd: totalImports,
     trade_balance_usd: tradeBalance,
@@ -879,9 +884,10 @@ registerCapability("country-trade-data", async (input: CapabilityInput) => {
     totals_basis: liveData ? "goods and services" : estimate ? "goods only, estimate" : null,
     products_year: embedded?.year ?? null,
     note: [
-      liveData && liveData.year !== year && `The World Bank has no totals for ${year}, so they are for ${liveData.year}.`,
-      estimate && "The World Bank has no totals for this country and year. The totals are rough 2023 estimates of goods trade, without services.",
-      !liveData && !estimate && "There are no totals for this country and year.",
+      liveData && liveData.year !== year && `${worldBankHas} for ${year}, so they are for ${liveData.year}.`,
+      liveData && !bothLive && `${worldBankHas} for this country and year. The missing one is null.`,
+      estimate && `${worldBankHas} for this country and year. The totals are rough 2023 estimates of goods trade, without services.`,
+      !liveData && !estimate && `${worldBankHas} for this country and year, so none are given.`,
       embedded
         ? "The products are rough 2023 estimates of goods trade without a recorded source, and share_percent is a share of goods trade, not of the totals here."
         : "There is no product breakdown for this country.",

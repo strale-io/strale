@@ -526,7 +526,7 @@ datasets:
     as_of_symbol: PRICING_VERIFIED_ON
     evidence: PRICING_VERIFIED_ON in the code; the weekly drift sweep reports it when due
     review_days: 180
-    note: Its age was once enforced by a test that failed every PR after 180 days; the register's weekly report replaced it.
+    note: Its age was once enforced by a test that failed every PR after 180 days; the register's weekly report replaced it. Claude Sonnet 4.5 was marked retired on 2026-12-24, as Anthropic's deprecations page says
   - id: iban-registry-iban-lengths
     harm: C
     file: apps/api/src/lib/iban-registry.ts

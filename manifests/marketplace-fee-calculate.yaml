@@ -72,6 +72,23 @@ output_schema:
         - string
         - "null"
       description: Date the fees were compared with the marketplace's published fees. Null for Amazon and Etsy, whose pages could not be read
+    breakdown_notes:
+      type: array
+      items:
+        type: string
+      description: The rates used and the fees that are left out
+    marketplace:
+      type: string
+    category:
+      type:
+        - string
+        - "null"
+      description: The category you sent. Null when you sent none
+    sale_price:
+      type: number
+    currency:
+      type: string
+      description: Always USD
 data_source: "Algorithmic (marketplace fee structures: Amazon, eBay, Etsy, Shopify)"
 data_source_type: computed
 transparency_tag: algorithmic
@@ -130,6 +147,11 @@ output_field_reliability:
   net_revenue: guaranteed
   rate_basis: guaranteed
   fees_checked_on: guaranteed
+  breakdown_notes: guaranteed
+  marketplace: guaranteed
+  category: common
+  sale_price: guaranteed
+  currency: guaranteed
 limitations:
   - title: Amazon rates are not checked
     text: >-
