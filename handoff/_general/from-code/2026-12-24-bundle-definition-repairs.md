@@ -15,11 +15,14 @@ The HTTP log shows no successful purchase of any of the four since 24 November, 
 
 - **Definitions.** All seven bundles are in `apps/api/src/db/solution-catalogue.ts`. `kyb-essentials-sg`, `kyb-complete-sg` and `domain-security-check` are as they were sold (one input text aside); their input names are correct. No tool, step order or price changed in any bundle.
 - **repo-health-check** runs the analysis first, then the other three. The secret scan covers the README only, and the text says so.
-- **pre-merge-check** takes optional `package_json`, `requirements_txt` and `licenses` beside `use_case` and `workflow_yaml`. With only a diff, the review and the secret scan run and the other three say they were skipped. The old optional `lockfile` input is gone: no step could read it.
+- **pre-merge-check** takes optional `package_json`, `requirements_txt` and `licenses` beside `use_case` and `workflow_yaml`. With only a diff, the review and the secret scan run and the other three say they were skipped; so does the license check when a use case is sent without licenses. The old optional `lockfile` input is gone: no step could read it.
 - **api-quality-check** takes an optional `endpoint_description`; test cases are written for that endpoint and skipped without it.
-- **`github-repo-analyze`** takes `owner/name`, and with `include_files` also returns the README, `package.json` and `requirements.txt` it already read, the license as a list, and what was found of each file. No extra request. Without `include_files` the answer is as before. A dependency file too large to read whole is not returned, so it cannot be audited as if it were whole.
+- **`github-repo-analyze`** takes `owner/name`, and with `include_files` also returns the README, `package.json` and `requirements.txt` it already read, the license as a list, and what was found of each file. When `package.json` declares no dependencies it also reads `requirements.txt` (one extra request), so that `repo-health-check` audits that file or skips the audit. Without `include_files` the answer is as before. A dependency file too large to read whole is not returned, so it cannot be audited as if it were whole.
+- **`invoice-validate`** applies the EU rules only to a seller in the EU, and names the rules it left out for others (`skipped_rules`, `seller_country`, `eu_compliant: null`). The country comes from `vendor_country`, the end of the address or the VAT number's prefix (`apps/api/src/capabilities/lib/invoice-party-country.ts`); a town, a two-letter state or a currency is not taken for a country. Unknown is said, not guessed.
+- **`solution-executor.ts`** skips a step when the caller left out an input that its tool requires while another input of the step was sent. PR 1315 skips only when all inputs are missing or an earlier step gave nothing.
+- **`secret-scan`** reads long texts faster and finds the same tokens.
 - **`lei-lookup`** returns `searched_name` for a search by name.
-- **VAT text.** Nine KYB Complete and six KYB Essentials bundles said the VAT number is derived from the register when it never is, or have no VAT check. The text now says so.
+- **VAT text.** Nine KYB Complete and six KYB Essentials bundles said the VAT number is derived from the register when it never is, or have no VAT check. The text now says so, and the two UK bundles say that UK VAT numbers cannot be checked at present.
 - **Manifests:** `email-validate` and `french-company-data` declare a field they return; `swiss-company-data` no longer declares a VAT number it never returns.
 - **Design study:** `design/brand-kit/quiet-material/opening` pins the hash of `email-validate.yaml`, so its manifest hash is updated. Its pages are unchanged; its browser check was run again and gave the same measurements.
 - **Zapier test snapshot:** `packages/zapier-strale/test/fixtures/schemas.json` follows the `email-validate` manifest. The package itself is unchanged; nothing to publish.
@@ -46,11 +49,15 @@ Nothing else updates an existing bundle's steps or copy, so the block writes the
 - `archive/receipts/2026-12-24-test-run-bundle-definition-repairs-before.json`: the route tests and the guard with the four old definitions put back.
 - `archive/receipts/2026-12-24-test-run-bundle-definition-repairs.json`: the same tests on this branch.
 - `archive/receipts/2026-12-24-test-run-bundle-definition-repairs-wide.json`: every test file that reaches the changed files or scans the source.
+- `archive/receipts/2026-12-24-test-run-bundle-definition-repairs-review-1.json`: round 1, the new tests on the code of ddb93198, on this branch, and the wide run.
+- `archive/receipts/2026-12-24-test-run-bundle-definition-repairs-review-1-mutations.json`: faults planted in the new code.
 
-The route tests (`apps/api/src/routes/bundle-repairs.integration.test.ts`) run the catalogue's steps on both rails: all checks answering, one failing, none answering (free). Three bundles run their real tools with the network and the model replaced; `invoice-verify-sg` runs stubs. No paid or live call was made.
+The route tests (`apps/api/src/routes/bundle-repairs.integration.test.ts`) run the catalogue's steps on both rails: all checks answering, one failing, none answering (free). Three bundles run their real tools with the network and the model replaced. The invoice-verify bundles run the real `invoice-validate`; their other tools are stubs. No paid or live call was made.
 
 ## Next
 
+- **For Petter:** the pull request lists every changed text about VAT and company checks, old and new. The descriptions of the three UK bundles still promise a VAT check; they are not changed here.
+- **After the manifest sync:** until `invoice-validate` is synced, production still lists `eu_compliant` as always present, so the check for missing guaranteed fields may report it for sellers outside the EU.
 - **PR 1319 (Singapore):** until it is in, the Singapore register's name does not reach the screening steps and the name the caller typed is screened, as before.
 - **PR 1315:** with only a diff, or an API spec without an endpoint, a bundle reads "completed" with the skipped checks marked in `steps`. PR 1315 decides how skipped checks are listed; its test of which bundles have mixed steps needs a look once both are on `main`.
 - **For Petter or the coordinator:** `pre-merge-check` costs €0.32 also when only a diff is sent (two of five checks), and `api-quality-check` €0.50 without an endpoint (two of three). No price was changed.
