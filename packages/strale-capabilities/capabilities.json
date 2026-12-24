@@ -6071,11 +6071,11 @@
         "properties": {
           "date_string": {
             "type": "string",
-            "description": "Date string to parse"
+            "description": "Text with one date, in digits or with the month as a word"
           },
           "preferred_format": {
             "type": "string",
-            "description": "DMY, MDY, or YMD (for ambiguous dates)"
+            "description": "DMY, MDY or YMD, for ambiguous dates. Another value is refused."
           }
         }
       }
