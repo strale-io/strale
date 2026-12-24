@@ -158,7 +158,10 @@ export async function readJsonLd(page: PageText, limitsReached: string[]): Promi
     let block: unknown;
     try {
       block = JSON.parse(text);
-    } catch { continue; /* listed in structured_data */ }
+    } catch {
+      // degraded-ok: json_ld holds the blocks that parse, as it always has; structured_data reads the page's live blocks and gives the reason, line and column of each that does not.
+      continue;
+    }
     // An answer nested thousands of levels deep cannot be written out again.
     if (nestsDeeper(block, NESTING_LIMIT)) {
       tooDeep = true;
@@ -193,6 +196,7 @@ export async function readStructuredData(page: PageText, limitsReached: string[]
     try {
       value = JSON.parse(text);
     } catch {
+      // degraded-ok: a block that is not valid JSON is this check's finding; it is counted in invalid_count and listed with parsed:false and its error.
       invalid++;
       // Positions count from the start of the block as it stands in the page. What
       // trim() took away (a byte order mark, say) is not the error.

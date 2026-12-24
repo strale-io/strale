@@ -57,11 +57,7 @@ export function decodeEntities(s: string): string {
 }
 
 export function resolveUrl(href: string, base: string): string {
-  try {
-    return new URL(href, base).href;
-  } catch {
-    return href;
-  }
+  return URL.canParse(href, base) ? new URL(href, base).href : href;
 }
 
 /** Position of the next quote of either kind, or -1. Stops at the first one. */
