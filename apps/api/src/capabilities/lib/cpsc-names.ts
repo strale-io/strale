@@ -1,24 +1,29 @@
 /**
- * Company names against the CPSC Recalls API.
+ * Company names in the CPSC recall register.
  *
- * The API compares one field at a time with SQL `LIKE '%value%'`: no word
- * boundaries, case-insensitive, accent-sensitive, and `%`, `_` and `[a-z]` work
- * as wildcards. A legal name sent as written therefore finds nothing, because
- * recalls are filed under short names ("IKEA recalls ..."). This is not how
- * openFDA matches (a phrase index), so the rules differ from its helper.
+ * The register has no company numbers. A company is there under its legal name
+ * ("Black & Decker (U.S.) Inc., of Towson, Md."), under a brand, or only in the
+ * title ("Black & Decker Recalls ..."). So both sides are brought to the same
+ * plain form and compared as whole names. A name that is only part of a longer
+ * one, or only words in a title, is another kind of match: "Carrier" makes air
+ * conditioners in 3 recalls and is a baby carrier in 70.
  *
- * Two steps: `likePattern` fetches every record that could hold the name, and
- * `names` decides on whole words which of them do.
+ * Shortening is done by position and by a list of descriptive words, but whether
+ * a shortened name may be searched for is decided by the register itself
+ * (`telling` in cpsc-match.ts), not by a list.
  */
 
+/** Legal forms. openFDA's list (lib/openfda-phrase.ts, PR 1292) covers part of these; one list is worth having once both are on main. */
 const LEGAL = new Set([
   "inc", "incorporated", "corp", "corporation", "co", "cos", "company", "companies", "llc", "lc", "ltd", "limited", "lp", "llp",
-  "plc", "gmbh", "mbh", "ag", "se", "sa", "sas", "sarl", "srl", "sl", "slu", "bv", "nv", "ab", "aktiebolag", "as", "asa", "aps",
+  "plc", "gmbh", "mbh", "ag", "se", "sa", "sas", "sarl", "srl", "spa", "sl", "slu", "bv", "nv", "ab", "aktiebolag", "as", "asa", "aps",
   "oy", "oyj", "kg", "kgaa", "ohg", "ev", "cie", "kk", "pty", "pte", "pvt", "sdn", "bhd", "spzoo", "zoo", "sro", "doo", "hf", "ehf",
-  "ltda", "cv", "jsc", "ooo", "tbk",
+  "ltda", "cv", "sadecv", "jsc", "ooo", "tbk", "pbc", "na",
 ]);
+/** Forms that stand before the name: AB Electrolux, Koninklijke Philips, PT Example, The Step2 Company. */
+const LEADING = new Set(["the", "ab", "pt", "koninklijke", "koninklijk", "ooo", "oy"]);
 
-/** What a company does or where it sits in a group. Dropped from the end for the shorter name. */
+/** What a company does or where it sits in a group. Dropped from the end for a shorter name. */
 const DESCRIPTIVE = new Set([
   "group", "holding", "holdings", "products", "product", "industries", "industry", "electronics", "appliances", "appliance", "home",
   "interactive", "operating", "operations", "services", "service", "international", "intl", "innovations", "innovation", "juvenile", "wholesale",
@@ -26,26 +31,15 @@ const DESCRIPTIVE = new Set([
   "worldwide", "global", "technologies", "technology", "systems", "solutions", "trading", "imports", "distribution", "distributors",
   "sales", "marketing", "consumer", "household", "sporting", "goods", "club", "sports", "furniture", "childrens", "son", "sons", "brothers", "bros",
   "partners", "associates", "ventures", "equipment", "supply", "commerce", "ecommerce", "division", "of", "for",
+  "usa", "us", "america", "canada", "uk", "europe", "sweden", "germany", "deutschland", "france", "italia", "italy", "japan", "china", "australia", "mexico", "asia",
+  "north", "south", "east", "west", "latin",
 ]);
 
-const REGIONS = new Set(["usa", "us", "america", "canada", "uk", "europe", "sweden", "germany", "deutschland", "france", "italia", "italy", "japan", "china", "australia", "mexico", "asia"]);
-
-/** Words that say too little to be searched on their own. */
-const EVERYDAY = new Set([
-  "the", "a", "an", "general", "american", "america", "national", "united", "universal", "standard", "first", "new", "north", "south", "east", "west",
-  "great", "best", "big", "little", "baby", "kids", "child", "children", "childrens", "family", "home", "house", "outdoor", "indoor", "sport",
-  "sports", "garden", "kitchen", "power", "electric", "light", "lighting", "fire", "water", "safety", "classic", "pacific", "atlantic", "northern",
-  "southern", "eastern", "western", "central", "star", "sun", "blue", "red", "black", "white", "green", "gold", "golden", "silver", "royal", "premier",
-  "superior", "quality", "advanced", "modern", "summer", "winter", "world", "global", "international", "creative", "innovative", "smart", "super", "toy", "toys",
-  "bike", "bicycle", "tool", "tools", "furniture", "design", "designs", "direct", "discount", "fashion", "health", "natural", "nature", "consumer", "recall", "recalls", "bank",
-]);
+/** "U.S.A.", "Home": left over when a list of names is cut at its commas, and no company's name. */
+export const isDescriptive = (name: string): boolean => DESCRIPTIVE.has(name) || LEGAL.has(name);
 
 const LETTERS: Record<string, string> = { ø: "o", æ: "ae", œ: "oe", ß: "ss", ł: "l", đ: "d", ð: "d", þ: "th", ı: "i" };
 const UMLAUTS: Record<string, string> = { ä: "ae", ö: "oe", ü: "ue", å: "aa", ø: "oe" };
-/** Letter ranges in the source's own sort order, so that "Nestle" finds "Nestlé". */
-const ANY_ACCENT: Record<string, string> = {
-  a: "[a-å]", c: "[c-ç]", e: "[e-ë]", i: "[i-ï]", n: "[n-ñ]", o: "[o-öø]", s: "[s-š]", u: "[u-ü]", y: "[y-ÿ]", z: "[z-ž]",
-};
 
 /** Words in plain lower-case letters. "&" and "and" are both left out, and an apostrophe joins: Kohl's is "kohls". */
 export function words(text: string): string[] {
@@ -57,111 +51,113 @@ export function words(text: string): string[] {
   return (plain.match(/[a-z0-9]+/g) ?? []).filter((w) => w !== "and");
 }
 
+/** Letters with no Latin form. Left out silently they would turn one name into another. */
+export const foreignLetters = (text: string): string =>
+  (text.normalize("NFKD").toLowerCase().replace(/[øæœßłđðþı]/g, "").match(/[\p{L}\p{N}]/gu) ?? []).filter((c) => !/[a-z0-9]/.test(c)).join("");
+
+const bare = (word: string) => words(word).join("");
+/** "A/S" is one, "A&S" is a name. */
+const isLegal = (word: string) => !word.includes("&") && LEGAL.has(bare(word));
+const isJoiner = (word: string) => bare(word) === "";
+const last = <T>(list: T[]): T => list[list.length - 1];
+
+const OTHER_NAME = /[\s,(;-]+(?:dba|d\/b\/a|d\.b\.a\.?|doing business as|trading as|a\/k\/a|also known as|f\/k\/a|formerly known as|formerly)[\s:]+/i;
+const LEGAL_WORD = String.raw`\b(?:inc|incorporated|corp|corporation|co|company|llc|ltd|limited|lp|llp|plc|gmbh|ag|sa|bv|ab)\b[.,]*`;
+
+/** The name without what follows it: a town, an address, "a Delaware corporation", brackets. */
+function nameOnly(text: string): string {
+  const cut = [
+    // "Polaris Industries Inc., Medina, Minn.", without the usual "of"
+    new RegExp(`(?<=${LEGAL_WORD}),\\s*[^,]+,\\s*[\\p{L}. ]+$`, "iu"),
+    /[,;]\s*(?:of|located in|based in)\s+\S.*$/i,
+    /[,;(-]\s*an?\s+\p{L}.*$/iu,
+    /\s+an?\s+(?:[\p{L}-]+\s+){0,3}(?:division|subsidiary|brand|unit)\b.*$/iu,
+    new RegExp(`(?<=${LEGAL_WORD})\\s+(?:of\\s|located\\s|\\d).*$`, "i"),
+    /,\s*(?:\d|p\.?\s?o\.?\s+box).*$/i,
+    /\s+of\s+[^,]+,\s*(?!(?:inc|llc|ltd|corp|co|n\.?a)\b)[^,]+$/i,
+  ].reduce((rest, tail) => (bare(rest.replace(tail, "")) ? rest.replace(tail, "") : rest), text.replace(/\s+of\s+\p{Lu}[^,]*,\s*\p{Lu}{2}\b/gu, ""));
+  const open = cut.replace(/\([^)]*\)?/g, " ");
+  return bare(open) ? open : cut;
+}
+
+export interface CompanyName {
+  /** The name as a whole, in plain letters without its legal form. More than one for "X LLC dba Y". */
+  full: string[];
+  /** Shorter names it may also go by, the longest first: "Polaris" for "Polaris Industries". */
+  shorter: string[];
+}
+
+/** Also gives how each name is written, for the answer. */
+export function readCompany(raw: string): CompanyName & { shown: Map<string, string> } {
+  const text = raw.normalize("NFC").replace(/[\u0000-\u001f"“”„«»]/g, " ").replace(/\s+/g, " ").trim();
+  const full: string[] = [], shorter: string[] = [], shown = new Map<string, string>();
+  const add = (to: string[], list: string[]) => {
+    const written = list.join(" ").replace(/^[\s,.;:&+-]+|[\s,;:&+-]+$/g, "");
+    for (const key of spellings(written)) {
+      if (key.length < 2 || shown.has(key)) continue;
+      shown.set(key, written);
+      to.push(key);
+    }
+  };
+  // One entry can list several companies: "Airwell of France; CNA of Wood Dale, Ill.; Danby of Ontario, Canada".
+  const parts = text.split(";").flatMap((entry) => {
+    const [first, ...others] = entry.split(OTHER_NAME).map(nameOnly);
+    // After "dba" several brands can follow: "dba Yitahome, Uforic and ModFusion".
+    return [first, ...others.flatMap((o) => (o.includes(",") ? [o, ...o.split(/,|\band\b/i)] : [o]))];
+  }).filter((p) => bare(p));
+  const short: string[][] = [];
+  for (const part of parts) {
+    let list = part.replace(/\b(\p{L}\.)\s+(?=\p{L}\.)/gu, "$1").replace(/\bsp\.?\s*z\s*\.?\s*o\.?\s*o\.?$/i, "").split(/\s+/).filter(Boolean);
+    while (list.length > 1 && (LEADING.has(bare(list[0])) || isJoiner(list[0])) && list.slice(1).some((w) => !isLegal(w) && !isJoiner(w))) list = list.slice(1);
+    const inside = list.findIndex((w, i) => i > 0 && isLegal(w) && !(list[i - 1] === "&" || isLegal(list[i - 1])));
+    while (list.length > 1 && (isLegal(last(list)) || isJoiner(last(list)))) list = list.slice(0, -1);
+    if (list.every(isLegal)) continue;
+    add(full, list);
+    for (let rest = list; rest.length > 1 && (DESCRIPTIVE.has(bare(last(rest))) || isLegal(last(rest)) || isJoiner(last(rest)));) {
+      rest = rest.slice(0, -1);
+      if (!isJoiner(last(rest)) && !["of", "for"].includes(bare(last(rest)))) short.push(rest);
+    }
+    // "Airwell of France", which can also be all of a name: "Creative Education of Canada"
+    const of = list.findIndex((w, i) => i > 0 && /^of$/i.test(w) && /^\p{Lu}/u.test(list[i + 1] ?? ""));
+    if (of > 0) short.push(list.slice(0, of));
+    // "Robert Bosch GmbH Power Tools", "Example Motor Corporation, U.S.A.", "Example, New York, NY 10001"
+    if (inside > 0 && inside < list.length) short.push(list.slice(0, inside));
+    if (/,\s*(?:\p{Lu}{2}|\p{Lu}\p{Ll}+\.?)(?:\s+\d{5}(?:-\d{4})?)?$/u.test(part)) short.push(part.split(",")[0].split(/\s+/));
+  }
+  // "Recreational Equipment Inc. (REI)"
+  for (const [, initials] of text.matchAll(/\((\p{Lu}[\p{Lu}&]{1,6})\)/gu)) {
+    if (!DESCRIPTIVE.has(bare(initials)) && !isLegal(initials)) add(full, [initials]);
+  }
+  for (const list of short) add(shorter, list);
+  return { full, shorter, shown };
+}
+
 /** The name in letters and digits only, with ä also written ae, as US records do either way. */
 export function spellings(name: string): string[] {
   const german = name.normalize("NFC").toLowerCase().replace(/[äöüåø]/g, (c) => UMLAUTS[c]);
   return [...new Set([words(name).join(""), words(german).join("")])].filter(Boolean);
 }
 
-/**
- * Whether the text holds the name as whole words. Spacing and punctuation make
- * no difference ("Fisher-Price", "FisherPrice"), nor does a final s ("IKEA's").
- */
-export function holds(text: string, wanted: string[]): boolean {
-  const tokens = words(text);
-  const longest = Math.max(...wanted.map((w) => w.length)) + 1;
-  for (let start = 0; start < tokens.length; start++) {
-    let run = "";
-    for (let end = start; end < tokens.length && run.length < longest; end++) {
-      run += tokens[end];
-      if (wanted.some((w) => run === w || run === `${w}s`)) return true;
+/** A text as plain words with a space on both sides of each, for `finder`. */
+export const plainText = (text: string): string => ` ${words(text).join(" ")} `;
+
+/** Finds a name as whole words in a plain text, whatever the spacing, and with or without a final s ("IKEA's"). */
+export const finder = (name: string): RegExp => new RegExp(` ${[...name].join(" ?")}s? `);
+
+/** The companies a title names: "X Recalls ...", "... Recalled by X Due to ...", and as shops "... Sold Exclusively at X". */
+export function titleCompanies(title: string): { by: string[]; soldBy: string[] } {
+  const by: string[] = [], soldBy: string[] = [];
+  const add = (to: string[], text: string) => {
+    for (const part of new Set([text, ...text.split(/\s*,\s*(?:and\s+)?/i)])) {
+      const name = part.replace(/\s+(?:voluntarily|expands?|re-?announces?|announces?|issues?|also)\s*$/i, "").trim();
+      if (name) to.push(name);
     }
+  };
+  const cpsc = /^(?:the\s+)?(?:u\.?s\.?\s+)?cpsc(?:\s*,\s*|\s+and\s+)(.+?)\s+(?:re-?)?(?:announces?|urges?|issues?|warns?|cites?|recalls?)\b/i.exec(title);
+  const lead = cpsc ?? /^(.+?)\s+recalls?\b/i.exec(title);
+  if (lead) add(by, lead[1]);
+  for (const [, sold, name] of title.matchAll(/\b(by|(?:sold|available)(?:\s+(?:exclusively|only|online))*\s+(?:at|on|through|by))\s+(.+?)(?=\s+(?:due|because|for|after|with|following|to|in|and\s+sold|sold)\b|\s*[;(]|$)/gi)) {
+    add(/^by$/i.test(sold) ? by : soldBy, name);
   }
-  return false;
-}
-
-/** One character of a pattern. ä can be written a or ae in the register, so it becomes a gap. */
-function letter(char: string): string {
-  const plain = /[äöüåøæœßłđðþı]/.test(char) ? "" : char.normalize("NFKD").replace(/\p{M}/gu, "");
-  return /^[a-z0-9]$/.test(plain) ? (ANY_ACCENT[plain] ?? plain) : "%";
-}
-
-/** The value to send for a name or phrase: a LIKE pattern that finds every record `holds` could accept. */
-export function likePattern(phrase: string): string {
-  // With gaps between them, the letters of "3M" or "AT&T" are in most of the register.
-  if (words(phrase).join("").length <= 4) {
-    return phrase.normalize("NFC").toLowerCase().trim().replace(/[®™©]/g, "").replace(/&(?:amp|#38);/g, "&")
-      .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")
-      .replace(/[^\p{L}\p{N}]+|[\p{L}\p{N}]/gu, (c) => (/[\p{L}\p{N}]/u.test(c) ? letter(c) : c.includes("&") ? "%&%" : /['’‘ʼ`´]/.test(c) ? "%" : "[^a-z0-9]"));
-  }
-  const spaced = phrase.normalize("NFC")
-    .replace(/&(?:amp|#38);/gi, "&").replace(/[®™©]/g, " ")
-    // "SharkNinja" is also written "Shark Ninja", and "Kids2" "Kids 2".
-    .replace(/(\p{Ll})(?=\p{Lu})/gu, "$1 ").replace(/(\p{L})(?=\d)|(\d)(?=\p{L})/gu, "$1$2 ")
-    // "JCPenney", "JC Penney" and "J.C. Penney" are one shop.
-    .replace(/(\p{Lu})(?=\p{Lu}+\p{Ll})/gu, "$1 ")
-    .replace(/(?<![\p{L}\p{N}])(\p{Lu}{2,3}|\p{L}{2})(?![\p{L}\p{N}])/gu, (w, _g, at: number, all: string) =>
-      words(all).length > 1 ? [...w].join(" ") : w)
-    .toLowerCase().replace(/walmart|kmart/g, (w) => w.replace("mart", " mart"))
-    .replace(/(^|[^\p{L}\p{N}])and(?=$|[^\p{L}\p{N}])/gu, "$1 ")
-    // "Kohls" is also written "Kohl's".
-    .replace(/(\p{L}{3})s(?=$|[^\p{L}\p{N}])/gu, "$1 s");
-  return [...spaced].map(letter).join("").replace(/%+/g, "%").replace(/^%|%$/g, "");
-}
-
-const COMPASS = /^(?:north|south|latin)$/i;
-const bare = (word: string) => words(word).join("");
-const isLegal = (word: string) => LEGAL.has(bare(word)) || /^s\.?p\.?a\.?,?$/i.test(word) && !/^spa,?$|^Spa,?$/.test(word);
-const isJoiner = (word: string) => /^(?:&|\+|and|-|,)$/i.test(word);
-
-/** "US" at the end is a country, except in "Toys R Us". */
-function isRegion(list: string[]): boolean {
-  const last = bare(list[list.length - 1]);
-  return REGIONS.has(last) && !(last === "us" && list.length > 1 && bare(list[list.length - 2]).length === 1);
-}
-
-function trimmed(list: string[], drop: (list: string[]) => boolean): string[] {
-  let kept = list;
-  while (kept.length > 1 && (isJoiner(kept[kept.length - 1]) || drop(kept))) kept = kept.slice(0, -1);
-  return kept;
-}
-
-const shown = (list: string[]) => list.join(" ").replace(/^[\s,.;:-]+|[\s,;:-]+$/g, "");
-
-/**
- * The names to look for: the company without its legal form, and a shorter one
- * without "Group", "Products", "North America" and the like when what is left
- * still says something ("Polaris Industries Inc." gives both "Polaris
- * Industries" and "Polaris"). The shorter name comes last and is always the
- * start of the first, so one pattern covers both.
- */
-export function companyNames(raw: string): string[] {
-  let name = raw.normalize("NFC").replace(/[\u0000-\u001f"“”„«»]/g, " ")
-    // CPSC's own style: "Acme Co., Ltd., dba BRAND, of China".
-    .replace(/,\s*of\s+\p{Lu}.*$/u, "")
-    .replace(/(\b(?:inc|llc|ltd|corp|co)\b\.?)\s+of\s+\p{Lu}.*$/iu, "$1")
-    .replace(/\s+/g, " ").trim();
-  const trade = name.split(/[,\s]+(?:dba|d\/b\/a|doing business as)\s+/i);
-  if (trade.length > 1 && bare(trade[trade.length - 1])) name = trade[trade.length - 1];
-  const open = name.replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
-  if (bare(open)) name = open;
-  name = name.replace(/\bsp\.?\s*z\s*\.?\s*o\.?\s*o\.?$/i, "").replace(/\b(\p{L}\.)\s+(?=\p{L}\.)/gu, "$1");
-
-  let list = name.split(" ").filter(Boolean);
-  if (list.length > 1 && /^the$/i.test(list[0])) list = list.slice(1);
-  // The legal form can also stand before the country: "Yamaha Motor Corporation, U.S.A."
-  list = trimmed(list, (l) => isLegal(l[l.length - 1]) || (l.length > 2 && isRegion(l) && isLegal(l[l.length - 2])));
-  const full = shown(list);
-
-  let shorter = full;
-  for (let rest = list; rest.length > 1;) {
-    const last = rest[rest.length - 1];
-    if (!isRegion(rest) && !isLegal(last) && !DESCRIPTIVE.has(bare(last)) && !isJoiner(last) && !COMPASS.test(last)) break;
-    rest = rest.slice(0, -1);
-    const end = rest[rest.length - 1];
-    if (isJoiner(end) || COMPASS.test(end) || /^(?:of|for)$/i.test(end)) continue;
-    const telling = rest.map(bare).filter((w) => w && !EVERYDAY.has(w) && !DESCRIPTIVE.has(w) && !LEGAL.has(w));
-    if (telling.join("").length >= 2) shorter = shown(rest);
-  }
-  return bare(shorter) && bare(shorter) !== bare(full) ? [full, shorter] : [full];
+  return { by, soldBy };
 }

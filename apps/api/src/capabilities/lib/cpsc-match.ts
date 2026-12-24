@@ -1,0 +1,117 @@
+/**
+ * Which recalls are a company's, and how surely.
+ *
+ * - `company`: the recall names a company with exactly this name, as
+ *   manufacturer, importer, distributor or seller, or in the title as the one
+ *   recalling ("IKEA Recalls ...") or selling ("... Sold at IKEA").
+ * - `similar_name`: it names a company with a longer name that holds this one
+ *   ("Black & Decker" for "Black"), or a shorter one ("Polaris" for "Polaris
+ *   Industries"). That can be the same group or another company.
+ * - `title_only`: the words are in the title, not as a company.
+ * - `sales_information`: they are in the text on where it was sold.
+ */
+import { finder, plainText, readCompany, spellings, type CompanyName } from "./cpsc-names.js";
+import type { Recall } from "./cpsc-register.js";
+
+export const KINDS = ["company", "similar_name", "title_only", "sales_information"] as const;
+export type Kind = (typeof KINDS)[number];
+export interface CompanyMatch {
+  match: Kind;
+  /** The searched name the recall holds. */
+  name: string;
+  /** manufacturer, importer, distributor, seller, title, title_as_seller ("... Sold at X") or sales_information. */
+  named_in: string[];
+  /** The company as the recall lists it. */
+  as_listed: string | null;
+}
+export interface Search {
+  /** The names searched for, as written. */
+  searched: string[];
+  matches: Map<Recall, CompanyMatch>;
+}
+
+const same = (a: string, b: string) => a === b || a === `${b}s` || b === `${a}s`;
+const meets = (a: string[], b: string[]) => a.find((x) => b.some((y) => same(x, y)));
+
+/** Names that read as an everyday word (A&S, On) are only compared with whole company names. */
+const EVERYDAY = new Set(["as", "at", "by", "in", "is", "it", "of", "on", "or", "to", "no", "all", "for", "from", "the", "with"]);
+
+/**
+ * How far a shortened name can be trusted, by the register itself. `known`: a
+ * recall names a company with just this name. `telling`: the titles that hold it
+ * mostly hold it as a company, so it also counts as part of a longer name or in
+ * a title. "Polaris" is telling; "Carrier" is known, but mostly a baby carrier.
+ */
+function weigh(name: string, recalls: Recall[]): "telling" | "known" | null {
+  const inText = finder(name);
+  let asCompany = 0, asWords = 0;
+  for (const r of recalls) {
+    if ([...r.titleNames, ...r.titleSellers].some((c) => meets([name], c.full)) || r.parties.some((p) => meets([name], p.company.full))) asCompany++;
+    else if (inText.test(r.titleText)) asWords++;
+  }
+  return asCompany === 0 ? null : asWords <= asCompany ? "telling" : "known";
+}
+
+/** The words of `written` that make up the name: "STIHL" in "ANDREAS STIHL". */
+function partOf(written: string, name: string): string | undefined {
+  const list = written.split(/\s+/);
+  return list.flatMap((_, i) => list.slice(i).map((_, n) => list.slice(i, i + n + 1).join(" "))).find((part) => spellings(part).includes(name));
+}
+
+/** Null when the name holds nothing but legal forms ("Inc.", "LLC"). */
+export function searchCompany(raw: string, recalls: Recall[]): Search | null {
+  const { full, shorter, shown } = readCompany(raw);
+  if (full.length === 0) return null;
+  const short = new Map<string, "telling" | "known">();
+  const weighed = (names: string[]) => names.forEach((n) => {
+    const weight = weigh(n, recalls);
+    if (weight) short.set(n, weight);
+  });
+  weighed(shorter);
+  let matches = find(full, short, recalls, shown);
+  // Shorter names that the register shows, not the wording: "STIHL Recalls ..." on a recall that lists Andreas Stihl AG & Co. KG,
+  // or, with nothing found at all, the name without its first word.
+  const more = matches.size > 0
+    ? [...matches].filter(([, m]) => m.match === "company" || m.match === "similar_name").flatMap(([r]) => r.titleNames.flatMap((c) => c.full)).filter((k) => full.some((f) => finder(k).test(plainText(shown.get(f)!))))
+    : full.flatMap((f) => readCompany(shown.get(f)!.split(/\s+/).slice(1).join(" ")).full).filter((k) => k.length >= 4);
+  const before = short.size;
+  weighed([...new Set(more)].filter((k) => ![...shown.keys()].some((s) => same(s, k))));
+  if (short.size > before) {
+    for (const k of short.keys()) if (!shown.has(k)) shown.set(k, full.map((f) => partOf(shown.get(f)!, k)).find(Boolean) ?? k);
+    matches = find(full, short, recalls, shown);
+  }
+  return { searched: [...new Set([...full, ...short.keys()].map((k) => shown.get(k)!))], matches };
+}
+
+function find(full: string[], short: Map<string, "telling" | "known">, recalls: Recall[], shown: Map<string, string>): Map<Recall, CompanyMatch> {
+  const known = [...short.keys()];
+  const telling = known.filter((n) => short.get(n) === "telling");
+  const loose = [...full, ...telling].filter((n) => !EVERYDAY.has(n)).map((name) => ({ name, inText: finder(name) }));
+  const heldBy = (text: string) => loose.find((l) => l.inText.test(text))?.name;
+  const out = new Map<Recall, CompanyMatch>();
+  for (const r of recalls) {
+    let best: number = KINDS.length, name = "", as: string | null = null;
+    const where: string[] = [];
+    const found = (kind: Kind, key: string, place: string, listed: string | null) => {
+      const level = KINDS.indexOf(kind);
+      if (!where.includes(place)) where.push(place);
+      if (level < best) [best, name, as] = [level, key, listed];
+      else if (level === best) as ??= listed;
+    };
+    const compare = (company: CompanyName, place: string, listed: string | null, text: string | null) => {
+      const exact = meets(full, company.full);
+      if (exact) return found("company", exact, place, listed);
+      const similar = meets(full, company.shorter) ?? meets(known, company.full) ?? meets(telling, company.shorter) ?? (text === null ? undefined : heldBy(text));
+      if (similar) found("similar_name", similar, place, listed);
+    };
+    for (const p of r.parties) compare(p.company, p.role, p.name, p.text);
+    for (const c of r.titleNames) compare(c, "title", null, null);
+    for (const c of r.titleSellers) compare(c, "title_as_seller", null, null);
+    const inTitle = heldBy(r.titleText);
+    if (inTitle) found("title_only", inTitle, "title", null);
+    const inSales = heldBy(r.sales);
+    if (inSales) found("sales_information", inSales, "sales_information", null);
+    if (best < KINDS.length) out.set(r, { match: KINDS[best], name: shown.get(name)!, named_in: where, as_listed: as });
+  }
+  return out;
+}

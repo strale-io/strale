@@ -1,0 +1,203 @@
+/**
+ * The CPSC recall register, read whole and searched here.
+ *
+ * The CPSC's API can only be asked one field at a time, with SQL `LIKE` and no
+ * word boundaries, and a question it has not had lately takes it 2 to 25
+ * seconds. Company names need five fields and several spellings, so a remote
+ * search was slow and still missed names. The register is small: 10,144 recalls
+ * on 2026-12-23, 28 MB, or 6 MB on the wire. So one copy is read per process, on
+ * the first call or health check and not at boot, and shared by all calls. Only
+ * the fields that are matched on or returned are kept.
+ *
+ * A copy that is incomplete, garbled or too old is never searched: the call
+ * fails uncharged. The register changes about weekly.
+ */
+import { logWarn } from "../../lib/log.js";
+import { readJsonWithLimit, ResourceLimitError } from "../../lib/resource-limits.js";
+import { UpstreamUnavailableError } from "../../lib/upstream-result.js";
+import { STRALE_REGISTRY_USER_AGENT } from "../../lib/user-agent.js";
+import { isDescriptive, plainText, readCompany, titleCompanies, type CompanyName } from "./cpsc-names.js";
+
+const API = "https://www.saferproducts.gov/RestWebServices/Recall";
+const SOURCE = "CPSC Recalls API";
+/** Four parts, side by side: 2 to 6 seconds each when the source has not answered them lately, against 10 or more for the whole. */
+const PARTS: ReadonlyArray<readonly [from: string, to: string]> = [
+  ["1900-01-01", "1999-12-31"], ["2000-01-01", "2009-12-31"], ["2010-01-01", "2016-12-31"], ["2017-01-01", ""],
+];
+const MAX_PART_BYTES = 48 * 1024 * 1024;
+const LOAD_MS = 60_000;
+/** What a caller waits for a first copy. The reading goes on, so a later call finds it. A paid synchronous call has 15 seconds in all. */
+const WAIT_MS = 11_000;
+const HOUR = 3_600_000;
+const REFRESH_AFTER_MS = 12 * HOUR;
+const RETRY_AFTER_MS = 10 * 60_000;
+const TOO_OLD_MS = 48 * HOUR;
+/** 10,144 recalls on 2026-12-23, and it only grows. The smallest part holds 1,712, so a missing part shows. */
+const FEWEST = 10_000;
+/** The CPSC publishes every week. */
+const NEWEST_WITHIN_DAYS = 45;
+
+export type Role = "manufacturer" | "importer" | "distributor" | "seller";
+export interface Party { role: Role; name: string; company: CompanyName; text: string }
+export interface Recall {
+  id: number;
+  number: string | null;
+  date: string | null;
+  title: string;
+  description: string | null;
+  hazard: string | null;
+  url: string | null;
+  products: Array<{ name: string | null; model: string | null; units: string | null }>;
+  parties: Party[];
+  /** The title in plain words. */
+  titleText: string;
+  /** Companies the title names as recalling or making the product. */
+  titleNames: CompanyName[];
+  /** Companies the title names as where it was sold. */
+  titleSellers: CompanyName[];
+  /** "Target stores nationwide from May 2024 ..." in plain words. */
+  sales: string;
+}
+export interface Register { recalls: Recall[]; readAt: number; newest: string }
+
+const bad = (detail: string, cause?: unknown) => new UpstreamUnavailableError(SOURCE, detail, { cause });
+
+/** V8 keeps the whole string alive for a cut one, so a cut text is copied. */
+const cut = (text: string, max: number) => (text.length > max ? Buffer.from(text.slice(0, max)).toString() : text);
+const str = (value: unknown): string | null => (typeof value === "string" && value.trim() ? value.trim() : null);
+const names = (value: unknown): string[] =>
+  (Array.isArray(value) ? value : []).map((v) => str((v as { Name?: unknown } | null)?.Name)).filter((n): n is string => n !== null);
+const companies = (list: string[]): CompanyName[] => list.map(readCompany).map(({ full, shorter }) => ({ full, shorter })).filter((c) => c.full.some((n) => !isDescriptive(n)));
+
+/** `Retailers` holds sales text and, since late 2026, the company itself. */
+const isSalesText = (entry: string) =>
+  /^sold\b|\b(?:stores?|online|nationwide|dealers?|retailers?|websites?|catalogs?)\b|\bfrom \w+ (?:\d{1,2}, )?\d{4}|\bfor (?:about|between|up to)\b|\$\d/i.test(entry)
+  || !/,\s*of\s+\p{Lu}|\b(?:dba|d\/b\/a|inc|llc|ltd|corp|co)\b/iu.test(entry);
+
+export function readRecall(raw: Record<string, unknown>): Recall {
+  const title = str(raw.Title);
+  // The source's own failures arrive as HTTP 200 with a record: RecallID 0 and the error text as the title.
+  if (!Number.isInteger(raw.RecallID) || (raw.RecallID as number) <= 0 || !title) throw bad("a record came without its number or title");
+  const sellers = names(raw.Retailers);
+  const party = (role: Role) => (name: string): Party => {
+    const read = readCompany(name);
+    return { role, name, company: { full: read.full, shorter: read.shorter }, text: [...read.shown.values()].map(plainText).join("|") };
+  };
+  const date = str(raw.RecallDate);
+  const description = str(raw.Description);
+  const [hazard] = names(raw.Hazards);
+  return {
+    id: raw.RecallID as number,
+    number: str(raw.RecallNumber),
+    date: date && /^\d{4}-\d{2}-\d{2}/.test(date) ? date : null,
+    title,
+    description: description && cut(description, 500),
+    hazard: hazard ? cut(hazard, 300) : null,
+    url: str(raw.URL),
+    products: (Array.isArray(raw.Products) ? raw.Products : []).map((p: Record<string, unknown> | null) => ({ name: str(p?.Name), model: str(p?.Model), units: str(p?.NumberOfUnits) })),
+    parties: [
+      ...names(raw.Manufacturers).map(party("manufacturer")),
+      ...names(raw.Importers).map(party("importer")),
+      ...names(raw.Distributors).map(party("distributor")),
+      ...sellers.filter((s) => !isSalesText(s)).map(party("seller")),
+    ],
+    titleText: plainText(title),
+    titleNames: companies(titleCompanies(title).by),
+    titleSellers: companies(titleCompanies(title).soldBy),
+    sales: sellers.filter(isSalesText).map(plainText).join("|"),
+  };
+}
+
+async function readPart([from, to]: readonly [string, string], deadline: AbortSignal): Promise<{ recalls: Recall[]; published: string }> {
+  const query = new URLSearchParams({ format: "json", RecallDateStart: from, ...(to ? { RecallDateEnd: to } : {}) });
+  const response = await fetch(`${API}?${query}`, {
+    headers: { Accept: "application/json", "User-Agent": STRALE_REGISTRY_USER_AGENT },
+    signal: deadline,
+  });
+  if (!response.ok) throw new UpstreamUnavailableError(SOURCE, `HTTP ${response.status}`, { code: `HTTP ${response.status}` });
+  const data = await readJsonWithLimit<unknown>(response, MAX_PART_BYTES);
+  if (!Array.isArray(data)) throw bad("the reply was not a list of recalls");
+  const recalls: Recall[] = [];
+  let published = "";
+  for (let i = 0; i < data.length; i++) {
+    const raw = (data[i] ?? {}) as Record<string, unknown>;
+    recalls.push(readRecall(raw));
+    const day = (str(raw.LastPublishDate) ?? "").slice(0, 10);
+    if (day > published) published = day;
+    data[i] = null;
+    // Other calls are served by this process too.
+    if (i % 200 === 199) await new Promise((next) => setImmediate(next));
+  }
+  return { recalls, published };
+}
+
+/** Whether this can be the whole register, so that a name that is not in it can be called not found. */
+export function checkRegister(recalls: Recall[], newest: string, now: number, previous: number): void {
+  if (new Set(recalls.map((r) => r.id)).size !== recalls.length) throw bad("the same recall came twice");
+  if (recalls.length < Math.max(FEWEST, previous - 50)) throw bad(`only ${recalls.length} recalls came, fewer than the register holds`);
+  const age = (now - Date.parse(newest)) / (24 * HOUR);
+  if (!(age <= NEWEST_WITHIN_DAYS)) throw bad(`its newest entry is dated ${newest || "nothing"}`);
+  // A renamed or emptied field would turn every company search into "none found".
+  const share = (has: (r: Recall) => boolean) => recalls.filter(has).length / recalls.length;
+  if (
+    share((r) => r.parties.some((p) => p.role !== "seller")) < 0.9 || share((r) => r.titleNames.length > 0) < 0.7
+    || share((r) => r.sales !== "") < 0.6 || share((r) => r.date !== null) < 0.99
+  ) {
+    throw bad("its records came without the names of companies, or without dates");
+  }
+}
+
+let register: Register | null = null;
+let loading: Promise<Register> | null = null;
+let triedAt = 0;
+
+async function load(): Promise<Register> {
+  const deadline = AbortSignal.timeout(LOAD_MS);
+  try {
+    const parts = await Promise.all(PARTS.map((part) => readPart(part, deadline)));
+    const recalls = parts.flatMap((p) => p.recalls);
+    const newest = parts.map((p) => p.published).sort()[parts.length - 1];
+    const now = Date.now();
+    checkRegister(recalls, newest, now, register?.recalls.length ?? 0);
+    return { recalls, readAt: now, newest };
+  } catch (err) {
+    if (err instanceof UpstreamUnavailableError) throw err;
+    if (err instanceof SyntaxError) throw bad("the reply was not JSON", err);
+    if (err instanceof ResourceLimitError) throw bad("a reply was larger than the whole register", err);
+    throw bad((err as Error | null)?.name === "TimeoutError" ? "timeout" : "the register could not be read", err);
+  }
+}
+
+/** One reading at a time, shared by every call that needs it. */
+function reload(): Promise<Register> {
+  loading ??= load().then((fresh) => (register = fresh)).finally(() => { loading = null; });
+  return loading;
+}
+
+export async function getRegister(): Promise<Register> {
+  const now = Date.now();
+  if (register && now - register.readAt < TOO_OLD_MS) {
+    if (now - register.readAt > REFRESH_AFTER_MS && now - triedAt > RETRY_AFTER_MS) {
+      triedAt = now;
+      reload().catch((err) => logWarn("cpsc-register-refresh-failed", "The CPSC register could not be refreshed; the copy in use stays until it is 48 hours old", {
+        err: err instanceof Error ? err.message : String(err), read_at: new Date(register!.readAt).toISOString(),
+      }));
+    }
+    return register;
+  }
+  const reading = reload();
+  reading.catch(() => {}); // The wait below can end first.
+  let timer: NodeJS.Timeout | undefined;
+  const patience = new Promise<never>((_, reject) => {
+    // Not retried within the call: a second wait would not fit in its time.
+    timer = setTimeout(() => reject(new UpstreamUnavailableError(SOURCE, "its register is still being read; send the call again in a minute", { retryable: false })), WAIT_MS);
+  });
+  return Promise.race([reading, patience]).finally(() => clearTimeout(timer));
+}
+
+/** For tests: forget the copy. */
+export function resetRegister(): void {
+  register = null;
+  loading = null;
+  triedAt = 0;
+}
