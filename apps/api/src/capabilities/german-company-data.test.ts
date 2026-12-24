@@ -128,4 +128,23 @@ describe("pickByName", () => {
     const rationalAg = cand({ company_id: "DE-HRB-D2601-2001", name: "RATIONAL Aktiengesellschaft Großküchentechnik" });
     expect(pickByName("RATIONAL Aktiengesellschaft", [rationalAg]).company_id).toBe("DE-HRB-D2601-2001");
   });
+
+  describe("a name with its register number beside it", () => {
+    const siemens = cand({ company_id: "DE-HRB-D2601-6684", name: "Siemens Aktiengesellschaft", register_number: "6684" });
+    const other = cand({ company_id: "DE-HRB-D2601-9999", name: "Siemens Aktiengesellschaft", register_number: "9999" });
+
+    it.each(["HRB 6684 Siemens Aktiengesellschaft", "Siemens Aktiengesellschaft HRB 6684", "Siemens Aktiengesellschaft, HRB 6684, Amtsgericht München"])(
+      "is found by the name, and the number decides between two: %s", (typed) => {
+        expect(pickByName(typed, [other, siemens]).company_id).toBe(siemens.company_id);
+      });
+
+    it("is refused when no company of that name has that number", () => {
+      expect(() => pickByName("HRB 1234 Siemens Aktiengesellschaft", [siemens])).toThrow(/^No confident German registry match .* HRB 1234\./);
+      expect(() => pickByName("HRA 6684 Siemens Aktiengesellschaft", [siemens])).toThrow(/HRA 6684\./);
+    });
+
+    it("is refused when the number fits and the name does not", () => {
+      expect(() => pickByName("HRB 6684 Beispiel Handel", [siemens])).toThrow(/^No confident German registry match/);
+    });
+  });
 });

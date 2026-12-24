@@ -1,0 +1,1421 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "70d4742ef80926297b9af2194856e58dada0cc3f"
+  },
+  "at": "2026-12-24T09:36:15.828Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/m/rec.json"
+  },
+  "summary": {
+    "before_code": "70d4742e",
+    "before_passed": 96,
+    "before_failed": 130,
+    "before_failed_because_a_text_without_a_name_was_screened": 30,
+    "after_passed": 2790,
+    "after_failed": 0,
+    "wide_files": 168,
+    "wide_passed": 9472,
+    "wide_failed": 0,
+    "wide_skipped": 4
+  },
+  "topic": "unconfirmed-screening-name-review-4",
+  "raw": {
+    "columns": "passed, failed, skipped",
+    "note": "src/capabilities/upstream-failure-replay-unrecorded.test.ts was run again by itself: the run of all files recorded no result for 121 of its 1239 tests",
+    "before": {
+      "src/capabilities/risk-narrative-generate.unrun-checks.test.ts": [
+        61,
+        19,
+        0
+      ],
+      "src/routes/bundle-name-gap.billing.integration.test.ts": [
+        35,
+        111,
+        0
+      ]
+    },
+    "before_failed_tests": [
+      [
+        "is never passed and never no risk, with the model",
+        "AssertionError: expected [ { …(4) } ] to deeply equal [ { …(4) } ]"
+      ],
+      [
+        "is never passed and never no risk, without it",
+        "AssertionError: expected [ { …(4) } ] to deeply equal [ { …(4) } ]"
+      ],
+      [
+        "is said in the model's answer",
+        "AssertionError: expected [ { …(4) } ] to deeply equal [ ObjectContaining{…}, { …(4) } ]"
+      ],
+      [
+        "is said in the assessment without a model, also when every check answered",
+        "AssertionError: expected { risk_level: 'low', …(8) } to match object { Object (risk_level, risk_score) }"
+      ],
+      [
+        "is not completed: at least medium, whatever the model says",
+        "AssertionError: expected [ { …(4) } ] to deeply equal [ { …(4) } ]"
+      ],
+      [
+        "a remark that cites another check that failed is left out, the text stays",
+        "AssertionError: expected [ { severity: 'info', …(2) } ] to deeply equal [ ObjectContaining{…} ]"
+      ],
+      [
+        "a real finding stays beside a dropped one about a check that did not run",
+        "AssertionError: expected 'algorithmic-fallback' to be 'claude-sonnet' // Object.is equality"
+      ],
+      [
+        "a level that came only from a dropped finding is kept",
+        "AssertionError: expected { risk_level: 'none', …(8) } to match object { risk_level: 'high', …(2) }"
+      ],
+      [
+        "a sanctions match cannot be passed or no risk, whatever the model says",
+        "AssertionError: expected { risk_level: 'none', …(7) } to match object { risk_level: 'critical', …(2) }"
+      ],
+      [
+        "a finding that the model rates one level milder keeps the model's text, at the higher level",
+        "AssertionError: expected { risk_level: 'medium', …(7) } to match object { risk_level: 'high', …(3) }"
+      ],
+      [
+        "a finding of the model itself is not a passed check, and the level is never below a flag",
+        "AssertionError: expected { risk_level: 'none', …(7) } to match object { risk_level: 'high', …(3) }"
+      ],
+      [
+        "an IBAN of the wrong length is a finding, with a model that saw nothing",
+        "AssertionError: expected { risk_level: 'low', …(7) } to match object { risk_level: 'high', …(3) }"
+      ],
+      [
+        "an IBAN of the wrong length is a finding, without a model",
+        "AssertionError: expected { risk_level: 'low', …(8) } to match object { risk_level: 'high', …(3) }"
+      ],
+      [
+        "a BIC of the wrong length is a finding, with a model that saw nothing",
+        "AssertionError: expected { risk_level: 'low', …(7) } to match object { risk_level: 'high', …(3) }"
+      ],
+      [
+        "a BIC of the wrong length is a finding, without a model",
+        "AssertionError: expected { risk_level: 'low', …(8) } to match object { risk_level: 'high', …(3) }"
+      ],
+      [
+        "a VAT number without a country is a finding, with a model that saw nothing",
+        "AssertionError: expected { risk_level: 'low', …(7) } to match object { risk_level: 'high', …(3) }"
+      ],
+      [
+        "a VAT number without a country is a finding, without a model",
+        "AssertionError: expected { risk_level: 'low', …(8) } to match object { risk_level: 'high', …(3) }"
+      ],
+      [
+        "an answer that holds an error and no verdict is not passed: ssl-check",
+        "AssertionError: expected [ { source_check: 'ssl-check', …(3) } ] to deeply equal [ ObjectContaining{…} ]"
+      ],
+      [
+        "an answer that holds an error and no verdict is not passed: sanctions-check",
+        "AssertionError: expected [ { …(4) } ] to deeply equal [ ObjectContaining{…} ]"
+      ],
+      [
+        "kyb-essentials: a number the register does not know is not screened, and the run is free",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "kyb-complete: a number the register does not know is not screened, and the run is free",
+        "AssertionError: lei-lookup: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "invoice-verify: a number the register does not know is not screened, and the run is free",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a register that answers without a name: nothing is screened, and the answer says so",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "kyb-essentials: a number the register does not know is not screened, and the run is free",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "kyb-complete: a number the register does not know is not screened, and the run is free",
+        "AssertionError: lei-lookup: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "invoice-verify: a number the register does not know is not screened, and the run is free",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a register that answers without a name: nothing is screened, and the answer says so",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "kyb-essentials: a number the register does not know is not screened, and the run is free",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "kyb-complete: a number the register does not know is not screened, and the run is free",
+        "AssertionError: lei-lookup: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "invoice-verify: a number the register does not know is not screened, and the run is free",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a register that answers without a name: nothing is screened, and the answer says so",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "kyb-essentials: a number the register does not know is not screened, and the run is free",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "kyb-complete: a number the register does not know is not screened, and the run is free",
+        "AssertionError: lei-lookup: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "invoice-verify: a number the register does not know is not screened, and the run is free",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a register that answers without a name: nothing is screened, and the answer says so",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "kyb-essentials: a number the register does not know is not screened, and the run is free",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "kyb-complete: a number the register does not know is not screened, and the run is free",
+        "AssertionError: lei-lookup: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "invoice-verify: a number the register does not know is not screened, and the run is free",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a register that answers without a name: nothing is screened, and the answer says so",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "kyb-essentials: a number the register does not know is not screened, and the run is free",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "kyb-complete: a number the register does not know is not screened, and the run is free",
+        "AssertionError: lei-lookup: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "invoice-verify: a number the register does not know is not screened, and the run is free",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a register that answers without a name: nothing is screened, and the answer says so",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "kyb-essentials: a number the register does not know is not screened, and the run is free",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "kyb-complete: a number the register does not know is not screened, and the run is free",
+        "AssertionError: lei-lookup: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "invoice-verify: a number the register does not know is not screened, and the run is free",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a register that answers without a name: nothing is screened, and the answer says so",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "kyb-essentials: a number the register does not know is not screened, and the run is free",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "kyb-complete: a number the register does not know is not screened, and the run is free",
+        "AssertionError: lei-lookup: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "invoice-verify: a number the register does not know is not screened, and the run is free",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a register that answers without a name: nothing is screened, and the answer says so",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a name in other fields of the register's answer is not found yet, so the number is not screened",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "whatever the register says, the number is not screened: No Singapore company found for UEN 197200078R.",
+        "AssertionError: lei-lookup: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "whatever the register says, the number is not screened: Singapore registry lookup is currently rate-limited (data.gov.sg, HTTP 429). Please retry in a few seconds.",
+        "AssertionError: lei-lookup: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "whatever the register says, the number is not screened: The operation was aborted due to timeout",
+        "AssertionError: lei-lookup: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "whatever the register says, the number is not screened: The register answered for another UEN.",
+        "AssertionError: lei-lookup: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a blank name in the register's answer is no name",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a résumé without a name: each screening is listed as not done, on both rails, at the same price",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a register that takes only a number, and gives no name: each screening is listed as not done, on both rails, at the same price",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "says that nobody was screened, and is at least medium: an empty list",
+        "AssertionError: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "says that nobody was screened, and is at least medium: no list",
+        "AssertionError: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "says that nobody was screened, and is at least medium: an empty list",
+        "AssertionError: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "says that nobody was screened, and is at least medium: no list",
+        "AssertionError: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "says that nobody was screened, and is at least medium: an empty list",
+        "AssertionError: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "says that nobody was screened, and is at least medium: no list",
+        "AssertionError: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "says that nobody was screened, and is at least medium: an empty list",
+        "AssertionError: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "says that nobody was screened, and is at least medium: no list",
+        "AssertionError: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "says that nobody was screened, and is at least medium: an empty list",
+        "AssertionError: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "says that nobody was screened, and is at least medium: no list",
+        "AssertionError: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "says that nobody was screened, and is at least medium: an empty list",
+        "AssertionError: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "says that nobody was screened, and is at least medium: no list",
+        "AssertionError: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "says that nobody was screened, and is at least medium: an empty list",
+        "AssertionError: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "says that nobody was screened, and is at least medium: no list",
+        "AssertionError: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a word that stands for no name is not screened: N/A",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a word that stands for no name is not screened: Unknown",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a word that stands for no name is not screened: -",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a word that stands for no name is not screened: NA",
+        "AssertionError: sanctions-check: expected [ { name: 'NA' } ] to be undefined"
+      ],
+      [
+        "a word that stands for no name is not screened: TBD",
+        "AssertionError: sanctions-check: expected [ { name: 'TBD' } ] to be undefined"
+      ],
+      [
+        "a word that stands for no name is not screened: k.A.",
+        "AssertionError: sanctions-check: expected [ { name: 'k.A.' } ] to be undefined"
+      ],
+      [
+        "a word that stands for no name is not screened: not provided",
+        "AssertionError: sanctions-check: expected [ { name: 'not provided' } ] to be undefined"
+      ],
+      [
+        "the risk summary is told which checks had no name, when another check answered",
+        "AssertionError: lei-lookup: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a name beside a register number is screened, on both rails: Novartis AG CHE-103.867.266",
+        "AssertionError: expected [ …(2) ] to deeply equal [ { name: 'Novartis AG' }, …(1) ]"
+      ],
+      [
+        "a name beside a register number is screened, on both rails: Apple Inc EIN 94-2404110",
+        "AssertionError: expected [ …(2) ] to deeply equal [ { name: 'Apple Inc' }, …(1) ]"
+      ],
+      [
+        "a name beside a register number is screened, on both rails: SAP SE, USt-ID DE143454214",
+        "AssertionError: expected [ …(2) ] to deeply equal [ { name: 'SAP SE' }, …(1) ]"
+      ],
+      [
+        "a name beside a register number is screened, on both rails: Siemens​ AG",
+        "AssertionError: expected [ { name: 'Siemens​ AG' }, …(1) ] to deeply equal [ { name: 'Siemens AG' }, …(1) ]"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: de, SC123456",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: de, FN 93363 z, Handelsgericht Wien",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: de, HRB Nr. 12345",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: de, München HRB 12345",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: at, HRB 12345",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: us, UEN197200078R",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: ie, Reg. No. 249885",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: de, VR 12345",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: at, FN 93363",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: de, HRB 12345, USt-IdNr. DE129273398",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: de, DE129273398 HRB 12345",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: de, HRB 12345 / HRA 54321",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: ie, Company No. 5",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: us, CIK 1750",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: ch, MWST-Nr. CHE-123.456.789",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: at, UID-Nr. ATU12345678",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: de, HRB 12345 Germany",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: de, VR 4711 Amtsgericht Köln",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: sg, 197200078R (Singapore)",
+        "AssertionError: sanctions-check: expected { skipped: true, …(2) } to deeply equal { skipped: true, …(2) }"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: sg, Unique Entity Number 197200078R",
+        "AssertionError: sanctions-check: expected [ …(2) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: sg, Unique Entity Number (UEN): 197200078R",
+        "AssertionError: sanctions-check: expected [ …(2) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: us, Federal Tax ID 94-2404110",
+        "AssertionError: sanctions-check: expected [ …(2) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: us, Taxpayer ID: 94-2404110",
+        "AssertionError: sanctions-check: expected [ …(2) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: us, CIK 320193, EIN 94-2404110",
+        "AssertionError: sanctions-check: expected [ …(2) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: ca, GST/HST 847871746RT0001",
+        "AssertionError: sanctions-check: expected [ …(2) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: ca, Numéro d'entreprise 847871746",
+        "AssertionError: sanctions-check: expected [ …(2) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: ca, Ontario Corporation Number 1234567",
+        "AssertionError: sanctions-check: expected [ …(2) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: ch, Unternehmens-Identifikationsnummer CHE-105.909.036",
+        "AssertionError: sanctions-check: expected [ …(2) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: ch, CHE-105.909.036 Zürich",
+        "AssertionError: sanctions-check: expected [ …(2) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: at, FN 93363z, HG Wien, UID ATU14189108",
+        "AssertionError: sanctions-check: expected [ …(2) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: at, FB-Nr. 93363z",
+        "AssertionError: sanctions-check: expected [ { name: 'FB-Nr. 93363z' }, …(1) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: at, Firmenbuchnummer 1234a",
+        "AssertionError: sanctions-check: expected [ …(2) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: ie, 249885 Ireland",
+        "AssertionError: sanctions-check: expected [ { name: '249885 Ireland' }, …(1) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: es, CIF núm. A39000013",
+        "AssertionError: sanctions-check: expected [ Array(2) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: es, CIF A39000013, Madrid",
+        "AssertionError: sanctions-check: expected [ …(2) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: de, AG Hagen HRB 6684",
+        "AssertionError: sanctions-check: expected [ { name: 'AG Hagen' }, …(1) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: de, Eingetragen beim Amtsgericht München unter HRB 6684",
+        "AssertionError: sanctions-check: expected [ …(2) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: de, Amtsgericht München · HRB 6684",
+        "AssertionError: sanctions-check: expected [ …(2) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: de, HRB 6684.",
+        "AssertionError: sanctions-check: expected [ { name: 'HRB 6684.' }, …(1) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: de, ‪HRB 6684‬",
+        "AssertionError: sanctions-check: expected [ …(2) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: de, RCS Paris B 542 051 180",
+        "AssertionError: sanctions-check: expected [ …(2) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: de, HRB 12345 Acme Holding",
+        "AssertionError: sanctions-check: expected [ { name: 'Acme Holding' }, …(1) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: de, HRB 12345 Max Mustermann",
+        "AssertionError: sanctions-check: expected [ { name: 'Max Mustermann' }, …(1) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: de, HRB 12345 GmbH",
+        "AssertionError: sanctions-check: expected [ { name: 'HRB 12345 GmbH' }, …(1) ] to be undefined"
+      ],
+      [
+        "a number without a clear name is not screened, and the run is free on both rails: sg, Acme Foods 197200078R",
+        "AssertionError: sanctions-check: expected [ …(2) ] to be undefined"
+      ]
+    ],
+    "after": {
+      "src/capabilities/lib/register-identifiers.test.ts": [
+        2564,
+        0,
+        0
+      ],
+      "src/capabilities/risk-narrative-generate.unrun-checks.test.ts": [
+        80,
+        0,
+        0
+      ],
+      "src/routes/bundle-name-gap.billing.integration.test.ts": [
+        146,
+        0,
+        0
+      ]
+    },
+    "wide": {
+      "src/capabilities/risk-narrative-generate.registry-status.test.ts": [
+        228,
+        0,
+        0
+      ],
+      "src/lib/vendor-terms.test.ts": [
+        181,
+        0,
+        0
+      ],
+      "src/lib/wallet-service.guard.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/app.classify-error.test.ts": [
+        10,
+        0,
+        0
+      ],
+      "src/openapi-routes.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/capabilities/adverse-media-check.provenance.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/capabilities/austrian-company-data.test.ts": [
+        16,
+        0,
+        0
+      ],
+      "src/capabilities/bare-domain-inputs.test.ts": [
+        316,
+        0,
+        0
+      ],
+      "src/capabilities/belgian-company-data.legal-situation.test.ts": [
+        39,
+        0,
+        0
+      ],
+      "src/capabilities/german-company-data.test.ts": [
+        20,
+        0,
+        0
+      ],
+      "src/capabilities/japanese-company-data.test.ts": [
+        92,
+        0,
+        0
+      ],
+      "src/capabilities/keyword-rank-batch.test.ts": [
+        60,
+        0,
+        0
+      ],
+      "src/capabilities/llm-json-adoption.test.ts": [
+        13,
+        0,
+        0
+      ],
+      "src/capabilities/officer-pep-screen.test.ts": [
+        22,
+        0,
+        0
+      ],
+      "src/capabilities/offline-contract.test.ts": [
+        82,
+        0,
+        0
+      ],
+      "src/capabilities/registry-legal-situation.test.ts": [
+        617,
+        0,
+        0
+      ],
+      "src/capabilities/registry-status.consumers.test.ts": [
+        28,
+        0,
+        0
+      ],
+      "src/capabilities/risk-narrative-generate.hardening.test.ts": [
+        11,
+        0,
+        0
+      ],
+      "src/capabilities/risk-narrative-generate.officer-pep.test.ts": [
+        4,
+        0,
+        0
+      ],
+      "src/capabilities/risk-narrative-generate.unrun-checks.test.ts": [
+        80,
+        0,
+        0
+      ],
+      "src/capabilities/sanctions-pep-screening.test.ts": [
+        19,
+        0,
+        0
+      ],
+      "src/capabilities/screening-retry-cost.test.ts": [
+        37,
+        0,
+        0
+      ],
+      "src/capabilities/secure-random.test.ts": [
+        79,
+        0,
+        0
+      ],
+      "src/capabilities/serper-goto-links.test.ts": [
+        22,
+        0,
+        0
+      ],
+      "src/capabilities/site-access-executors.test.ts": [
+        48,
+        0,
+        0
+      ],
+      "src/capabilities/upstream-failure-replay-unrecorded.test.ts": [
+        1239,
+        0,
+        0
+      ],
+      "src/capabilities/upstream-replay-contract.test.ts": [
+        61,
+        0,
+        0
+      ],
+      "src/capabilities/workflow-security-audit.merge-bomb.test.ts": [
+        10,
+        0,
+        0
+      ],
+      "src/db/seed-limitations.test.ts": [
+        4,
+        0,
+        0
+      ],
+      "src/db/seed-solutions-reactivation.test.ts": [
+        5,
+        0,
+        0
+      ],
+      "src/db/solution-catalogue.integrity.test.ts": [
+        12,
+        0,
+        0
+      ],
+      "src/db/website-launch-check.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/jobs/invariant-checker.broken-solutions-page.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/jobs/invariant-checker.correctness.test.ts": [
+        18,
+        0,
+        0
+      ],
+      "src/jobs/invariant-checker.env-only-dedup.test.ts": [
+        10,
+        0,
+        0
+      ],
+      "src/jobs/invariant-checker.fixture-drift.test.ts": [
+        4,
+        0,
+        0
+      ],
+      "src/jobs/invariant-checker.test.ts": [
+        7,
+        0,
+        0
+      ],
+      "src/jobs/known-answer-streak.pglite.test.ts": [
+        8,
+        0,
+        0
+      ],
+      "src/jobs/no-boot-relative-timers.test.ts": [
+        18,
+        0,
+        0
+      ],
+      "src/jobs/quality-floor.test.ts": [
+        26,
+        0,
+        0
+      ],
+      "src/lib/actionable-errors-round2.test.ts": [
+        182,
+        0,
+        0
+      ],
+      "src/lib/actionable-errors.test.ts": [
+        234,
+        0,
+        0
+      ],
+      "src/lib/anthropic-dependency-drift.test.ts": [
+        1,
+        0,
+        0
+      ],
+      "src/lib/api-cors.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/lib/audit-regulation-claims.test.ts": [
+        13,
+        0,
+        0
+      ],
+      "src/lib/audit-serve-coverage.test.ts": [
+        9,
+        0,
+        0
+      ],
+      "src/lib/body-reader-ratchet.test.ts": [
+        38,
+        0,
+        0
+      ],
+      "src/lib/browserless-dependency-drift.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/lib/call-cost-settlement.test.ts": [
+        7,
+        0,
+        0
+      ],
+      "src/lib/capability-input.guard.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/lib/capability-manifest.test.ts": [
+        34,
+        0,
+        0
+      ],
+      "src/lib/capability-onboarding-budget.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/lib/capability-persistence.test.ts": [
+        12,
+        0,
+        0
+      ],
+      "src/lib/capability-refusal.test.ts": [
+        19,
+        0,
+        0
+      ],
+      "src/lib/client-ip.test.ts": [
+        33,
+        0,
+        0
+      ],
+      "src/lib/data-access-manifests.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/lib/email-templates.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/lib/execution-outcome.guard.test.ts": [
+        14,
+        0,
+        0
+      ],
+      "src/lib/fixture-staleness-attribution.test.ts": [
+        9,
+        0,
+        0
+      ],
+      "src/lib/invocation-facts.test.ts": [
+        20,
+        0,
+        0
+      ],
+      "src/lib/limitations-diff.test.ts": [
+        17,
+        0,
+        0
+      ],
+      "src/lib/limitations-sync.test.ts": [
+        13,
+        0,
+        0
+      ],
+      "src/lib/llm-response.test.ts": [
+        7,
+        0,
+        0
+      ],
+      "src/lib/manifest-completeness.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/lib/manifest-drift.test.ts": [
+        4,
+        0,
+        0
+      ],
+      "src/lib/manifest-text-sync.test.ts": [
+        15,
+        0,
+        0
+      ],
+      "src/lib/no-drizzle-any-array.test.ts": [
+        4,
+        0,
+        0
+      ],
+      "src/lib/onboarding-cli.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/lib/onboarding-gates-enums.test.ts": [
+        8,
+        0,
+        0
+      ],
+      "src/lib/onboarding-gates-orchestrator.test.ts": [
+        17,
+        0,
+        0
+      ],
+      "src/lib/onboarding-limitations.test.ts": [
+        1,
+        0,
+        0
+      ],
+      "src/lib/onboarding-pipeline.test.ts": [
+        28,
+        0,
+        0
+      ],
+      "src/lib/onboarding-workflow.test.ts": [
+        21,
+        0,
+        0
+      ],
+      "src/lib/platform-facts.test.ts": [
+        24,
+        0,
+        0
+      ],
+      "src/lib/public-descriptions.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/lib/quality-floor.test.ts": [
+        23,
+        0,
+        0
+      ],
+      "src/lib/refusal-consistency.test.ts": [
+        29,
+        0,
+        0
+      ],
+      "src/lib/solution-activation.test.ts": [
+        21,
+        0,
+        0
+      ],
+      "src/lib/solution-executor-retry.test.ts": [
+        20,
+        0,
+        0
+      ],
+      "src/lib/solution-executor.test.ts": [
+        28,
+        0,
+        4
+      ],
+      "src/lib/solution-gate.test.ts": [
+        34,
+        0,
+        0
+      ],
+      "src/lib/solution-step-basis.test.ts": [
+        37,
+        0,
+        0
+      ],
+      "src/lib/source-block-advice.test.ts": [
+        13,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0146.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0155.test.ts": [
+        13,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0156.test.ts": [
+        7,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0160.test.ts": [
+        9,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0163.test.ts": [
+        11,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0169.test.ts": [
+        27,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0177.pglite.test.ts": [
+        20,
+        0,
+        0
+      ],
+      "src/lib/target-status-accept.test.ts": [
+        25,
+        0,
+        0
+      ],
+      "src/lib/tool-contracts-round2.test.ts": [
+        29,
+        0,
+        0
+      ],
+      "src/lib/tool-page-examples.test.ts": [
+        12,
+        0,
+        0
+      ],
+      "src/lib/tos-blocklist.test.ts": [
+        29,
+        0,
+        0
+      ],
+      "src/lib/unbounded-body-reads.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/lib/upstream-result.test.ts": [
+        106,
+        0,
+        0
+      ],
+      "src/lib/user-agent.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/lib/validate-manifest-known-rate-limit.test.ts": [
+        11,
+        0,
+        0
+      ],
+      "src/lib/x402-cors.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/lib/x402-eligibility.guard.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/lib/x402-example-inputs.test.ts": [
+        379,
+        0,
+        0
+      ],
+      "src/lib/x402-resource-tags.test.ts": [
+        9,
+        0,
+        0
+      ],
+      "src/lib/x402-v2-challenge.test.ts": [
+        16,
+        0,
+        0
+      ],
+      "src/routes/admin-apply-migrations.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/routes/admin-close-account.test.ts": [
+        25,
+        0,
+        0
+      ],
+      "src/routes/admin-shared-auth.test.ts": [
+        51,
+        0,
+        0
+      ],
+      "src/routes/admin-wallet-credit.test.ts": [
+        23,
+        0,
+        0
+      ],
+      "src/routes/api-keys.registration.test.ts": [
+        4,
+        0,
+        0
+      ],
+      "src/routes/distribution-attribution.test.ts": [
+        19,
+        0,
+        0
+      ],
+      "src/routes/health-deep.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/routes/health-ready.test.ts": [
+        4,
+        0,
+        0
+      ],
+      "src/routes/internal-auth.test.ts": [
+        13,
+        0,
+        0
+      ],
+      "src/routes/internal-onboarding-run.test.ts": [
+        43,
+        0,
+        0
+      ],
+      "src/routes/ops-read.test.ts": [
+        12,
+        0,
+        0
+      ],
+      "src/routes/pep-check-price.pglite.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/routes/public-trust.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/routes/screening-retry-cost.pglite.test.ts": [
+        12,
+        0,
+        0
+      ],
+      "src/routes/solution-execute.validation.test.ts": [
+        10,
+        0,
+        0
+      ],
+      "src/routes/transactions.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/routes/verify.test.ts": [
+        19,
+        0,
+        0
+      ],
+      "src/routes/wallet.test.ts": [
+        14,
+        0,
+        0
+      ],
+      "src/routes/webhook.body-limit.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/routes/x402-body-limit.test.ts": [
+        21,
+        0,
+        0
+      ],
+      "src/routes/x402-free-tier-note.test.ts": [
+        1,
+        0,
+        0
+      ],
+      "src/routes/x402-gateway-v2.answer-health.test.ts": [
+        30,
+        0,
+        0
+      ],
+      "src/routes/x402-gateway-v2.call-deadline.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/routes/x402-gateway-v2.catalog.test.ts": [
+        754,
+        0,
+        0
+      ],
+      "src/routes/x402-gateway-v2.never-persist.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/routes/x402-money-path.test.ts": [
+        16,
+        0,
+        0
+      ],
+      "src/routes/x402-settlement-characterization.test.ts": [
+        64,
+        0,
+        0
+      ],
+      "src/routes/x402-solution-discovery.test.ts": [
+        27,
+        0,
+        0
+      ],
+      "src/test-support/integration-lane.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/capabilities/lib/llm-structured.ratchet.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/capabilities/lib/register-identifiers.test.ts": [
+        2564,
+        0,
+        0
+      ],
+      "src/lib/invoice-counterparty/sanctions-contract.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/lib/receipt/rail-coverage.test.ts": [
+        8,
+        0,
+        0
+      ],
+      "src/startup-migrations/data/llm-capability-costs.test.ts": [
+        5,
+        0,
+        0
+      ],
+      "src/jobs/onboarding-retry.integration.test.ts": [
+        10,
+        0,
+        0
+      ],
+      "src/jobs/partial-quarantine.integration.test.ts": [
+        8,
+        0,
+        0
+      ],
+      "src/jobs/quality-floor.integration.test.ts": [
+        10,
+        0,
+        0
+      ],
+      "src/routes/a2a-error-leak.integration.test.ts": [
+        4,
+        0,
+        0
+      ],
+      "src/routes/account-lifecycle.integration.test.ts": [
+        33,
+        0,
+        0
+      ],
+      "src/routes/api-keys.integration.test.ts": [
+        24,
+        0,
+        0
+      ],
+      "src/routes/async-jobs.integration.test.ts": [
+        9,
+        0,
+        0
+      ],
+      "src/routes/billing-parity.integration.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/routes/bundle-name-gap.billing.integration.test.ts": [
+        146,
+        0,
+        0
+      ],
+      "src/routes/bundle-subject.billing.integration.test.ts": [
+        22,
+        0,
+        0
+      ],
+      "src/routes/bundle-summary.billing.integration.test.ts": [
+        22,
+        0,
+        0
+      ],
+      "src/routes/caller-host-in-errors.integration.test.ts": [
+        8,
+        0,
+        0
+      ],
+      "src/routes/dns-lookup.billing.integration.test.ts": [
+        26,
+        0,
+        0
+      ],
+      "src/routes/do.batch.integration.test.ts": [
+        18,
+        0,
+        0
+      ],
+      "src/routes/do.free-tier-cap.integration.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/routes/do.idempotency.integration.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/routes/do.receipt.integration.test.ts": [
+        8,
+        0,
+        0
+      ],
+      "src/routes/do.usage-summary.integration.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/routes/do.wallet-concurrency.integration.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/routes/oauth.integration.test.ts": [
+        19,
+        0,
+        0
+      ],
+      "src/routes/solution-idempotency.integration.test.ts": [
+        7,
+        0,
+        0
+      ],
+      "src/routes/solution-receipt.integration.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/routes/solution-reservations.integration.test.ts": [
+        9,
+        0,
+        0
+      ],
+      "src/routes/solution-spend-cap.integration.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/routes/transactions.audit-leak.integration.test.ts": [
+        8,
+        0,
+        0
+      ],
+      "src/routes/transactions.verify-redacted.integration.test.ts": [
+        5,
+        0,
+        0
+      ],
+      "src/routes/wallet-available-balance.integration.test.ts": [
+        4,
+        0,
+        0
+      ],
+      "src/routes/webhook.integration.test.ts": [
+        12,
+        0,
+        0
+      ],
+      "src/lib/manifest-text-sync.integration.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/lib/monitors/monitors.integration.test.ts": [
+        42,
+        0,
+        0
+      ],
+      "src/lib/monitors/trial.integration.test.ts": [
+        16,
+        0,
+        0
+      ]
+    }
+  }
+}

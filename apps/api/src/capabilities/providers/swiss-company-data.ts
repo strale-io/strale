@@ -16,9 +16,9 @@ import { classifyNameMatch } from "../../lib/company-name-match.js";
 const ZEFIX_API = "https://www.zefix.admin.ch/ZefixPublicREST/api/v1";
 
 // Swiss UID: CHE-xxx.xxx.xxx (with or without dashes/dots)
-const UID_RE = /CHE[- ]?\d{3}\.?\d{3}\.?\d{3}/i;
+export const UID_RE = /CHE[- ]?\d{3}\.?\d{3}\.?\d{3}/i;
 // EHRAID: numeric, typically 5-7 digits
-const EHRAID_RE = /^\d{5,7}$/;
+export const EHRAID_RE = /^\d{5,7}$/;
 
 function getBasicAuth(): string {
   const username = process.env.ZEFIX_USERNAME;

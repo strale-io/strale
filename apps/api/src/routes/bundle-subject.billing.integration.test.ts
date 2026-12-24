@@ -319,11 +319,11 @@ describeMaybe("a bundle is not charged for an answer about nothing the caller se
       const skipped = { skipped: true, reason: "All required inputs were not provided" };
       const expected: Record<string, unknown> = {
         ...Object.fromEntries(slugs.map((slug) => [slug, { checked: true }])),
-        "german-company-data": { company_name: "Example GmbH", directors: [] },
+        "german-company-data": { company_name: "Example GmbH", directors: [{ name: "Example Director" }] },
         [SUMMARY]: { risk_level: "low" },
       };
       const price = await seed({ slug: GERMANY }, { ...expected } as typeof answers);
-      Object.assign(expected, { "vat-validate": skipped, "officer-pep-screen": skipped });
+      Object.assign(expected, { "vat-validate": skipped });
       const inputs = { company_name: "Example GmbH", domain: "example.com", contact_name: "Example Person", contact_email: "person@example.com" };
 
       const { result, meta } = await byWallet(inputs);
@@ -331,7 +331,7 @@ describeMaybe("a bundle is not charged for an answer about nothing the caller se
       expect(result.steps).toEqual(expected);
       expect(result.errors).toBeUndefined();
       expect(result.details).toBeUndefined();
-      expect(meta.audit).toMatchObject({ stepsSucceeded: slugs.length - 2, stepsFailed: 0, refunded: false });
+      expect(meta.audit).toMatchObject({ stepsSucceeded: slugs.length - 1, stepsFailed: 0, refunded: false });
       expect(await balance()).toBe(START - price);
 
       const { status, body } = await byX402(inputs);

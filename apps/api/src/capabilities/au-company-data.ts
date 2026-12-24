@@ -43,7 +43,7 @@ function xmlBlocks(xml: string, tag: string): string[] {
   return xml.match(re) || [];
 }
 
-function parseAbrResponse(xml: string): Record<string, unknown> {
+export function parseAbrResponse(xml: string): Record<string, unknown> {
   // Check for exception
   const exception = xmlBlock(xml, "exception");
   if (exception) {
@@ -132,7 +132,8 @@ function parseAbrResponse(xml: string): Record<string, unknown> {
   }
 
   return {
-    company_name: companyName ?? "Unknown",
+    // Null when the register gives none: a bundle screens what stands here as a name.
+    company_name: companyName,
     abn: abn ?? "",
     acn: acn && acn !== "0" ? acn : null,
     status: statusCode ?? "Unknown",

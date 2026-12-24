@@ -1,0 +1,270 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "6977351ad64dd47b4e1e2ea6cb14433674590aa2"
+  },
+  "at": "2026-12-24T00:48:32.513Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/n2/mutations-r.json"
+  },
+  "summary": {
+    "mutation_checks": 39,
+    "caught": 39,
+    "ok": true
+  },
+  "topic": "unconfirmed-screening-name-review-1-mutations",
+  "raw": {
+    "summary": {
+      "mutation_checks": 39,
+      "caught": 39,
+      "ok": true
+    },
+    "inputs": {
+      "tests": [
+        "bundle-name-gap.billing.integration.test.ts",
+        "risk-narrative-generate.unrun-checks.test.ts",
+        "risk-narrative-generate.officer-pep.test.ts",
+        "risk-narrative-generate.registry-status.test.ts",
+        "register-identifiers.test.ts",
+        "german-company-data.test.ts"
+      ]
+    },
+    "raw": [
+      {
+        "file": "src/lib/solution-executor.ts",
+        "change": "if (missingInput) {",
+        "caught": true,
+        "failed_tests": 49
+      },
+      {
+        "file": "src/lib/solution-executor.ts",
+        "change": "removed: if (namePart !== null) stepInput[nameGap!.field] = namePart;",
+        "caught": true,
+        "failed_tests": 9
+      },
+      {
+        "file": "src/lib/solution-executor.ts",
+        "change": "value: nameGap.typed",
+        "caught": true,
+        "failed_tests": 9
+      },
+      {
+        "file": "src/lib/solution-executor.ts",
+        "change": "note: UNCONFIRMED_NAME",
+        "caught": true,
+        "failed_tests": 9
+      },
+      {
+        "file": "src/lib/solution-executor.ts",
+        "change": "isRegisterOrTaxNumber(\"\",",
+        "caught": true,
+        "failed_tests": 2
+      },
+      {
+        "file": "src/capabilities/german-company-data.ts",
+        "change": "!== \"\" &&",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/german-company-data.ts",
+        "change": "!== \"\")",
+        "caught": true,
+        "failed_tests": 4
+      },
+      {
+        "file": "src/capabilities/german-company-data.ts",
+        "change": "if (false) {\n      throw new CapabilityRefusalError(",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/german-company-data.ts",
+        "change": "const query = typed;",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "didNotRun(result)",
+        "caught": true,
+        "failed_tests": 3
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "didNotRun(result) && !result.skipped",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "(?:sanctions|adverse-media)",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "(?:sanctions|pep)",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "removed: || checks.some(([name, result]) => isNameCheck(name) && notCompleted(result))",
+        "caught": true,
+        "failed_tests": 3
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "?",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": ": unconfirmed.length > 0 ?",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": ": failed ?",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "?? true)",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "?? false)",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "allRan || true",
+        "caught": true,
+        "failed_tests": 3
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": ") {",
+        "caught": true,
+        "failed_tests": 4
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "if (preserveRegistryStatus && flags.some(flag => flag.severity === \"critical\")) {",
+        "caught": true,
+        "failed_tests": 2
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "answer.risk_level",
+        "caught": true,
+        "failed_tests": 2
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "if (false) (",
+        "caught": true,
+        "failed_tests": 6
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "severity: \"low\"",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "      flags.push({\n        source_check: checkName,\n        severity: \"medium\"",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed: && !DE_COURT_RE.test(text)",
+        "caught": true,
+        "failed_tests": 89
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "(?:AG\\s+)?\\\\p{L}+)$`",
+        "caught": true,
+        "failed_tests": 0
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "true",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "true",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed: digits.length < 3 ||",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "false",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "5",
+        "caught": true,
+        "failed_tests": 16
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "7",
+        "caught": true,
+        "failed_tests": 48
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "Object.values(OWN_FORMATS).some((f) => f.test(text))",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed: (?=(?:.*\\d){4})",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "return digitsIn(packed) >= 3 &&",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed: if (typed.length > MAX_LENGTH) return false;",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed: if (typed.length > MAX_LENGTH) return null;",
+        "caught": true,
+        "failed_tests": 1
+      }
+    ]
+  }
+}

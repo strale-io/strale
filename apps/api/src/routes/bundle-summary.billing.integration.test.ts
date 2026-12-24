@@ -182,15 +182,20 @@ describeMaybe.each(["kyb-complete-no", "invoice-verify-no"])("%s", (productSlug)
     const skipped = { skipped: true, reason: "nothing to look up" };
     await seed({ "norwegian-company-data": skipped, "no-bankruptcy-check": skipped });
     const result = await byWallet(REQUIRED);
-    expect(result).not.toHaveProperty("errors");
-    expect(result).toMatchObject({ price_cents: 0, details: { charged: false, retryable: false, next_step: expect.stringMatching(/^This run was refunded; .*a step without its input is skipped\.$/) } });
+    // The register step ran and gave no name, so the checks of a name are listed as not done.
+    const noName = stepSlugs.filter((slug) => (result.steps[slug] as { no_name?: true }).no_name);
+    expect(noName).toEqual(expect.arrayContaining(["sanctions-check", "adverse-media-check"]));
+    expect([...result.errors].sort()).toEqual(noName.map((slug) => `${slug}: ${(result.steps[slug] as { reason: string }).reason}`).sort());
+    expect(result).toMatchObject({ price_cents: 0, details: { charged: false, retryable: false, next_step: expect.stringMatching(/^This run was refunded; .*under 'errors' first\.$/) } });
     expect(await balance()).toBe(START);
   }, 60_000);
 
   it("a summary beside a domain lookup without an address costs nothing either, and says so", async () => {
     await seed({ "dns-lookup": MAIL_ONLY });
     const result = await byWallet(ALL_INPUTS);
-    expect(result.steps[SUMMARY].summary).toBe(NARRATIVE.summary);
+    // The register gave no name, so the summary text comes from the fixed rules and not from the model.
+    expect(result.steps[SUMMARY].summary).toContain("No name was found to check, so these checks did not run: ");
+    expect(result.steps[SUMMARY].summary).not.toContain(NARRATIVE.summary);
     expect(result).toMatchObject({ price_cents: 0, details: { charged: false } });
     expect(result.details.reason).toContain("the domain has no A or AAAA address");
     expect(await balance()).toBe(START);
@@ -218,7 +223,9 @@ describeMaybe.each(["kyb-complete-no", "invoice-verify-no"])("%s", (productSlug)
   it("both rails charge the full price as before when one check returned a result", async () => {
     await seed({ "norwegian-company-data": { company_name: "Example AS", status: "active" } });
     const result = await byWallet(REQUIRED);
-    expect(result.steps[SUMMARY].summary).toBe(NARRATIVE.summary);
+    // The sanctions check failed, so the summary text comes from the fixed rules and not from the model.
+    expect(result.steps[SUMMARY].summary).toMatch(/These checks could not be completed: .*sanctions check/);
+    expect(result.steps[SUMMARY].summary).not.toContain(NARRATIVE.summary);
     expect(result).toMatchObject({ status: "partial", price_cents: PRICE });
     expect(result.details).not.toHaveProperty("charged");
     expect(await balance()).toBe(START - PRICE);

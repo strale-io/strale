@@ -1,0 +1,198 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "2ebf3655cc25ce4ce8a85561969062ba61c9ccfc"
+  },
+  "at": "2026-12-24T14:09:55.735Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/r6/mrec.json"
+  },
+  "summary": {
+    "changed": 29,
+    "caught": 29
+  },
+  "topic": "unconfirmed-screening-name-review-6-mutations",
+  "raw": {
+    "summary": {
+      "changed": 29,
+      "caught": 29
+    },
+    "raw": [
+      {
+        "file": "src/db/solution-catalogue.ts",
+        "change": "capabilitySlug: \"polish-company-data\",\n        stepOrder: 1,\n        canParallel: false,\n        parallelGroup: null,\n        inputMap: { qu",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/db/solution-catalogue.ts",
+        "change": "capabilitySlug: \"polish-company-data\",\n        stepOrder: 1,\n        canParallel: false,\n        parallelGroup: null,\n        inputMap: { na",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/db/solution-catalogue.ts",
+        "change": "capabilitySlug: \"polish-company-data\",\n        stepOrder: 1,\n        canParallel: false,\n        parallelGroup: null,\n        inputMap: { co",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "/^\\d{4,}$/.test(compact(text))",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed:   String.raw`${NOT_IN_A_WORD}UEI[\\s.:#-]*[A-Z\\d]{12}(?![\\p{L}\\p{N}])`,\n",
+        "caught": true,
+        "failed_tests": 32
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "const isClean = (check: string) => !didNot",
+        "caught": true,
+        "failed_tests": 9
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "    if (false) {",
+        "caught": true,
+        "failed_tests": 3
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "${label(unconfirmed[0]!)}`",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "didNotRun(result)",
+        "caught": true,
+        "failed_tests": 3
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "Object",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": ";",
+        "caught": true,
+        "failed_tests": 2
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "(isNameCheck(name) && didNotRun(result)) || leftOpen(result)",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": " && !formFollows",
+        "caught": true,
+        "failed_tests": 72
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed:  && !formFollows(rest!, name)",
+        "caught": true,
+        "failed_tests": 24
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "numbers.length === 1 &&",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "const isTwoNumbers = inName && / /.test(numbers[0]!);",
+        "caught": true,
+        "failed_tests": 24
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": ") return false;",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "if (groups.length > 1) return true;",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "if (groups.length > 1) return false;",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed:   if (!/^\\d/.test(number.trim())) return false;\n",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "(others",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "(others.split",
+        "caught": true,
+        "failed_tests": 40
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "others.includes(GAP)",
+        "caught": true,
+        "failed_tests": 16
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": ") return false;",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "words",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/lib/solution-executor.ts",
+        "change": "false ? null",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/lib/solution-executor.ts",
+        "change": "typeof nameGap.typed === \"object\" ? null",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/lib/solution-executor.ts",
+        "change": "false ? NO_PERSON_NAME :",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/lib/solution-executor.ts",
+        "change": "value: inText?.name",
+        "caught": true,
+        "failed_tests": 1
+      }
+    ]
+  }
+}

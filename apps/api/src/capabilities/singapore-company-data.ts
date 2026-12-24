@@ -60,7 +60,8 @@ async function callDatastore(params: Record<string, string>): Promise<SgRecord[]
   if (!res.ok) {
     if (res.status === 429) {
       throw new Error(
-        "Singapore registry lookup is currently rate-limited (data.gov.sg). Please retry in a few seconds.",
+        // "HTTP 429" is what gives it the one retry of lib/retry.ts.
+        "Singapore registry lookup is currently rate-limited (data.gov.sg, HTTP 429). Please retry in a few seconds.",
       );
     }
     throw new Error(`data.gov.sg returned HTTP ${res.status}`);
