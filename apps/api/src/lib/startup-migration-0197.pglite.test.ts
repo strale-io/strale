@@ -124,6 +124,14 @@ describe("block 0197 against the real schema", { timeout: 60_000 }, () => {
     expect(after["kyc-sweden"]).toEqual(OFF);
     expect(after["invoice-verify-se"]).toEqual(OFF);
   });
+
+  it("also pauses a bundle that a vendor marker has suspended, which would come back by itself", async () => {
+    const { db, boot } = await production();
+    await db.exec(`UPDATE solutions SET is_active = false, x402_enabled = false,
+                          deactivation_reason = 'vendor:serper:exhausted' WHERE slug = 'kyb-essentials-se'`);
+    expect((await boot()).rows_affected).toBe(4);
+    expect((await state(db))["kyb-essentials-se"]).toEqual(OFF);
+  });
 });
 
 describe("block 0197: what it covers", () => {

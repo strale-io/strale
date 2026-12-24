@@ -16,7 +16,9 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  * stays on sale: a failed single call is not charged and it recovers by itself.
  *
  * What it writes, for the four named slugs only and only while the row is still
- * on a rail: is_active and x402_enabled off, and a deactivation_reason that
+ * on a rail or carries a vendor-control-tower `vendor:` marker (a temporary
+ * suspension that lib/vendor-control-tower.ts lifts by itself, which would
+ * otherwise escape the pause for good, since this runs once): is_active and x402_enabled off, and a deactivation_reason that
  * wasDeactivatedDeliberately() (lib/solution-activation.ts) treats as deliberate,
  * so no sweep or seed switches the bundle back on. No price, step or text.
  *
@@ -39,7 +41,7 @@ export const SWEDISH_BUNDLES_0197 = [
 ] as const;
 
 export const SWEDISH_BUNDLES_0197_REASON =
-  "paused 2026-12-24 (block 0197): the Swedish company register is not answering our requests, so the company record and the checks that read the company name from it cannot run. A pause until the register answers us again; a later block puts the bundle back on sale";
+  "paused 2026-12-24 (block 0197): the Swedish company register is refusing our requests, so the company record and the checks that read the company name from it cannot run. A pause until the register answers us again; a later block puts the bundle back on sale";
 
 /** Block label and startup_migration_ledger key. */
 const BLOCK = "0197_pauseSwedishBundles";
@@ -79,7 +81,7 @@ export async function runMigration0197_pauseSwedishBundles(tx: MigrationExecutor
                deactivation_reason = ${SWEDISH_BUNDLES_0197_REASON},
                updated_at = now()
          WHERE slug = ${slug}
-           AND (is_active = true OR x402_enabled = true)
+           AND (is_active = true OR x402_enabled = true OR deactivation_reason LIKE 'vendor:%')
         RETURNING slug
       `),
     );
