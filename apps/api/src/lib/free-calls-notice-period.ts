@@ -34,7 +34,7 @@ export const NOTICE_SENTENCE =
 export const NOTICE_TO_ACCOUNT =
   `The monthly limit on free calls starts on ${day(EARLIER_ACCOUNTS_LIMITED_FROM)} for this account. Until then calls to free tools are not counted or charged.`;
 
-export function inNoticePeriod(account: { createdAt: Date }, now: Date): boolean {
-  return account.createdAt.getTime() < Date.parse(LIMIT_LIVE_AT)
-    && now.getTime() < Date.parse(EARLIER_ACCOUNTS_LIMITED_FROM);
+/** `createdMs` is NaN when the account's creation date cannot be read: then it counts as an earlier account. */
+export function inNoticePeriod(createdMs: number, now: Date): boolean {
+  return !(createdMs >= Date.parse(LIMIT_LIVE_AT)) && now.getTime() < Date.parse(EARLIER_ACCOUNTS_LIMITED_FROM);
 }

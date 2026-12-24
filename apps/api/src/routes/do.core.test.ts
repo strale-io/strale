@@ -1449,6 +1449,21 @@ it.each([false, true])("free-tier: cost failure=%s preserves the response withou
   await expectServedAnswerRecorded("test-capability", { ok: true });
 });
 
+it.each([[true, 0], [false, 5]])("an account without a creation date still gets its answer (free tool %s, price %s)", async (isFreeTier, price) => {
+  const user = buildUserRow({ createdAt: undefined });
+  mocks.outerSelectQueue.push([user], [{ balanceCents: 10_000 }]);
+  mockMatchCapability.mockResolvedValue({ capability: { ...CAPABILITY_FIXTURE, isFreeTier } });
+  mockGetExecutor.mockReturnValue(vi.fn(async () => ({ output: { ok: true }, provenance: { source: "test", fetched_at: "2026-10-27T00:00:00Z" } })));
+  mocks.txRef.current = buildMockTx({ walletRow: isFreeTier ? null : { id: randomUUID(), userId: user.id, balanceCents: 10_000 }, transactionId: randomUUID() });
+  const response = await makeApp().request("/v1/do", {
+    method: "POST", headers: authHeaders(),
+    body: JSON.stringify({ capability_slug: "test-capability", inputs: { value: "hello" }, max_price_cents: 100 }),
+  });
+  expect(response.status).toBe(200);
+  expect((await response.json()).result).toMatchObject({ status: "completed", price_cents: price });
+  await flushMicrotasks();
+});
+
 describe("POST /v1/do: inputs that do not match the tool's schema say nothing about the tool", () => {
   const TAX_ID = {
     ...CAPABILITY_FIXTURE, slug: "tax-id-validate", name: "Tax ID Validation",

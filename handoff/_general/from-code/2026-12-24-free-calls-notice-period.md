@@ -9,7 +9,7 @@ Intent: have a notice period ready for the monthly limit on free calls, in case 
 4. Record a new decision for the notice period. It changes when DEC-20261224-A starts for earlier accounts; that entry itself is not rewritten.
 5. The email to earlier accounts must go out by 1 January 2027 (UTC), 30 full days before 1 February 00:00 UTC. Its text is prepared outside the repo. Draw the recipient list after `LIMIT_LIVE_AT` has passed, or late sign-ups are missed. If it goes out later, move `EARLIER_ACCOUNTS_LIMITED_FROM` to a midnight UTC at least 30 full days after it, before 1 February.
 
-**What an earlier account sees until then:** `free_calls` in answers and in `GET /v1/wallet/balance` has `limit_starts_at` and `note` in place of a count, and the two wallet emails say when the limit starts.
+**What an earlier account sees until then:** `free_calls` in answers and in `GET /v1/wallet/balance` has `limit_starts_at` and `note` in place of a count, and the two wallet emails say when the limit starts. An account whose creation date cannot be read counts as an earlier one, and that is logged (`free-calls-account-without-creation-date`).
 
 **After 1 February 2027:** the exception has ended by itself. To remove it, delete `free-calls-notice-period.ts` and edit every place that used it. The type checkers and the website build report the imports. They do not report what depended on them:
 - `apps/api/src/lib/account-free-calls.ts`: `FreeCallsNotice` and `freeCallsNotice()`; once these are gone the type checker reports the next three.
@@ -21,6 +21,7 @@ Intent: have a notice period ready for the monthly limit on free calls, in case 
 - `apps/api/src/routes/mcp-server-card.ts` and `agent-surfaces.test.ts`: `account_limit_note`.
 - `apps/web/src/lib/machine-readable.ts`: "For an account created before that limit started…". It has no date, because that file carries none.
 - `{{fact:free_calls_notice}}` in `apps/web/src/lib/guides.ts` and in the guide `free-apis-for-ai-agents.md`.
+- The two tests on a missing creation date, in `primary-key-boundary.test.ts` and `do.core.test.ts`.
 - The sentence in `docs/api-quickstart.md`, `docs/claude-connector.md` and `README.md`, and the tests on it.
 
 Receipts: `archive/receipts/2026-12-24-test-run-free-calls-notice-period-{fail-before,pass-after}.json` (before: the routes of PR 1333 as they are).
