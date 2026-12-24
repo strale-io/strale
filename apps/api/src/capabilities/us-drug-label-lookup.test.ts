@@ -9,7 +9,7 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import yaml from "js-yaml";
 import "./us-drug-label-lookup.js";
 import { getExecutor } from "./index.js";
-import { ATTRIBUTION, NOT_MEDICAL_ADVICE, brandNameMatch, ingredientsNotNamed, mapLabel, ndcForms, readQuery, searches, section } from "./us-drug-label-lookup.js";
+import { ATTRIBUTION, NOT_MEDICAL_ADVICE, brandNameMatch, ingredientsBeyondName, mapLabel, ndcForms, readQuery, searches, section } from "./us-drug-label-lookup.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
 import { getNestedValue } from "../lib/nested-value.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
@@ -200,6 +200,183 @@ describe("the two searches", () => {
   });
 });
 
+describe("salts written in short and in full", () => {
+  it.each([
+    ["sertraline HCl", "sertraline HCl", "sertraline hydrochloride"],
+    ["Sertraline Hydrochloride", "Sertraline Hydrochloride", "Sertraline hcl"],
+    ["dextromethorphan HBr", "dextromethorphan HBr", "dextromethorphan hydrobromide"],
+    ["dextromethorphan hydrobromide", "dextromethorphan hydrobromide", "dextromethorphan hbr"],
+  ])("%s is searched both ways, in every field", (generic_name, typed, also) => {
+    const s = searches(readQuery({ generic_name }));
+    expect(s.original).toBe(
+      `(${["generic_name", "substance_name"].flatMap((f) => [typed, also].map((v) => `openfda.${f}:"${v}"`)).join(" OR ")}) AND openfda.is_original_packager:true`,
+    );
+    expect(s.other).toContain(`(spl_product_data_elements:"${typed}" OR spl_product_data_elements:"${also}")`);
+  });
+
+  it("both ways in each part of a combination, and in a brand name", () => {
+    const s = searches(readQuery({ generic_name: "phenylephrine HCl and dextromethorphan hydrobromide" })).original;
+    expect(s).toContain('openfda.substance_name:"phenylephrine HCl" OR openfda.substance_name:"phenylephrine hydrochloride"');
+    expect(s).toContain('openfda.substance_name:"dextromethorphan hydrobromide" OR openfda.substance_name:"dextromethorphan hbr"');
+    expect(searches(readQuery({ brand_name: "Example HCl" })).original).toContain('openfda.brand_name:"Example hydrochloride"');
+  });
+
+  it("only as whole words", () => {
+    expect(searches(readQuery({ generic_name: "hydrochlorothiazide" })).original).toBe(
+      '(openfda.generic_name:"hydrochlorothiazide" OR openfda.substance_name:"hydrochlorothiazide") AND openfda.is_original_packager:true',
+    );
+  });
+});
+
+describe("a longer name than the one given", () => {
+  // Substance names as the FDA has them.
+  it.each<[string, string]>([
+    ["trastuzumab", "TRASTUZUMAB EMTANSINE"],
+    ["trastuzumab", "TRASTUZUMAB DERUXTECAN"],
+    ["insulin", "INSULIN GLARGINE"],
+    ["insulin", "INSULIN HUMAN"],
+    ["estradiol", "ETHINYL ESTRADIOL"],
+    ["estrogens", "ESTROGENS, CONJUGATED"],
+    ["tenofovir", "TENOFOVIR ALAFENAMIDE FUMARATE"],
+    ["penicillin G", "PENICILLIN G BENZATHINE"],
+    ["vitamin", "VITAMIN D"],
+    // The name given is itself only a salt word.
+    ["zinc", "ZINC SULFATE"],
+    ["zinc", "ZINC OXIDE"],
+  ])("%s: %s is shown as longer", (generic_name, substance) => {
+    expect(ingredientsBeyondName([substance], readQuery({ generic_name }))).toEqual({ not_named: [], longer: [substance] });
+  });
+
+  it.each<[string, string]>([
+    ["metoprolol", "METOPROLOL TARTRATE"],
+    ["metoprolol", "METOPROLOL SUCCINATE"],
+    ["metoprolol succinate", "METOPROLOL SUCCINATE"],
+    ["sertraline", "SERTRALINE HYDROCHLORIDE"],
+    ["sertraline HCl", "SERTRALINE HYDROCHLORIDE"],
+    ["thiamine hydrochloride", "THIAMINE HCL"],
+    ["amlodipine", "AMLODIPINE BESYLATE"],
+    ["olmesartan", "OLMESARTAN MEDOXOMIL"],
+    ["clopidogrel", "CLOPIDOGREL BISULFATE"],
+    ["atorvastatin", "ATORVASTATIN CALCIUM TRIHYDRATE"],
+    ["atorvastatin calcium", "ATORVASTATIN CALCIUM PROPYLENE GLYCOL SOLVATE"],
+    ["estradiol", "ESTRADIOL VALERATE"],
+    ["fluticasone", "FLUTICASONE PROPIONATE"],
+    ["magnesium sulfate", "MAGNESIUM SULFATE HEPTAHYDRATE"],
+    ["echinacea", "ECHINACEA, UNSPECIFIED"],
+    // A biologic's suffix names no other drug, on either side.
+    ["trastuzumab", "TRASTUZUMAB-STRF"],
+    ["trastuzumab", "TRASTUZUMAB-DTTB"],
+    ["trastuzumab-dttb", "TRASTUZUMAB"],
+    ["insulin glargine", "INSULIN GLARGINE-YFGN"],
+  ])("%s: %s is not", (generic_name, substance) => {
+    expect(ingredientsBeyondName([substance], readQuery({ generic_name }))).toEqual({ not_named: [], longer: [] });
+  });
+
+  it("is not claimed for an ingredient that another one on the label has", () => {
+    expect(ingredientsBeyondName(["TRASTUZUMAB", "TRASTUZUMAB EMTANSINE", "WATER"], readQuery({ generic_name: "trastuzumab" }))).toEqual({
+      not_named: ["WATER"],
+      longer: ["TRASTUZUMAB EMTANSINE"],
+    });
+  });
+
+  const record = (id: string, openfda: Record<string, unknown>) => ({ id, set_id: id, effective_time: "20260101", openfda: { brand_name: [id], ...openfda } });
+  const drug = (id: string, substance: string) => record(id, { substance_name: [substance], generic_name: [substance] });
+  const page = (total: number, ...results: unknown[]): Reply => ({ body: { meta: { last_updated: "2026-12-24", results: { total } }, results } });
+
+  /** Answers by what is asked: the names on all labels, one name only, or the first pages. */
+  function serveNames(replies: { original: Reply; other: Reply; names?: Reply; exactOriginal?: Reply; exactOther?: Reply }) {
+    vi.stubGlobal("fetch", async (input: string | URL | Request) => {
+      const url = new URL(String(input));
+      calls.push(url);
+      const search = url.searchParams.get("search")!;
+      const original = search.includes("is_original_packager:true");
+      const reply = url.searchParams.has("count") ? replies.names : search.includes("substance_name.exact") ? replies[original ? "exactOriginal" : "exactOther"] : replies[original ? "original" : "other"];
+      if (!reply) throw new Error(`unexpected request: ${search}`);
+      if (reply instanceof Error) throw reply;
+      return new Response(JSON.stringify(reply.body), { status: reply.status ?? 200 });
+    });
+  }
+  const names = (...terms: string[]): Reply => ({ body: { results: terms.map((term) => ({ term, count: 1 })) } });
+
+  it("comes after the name itself, also when the newest labels are all longer names", async () => {
+    serveNames({
+      original: page(9, drug("Kadcyla", "TRASTUZUMAB EMTANSINE"), drug("Enhertu", "TRASTUZUMAB DERUXTECAN"), drug("Kadcyla 2", "TRASTUZUMAB EMTANSINE")),
+      other: page(1, drug("Example", "TRASTUZUMAB")),
+      names: names("TRASTUZUMAB", "TRASTUZUMAB EMTANSINE", "TRASTUZUMAB-STRF", "WATER"),
+      exactOriginal: page(1, drug("Herceptin", "TRASTUZUMAB")),
+    });
+    const { output } = await run({ generic_name: "trastuzumab" });
+    expect(output.labels.map((l: any) => l.set_id)).toEqual(["Herceptin", "Example", "Kadcyla"]);
+    expect(output.labels.map((l: any) => l.ingredients_with_longer_name)).toEqual([[], [], ["TRASTUZUMAB EMTANSINE"]]);
+    expect(output.labels[2]).toMatchObject({ ingredients_not_named: [] });
+    expect(output.labels[2].notes).toEqual([
+      "The FDA's data names a drug on this label with more words than the generic name you gave: TRASTUZUMAB EMTANSINE. It can be another drug, or a form of the one you meant.",
+    ]);
+    expect(output.summary).toContain("Labels for the ingredient as you named it come first");
+    expect(output.summary).toContain("1 of the 3 shown names a drug with more words than the generic name you gave, which can be another drug; see ingredients_with_longer_name.");
+    expect(output).toMatchObject({ labels_total: 10, labels_from_original_packager: 9 });
+
+    // The other page was complete, so it is not asked for again.
+    expect(calls).toHaveLength(4);
+    expect(calls[2].searchParams.get("count")).toBe("openfda.substance_name.exact");
+    const { original } = searches(readQuery({ generic_name: "trastuzumab" }));
+    expect(calls[3].searchParams.get("search")).toBe(`(${original}) AND (openfda.substance_name.exact:"TRASTUZUMAB" OR openfda.substance_name.exact:"TRASTUZUMAB-STRF")`);
+  });
+
+  it("needs every ingredient of a combination under its own name", async () => {
+    const both = (id: string, ...substance_name: string[]) => record(id, { substance_name });
+    serveNames({
+      original: page(5, both("Pill", "ETHINYL ESTRADIOL", "NORETHINDRONE")),
+      other: NONE,
+      names: names("ETHINYL ESTRADIOL", "NORETHINDRONE", "ESTRADIOL", "NORETHINDRONE ACETATE"),
+      exactOriginal: page(1, both("Tablet", "ESTRADIOL", "NORETHINDRONE ACETATE")),
+    });
+    const { output } = await run({ generic_name: "estradiol and norethindrone", limit: 1 });
+    expect(output.labels[0]).toMatchObject({ set_id: "Tablet", ingredients_with_longer_name: [], ingredients_not_named: [] });
+    expect(calls[3].searchParams.get("search")).toContain(
+      ' AND (openfda.substance_name.exact:"ESTRADIOL") AND (openfda.substance_name.exact:"NORETHINDRONE" OR openfda.substance_name.exact:"NORETHINDRONE ACETATE")',
+    );
+  });
+
+  it("is read from the generic name when the FDA lists no ingredients, and such labels stand between", async () => {
+    serveNames({
+      original: page(3, record("Pill", { generic_name: ["NORETHINDRONE ACETATE AND ETHINYL ESTRADIOL"] }), record("Unlisted", { generic_name: ["ESTRADIOL"] }), drug("Example", "ESTRADIOL")),
+      other: NONE,
+    });
+    const { output } = await run({ generic_name: "estradiol" });
+    expect(output.labels.map((l: any) => l.set_id)).toEqual(["Example", "Unlisted", "Pill"]);
+    expect(output.labels[2]).toMatchObject({ active_ingredients: [], ingredients_with_longer_name: ["ETHINYL ESTRADIOL"], ingredients_not_named: null });
+    expect(calls).toHaveLength(2);
+  });
+
+  it("keeps the usual order when no label has the name itself, and says that all are longer", async () => {
+    serveNames({ original: page(70, drug("Lantus", "INSULIN GLARGINE")), other: NONE, names: names("INSULIN GLARGINE", "INSULIN HUMAN") });
+    const { output } = await run({ generic_name: "insulin", limit: 1 });
+    expect(output.labels[0]).toMatchObject({ set_id: "Lantus", ingredients_with_longer_name: ["INSULIN GLARGINE"] });
+    expect(output.summary).toContain("1 of the 1 shown names a drug with more words");
+    expect(output.summary).not.toContain("as you named it come first");
+    expect(calls).toHaveLength(3);
+  });
+
+  it("costs no further request when the labels shown already have the name itself", async () => {
+    serveNames({ original: page(9, drug("A", "METOPROLOL TARTRATE")), other: page(9, drug("B", "METOPROLOL EXAMPLE")) });
+    expect((await run({ generic_name: "metoprolol", limit: 1 })).output.labels[0].set_id).toBe("A");
+    expect(calls).toHaveLength(2);
+  });
+
+  it.each(["names", "exactOriginal"])("[upstream-failure] a failure of the further request (%s) fails the call, uncharged", async (which) => {
+    serveNames({
+      original: page(9, drug("Kadcyla", "TRASTUZUMAB EMTANSINE")),
+      other: NONE,
+      names: names("TRASTUZUMAB"),
+      exactOriginal: page(1, drug("Herceptin", "TRASTUZUMAB")),
+      [which]: { status: 503, body: {} },
+    });
+    const err = await run({ generic_name: "trastuzumab", limit: 1 }).then(() => null, (e: unknown) => e);
+    expect(outcomeFromError(err)).toMatchObject({ billable: false, fault: "provider" });
+  });
+});
+
 describe("names that join several", () => {
   const parts = (generic_name: string) => readQuery({ generic_name }).generic_parts;
 
@@ -210,9 +387,16 @@ describe("names that join several", () => {
     ["aspirin, caffeine, and codeine", ["aspirin", "caffeine", "codeine"]],
     ["aspirin w/ codeine", ["aspirin", "codeine"]],
     ["amlodipine & benazepril with x + y", ["amlodipine", "benazepril", "x", "y"]],
+    ["amlodipine; benazepril plus x", ["amlodipine", "benazepril", "x"]],
+    ["lidocaine - epinephrine", ["lidocaine", "epinephrine"]],
+    // Hyphen, non-breaking hyphen, figure dash, en dash, em dash, horizontal bar.
+    ...["\u2010", "\u2011", "\u2012", "\u2013", "\u2014", "\u2015"].map((dash): [string, string[]] => [`hydrocodone${dash}acetaminophen`, ["hydrocodone", "acetaminophen"]]),
+    ["lidocaine \u2013 epinephrine", ["lidocaine", "epinephrine"]],
     // One name: digits around the sign, a short word before the hyphen, or the same word twice.
     ["insulin 70/30", []],
     ["co-trimoxazole", []],
+    ["co\u2011trimoxazole", []],
+    ["surplus example", []],
     ["aspirin / aspirin", []],
     ["apixaban", []],
   ])("%s", (raw, expected) => expect(parts(raw)).toEqual(expected));
@@ -249,7 +433,7 @@ describe("names that join several", () => {
     ["insulin human regular", ["INSULIN HUMAN"], []],
     ["phenylephrine HCl", ["PHENYLEPHRINE HYDROCHLORIDE"], []],
   ])("%s against %j leaves %j not named", (generic_name, substances, expected) => {
-    expect(ingredientsNotNamed(substances, readQuery({ generic_name }))).toEqual(expected);
+    expect(ingredientsBeyondName(substances, readQuery({ generic_name }))).toEqual({ not_named: expected, longer: [] });
   });
 
   it.each<[string, string[], string]>([
@@ -325,6 +509,21 @@ describe("label sections", () => {
     expect(label.interactions).toBeNull();
     expect(label.notes.join(" ")).toMatch(/no interactions section of its own.*Precautions/);
     expect(label.other_sections).toEqual(["precautions"]);
+  });
+
+  it.each(["precautions", "general_precautions", "contraindications", "user_safety_warnings", "safe_handling_warning", "spl_unclassified_section"])(
+    "says that %s may hold warnings when a label has no warnings section",
+    (name) => {
+      const label = mapLabel({ openfda: { brand_name: ["EXAMPLE"] }, [name]: ["Do not use with alcohol"] }, q, 200);
+      expect(label.warnings).toBeNull();
+      expect(label.notes).toContain(`This label has no warnings section of its own. These sections, which are not returned here, may hold warnings: ${name}.`);
+    },
+  );
+
+  it("does not say so when the label has warnings, or has nothing that may hold them", () => {
+    const notes = (r: Record<string, unknown>) => mapLabel({ openfda: { brand_name: ["EXAMPLE"] }, ...r }, q, 200).notes.join(" ");
+    expect(notes({ warnings: ["Do not swallow"], contraindications: ["None"] })).not.toMatch(/no warnings section/);
+    expect(notes({ description: ["White tablets"] })).not.toMatch(/no warnings section/);
   });
 
   it("says when the label lists the product but not the package", () => {

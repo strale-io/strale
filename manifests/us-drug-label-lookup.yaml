@@ -13,10 +13,11 @@ search_tags:
 category: data-extraction
 # openFDA without a key: 1,000 requests a day per IP address, shared with
 # fda-safety-search and us-medical-device-check. quota_cap counts calls, and one
-# call here makes two requests, so 500 calls use the whole allowance.
+# call here makes two requests, or up to five for a generic name that is also part
+# of longer names, so 200 calls can use the whole allowance.
 cost_class: free_quota
 quota_window: daily
-quota_cap: 500
+quota_cap: 200
 known_rate_limit:
   value: 240
   unit: per_minute
@@ -37,7 +38,7 @@ input_schema:
       description: "Brand name as sold in the US (e.g. Eliquis). Matched as a phrase, not by similarity; a name that joins several (Tylenol Cold & Flu) also by its parts."
     generic_name:
       type: string
-      description: "US generic name or active ingredient (e.g. apixaban, acetaminophen). Matched as a phrase, not by similarity. Join a combination with \"and\", \"/\", \"+\" or a comma (hydrocodone and acetaminophen): every part must then match, in any order."
+      description: "US generic name or active ingredient (e.g. apixaban, acetaminophen). Matched as a phrase, not by similarity. HCl and hydrochloride, and HBr and hydrobromide, are searched as the same. Join a combination with \"and\", \"plus\", \"/\", \"+\", a comma or a semicolon (hydrocodone and acetaminophen): every part must then match, in any order."
     ndc:
       type: string
       description: "US National Drug Code, with hyphens (0003-0894 or 0003-0894-21) or as the 10 or 11 digits of a full code. A name and a code given together must both match."
@@ -88,6 +89,7 @@ output_schema:
         active_ingredients:
           - APIXABAN
         ingredients_not_named: null
+        ingredients_with_longer_name: null
         brand_name_match: same
         product_text: null
         manufacturer: E.R. Squibb & Sons, L.L.C.
@@ -222,7 +224,7 @@ output_schema:
       description: "All matching labels. One drug often has many: other makers, repackagers and forms."
     labels_from_original_packager:
       type: integer
-      description: "How many of them the FDA's data marks as an original packager's. They come first."
+      description: "How many of them the FDA's data marks as an original packager's. They come first, except that labels for the ingredient as you named it come before labels with a longer name for it; summary says which order was used."
     labels_returned:
       type: integer
     labels:
@@ -238,6 +240,7 @@ output_schema:
           generic_names: { type: array, items: { type: string } }
           active_ingredients: { type: array, items: { type: string } }
           ingredients_not_named: { type: [array, "null"], items: { type: string }, description: "Those of active_ingredients that the generic name you gave does not cover: other ingredients, or other names for the same one. null when no generic name was given or the FDA lists no active ingredients." }
+          ingredients_with_longer_name: { type: [array, "null"], items: { type: string }, description: "Names in active_ingredients that hold the generic name you gave and other words that are not a known salt, ester or solvate, so they can be another drug: TRASTUZUMAB EMTANSINE for trastuzumab. Taken from generic_names when the FDA lists no active ingredients. null when no generic name was given or the FDA attaches no such names." }
           brand_name_match: { type: [string, "null"], enum: [same, longer, parts, null], description: "How the FDA's brand names compare with the one you gave: same, longer (more words, so perhaps another product of the brand) or parts (all parts, but not as one name). null when no brand name was given or the FDA attaches no name data." }
           active_ingredient_text: { type: [object, "null"], description: "As boxed_warning: the active ingredient section of an over-the-counter label, with strengths." }
           product_text: { type: [object, "null"], description: "As boxed_warning, for a label found by its text: the start of its list of products and all their ingredients, inactive ones included, at most 300 characters." }
@@ -325,15 +328,18 @@ limitations:
   - title: Several labels usually match
     text: >-
       One drug can have many labels: other makers, repackagers, strengths and forms, some of them older. At most five are
-      returned, those the FDA's data marks as an original packager's first, and none is picked as the right one.
+      returned, those the FDA's data marks as an original packager's first, and none is picked as the right one. Labels
+      with a longer name for the ingredient you named come after those with the name itself.
     category: accuracy
     severity: warning
     workaround: Search by NDC, or compare the manufacturer, form and NDC with the product you mean.
   - title: Matches can be wider than the name
     text: >-
-      A label matches when it has the name, so acetaminophen also finds products that combine it with other drugs, and a
-      brand name also finds longer names of the same brand. ingredients_not_named and brand_name_match show this for
-      labels with FDA name data. For the others the label's own text must be read.
+      A label matches when it has the name, so acetaminophen also finds products that combine it with other drugs,
+      trastuzumab also finds trastuzumab emtansine, which is another drug, and a brand name also finds longer names of the
+      same brand. ingredients_not_named, ingredients_with_longer_name and brand_name_match show this as far as the FDA's
+      name data does. Salts and esters of the drug you named are not marked, though they can differ in dose and use. For
+      labels without name data the label's own text must be read.
     category: accuracy
     severity: warning
     workaround: Name every ingredient of a combination, or search by NDC.
@@ -347,7 +353,8 @@ limitations:
   - title: An empty section is not proof that there is none
     text: >-
       null means that the record has no section of that name. Older and over-the-counter labels put warnings and
-      interactions elsewhere, such as under Precautions; other_sections names what the record also has.
+      interactions elsewhere, such as under Precautions or in a section the FDA's data does not classify. When a label
+      has no warnings section, a note names the ones that may hold warnings; other_sections names all the record has.
     category: coverage
     severity: warning
   - title: Long sections are shortened
@@ -366,8 +373,8 @@ limitations:
     workaround: Try the generic name, the US name or the NDC.
   - title: Shared daily allowance
     text: >-
-      openFDA allows a limited number of keyless requests a day, and one call uses two. When the allowance is used up the call fails and is not
-      charged; it is never reported as nothing found.
+      openFDA allows a limited number of keyless requests a day, and one call uses two to five. When the
+      allowance is used up the call fails and is not charged; it is never reported as nothing found.
     category: availability
     severity: info
     workaround: Retry later.

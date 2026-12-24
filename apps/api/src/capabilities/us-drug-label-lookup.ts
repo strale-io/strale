@@ -26,10 +26,16 @@ import { cleanPhrase, spellings, straight } from "./lib/openfda-phrase.js";
  * The FDA names a combination its own way: "hydrocodone and acetaminophen" is
  * on file as "HYDROCODONE BITARTRATE AND ACETAMINOPHEN". A name is therefore
  * searched whole and, when it joins several, also by its parts, all of which
- * must match. Wider matches are said so on the label (ingredients_not_named).
+ * must match. Wider matches are said so on the label (ingredients_not_named,
+ * ingredients_with_longer_name).
+ *
+ * A phrase also matches inside a longer name: "estradiol" is in ETHINYL
+ * ESTRADIOL and "trastuzumab" in TRASTUZUMAB EMTANSINE, both other drugs. When
+ * the newest labels hold such a name and there are more, up to three further
+ * requests find the labels with the name itself, which then come first.
  *
  * Failure rule (lib/upstream-result.ts): openFDA answers "no matches" with
- * HTTP 404 and code NOT_FOUND, which is an answer. Both requests must answer
+ * HTTP 404 and code NOT_FOUND, which is an answer. Every request must answer
  * or the call throws UpstreamUnavailableError, unbilled. The keyless allowance
  * (240 a minute, 1,000 a day per IP address) is shared with the other openFDA
  * tools; a used up allowance answers 429 and is unbilled too.
@@ -38,6 +44,8 @@ import { cleanPhrase, spellings, straight } from "./lib/openfda-phrase.js";
 const LABELS = "https://api.fda.gov/drug/label.json";
 const SOURCE = "openFDA drug labels";
 const TIMEOUT_MS = 10_000;
+/** For all requests of one call together. */
+const CALL_TIMEOUT_MS = 20_000;
 /** One label can be over 300 KB, and openFDA cannot leave sections out. */
 const MAX_REPLY_BYTES = 16 * 1024 * 1024;
 const MAX_NDCS = 20;
@@ -111,13 +119,16 @@ function present(v: unknown): boolean {
 /**
  * What joins the names in "aspirin w/ codeine", "sulfamethoxazole/trimethoprim"
  * or "hydrocodone-acetaminophen". Not a comma or slash between digits (1,000 or
- * 70/30), and a hyphen only between two long words (not in "co-trimoxazole").
+ * 70/30), and a hyphen only with a space beside it or between two long words
+ * (not in "co-trimoxazole").
  */
-const JOINS = /\s+w\/\s*|\s*(?:[+&]|(?<!\d)[/,]|[/,](?!\d))\s*(?:(?:and|with)\s+)?|\s+(?:and|with)\s+|(?<=\p{L}{5})-(?=\p{L}{5})/iu;
+const JOINS = /\s+w\/\s*|\s*(?:[+&;]|(?<!\d)[/,]|[/,](?!\d))\s*(?:(?:and|with|plus)\s+)?|\s+(?:and|with|plus)\s+|\s+-\s*|-\s+|(?<=\p{L}{5})-(?=\p{L}{5})/iu;
+/** Hyphens and dashes as they come out of word processors, and the minus sign. */
+const DASHES = /[\u2010-\u2015\u2212]/g;
 
 /** Runs on the name as the caller wrote it: cleanPhrase, which has accepted it by now, drops the "/" and "+". */
 function nameParts(raw: unknown): string[] {
-  const parts = straight(raw).split(JOINS)
+  const parts = straight(raw).replace(DASHES, "-").split(JOINS)
     .map((part) => part.replace(/[^\p{L}\p{N}'.\- ]/gu, " ").replace(/\s+/g, " ").trim())
     .filter((part) => /[\p{L}\p{N}]/u.test(part));
   const unique = [...new Set(parts)];
@@ -147,9 +158,18 @@ function anyOf(fields: string[], values: string[]): string {
   return `(${fields.flatMap((f) => values.map((v) => `${f}:"${v}"`)).join(" OR ")})`;
 }
 
-/** FDA records write "Childrens Tylenol" and "Dr Scholls", but also "Dr. Reddy's". */
+/** The FDA's data writes these both ways: "SERTRALINE HCL" and "SERTRALINE HYDROCHLORIDE". */
+const SHORT_SALTS: Record<string, string> = { hcl: "hydrochloride", hbr: "hydrobromide" };
+const LONG_SALTS: Record<string, string> = Object.fromEntries(Object.entries(SHORT_SALTS).map(([short, long]) => [long, short]));
+const swapWords = (name: string, table: Record<string, string>) => name.replace(/[a-z]+/gi, (word) => table[word.toLowerCase()] ?? word);
+
+/**
+ * FDA records write "Childrens Tylenol" and "Dr Scholls", but also "Dr. Reddy's";
+ * and a salt in full or in short, whichever the caller typed.
+ */
 function written(name: string): string[] {
-  return [...new Set([name, name.replace(/'/g, "")].flatMap(spellings))];
+  const salts = [name, swapWords(name, SHORT_SALTS), swapWords(name, LONG_SALTS)];
+  return [...new Set(salts.flatMap((n) => [n, n.replace(/'/g, "")]).flatMap(spellings))];
 }
 
 /** The whole name as a phrase, or every part of it. The whole stays, for a name that is one thing: "estrogens, conjugated". */
@@ -158,7 +178,7 @@ function named(fields: string[], whole: string, parts: string[]): string {
   return parts.length === 0 ? phrase : `(${phrase} OR (${parts.map((part) => anyOf(fields, written(part))).join(" AND ")}))`;
 }
 
-export function searches(q: LabelQuery): { original: string; other: string } {
+export function searches(q: LabelQuery): { byData: string; original: string; other: string } {
   const byData = [
     q.brand_name && named(["openfda.brand_name"], q.brand_name, q.brand_parts),
     q.generic_name && named(["openfda.generic_name", "openfda.substance_name"], q.generic_name, q.generic_parts),
@@ -174,6 +194,7 @@ export function searches(q: LabelQuery): { original: string; other: string } {
     q.ndc && anyOf(["package_label_principal_display_panel", "how_supplied", "how_supplied_table"], q.ndc.products),
   ].filter(Boolean).join(" AND ");
   return {
+    byData,
     original: `${byData} AND openfda.is_original_packager:true`,
     other: `(${byData} AND _missing_:openfda.is_original_packager) OR (_missing_:openfda.brand_name AND ${inText})`,
   };
@@ -201,15 +222,16 @@ function allowanceUsedUp(res: Response): string {
     (seconds > 0 ? `openFDA asks to retry in ${Math.ceil(seconds)} seconds.` : "Retry in a few minutes; if it fails again, it is the daily one.");
 }
 
-async function openFda(search: string, limit: number): Promise<OpenFdaResult> {
-  const params = [`search=${encodeURIComponent(search)}`, `sort=${encodeURIComponent("effective_time:desc")}`, `limit=${limit}`].join("&");
+/** One request; null when openFDA answers that nothing matches. */
+async function ask(params: Record<string, string | number>, deadline: AbortSignal): Promise<Row | null> {
+  const query = Object.entries(params).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join("&");
   let res: Response;
   try {
     // The caller's values only reach quoted phrases in the search expression.
     // unguarded-fetch-ok: fixed api.fda.gov host
-    res = await fetch(`${LABELS}?${params}`, {
+    res = await fetch(`${LABELS}?${query}`, {
       headers: { "User-Agent": STRALE_REGISTRY_USER_AGENT, Accept: "application/json" },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.any([AbortSignal.timeout(TIMEOUT_MS), deadline]),
     });
   } catch (err) {
     throw fetchUnavailable(SOURCE, err);
@@ -232,18 +254,31 @@ async function openFda(search: string, limit: number): Promise<OpenFdaResult> {
     throw fetchUnavailable(SOURCE, err);
   }
   if (res.status === 404) {
-    if (obj(body?.error).code === "NOT_FOUND") return { total: 0, rows: [], lastUpdated: null };
+    if (obj(body?.error).code === "NOT_FOUND") return null;
     throw httpUnavailable(SOURCE, 404);
   }
-  const meta = obj(body?.meta);
+  if (!Array.isArray(body?.results)) throw notAList();
+  return body;
+}
+
+const notAList = () => new UpstreamUnavailableError(SOURCE, "the reply was not a list of records.", { code: "unparseable", retryable: false });
+
+async function findLabels(search: string, limit: number, deadline: AbortSignal): Promise<OpenFdaResult> {
+  const body = await ask({ search, sort: "effective_time:desc", limit }, deadline);
+  if (!body) return { total: 0, rows: [], lastUpdated: null };
+  const meta = obj(body.meta);
   const total = obj(meta.results).total;
-  if (!Array.isArray(body?.results) || typeof total !== "number") {
-    throw new UpstreamUnavailableError(SOURCE, "the reply was not a list of records.", { code: "unparseable", retryable: false });
-  }
+  if (!Array.isArray(body.results) || typeof total !== "number") throw notAList();
   if (total > 0 !== body.results.length > 0) {
     throw new UpstreamUnavailableError(SOURCE, `the reply counts ${total} records and holds ${body.results.length}.`, { code: "inconsistent", retryable: true });
   }
   return { total, rows: body.results.map(obj), lastUpdated: str(meta.last_updated) };
+}
+
+/** Every active ingredient name on the labels a search matches, the most frequent first. */
+async function substanceNames(search: string, deadline: AbortSignal): Promise<string[]> {
+  const body = await ask({ search, count: "openfda.substance_name.exact", limit: 1000 }, deadline);
+  return ((body?.results ?? []) as unknown[]).map((row) => str(obj(row).term)).filter((term): term is string => term !== null);
 }
 
 // ─── Mapping ─────────────────────────────────────────────────────────────────
@@ -304,6 +339,8 @@ const WARNING_SECTIONS = [
   "warnings_and_cautions", "warnings", "do_not_use", "ask_doctor", "ask_doctor_or_pharmacist", "when_using", "stop_use",
   "pregnancy_or_breast_feeding", "keep_out_of_reach_of_children",
 ];
+/** Where a label without any of those can still have them; the names are openFDA's. */
+const MAY_HOLD_WARNINGS = ["precautions", "general_precautions", "contraindications", "user_safety_warnings", "safe_handling_warning", "spl_unclassified_section"];
 /** Not a section of the label: identifiers, the block openFDA adds, and the product text. */
 const NOT_SECTIONS = new Set(["set_id", "id", "version", "effective_time", "openfda", "spl_product_data_elements"]);
 
@@ -312,26 +349,113 @@ function labelDate(v: unknown): string | null {
   return m ? `${m[1]}-${m[2]}-${m[3]}` : str(v);
 }
 
-/** The FDA's own data writes salts both ways: "DEXTROMETHORPHAN HBR" and "DEXTROMETHORPHAN HYDROBROMIDE". */
-const SALTS: Record<string, string> = { hcl: "hydrochloride", hbr: "hydrobromide" };
-const wordsOf = (text: string) => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map((word) => SALTS[word] ?? word);
+const wordsOf = (text: string) => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map((word) => SHORT_SALTS[word] ?? word);
 const phraseIn = (phrase: string[], text: string[]) => ` ${text.join(" ")} `.includes(` ${phrase.join(" ")} `);
 
+/** What a drug crystallises with, and the FDA's "UNSPECIFIED FORM". */
+const SOLVATES = new Set((
+  "anhydrous dihydrate form glycol glycolate hemihydrate hemipentahydrate heptahydrate hexahydrate monohydrate pentahydrate propanediol propylene " +
+  "sesquihydrate solvate tetrahydrate trihydrate unspecified").split(" "));
 /**
- * The active ingredients on the label that the caller's generic name does not
- * cover. A salt or form on either side is the same ingredient here: "metoprolol"
- * covers METOPROLOL TARTRATE, and "insulin human regular" covers INSULIN HUMAN.
+ * Words that make a name longer without naming another drug. The first four
+ * lines are from the USAN Council's list "Modifiers for Pharmaceutical Salts,
+ * Esters, and Radicals" (ama-assn.org, read 2026-12-24), as far as they stand
+ * in the FDA's active ingredient names of that day; the rest, and the solvates
+ * above, are from those same names. Left out on purpose: names of insulins
+ * (glargine), and modifiers whose products do not replace the drug's other
+ * forms (mofetil, alafenamide, pegol, and the benzathine of penicillin G).
  */
-export function ingredientsNotNamed(substances: string[], q: LabelQuery): string[] {
-  if (!q.generic_name) return [];
-  const whole = written(q.generic_name).map(wordsOf);
-  const parts = (q.generic_parts.length > 0 ? q.generic_parts : [q.generic_name]).flatMap(written).map(wordsOf);
-  return substances.filter((substance) => {
-    const s = wordsOf(substance);
-    if (whole.some((w) => phraseIn(s, w) || phraseIn(w, s))) return false;
-    // Any order: "conjugated estrogens" is ESTROGENS, CONJUGATED.
-    return !parts.some((p) => p.every((word) => s.includes(word)) || s.every((word) => p.includes(word)));
+const SALTS_AND_ESTERS = new Set((
+  "acetate acetonide axetil benzoate besylate butyrate calcium camsylate chloride cilexetil citrate edisylate enanthate erbumine esylate etabonate " +
+  "etexilate fumarate gluconate hexacetonide hyclate hydrobromide hydrochloride iodide kamedoxomil lactate laurylsulfate maleate medoxomil " +
+  "meglumine mesylate nitrate olamine pamoate phosphate pivalate potassium propionate proxetil sodium stearate succinate sulfate tartrate tosylate " +
+  "trifenatate valerate xinafoate " +
+  "adipate arginine besilate bisulfate bitartrate bromide caproate carbonate choline cypionate decanoate dihydrochloride dimeglumine dimesylate " +
+  "diphosphate dipotassium dipropionate disodium ditosylate epolamine ethanolate ethylsuccinate furoate hemifumarate hippurate isethionate lactobionate " +
+  "lysine magnesium malate methylsulfate oxalate palmitate strontium tromethamine undecanoate zinc").split(" "));
+
+/** A biologic's four letters that mean nothing: TRASTUZUMAB-STRF is trastuzumab. */
+const withoutSuffix = (substance: string) => substance.replace(/-[a-z]{4}$/i, "");
+
+/**
+ * How an active ingredient name of the FDA's compares with one the caller gave.
+ * "exact" allows for a salt, ester or form on either side: "metoprolol" is
+ * METOPROLOL TARTRATE, "conjugated estrogens" is ESTROGENS, CONJUGATED, and
+ * "insulin human regular" is INSULIN HUMAN. "longer" has other words too, so it
+ * can be another drug: ETHINYL ESTRADIOL for "estradiol".
+ */
+function compareName(substance: string, part: string[], callersWords: Set<string>): "exact" | "longer" | null {
+  const s = wordsOf(withoutSuffix(substance));
+  if (s.length > 0 && s.every((word) => part.includes(word))) return "exact";
+  if (!part.every((word) => s.includes(word))) return null;
+  const more = s.filter((word) => !callersWords.has(word));
+  if (more.length === 0) return "exact";
+  // A name that is itself only such a word ("zinc") is not the same as every salt that has it.
+  const salts = more.filter((word) => !SOLVATES.has(word));
+  return salts.length === 0 || (salts.every((word) => SALTS_AND_ESTERS.has(word)) && !part.every((word) => SALTS_AND_ESTERS.has(word))) ? "exact" : "longer";
+}
+
+/** For each name the caller gave, the FDA's names that are the same and those that are longer. */
+function compareIngredients(substances: string[], q: LabelQuery) {
+  const names = q.generic_parts.length > 0 ? q.generic_parts : q.generic_name ? [q.generic_name] : [];
+  const spelled = names.map((name) => written(name).map(wordsOf));
+  const callersWords = new Set(names.length > 0 ? [...spelled.flat(2), ...written(q.generic_name!).flatMap(wordsOf)] : []);
+  return spelled.map((spellingsOfPart) => {
+    const having = (kind: "exact" | "longer") => substances.filter((s) => spellingsOfPart.some((part) => compareName(s, part, callersWords) === kind));
+    return { exact: having("exact"), longer: having("longer") };
   });
+}
+
+/** The label's active ingredients that the generic name does not cover, and those it covers only as part of a longer name. */
+export function ingredientsBeyondName(substances: string[], q: LabelQuery): { not_named: string[]; longer: string[] } {
+  const parts = compareIngredients(substances, q);
+  const exact = new Set(parts.flatMap((p) => p.exact));
+  const longer = substances.filter((s) => !exact.has(s) && parts.some((p) => p.longer.includes(s)));
+  return { not_named: substances.filter((s) => !exact.has(s) && !longer.includes(s)), longer };
+}
+
+/** The names to compare for a label: its active ingredients or, where the FDA lists none, the drugs in its generic name. */
+function drugNames(fda: Row): string[] {
+  const substances = strings(fda.substance_name);
+  if (substances.length > 0) return substances;
+  return strings(fda.generic_name).flatMap((name) => {
+    const parts = nameParts(name);
+    return parts.length > 0 ? parts : [name];
+  });
+}
+
+/**
+ * Labels with the ingredient itself before labels with a longer or another name
+ * for it. The first page holds only the newest labels, which can all be of the
+ * other kind, so the rest are asked for by the FDA's own names. The order stays
+ * as it was when no label has the name itself ("insulin").
+ */
+async function ingredientItselfFirst(q: LabelQuery, limit: number, pages: OpenFdaResult[], legs: string[], byData: string, deadline: AbortSignal) {
+  const rows = pages.flatMap((p) => p.rows);
+  const asGiven = (names: string[]) => compareIngredients(names, q).every((p) => p.exact.length > 0);
+  const listed = (r: Row) => strings(obj(r.openfda).substance_name);
+  const itself = (r: Row) => listed(r).length > 0 && asGiven(listed(r));
+  const differs = (r: Row) => drugNames(obj(r.openfda)).length > 0 && !asGiven(drugNames(obj(r.openfda)));
+  if (!q.generic_name || !rows.some(differs)) return { rows, reordered: false };
+  // Enough of them already, in the usual order.
+  if (rows.length >= limit && rows.slice(0, limit).every(itself)) return { rows, reordered: false };
+
+  const incomplete = (p: OpenFdaResult) => p.total > p.rows.length && !p.rows.every(itself);
+  const known = pages.some(incomplete) ? await substanceNames(byData, deadline) : rows.flatMap(listed);
+  // Twenty names a part keep the address short; they are the most frequent ones.
+  const names = compareIngredients([...new Set(known)], q).map((p) => p.exact.slice(0, 20));
+  if (names.some((exact) => exact.length === 0)) return { rows, reordered: false };
+
+  const filter = names
+    .map((exact) => `(${exact.map((name) => `openfda.substance_name.exact:"${name.replace(/["\\]/g, "\\$&")}"`).join(" OR ")})`)
+    .join(" AND ");
+  const first: Row[] = [];
+  for (const [i, page] of pages.entries()) {
+    if (first.length >= limit) break;
+    first.push(...(incomplete(page) ? (await findLabels(`(${legs[i]}) AND ${filter}`, limit, deadline)).rows : page.rows.filter(itself)));
+  }
+  const rest = rows.filter((r) => !itself(r));
+  return { rows: [...first, ...rest.filter((r) => !differs(r)), ...rest.filter(differs)], reordered: first.length > 0 };
 }
 
 /** Whether the label's brand name is the caller's, holds more words ("Tylenol PM" for "Tylenol"), or only has its parts. */
@@ -370,7 +494,16 @@ export function mapLabel(r: Row, q: LabelQuery, max: number) {
     );
   }
   const substances = strings(fda.substance_name);
-  const notNamed = q.generic_name && substances.length > 0 ? ingredientsNotNamed(substances, q) : null;
+  const compared = drugNames(fda);
+  const beyond = q.generic_name && compared.length > 0 ? ingredientsBeyondName(compared, q) : null;
+  // A generic name can hold strengths and forms, so it does not show what else is in the product.
+  const notNamed = substances.length > 0 ? (beyond?.not_named ?? null) : null;
+  if (beyond && beyond.longer.length > 0) {
+    notes.push(
+      `The FDA's data names a drug on this label with more words than the generic name you gave: ${beyond.longer.join("; ")}. ` +
+        "It can be another drug, or a form of the one you meant.",
+    );
+  }
   if (notNamed && notNamed.length > 0) {
     notes.push(
       `The FDA lists ${notNamed.length === 1 ? "an active ingredient" : `${notNamed.length} active ingredients`} for this label that the generic name you gave does not cover; ` +
@@ -392,8 +525,9 @@ export function mapLabel(r: Row, q: LabelQuery, max: number) {
   if (!sections.interactions && others.includes("precautions")) {
     notes.push("This label has no interactions section of its own. Its Precautions section, which is not returned here, may cover them.");
   }
-  if (!sections.warnings && others.includes("precautions")) {
-    notes.push("This label has no warnings section of its own. Its Precautions section, which is not returned here, may cover them.");
+  const elsewhere = MAY_HOLD_WARNINGS.filter((name) => others.includes(name));
+  if (!sections.warnings && elsewhere.length > 0) {
+    notes.push(`This label has no warnings section of its own. These sections, which are not returned here, may hold warnings: ${elsewhere.join(", ")}.`);
   }
 
   return {
@@ -405,6 +539,7 @@ export function mapLabel(r: Row, q: LabelQuery, max: number) {
     generic_names: strings(fda.generic_name),
     active_ingredients: substances,
     ingredients_not_named: notNamed,
+    ingredients_with_longer_name: beyond?.longer ?? null,
     brand_name_match: brandMatch,
     product_text: identified ? null : section(r, ["spl_product_data_elements"], PRODUCT_TEXT_CHARACTERS),
     manufacturer: strings(fda.manufacturer_name).join("; ") || null,
@@ -429,10 +564,12 @@ registerCapability("us-drug-label-lookup", async (input: CapabilityInput) => {
   const max = readBoundedInt(input.section_characters, "section_characters", { min: 200, max: 20_000, fallback: 3_000 });
 
   const search = searches(q);
-  // Both must answer: half an answer would read as "no other label" for the rest.
-  const [original, other] = await Promise.all([openFda(search.original, limit), openFda(search.other, limit)]);
+  // Every request must answer: half an answer would read as "no other label" for the rest.
+  const deadline = AbortSignal.timeout(CALL_TIMEOUT_MS);
+  const [original, other] = await Promise.all([findLabels(search.original, limit, deadline), findLabels(search.other, limit, deadline)]);
   const total = original.total + other.total;
-  const labels = [...original.rows, ...other.rows].slice(0, limit).map((r) => mapLabel(r, q, max));
+  const { rows, reordered } = await ingredientItselfFirst(q, limit, [original, other], [search.original, search.other], search.byData, deadline);
+  const labels = rows.slice(0, limit).map((r) => mapLabel(r, q, max));
 
   const parts: string[] = [];
   if (total === 0) {
@@ -446,12 +583,22 @@ registerCapability("us-drug-label-lookup", async (input: CapabilityInput) => {
       `${total} labels match${total > labels.length ? `; ${labels.length} of them ${labels.length === 1 ? "is" : "are"} shown` : ""}. ` +
         "They are separate labels, from different companies or for different products, and can differ in strength, form and text. " +
         "None has been chosen for you: compare the name, manufacturer and NDC with the product you mean.",
-      other.total === 0
-        ? "The FDA's data marks all of them as an original packager's. Newest first."
-        : original.total === 0
-          ? "The FDA's data marks none of these as an original packager's; for labels without name data it does not say. Newest first."
-          : `Those the FDA's data marks as an original packager's (${original.total}) come first, newest first. The rest (${other.total}), also newest ` +
-            "first, are not marked as that; for labels without name data the FDA's data does not say.",
+      reordered
+        ? "Labels for the ingredient as you named it come first, then labels for which the FDA lists no ingredients, then labels with a longer or another " +
+          "name for it. In each group those the FDA's data marks as an original packager's come before the others, each newest first. " +
+          `Of all matches, ${original.total} are marked as that; for labels without name data the FDA's data does not say.`
+        : other.total === 0
+          ? "The FDA's data marks all of them as an original packager's. Newest first."
+          : original.total === 0
+            ? "The FDA's data marks none of these as an original packager's; for labels without name data it does not say. Newest first."
+            : `Those the FDA's data marks as an original packager's (${original.total}) come first, newest first. The rest (${other.total}), also newest ` +
+              "first, are not marked as that; for labels without name data the FDA's data does not say.",
+    );
+  }
+  const longer = labels.filter((l) => l.ingredients_with_longer_name && l.ingredients_with_longer_name.length > 0).length;
+  if (longer > 0) {
+    parts.push(
+      `${longer} of the ${labels.length} shown ${longer === 1 ? "names" : "name"} a drug with more words than the generic name you gave, which can be another drug; see ingredients_with_longer_name.`,
     );
   }
   const wider = labels.filter((l) => l.ingredients_not_named && l.ingredients_not_named.length > 0).length;
