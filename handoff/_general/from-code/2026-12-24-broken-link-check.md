@@ -34,7 +34,7 @@ The call is uncharged when the page cannot be read, is not HTML, has no web link
 
 IANA's example-domains page (26 links), the RFC Editor's home page (34), RFC 2606 (4), RFC 9110 (external links), three W3C pages. An old W3C history page gave 10 broken links; each was confirmed with curl. `example.com` has no link any more and asks not to be used for monitoring, so RFC 2606 is the known answer.
 
-Receipt: `archive/receipts/2026-12-24-test-run-broken-link-check.json` (569 tests, 8 files).
+Receipt: `archive/receipts/2026-12-24-test-run-broken-link-check.json` (569 tests, 8 files). After CI found a refusal whose advice did not name its field: `archive/receipts/2026-12-24-test-run-broken-link-check-refusal-wording.json` (756 tests, 9 files).
 
 ## Open
 

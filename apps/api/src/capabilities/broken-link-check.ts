@@ -80,7 +80,7 @@ registerCapability("broken-link-check", async (input: CapabilityInput) => {
     throw inputRefusal(
       `'url' must be a page with ${filter === "both" ? "" : `${filter} `}web links in its HTML; none were found.`,
       "url",
-      "Send a page whose HTML holds links. Links that a page adds with JavaScript are not seen.",
+      "Send 'url' as a page whose HTML holds links. Links that a page adds with JavaScript are not seen.",
     );
   }
 
@@ -94,7 +94,7 @@ registerCapability("broken-link-check", async (input: CapabilityInput) => {
     // Nothing was learned about any link, so there is nothing to sell.
     throw new CapabilityRefusalError(
       `'url' must be a page with at least one link that can be checked. None of its ${links.length} could be: ${reasons.map(r => `${r.count} ${r.reason}`).join(", ")}.`,
-      { field: "url", fix: "Send a page with links to sites that allow automated requests, or try again later if the reason is no_answer, server_error, link_limit or time_limit." },
+      { field: "url", fix: "Send 'url' as a page with links to sites that allow automated requests, or try again later if the reason is no_answer, server_error, link_limit or time_limit." },
     );
   }
 
