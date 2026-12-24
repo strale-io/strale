@@ -130,27 +130,55 @@ const MIXED_LETTERS_RE = /\p{Script=Latin}\p{Script=Cyrillic}|\p{Script=Cyrillic
 const GAP = "\u00A6";
 
 /**
+ * True when the last digits of a number may start the name after it, and the
+ * text has another number: "HRB 12345 11880 Solutions AG", "EIN 12-3456789 360
+ * Services LLC". What follows is then not the whole name.
+ */
+function mayStartName(number: string, before: string, after: string): boolean {
+  const words = after.split(/\s+/);
+  const nextNumber = words.findIndex((word) => digitsIn(word) >= 5);
+  const next = piecesOf(words.slice(0, nextNumber < 0 ? undefined : nextNumber).join(" "))[0];
+  if (!/^\s+[\p{L}&]/u.test(after) || nameInPiece(next ?? "") === null) return false;
+  const groups = number.trim().split(/\s+/).filter((word) => /\d/.test(word));
+  // "11880", "100000er", "9123-4567", but not a tax number: "12-3456789", "DE811123456".
+  if (!/^\d[\d.'/-]*(?:\p{Ll}{2,})?$/u.test(groups.at(-1)!) || /^\d\d-\d{7}$/.test(groups.at(-1)!)) return false;
+  // "103 867 266" is one number; "12 360" can be two.
+  if (groups.length > 1) return !(groups.length > 2 && /^\d{1,3}(?: \d{3})+$/.test(groups.join(" ")));
+  // "HRB 12345" and "DE 143454214": a label or a country is part of the number.
+  if (!/^\d/.test(number.trim())) return false;
+  const others = `${before} ${after}`;
+  return !isLabel(before.trim().split(/\s+/).at(-1)!) && (others.includes(GAP) || others.split(/\s+/).some((word) => digitsIn(word) >= 5));
+}
+
+/**
  * The text with a mark in place of every number. Null when a letter could belong to the number or to a name: "HRB 12345 B Braun SE".
  * `plain` holds the number when there is one, and it is of digits only.
+ * `inName` is true when the last of several numbers may be part of the name.
  */
-function withoutNumbers(text: string): { rest: string | null; plain?: string } {
+function withoutNumbers(text: string): { rest: string | null; plain?: string; inName: boolean } {
   let unclear = false;
+  let inName = false;
   const numbers: string[] = [];
   const cut = (match: string, ...args: unknown[]) => {
     const { letter, prefix } = args.at(-1) as { letter?: string; prefix?: string };
     const [offset, whole] = args.slice(-3) as [number, string];
-    if (letter && /^\s+[\p{L}\p{N}]/u.test(whole.slice(offset + match.length))) unclear = true;
+    const [before, after] = [whole.slice(0, offset), whole.slice(offset + match.length)];
+    if (letter && /^\s+[\p{L}\p{N}]/u.test(after)) unclear = true;
     // "Volvo AB SE 556703748501": the country belongs to the tax number.
     const isTaxPrefix = prefix && TAX_FORMATS[prefix]?.pattern.test(match.replace(/[^\p{L}\p{N}]/gu, "").toUpperCase());
-    numbers.push(prefix && !isTaxPrefix ? match.slice(prefix.length).trim() : match);
+    const number = prefix && !isTaxPrefix ? match.slice(prefix.length).trim() : match;
+    numbers.push(number);
+    if (mayStartName(number, before, after)) inName = true;
     return `${prefix && !isTaxPrefix ? prefix : ""} ${GAP} `;
   };
   let rest = KNOWN_NUMBERS.reduce((left, number) => left.replace(number, cut), text);
   rest = rest.replace(DIGIT_RUN_RE, (match, ...args) =>
     digitsIn(match) >= 5 || isLei(match) ? cut(match, ...args) : match);
   if (REGISTER_WORD_RE.test(text)) rest = rest.replace(ANY_NUMBER_RE, cut);
-  const plain = numbers.length === 1 && /^[\p{N}\s.\-/']+$|^(?:19|20)\d\d-[A-Z]{1,3}\d{0,3}$/u.test(numbers[0]!) ? numbers[0] : undefined;
-  return { rest: unclear ? null : rest, plain };
+  // "2000 2001 Fund LP" is a name; "1234567 90210 Holdings LLC" is a name beside a number.
+  const isTwoNumbers = inName && / /.test(numbers[0]!) && numbers[0]!.split(" ").some((group) => digitsIn(group) >= 5);
+  const plain = numbers.length === 1 && !isTwoNumbers && /^[\p{N}\s.\-/']+$|^(?:19|20)\d\d-[A-Z]{1,3}\d{0,3}$/u.test(numbers[0]!) ? numbers[0] : undefined;
+  return { rest: unclear ? null : rest, plain, inName };
 }
 
 // ─── Names ──────────────────────────────────────────────────────────────────
@@ -212,6 +240,15 @@ function nameInPiece(piece: string): string | null {
     return words.slice(0, at + 1).join(" ");
   }
   return null;
+}
+
+/** True when a legal form follows the name in the same part of the text: "Example GmbH & Co. Objekt 12345 KG" is not "Example GmbH". */
+function formFollows(rest: string, name: string): boolean {
+  return (rest.match(PART_RE) ?? []).some((part) => {
+    const words = part.split(/\s+/).filter((word) => /[\p{L}\p{N}&]/u.test(word));
+    const at = words.join(" ").indexOf(name);
+    return at >= 0 && words.join(" ").slice(at + name.length).split(" ").some(isLegalForm);
+  });
 }
 
 /** The pieces of a text: a name does not go on after a comma, a bracket or a number. */
@@ -288,12 +325,13 @@ export function nameInText(register: string, typed: string): { name: string | nu
   if (whole.length > MAX_LENGTH) return { name: null, cut: false };
   const text = tidy(typed);
   if (OWN_FORMATS[register]?.(text) || MIXED_LETTERS_RE.test(text)) return { name: null, cut: false };
-  const { rest } = withoutNumbers(text);
+  const { rest, inName } = withoutNumbers(text);
   if (rest !== null && !rest.includes(GAP)) return { name: whole, cut: false };
   const numbered = nameWithNumber(text);
   if (numbered !== undefined) return numbered === text ? { name: whole, cut: false } : { name: numbered, cut: numbered !== null };
   const names = new Set(piecesOf(rest ?? "").flatMap((piece) => nameInPiece(piece) ?? []));
-  return names.size === 1 ? { name: [...names][0]!, cut: true } : { name: null, cut: false };
+  const [name] = names;
+  return name !== undefined && names.size === 1 && !inName && !formFollows(rest!, name) ? { name, cut: true } : { name: null, cut: false };
 }
 
 /**

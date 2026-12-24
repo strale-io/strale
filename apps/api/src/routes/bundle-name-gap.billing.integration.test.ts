@@ -49,6 +49,7 @@ const START = 1000;
 const NO_NAME = "The text that was sent has a number in it and no clear company name, so nothing was screened or looked up. " +
   "Send the registered name with its legal form and without a register number. If the number is part of the name and the name is still not used, check that name with sanctions-check";
 const NO_NAME_AT_ALL = "No name was found, so nothing was screened or looked up. Send the registered name of the company";
+const NO_PERSON_NAME = "No name was found, so nothing was screened or looked up. Send a resume that has the person's name in it, or check the name with sanctions-check and pep-check";
 const SKIPPED = { skipped: true, reason: NO_NAME, no_name: true };
 const NARRATIVE = "risk-narrative-generate";
 const NAME_CHECKS = ["lei-lookup", "gleif-l2-ubo-lookup", "sanctions-check", "adverse-media-check"];
@@ -278,20 +279,44 @@ describeMaybe("a bundle whose register gives no name", () => {
     nothingScreened(product, (await byWallet({ company_name: "197200078R" })).result.steps);
   }, 60_000);
 
-  it.each<[string, Product, Record<string, Record<string, unknown>>, object, string[]]>([
-    ["a résumé without a name", HIRING, { "resume-parse": { skills: ["welding"] } }, { resume_text: "Welder with ten years of experience." }, ["sanctions-check", "pep-check"]],
-    ["a register that takes only a number, and gives no name", SWEDEN, { "swedish-company-data": { status: "active" } }, { org_number: "5560000000" }, ["sanctions-check", "adverse-media-check"]],
-  ])("%s: each screening is listed as not done, on both rails, at the same price", async (_label, product, given, inputs, checks) => {
+  it.each<[string, Product, Record<string, Record<string, unknown>>, object, string[], string]>([
+    ["a résumé without a name", HIRING, { "resume-parse": { skills: ["welding"] } }, { resume_text: "Welder with ten years of experience." }, ["sanctions-check", "pep-check"], NO_PERSON_NAME],
+    ["a register that takes only a number, and gives no name", SWEDEN, { "swedish-company-data": { status: "active" } }, { org_number: "5560000000" }, ["sanctions-check", "adverse-media-check"], NO_NAME_AT_ALL],
+  ])("%s: each screening is listed as not done, on both rails, at the same price", async (_label, product, given, inputs, checks, reason) => {
     const price = await seed(product, { ...given, ...Object.fromEntries(checks.map((slug) => [slug, CLEAN])) });
     const { result } = await byWallet(inputs);
     const { status, body } = await byX402(inputs);
     for (const slug of checks) {
       expect(calls[slug], slug).toBeUndefined();
-      for (const steps of [result.steps, body.steps]) expect(steps[slug], slug).toEqual({ skipped: true, reason: NO_NAME_AT_ALL, no_name: true });
+      for (const steps of [result.steps, body.steps]) expect(steps[slug], slug).toEqual({ skipped: true, reason, no_name: true });
     }
-    for (const errors of [result.errors, body.errors]) expect(errors).toEqual(expect.arrayContaining(checks.map((slug) => `${slug}: ${NO_NAME_AT_ALL}`)));
+    for (const errors of [result.errors, body.errors]) expect(errors).toEqual(expect.arrayContaining(checks.map((slug) => `${slug}: ${reason}`)));
     expect(result).toMatchObject({ status: "partial", price_cents: price });
     expect([await balance(), status, settleSpy.mock.calls.length]).toEqual([START - price, 200, 1]);
+  }, 60_000);
+
+  it("a list of people that the caller sent reaches the officer check as a list, marked as unconfirmed", async () => {
+    const product = BUILT.find(({ slug }) => slug === "kyb-complete-de")!;
+    const directors = [{ name: "Alex Example", role: "director" }, "Studio 54321"];
+    await seed(product, { "officer-pep-screen": { any_pep: false } });
+    const inputs = { company_name: "HRB 12345", directors };
+    const { result } = await byWallet(inputs);
+    const { body } = await byX402(inputs);
+    expect(calls["officer-pep-screen"]).toHaveLength(2);
+    for (const call of calls["officer-pep-screen"]!) expect(call).toMatchObject({ officers: directors });
+    for (const steps of [result.steps, body.steps]) {
+      expect(steps["officer-pep-screen"]).toEqual({ any_pep: false, checked_name: {
+        value: directors, confirmed_by_register: false, note: "The register did not confirm these people. The check used the list as it was sent.",
+      } });
+    }
+    nothingScreened(product, result.steps);
+  }, 60_000);
+
+  it("a list in the place of the company's name does not get around the rule for numbers", async () => {
+    const product = productOf("kyb-essentials", "de");
+    await seed(product, Object.fromEntries(nameChecksOf(product).map((slug) => [slug, CLEAN])));
+    const { result } = await byWallet({ company_name: ["HRB 12345"] });
+    nothingScreened(product, result.steps);
   }, 60_000);
 
   it("the Australian register gives no name: the word that stood there before is not screened", async () => {

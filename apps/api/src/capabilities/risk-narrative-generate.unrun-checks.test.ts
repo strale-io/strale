@@ -107,6 +107,13 @@ describe("a name the register did not confirm", () => {
     expect(match.summary).toMatch(/^1 of the 2 answered checks flagged issues/);
   });
 
+  it("names every check of such a name, not only the first", async () => {
+    delete process.env.ANTHROPIC_API_KEY;
+    const { checked_name } = UNCONFIRMED;
+    const { output } = await run({ ...DOMAIN, "sanctions-check": UNCONFIRMED, "lei-lookup": { found: true, checked_name }, "adverse-media-check": { risk_level: "none", total_hits: 0, checked_name } });
+    expect(output.flags).toEqual([{ ...flag, finding: "The register did not confirm the name used for: sanctions check, lei lookup, adverse media check" }]);
+  });
+
   it("changes nothing when the register gave the name", async () => {
     reply(CLEAN);
     const { output } = await run({ ...DOMAIN, "sanctions-check": { is_sanctioned: false } });
@@ -126,6 +133,27 @@ describe("an officer check that had no names", () => {
       source_check: "officer-pep-screen", severity: "medium", finding: "officer pep screen could not be completed",
       recommendation: `${NO_PEOPLE.reason}.`,
     }]);
+  });
+});
+
+describe("a name check that answered, but not about everyone or with nothing in it", () => {
+  it.each<[string, string, Record<string, unknown>, RegExp]>([
+    ["some officers not screened", "officer-pep-screen", { any_pep: false, all_people_screened: false, unscreened_count: 3 }, /^Not every officer/],
+    ["an empty sanctions answer", "sanctions-check", {}, /returned no data$/],
+    ["an empty PEP answer", "pep-check", {}, /returned no data$/],
+  ])("the text is not the model's: %s", async (_label, check, result, finding) => {
+    reply({ ...CLEAN, summary: "No matches on sanctions or PEP lists. All checks passed.", passed_checks: [check, "Officer screening"] });
+    const { output, provenance } = await run({ ...DOMAIN, [check]: result });
+    expect(provenance.source).toBe("claude-sonnet");
+    expect(output.summary).toBe("1 of the 2 answered checks flagged issues during entity verification. Manual review is recommended before proceeding.");
+    expect(output).toMatchObject({ risk_level: "low", risk_score: 25, passed_checks: ["domain reputation"], note: expect.stringContaining("not by AI") });
+    expect(output.flags).toEqual([expect.objectContaining({ source_check: check, severity: "low", finding: expect.stringMatching(finding) })]);
+  });
+
+  it("an empty answer of another check leaves the model's text", async () => {
+    reply(CLEAN);
+    const { output } = await run({ ...DOMAIN, "ssl-check": {} });
+    expect(output).toMatchObject({ risk_level: "low", summary: CLEAN.summary });
   });
 });
 

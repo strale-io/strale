@@ -52,6 +52,8 @@ const NUMBERS: Record<string, string[]> = {
     "Unique Entity Number 197200078R", "Unique Entity Number (UEN): 197200078R", "200312345Z & 201212345K",
   ],
   other: [
+    // The number the United States gives its suppliers: twelve letters and digits.
+    "UEI ABCDEFGHJ2K3", "UEI: ABCDEFGH2K4M", "UEI#ABCDE2FGHJKL",
     "SC123456", "SE556012579001", "OrgNr AB 5560125790", "Sociedad SA A39000013", "GB123456789", "KRS 0000019193", "Org.nr 556703-7485", "NL803441526B01", "ABN 51 824 753 556",
     "5493001KJTIIGC8Y1R12", "HWUPKR0MPOU8FGXBT394", "12345678", "12 345 678",
     "SC123456 (Scotland)", "VAT registration no. GB 123 4567 89", "NIF: A15075062 España", "Company No. 249885 Ireland",
@@ -81,12 +83,16 @@ const NAMES = [
 ];
 /** A number and a company name with its legal form. */
 const BESIDE: [string, string][] = [
-  ["Novartis AG CHE-103.867.266", "Novartis AG"], ["CHE-123.456.789 Novartis AG", "Novartis AG"], ["Apple Inc EIN 94-2404110", "Apple Inc"], ["SAP SE, USt-ID DE143454214", "SAP SE"],
+  ["Novartis AG CHE-103.867.266", "Novartis AG"], ["CHE-123.456.789 Novartis AG", "Novartis AG"], ["Apple Inc EIN 94-2404110", "Apple Inc"], ["Example Foods Inc UEI ABCDEFGHJ2K3", "Example Foods Inc"], ["SAP SE, USt-ID DE143454214", "SAP SE"],
   ["HRB 719915 SAP SE USt-ID DE143454214", "SAP SE"], ["HRB 6684 Siemens AG", "Siemens AG"], ["Siemens AG HRB 6684", "Siemens AG"], ["HRB 12345 Müller GmbH", "Müller GmbH"],
   ["Acme GmbH (HRB 1234)", "Acme GmbH"], ["Siemens AG, HRB 6684, Amtsgericht München", "Siemens AG"], ["HRB 6684, Amtsgericht München, Siemens AG", "Siemens AG"],
   ["Firma Müller GmbH, HRB 12345", "Müller GmbH"], ["Example Trading Pte. Ltd. 197200078R", "Example Trading Pte. Ltd."], ["Banco Ejemplo, S.A., CIF A39000013", "Banco Ejemplo S.A."],
   ["Banco Ejemplo, S.A. - CIF A39000013", "Banco Ejemplo S.A."], ["Deutsche Beispiel AG HRB 6684", "Deutsche Beispiel AG"], ["Muster, AG, CHE-103.867.266", "Muster AG"], ["Example Foods, Inc. (CIK 320193)", "Example Foods Inc."], ["1&1 AG HRB 6684", "1&1 AG"], ["Siemens\u200B AG HRB 6684", "Siemens AG"], ["Example Ltd, Example Ltd 249885", "Example Ltd"],
   ["Example Ltd 249885", "Example Ltd"],
+  ["HRB 12345 Muster Grundstücks GmbH & Co. Objekt KG", "Muster Grundstücks GmbH & Co. Objekt KG"],
+  // Two numbers, and neither can start the name: a tax number, a number in groups, one with its label, a postcode.
+  ["CIK 320193 12-3456789 Example Foods Inc", "Example Foods Inc"], ["ABN 51 824 753 556 Example Foods Pty Ltd", "Example Foods Pty Ltd"],
+  ["CIK 320193, EIN 123456789 Example Foods Inc", "Example Foods Inc"], ["HRB 12345, 80333 München, Example GmbH", "Example GmbH"],
   // A number of the name stays, the register's number goes.
   ["11880 Solutions AG, HRB 79150 Köln", "11880 Solutions AG"], ["HRB 79150 | 11880 Solutions AG", "11880 Solutions AG"], ["11880 Solutions AG (HRB 79150)", "11880 Solutions AG"],
   ["11880 Solutions AG HRB 79150", "11880 Solutions AG"], ["11880 Solutions GmbH 55555", "11880 Solutions GmbH"], ["90210 Holdings, LLC, CIK 1234567", "90210 Holdings LLC"], ["1,000,000 Dreams Inc, CIK 1234567", "1.000.000 Dreams Inc"], ["Example 401(k) Plan 12345 LLC, CIK 1234567", "Example 401(k) Plan 12345 LLC"],
@@ -106,6 +112,11 @@ const UNCLEAR = [
   "Domestic Nonprofit Corporation 1234567", "Public Listed Company 197200078R", "Sociedad Limitada SL B12345674", "Sociedad Anónima S.A. A39000013", "Eingetragener Verein e.V. VR 12345",
   "Holding Company 12345678", "Our Company 249885", "Unknown Company 249885", "N/A Ltd 12345678", "TBD GmbH HRB 12345", "HRB 12345 Kapitalgesellschaft AG", "Rechtsform GmbH, HRB 12345", "Entity Type Corporation 1234567",
   // The number is marked as one, or belongs to nothing that is clearly a name.
+  // Two numbers before the name: the second can be its first word, and without it the text names another company.
+  "HRB 12345 11880 Solutions AG", "HRB 12345 11880 Internet Services AG", "11880 Solutions AG 90210 Holdings LLC", "CIK 1234567 90210 Holdings LLC", "1234567 90210 Holdings LLC", "CRO 249885 11880 Solutions Ltd",
+  "UEN 197200078R 11880 Solutions Pte Ltd", "CHE-123.456.789 11880 Solutions AG", "BN 123456789 1234567 Canada Inc.", "HRB 12345 54321 Studio GmbH", "HRB 12345 11880 Solutions AG 54321",
+  // The number stands inside the name: the part before it is another company.
+  "Muster Grundstücks GmbH & Co. Objekt 12345 KG", "Muster Grundstücks GmbH & Co. Objekt 12345 KG, HRB 54321", "HRB 54321 Muster Grundstücks GmbH & Co. Objekt 12345 KG",
   "Company Registration 249885 Ltd", "Tax Number 12345678 Ltd", "UID 12345 GmbH", "197200078 R Example Pte Ltd", "Beispiel AG 12345 Muster GmbH", "249885 Irish Company", "Trust 2006-12", "2019/2020", "90210 Beverly Hills",
 ];
 const COUNTRIES = ["german", "austrian", "irish", "spanish", "swiss", "us", "canadian", "singapore"];
@@ -125,6 +136,8 @@ describe("the name in a text", () => {
         for (const country of COUNTRIES) expect(nameInText(`${country}-company-data`, typed).name, `${typed}, ${country}`).toBe(country === own ? null : typed);
       }
     }
+    // Ireland's own numbers start at three digits.
+    expect(["12", "123", "1234"].map((typed) => nameInText("irish-company-data", typed).name)).toEqual(["12", null, null]);
     // Short numbers without letters: three registers use them.
     for (const typed of ["1007", "2488", "4711", "1 750"]) {
       for (const country of COUNTRIES) expect(nameInText(`${country}-company-data`, typed).name, `${typed}, ${country}`).toBe(["irish", "us", "canadian"].includes(country) ? null : typed);
@@ -180,6 +193,17 @@ const ACCEPTS: Record<string, (text: string) => boolean | Promise<boolean>> = {
   // The tool takes any nine or ten letters and digits, so also "VR201KOLN"; every real UEN has at least six digits.
   "singapore-company-data": (text) => (text.match(/\d/g) ?? []).length >= 6 && singaporeLooksUp(text),
 };
+/**
+ * The registers whose answer gives a later step its name, while the caller may
+ * have sent a number in that name's place. What the caller sends counts, not
+ * what the register's own input is called.
+ */
+const registersToCover = (bundles: { steps: { capabilitySlug: string; inputMap: unknown }[] }[]) =>
+  new Set(bundles.flatMap(({ steps }) => steps.flatMap((step) => Object.values(step.inputMap as Record<string, unknown>).flatMap((ref) => {
+    const from = /^\$steps\[(\d+)\]\.(?:company_name|legal_name|entity_name|name)$/.exec(String(ref))?.[1];
+    const source = from === undefined ? undefined : steps[Number(from)];
+    return source && Object.values(source.inputMap as object).some((value) => /^\$input\.company(?:_name)?$/.test(String(value))) ? [source.capabilitySlug] : [];
+  }))));
 describe("an identifier that a register tool accepts is never a name", () => {
   const digits = Array.from({ length: 14 }, (_, n) => "1234567890".repeat(2).slice(0, n + 1));
   const TEXTS = [...new Set([
@@ -193,14 +217,19 @@ describe("an identifier that a register tool accepts is never a name", () => {
   ])];
 
   it("covers every register whose answer a bundle takes the name from while the caller may send a number in its place", () => {
-    const registers = new Set([...SOLUTIONS, ...buildAllKybSolutions()].flatMap(({ steps }) => steps.flatMap((step) => Object.values(step.inputMap as Record<string, unknown>).flatMap((ref) => {
-      const from = /^\$steps\[(\d+)\]\.(?:company_name|legal_name|entity_name|name)$/.exec(String(ref))?.[1];
-      const source = from === undefined ? undefined : steps[Number(from)];
-      return source && Object.keys(source.inputMap as object).some((input) => /^company(?:_name)?$/.test(input)) ? [source.capabilitySlug] : [];
-    }))));
+    const registers = registersToCover([...SOLUTIONS, ...buildAllKybSolutions()]);
     // The Singapore bundles are sold from rows that are not in the repository yet.
     registers.add("singapore-company-data");
     expect([...registers].sort()).toEqual(Object.keys(ACCEPTS).sort());
+  });
+
+  it.each(["company_name", "company", "query", "name", "company_or_number"])("sees a register that takes the caller's name under %j", (input) => {
+    const bundle = (ref: string) => [{ steps: [
+      { capabilitySlug: "polish-company-data", inputMap: { [input]: ref } },
+      { capabilitySlug: "sanctions-check", inputMap: { name: "$steps[0].company_name" } },
+    ] }];
+    expect([...registersToCover(bundle("$input.company_name"))]).toEqual(["polish-company-data"]);
+    expect([...registersToCover(bundle("$input.krs_number"))]).toEqual([]);
   });
 
   it.each(Object.keys(ACCEPTS))("%s", async (register) => {

@@ -322,6 +322,9 @@ const hadNoName = (result: any): boolean => result?.skipped === true && result?.
 /** A check of a name that no register confirmed (lib/solution-executor.ts): it may be about another company, so it is not a passed one. */
 const nameUnconfirmed = (result: any): boolean => result?.checked_name?.confirmed_by_register === false;
 
+/** A check that answered, but not about everyone, or with nothing in it. */
+const leftOpen = (result: any): boolean => result?.all_people_screened === false || Object.keys(result ?? {}).length === 0;
+
 /** A check that should have answered: it failed, was withheld, or had no name. One skipped for other input should not. */
 const notCompleted = (result: any): boolean => didNotRun(result) && (result?.skipped !== true || hadNoName(result));
 
@@ -544,8 +547,6 @@ function byFixedRules(checkResults: Record<string, any>) {
       });
     } else if (unclear) {
       flags.push({ source_check: checkName, ...unclear });
-    } else if (partlyScreened) {
-      // Named above, and not a passed check.
     } else if (hasData) {
       passed.push(checkName);
     } else {
@@ -575,9 +576,9 @@ type ModelAnswer = z.infer<typeof riskNarrativeSchema>;
  * - Passed: only checks that answered, have no finding, and did not rest on a
  *   name that no register confirmed.
  * - The text is the model's, unless it may claim something the results do not
- *   say: a name check gave no answer or used an unconfirmed name, a dropped
- *   flag was a serious one, or the model missed or played down a finding. Then
- *   the summary only counts.
+ *   say: a name check gave no answer, an empty one or one about only some of
+ *   the people, or used an unconfirmed name, a dropped flag was a serious one,
+ *   or the model missed or played down a finding. Then the summary only counts.
  */
 function assess(
   checkResults: Record<string, any>,
@@ -614,7 +615,7 @@ function assess(
 
   const medium = LEVELS.indexOf("medium");
   const textOfModel = model !== undefined &&
-    !checks.some(([name, result]) => hadNoName(result) || nameUnconfirmed(result) || (isNameCheck(name) && didNotRun(result))) &&
+    !checks.some(([name, result]) => hadNoName(result) || nameUnconfirmed(result) || (isNameCheck(name) && (didNotRun(result) || leftOpen(result)))) &&
     !model.flags.some((flag) => !answers(flag) && rank(flag) >= medium) &&
     // One level milder is a judgement; two or more is a finding the text does not carry.
     !added.some((flag) => rank(flag) >= medium && ratedByModel(flag.source_check) < rank(flag) - 1);

@@ -56,11 +56,17 @@ export function isAbsentStepInput(v: unknown): boolean {
 export const NO_NAME_FOR_NUMBER = "The text that was sent has a number in it and no clear company name, so nothing was screened or looked up. " +
   "Send the registered name with its legal form and without a register number. If the number is part of the name and the name is still not used, check that name with sanctions-check";
 export const NO_NAME = "No name was found, so nothing was screened or looked up. Send the registered name of the company";
+/** The same for a bundle about a person, whose name comes out of a resume. */
+export const NO_PERSON_NAME = "No name was found, so nothing was screened or looked up. " +
+  "Send a resume that has the person's name in it, or check the name with sanctions-check and pep-check";
 export const NO_PEOPLE = "The register gave no names of the people who run the company, so nobody was screened. " +
   "Look up who runs the company, and check each person with pep-check";
 /** Beside the answer of a check that used the caller's own text as the name. */
 export const UNCONFIRMED_NAME =
   "The register did not confirm this name. The check used the text as it was sent.";
+/** The same for a list of people that the caller sent. */
+export const UNCONFIRMED_PEOPLE =
+  "The register did not confirm these people. The check used the list as it was sent.";
 /** The same, when a number stood beside the name and was left out. */
 export const UNCONFIRMED_NAME_PART =
   "The register did not confirm this name. Only part of the text that was sent was checked; a number was left out.";
@@ -767,7 +773,8 @@ export async function executeSolution(
         }
 
         const nameGap = missingName(inputMap, stepInput, completedSteps);
-        const typed = nameGap?.typed === undefined ? null : String(nameGap.typed);
+        // A list of people goes to the tool as it is: the rule below is about a name in a text.
+        const typed = nameGap?.typed === undefined || (nameGap.people && typeof nameGap.typed === "object") ? null : String(nameGap.typed);
         // "HRB 6684 Siemens AG": a list is searched for the name, not for the number beside it.
         const inText = typed === null ? null : nameInText(steps[nameGap!.step]!.capabilitySlug, typed);
         const typedNumber = inText !== null && inText.name === null;
@@ -776,7 +783,8 @@ export async function executeSolution(
         const missingInput = missingInputReason(inputMap, stepInput);
         if (missingInput || noName) {
           const withoutName = nameGap !== null && (noName || nameGap.typed === undefined);
-          const reason = typedNumber ? NO_NAME_FOR_NUMBER : !withoutName ? missingInput! : nameGap.people ? NO_PEOPLE : NO_NAME;
+          const reason = !withoutName ? missingInput! : steps[nameGap.step]!.capabilitySlug === "resume-parse" ? NO_PERSON_NAME :
+            typedNumber ? NO_NAME_FOR_NUMBER : nameGap.people ? NO_PEOPLE : NO_NAME;
           stepResults[step.capabilitySlug] = { skipped: true, reason, ...(withoutName && { no_name: true }) };
           starved[stepIndex.get(step)!] = {
             reason,
@@ -842,7 +850,11 @@ export async function executeSolution(
         // A name nobody confirmed was checked. The answer has to say so, or a
         // clean result reads as one about the registered company.
         const output = nameGap?.typed !== undefined && outcomeFromOutput(step.capabilitySlug, enriched).success
-          ? { ...enriched, checked_name: { value: inText!.name, confirmed_by_register: false, note: inText!.cut ? UNCONFIRMED_NAME_PART : UNCONFIRMED_NAME } }
+          ? { ...enriched, checked_name: {
+              value: inText === null ? nameGap.typed : inText.name,
+              confirmed_by_register: false,
+              note: inText === null ? UNCONFIRMED_PEOPLE : inText.cut ? UNCONFIRMED_NAME_PART : UNCONFIRMED_NAME,
+            } }
           : enriched;
         // WP9 — the defect this package exists to close. A bundle writes ONE
         // transaction with `capability_id = NULL`, so before this line a
