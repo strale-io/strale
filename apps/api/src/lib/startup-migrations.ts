@@ -172,6 +172,7 @@ import { runMigration0183_narrowEmailAuditCopy } from "../startup-migrations/blo
 import { runMigration0189_pauseCryptoDataTools } from "../startup-migrations/blocks/0189-pause-crypto-data-tools.js";
 import { runMigration0190_freeRegistryScheduledTests } from "../startup-migrations/blocks/0190-free-registry-scheduled-tests.js";
 import { runMigration0193_repricePepCheck } from "../startup-migrations/blocks/0193-reprice-pep-check.js";
+import { runMigration0196_repairBundleInputs } from "../startup-migrations/blocks/0196-repair-bundle-inputs.js";
 import { runMigration0198_companyRecordGate } from "../startup-migrations/blocks/0198-company-record-gate.js";
 import { runMigration0199_diligenceBundleRecords } from "../startup-migrations/blocks/0199-diligence-bundle-records.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
@@ -306,6 +307,7 @@ export * from "../startup-migrations/blocks/0183-narrow-email-audit-copy.js";
 export * from "../startup-migrations/blocks/0189-pause-crypto-data-tools.js";
 export * from "../startup-migrations/blocks/0190-free-registry-scheduled-tests.js";
 export * from "../startup-migrations/blocks/0193-reprice-pep-check.js";
+export * from "../startup-migrations/blocks/0196-repair-bundle-inputs.js";
 export * from "../startup-migrations/blocks/0198-company-record-gate.js";
 export * from "../startup-migrations/blocks/0199-diligence-bundle-records.js";
 
@@ -442,6 +444,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0189_pauseCryptoDataTools,
   runMigration0190_freeRegistryScheduledTests,
   runMigration0193_repricePepCheck,
+  runMigration0196_repairBundleInputs,
   runMigration0198_companyRecordGate,
   runMigration0199_diligenceBundleRecords,
 ];

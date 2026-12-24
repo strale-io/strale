@@ -850,6 +850,9 @@
         },
         "is_role_address": {
           "type": "boolean"
+        },
+        "domain": {
+          "type": "string"
         }
       }
     }

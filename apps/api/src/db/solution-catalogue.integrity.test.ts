@@ -3,7 +3,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import yaml from "js-yaml";
 import { DELISTED_SOLUTIONS, SOLUTIONS } from "./solution-catalogue.js";
-import { buildAllKybSolutions, COUNTRIES } from "./kyb-solution-builders.js";
+import { buildAllKybSolutions, COUNTRIES, REGISTER_WITHOUT_VAT } from "./kyb-solution-builders.js";
+import { COUNTRY_ID_MAP } from "../capabilities/lib/enrich-company-output.js";
 import { getDeactivatedCapabilities } from "../capabilities/auto-register.js";
 
 /**
@@ -14,13 +15,21 @@ import { getDeactivatedCapabilities } from "../capabilities/auto-register.js";
  * reached the live catalogue (Google round-2 audit, 2026-12-21) and none was
  * visible to any test: a bundle sold below the cost of its own steps, a bundle
  * that calls a switched-off tool, and a step input map naming a key the step's
- * capability does not accept, so step 1 failed on every call.
+ * capability does not accept, so step 1 failed on every call. Four more were
+ * found on 2026-12-24 in bundles that lived only as database rows, which this
+ * file cannot read; every bundle on sale belongs in one of the two modules.
  *
  * Pure: reads manifests/*.yaml and the two definition modules. No database,
  * no network.
  */
 
-type Step = { capabilitySlug: string; stepOrder: number; inputMap: Record<string, string> };
+type Step = {
+  capabilitySlug: string;
+  stepOrder: number;
+  canParallel: boolean;
+  parallelGroup: number | null;
+  inputMap: Record<string, string>;
+};
 type Def = {
   slug: string;
   priceCents: number;
@@ -74,6 +83,9 @@ function componentSum(def: Def): number {
  * company-intelligence-sdr did, before 2026-12-21).
  */
 const LEGACY_COMPONENT_SUM: Record<string, number> = {
+  "kyb-essentials-sg": 105,
+  "kyb-complete-sg": 154,
+  "invoice-verify-sg": 158,
   "kyc-sweden": 140,
   "kyc-norway": 140,
   "kyc-denmark": 140,
@@ -164,6 +176,52 @@ const LEGACY_COMPONENT_SUM: Record<string, number> = {
   "kyb-complete-au": 150,
   "invoice-verify-au": 150,
 };
+
+/** The fields a tool's answer has inside a bundle: its declared ones, and the VAT number the executor derives. */
+function resultFields(slug: string): string[] {
+  const declared = Object.keys(manifests.get(slug)?.output_schema?.properties ?? {});
+  return slug in COUNTRY_ID_MAP ? [...declared, "vat_number"] : declared;
+}
+
+/**
+ * What is wrong with the `$steps[N].x` references of a bundle. The executor runs
+ * the steps of one parallel group at once and a step without a group alone, so a
+ * step can only read a step of a group that starts earlier; and it reads a field
+ * the earlier tool does not return as nothing.
+ */
+function badStepReferences(steps: Step[]): { step: Step; key: string; ref: string; problem: string }[] {
+  const ordered = [...steps].sort((a, b) => a.stepOrder - b.stepOrder);
+  const groups = [...new Set(ordered.map(groupOf))];
+  const bad: { step: Step; key: string; ref: string; problem: string }[] = [];
+  for (const step of ordered) {
+    for (const [key, ref] of Object.entries(step.inputMap)) {
+      if (!ref.startsWith("$steps")) continue;
+      const m = /^\$steps\[(\d+)\]\.(\w+)/.exec(ref);
+      const source = m ? ordered[Number(m[1])] : undefined;
+      if (!m || !source) bad.push({ step, key, ref, problem: "names no step of this bundle" });
+      else if (groups.indexOf(groupOf(source)) >= groups.indexOf(groupOf(step))) {
+        bad.push({ step, key, ref, problem: `reads ${source.capabilitySlug}, which has not finished when this step starts` });
+      } else if (!resultFields(source.capabilitySlug).includes(m[2])) {
+        bad.push({ step, key, ref, problem: `${source.capabilitySlug} returns no '${m[2]}'` });
+      }
+    }
+  }
+  return bad;
+}
+/** The same grouping as solution-executor.ts. */
+const groupOf = (st: Step) => (st.parallelGroup !== null ? `parallel:${st.parallelGroup}` : `seq:${st.stepOrder}`);
+
+/**
+ * The one result field that may be missing: the VAT number, in the countries of
+ * REGISTER_WITHOUT_VAT. The executor then falls back to the caller's input of the
+ * same name, which is what those bundles' input text tells the caller to send.
+ */
+const readsCallersVatInstead = (def: Def, b: { step: Step; ref: string; problem: string }) =>
+  b.step.capabilitySlug === "vat-validate" &&
+  b.ref === "$steps[0].vat_number" &&
+  b.problem.endsWith("returns no 'vat_number'") &&
+  Object.keys(REGISTER_WITHOUT_VAT).some((c) => [`kyb-essentials-${c}`, `kyb-complete-${c}`].includes(def.slug)) &&
+  "vat_number" in ((def.inputSchema as { properties?: Record<string, unknown> }).properties ?? {});
 
 describe("bundle catalogue integrity", () => {
   it("declared componentSumCents equals the sum of the live step prices (legacy figures frozen)", () => {
@@ -257,6 +315,50 @@ describe("bundle catalogue integrity", () => {
       }
     }
     expect(problems).toEqual([]);
+  });
+
+  it("a step reads an earlier result only from a step that has finished, and only a field that tool returns", () => {
+    const problems = live.flatMap((s) =>
+      badStepReferences(s.steps)
+        .filter((b) => !readsCallersVatInstead(s, b))
+        .map((b) => `${s.slug} step ${b.step.stepOrder} ${b.step.capabilitySlug}: ${b.key} <- ${b.ref}: ${b.problem}`),
+    );
+    expect(problems).toEqual([]);
+  });
+
+  it("the reference check sees each kind of mistake", () => {
+    const step = (stepOrder: number, capabilitySlug: string, parallelGroup: number | null, inputMap = {}): Step => ({
+      stepOrder, capabilitySlug, parallelGroup, inputMap, canParallel: parallelGroup !== null,
+    });
+    const problems = (steps: Step[]) => badStepReferences(steps).map((b) => b.problem);
+    const read = (ref: string) => ({ package_json: ref });
+    const repo = (group: number | null, include = {}) => step(1, "github-repo-analyze", group, include);
+    expect(problems([repo(null), step(2, "dependency-audit", 1, read("$steps[0].package_json"))])).toEqual([]);
+    expect(problems([repo(1), step(2, "dependency-audit", 2, read("$steps[0].package_json"))])).toEqual([]);
+    // Same group, a later step, itself, no such step, no such field.
+    expect(problems([repo(1), step(2, "dependency-audit", 1, read("$steps[0].package_json"))])[0]).toContain("has not finished");
+    expect(problems([step(1, "dependency-audit", null, read("$steps[1].package_json")), step(2, "github-repo-analyze", null)])[0]).toContain("has not finished");
+    expect(problems([step(1, "dependency-audit", null, read("$steps[0].ecosystem"))])[0]).toContain("has not finished");
+    expect(problems([repo(null), step(2, "dependency-audit", 1, read("$steps[2].package_json"))])[0]).toContain("names no step");
+    expect(problems([repo(null), step(2, "dependency-audit", 1, read("$steps[0].package"))])[0]).toContain("returns no 'package'");
+    // A later step that joins an early group runs with that group.
+    expect(
+      problems([step(1, "secret-scan", 1), step(2, "github-repo-analyze", null), step(3, "dependency-audit", 1, read("$steps[1].package_json"))])[0],
+    ).toContain("has not finished");
+  });
+
+  it("REGISTER_WITHOUT_VAT names exactly the countries whose register answer has no VAT number", () => {
+    const without = COUNTRIES.filter((c) => c.isEU && !resultFields(c.companyDataSlug).includes("vat_number")).map((c) => c.code);
+    expect(Object.keys(REGISTER_WITHOUT_VAT).sort()).toEqual(without.sort());
+  });
+
+  it("the UK bundles say that a UK VAT number cannot be checked, for as long as the UK check refuses", () => {
+    const uk = readFileSync(resolve(import.meta.dirname, "../capabilities/lib/vat-providers/hmrc.ts"), "utf8");
+    expect(uk, "UK VAT validation now answers: UK_VAT_TEXT in kyb-solution-builders.ts is out of date").toContain("not yet enabled");
+    for (const slug of ["kyb-essentials-uk", "kyb-complete-uk"]) {
+      const text = (live.find((s) => s.slug === slug)!.inputSchema as any).properties.vat_number.description;
+      expect(text, slug).toContain("UK VAT numbers cannot be checked at present");
+    }
   });
 
   it("each excused manifest `required` entry is really not enforced by its executor", () => {

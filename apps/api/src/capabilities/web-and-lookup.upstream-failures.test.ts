@@ -496,6 +496,120 @@ describe("github-repo-analyze negative: what GitHub says is absent keeps its out
     });
   });
 
+  describe("with include_files, the files the analysis read and the license list", () => {
+    const LIMIT = 256 * 1024;
+    const file = (path: string, answer: () => Response) => (u: string) => (u.endsWith(path) ? answer : undefined);
+    const withFiles = async (input: Record<string, unknown> = {}) =>
+      billed("github-repo-analyze", exec("github-repo-analyze")({ url: "https://github.com/o/r", include_files: "true", ...input }));
+
+    it("returns package.json and the README, and does not read requirements.txt", async () => {
+      github(file("/package.json", () => status(200, '{"dependencies":{"hono":"4.0.0"}}')));
+      const out = await withFiles({ include_files: true });
+      expect(out.package_json).toBe('{"dependencies":{"hono":"4.0.0"}}');
+      expect(out.readme).toBe("# Widget\nA widget.");
+      expect(out.requirements_txt).toBeNull();
+      expect(out.licenses).toEqual(["MIT"]);
+      expect(out.files).toEqual({ readme: "read", package_json: "read", requirements_txt: "not_checked" });
+      expect(fetchMock.mock.calls.some(([u]) => String(u).includes("requirements.txt"))).toBe(false);
+    });
+
+    it("reads requirements.txt when there is no package.json", async () => {
+      github(file("/requirements.txt", () => status(200, "flask==3.0.0")));
+      const out = await withFiles();
+      expect(out.requirements_txt).toBe("flask==3.0.0");
+      expect(out.package_json).toBeNull();
+      expect(out.files).toEqual({ readme: "read", package_json: "not_found", requirements_txt: "read" });
+    });
+
+    it.each(['{"name":"docs"}', '{"dependencies":{},"devDependencies":{}}'])("a package.json that declares nothing (%s) sends the reader to requirements.txt", async (pkg) => {
+      github((u) => (u.endsWith("/package.json") ? () => status(200, pkg) : u.endsWith("/requirements.txt") ? () => status(200, "flask==3.0.0") : undefined));
+      const out = await withFiles();
+      expect(out).toMatchObject({ package_json: null, requirements_txt: "flask==3.0.0" });
+      expect(out.files).toEqual({ readme: "read", package_json: "no_dependencies", requirements_txt: "read" });
+    });
+
+    it.each([
+      ["development dependencies alone", '{"devDependencies":{"vitest":"4.0.0"}}'],
+      ["text that is not JSON", "{"],
+    ])("a package.json with %s is returned as it is", async (_l, pkg) => {
+      github(file("/package.json", () => status(200, pkg)));
+      const out = await withFiles();
+      expect(out.package_json).toBe(pkg);
+      expect(out.files).toEqual({ readme: "read", package_json: "read", requirements_txt: "not_checked" });
+    });
+
+    it("a requirements.txt of comments and options names nothing to audit", async () => {
+      github(file("/requirements.txt", () => status(200, "# tools\n\n  -r other.txt\n")));
+      const out = await withFiles();
+      expect(out.requirements_txt).toBeNull();
+      expect(out.files).toEqual({ readme: "read", package_json: "not_found", requirements_txt: "no_dependencies" });
+    });
+
+    it("without include_files, an empty package.json costs no extra request", async () => {
+      github(file("/package.json", () => status(200, "{}")));
+      await billed("github-repo-analyze", exec("github-repo-analyze")({ url: "https://github.com/o/r" }));
+      expect(fetchMock.mock.calls.some(([u]) => String(u).includes("requirements.txt"))).toBe(false);
+    });
+
+    it("says a missing file is missing, and makes no more requests than without include_files", async () => {
+      github(file("/readme", () => status(404)));
+      await billed("github-repo-analyze", exec("github-repo-analyze")({ url: "https://github.com/o/r" }));
+      const plain = fetchMock.mock.calls.length;
+      const out = await withFiles();
+      expect(fetchMock.mock.calls.length - plain).toBe(plain);
+      expect(out).toMatchObject({ readme: null, package_json: null, requirements_txt: null });
+      expect(out.files).toEqual({ readme: "not_found", package_json: "not_found", requirements_txt: "not_found" });
+    });
+
+    it("a dependency file past the limit is not returned as if it were whole; one exactly on it is", async () => {
+      github(file("/package.json", () => status(200, "x".repeat(LIMIT + 1))));
+      const cut = await withFiles();
+      expect(cut.package_json).toBeNull();
+      expect((cut.files as Out).package_json).toBe("too_large");
+
+      github(file("/package.json", () => status(200, "x".repeat(LIMIT))));
+      const whole = await withFiles();
+      expect(whole.package_json).toHaveLength(LIMIT);
+      expect((whole.files as Out).package_json).toBe("read");
+    });
+
+    it("the same holds for requirements.txt, and a long README is given as its start", async () => {
+      github((u) =>
+        u.endsWith("/requirements.txt") || u.endsWith("/readme") ? () => status(200, "x".repeat(LIMIT + 1)) : undefined,
+      );
+      const out = await withFiles();
+      expect(out.requirements_txt).toBeNull();
+      expect(String(out.readme).length).toBeGreaterThanOrEqual(LIMIT);
+      expect(out.files).toEqual({ readme: "truncated", package_json: "not_found", requirements_txt: "too_large" });
+    });
+
+    it.each([
+      ["GitHub finds no license", null],
+      ["GitHub finds a license it does not recognise", { spdx_id: "NOASSERTION" }],
+    ])("the license list is NOASSERTION when %s", async (_l, license) => {
+      github((u) => (u.endsWith("/repos/o/r") ? () => json({ ...REPO, license }) : undefined));
+      expect((await withFiles()).licenses).toEqual(["NOASSERTION"]);
+    });
+
+    it("false adds nothing", async () => {
+      github();
+      const out = await withFiles({ include_files: "false" });
+      for (const field of ["readme", "package_json", "requirements_txt", "files", "licenses"]) expect(out).not.toHaveProperty(field);
+    });
+  });
+
+  it.each(["o/r", "o/r.git", " o/r "])("accepts owner/name alone: %j", async (url) => {
+    github();
+    const out = await billed("github-repo-analyze", exec("github-repo-analyze")({ url }));
+    expect(out.url).toBe("https://github.com/o/r");
+  });
+
+  it.each(["o/..", "o/.", "o", "o/r/x", "example.com/r", "o/r?x=1"])("does not take %j for owner/name", async (url) => {
+    github();
+    await expect(exec("github-repo-analyze")({ url })).rejects.toThrow("Invalid GitHub URL");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("an empty repository (commits 409, contributors 204) has no commits and no contributors", async () => {
     github((u) =>
       u.includes("/commits") ? () => status(409) : u.includes("/contributors") ? () => new Response(null, { status: 204 }) : undefined,

@@ -54,16 +54,19 @@ Trial merges against the heads of 2026-12-24. This branch adds no conflict beyon
 |---|---|
 | 1315 | none |
 | 1324 | `au-company-data.ts`, `bundle-subject.billing.integration.test.ts` |
-| 1331 | the four startup-block lists, `design/brand-kit/quiet-material/opening/verification.json` |
+| 1331 | merged into the branch `claude/bundle-records-with-1331-1364`, see below |
 | 1339, 1351, 1358, 1365 | the four startup-block lists |
 | 1343 | none |
 | 1357 (at `b9c24949`) | imports in `slovenian-company-data.ts` and `uk-company-data.ts` (keep both sides), `startup-migration-0146.test.ts` |
 
 The startup-block lists are `startup-migrations.ts`, `.ledger.json`, `.test.ts` and `run-policy.ts`: keep every block, in number order, and the highest number in the test.
 
-The same instruction for PR 1331, whichever merges second: its more specific check goes first. On a trial merge `pre-merge-check` with a `use_case` and no `licenses` is still skipped, but with "All required inputs were not provided", and `bundle-repairs.integration.test.ts` expects "The input 'licenses' was not provided". In `solution-executor.ts`, where `missingInputReason` gives a reason, ask `requiredInputNotSent(fresh?.inputSchema, inputMap, stepInput)` first and use its text when it names an input; keep `missingInputReason`'s reason otherwise, and keep the `starved` line. With that change the test passes.
+**PR 1331** goes in before PR 1343, 1360 and this one. The branch `claude/bundle-records-with-1331-1364` is this PR's head 67462ddf with PR 1331 merged in, by way of the same merges for PR 1343 and PR 1360. The merge steps are in `2026-12-24-company-bundle-needs-record.md`, "With PR 1331".
 
-That trial merge has other failing tests that PR 1360 and PR 1331 already have together, without this branch: seven in `bundle-repairs.integration.test.ts` (PR 1331 on main alone passes all 32), three in `company-bundle-record.pglite.test.ts` (three `invoice-verify` bundles, `invoice-verify-sg` among them, are charged without a company record) and two pinned lists in `solution-step-basis.test.ts`. Whoever merges second of those two has to settle them.
+- An earlier version of this note said that three `invoice-verify` bundles are charged without a company record. That was wrong: they are the three Singapore bundles (`kyb-essentials-sg`, `kyb-complete-sg`, `invoice-verify-sg`), and only their definitions in PR 1331 lacked the gate. Block 0198 gives it to the live rows. The failures began at PR 1343, not at PR 1360, and are settled there.
+- **Only this branch needed one more change.** `missingInputReason` here also skips a step left with settings only. With PR 1331's rule for a required input behind it, `pre-merge-check` with a `use_case` and no `licenses` said "All required inputs were not provided". The executor now names the missing input when the tool requires one: "The input 'licenses' was not provided". What is skipped, run or charged does not change.
+- The test that starts from the production rows now runs block 0199 as well: all three on one boot, one per release, a restart, and the repairs last. Every row ends as defined, block 0199 leaves nothing alone, and no company check is charged without a record. No block was changed.
+- The ledger notes of six columns name both M136 and M139.
 
 The country has its effect only with PR 1357, whichever merges first. During the deploy an old instance can read the new step input and, for a run without a number, call the UK tool, which fails: that run stops and is not charged.
 

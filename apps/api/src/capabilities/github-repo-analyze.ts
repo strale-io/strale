@@ -26,9 +26,11 @@ const CONTRIBUTORS = "GitHub contributors list";
 registerCapability("github-repo-analyze", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? (input.repo as string) ?? (input.task as string) ?? "").trim();
   if (!url) throw new Error("'url' is required. Provide a GitHub repo URL (e.g. https://github.com/owner/repo).");
+  // "true" is what a bundle step's input map can send.
+  const includeFiles = input.include_files === true || input.include_files === "true";
 
-  // Extract owner/repo
-  const match = url.match(/github\.com\/([^/]+)\/([^/\s#?]+)/);
+  // Extract owner/repo from a URL, or from owner/name alone.
+  const match = url.match(/github\.com\/([^/]+)\/([^/\s#?]+)/) ?? url.match(OWNER_AND_NAME);
   if (!match) throw new Error("Invalid GitHub URL. Expected format: https://github.com/owner/repo");
   const owner = match[1];
   const repo = match[2].replace(/\.git$/, "");
@@ -59,7 +61,7 @@ registerCapability("github-repo-analyze", async (input: CapabilityInput) => {
   const [repoData, commits, contributorsReply, languages, readme, packageJson] = settled.map((s) => {
     if (s.status === "fulfilled") return s.value;
     throw s.reason;
-  }) as [unknown, unknown, unknown, unknown, string | null, string | null];
+  }) as [unknown, unknown, unknown, unknown, RepoFile | null, RepoFile | null];
 
   if (!repoData) throw new Error(`Could not access repo ${owner}/${repo}. It may be private.`);
   if (typeof repoData !== "object" || Array.isArray(repoData)) throw unparseable(GITHUB_API, "repository record");
@@ -72,9 +74,11 @@ registerCapability("github-repo-analyze", async (input: CapabilityInput) => {
   }
   const contributorsListed = contributorsReply !== UNLISTED;
 
-  // Also try requirements.txt if no package.json
-  let requirementsTxt: string | null = null;
-  if (!packageJson) {
+  // Also try requirements.txt if no package.json. A package.json that declares nothing
+  // (tooling in a Python repository, say) leaves a dependency check nothing to read either.
+  let requirementsTxt: RepoFile | null = null;
+  const emptyPackageJson = includeFiles && declaresNoPackages(packageJson);
+  if (!packageJson?.text || emptyPackageJson) {
     requirementsTxt = await ghFetchText(raw("requirements.txt"));
   }
 
@@ -119,10 +123,10 @@ Recent commits:
 ${recentCommits.map((c) => `- ${c.message} (${c.date})`).join("\n")}
 
 README excerpt:
-${(readme ?? "No README").slice(0, 3000)}
+${(readme?.text ?? "No README").slice(0, 3000)}
 
-${packageJson ? `package.json excerpt:\n${packageJson.slice(0, 1500)}` : ""}
-${requirementsTxt ? `requirements.txt:\n${requirementsTxt.slice(0, 1000)}` : ""}
+${packageJson?.text ? `package.json excerpt:\n${packageJson.text.slice(0, 1500)}` : ""}
+${requirementsTxt?.text ? `requirements.txt:\n${requirementsTxt.text.slice(0, 1000)}` : ""}
 
 Return JSON:
 {
@@ -154,12 +158,75 @@ Return JSON:
     output.bus_factor_estimate = null;
     output.unavailable_sources = [CONTRIBUTORS];
   }
+  if (includeFiles) {
+    // What the dependency, license and secret checks read. The license as a list, the form
+    // license-compatibility-check takes: GitHub naming none says nothing about the terms,
+    // which is SPDX's NOASSERTION.
+    output.licenses = [output.license ?? "NOASSERTION"];
+    // A cut dependency file would be audited as if it were whole, so it is not returned.
+    // A cut README is still text worth reading; `files` says it is only the start.
+    output.readme = textOf(readme);
+    // Nor is one that declares nothing: there is nothing in it to audit.
+    const emptyRequirements = declaresNoRequirements(requirementsTxt);
+    output.package_json = packageJson?.cut || emptyPackageJson ? null : textOf(packageJson);
+    output.requirements_txt = requirementsTxt?.cut || emptyRequirements ? null : textOf(requirementsTxt);
+    output.files = {
+      readme: fileState(readme, "truncated"),
+      package_json: emptyPackageJson ? "no_dependencies" : fileState(packageJson, "too_large"),
+      requirements_txt: packageJson?.text && !emptyPackageJson ? "not_checked"
+        : emptyRequirements ? "no_dependencies" : fileState(requirementsTxt, "too_large"),
+    };
+  }
 
   return {
     output,
     provenance: { source: "github-api", fetched_at: new Date().toISOString() },
   };
 });
+
+/** owner/name: GitHub allows letters, digits and hyphens in an owner, and also dots and underscores in a name. */
+const OWNER_AND_NAME = /^([A-Za-z0-9][A-Za-z0-9-]*)\/(?!\.{1,2}$)([A-Za-z0-9._-]+)$/;
+
+/** A repository file. `cut` when it is longer than MAX_REPO_FILE_BYTES and `text` is only its start. */
+interface RepoFile {
+  text: string;
+  cut: boolean;
+}
+
+/** The file's text, or null when it is missing or blank. */
+function textOf(file: RepoFile | null): string | null {
+  return file?.text.trim() ? file.text : null;
+}
+
+/** A package.json with no dependencies and no devDependencies. One that does not parse, or was cut, is left for the audit to refuse. */
+function declaresNoPackages(file: RepoFile | null): boolean {
+  if (!file) return false;
+  try {
+    const pkg = JSON.parse(file.text) as { dependencies?: object; devDependencies?: object } | null;
+    return Object.keys({ ...pkg?.dependencies, ...pkg?.devDependencies }).length === 0;
+  } catch {
+    // degraded-ok: not JSON, so nothing is known about it; the text goes on as it is and dependency-audit says what is wrong with it.
+    return false;
+  }
+}
+
+/** A whole requirements.txt with no requirement of its own: blank lines, comments and options such as "-r other.txt". */
+function declaresNoRequirements(file: RepoFile | null): boolean {
+  if (!file || file.cut) return false;
+  return file.text.split("\n").every((line) => /^\s*($|[#-])/.test(line));
+}
+
+/** What `files` says about one file: read, not there, or longer than we read. */
+function fileState(file: RepoFile | null, whenCut: "truncated" | "too_large"): string {
+  if (!file) return "not_found";
+  return file.cut ? whenCut : "read";
+}
+
+/** Reads 4 bytes past the limit (one, and a byte order mark the decoder drops), so that a longer file shows. */
+async function readRepoFile(res: Response): Promise<RepoFile> {
+  const text = await readTextTruncated(res, MAX_REPO_FILE_BYTES + 4);
+  return { text, cut: Buffer.byteLength(text) > MAX_REPO_FILE_BYTES };
+}
 
 /** Marks a contributor list GitHub declined to produce. */
 const UNLISTED = Symbol("contributors-unlisted");
@@ -246,7 +313,7 @@ async function ghJson(
 }
 
 /** A repository file, or null when the repository has no such file (404). */
-async function ghFetchText(url: string): Promise<string | null> {
+async function ghFetchText(url: string): Promise<RepoFile | null> {
   const res = await ghRequest(url, GITHUB_RAW);
   if (res.status === 404) {
     await res.body?.cancel();
@@ -261,14 +328,14 @@ async function ghFetchText(url: string): Promise<string | null> {
   }
   try {
     // A prefix: only the first 3,000 characters reach the model. The file is the repository owner's.
-    return await readTextTruncated(res, MAX_REPO_FILE_BYTES);
+    return await readRepoFile(res);
   } catch (err) {
     throw fetchUnavailable(GITHUB_RAW, err);
   }
 }
 
 /** The repository's preferred README from GitHub's API, returned as raw text. */
-async function ghFetchReadme(url: string, headers: Record<string, string>): Promise<string | null> {
+async function ghFetchReadme(url: string, headers: Record<string, string>): Promise<RepoFile | null> {
   const res = await ghRequest(url, GITHUB_README, { ...headers, Accept: "application/vnd.github.raw" });
   if (res.status === 404) {
     await res.body?.cancel();
@@ -282,7 +349,7 @@ async function ghFetchReadme(url: string, headers: Record<string, string>): Prom
     throw httpUnavailable(GITHUB_README, res.status);
   }
   try {
-    return await readTextTruncated(res, MAX_REPO_FILE_BYTES);
+    return await readRepoFile(res);
   } catch (err) {
     throw fetchUnavailable(GITHUB_README, err);
   }
