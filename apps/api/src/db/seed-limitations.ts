@@ -1479,9 +1479,9 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── marketplace-fee-calculate ──
   { capabilitySlug: "marketplace-fee-calculate", category: "freshness", severity: "info",
-    title: "Fee structures based on AI knowledge — marketplaces update fees periodically and actual fees vary by seller tier",
-    limitationText: "Fee structures based on AI knowledge — marketplaces update fees periodically and actual fees depend on seller tier and category",
-    workaround: "Verify calculated fees against the marketplace's current seller fee schedule before pricing decisions" },
+    title: "Amazon rates are not checked",
+    limitationText: "Amazon's rates have not been compared with Amazon's current fee schedule, and rates that depend on the price are left out. fees_checked_on is null for Amazon",
+    workaround: "Check Amazon's own referral fee schedule before a pricing decision." },
 
   // ── payment-reference-generate ──
   { capabilitySlug: "payment-reference-generate", category: "coverage", severity: "info",

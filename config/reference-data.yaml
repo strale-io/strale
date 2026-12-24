@@ -428,13 +428,28 @@ datasets:
     tools:
       - marketplace-fee-calculate
     active: true
-    holds: Marketplace referral, transaction and processing fees
+    holds: Amazon US referral fee rates per category
     source: null
-    recheck_against: Amazon Seller Central, eBay, Etsy, Shopify fee pages
+    recheck_against: Amazon's referral fee schedule, read by a person (amazon.com is on the blocklist)
     trigger: Quarterly; Amazon annual fee change (Jan/Feb)
     as_of: null
     review_days: 90
     first_review_by: 2026-12-31
+  - id: marketplace-fee-calculate-ebay-etsy-shopify-fees
+    harm: B
+    file: apps/api/src/capabilities/marketplace-fee-calculate.ts
+    symbol: EBAY_RATES
+    tools:
+      - marketplace-fee-calculate
+    active: true
+    holds: eBay, Etsy and Shopify US seller fees
+    source: eBay selling fees page (id 4822), Etsy Fee Basics, Shopify pricing page
+    recheck_against: "eBay selling fees page (id 4822); Etsy Fee Basics; shopify.com/pricing"
+    trigger: Quarterly; eBay changes its fees about once a year, usually in February
+    as_of: 2026-12-24
+    as_of_symbol: FEES_CHECKED_ON
+    evidence: "eBay and Shopify pages read 2026-12-24; Etsy's page answers 403, so its fees were read as quoted by a search engine"
+    review_days: 90
   - id: shipping-cost-estimate-base-rates
     harm: B
     file: apps/api/src/capabilities/shipping-cost-estimate.ts

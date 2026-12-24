@@ -4667,7 +4667,7 @@
     {
       "slug": "marketplace-fee-calculate",
       "name": "Marketplace Fee Calculator",
-      "description": "Work out seller fees on Amazon, eBay, Etsy and Shopify. Returns total fees, net revenue and the breakdown.",
+      "description": "Work out US seller fees on Amazon, eBay, Etsy and Shopify. Returns total fees, net revenue and the breakdown.",
       "category": "utility",
       "price_cents": 5,
       "input_schema": {
@@ -4678,10 +4678,16 @@
         ],
         "properties": {
           "category": {
-            "type": "string"
+            "type": "string",
+            "description": "Kind of goods, such as books, electronics, jewelry or watches. Amazon and eBay have rates per category"
           },
           "sale_price": {
-            "type": "number"
+            "type": "number",
+            "description": "Price in US dollars"
+          },
+          "currency": {
+            "type": "string",
+            "description": "USD only. The fees are those of the US marketplaces"
           },
           "marketplace": {
             "type": "string",
