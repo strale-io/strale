@@ -8,11 +8,15 @@ const exec = getDirectExecutor("fda-safety-search")!;
 
 const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
 const none = () => new Response(JSON.stringify({ error: { code: "NOT_FOUND", message: "No matches found!" } }), { status: 404 });
-/** The search expression openFDA would receive, as clauses. */
-const clauses = (query: string) => decodeURIComponent(buildSearch(readSearch(query), null)).replace(/^\(|\)$/g, "").split("+OR+");
-/** What is searched for in one field, lower-cased. */
-const phrases = (query: string, field: string) =>
-  clauses(query).filter((c) => c.startsWith(`${field}:`)).map((c) => c.slice(field.length + 2, -1).toLowerCase());
+/** What the request to openFDA searches for in one field, lower-cased. */
+async function phrases(query: string, field: string): Promise<string[]> {
+  const sent: string[] = [];
+  vi.stubGlobal("fetch", async (url: string) => { sent.push(String(url)); return none(); });
+  await exec({ query });
+  const expression = /[?&]search=\((.*?)\)&/.exec(sent[0])![1];
+  return expression.split("+OR+").map(decodeURIComponent).filter((c) => c.startsWith(`${field}:`))
+    .map((c) => c.slice(field.length + 2, -1).toLowerCase());
+}
 
 describe("fda-safety-search", () => {
   let fetchMock: ReturnType<typeof vi.fn>;
@@ -98,6 +102,7 @@ describe("fda-safety-search", () => {
     [429, "{}", /HTTP 429: the shared keyless allowance/],
     // A 404 without openFDA's own no-match code is a missing endpoint, not "no recalls".
     [404, "<html>Not Found</html>", /^Upstream unavailable: openFDA enforcement reports: HTTP 404/],
+    [404, JSON.stringify({ error: { code: "NO_SUCH_ENDPOINT" } }), /^Upstream unavailable: openFDA enforcement reports: HTTP 404/],
   ])("[upstream-failure] fails instead of reporting no recalls on HTTP %s", async (status, body, message) => {
     fetchMock.mockImplementation(async () => new Response(body, { status }));
     const err = await exec({ query: "aspirin" }).catch((e: Error) => e) as Error;
@@ -151,37 +156,42 @@ describe("fda-safety-search", () => {
     ["Becton Dickinson & Co. (BD)", "becton dickinson"],
     ["Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy", "kalman health & wellness"],
     ["Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy", "essential wellness pharmacy"],
-  ])("finds the firm typed as %s under %s", (typed, onFile) => {
-    expect(phrases(typed, "recalling_firm")).toContain(onFile);
+  ])("finds the firm typed as %s under %s", async (typed, onFile) => {
+    expect(await phrases(typed, "recalling_firm")).toContain(onFile);
   });
 
-  it("looks for a shortened firm name among firms only, never in product text or reasons", () => {
-    expect(phrases("Apple Inc.", "recalling_firm")).toContain("apple");
-    expect(phrases("Apple Inc.", "product_description")).toEqual(["apple inc."]);
-    expect(phrases("Apple Inc.", "reason_for_recall")).toEqual(["apple inc."]);
+  it("looks for a shortened firm name among firms only, never in product text or reasons", async () => {
+    expect(await phrases("Apple Inc.", "recalling_firm")).toContain("apple");
+    expect(await phrases("Apple Inc.", "product_description")).toEqual(["apple inc."]);
+    expect(await phrases("Apple Inc.", "reason_for_recall")).toEqual(["apple inc."]);
   });
 
-  it("keeps a name whose rest would fit any firm", () => {
+  it("keeps a name whose rest would fit any firm", async () => {
     for (const [typed, tooWide] of [["food co", "food"], ["The Medicines Company", "medicines"], ["Medical Products Inc", "medical products"]]) {
-      expect(phrases(typed, "recalling_firm")).not.toContain(tooWide);
+      expect(await phrases(typed, "recalling_firm")).not.toContain(tooWide);
     }
   });
 
-  // "10,000" is one word in openFDA's index: "10 000" would be two.
-  it("leaves product words, numbers and package codes as typed", () => {
-    expect(phrases("Heparin 10,000 USP units", "product_description")).toContain("heparin 10,000 usp units");
-    expect(phrases("72189-213-30", "product_description")).toEqual(["72189-213-30"]);
-    expect(phrases("sodium chloride 0.9%", "product_description")).toEqual(["sodium chloride 0.9%"]);
-    expect(phrases("Tylenol®", "product_description")).toEqual(["tylenol"]);
-    expect(phrases('say "aspirin" \\', "product_description")).toEqual(["say aspirin"]);
+  it("never searches for a legal form by itself", async () => {
+    expect(await phrases("Dexcom dba Inc.", "recalling_firm")).toContain("dexcom");
+    expect(await phrases("Dexcom dba Inc.", "recalling_firm")).not.toContain("inc.");
   });
 
-  it("sends openFDA plain ASCII and an expression it can take", () => {
+  // "10,000" is one word in openFDA's index: "10 000" would be two.
+  it("leaves product words, numbers and package codes as typed", async () => {
+    expect(await phrases("Heparin 10,000 USP units", "product_description")).toContain("heparin 10,000 usp units");
+    expect(await phrases("72189-213-30", "product_description")).toEqual(["72189-213-30"]);
+    expect(await phrases("sodium chloride 0.9%", "product_description")).toEqual(["sodium chloride 0.9%"]);
+    expect(await phrases("Tylenol®", "product_description")).toEqual(["tylenol"]);
+    expect(await phrases('say "aspirin" \\', "product_description")).toEqual(["say aspirin"]);
+  });
+
+  it("sends openFDA plain ASCII and an expression it can take", async () => {
     const long = "Dr. Reddy's Laboratories, Inc. and B. Braun & Söhne Müller's Tablets Capsules Creams";
     const sent = buildSearch(readSearch(long), "Class II");
     expect(decodeURIComponent(sent)).toMatch(/^[ -~]+$/);
     expect(sent.length).toBeLessThan(4500);
-    expect(phrases(long, "recalling_firm")).toContain("dr. reddy's laboratories");
+    expect(await phrases(long, "recalling_firm")).toContain("dr. reddy's laboratories");
   });
 
   it.each(["Inc.", "GmbH & Co. KG", "Company", "S.A."])("refuses %s, which names nothing, before any call", async (query) => {
