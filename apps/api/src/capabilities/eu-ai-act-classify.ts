@@ -41,11 +41,62 @@ interface RiskRule {
   risk_level: "unacceptable" | "high" | "limited";
   category: string;
   keywords: string[];
+  /** Used instead of `keywords` by rules a fixed phrase cannot express. */
+  match?: (lower: string) => string[];
   applicable_articles: string[];
   obligations: string[];
   conformity_assessment_needed: boolean;
   timeline: string;
 }
+
+// ─── Emotion recognition ─────────────────────────────────────────────────────
+// An emotion word near an inference word, or "sentiment" read from a face or
+// voice. Sentiment of written text alone is not matched: an emotion recognition
+// system works from biometric data (Article 3(39)).
+const EMOTION = "(?:emotions?|emotional (?:states?|responses?|reactions?)|affective states?|moods?)";
+const INFER = "(?:recogni\\w*|detect\\w*|infer\\w*|monitor\\w*|analy\\w*|identif\\w*|track\\w*|measur\\w*|classif\\w*|assess\\w*|read(?:s|ing)?)";
+const NEAR = "(?: [\\w'’]+){0,4}? ";
+const EMOTION_INFERENCE = [
+  `\\b${EMOTION}${NEAR}${INFER}\\b`,
+  `\\b${INFER}${NEAR}${EMOTION}\\b`,
+  "\\bemotion ai\\b",
+  "\\b(?:facial|face|voice|vocal)(?: expression)? sentiment\\b",
+  "\\bsentiment(?: [\\w'’]+){0,3}? (?:from|of|in)(?: [\\w'’]+){0,2}? (?:faces?|facial|voices?|video)\\b",
+].map((source) => new RegExp(source));
+const WORKPLACE_OR_EDUCATION = /\b(?:employees?|workers?|staff|workplaces?|offices?|job (?:interviews?|applicants?|candidates?)|call cent(?:re|er) (?:agents?|operators?)|students?|pupils?|classrooms?|schools?|universit(?:y|ies)|exams?|education(?:al)?)\b/;
+const WRITTEN_SOURCE = /\b(?:from|in|of)(?: [\w'’]+){0,3}? (?:reviews|text|e ?mails|tweets|social media posts|messages|survey (?:responses|answers|comments))\b/;
+const BIOMETRIC_SOURCE = /\b(?:biometric\w*|fac(?:e|es|ial)|voices?|vocal|speech|audio|video|cameras?|webcams?|calls?|physiolog\w*|heart rate|eeg|gestures?|posture|gaze|eye tracking|wearables?|keystrokes?|interviews?)\b/;
+// Article 5(1)(f) excepts systems intended for medical or safety reasons. Only
+// an explicitly stated reason counts, and a denied one does not.
+const MEDICAL_OR_SAFETY_REASON = /\b(?:(?:medical|safety)(?: (?:and|or) (?:medical|safety))? (?:reasons?|purposes?)|for medical (?:diagnosis|treatment|therapy)|(?:for|to (?:improve|ensure|protect|increase|enhance))(?: (?:the|their|workers?'?|workplace|employees?'?|occupational|drivers?'?|patients?'?|students?'?|health and)){0,2} safety(?! training| culture))\b/;
+const DENIED_REASON = /\b(?:no|not|non|without|rather than|other than|instead of)\b[^.;]{0,30}$/;
+
+const spaced = (lower: string) => lower.replace(/[-‐‑]/g, " ").replace(/\s+/g, " ");
+
+/** The emotion-inference wording in the text, or null. */
+function emotionInference(lower: string): string | null {
+  const text = spaced(lower);
+  if (WRITTEN_SOURCE.test(text) && !BIOMETRIC_SOURCE.test(text)) return null;
+  for (const pattern of EMOTION_INFERENCE) {
+    const found = pattern.exec(text);
+    if (found) return found[0];
+  }
+  return null;
+}
+
+function statesMedicalOrSafetyReason(lower: string): boolean {
+  const text = spaced(lower);
+  const found = MEDICAL_OR_SAFETY_REASON.exec(text);
+  return found !== null && !DENIED_REASON.test(text.slice(0, found.index));
+}
+
+function emotionAtWorkOrInEducation(lower: string): string[] {
+  const emotion = emotionInference(lower);
+  const place = WORKPLACE_OR_EDUCATION.exec(spaced(lower));
+  return emotion && place ? [emotion, place[0]] : [];
+}
+
+const EMOTION_TRANSPARENCY_OBLIGATION = "Inform the people exposed to the system that it is in use (Article 50(3))";
 
 const UNACCEPTABLE_RULES: RiskRule[] = [
   {
@@ -105,9 +156,10 @@ const UNACCEPTABLE_RULES: RiskRule[] = [
   {
     risk_level: "unacceptable",
     category: "Emotion recognition in workplace/education",
-    keywords: ["emotion recognition workplace", "emotion recognition education", "emotion detection employee", "emotion detection student", "emotion monitoring staff"],
+    keywords: [],
+    match: emotionAtWorkOrInEducation,
     applicable_articles: ["Article 5(1)(f)"],
-    obligations: ["System is prohibited — emotion recognition in workplace or educational settings"],
+    obligations: ["System is prohibited — emotion recognition in workplace or educational settings, except where intended for medical or safety reasons"],
     conformity_assessment_needed: false,
     timeline: PROHIBITION_TIMELINE,
   },
@@ -186,6 +238,20 @@ const HIGH_RISK_RULES: RiskRule[] = [
     conformity_assessment_needed: true,
     timeline: HIGH_RISK_ANNEX_III_TIMELINE,
   },
+  {
+    risk_level: "high",
+    // Annex III point 1(c). Last, so another matching area is still reported.
+    category: "Emotion recognition",
+    keywords: [],
+    match: (lower) => {
+      const emotion = emotionInference(lower);
+      return emotion ? [emotion] : [];
+    },
+    applicable_articles: ["Annex III, Area 1", "Article 6(2)"],
+    obligations: ["Risk management system", "Data governance", "Technical documentation", "Record-keeping", "Transparency", "Human oversight", "Accuracy/robustness/cybersecurity"],
+    conformity_assessment_needed: true,
+    timeline: HIGH_RISK_ANNEX_III_TIMELINE,
+  },
 ];
 
 const LIMITED_RISK_RULES: RiskRule[] = [
@@ -204,13 +270,20 @@ const LIMITED_RISK_RULES: RiskRule[] = [
   },
 ];
 
+function matchRule(rule: RiskRule, lower: string): string[] {
+  return rule.match ? rule.match(lower) : rule.keywords.filter((kw) => lower.includes(kw.toLowerCase()));
+}
+
 function classifySystem(description: string): ClassificationResult {
   const lower = description.toLowerCase();
   const allMatchedKeywords: string[] = [];
 
+  const medicalOrSafetyException = emotionAtWorkOrInEducation(lower).length > 0 && statesMedicalOrSafetyReason(lower);
+
   // Check unacceptable risk first (highest priority)
   for (const rule of UNACCEPTABLE_RULES) {
-    const matched = rule.keywords.filter((kw) => lower.includes(kw.toLowerCase()));
+    if (medicalOrSafetyException && rule.match === emotionAtWorkOrInEducation) continue;
+    const matched = matchRule(rule, lower);
     if (matched.length > 0) {
       allMatchedKeywords.push(...matched);
       return {
@@ -235,19 +308,24 @@ function classifySystem(description: string): ClassificationResult {
 
   // Check high risk (Annex III)
   for (const rule of HIGH_RISK_RULES) {
-    const matched = rule.keywords.filter((kw) => lower.includes(kw.toLowerCase()));
+    const matched = matchRule(rule, lower);
     if (matched.length > 0) {
       allMatchedKeywords.push(...matched);
+      // Article 50(3) applies to emotion recognition whichever area matched.
+      const emotion = emotionInference(lower) !== null;
+      const exceptionNote = medicalOrSafetyException
+        ? ". Not classed as prohibited: Article 5(1)(f) excepts emotion recognition intended for medical or safety reasons, and the description states such a reason. Whether the exception applies needs legal review."
+        : "";
       return {
         system_description_summary: description.slice(0, 200),
         risk_level: "high",
-        classification_reason: `Falls under high-risk category: ${rule.category}`,
+        classification_reason: `Falls under high-risk category: ${rule.category}${exceptionNote}`,
         matched_keywords: allMatchedKeywords,
-        applicable_articles: rule.applicable_articles,
-        obligations: rule.obligations,
+        applicable_articles: emotion ? [...rule.applicable_articles, "Article 50(3)"] : rule.applicable_articles,
+        obligations: emotion ? [...rule.obligations, EMOTION_TRANSPARENCY_OBLIGATION] : rule.obligations,
         conformity_assessment_needed: rule.conformity_assessment_needed,
         prohibited: false,
-        timeline: rule.timeline,
+        timeline: emotion ? `${rule.timeline}. ${TRANSPARENCY_TIMELINE} (Article 50(3))` : rule.timeline,
         recommendations: [
           "Register the system in the EU database for high-risk AI systems.",
           "Implement a comprehensive risk management system (Article 9).",
@@ -266,7 +344,7 @@ function classifySystem(description: string): ClassificationResult {
 
   // Check limited risk
   for (const rule of LIMITED_RISK_RULES) {
-    const matched = rule.keywords.filter((kw) => lower.includes(kw.toLowerCase()));
+    const matched = matchRule(rule, lower);
     if (matched.length > 0) {
       allMatchedKeywords.push(...matched);
       return {

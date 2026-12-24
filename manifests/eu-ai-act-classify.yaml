@@ -105,6 +105,11 @@ limitations:
       Predictive policing is classed as prohibited when the description names it. The prohibition covers assessing natural persons based solely on profiling or personality traits; whether a given system falls under it, or under the exception for support of human assessment based on objective facts, needs legal review.
     category: accuracy
     severity: warning
+  - title: Article 5(1)(f) and emotion recognition depend on wording
+    text: >-
+      Emotion recognition is classed as prohibited when the description names both the inference of emotions and a workplace or education setting, unless it states a medical or safety reason. The description does not show whose emotions are inferred, and whether the medical or safety exception applies needs legal review. Sentiment analysis of written text alone is not treated as emotion recognition.
+    category: accuracy
+    severity: warning
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
