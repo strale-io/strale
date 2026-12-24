@@ -14,8 +14,8 @@ interface PortEntry {
   timezone: string;
 }
 
-// Codes compared with UN/LOCODE on 2026-12-24. Coordinates are those of the port
-// or of its city. Some Chinese rows use the older code that trade documents carry,
+// Codes compared on 2026-12-24 with a GitHub mirror of UN/LOCODE; UNECE's own site
+// could not be read. Coordinates are those of the port or of its city. Some Chinese rows use the older code that trade documents carry,
 // which UN/LOCODE now lists as the airport (CNSHA, CNNGB, CNTAO, CNTSN, CNDLC, CNXMN).
 const PORTS: PortEntry[] = [
   // ── Sweden ──

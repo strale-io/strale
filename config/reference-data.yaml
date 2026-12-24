@@ -1034,6 +1034,7 @@ datasets:
     as_of: null
     review_days: 365
     first_review_by: 2027-06-30
+    note: Codes compared with a GitHub mirror of UN/LOCODE on 2026-12-24, not with UNECE's own list, whose terms are still to be read
   - id: gdpr-website-check-cookie-consent-patterns
     harm: D
     file: apps/api/src/capabilities/gdpr-website-check.ts
