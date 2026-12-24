@@ -4,7 +4,6 @@
  * they must only say it when it is true of the site. A request Strale never
  * sent, or a failure on Strale's side, is thrown instead, which is not charged.
  */
-import { isIPv6 } from "node:net";
 import { inputRefusal, isCapabilityRefusal } from "../../lib/capability-refusal.js";
 import { ssrfBlocked } from "../../lib/upstream-result.js";
 import { SiteAccessRefusedError } from "../../lib/site-access.js";
@@ -186,7 +185,7 @@ export function couldNotAsk(err: unknown): CouldNotAsk | null {
   const code = codes[0]!;
   if (LOOKUP_CODES.has(code)) return { code, ours: false, retryable: true, detail: "URL did not answer: its host name could not be looked up for now; retry shortly." };
   // Every address the connection was given is IPv6 and none has a route: trying again changes nothing.
-  if (tried.every(({ address }) => isIPv6(address))) {
+  if (tried.every(({ address }) => address.includes(":"))) {
     return {
       code,
       ours: false,
