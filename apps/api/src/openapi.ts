@@ -227,7 +227,7 @@ export const openApiSpec = {
       Solution: {
         type: "object" as const,
         properties: {
-          slug: { type: "string" as const, example: "kyb-essentials-se" },
+          slug: { type: "string" as const, example: "kyb-essentials-uk" },
           name: { type: "string" as const },
           description: { type: "string" as const },
           category: { type: "string" as const },
@@ -444,7 +444,7 @@ export const openApiSpec = {
         tags: ["solutions"],
         summary: "Get a single solution",
         description: "Returns detailed solution information including individual steps, input mapping, pricing breakdown, and related solutions.",
-        parameters: [{ name: "slug", in: "path" as const, required: true, schema: { type: "string" as const }, example: "kyb-essentials-se" }],
+        parameters: [{ name: "slug", in: "path" as const, required: true, schema: { type: "string" as const }, example: "kyb-essentials-uk" }],
         responses: {
           "200": { description: "Solution details", content: { "application/json": { schema: { $ref: "#/components/schemas/Solution" } } } },
           "404": errorResponse("not_found", "Solution not found."),
