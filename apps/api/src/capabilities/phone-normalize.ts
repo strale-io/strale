@@ -17,6 +17,13 @@ registerCapability("phone-normalize", async (input: CapabilityInput) => {
       output: {
         input: phoneString,
         valid: false,
+        e164: null,
+        national_format: null,
+        international_format: null,
+        country_code: null,
+        calling_code: null,
+        type: null,
+        is_possible: false,
         error: "Could not parse phone number. Provide a default_country code (e.g. 'SE') for numbers without international prefix.",
       },
       provenance: { source: "libphonenumber-js", fetched_at: new Date().toISOString() },

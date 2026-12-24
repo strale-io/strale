@@ -12,7 +12,15 @@ registerCapability("cz-birth-number-validate", async (input: CapabilityInput) =>
     return {
       output: {
         input: raw,
+        normalized: null,
         is_valid: false,
+        birth_year: null,
+        birth_month: null,
+        birth_day: null,
+        gender: null,
+        date_valid: null,
+        has_check_digit: null,
+        checksum_ok: null,
         reason: "Format invalid — expected 9 or 10 digits (optionally with slash/hyphen), e.g. '800101/1234'.",
       },
       provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
