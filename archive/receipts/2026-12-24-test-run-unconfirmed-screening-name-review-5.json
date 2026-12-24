@@ -1,0 +1,828 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "5093a9db6966a125c47aec8ad7fc342a740d7db8"
+  },
+  "at": "2026-12-24T12:40:51.670Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/r5/rec.json"
+  },
+  "summary": {
+    "before_code": "acf26aa5",
+    "before_passed": 2898,
+    "before_failed": 633,
+    "after_passed": 3531,
+    "after_failed": 0,
+    "wide_files": 150,
+    "wide_passed": 9226,
+    "wide_failed": 0,
+    "wide_skipped": 4
+  },
+  "topic": "unconfirmed-screening-name-review-5",
+  "raw": {
+    "summary": {
+      "before_code": "acf26aa5",
+      "before_passed": 2898,
+      "before_failed": 633,
+      "after_passed": 3531,
+      "after_failed": 0,
+      "wide_files": 150,
+      "wide_passed": 9226,
+      "wide_failed": 0,
+      "wide_skipped": 4
+    },
+    "inputs": {
+      "before_code": "acf26aa5",
+      "columns": "passed, failed, skipped"
+    },
+    "raw": {
+      "before": {
+        "src/capabilities/risk-narrative-generate.unrun-checks.test.ts": [
+          72,
+          17,
+          0
+        ],
+        "src/routes/bundle-name-gap.billing.integration.test.ts": [
+          53,
+          108,
+          0
+        ],
+        "src/capabilities/lib/register-identifiers.test.ts": [
+          2773,
+          508,
+          0
+        ]
+      },
+      "after": {
+        "src/capabilities/risk-narrative-generate.unrun-checks.test.ts": [
+          89,
+          0,
+          0
+        ],
+        "src/routes/bundle-name-gap.billing.integration.test.ts": [
+          161,
+          0,
+          0
+        ],
+        "src/capabilities/lib/register-identifiers.test.ts": [
+          3281,
+          0,
+          0
+        ]
+      },
+      "wide": {
+        "src/app.classify-error.test.ts": [
+          10,
+          0,
+          0
+        ],
+        "src/openapi-routes.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/capabilities/austrian-company-data.test.ts": [
+          16,
+          0,
+          0
+        ],
+        "src/capabilities/auto-register-data-access.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/capabilities/belgian-company-data.legal-situation.test.ts": [
+          39,
+          0,
+          0
+        ],
+        "src/capabilities/free-registry-number-path.test.ts": [
+          24,
+          0,
+          0
+        ],
+        "src/capabilities/german-company-data.test.ts": [
+          20,
+          0,
+          0
+        ],
+        "src/capabilities/irish-company-data.test.ts": [
+          5,
+          0,
+          0
+        ],
+        "src/capabilities/japanese-company-data.test.ts": [
+          92,
+          0,
+          0
+        ],
+        "src/capabilities/keyword-rank-batch.test.ts": [
+          60,
+          0,
+          0
+        ],
+        "src/capabilities/lithuanian-company-data.test.ts": [
+          5,
+          0,
+          0
+        ],
+        "src/capabilities/offline-contract.test.ts": [
+          82,
+          0,
+          0
+        ],
+        "src/capabilities/registry-legal-situation.test.ts": [
+          617,
+          0,
+          0
+        ],
+        "src/capabilities/registry-status.consumers.test.ts": [
+          28,
+          0,
+          0
+        ],
+        "src/capabilities/risk-narrative-generate.hardening.test.ts": [
+          11,
+          0,
+          0
+        ],
+        "src/capabilities/risk-narrative-generate.officer-pep.test.ts": [
+          4,
+          0,
+          0
+        ],
+        "src/capabilities/risk-narrative-generate.unrun-checks.test.ts": [
+          89,
+          0,
+          0
+        ],
+        "src/capabilities/secure-random.test.ts": [
+          79,
+          0,
+          0
+        ],
+        "src/capabilities/singapore-company-data.retry.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/capabilities/ssrf-bucket-a.test.ts": [
+          14,
+          0,
+          0
+        ],
+        "src/capabilities/ssrf-bucket-b.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/capabilities/ssrf-bucket-c.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/capabilities/upstream-failure-replay-unrecorded.test.ts": [
+          1239,
+          0,
+          0
+        ],
+        "src/capabilities/upstream-replay-contract.test.ts": [
+          61,
+          0,
+          0
+        ],
+        "src/capabilities/us-company-data.test.ts": [
+          34,
+          0,
+          0
+        ],
+        "src/capabilities/website-to-company.routes.test.ts": [
+          4,
+          0,
+          0
+        ],
+        "src/db/seed-limitations.test.ts": [
+          4,
+          0,
+          0
+        ],
+        "src/db/seed-solutions-reactivation.test.ts": [
+          5,
+          0,
+          0
+        ],
+        "src/db/solution-catalogue.integrity.test.ts": [
+          12,
+          0,
+          0
+        ],
+        "src/db/website-launch-check.test.ts": [
+          6,
+          0,
+          0
+        ],
+        "src/jobs/invariant-checker.broken-solutions-page.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/jobs/invariant-checker.correctness.test.ts": [
+          18,
+          0,
+          0
+        ],
+        "src/jobs/invariant-checker.env-only-dedup.test.ts": [
+          10,
+          0,
+          0
+        ],
+        "src/jobs/invariant-checker.fixture-drift.test.ts": [
+          4,
+          0,
+          0
+        ],
+        "src/jobs/invariant-checker.test.ts": [
+          7,
+          0,
+          0
+        ],
+        "src/jobs/known-answer-streak.pglite.test.ts": [
+          8,
+          0,
+          0
+        ],
+        "src/jobs/model-updates.test.ts": [
+          12,
+          0,
+          0
+        ],
+        "src/jobs/onboarding-retry.integration.test.ts": [
+          10,
+          0,
+          0
+        ],
+        "src/jobs/partial-quarantine.integration.test.ts": [
+          8,
+          0,
+          0
+        ],
+        "src/jobs/quality-floor.integration.test.ts": [
+          10,
+          0,
+          0
+        ],
+        "src/jobs/quality-floor.test.ts": [
+          26,
+          0,
+          0
+        ],
+        "src/lib/actionable-errors-round2.test.ts": [
+          182,
+          0,
+          0
+        ],
+        "src/lib/actionable-errors.test.ts": [
+          234,
+          0,
+          0
+        ],
+        "src/lib/api-cors.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/lib/audit-regulation-claims.test.ts": [
+          13,
+          0,
+          0
+        ],
+        "src/lib/call-cost-settlement.test.ts": [
+          7,
+          0,
+          0
+        ],
+        "src/lib/capability-onboarding-budget.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/lib/capability-persistence.test.ts": [
+          12,
+          0,
+          0
+        ],
+        "src/lib/capability-refusal.test.ts": [
+          19,
+          0,
+          0
+        ],
+        "src/lib/crypto-data-tools-paused.test.ts": [
+          15,
+          0,
+          0
+        ],
+        "src/lib/data-access-manifests.test.ts": [
+          6,
+          0,
+          0
+        ],
+        "src/lib/fixture-staleness-attribution.test.ts": [
+          9,
+          0,
+          0
+        ],
+        "src/lib/invocation-facts.test.ts": [
+          20,
+          0,
+          0
+        ],
+        "src/lib/limitations-diff.test.ts": [
+          17,
+          0,
+          0
+        ],
+        "src/lib/limitations-sync.test.ts": [
+          13,
+          0,
+          0
+        ],
+        "src/lib/manifest-completeness.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/lib/manifest-drift.test.ts": [
+          4,
+          0,
+          0
+        ],
+        "src/lib/manifest-text-sync.integration.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/lib/manifest-text-sync.test.ts": [
+          15,
+          0,
+          0
+        ],
+        "src/lib/model-compare.test.ts": [
+          9,
+          0,
+          0
+        ],
+        "src/lib/onboarding-cli.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/lib/onboarding-gates-enums.test.ts": [
+          8,
+          0,
+          0
+        ],
+        "src/lib/onboarding-gates-orchestrator.test.ts": [
+          17,
+          0,
+          0
+        ],
+        "src/lib/onboarding-limitations.test.ts": [
+          1,
+          0,
+          0
+        ],
+        "src/lib/onboarding-pipeline.test.ts": [
+          28,
+          0,
+          0
+        ],
+        "src/lib/quality-floor.test.ts": [
+          23,
+          0,
+          0
+        ],
+        "src/lib/solution-executor-retry.test.ts": [
+          20,
+          0,
+          0
+        ],
+        "src/lib/solution-executor.test.ts": [
+          28,
+          0,
+          4
+        ],
+        "src/lib/solution-gate.test.ts": [
+          34,
+          0,
+          0
+        ],
+        "src/lib/solution-step-basis.test.ts": [
+          37,
+          0,
+          0
+        ],
+        "src/lib/source-block-advice.test.ts": [
+          13,
+          0,
+          0
+        ],
+        "src/lib/startup-migration-0153.test.ts": [
+          15,
+          0,
+          0
+        ],
+        "src/lib/startup-migration-0155.test.ts": [
+          13,
+          0,
+          0
+        ],
+        "src/lib/startup-migration-0156.test.ts": [
+          7,
+          0,
+          0
+        ],
+        "src/lib/startup-migration-0160.test.ts": [
+          9,
+          0,
+          0
+        ],
+        "src/lib/startup-migration-0168.test.ts": [
+          16,
+          0,
+          0
+        ],
+        "src/lib/startup-migration-0169.test.ts": [
+          27,
+          0,
+          0
+        ],
+        "src/lib/startup-migration-0176.test.ts": [
+          18,
+          0,
+          0
+        ],
+        "src/lib/startup-migration-0177.pglite.test.ts": [
+          20,
+          0,
+          0
+        ],
+        "src/lib/startup-migration-0178.pglite.test.ts": [
+          11,
+          0,
+          0
+        ],
+        "src/lib/startup-migration-0181.test.ts": [
+          17,
+          0,
+          0
+        ],
+        "src/lib/tool-page-examples.test.ts": [
+          12,
+          0,
+          0
+        ],
+        "src/lib/tos-blocklist.test.ts": [
+          29,
+          0,
+          0
+        ],
+        "src/lib/upstream-result.test.ts": [
+          106,
+          0,
+          0
+        ],
+        "src/lib/validate-manifest-known-rate-limit.test.ts": [
+          11,
+          0,
+          0
+        ],
+        "src/lib/x402-cors.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/lib/x402-example-inputs.test.ts": [
+          379,
+          0,
+          0
+        ],
+        "src/lib/x402-v2-challenge.test.ts": [
+          16,
+          0,
+          0
+        ],
+        "src/routes/a2a-error-leak.integration.test.ts": [
+          4,
+          0,
+          0
+        ],
+        "src/routes/account-lifecycle.integration.test.ts": [
+          33,
+          0,
+          0
+        ],
+        "src/routes/admin-apply-migrations.test.ts": [
+          6,
+          0,
+          0
+        ],
+        "src/routes/admin-close-account.test.ts": [
+          25,
+          0,
+          0
+        ],
+        "src/routes/admin-shared-auth.test.ts": [
+          51,
+          0,
+          0
+        ],
+        "src/routes/admin-wallet-credit.test.ts": [
+          23,
+          0,
+          0
+        ],
+        "src/routes/api-keys.integration.test.ts": [
+          24,
+          0,
+          0
+        ],
+        "src/routes/api-keys.registration.test.ts": [
+          4,
+          0,
+          0
+        ],
+        "src/routes/async-jobs.integration.test.ts": [
+          9,
+          0,
+          0
+        ],
+        "src/routes/billing-parity.integration.test.ts": [
+          6,
+          0,
+          0
+        ],
+        "src/routes/bundle-name-gap.billing.integration.test.ts": [
+          161,
+          0,
+          0
+        ],
+        "src/routes/bundle-subject.billing.integration.test.ts": [
+          22,
+          0,
+          0
+        ],
+        "src/routes/bundle-summary.billing.integration.test.ts": [
+          22,
+          0,
+          0
+        ],
+        "src/routes/caller-host-in-errors.integration.test.ts": [
+          8,
+          0,
+          0
+        ],
+        "src/routes/distribution-attribution.test.ts": [
+          19,
+          0,
+          0
+        ],
+        "src/routes/dns-lookup.billing.integration.test.ts": [
+          26,
+          0,
+          0
+        ],
+        "src/routes/do.batch.integration.test.ts": [
+          18,
+          0,
+          0
+        ],
+        "src/routes/do.free-tier-cap.integration.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/routes/do.idempotency.integration.test.ts": [
+          6,
+          0,
+          0
+        ],
+        "src/routes/do.receipt.integration.test.ts": [
+          8,
+          0,
+          0
+        ],
+        "src/routes/do.usage-summary.integration.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/routes/do.wallet-concurrency.integration.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/routes/example-output-curation.integration.test.ts": [
+          6,
+          0,
+          0
+        ],
+        "src/routes/example-output-curation.test.ts": [
+          5,
+          0,
+          0
+        ],
+        "src/routes/health-deep.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/routes/health-ready.test.ts": [
+          4,
+          0,
+          0
+        ],
+        "src/routes/internal-auth.test.ts": [
+          13,
+          0,
+          0
+        ],
+        "src/routes/internal-onboarding-run.test.ts": [
+          43,
+          0,
+          0
+        ],
+        "src/routes/oauth.integration.test.ts": [
+          19,
+          0,
+          0
+        ],
+        "src/routes/ops-read.test.ts": [
+          12,
+          0,
+          0
+        ],
+        "src/routes/pep-check-price.pglite.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/routes/public-trust.test.ts": [
+          6,
+          0,
+          0
+        ],
+        "src/routes/screening-retry-cost.pglite.test.ts": [
+          12,
+          0,
+          0
+        ],
+        "src/routes/solution-execute.validation.test.ts": [
+          10,
+          0,
+          0
+        ],
+        "src/routes/solution-idempotency.integration.test.ts": [
+          7,
+          0,
+          0
+        ],
+        "src/routes/solution-receipt.integration.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/routes/solution-reservations.integration.test.ts": [
+          9,
+          0,
+          0
+        ],
+        "src/routes/solution-spend-cap.integration.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/routes/transactions.audit-leak.integration.test.ts": [
+          8,
+          0,
+          0
+        ],
+        "src/routes/transactions.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/routes/transactions.verify-redacted.integration.test.ts": [
+          5,
+          0,
+          0
+        ],
+        "src/routes/verify.test.ts": [
+          19,
+          0,
+          0
+        ],
+        "src/routes/wallet-available-balance.integration.test.ts": [
+          4,
+          0,
+          0
+        ],
+        "src/routes/wallet.test.ts": [
+          14,
+          0,
+          0
+        ],
+        "src/routes/webhook.body-limit.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/routes/webhook.integration.test.ts": [
+          12,
+          0,
+          0
+        ],
+        "src/routes/x402-body-limit.test.ts": [
+          21,
+          0,
+          0
+        ],
+        "src/routes/x402-free-tier-note.test.ts": [
+          1,
+          0,
+          0
+        ],
+        "src/routes/x402-gateway-v2.answer-health.test.ts": [
+          30,
+          0,
+          0
+        ],
+        "src/routes/x402-gateway-v2.call-deadline.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/routes/x402-gateway-v2.catalog.test.ts": [
+          754,
+          0,
+          0
+        ],
+        "src/routes/x402-gateway-v2.never-persist.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/routes/x402-money-path.test.ts": [
+          16,
+          0,
+          0
+        ],
+        "src/routes/x402-settlement-characterization.test.ts": [
+          64,
+          0,
+          0
+        ],
+        "src/routes/x402-solution-discovery.test.ts": [
+          27,
+          0,
+          0
+        ],
+        "test/integration/no-sqs-keys.smoke.test.ts": [
+          8,
+          0,
+          0
+        ],
+        "src/capabilities/lib/register-identifiers.test.ts": [
+          3281,
+          0,
+          0
+        ],
+        "src/capabilities/providers/swiss-company-data.test.ts": [
+          7,
+          0,
+          0
+        ],
+        "src/lib/company-status/company-status-routing.test.ts": [
+          51,
+          0,
+          0
+        ],
+        "src/lib/monitors/monitors.integration.test.ts": [
+          42,
+          0,
+          0
+        ],
+        "src/lib/monitors/trial.integration.test.ts": [
+          16,
+          0,
+          0
+        ],
+        "src/startup-migrations/data/llm-capability-costs.test.ts": [
+          5,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

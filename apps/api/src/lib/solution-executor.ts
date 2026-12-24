@@ -54,16 +54,16 @@ export function isAbsentStepInput(v: unknown): boolean {
 
 /** Why a step that checks a name did not run, and what to do, in the answer the customer gets. */
 export const NO_NAME_FOR_NUMBER = "The text that was sent has a number in it and no clear company name, so nothing was screened or looked up. " +
-  "Send the registered name on its own, without a number";
+  "Send the registered name with its legal form and without a register number. If the number is part of the name and the name is still not used, check that name with sanctions-check";
 export const NO_NAME = "No name was found, so nothing was screened or looked up. Send the registered name of the company";
 export const NO_PEOPLE = "The register gave no names of the people who run the company, so nobody was screened. " +
   "Look up who runs the company, and check each person with pep-check";
 /** Beside the answer of a check that used the caller's own text as the name. */
 export const UNCONFIRMED_NAME =
   "The register did not confirm this name. The check used the text as it was sent.";
-/** The same, when a register number stood beside the name. */
+/** The same, when a number stood beside the name and was left out. */
 export const UNCONFIRMED_NAME_PART =
-  "The register did not confirm this name. The check used the name in the text that was sent, without the register number.";
+  "The register did not confirm this name. Only part of the text that was sent was checked; a number was left out.";
 
 // ─── Input reference resolution ─────────────────────────────────────────────
 

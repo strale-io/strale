@@ -319,6 +319,9 @@ const notStarted = (result: any): boolean => result?.skipped === true || result?
 /** A name check the bundle skipped because it had no name (lib/solution-executor.ts). */
 const hadNoName = (result: any): boolean => result?.skipped === true && result?.no_name === true;
 
+/** A check of a name that no register confirmed (lib/solution-executor.ts): it may be about another company, so it is not a passed one. */
+const nameUnconfirmed = (result: any): boolean => result?.checked_name?.confirmed_by_register === false;
+
 /** A check that should have answered: it failed, was withheld, or had no name. One skipped for other input should not. */
 const notCompleted = (result: any): boolean => didNotRun(result) && (result?.skipped !== true || hadNoName(result));
 
@@ -343,7 +346,7 @@ function caveatsOf(checkResults: Record<string, any>): { sentence: string; flags
   const noName = named(hadNoName);
   const failed = named((result) => notCompleted(result) && !hadNoName(result));
   const notRun = named((result) => didNotRun(result) && !notCompleted(result));
-  const unconfirmed = checks.filter(([, result]) => result?.checked_name?.confirmed_by_register === false).map(([name]) => name);
+  const unconfirmed = checks.filter(([, result]) => nameUnconfirmed(result)).map(([name]) => name);
   const sentence = [
     ...(noName ? [`No name was found to check, so these checks did not run: ${noName}.`] : []),
     ...(failed ? [`These checks could not be completed: ${failed}.`] : []),
@@ -374,12 +377,20 @@ function passedOfModel(listed: string[], checkResults: Record<string, any>, isCl
 
 const contextLabelOf = (context: string): string => context === "kyb" ? "entity verification" : "invoice fraud detection";
 
-/** A summary that only counts: how many checks answered, and how many of those flagged something. */
-function countSummary(contextLabel: string, flagged: number, answered: number, total: number, riskLevel: string): string {
-  if (answered === 0) return `No check gave an answer during ${contextLabel}. Manual review is recommended before proceeding.`;
-  if (flagged > 0) return `${flagged} of the ${answered} answered checks flagged issues during ${contextLabel}. Manual review is recommended before proceeding.`;
-  if (riskLevel !== "none") return `The overall risk for ${contextLabel} was rated ${riskLevel}, although no single check was flagged. Manual review is recommended before proceeding.`;
-  return `${answered === total ? `All ${total} automated checks` : `Each of the ${answered} answered checks`} passed for ${contextLabel}. No risk indicators found in the sources consulted.`;
+/**
+ * A summary that only counts: how many checks answered, and how many of those
+ * flagged something. `open` is true when a check gave no answer that it should
+ * have given, or checked a name that no register confirmed: then nothing here
+ * may read as a pass.
+ */
+function countSummary(contextLabel: string, flagged: number, answered: number, total: number, riskLevel: string, open: boolean): string {
+  const review = "Manual review is recommended before proceeding.";
+  if (answered === 0) return `No check gave an answer during ${contextLabel}. ${review}`;
+  if (flagged > 0) return `${answered === 1 ? "The only answered check" : `${flagged} of the ${answered} answered checks`} flagged issues during ${contextLabel}. ${review}`;
+  if (riskLevel !== "none") return `The overall risk for ${contextLabel} was rated ${riskLevel}, although no single check was flagged. ${review}`;
+  if (open) return `The ${contextLabel} is not complete${answered === total ? "" : `: ${answered} of ${total} checks gave an answer`}. ${review}`;
+  const passed = answered === total ? (total === 1 ? "The automated check" : `All ${total} automated checks`) : answered === 1 ? "The only answered check" : `Each of the ${answered} answered checks`;
+  return `${passed} passed for ${contextLabel}. No risk indicators found in the sources consulted.`;
 }
 
 type Flag = { severity: string; finding: string; recommendation?: string; source_check: string };
@@ -561,10 +572,12 @@ type ModelAnswer = z.infer<typeof riskNarrativeSchema>;
  *   and what was not checked.
  * - Level and score: the highest of the model's, the fixed rules' and the
  *   flags', so a reader never sees a flag above the level.
- * - Passed: only checks that answered and have no finding.
+ * - Passed: only checks that answered, have no finding, and did not rest on a
+ *   name that no register confirmed.
  * - The text is the model's, unless it may claim something the results do not
- *   say: a name check gave no answer, a dropped flag was a serious one, or the
- *   model missed or played down a finding. Then the summary only counts.
+ *   say: a name check gave no answer or used an unconfirmed name, a dropped
+ *   flag was a serious one, or the model missed or played down a finding. Then
+ *   the summary only counts.
  */
 function assess(
   checkResults: Record<string, any>,
@@ -601,14 +614,16 @@ function assess(
 
   const medium = LEVELS.indexOf("medium");
   const textOfModel = model !== undefined &&
-    !checks.some(([name, result]) => hadNoName(result) || (isNameCheck(name) && didNotRun(result))) &&
+    !checks.some(([name, result]) => hadNoName(result) || nameUnconfirmed(result) || (isNameCheck(name) && didNotRun(result))) &&
     !model.flags.some((flag) => !answers(flag) && rank(flag) >= medium) &&
     // One level milder is a judgement; two or more is a finding the text does not carry.
     !added.some((flag) => rank(flag) >= medium && ratedByModel(flag.source_check) < rank(flag) - 1);
 
   const flagged = new Set(found.filter((flag) => rank(flag) > 0).map((flag) => flag.source_check));
-  const isClean = (check: string) => !flagged.has(check) && !didNotRun(checkResults[check]);
-  const summary = textOfModel ? model.summary : countSummary(contextLabelOf(context), flagged.size, answered, checks.length, levelOf(foundScore));
+  const isClean = (check: string) => !flagged.has(check) && !didNotRun(checkResults[check]) && !nameUnconfirmed(checkResults[check]);
+  /** A gap that the level rests on, and no finding: the summary must not read as a pass. */
+  const open = caveats.flags.length > 0 || rules.gaps.some((flag) => !answers(flag));
+  const summary = textOfModel ? model.summary : countSummary(contextLabelOf(context), flagged.size, answered, checks.length, levelOf(foundScore), open);
   // Counted from the input, not taken from the model. A source that was not asked was not consulted.
   const consulted = checks.filter(([, result]) => !notStarted(result)).map(([name]) => name);
 

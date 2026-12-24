@@ -18,7 +18,7 @@ const EDGAR_COMPANY = "https://data.sec.gov/submissions";
 // CIK: up to 10 digits; EIN: xx-xxxxxxx
 const CIK_RE = /^\d{1,10}$/;
 
-function findCik(input: string): string | null {
+export function findCik(input: string): string | null {
   const cleaned = input.replace(/[\s.-]/g, "");
   return CIK_RE.test(cleaned) ? cleaned.padStart(10, "0") : null;
 }

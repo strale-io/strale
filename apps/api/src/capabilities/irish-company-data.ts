@@ -22,7 +22,7 @@ const CRO_RESOURCE_ID = "3fef41bc-b8f4-4b10-8434-ce51c29b1bba";
 // CRO number: 5-6 digits.
 const CRO_RE = /^\d{5,6}$/;
 
-function findCro(input: string): string | null {
+export function findCro(input: string): string | null {
   const cleaned = input.replace(/[\s.-]/g, "");
   if (CRO_RE.test(cleaned)) return cleaned;
   const match = input.match(/\d{5,6}/);

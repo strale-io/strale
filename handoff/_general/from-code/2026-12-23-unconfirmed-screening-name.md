@@ -13,7 +13,7 @@ Production http logs for 9-23 Dec show no successful purchase of any KYB or invo
 It applies only when the register gave no name, and is read from the step definitions; no bundle is named. A check of a name, a list of people included, is skipped and listed in `errors` on both rails when there is no name for it. The reason says that nothing was screened and what to send.
 
 - **The typed text has a number in it and no clear name:** skipped.
-- **No name at all** (a separate number field, a résumé without a name, or a word that stands for no name, such as "N/A", "TBD" or "k.A."): skipped. `kyc-sweden` and `hr-candidate-screen` therefore report "partial" instead of "completed". The price is unchanged.
+- **No name at all** (a separate number field, a résumé without a name, or a text that stands for no name, such as "N/A", "TBD", "unknown company" or "{{company_name}}"): skipped. `kyc-sweden` and `hr-candidate-screen` therefore report "partial" instead of "completed". The price is unchanged.
 - **No names of the people who run the company:** `officer-pep-screen` is skipped. This is for the seven KYB Complete bundles whose register lists people (AT, DE, ES, FR, GR, NO, UK).
 - **The typed text is a name, or holds one clear name:** it is screened. The answer carries `checked_name` with the name that was used, `confirmed_by_register: false` and a note.
 - A blank value from an earlier step counts as no value.
@@ -22,16 +22,17 @@ Status and price follow PR 1315: `partial` or `failed`, and free on both rails w
 
 ### Number or name (`capabilities/lib/register-identifiers.ts`)
 
-It fails closed since the fourth review. A real name that is skipped is disclosed; a number that is screened reads as clean. The same rule holds for every country:
+It fails closed since the fourth review. A real name that is skipped is disclosed; a number that is screened reads as clean.
 
 1. Control characters and others that nobody sees are removed.
-2. No known register or tax number and no five digits in a row (separators allowed): the text is the name, as it stands. "3M", "1&1", "4711", "Nr. 5 Chanel".
-3. Otherwise every number is removed. What is left is a name only when one piece of it has a legal form with a real word before it: "Novartis AG CHE-103.867.266" and "SAP SE, USt-ID DE143454214" are screened as "Novartis AG" and "SAP SE". Everything else is skipped: "Unique Entity Number 197200078R", "249885, Ireland", "HRB 6684, AG Hagen", and also "HRB 12345 Max Mustermann" and "Acme Foods 197200078R". Two different names, a letter that could belong to the number ("HRB 12345 B Braun SE") or more than 200 characters are skipped too.
-4. "1234567 Canada Inc.": only a place and a legal form are left, so the number is part of the name.
+2. **What the register's own tool takes as an identifier is never a name for that register,** however short: "1007" in Canada, "2488" in the United States, "123 a" in Austria, "VR 201 Köln" in Germany, "3049" in Ireland. `OWN_FORMATS` holds these. A test walks every register tool that a bundle takes the name from, and holds the tool's own rule against this list. The price: "4711" is a number in the United States and Canada, and "3M" is one in Austria, whose tool accepts "3m" as a register number. "3M Company" is a name everywhere.
+3. No known register or tax number and no five digits in a row (separators allowed): the text is the name, as it stands. "1&1", "Studio 54", "Nr. 5 Chanel".
+4. **A number that nothing marks as a register number, directly before the name or inside it, stays** (`nameWithNumber`): "11880 Solutions AG", "1234567 Canada Inc.", "Studio 54321 GmbH", "Example Funding Trust 2006-12". Only a register number that stands elsewhere in the text goes: "11880 Solutions AG, HRB 79150 Köln" is screened as "11880 Solutions AG".
+5. Otherwise every number is removed. What is left is a name only when one piece of it has a legal form with a real word before it: "Novartis AG CHE-103.867.266" and "SAP SE, USt-ID DE143454214" are screened as "Novartis AG" and "SAP SE". Everything else is skipped: "Unique Entity Number 197200078R", "249885, Ireland", "HRB 6684, AG Hagen", "Domestic Limited Liability Company 1234567", and also "HRB 12345 Max Mustermann" and "Acme Foods 197200078R". Two different names, a letter that could belong to the number ("HRB 12345 B Braun SE") or more than 200 characters are skipped too.
 
-The lists of court towns are gone. The lists that remain (label words, words such as "company", places) can only make a text be skipped, except for rule 4. Three short forms count only in the field of their own register, because they are ordinary words elsewhere: "VR 201" in Germany, "FN 2000" in Austria, three or four digits alone in Ireland.
+The lists that remain (label words, words for a type of company, places) can only make a text be skipped.
 
-**Known limit:** a name that itself holds five digits and a legal form loses them: "11880 Solutions AG" is screened as "Solutions AG". The answer names the text that was used and says that it is only a part.
+**Known limits:** a register number without any label directly before a name ("249885 Example Ltd") is now screened with the name. A few real names with a number are still skipped, among them "Register 24 GmbH" and "90210 Beverly Hills". The reason in the answer says what to do then: send the name with its legal form, or check that name with `sanctions-check`.
 
 The German register tool still looks for a name typed beside a number, also without a legal form, and accepts a company only when its register number is the one that was typed.
 
@@ -39,6 +40,7 @@ The German register tool still looks for a name typed beside a number, also with
 
 One function, `assess`, writes every answer, with or without a model:
 
+- **A check of a name that no register confirmed is not a passed one.** It is not in `passed_checks`, the model's text is not used, and the summary does not open with "passed" or "No risk indicators found". It says that the verification is not complete. The same holds when a check had no name, or when one that should have answered failed. The model's own text stays only when a check other than a name check failed.
 - **"Did not run" is the executor's own mark only** (`isSuccessfulStepOutput`, now in `lib/step-output.ts`). `{valid: false, error: "Invalid length"}` is the answer of a check that ran, so it is a finding. Before, a wrong IBAN, BIC or VAT number was treated as a check that never ran.
 - **Level and score are the highest** of the model's, the fixed rules' and the floor. The score fits the level, and the level is never below a flag that is shown. The floor: a missing name check or an unconfirmed name is medium / 50, another failed check low / 25.
 - **A finding of the model is dropped only when the check it cites did not run.** All others stay, also when the fixed rules write the text. A finding of the fixed rules is added when the model did not rate that check at least as serious.
@@ -58,6 +60,11 @@ One function, `assess`, writes every answer, with or without a model:
 Its busy answer (HTTP 429) did not match the documented rule in `lib/retry.ts`, so one busy moment was enough to lose the name. The message now says HTTP 429, and the one retry applies. A timeout is still not retried: `retry.ts` does not retry one for any register tool, and the caller has already waited 15 seconds. The Spanish 429 is a daily quota, so a retry would not help.
 
 ## Evidence
+
+The sixth round, after the review of acf26aa5:
+
+- `archive/receipts/2026-12-24-test-run-unconfirmed-screening-name-review-5.json`: the counts of the runs on the code of acf26aa5 and on this branch, and of every test file that reaches the changed files.
+- `archive/receipts/2026-12-24-test-run-unconfirmed-screening-name-review-5-mutations.json`: parts of the code changed one at a time, each caught by a test.
 
 The fifth round, after the review of 70d4742e:
 
@@ -96,7 +103,7 @@ No paid or live call was made.
 
 - **Merge order: PR 1315, PR 1322, PR 1319 (Singapore), then this one.** On `main` the Singapore tool returns the name as `entity_name`, and the bundles read `company_name`. Until PR 1319 is in, a UEN that the register finds has no name for the checks, and they are skipped.
 - **This PR then has to change two test files.** A trial merge with PR 1319 at 417b0977 merges cleanly, and only twelve of its tests in `singapore-bundle-subject.test.ts` fail: the six "screens the typed UEN, not a company name" and the six "a text that is not a UEN as a whole is searched for as a name" ("Acme Foods 197200078R", "197200078RX"). All must expect skipped checks. In `bundle-name-gap.billing.integration.test.ts` the Singapore record (`FOUND.sg`) gets `company_name`, and Singapore joins the other countries in "the register's name is screened as before".
-- **PR 1322 replaces the list of legal forms that `register-identifiers.ts` imports.** Merging it here gives one conflict, in `screening-input.ts`: take its version, and build `FORMS` from its `COMPANY_FORMS` and `AMBIGUOUS_FORMS`. All identifier tests pass that way.
+- **PR 1322 removes `LEGAL_FORMS`, which `register-identifiers.ts` imports.** That file has to change in the same merge, also where Git reports no conflict in it. The conflict is in `screening-input.ts`: take its version, and in `register-identifiers.ts` build `FORMS` from its `COMPANY_FORMS` and `AMBIGUOUS_FORMS`. All identifier tests pass that way.
 - **Officer lists are often empty in some registers** (France and Greece, for example). Those KYB Complete runs now report "partial" with a medium level and a summary written by the fixed rules.
 - **A repeated request with the same idempotency key** still answers "completed" without `errors` for a partial bundle run. PR 1312 stores and returns both.
 - **Follow-up, not in this PR:** the company field of `verify-us-company` and `vendor-risk-assess` never falls back to the typed name.

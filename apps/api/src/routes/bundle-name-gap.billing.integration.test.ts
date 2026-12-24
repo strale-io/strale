@@ -47,7 +47,7 @@ vi.mock("@anthropic-ai/sdk", async (importOriginal) => ({
 
 const START = 1000;
 const NO_NAME = "The text that was sent has a number in it and no clear company name, so nothing was screened or looked up. " +
-  "Send the registered name on its own, without a number";
+  "Send the registered name with its legal form and without a register number. If the number is part of the name and the name is still not used, check that name with sanctions-check";
 const NO_NAME_AT_ALL = "No name was found, so nothing was screened or looked up. Send the registered name of the company";
 const SKIPPED = { skipped: true, reason: NO_NAME, no_name: true };
 const NARRATIVE = "risk-narrative-generate";
@@ -356,7 +356,7 @@ describeMaybe("a bundle whose register gives no name", () => {
     expect(result.steps["sanctions-check"].checked_name).toMatchObject({ value: name, confirmed_by_register: false });
   }, 60_000);
 
-  it.each(["N/A", "Unknown", "-", "NA", "TBD", "k.A.", "not provided"])("a word that stands for no name is not screened: %s", async (typed) => {
+  it.each(["N/A", "Unknown", "-", "NA", "TBD", "k.A.", "not provided", "unknown company", "company name", "nil", "{{company_name}}"])("a word that stands for no name is not screened: %s", async (typed) => {
     const product = productOf("kyb-essentials", "ie");
     await seed(product, { "sanctions-check": CLEAN, "lei-lookup": CLEAN });
     const { result } = await byWallet({ company_name: typed });
@@ -387,7 +387,7 @@ describeMaybe("a bundle whose register gives no name", () => {
   }, 60_000);
 
   const AS_SENT = "The register did not confirm this name. The check used the text as it was sent.";
-  const WITHOUT_NUMBER = "The register did not confirm this name. The check used the name in the text that was sent, without the register number.";
+  const WITHOUT_NUMBER = "The register did not confirm this name. Only part of the text that was sent was checked; a number was left out.";
   it.each<[string, string, string]>([
     ["HRB 6684 Siemens AG", "Siemens AG", WITHOUT_NUMBER],
     ["Siemens AG HRB 6684", "Siemens AG", WITHOUT_NUMBER],
@@ -399,6 +399,10 @@ describeMaybe("a bundle whose register gives no name", () => {
     ["Apple Inc EIN 94-2404110", "Apple Inc", WITHOUT_NUMBER],
     ["SAP SE, USt-ID DE143454214", "SAP SE", WITHOUT_NUMBER],
     ["Siemens\u200B AG", "Siemens AG", AS_SENT],
+    // The number may be a part of the name, so nothing is left out.
+    ["11880 Solutions AG", "11880 Solutions AG", AS_SENT],
+    ["Studio 54321 GmbH", "Studio 54321 GmbH", AS_SENT],
+    ["Example Funding Trust 2006-12", "Example Funding Trust 2006-12", AS_SENT],
   ])("a name beside a register number is screened, on both rails: %s", async (typed, name, note) => {
     const price = await seed(productOf("kyb-essentials", "de"), { "sanctions-check": CLEAN });
     const { result } = await byWallet({ company_name: typed });
@@ -414,6 +418,9 @@ describeMaybe("a bundle whose register gives no name", () => {
     ["de", "SC123456"], ["de", "FN 93363 z, Handelsgericht Wien"], ["de", "HRB Nr. 12345"], ["de", "München HRB 12345"], ["at", "HRB 12345"],
     ["us", "UEN197200078R"], ["ie", "Reg. No. 249885"], ["de", "VR 12345"], ["at", "FN 93363"],
     ["de", "HRB 12345, USt-IdNr. DE129273398"], ["de", "DE129273398 HRB 12345"], ["de", "HRB 12345 / HRA 54321"], ["ie", "Company No. 5"], ["us", "CIK 1750"],
+    // What the register takes as a number, however short, and words for a type of company.
+    ["ca", "1007"], ["us", "2488"], ["at", "123 a"], ["de", "VR 201 Köln"], ["us", "Domestic Limited Liability Company 1234567"],
+    ["ie", "Designated Activity Company 249885"], ["sg", "Exempt Private Company Limited by Shares 197200078R"],
     ["ch", "MWST-Nr. CHE-123.456.789"], ["at", "UID-Nr. ATU12345678"], ["de", "HRB 12345 Germany"], ["de", "VR 4711 Amtsgericht Köln"], ["sg", "197200078R (Singapore)"],
     // Labels, courts and places that no list has to know.
     ["sg", "Unique Entity Number 197200078R"], ["sg", "Unique Entity Number (UEN): 197200078R"], ["us", "Federal Tax ID 94-2404110"], ["us", "Taxpayer ID: 94-2404110"],
@@ -500,8 +507,21 @@ describeMaybe("a bundle whose register gives no name", () => {
       answer(["sanctions-check"]);
       const { result } = await byWallet({ company_name: "HRB 12345 B", domain: "example.com" });
       expect(result.steps[NARRATIVE]).toMatchObject({ risk_level: "medium", risk_score: 50 });
-      expect(result.steps[NARRATIVE].summary).toMatch(/^Each of the \d+ answered checks passed for entity verification\./);
+      expect(result.steps[NARRATIVE].summary).toMatch(/^The entity verification is not complete: \d+ of \d+ checks gave an answer\./);
+      expect(result.steps[NARRATIVE].summary).not.toMatch(/passed|No risk/);
       expect(result.steps[NARRATIVE].summary).toContain("so these checks did not run: lei lookup, gleif l2 ubo lookup, sanctions check, adverse media check, officer pep screen.");
+    }, 60_000);
+
+    it("checks of a name the register did not confirm are not passed ones, whatever the model writes", async () => {
+      await seed(productOf("kyb-complete", "de"), ALL_CLEAN);
+      answer(["sanctions-check", "lei-lookup", "adverse-media-check"], { summary: "No matches on sanctions lists. No risk indicators found." });
+      const { result } = await byWallet({ company_name: "Example Trading GmbH", domain: "example.com" });
+      expect(result.steps["sanctions-check"].checked_name).toMatchObject({ confirmed_by_register: false });
+      const { risk_level, summary, passed_checks } = result.steps[NARRATIVE];
+      expect(risk_level).toBe("medium");
+      expect(summary).toMatch(/^The entity verification is not complete: \d+ of \d+ checks gave an answer\./);
+      expect(summary).not.toMatch(/passed|No risk|No matches/);
+      expect([...passed_checks].sort()).toEqual(["dns lookup", "domain reputation", "ssl check", "whois lookup"]);
     }, 60_000);
 
     it("a sanctions match is still critical, with the same checks not run", async () => {

@@ -1,0 +1,264 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "5093a9db6966a125c47aec8ad7fc342a740d7db8"
+  },
+  "at": "2026-12-24T12:40:51.904Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/r5/mrec.json"
+  },
+  "summary": {
+    "changed": 40,
+    "caught": 40
+  },
+  "topic": "unconfirmed-screening-name-review-5-mutations",
+  "raw": {
+    "summary": {
+      "changed": 40,
+      "caught": 40
+    },
+    "raw": [
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "hadNoName(result) ||",
+        "caught": true,
+        "failed_tests": 3
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": ";",
+        "caught": true,
+        "failed_tests": 4
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "const open = false;",
+        "caught": true,
+        "failed_tests": 12
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "const open = rules.gaps",
+        "caught": true,
+        "failed_tests": 2
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "const open = caveats.flags.length > 0;",
+        "caught": true,
+        "failed_tests": 7
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "${`: ${answered} of ${total} checks gave an answer`}",
+        "caught": true,
+        "failed_tests": 2
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "false ? \"\" : `${flagged}",
+        "caught": true,
+        "failed_tests": 2
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "`All ${total} automated checks`",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": ": `Each",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "result?.checked_name !== undefined && result.checked_name.confirmed_by_register !== true && false",
+        "caught": true,
+        "failed_tests": 6
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed: && !beside.split(\" \").some(isLegalForm)",
+        "caught": true,
+        "failed_tests": 7
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "[VP]R)",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed: normaliseFnr(text) !== null || ",
+        "caught": true,
+        "failed_tests": 2
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "/^\\d{3,}$/.test(text)",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "/^\\d{5,10}$/.test(compact(text))",
+        "caught": true,
+        "failed_tests": 2
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "/^\\d{5,9}$/.test(compact(text))",
+        "caught": true,
+        "failed_tests": 2
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "numbers.length >= 1 &&",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "if (",
+        "caught": true,
+        "failed_tests": 24
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed:  || /[,;:|]$/.test(before.at(-1) ?? \"\") || /^[,;:|)\\]/-]/.test(after[0] ?? \"\")",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed: /^CHE\\d{9}$/.test(withLetters) || ",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed:  || TAX_FORMATS[withLetters.slice(0, 2)]?.pattern.test(withLetters)",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "  if (false && before.some(marks)",
+        "caught": true,
+        "failed_tests": 40
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed:   if (before.some(isLegalForm)) return false;\n",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "  if (before.length > 0) return false;\n",
+        "caught": true,
+        "failed_tests": 96
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "return between",
+        "caught": true,
+        "failed_tests": 48
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed:  || (ENTITY_WORD_RE.test(bare(after[end]!)) && after.slice(end + 1).some(isLegalForm))",
+        "caught": true,
+        "failed_tests": 32
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "  if (false) return numbered === text",
+        "caught": true,
+        "failed_tests": 328
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "return text;",
+        "caught": true,
+        "failed_tests": 88
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": ")+/gu",
+        "caught": true,
+        "failed_tests": 16
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "else if (false)",
+        "caught": true,
+        "failed_tests": 16
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed:  || others.some((part) => !/\\p{N}/u.test(part) && part.split(\" \").some(isLabel))",
+        "caught": true,
+        "failed_tests": 24
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "others.some((part) => piecesOf",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed:  || others.some((part) => piecesOf(withoutNumbers(part).rest ?? \"\").some((piece) => nameInPiece(piece) !== null))",
+        "caught": true,
+        "failed_tests": 16
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "  !isPlace",
+        "caught": true,
+        "failed_tests": 24
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed: liability|exempt|shares|by|designated|activity|",
+        "caught": true,
+        "failed_tests": 24
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "'' +",
+        "caught": true,
+        "failed_tests": 32
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "  if (false) return !text",
+        "caught": true,
+        "failed_tests": 2
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "return true;",
+        "caught": true,
+        "failed_tests": 2
+      },
+      {
+        "file": "src/lib/solution-executor.ts",
+        "change": "without a number. If the number",
+        "caught": true,
+        "failed_tests": 91
+      },
+      {
+        "file": "src/lib/solution-executor.ts",
+        "change": "The check used the name.",
+        "caught": true,
+        "failed_tests": 8
+      }
+    ]
+  }
+}

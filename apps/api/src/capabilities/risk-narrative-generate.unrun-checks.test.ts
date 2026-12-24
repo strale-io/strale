@@ -39,7 +39,7 @@ describe("a name check that had no name", () => {
     const { output, provenance } = await run({ ...DOMAIN, "german-company-data": { status: "active" }, "sanctions-check": NO_NAME });
     expect(provenance.source).toBe(how === "with the model" ? "claude-sonnet" : "algorithmic-fallback");
     expect(output).toMatchObject({ risk_level: "medium", risk_score: 50, checks_performed: 2 });
-    expect(output.summary).toContain("No name was found to check, so these checks did not run: sanctions check.");
+    expect(output.summary).toBe("The entity verification is not complete: 2 of 3 checks gave an answer. Manual review is recommended before proceeding. No name was found to check, so these checks did not run: sanctions check.");
     expect(output.passed_checks).not.toContain("sanctions check");
     expect(output.data_sources_consulted).toEqual(["domain-reputation", "german-company-data"]);
     expect(output.flags).toEqual([{
@@ -52,7 +52,7 @@ describe("a name check that had no name", () => {
     delete process.env.ANTHROPIC_API_KEY;
     const { output } = await run({ "german-company-data": REGISTER_DOWN, "sanctions-check": NO_NAME, "adverse-media-check": NO_NAME, "ssl-check": { valid: false } });
     expect(output).toMatchObject({ risk_level: "high", risk_score: 75 });
-    expect(output.summary).toMatch(/^1 of the 1 answered checks flagged issues/);
+    expect(output.summary).toMatch(/^The only answered check flagged issues during entity verification\./);
   });
 });
 
@@ -63,11 +63,15 @@ describe("a name the register did not confirm", () => {
     recommendation: "Compare the name with the official register before relying on these results.",
   };
 
-  it("is said in the model's answer", async () => {
-    reply(CLEAN);
+  const NOTHING_CLEAN = /passed|no risk|no match|not listed|sanctions lists/i;
+
+  it("takes the place of the model's text, and the check is not a passed one", async () => {
+    reply({ ...CLEAN, summary: "No matches on sanctions lists. No risk indicators found.", passed_checks: ["domain-reputation", "sanctions-check"] });
     const { output, provenance } = await run(results);
     expect(provenance.source).toBe("claude-sonnet");
-    expect(output.summary).toBe(`${CLEAN.summary} These checks could not be completed: german company data. The register did not confirm the name that was checked.`);
+    expect(output.summary).toBe("The entity verification is not complete: 2 of 3 checks gave an answer. Manual review is recommended before proceeding. " +
+      "These checks could not be completed: german company data. The register did not confirm the name that was checked.");
+    expect(output.passed_checks).toEqual(["domain reputation"]);
     expect(output.flags).toEqual([expect.objectContaining({ source_check: "german-company-data", severity: "low", finding: "german company data could not be completed" }), flag]);
     expect(output).toMatchObject({ risk_level: "medium", risk_score: 50 });
   });
@@ -75,9 +79,32 @@ describe("a name the register did not confirm", () => {
   it("is said in the assessment without a model, also when every check answered", async () => {
     delete process.env.ANTHROPIC_API_KEY;
     const { output } = await run({ ...DOMAIN, "sanctions-check": UNCONFIRMED });
-    expect(output.summary).toMatch(/The register did not confirm the name that was checked\.$/);
+    expect(output.summary).toBe("The entity verification is not complete. Manual review is recommended before proceeding. The register did not confirm the name that was checked.");
     expect(output.flags).toEqual([flag]);
-    expect(output).toMatchObject({ risk_level: "medium", risk_score: 50 });
+    expect(output).toMatchObject({ risk_level: "medium", risk_score: 50, passed_checks: ["domain reputation"] });
+  });
+
+  it.each(["with the model", "without it"])("no check of the name reads as clean, and nothing in the text does, %s", async (how) => {
+    const checked_name = UNCONFIRMED.checked_name;
+    if (how === "with the model") reply({ ...CLEAN, summary: "All checks passed. No matches on sanctions lists.", passed_checks: ["sanctions-check", "lei-lookup", "adverse-media-check"] });
+    else delete process.env.ANTHROPIC_API_KEY;
+    const { output } = await run({
+      "german-company-data": REGISTER_DOWN, "sanctions-check": UNCONFIRMED, "lei-lookup": { found: true, checked_name }, "adverse-media-check": { risk_level: "none", total_hits: 0, checked_name },
+    });
+    expect(output).toMatchObject({ risk_level: "medium", risk_score: 50, passed_checks: [] });
+    expect(output.summary).not.toMatch(NOTHING_CLEAN);
+    expect(output.summary).toMatch(/^The entity verification is not complete: 3 of 4 checks gave an answer\./);
+  });
+
+  it("a match on such a name is still a finding, and a higher level of the model stays", async () => {
+    reply({ ...CLEAN, risk_level: "high", risk_score: 80 });
+    const { output } = await run({ ...DOMAIN, "sanctions-check": UNCONFIRMED });
+    expect(output).toMatchObject({ risk_level: "high", risk_score: 80 });
+    expect(output.summary).toMatch(/^The overall risk for entity verification was rated high, although no single check was flagged\./);
+    delete process.env.ANTHROPIC_API_KEY;
+    const { output: match } = await run({ ...DOMAIN, "sanctions-check": { ...UNCONFIRMED, is_sanctioned: true } });
+    expect(match).toMatchObject({ risk_level: "critical", risk_score: 90, passed_checks: ["domain reputation"] });
+    expect(match.summary).toMatch(/^1 of the 2 answered checks flagged issues/);
   });
 
   it("changes nothing when the register gave the name", async () => {
@@ -135,7 +162,7 @@ describe("a check that failed", () => {
     reply({ ...CLEAN, summary: "The company was screened against all lists with no matches." });
     const { output } = await run({ ...DOMAIN, ...results });
     expect(output).toMatchObject({ risk_level: "medium", risk_score: 50, passed_checks: ["domain reputation"] });
-    expect(output.summary).toBe("Each of the 1 answered checks passed for entity verification. No risk indicators found in the sources consulted. " +
+    expect(output.summary).toBe("The entity verification is not complete: 1 of 2 checks gave an answer. Manual review is recommended before proceeding. " +
       `These checks could not be completed: ${name}.`);
   });
 
@@ -152,6 +179,20 @@ describe("a check that failed", () => {
     const { output } = await run({ "ssl-check": { error: "timeout" }, "vat-validate": NOT_ASKED });
     expect(output).toMatchObject({ risk_level: "medium", risk_score: 50, passed_checks: [] });
     expect(output.summary).toMatch(/^No check gave an answer during entity verification\./);
+  });
+});
+
+describe("the sentence that counts", () => {
+  it.each<[string, Record<string, unknown>, string]>([
+    ["one check, clean", DOMAIN, "The automated check passed for entity verification. No risk indicators found in the sources consulted."],
+    ["one answer, clean", { ...DOMAIN, "vat-validate": NOT_ASKED }, "The only answered check passed for entity verification. No risk indicators found in the sources consulted. These checks did not run: vat validate."],
+    ["one check, a finding", { "ssl-check": { valid: false } }, "The only answered check flagged issues during entity verification. Manual review is recommended before proceeding."],
+    ["one check that had no name", { "sanctions-check": NO_NAME, ...DOMAIN }, "The entity verification is not complete: 1 of 2 checks gave an answer. Manual review is recommended before proceeding. No name was found to check, so these checks did not run: sanctions check."],
+    ["one check, name not confirmed", { "sanctions-check": UNCONFIRMED }, "The entity verification is not complete. Manual review is recommended before proceeding. The register did not confirm the name that was checked."],
+    ["two checks, clean", { ...DOMAIN, "ssl-check": { valid: true } }, "All 2 automated checks passed for entity verification. No risk indicators found in the sources consulted."],
+  ])("%s", async (_label, results, summary) => {
+    delete process.env.ANTHROPIC_API_KEY;
+    expect((await run(results)).output.summary).toBe(summary);
   });
 });
 
@@ -261,7 +302,7 @@ describe("a model's answer when a name check gave no answer", () => {
   it("another check that had no name is treated the same way", async () => {
     reply({ ...CLEAN, summary: "The company has an identifier." });
     const { output } = await run({ ...DOMAIN, "lei-lookup": NO_NAME });
-    expect(output.summary).toMatch(/^Each of the 1 answered checks passed/);
+    expect(output.summary).toMatch(/^The entity verification is not complete: 1 of 2 checks gave an answer\./);
     expect(output.passed_checks).toEqual(["domain reputation"]);
   });
 
