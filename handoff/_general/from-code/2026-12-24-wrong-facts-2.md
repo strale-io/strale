@@ -23,4 +23,4 @@ Sources are named next to each table and in `config/reference-data.yaml`.
 
 `shipping-cost-estimate` is not part of this change; see PR 1351. The rows to correct in `container-track` are in the note of PR 1349.
 
-After the merge: manifest texts reach the database at boot, but test inputs and expected values do not. Run the `onboard-capability` workflow for the six tools, or their scheduled tests keep the old expectations.
+After the merge: manifest texts reach the database at boot, but test inputs and expected values do not. Run the `onboard-capability` workflow for `port-lookup`, whose test input changed; the other five kept theirs.

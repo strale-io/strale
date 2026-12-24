@@ -35,6 +35,7 @@ async function mailFactor(domain: string): Promise<{ factor: string; impact: num
   try {
     mx = await dns.resolveMx(domain);
   } catch (err) {
+    // degraded-ok: NXDOMAIN and ENODATA are DNS answers and are named in the factor returned; no answer from the resolver throws, unbilled.
     if (!isDnsNegative(err)) throw dnsUnavailable(err, "DNS MX query");
     if ((err as { code?: string }).code !== "ENODATA") {
       return { factor: "mx_lookup_failed", impact: -40, detail: "The domain does not exist in DNS, so it cannot receive email" };
