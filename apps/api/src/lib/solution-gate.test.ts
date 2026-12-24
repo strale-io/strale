@@ -96,6 +96,13 @@ describe("gateTrips", () => {
     }
   });
 
+  it("a gate on null trips when the output is no record at all", () => {
+    const record = { field: "org_number", equals: null };
+    for (const out of [null, undefined, "string", 42, [], [{ org_number: "556703-7485" }]]) {
+      expect(gateTrips(out, record), JSON.stringify(out)).toBe(true);
+    }
+  });
+
   it("handles non-object outputs without throwing", () => {
     for (const out of [null, undefined, "string", 42, [1, 2]]) {
       expect(gateTrips(out, gate)).toBe(false);
@@ -243,6 +250,14 @@ describe("evaluateGates — enforcement, not just comparison", () => {
     expect(evaluateGates([
       { capabilitySlug: "url-health-check", gateCondition: gate, output: null },
     ])).toBeNull();
+  });
+
+  it("trips a gate on null when the step returned null or a list, and reports nothing observed", () => {
+    for (const output of [null, [] as unknown as Record<string, unknown>]) {
+      const g = evaluateGates([{ capabilitySlug: "register", gateCondition: { field: "id", equals: null }, output }]);
+      expect(g).toMatchObject({ capabilitySlug: "register", field: "id" });
+      expect(g!.observed).toBeUndefined();
+    }
   });
 
   it("lets a step without an input pass only when the gate says what the answer then lacks", () => {

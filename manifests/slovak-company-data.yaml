@@ -171,6 +171,13 @@ limitations:
       30 company lookups per minute.
     category: coverage
     severity: info
+  - title: One IČO can have several registry entries
+    text: >-
+      The register can list a company's branches and closed entries under the same IČO. The answer is the entry of
+      the company itself. When none is clearly the company, the call is refused without charge and the entries are
+      listed.
+    category: coverage
+    severity: info
 output_field_reliability:
   ico: guaranteed
   company_name: guaranteed
