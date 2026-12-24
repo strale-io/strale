@@ -1,6 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { findUkCompany, firstText, readRegister, readRegisterList, type UkCompany } from "../lib/uk-company-lookup.js";
-import { PSC_EXEMPTIONS, PSC_STATEMENTS } from "../lib/uk-psc-texts.js";
+import { findUkCompany, firstText, isObject, openRegister, unreadable, type Register, type UkCompany } from "../lib/uk-company-lookup.js";
+import { PSC_EXEMPTIONS, PSC_STATEMENTS, PSC_STATEMENTS_OF_MISSING_OWNERS, PSC_WITHHELD } from "../lib/uk-psc-texts.js";
 
 /** Pages of 100. Longer lists are cut, and the answer says so. */
 const MAX_PAGES = 5;
@@ -22,14 +22,16 @@ interface ExemptionGroup { exemption_type?: string; items?: Array<{ exempt_from?
 
 const isFormer = (item: Psc) => Boolean(item.ceased_on) || item.ceased === true;
 
-/** The band of shares held, or of voting rights or surplus assets when no band of shares is filed. */
+const BANDS: ReadonlyArray<[string, string]> = [
+  ["75-to-100", "75-100%"], ["50-to-75", "50-75%"], ["25-to-50", "25-50%"], ["more-than-25", "more than 25%"],
+];
+
+/** The highest band of shares held, or of voting rights or surplus assets when no band of shares is filed. */
 function parseOwnershipLevel(natures: string[]): string {
   const shares = natures.filter((n) => n.includes("ownership-of-shares"));
-  for (const n of [...shares, ...natures]) {
-    if (n.includes("75-to-100")) return "75-100%";
-    if (n.includes("50-to-75")) return "50-75%";
-    if (n.includes("25-to-50")) return "25-50%";
-    if (n.includes("more-than-25")) return "more than 25%";
+  for (const filed of [shares, natures]) {
+    const highest = BANDS.find(([code]) => filed.some((n) => n.includes(code)));
+    if (highest) return highest[1];
   }
   if (natures.some((n) => n.includes("significant-influence") || n.includes("right-to-appoint"))) {
     return "significant-influence";
@@ -71,12 +73,25 @@ registerCapability("beneficial-ownership-lookup", async (input: CapabilityInput)
     };
   }
 
-  const company = await findUkCompany({ number: companyNumber, name: companyName }, input);
-  const pscPath = `/company/${encodeURIComponent(company.number)}/persons-with-significant-control`;
-  const list = await readRegisterList<Psc>(pscPath, "register of people with significant control", MAX_PAGES);
+  const register = openRegister();
+  const company = await findUkCompany(register, { number: companyNumber, name: companyName }, input);
+  const base = `/company/${encodeURIComponent(company.number)}`;
+  const [list, statementList] = await Promise.all([
+    register.list<Psc>(`${base}/persons-with-significant-control`, "register of people with significant control", MAX_PAGES),
+    // An array in the API's answers, though its reference page shows an object:
+    // https://forum.companieshouse.gov.uk/t/sample-data-of-person-with-significant-control-statement-and-secure-person/1581
+    register.list<Statement>(`${base}/persons-with-significant-control-statements`, "statements on people with significant control", MAX_PAGES),
+  ]);
   const items = list?.items ?? [];
   const current = items.filter((item) => !isFormer(item));
   const complete = items.length >= (list?.total ?? 0);
+  const statements = (statementList?.items ?? []).filter((item) => !item.ceased_on).map((item) => ({
+    type: item.statement ?? null,
+    description: PSC_STATEMENTS[item.statement ?? ""]?.replace("{linked_psc_name}", item.linked_psc_name ?? "A person with significant control") ?? null,
+    notified_on: item.notified_on ?? null,
+  }));
+  // Unknown when a statement was not read, or has a code this tool does not know.
+  const statementsKnown = (statementList?.items.length ?? 0) >= (statementList?.total ?? 0) && statements.every((s) => s.description !== null);
 
   const output: Record<string, unknown> = {
     company_name: company.name,
@@ -95,12 +110,20 @@ registerCapability("beneficial-ownership-lookup", async (input: CapabilityInput)
     })),
     total_beneficial_owners: current.length,
     owners_list_complete: complete,
+    owners_reported_missing: statements.some((s) => PSC_STATEMENTS_OF_MISSING_OWNERS.has(s.type ?? "")) || (statementsKnown ? false : null),
+    register_statements: statements,
     has_psc_data: items.length > 0,
     data_source: "UK Companies House PSC Register",
   };
   const cut = complete ? "" : `The register lists ${list?.total} current and former entries and this answer covers the first ${items.length}. `;
-  if (current.length === 0) Object.assign(output, await whyNoOwners(company, items.length > 0, cut));
-  else if (cut) output.note = cut.trim();
+  const filed = statements.length > 0 ? `Statement filed for the company: ${quote(statements)}.` : "";
+  if (current.length === 0) {
+    Object.assign(output, await whyNoOwners(register, company, items.length > 0, cut, filed));
+  } else {
+    const withheld = [...new Set(current.filter((item) => !item.name).map((item) => PSC_WITHHELD[item.kind ?? ""]).filter(Boolean))];
+    const note = [cut.trim(), filed, ...withheld.map((text) => `On an owner without a name, the register says: "${text}".`)].filter(Boolean).join(" ");
+    if (note) output.note = note;
+  }
 
   return {
     output,
@@ -108,44 +131,43 @@ registerCapability("beneficial-ownership-lookup", async (input: CapabilityInput)
   };
 });
 
+const quote = (records: Array<{ type: string | null; description: string | null }>) =>
+  records.map((r) => `"${r.description ?? r.type ?? "no text given"}"`).join("; ");
+
 /**
  * What the register itself records for a company without a current owner: an
  * exemption, a filed statement, former owners only, or none of these.
  */
-async function whyNoOwners(company: UkCompany, hasFormer: boolean, cut: string): Promise<Record<string, unknown>> {
-  const base = `/company/${encodeURIComponent(company.number)}`;
-  const [exemptionRecord, statementList] = await Promise.all([
-    readRegister<{ exemptions?: Record<string, ExemptionGroup | undefined> }>(`${base}/exemptions`, "exemptions"),
-    readRegisterList<Statement>(`${base}/persons-with-significant-control-statements`, "statements on people with significant control", MAX_PAGES),
-  ]);
-  const exemptions = Object.values(exemptionRecord?.exemptions ?? {}).flatMap((group) =>
-    (group?.items ?? []).filter((item) => !item.exempt_to).map((item) => ({
-      type: group?.exemption_type ?? null,
-      description: PSC_EXEMPTIONS[group?.exemption_type ?? ""]?.replace("{exempt_from}", item.exempt_from ?? "an unstated date") ?? null,
+async function whyNoOwners(
+  register: Register, company: UkCompany, hasFormer: boolean, cut: string, filed: string,
+): Promise<Record<string, unknown>> {
+  const record = await register.read<{ exemptions: Record<string, ExemptionGroup> }>(
+    `/company/${encodeURIComponent(company.number)}/exemptions`, "exemptions",
+  );
+  const groups = record ? Object.values(record.exemptions ?? {}) : [];
+  if (record && !(isObject(record.exemptions) && groups.every((group) => Array.isArray(group?.items)))) {
+    throw unreadable("exemptions", "the answer has no list of exemptions.");
+  }
+  const exemptions = groups.flatMap((group) =>
+    group.items!.filter((item) => !item.exempt_to).map((item) => ({
+      type: group.exemption_type ?? null,
+      description: PSC_EXEMPTIONS[group.exemption_type ?? ""]?.replace("{exempt_from}", item.exempt_from ?? "an unstated date") ?? null,
       exempt_from: item.exempt_from ?? null,
     })));
-  const statements = (statementList?.items ?? []).filter((item) => !item.ceased_on).map((item) => ({
-    type: item.statement ?? null,
-    description: PSC_STATEMENTS[item.statement ?? ""]?.replace("{linked_psc_name}", item.linked_psc_name ?? "A person with significant control") ?? null,
-    notified_on: item.notified_on ?? null,
-  }));
 
-  const quote = (records: Array<{ type: string | null; description: string | null }>) =>
-    records.map((r) => `"${r.description ?? r.type ?? "no text given"}"`).join("; ");
   const parts = [
     exemptions.length > 0 && `Exemption on the register: ${quote(exemptions)}.`,
-    statements.length > 0 && `Statement filed for the company: ${quote(statements)}.`,
+    filed,
     hasFormer && "It lists former persons with significant control only.",
   ].filter(Boolean);
   return {
     // A list that was cut can still hold a current owner.
     no_owners_reason: cut ? "list_cut"
       : exemptions.length > 0 ? "exemption_recorded"
-      : statements.length > 0 ? "statement_filed"
+      : filed ? "statement_filed"
       : hasFormer ? "former_owners_only"
       : "nothing_filed",
     register_exemptions: exemptions,
-    register_statements: statements,
     note:
       `${cut}The register shows no current person with significant control for ${company.name}${cut ? " in these" : ""}. ` +
       (parts.length > 0 ? parts.join(" ") : "It holds no exemption and no statement that says why.") +

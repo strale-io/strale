@@ -14,7 +14,9 @@ import "./uk-companies-house-officers.js";
 import { getExecutor } from "./index.js";
 import { isCapabilityRefusal, refusalDetails } from "../lib/capability-refusal.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { setCostDeadline, withCallCost } from "../lib/call-cost.js";
 import { readUkCompanyName } from "../lib/uk-company-lookup.js";
+import { PSC_STATEMENTS, PSC_STATEMENTS_OF_MISSING_OWNERS } from "../lib/uk-psc-texts.js";
 
 type Item = Record<string, unknown>;
 interface Company {
@@ -32,10 +34,16 @@ let register: Record<string, Company>;
 let requests: string[];
 /** Search answers in this order; the default is every company on the register. */
 let hits: string[] | null;
+/** What a resource ("search", "equal names", "profile", "exemptions" ...) answers instead. */
+let instead: Record<string, () => Response | Promise<Response>>;
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
-function answer(url: URL): Response {
+const resourceOf = (url: URL) =>
+  url.pathname === "/search/companies" ? (url.searchParams.has("restrictions") ? "equal names" : "search") : (url.pathname.split("/")[3] ?? "profile");
+
+function answer(url: URL): Response | Promise<Response> {
+  if (instead[resourceOf(url)]) return instead[resourceOf(url)]();
   const page = (all: Item[], extra: Item = {}) => {
     const from = Number(url.searchParams.get("start_index") ?? 0);
     // The API never returns more than 100 at once, whatever is asked.
@@ -43,7 +51,12 @@ function answer(url: URL): Response {
     return json({ items: all.slice(from, from + size), total_results: all.length, start_index: from, items_per_page: size, ...extra });
   };
   if (url.pathname === "/search/companies") {
-    const list = (hits ?? Object.keys(register)).map((n) => ({ title: register[n].name, company_number: n, company_status: register[n].status ?? "active" }));
+    // The register's own rule for equal names: here the first words, without the legal form.
+    const bare = (name: string) => name.toUpperCase().replace(/ (LIMITED|LTD|PLC)$/, "");
+    const numbers = url.searchParams.get("restrictions") === "legally-equivalent-company-name"
+      ? Object.keys(register).filter((n) => bare(register[n].name) === bare(url.searchParams.get("q")!))
+      : (hits ?? Object.keys(register));
+    const list = numbers.map((n) => ({ title: register[n].name, company_number: n, company_status: register[n].status ?? "active" }));
     return page(list);
   }
   const [, , number, resource = "profile"] = url.pathname.split("/");
@@ -79,6 +92,7 @@ beforeEach(() => {
   vi.stubEnv("COMPANIES_HOUSE_API_KEY", "test-key");
   requests = [];
   hits = null;
+  instead = {};
   register = { "00000101": { name: "SAMPLE TRADING LIMITED", ...people } };
   vi.stubGlobal("fetch", vi.fn(async (input: unknown) => {
     const url = new URL(String(input));
@@ -135,6 +149,58 @@ describe.each([OWNERS, OFFICERS])("%s: which company", (slug) => {
     hits = Object.keys(register).filter((n) => n !== "00000101").concat("00000101");
     expect(await run(slug, { company_name: "Sample Trading Limited" })).toMatchObject({ company_number: "00000101" });
   });
+
+  describe("a common name with more hits than one page", () => {
+    beforeEach(() => {
+      for (let i = 0; i < 130; i += 1) register[`0001${1000 + i}`] = { name: `SAMPLE TRADING ${i} LIMITED` };
+      hits = Object.keys(register).filter((n) => n !== "00000101");
+      hits.unshift("00000101");
+    });
+
+    it("is answered when one company has the name", async () => {
+      expect(await run(slug, { company_name: "Sample Trading Limited" })).toMatchObject({ company_number: "00000101" });
+      expect(requests.filter((u) => u.startsWith("/search"))).toEqual([
+        "/search/companies?q=Sample%20Trading%20Limited&items_per_page=100",
+        "/search/companies?q=Sample%20Trading%20Limited&restrictions=legally-equivalent-company-name&items_per_page=100",
+      ]);
+    });
+
+    it("is refused when a second company with the name is further down", async () => {
+      register["00000199"] = { name: "Sample Trading Ltd", status: "dissolved", ...people };
+      hits!.push("00000199");
+      const r = await refused(slug, { company_name: "Sample Trading Limited" });
+      expect(r.candidates!.map((c) => c.id)).toEqual(["00000101", "00000199"]);
+    });
+
+    it("is found when the company itself is further down", async () => {
+      hits!.push(hits!.shift()!);
+      expect(await run(slug, { company_name: "Sample Trading Limited" })).toMatchObject({ company_number: "00000101" });
+    });
+
+    it.each([undefined, null])("asks for equal names too when the search does not say how many hits there are (%j)", async (total_results) => {
+      instead.search = () => json({ items: [{ title: "SAMPLE TRADING LIMITED", company_number: "00000101" }], total_results });
+      register["00000199"] = { name: "Sample Trading Ltd", ...people };
+      expect((await refused(slug, { company_name: "Sample Trading Limited" })).candidates).toHaveLength(2);
+    });
+
+    it.each([
+      ["HTTP 500", () => json({}, 500)], ["HTTP 404", () => json({}, 404)], ["HTTP 400", () => json({}, 400)], ["{}", () => json({})],
+      ["null", () => json(null)], ["errors", () => json({ errors: [{ error: "x" }] })],
+    ])("is the register's failure when the search for equal names answers %s", async (_label, response) => {
+      instead["equal names"] = response;
+      expect(await failure(slug, { company_name: "Sample Trading Limited" })).toBeInstanceOf(UpstreamUnavailableError);
+    });
+  });
+
+  it("searches once when the first page holds every hit", async () => {
+    await run(slug, { company_name: "Sample Trading Limited" });
+    expect(requests.filter((u) => u.startsWith("/search"))).toHaveLength(1);
+  });
+
+  it.each(["Sample + Trading", "$ample Trading", "Sample Trading £", "Sample Trading++", "Sample Trading #1"])(
+    "does not answer for SAMPLE TRADING LIMITED when %j was asked for", async (company_name) => {
+      await refused(slug, { company_name: `${company_name} Ltd` });
+    });
 
   it("asks when a dissolved and an active company have the same name", async () => {
     register["00000105"] = { name: "Sample Trading Ltd", status: "dissolved", ...people };
@@ -207,10 +273,85 @@ describe.each([OWNERS, OFFICERS])("%s: which company", (slug) => {
     expect(await failure(slug, { company_name: "Sample Trading" })).toBeInstanceOf(UpstreamUnavailableError);
   });
 
+  const lists = slug === OWNERS ? ["persons-with-significant-control", "persons-with-significant-control-statements", "exemptions"] : ["officers"];
+  it.each(["search", "profile", ...lists].flatMap((resource) =>
+    [{}, null, "text", [], { errors: [{ error: "x" }] }, { items: null, total_results: 0 }, { items: {}, total_results: 1 }, { items: [null], total_results: 1, exemptions: { a: {} } }]
+      .map((body) => [resource, JSON.stringify(body)])))("takes no answer from a %s that says %s", async (resource, body) => {
+    register["00000101"].psc = [];
+    instead[resource] = () => new Response(body);
+    const error = await failure(slug, { company_name: "Sample Trading" });
+    // A search hit without a name is no company; the search itself did answer.
+    if (resource === "search" && body.includes("[null]")) expect(isCapabilityRefusal(error)).toBe(true);
+    else expect(error).toBeInstanceOf(UpstreamUnavailableError);
+  });
+
   it("does not take a list without a total for an empty one", async () => {
-    const original = globalThis.fetch;
-    vi.stubGlobal("fetch", vi.fn(async (u: unknown) => (/officers|significant/.test(String(u)) ? json({}) : original(u as string))));
+    const list = () => json({ items: [] });
+    Object.assign(instead, { officers: list, "persons-with-significant-control": list });
     expect(await failure(slug, { company_number: "00000101" })).toBeInstanceOf(UpstreamUnavailableError);
+  });
+
+  it("takes a 404 from the search for a failure, since a search always has an answer", async () => {
+    instead.search = () => json({}, 404);
+    expect(await failure(slug, { company_name: "Sample Trading" })).toBeInstanceOf(UpstreamUnavailableError);
+  });
+
+  it("passes over a search hit without a name or a number", async () => {
+    instead.search = () => json({ total_results: 3, items: [{ company_number: "00000102" }, { title: "SAMPLE TRADING LIMITED" }, { title: "SAMPLE TRADING LIMITED", company_number: "00000101" }] });
+    expect(await run(slug, { company_name: "Sample Trading" })).toMatchObject({ company_number: "00000101" });
+  });
+
+  describe("on a slow register", () => {
+    let clock: number;
+    /** Every read takes `ms`, or stops when its own time is up. */
+    const slow = (ms: number) => {
+      const limits: number[] = [];
+      vi.spyOn(Date, "now").mockImplementation(() => clock);
+      vi.spyOn(AbortSignal, "timeout").mockImplementation((limit) => { limits.push(limit); return new AbortController().signal; });
+      vi.stubGlobal("fetch", vi.fn(async (input: unknown, init: RequestInit) => {
+        expect(init.signal).toBeInstanceOf(AbortSignal);
+        const limit = limits.at(-1)!;
+        clock += Math.min(ms, limit);
+        if (ms > limit) throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+        return answer(new URL(String(input)));
+      }));
+      return limits;
+    };
+    beforeEach(() => { clock = 1_000_000; });
+    afterEach(() => { vi.restoreAllMocks(); });
+
+    it("gives each read ten seconds at most", async () => {
+      const limits = slow(1);
+      await run(slug, { company_number: "00000101" });
+      expect(limits.length).toBeGreaterThan(1);
+      expect(Math.max(...limits)).toBe(10_000);
+    });
+
+    it("stops within 25 seconds, with the register's failure", async () => {
+      register["00000101"] = { name: "SAMPLE TRADING LIMITED", psc: Array(480).fill(OWNER), officers: Array(480).fill(DIRECTOR) };
+      slow(7_000);
+      const error = await failure(slug, { company_name: "Sample Trading" });
+      expect(error).toBeInstanceOf(UpstreamUnavailableError);
+      expect(clock - 1_000_000).toBeLessThanOrEqual(25_000);
+    });
+
+    it("stops before the caller's own deadline", async () => {
+      slow(3_000);
+      await withCallCost(async () => {
+        setCostDeadline(5_000);
+        expect(await failure(slug, { company_name: "Sample Trading" })).toBeInstanceOf(UpstreamUnavailableError);
+      }, 1);
+      expect(clock - 1_000_000).toBeLessThanOrEqual(4_000);
+    });
+
+    it("reads nothing once the caller's deadline has passed", async () => {
+      slow(1);
+      await withCallCost(async () => {
+        setCostDeadline(0);
+        expect(await failure(slug, { company_name: "Sample Trading" })).toBeInstanceOf(UpstreamUnavailableError);
+      }, 1);
+      expect(fetch).not.toHaveBeenCalled();
+    });
   });
 
   it("returns only declared fields, each with a reliability level", async () => {
@@ -235,9 +376,12 @@ describe("company names", () => {
   it.each([
     ["Smith & Jones Limited", "SMITH AND JONES LTD"], ["J.D. Sample P.L.C.", "JD SAMPLE PLC"], ["Café Sample Ltd", "CAFE SAMPLE LIMITED"],
     ["Sample's Ltd.", "SAMPLES LIMITED"], ["Sampl Cyf", "SAMPL LIMITED"], ["Sample (UK) Limited", "SAMPLE UK LTD"],
+    ["Smith + Jones Ltd", "SMITH AND JONES LIMITED"], ["Smith+Jones Ltd", "SMITH & JONES LIMITED"], ["C++ Sample", "c++ SAMPLE"], ["Sample/Trading! Ltd", "SAMPLE TRADING LIMITED"],
   ])("%j and %j are one name", (a, b) => expect(readUkCompanyName(a)).toEqual(readUkCompanyName(b)));
 
-  it.each([["Sample Group Limited", "Sample Limited"], ["Sample UK Limited", "Sample Limited"], ["The Sample Limited", "Sample Limited"], ["Sample 1 Limited", "Sample 2 Limited"]])(
+  it.each([["Sample Group Limited", "Sample Limited"], ["Sample UK Limited", "Sample Limited"], ["The Sample Limited", "Sample Limited"], ["Sample 1 Limited", "Sample 2 Limited"],
+    ["Smith + Jones Ltd", "SMITH JONES LIMITED"], ["$ample Ltd", "AMPLE LIMITED"], ["C++ Sample", "C SAMPLE"], ["C++ Sample", "C+ SAMPLE"], ["Sample £", "SAMPLE"],
+    ["Sample €", "SAMPLE £"], ["Sample #1", "SAMPLE 1"], ["Sample @ Work", "SAMPLE WORK"], ["100% Sample", "100 SAMPLE"], ["J C++ Ltd", "JC LIMITED"], ["J C++ Ltd", "JC++ LIMITED"], ["!!! Ltd", "??? LTD"], ["!!!", "LIMITED"]])(
     "%j and %j are two names", (a, b) => expect(readUkCompanyName(a).base).not.toBe(readUkCompanyName(b).base));
 
   it("does not take a name that is only a legal form apart", () => {
@@ -252,11 +396,49 @@ describe("beneficial-ownership-lookup: owners", () => {
   };
 
   it("lists current owners only, and asks nothing about exemptions then", async () => {
+    // The statements are read all the same.
     const out = await owners({ psc: [{ ...OWNER, ceased_on: "2020-01-01" }, { ...OWNER, ceased: true }, OWNER] });
-    expect(out).toMatchObject({ total_beneficial_owners: 1, has_psc_data: true, owners_list_complete: true });
+    expect(out).toMatchObject({ total_beneficial_owners: 1, has_psc_data: true, owners_list_complete: true, owners_reported_missing: false, register_statements: [] });
     expect(out.beneficial_owners).toEqual([expect.objectContaining({ name: "Example Holdings Limited", type: "corporate", ownership_level: "75-100%" })]);
     expect(out).not.toHaveProperty("note");
-    expect(requests.some((u) => /exemptions|statements/.test(u))).toBe(false);
+    expect(requests.filter((u) => /exemptions|statements/.test(u))).toEqual([expect.stringContaining("/persons-with-significant-control-statements?")]);
+  });
+
+  it("gives a statement that an owner is missing also when owners are listed", async () => {
+    const out = await owners({ psc: [OWNER], statements: [
+      { statement: "at-least-one-beneficial-owner-unidentified", notified_on: "2023-01-01" },
+      { statement: "no-beneficial-owner-identified", notified_on: "2022-01-01", ceased_on: "2023-01-01" },
+    ] });
+    expect(out).toMatchObject({ total_beneficial_owners: 1, owners_list_complete: true, owners_reported_missing: true });
+    expect(out.register_statements).toEqual([{
+      type: "at-least-one-beneficial-owner-unidentified", notified_on: "2023-01-01",
+      description: "Some beneficial owners have been identified and all required information can be provided",
+    }]);
+    expect(out.note).toBe('Statement filed for the company: "Some beneficial owners have been identified and all required information can be provided".');
+    expect(out).not.toHaveProperty("no_owners_reason");
+  });
+
+  it.each([
+    ["psc-details-not-confirmed", true], ["psc-contacted-but-no-response-partnership", true], ["awaiting-confirmation-from-psc", true],
+    ["all-beneficial-owners-identified", false], ["no-individual-or-entity-with-signficant-control", false], ["a-new-code", null],
+  ])("reads whether the statement %s says that an owner is missing: %s", async (statement, missing) => {
+    for (const psc of [[OWNER], []]) {
+      expect(await owners({ psc, statements: [{ statement, notified_on: "2023-01-01" }] })).toMatchObject({ owners_reported_missing: missing });
+    }
+  });
+
+  it("does not say that no owner is missing when not every statement was read", async () => {
+    const later = { statement: "all-beneficial-owners-identified", notified_on: "2023-01-01" };
+    expect(await owners({ psc: [OWNER], statements: Array(501).fill(later) })).toMatchObject({ owners_reported_missing: null });
+  });
+
+  it("fails when the statements cannot be read, also when owners are listed", async () => {
+    register["00000101"] = { name: "SAMPLE TRADING LIMITED", psc: [OWNER], fail: { "persons-with-significant-control-statements": 503 } };
+    expect(await failure(OWNERS, { company_number: "00000101" })).toBeInstanceOf(UpstreamUnavailableError);
+  });
+
+  it("knows a text for every statement that says an owner is missing", () => {
+    for (const code of PSC_STATEMENTS_OF_MISSING_OWNERS) expect(PSC_STATEMENTS).toHaveProperty(code);
   });
 
   it("reads all pages of a long list", async () => {
@@ -327,11 +509,14 @@ describe("beneficial-ownership-lookup: owners", () => {
       { kind: "super-secure-person-with-significant-control", notified_on: "2020-01-01" },
       { ...OWNER, natures_of_control: ["voting-rights-75-to-100-percent", "ownership-of-shares-25-to-50-percent"] },
       { ...OWNER, natures_of_control: ["ownership-of-shares-more-than-25-percent-registered-overseas-entity"] },
+      { ...OWNER, natures_of_control: ["ownership-of-shares-25-to-50-percent-as-trust", "ownership-of-shares-75-to-100-percent"] },
     ] });
+    expect(out.note).toContain('the register says: "The person with significant control\'s details are not shown because');
     expect(out.beneficial_owners).toEqual([
       expect.objectContaining({ name: null, type: "individual", ownership_level: "unknown" }),
       expect.objectContaining({ ownership_level: "25-50%" }),
       expect.objectContaining({ ownership_level: "more than 25%" }),
+      expect.objectContaining({ ownership_level: "75-100%", natures_of_control: ["ownership-of-shares-25-to-50-percent-as-trust", "ownership-of-shares-75-to-100-percent"] }),
     ]);
   });
 
@@ -363,6 +548,19 @@ describe("uk-companies-house-officers: the list", () => {
   it("counts by the register, and says so, when a very long list was cut", async () => {
     const out = await officers([...times(560, LEFT), ...times(3, DIRECTOR)]);
     expect(out).toMatchObject({ total_officers: 563, active_count: 3, resigned_count: 560, active_list_complete: false, active_officers: [] });
+  });
+
+  it("gives no counts it does not know when a cut list comes without them", async () => {
+    register["00000101"] = { name: "SAMPLE TRADING LIMITED" };
+    instead.officers = () => json({ items: times(100, DIRECTOR), total_results: 700 });
+    expect(await run(OFFICERS, { company_number: "00000101" })).toMatchObject({ total_officers: 700, active_count: null, resigned_count: null, active_list_complete: false, resigned_list_complete: false });
+  });
+
+  it("reads a number from the task only when no name was sent", async () => {
+    register["00000102"] = { name: "OTHER BAKERY LIMITED", ...people };
+    const task = "Officers of company 00000102";
+    expect(await run(OFFICERS, { task, company_name: "Sample Trading Limited" })).toMatchObject({ company_number: "00000101" });
+    expect(await run(OFFICERS, { task })).toMatchObject({ company_number: "00000102" });
   });
 
   it("says that a short list is complete", async () => {

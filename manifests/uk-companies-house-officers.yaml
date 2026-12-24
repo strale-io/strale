@@ -22,7 +22,7 @@ input_schema:
   properties:
     company_name:
       type: string
-      description: Registered company name. Answered only when one company on the UK register has it; otherwise the refusal names close companies and their numbers
+      description: Registered company name. Answered only when exactly one of the companies the register's search returns has this name; otherwise the refusal names close companies and their numbers
     company_number:
       type: string
       description: UK Companies House number (8 characters, including any letter prefix). When sent, it decides which company is looked up
@@ -102,14 +102,14 @@ test_fixtures:
         reliability: guaranteed
       - field: active_count
         operator: not_null
-        reliability: guaranteed
+        reliability: common
       - field: active_count
         operator: type
-        reliability: guaranteed
+        reliability: common
         value: number
       - field: active_count
         operator: gt
-        reliability: guaranteed
+        reliability: common
         value: -1
       - field: company_number
         operator: not_null
@@ -139,7 +139,7 @@ output_field_reliability:
   company_number: guaranteed
   company_status: common
   total_officers: guaranteed
-  active_count: guaranteed
+  active_count: common
   resigned_count: common
   active_list_complete: guaranteed
   resigned_list_complete: guaranteed

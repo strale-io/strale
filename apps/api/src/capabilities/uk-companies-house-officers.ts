@@ -1,6 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
-import { findUkCompany, firstText, readRegisterList } from "../lib/uk-company-lookup.js";
+import { findUkCompany, firstText, openRegister } from "../lib/uk-company-lookup.js";
 
 /** Pages of 100. Longer lists are cut, and the answer says so. */
 const MAX_PAGES = 5;
@@ -37,8 +37,9 @@ registerCapability("uk-companies-house-officers", async (input: CapabilityInput)
   const number = firstText(input.company_number, name ? "" : input.task);
   if (!number && !name) throw new Error("'company_number' or 'company_name' is required.");
 
-  const company = await findUkCompany({ number, name }, input);
-  const list = await readRegisterList<Officer>(`/company/${encodeURIComponent(company.number)}/officers`, "officers", MAX_PAGES);
+  const register = openRegister();
+  const company = await findUkCompany(register, { number, name }, input);
+  const list = await register.list<Officer>(`/company/${encodeURIComponent(company.number)}/officers`, "officers", MAX_PAGES);
   if (!list || list.total === 0) {
     throw inputRefusal(
       `'company_number' must be a company with officers on the register, and Companies House lists none for ${company.name} (${company.number}).`,

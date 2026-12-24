@@ -63,6 +63,35 @@ export const PSC_STATEMENTS: Readonly<Record<string, string>> = {
     "The company knows or believes it has a PSC but has not yet had confirmation",
 };
 
+/** The statements that say an owner is there but not identified or not confirmed, or may be there and is still looked for. */
+export const PSC_STATEMENTS_OF_MISSING_OWNERS: ReadonlySet<string> = new Set([
+  "psc-exists-but-not-identified",
+  "psc-details-not-confirmed",
+  "steps-to-find-psc-not-yet-completed",
+  "psc-contacted-but-no-response",
+  "psc-has-failed-to-confirm-changed-details",
+  "restrictions-notice-issued-to-psc",
+  "psc-exists-but-not-identified-partnership",
+  "psc-details-not-confirmed-partnership",
+  "steps-to-find-psc-not-yet-completed-partnership",
+  "psc-contacted-but-no-response-partnership",
+  "psc-has-failed-to-confirm-changed-details-partnership",
+  "restrictions-notice-issued-to-psc-partnership",
+  "no-beneficial-owner-identified",
+  "at-least-one-beneficial-owner-unidentified",
+  "information-not-provided-for-at-least-one-beneficial-owner",
+  "at-least-one-beneficial-owner-unidentified-and-information-not-provided-for-at-least-one-beneficial-owner",
+  "awaiting-confirmation-from-psc",
+]);
+
+/** What the register says in place of a protected owner's details, by the entry's kind. */
+export const PSC_WITHHELD: Readonly<Record<string, string>> = {
+  "super-secure-person-with-significant-control":
+    "The person with significant control's details are not shown because restrictions on disclosing any of the individual's details are in force",
+  "super-secure-beneficial-owner":
+    "The beneficial owners details are not shown because restrictions on using or disclosing any of the individual's particulars are in force",
+};
+
 export const PSC_EXEMPTIONS: Readonly<Record<string, string>> = {
   "disclosure-transparency-rules-chapter-five-applies":
     "From {exempt_from} this is a traded, DTR5 issuing company. Therefore it may be exempt from updating its PSC information.",

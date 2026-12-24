@@ -11,16 +11,21 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  *  - the output example: the shape of an answer without a current owner, for a
  *    made-up company.
  *  - the limitation on listed companies: some of them are exempt, not all.
+ *  - stored test inputs that ask by a name no company has, for this tool and for
+ *    uk-companies-house-officers: they ask by number instead, as the manifests
+ *    do (nothing syncs test_suites from a manifest). Their stored answer is
+ *    cleared, to be captured again. Tests that expect a refusal are left.
  *
  * The output fields and their reliability are not written here: block 0090 sets
  * them from lib/capability-output-contracts.ts at every start.
  *
- * Only this tool, and only a value that is still the one read from the public
- * catalogue on 2026-12-24. The outcome names every value as changed, already so,
- * or left alone. No price.
+ * Only a value that is still the old one: for the texts, the one read from the
+ * public catalogue on 2026-12-24; for the tests, the one the seed and the old
+ * manifest had. The outcome names every value as changed, already so, or left
+ * alone. No price.
  *
  * Once only (startup_migration_ledger key and run policy "once"): a value set
- * back on purpose stays. Three values, so not a bulk operation (DEC-20260504-B).
+ * back on purpose stays. A handful of rows, so not a bulk operation (DEC-20260504-B).
  * Only strings and integers are bound (DEC-20260504-A).
  */
 export const SLUG_0203 = "beneficial-ownership-lookup";
@@ -63,7 +68,7 @@ export const INPUT_SCHEMA_0203 = {
     "properties": {
       "company_name": {
         "type": "string",
-        "description": "Registered company name. Answered only when one company on the UK register has it; otherwise the refusal names close companies and their numbers"
+        "description": "Registered company name. Answered only when exactly one of the companies the register's search returns has this name; otherwise the refusal names close companies and their numbers"
       },
       "jurisdiction": {
         "type": "string",
@@ -96,6 +101,7 @@ export const EXAMPLE_0203 = {
     "beneficial_owners": [],
     "total_beneficial_owners": 0,
     "owners_list_complete": true,
+    "owners_reported_missing": true,
     "has_psc_data": false,
     "no_owners_reason": "statement_filed",
     "register_exemptions": [],
@@ -121,6 +127,12 @@ export const LIMITATION_0203 = {
     text: "Some companies with shares traded on a stock market are exempt from PSC filing requirements, so they can have no beneficial owners here. When no owner is listed, the answer gives the exemption or statement the register holds, if it holds one.",
   },
 };
+
+/** By number, because "Tesco" and "Google" alone are not the registered name of the company meant. */
+export const TEST_INPUTS_0203 = [
+  { slug: SLUG_0203, from: { company_name: "Tesco" }, to: { company_number: "00445790" } },
+  { slug: "uk-companies-house-officers", from: { company_name: "Google" }, to: { company_number: "00445790" } },
+];
 
 /** Block label and startup_migration_ledger key. */
 const BLOCK = "0203_ukOwnersLookupTexts";
@@ -188,6 +200,19 @@ export async function runMigration0203_ukOwnersLookupTexts(tx: MigrationExecutor
     sql`SELECT id FROM capability_limitations
          WHERE capability_slug = ${SLUG_0203} AND active = true AND title = ${to.title} AND limitation_text = ${to.text}`,
   );
+
+  for (const test of TEST_INPUTS_0203) {
+    const stored = { from: JSON.stringify(test.from), to: JSON.stringify(test.to) };
+    await write(
+      `test input of ${test.slug}`,
+      sql`UPDATE test_suites
+             SET input = ${stored.to}::text::jsonb, baseline_output = NULL, baseline_captured_at = NULL, updated_at = now()
+           WHERE capability_slug = ${test.slug} AND input = ${stored.from}::text::jsonb
+             AND test_type NOT IN ('negative', 'edge_case', 'known_bad', 'piggyback')
+          RETURNING id`,
+      sql`SELECT id FROM test_suites WHERE capability_slug = ${test.slug} AND input = ${stored.to}::text::jsonb`,
+    );
+  }
 
   await tx.execute(sql`
     INSERT INTO startup_migration_ledger (block, rows_affected)

@@ -19,7 +19,7 @@ input_schema:
   properties:
     company_name:
       type: string
-      description: Registered company name. Answered only when one company on the UK register has it; otherwise the refusal names close companies and their numbers
+      description: Registered company name. Answered only when exactly one of the companies the register's search returns has this name; otherwise the refusal names close companies and their numbers
     jurisdiction:
       type: string
       description: Country code (ISO 2-letter, optional). Only gb or uk returns owners; any other code returns a coverage notice
@@ -37,6 +37,7 @@ output_schema:
     beneficial_owners: []
     total_beneficial_owners: 0
     owners_list_complete: true
+    owners_reported_missing: true
     has_psc_data: false
     no_owners_reason: statement_filed
     register_exemptions: []
@@ -65,6 +66,10 @@ output_schema:
       type: integer
     owners_list_complete:
       type: boolean
+      description: True when the register's list was read to the end. It does not say that every owner is known
+    owners_reported_missing:
+      type: [boolean, "null"]
+      description: True when a statement in force on the register says that an owner is missing, unidentified or unconfirmed. False when no such statement is filed, which does not mean that every owner is known. Null when a statement could not be read or understood
     has_psc_data:
       type: boolean
       description: True when the register lists a current or former person with significant control
@@ -75,6 +80,7 @@ output_schema:
       type: array
     register_statements:
       type: array
+      description: Statements in force that were filed for the company, in the register's words
     note:
       type: string
     data_source:
@@ -125,10 +131,11 @@ output_field_reliability:
   beneficial_owners: common
   total_beneficial_owners: common
   owners_list_complete: common
+  owners_reported_missing: common
   has_psc_data: common
   no_owners_reason: rare
   register_exemptions: rare
-  register_statements: rare
+  register_statements: common
   note: rare
   data_source: common
   supported_jurisdiction: rare

@@ -41,6 +41,8 @@ Beneficial ownership shows who ultimately controls a company. This tool reads th
 
 The answer has `data_source`, `company_status`, `total_beneficial_owners`, a `beneficial_owners` list and `has_psc_data`. An empty list does not mean "no owners". `no_owners_reason` then says what the register holds instead: an exemption, a filed statement, former owners only, or nothing. `note` quotes it.
 
-A name is answered only when one company on the register has it. Otherwise the call is refused, without a charge, and names close companies with their numbers. Send `company_number` to look up one exact company.
+`owners_list_complete` says that the register's list was read to the end, not that every owner is known. `owners_reported_missing` is true when a statement on the register says that an owner is missing, unidentified or unconfirmed. `register_statements` holds those statements.
+
+A name is answered only when exactly one of the companies the register's search returns has this name. Otherwise the call is refused, without a charge, and names close companies with their numbers. Send `company_number` to look up one exact company.
 
 The register can lag real ownership changes, and complex ownership chains are not always fully resolved.
