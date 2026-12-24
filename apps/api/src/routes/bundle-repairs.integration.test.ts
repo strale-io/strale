@@ -453,12 +453,12 @@ describeMaybe("the bundles repaired by block 0196", () => {
     au: invoice({ currency: "AUD", vendor_address: "1 Example Street, Sydney NSW 2000, Australia", vendor_vat: "51 824 753 556", amounts: taxed(0.1) }),
     de: invoice({ currency: "EUR", vendor_address: "Hauptstr. 1, 10115 Berlin, Germany", vendor_vat: "DE12", amounts: taxed(0.19) }),
   };
-  /** Every stub answers; a register's answer holds the identifier that its record gate reads, as a real record does. */
+  /** Every stub answers; a register's answer holds a name and the identifier that its record gate reads, as a real record does. */
   const allStubsAnswer = (slug: string) =>
     Object.fromEntries(
       product(slug).steps
         .filter((s) => s.capabilitySlug !== "invoice-validate")
-        .map((s) => [s.capabilitySlug, { answered: true, ...(s.gateCondition ? { [s.gateCondition.field]: "EXAMPLE-1" } : {}) }]),
+        .map((s) => [s.capabilitySlug, { answered: true, ...(s.gateCondition ? { company_name: "Example Seller", [s.gateCondition.field]: "EXAMPLE-1" } : {}) }]),
     );
 
   describe("the invoice check of the invoice-verify bundles, with the real tool", () => {

@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+import { NO_PEOPLE, registerGap } from "./register-gap.js";
+
+const NUMBER_ONLY = { properties: { org_number: {} } };
+const check = (over: Partial<Parameters<typeof registerGap>[0]> = {}) =>
+  registerGap({
+    slug: "sanctions-check",
+    inputMap: { name: "$steps[0].company_name" },
+    stepInput: { name: null },
+    steps: ["swedish-company-data", "sanctions-check"],
+    answerOf: () => ({ org_number: "1" }),
+    bundleSchema: NUMBER_ONLY,
+    ...over,
+  });
+const NO_NAME = "The company register gave no company name, so this check did not run. If you know the registered name, run sanctions-check with it";
+
+describe("registerGap", () => {
+  it.each([
+    ["no name", {}, NO_NAME],
+    ["a name of spaces", { stepInput: { name: "  " } }, NO_NAME],
+    ["no VAT number", { slug: "vat-validate", inputMap: { vat_number: "$steps[0].vat_number" }, stepInput: { vat_number: null } },
+      "The company register gave no VAT number, so this check did not run. If you know the VAT number, run vat-validate with it"],
+    ["an empty list of directors", { slug: "officer-pep-screen", inputMap: { officers: "$steps[0].directors" }, stepInput: { officers: [] } }, NO_PEOPLE],
+    ["no representatives", { slug: "officer-pep-screen", inputMap: { officers: "$steps[0].legal_representatives" }, stepInput: { officers: null } }, NO_PEOPLE],
+    ["another value", { slug: "x", inputMap: { a: "$steps[0].legal_form" }, stepInput: { a: null } },
+      "The company register gave no legal form, so this check did not run. If you know it, run x with it"],
+    ["no name, beside a country that the check still has", { inputMap: { country: "$input.country", name: "$steps[0].company_name" }, stepInput: { country: "SE", name: null } }, NO_NAME],
+    ["no name, in a bundle without a schema", { bundleSchema: null }, NO_NAME],
+  ])("names the register when it gave %s", (_label, over, reason) => {
+    expect(check(over)).toEqual({ step: 0, reason });
+  });
+
+  it("says that the list of people was unavailable when the register's own answer says so", () => {
+    const people = { slug: "officer-pep-screen", steps: ["spanish-company-data", "officer-pep-screen"], inputMap: { officers: "$steps[0].legal_representatives" }, stepInput: { officers: null } };
+    const reasonFor = (answer: Record<string, unknown>) => check({ ...people, answerOf: () => answer })?.reason;
+    expect(reasonFor({ legal_representatives: null, tier_2_available: false })).toBe(
+      "The register's list of the people who run the company was temporarily unavailable, so none of them was screened. Look up the company again later with spanish-company-data, and check each person with pep-check",
+    );
+    expect(reasonFor({ legal_representatives: [], tier_2_available: false })).toBe(NO_PEOPLE);
+    expect(reasonFor({ legal_representatives: null, tier_2_available: true })).toBe(NO_PEOPLE);
+  });
+
+  it("points to the register step, wherever it stands", () => {
+    const steps = ["vat-validate", "uk-company-data", "sanctions-check"];
+    expect(check({ steps, inputMap: { name: "$steps[1].company_name" } })?.step).toBe(1);
+  });
+
+  it.each([
+    ["the check has the value", { stepInput: { name: "Example AB" } }],
+    ["the buyer could have sent it", { bundleSchema: { properties: { company_name: {} } } }],
+    ["the register did not answer, which is listed itself", { answerOf: () => null }],
+    ["the earlier step is not a company register", { steps: ["resume-parse", "sanctions-check"], inputMap: { name: "$steps[0].name" } }],
+    ["the value was to come from the buyer", { inputMap: { name: "$input.contact_name" } }],
+    ["the step does not exist", { inputMap: { name: "$steps[7].company_name" } }],
+  ])("is silent when %s", (_label, over) => {
+    expect(check(over)).toBeNull();
+  });
+});

@@ -1,0 +1,245 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "e320428eed87107c7fe68ef9d3048df072970d83"
+  },
+  "at": "2026-12-24T20:23:03.662Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/ra-gap.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 15,
+    "numPassedTests": 15,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798143720794,
+    "success": true
+  },
+  "topic": "bundle-missing-name-register-gap",
+  "raw": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 15,
+    "numPassedTests": 15,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798143720794,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap names the register when it gave no name",
+            "status": "passed",
+            "title": "names the register when it gave no name",
+            "duration": 6.231741999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap names the register when it gave a name of spaces",
+            "status": "passed",
+            "title": "names the register when it gave a name of spaces",
+            "duration": 0.32129000000003316,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap names the register when it gave no VAT number",
+            "status": "passed",
+            "title": "names the register when it gave no VAT number",
+            "duration": 0.19844100000000253,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap names the register when it gave an empty list of directors",
+            "status": "passed",
+            "title": "names the register when it gave an empty list of directors",
+            "duration": 0.15394299999996974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap names the register when it gave no representatives",
+            "status": "passed",
+            "title": "names the register when it gave no representatives",
+            "duration": 0.21950199999997722,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap names the register when it gave another value",
+            "status": "passed",
+            "title": "names the register when it gave another value",
+            "duration": 0.11810500000001412,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap names the register when it gave no name, beside a country that the check still has",
+            "status": "passed",
+            "title": "names the register when it gave no name, beside a country that the check still has",
+            "duration": 0.11813000000000784,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap names the register when it gave no name, in a bundle without a schema",
+            "status": "passed",
+            "title": "names the register when it gave no name, in a bundle without a schema",
+            "duration": 0.12651500000004035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap points to the register step, wherever it stands",
+            "status": "passed",
+            "title": "points to the register step, wherever it stands",
+            "duration": 0.5297170000000051,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap is silent when the check has the value",
+            "status": "passed",
+            "title": "is silent when the check has the value",
+            "duration": 0.17089399999997568,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap is silent when the buyer could have sent it",
+            "status": "passed",
+            "title": "is silent when the buyer could have sent it",
+            "duration": 0.12359200000003057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap is silent when the register did not answer, which is listed itself",
+            "status": "passed",
+            "title": "is silent when the register did not answer, which is listed itself",
+            "duration": 0.06231600000000981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap is silent when the earlier step is not a company register",
+            "status": "passed",
+            "title": "is silent when the earlier step is not a company register",
+            "duration": 0.04854700000004186,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap is silent when the value was to come from the buyer",
+            "status": "passed",
+            "title": "is silent when the value was to come from the buyer",
+            "duration": 0.09436099999999215,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerGap"
+            ],
+            "fullName": "registerGap is silent when the step does not exist",
+            "status": "passed",
+            "title": "is silent when the step does not exist",
+            "duration": 0.053621999999961645,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798143721379,
+        "endTime": 1798143721388.0945,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/lib/register-gap.test.ts"
+      }
+    ]
+  }
+}
