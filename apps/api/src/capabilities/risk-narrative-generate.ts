@@ -240,8 +240,19 @@ const NON_ACTIVE_REGISTRY_STATUSES: Readonly<Record<string, readonly string[]>> 
   "canadian-company-data": ["Dissolved", "Inactive - Amalgamated", "Inactive - Discontinued",
     "Active - intent to dissolve filed", "Active - dissolution pending (non-compliance)", "Active - discontinuance pending"],
   // slovenian-company-data has no status output at all.
-
+  // hong-kong-company-data has none either: see missingStatusNote.
 };
+
+/**
+ * The Hong Kong register's open data has no company status. A record from it is an
+ * answered check, but must not be read as an active or an inactive company, so
+ * every narrative that includes one says so. Empty when there is none.
+ */
+function missingStatusNote(checkResults: Record<string, any>): string {
+  const result = checkResults["hong-kong-company-data"];
+  if (!result || typeof result !== "object" || result.error || result.skipped || Object.keys(result).length === 0) return "";
+  return " The Hong Kong company registry data gives no company status, so these results do not show whether the company is active or inactive.";
+}
 
 /** Registers do not keep one letter case across their pages and their API. */
 function isNonActiveStatus(checkName: string, status: string): boolean {
@@ -449,7 +460,7 @@ function algorithmicAssessment(
   return {
     risk_level: riskLevel,
     risk_score: riskScore,
-    summary,
+    summary: summary + missingStatusNote(checkResults),
     flags,
     passed_checks: passed,
     checks_performed: checks.length,
@@ -506,6 +517,10 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
     };
   }
 
+  const statusNote = missingStatusNote(checkResults);
+  const system = statusNote
+    ? `${SYSTEM_PROMPT}\n\nREGISTER WITHOUT A STATUS:\n-${statusNote} Do not call the company active, inactive or dissolved on the strength of hong-kong-company-data.`
+    : SYSTEM_PROMPT;
   try {
     const client = createAnthropicClient({ apiKey });
     // Sonnet 4.6 for risk-narrative synthesis: judgment-heavy, false-positive cost
@@ -515,7 +530,7 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
     const r = await client.messages.create({
       model: pinnedModel(),
       max_tokens: 1500,
-      system: SYSTEM_PROMPT,
+      system,
       messages: [
         {
           role: "user",
@@ -614,7 +629,7 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
       output: {
         risk_level: answer.risk_level,
         risk_score: Math.round(answer.risk_score),
-        summary: answer.summary,
+        summary: answer.summary + statusNote,
         flags: answer.flags,
         passed_checks: answer.passed_checks,
         // Counted from the input, not taken from the model.
@@ -632,7 +647,7 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
         source: "claude-sonnet",
         model_requested: pinnedModel(),
         model_resolved: r.model,
-        prompt_sha256: promptDigest(SYSTEM_PROMPT),
+        prompt_sha256: promptDigest(system),
         fetched_at: new Date().toISOString(),
       },
     };
