@@ -157,6 +157,8 @@ const NARROWED_AFTER_0124 = new Map([
   ["weather-lookup", "Get the current weather and a 7-day forecast for a place or coordinates, from MET Norway, the Norwegian Meteorological Institute."],
   // 2026-12-23: email-deliverability-check dropped Spamhaus and Barracuda (source terms); only SpamCop is asked.
   ["email-deliverability-check", "Score a domain's email deliverability from 0 to 100 from its SPF, DKIM, DMARC, mail servers and one public blocklist (SpamCop)."],
+  // 2026-12-24: date-parse no longer takes the current year for a date without one, so the example 'March 4th' went.
+  ["date-parse", "Turn ambiguous dates such as '3/4/25', '4. mars 2025' or '2025-W14' into ISO 8601, and flag the ambiguous ones."],
 ]);
 
 const pinnedManifestDescription = (slug: string, description: string) =>

@@ -20,6 +20,7 @@ import {
   ALL_ISO_IDENTIFIERS,
   COUNTRIES,
   resolveCountryAlpha2,
+  searchCountries,
   resolveCountryOrThrow,
 } from "./iso-3166.js";
 
@@ -250,6 +251,12 @@ describe("resolveCountryAlpha2 — accent and alias handling", () => {
     expect(resolveCountryAlpha2("Korea")).toBeNull();
     expect(resolveCountryAlpha2("Congo")).toBeNull();
     expect(resolveCountryAlpha2("America")).toBeNull();
+  });
+
+  it.each(["constructor", "__proto__", "toString", "hasOwnProperty", "valueOf"])("finds no country named %s", (name) => {
+    expect(resolveCountryAlpha2(name)).toBeNull();
+    expect(searchCountries(name)).toEqual([]);
+    expect(() => resolveCountryOrThrow(name)).toThrow(/^'country' must be /);
   });
 
   it("lets a real ISO code win over any alias key", () => {

@@ -991,9 +991,9 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── date-parse ──
   { capabilitySlug: "date-parse", category: "accuracy", severity: "info",
-    title: "Ambiguous date formats like 01/02/03 may misinterpret month/day order without an explicit locale hint",
-    limitationText: "Ambiguous date formats (e.g., 01/02/03) are resolved using locale hints — may misinterpret month/day order without explicit format",
-    workaround: "Pass the expected date format or locale in the input to eliminate ambiguity for MM/DD vs DD/MM formats" },
+    title: "Ambiguous dates need preferred_format",
+    limitationText: "Ambiguous dates such as 01/02/03 are read day first, or month first when a time or other text stands beside them, unless the numbers are written with dots. is_ambiguous is then true and possible_interpretations lists every reading. A date without a year is refused and not billed, and so is a text with no date in it. A month without a day gives the first of the month, and note says so. Unix time is read only as a whole text of 10 digits (seconds) or 13 digits (milliseconds).",
+    workaround: "Send preferred_format (DMY, MDY or YMD) to choose the order of day and month" },
 
   // ── deduplicate ──
   { capabilitySlug: "deduplicate", category: "accuracy", severity: "info",

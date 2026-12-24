@@ -475,7 +475,8 @@ export function resolveCountryAlpha2(raw: string): string | null {
   if (byCode) return byCode;
 
   const folded = foldName(trimmed);
-  return resolveName.get(folded) ?? ALIASES[folded] ?? null;
+  // hasOwn: "constructor" is a property of every object, not an alias.
+  return resolveName.get(folded) ?? (Object.hasOwn(ALIASES, folded) ? ALIASES[folded] : null);
 }
 
 /**
