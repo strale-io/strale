@@ -258,7 +258,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "96dcc69c6e281f637c7c12c562b8f6138c3f8078f138eb0f6ffbf4b9094be464",
+      "sha256": "fbec2700b7440f2d0207f4d6dc5aaccab825f83a67f39e54ca6560d6689321ed",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
@@ -497,6 +497,7 @@
         ".githooks/pre-merge-commit",
         ".githooks/pre-push",
         ".github/workflows/ci.yml",
+        ".github/workflows/euipo-sandbox-trial.yml",
         ".github/workflows/m3-digest-shadow.yml",
         ".github/workflows/monitors-trial.yml",
         ".github/workflows/stale-branches.yml",

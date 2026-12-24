@@ -564,14 +564,14 @@
     - none
   cost_note: Flag only. Unset by design since the 2026-09-10 vendor-terms audit.
 - name: EUIPO_CLIENT_ID
-  purpose: "Client ID of Strale's application at EUIPO, for eu-trademark-search (Trademark search API), paired with EUIPO_CLIENT_SECRET. The sandbox and the live API have different applications."
+  purpose: "Client ID of Strale's application at EUIPO, for eu-trademark-search (Trademark search API), paired with EUIPO_CLIENT_SECRET. The sandbox and the live API have different applications; the sandbox keys belong only in the GitHub environment euipo-sandbox (workflow euipo-sandbox-trial.yml), never in Railway."
   provider: EUIPO
   holder: petter
   cost_class: free
   required_in: []
   set_in:
     - none
-  cost_note: "Free. 25,000 calls a day and 200 a minute. The tool is off sale (DQ-42); without the key it answers unbilled that access is not configured. Never log it."
+  cost_note: "Free. 25,000 calls a day and 200 a minute. The tool is off sale (DQ-42); without the key it answers unbilled that access is not configured. Pending Petter setup in the GitHub environment euipo-sandbox; set_in becomes workflow then. Never log it."
 - name: EUIPO_CLIENT_SECRET
   purpose: Client secret paired with EUIPO_CLIENT_ID.
   provider: EUIPO
@@ -580,15 +580,15 @@
   required_in: []
   set_in:
     - none
-  cost_note: Free. EUIPO's conditions require it to be kept confidential. Never log it.
+  cost_note: Free. Pending Petter setup in the GitHub environment euipo-sandbox, like EUIPO_CLIENT_ID. Never log it.
 - name: EUIPO_ENVIRONMENT
-  purpose: "Which EUIPO system the two keys belong to: sandbox (used when unset) or production. eu-trademark-search answers only with production; scripts/smoke-euipo-trademark.ts works with both."
+  purpose: "Which EUIPO system the two keys belong to: sandbox (used when unset) or production. eu-trademark-search answers only with production; the workflow euipo-sandbox-trial.yml fixes it to sandbox."
   provider: EUIPO
   holder: petter
   cost_class: none
   required_in: []
   set_in:
-    - none
+    - workflow
   example_value: sandbox
 - name: EUR_USD_RATE
   purpose: Test-only override for the EUR/USD conversion rate used by x402-gateway pricing logic, so exchange-rate tests are deterministic.

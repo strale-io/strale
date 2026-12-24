@@ -41,7 +41,7 @@ const ADDRESSES: Record<EuipoEnvironment, { login: string; api: string }> = {
 
 const LOGIN_TIMEOUT_MS = 8_000;
 const REQUEST_TIMEOUT_MS = 12_000;
-/** For the logins and requests of one call together. */
+/** For one whole call: the wait for a login, the request, and one renewal of both. */
 const CALL_TIMEOUT_MS = 25_000;
 const MAX_LOGIN_REPLY_BYTES = 64 * 1024;
 /**
@@ -202,24 +202,33 @@ export async function euipoGet(path: string, params: Record<string, string | num
   const a = account();
   const address = `${ADDRESSES[a.environment].api}${path}?${Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&")}`;
   const ends = Date.now() + CALL_TIMEOUT_MS;
+  const within = (ms: number) => AbortSignal.timeout(Math.max(1, Math.min(ms, ends - Date.now())));
+  // A login is shared between calls and has its own limit; each call waits for it only while it has time left.
+  const tokenInTime = (rejected?: Token): Promise<Token> => {
+    const late = within(CALL_TIMEOUT_MS);
+    return Promise.race([
+      currentToken(a, rejected),
+      new Promise<never>((_, reject) => late.addEventListener("abort", () => reject(noConnection(late.reason)), { once: true })),
+    ]);
+  };
   const ask = async (token: Token): Promise<Response> => {
     try {
       // unguarded-fetch-ok: fixed EUIPO API host
       return await fetch(address, {
         headers: { Authorization: `Bearer ${token.value}`, "X-IBM-Client-Id": a.id, Accept: "application/json", "User-Agent": STRALE_REGISTRY_USER_AGENT },
         redirect: "manual",
-        signal: AbortSignal.timeout(Math.max(1, Math.min(REQUEST_TIMEOUT_MS, ends - Date.now()))),
+        signal: within(REQUEST_TIMEOUT_MS),
       });
     } catch (err) {
       throw noConnection(err);
     }
   };
 
-  let token = await currentToken(a);
+  let token = await tokenInTime();
   let res = await ask(token);
   if (res.status === 401) {
     drop(res);
-    token = await currentToken(a, token);
+    token = await tokenInTime(token);
     res = await ask(token);
   }
   if (res.ok) return jsonBody(res, MAX_FETCHED_API_RESPONSE_BYTES, "the reply");

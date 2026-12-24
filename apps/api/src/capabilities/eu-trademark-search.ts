@@ -7,8 +7,8 @@ import { readSearch, searchEuTrademarks } from "./lib/eu-trademark.js";
  * it is on the DEACTIVATED list in auto-register.ts.
  *
  * EUIPO's sandbox holds sample records, so a call that comes through the tool is
- * refused unbilled while EUIPO_ENVIRONMENT is not production. The operator tries
- * the sandbox with scripts/smoke-euipo-trademark.ts.
+ * refused unbilled while EUIPO_ENVIRONMENT is not production. The sandbox is tried
+ * with the "EUIPO sandbox trial" workflow (.github/scripts/euipo-sandbox-trial.ts).
  */
 registerCapability("eu-trademark-search", async (input: CapabilityInput) => {
   readSearch(input);

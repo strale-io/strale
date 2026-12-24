@@ -117,7 +117,7 @@ describe("a search by name", () => {
       name: "dog", match: "contains", number: null, owner: "Example", nice_class: 25, status: "REGISTERED", limit: 40,
       register_query: query, order: "newest application date first, as asked of EUIPO",
     });
-    expect(output.summary).toBe('Searched for names that contain "dog", with an owner whose name contains "Example", with Nice class 25, with status REGISTERED. EUIPO counts 1 matching trade mark; all are shown.');
+    expect(output.summary).toBe('Searched for names that contain "dog", with an owner whose name contains "Example", with Nice class 25, with status REGISTERED. EUIPO counts 1 matching trade mark; all are shown. EUIPO gives an owner only once the basic application fee is paid, and can leave parts of a record out, so trade marks of this owner can be absent here, new applications above all.');
   });
 
   it("match exact sends no wildcard", async () => {
@@ -131,7 +131,42 @@ describe("a search by name", () => {
     expect(q('a" or status==EXPIRED or "')).toBe('wordMarkSpecification.verbalElement=="a\\" or status==EXPIRED or \\""');
     expect(q("back\\slash")).toBe('wordMarkSpecification.verbalElement=="back\\\\slash"');
     expect(q("a;b")).toBe('wordMarkSpecification.verbalElement=="a;b"');
+    expect(q("L'Oréal")).toBe('wordMarkSpecification.verbalElement=="L\'Oréal"');
     expect(q("Köln")).toBe("wordMarkSpecification.verbalElement==Köln");
+  });
+
+  it("a sign that means something in an address stays part of the name", async () => {
+    answers = [() => page([named("Johnson & Johnson")])];
+    await exec({ query: "Johnson & Johnson", match: "exact" });
+    expect(params(requests[0]).get("query")).toBe('wordMarkSpecification.verbalElement=="Johnson & Johnson"');
+    expect([...params(requests[0]).keys()]).toEqual(["query", "page", "size", "sort"]);
+  });
+
+  it.each([
+    ["a zero-width space", "Nike\u200b", "Nike"],
+    ["a soft hyphen", "Ni\u00adke", "Nike"],
+    ["a text-direction mark", "\u200eNike", "Nike"],
+    ["a word joiner", "Ni\u2060ke", "Nike"],
+    ["a byte-order mark", "\ufeffNi\ufeffke", "Nike"],
+    ["a variation selector", "Nike\ufe0f", "Nike"],
+    ["a joiner between two spaces", "White \u200b wine", "White wine"],
+    ["an accent typed as a character of its own", "Ko\u0308ln", "K\u00f6ln"],
+    ["the same with something unseen between", "Ko\u200d\u0308ln", "K\u00f6ln"],
+    ["full-width letters", "\uff2e\uff49\uff4b\uff45", "Nike"],
+    ["joined letters, as copied from a PDF", "\ufb01nca", "finca"],
+  ])("%s does not reach the register, and the answer shows what was searched", async (_what, typed, searched) => {
+    answers = [() => page([], { totalPages: 0 })];
+    const { output } = await exec({ query: typed, owner: typed });
+    const written = searched.includes(" ") ? `"*${searched}*"` : `*${searched}*`;
+    expect(params(requests[0]).get("query")).toBe(`wordMarkSpecification.verbalElement==${written} and applicants.name==${written}`);
+    expect(output.searched).toMatchObject({ name: searched, owner: searched });
+    expect(output.summary).toContain(`names that contain "${searched}", with an owner whose name contains "${searched}"`);
+  });
+
+  it("keeps the letters of the European Union's alphabets", () => {
+    for (const query of ["ΑΘΗΝΑ", "Българско вино", "Łódź", "Straße", "1ª Clase", "20° Ost"]) expect(readSearch({ query }).name).toBe(query);
+    // EUIPO's description limits the words of a mark, not an owner's name.
+    expect(readSearch({ query: "Nike", owner: "\u8010\u514b" }).owner).toBe("\u8010\u514b");
   });
 
   it("says when the list was cut and how many matched", async () => {
@@ -143,6 +178,21 @@ describe("a search by name", () => {
     expect(output).toMatchObject({ total_results: 812, returned: 3, truncated: true });
     expect((output.trademarks as Item[]).map((t) => t.number)).toEqual(["018000000", "018000001", "018000002"]);
     expect(output.summary).toContain("EUIPO counts 812 matching trade marks; 3 of them are shown.");
+  });
+
+  it("says so too when EUIPO's page held them all and the caller asked for fewer", async () => {
+    answers = [() => page(Array.from({ length: 7 }, (_, i) => named(`Dog ${i}`, { applicationNumber: `01800000${i}` })), { size: 10 })];
+    const { output } = await exec({ query: "dog", limit: 3 });
+    expect(output).toMatchObject({ total_results: 7, returned: 3, truncated: true });
+    expect(output.summary).toContain("EUIPO counts 7 matching trade marks; 3 of them are shown.");
+  });
+
+  it("whenever an owner is asked for, says why a trade mark of that owner can be absent", async () => {
+    const why = "EUIPO gives an owner only once the basic application fee is paid";
+    answers = [() => page([mark()]), () => page([]), () => page([])];
+    expect((await exec({ query: "wine", owner: "Example" })).output.summary).toContain(why);
+    expect((await exec({ query: "wine", owner: "Example" })).output).toMatchObject({ result: "none", summary: expect.stringContaining(why) });
+    expect((await exec({ query: "wine" })).output.summary).not.toContain(why);
   });
 
   it("[not-found] says none only on the register's own count of 0", async () => {
@@ -189,6 +239,12 @@ describe("a search by number", () => {
     expect((output.trademarks as Item[])[0]).toMatchObject({ number: "W01234567A", designation_date: "2014-11-05" });
   });
 
+  it("an international number without its letter that is not in the register gets a hint, not only none", async () => {
+    answers = [() => page([])];
+    expect((await exec({ number: "W00843427" })).output).toMatchObject({ result: "none", summary: expect.stringContaining("have a letter after the 8 digits (W00843427A)") });
+    expect((await exec({ number: "W00843427A" })).output.summary).not.toContain("a letter after");
+  });
+
   it("[upstream-failure] an answer about another number is a register failure", async () => {
     answers = [() => page([mark({ applicationNumber: "000984402" })])];
     expect(outcomeFromError(await thrown(exec({ number: "000984401" })))).toMatchObject(theirs);
@@ -202,7 +258,15 @@ describe("[bad-input] refused before anything is sent, unbilled", () => {
     [{ query: "dog", number: "000984401" }, /'number' must be sent alone/],
     [{ number: "000984401", status: "REGISTERED" }, /'number' must be sent alone/],
     [{ number: "984401" }, /leading zeros: "000984401"/],
-    [{ number: "W123" }, /9 digits/],
+    [{ number: "W123" }, /9 digits .* or W, 8 digits and sometimes a last letter \(W00843427A\)/],
+    [{ query: "\u8010\u514b" }, /Latin, Greek or Cyrillic/],
+    [{ query: "Nike \u0646\u0627\u064a\u0643" }, /Latin, Greek or Cyrillic/],
+    [{ query: "Route \u0666\u0666" }, /digits 0 to 9/],
+    [{ query: "Nike\u00ae" }, /without signs such as/],
+    [{ query: "Nike\u2122" }, /without signs such as/],
+    [{ query: "Ni\uff0ake" }, /without an asterisk/],
+    [{ query: "\u200b" }, /at least one letter or digit/],
+    [{ query: "dog", owner: "\u200b" }, /at least one letter or digit/],
     [{ query: "d*g" }, /without an asterisk/],
     [{ query: "dog", owner: "*" }, /without an asterisk/],
     [{ query: "a\u0000b" }, /without control characters/],
@@ -238,6 +302,10 @@ describe("[upstream-failure] an answer that is not the documented one is never '
     ["records with a count of 0", () => page([mark()], { totalElements: 0 })],
     ["another page", () => page([mark()], { page: 1 })],
     ["another page size", () => page([mark()], { size: 10 })],
+    ["no records on 3 pages", () => page([], { totalPages: 3 })],
+    ["no records and no page count", () => page([], { totalPages: undefined })],
+    ["a page count that is text", () => page([mark()], { totalPages: "1" })],
+    ["a number in another form", () => page([mark({ applicationNumber: "984401" })])],
     ["a record without a number", () => page([mark({ applicationNumber: undefined })])],
     ["a record without a status", () => page([mark({ status: undefined })])],
     ["a class that does not exist", () => page([mark({ niceClasses: [0] })])],
@@ -263,6 +331,21 @@ describe("[upstream-failure] an answer that is not the documented one is never '
     }
   });
 
+  it.each([
+    ["one owner that is somebody else", "Example", [["Somebody Else"]], false],
+    ["several owners, none of them the one asked for", "Example", [["Somebody Else"], ["Other GmbH", "Third SA"]], false],
+    ["only one of the two words", "Example Foods", [["Example Tools"]], false],
+    ["the owner asked for among others", "Example", [["Somebody Else"], ["Other GmbH", "Example GmbH"]], true],
+    ["other case, accents and punctuation", "societe EXAMPLE, S.A.", [["Soci\u00e9t\u00e9 (Example) SA"]], true],
+    ["one record that leaves its owner's name out", "Example", [["Somebody Else"], [null]], true],
+    ["one record without any owner", "Example", [["Somebody Else"], []], true],
+  ])("an answer to a search by owner: %s", async (_what, owner, names, good) => {
+    answers = [() => page(names.map((n) => mark({ applicants: n.map((name) => ({ office: "EM", identifier: "1", ...(name ? { name } : {}) })) })))];
+    const run = exec({ query: "wine", owner });
+    if (good) expect((await run).output.result).toBe("found");
+    else expect(outcomeFromError(await thrown(run))).toMatchObject(theirs);
+  });
+
   it("match exact fails when no name is the searched one", async () => {
     answers = [() => page([named("White wines")])];
     expect(outcomeFromError(await thrown(exec({ query: "White wine", match: "exact" })))).toMatchObject(theirs);
@@ -271,6 +354,8 @@ describe("[upstream-failure] an answer that is not the documented one is never '
   it("does not mistake case, accents or spacing for another name", async () => {
     answers = [() => page([named("CAFÉ  Noir")])];
     expect((await exec({ query: "cafe noir" })).output.result).toBe("found");
+    answers = [() => page([named("STRASSE")])];
+    expect((await exec({ query: "straße", match: "exact" })).output.result).toBe("found");
   });
 
   it("follows no redirect, at login or in the search", async () => {
@@ -351,6 +436,47 @@ describe("the login", () => {
     expect(outcomeFromError(await thrown(exec({ query: "wine" })))).toMatchObject(theirs);
     expect(requests).toHaveLength(0);
     expect((await exec({ query: "wine" })).output.result).toBe("found");
+  });
+});
+
+describe("a slow EUIPO", () => {
+  /** Answers after `ms`, or fails when the request's own limit is reached first. */
+  const slow = (ms: number, answer: Answer) => (init: RequestInit) => new Promise<Response>((resolve, reject) => {
+    const timer = setTimeout(() => resolve(answer()), ms);
+    init.signal?.addEventListener("abort", () => { clearTimeout(timer); reject(init.signal!.reason); });
+  });
+  /** Runs a search on a faked clock: how it ended, and after how many seconds. */
+  async function timed(login: ReturnType<typeof slow>, search: ReturnType<typeof slow>) {
+    vi.stubGlobal("fetch", vi.fn((_url: string, init: Sent["init"]) => (init.method === "POST" ? login(init) : search(init))));
+    const began = Date.now();
+    const ended = exec({ query: "wine" }).then(() => null, (e: Error) => e).then((err) => ({ err, seconds: Math.round((Date.now() - began) / 1000) }));
+    await vi.advanceTimersByTimeAsync(120_000);
+    return ended;
+  }
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
+      const c = new AbortController();
+      setTimeout(() => c.abort(new DOMException("", "TimeoutError")), ms);
+      return c.signal;
+    });
+  });
+  afterEach(() => { vi.restoreAllMocks(); });
+  const never = 100_000;
+  const good = tokenReply("placeholder-token-1");
+
+  it.each<[string, number, ReturnType<typeof slow>, ReturnType<typeof slow>]>([
+    ["a login is given up after 8 seconds", 8, slow(never, good), slow(0, () => page([mark()]))],
+    ["a search is given up after 12 seconds", 12, slow(0, good), slow(never, () => page([mark()]))],
+    // 6 + 11 + 6 = 23 seconds: the second search has 2 left.
+    ["the whole call is given up after 25, at the search", 25, slow(6_000, good), slow(11_000, () => problem(401))],
+    // 7.8 + 11.8 = 19.6 seconds, and the second login would run to 27.4.
+    ["the whole call is given up after 25, at the login", 25, slow(7_800, good), slow(11_800, () => problem(401))],
+  ])("%s", async (_what, seconds, login, search) => {
+    const { err, seconds: took } = await timed(login, search);
+    expect(took).toBe(seconds);
+    expect(err!.message).toContain("no answer in time");
+    expect(outcomeFromError(err!)).toMatchObject({ ...theirs, retryable: true });
   });
 });
 

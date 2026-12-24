@@ -54,9 +54,22 @@ function text(raw: unknown, field: string, max: number): string | null {
   return value === "" ? null : value;
 }
 
+/**
+ * A name as it is searched: characters nobody can see are taken out (a zero-width
+ * space, a soft hyphen, a text-direction mark), letters and accents are written
+ * as one character, and full-width or joined letter forms as the plain letters.
+ * With any of them left in, the register finds nothing. `searched` shows the result.
+ */
+const written = (raw: string) => raw
+  .replace(/[\p{Cf}\p{Default_Ignorable_Code_Point}]/gu, "")
+  .normalize("NFC")
+  .replace(/[\uff01-\uff5e]|(?![ªº])\p{L}/gu, (c) => c.normalize("NFKC"))
+  .replace(/\s+/g, " ").trim();
+
 function phrase(raw: unknown, field: string): string | null {
-  const value = text(raw, field, MAX_NAME_CHARACTERS)?.replace(/\s+/g, " ") ?? null;
-  if (value === null) return null;
+  const given = text(raw, field, MAX_NAME_CHARACTERS);
+  if (given === null) return null;
+  const value = written(given);
   if (/[\p{Cc}\p{Cs}]/u.test(value)) throw new Error(`'${field}' must be text without control characters.`);
   // "An asterisk can be used as a wildcard with both the equal and not equal operators": it would widen the search unseen.
   if (value.includes("*")) throw new Error(`'${field}' must be text without an asterisk (*): EUIPO reads it as "any text". Leave it out; match "contains" already finds the text anywhere in the name.`);
@@ -64,11 +77,24 @@ function phrase(raw: unknown, field: string): string | null {
   return value;
 }
 
+/** EUIPO on the words of a mark: "Only European Union alphabets and keyboard symbols are accepted." It says nothing like it about owners. */
+function markName(raw: unknown): string | null {
+  const value = phrase(raw, "query");
+  if (value === null) return null;
+  if (/(?![\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}])\p{L}|(?![0-9])\p{Nd}/u.test(value)) {
+    throw new Error("'query' must be text in Latin, Greek or Cyrillic letters and the digits 0 to 9: EUIPO accepts only European Union alphabets in the words of a trade mark.");
+  }
+  if (/(?!°)\p{So}/u.test(value)) {
+    throw new Error("'query' must be text without signs such as ®, ™ or an emoji: EUIPO accepts only keyboard symbols in the words of a trade mark. Leave the sign out.");
+  }
+  return value;
+}
+
 function readNumber(raw: unknown): string | null {
   const value = text(raw, "number", MAX_SHORT_CHARACTERS)?.toUpperCase() ?? null;
   if (value === null || /^(?:\d{9}|W\d{8}[A-Z]?)$/.test(value)) return value;
   const zeros = /^\d{1,8}$/.test(value) ? ` Write this one with its leading zeros: "${value.padStart(9, "0")}".` : "";
-  throw new Error(`'number' must be an EU trade mark number of 9 digits (000984401), or W and 8 digits for an international registration that covers the EU.${zeros}`);
+  throw new Error(`'number' must be an EU trade mark number of 9 digits (000984401), or W, 8 digits and sometimes a last letter (W00843427A) for an international registration that covers the EU.${zeros}`);
 }
 
 function readClass(raw: unknown): number | null {
@@ -88,7 +114,7 @@ function readStatus(raw: unknown): string | null {
 }
 
 export function readSearch(input: Record<string, unknown>): TrademarkSearch {
-  const name = phrase(input.query, "query");
+  const name = markName(input.query);
   const number = readNumber(input.number);
   const owner = phrase(input.owner, "owner");
   const nice_class = readClass(input.nice_class);
@@ -196,20 +222,38 @@ function record(row: unknown): TrademarkRecord {
 }
 
 /** Without case, accents and differences in spacing: EUIPO does not say how it compares them. */
-const plain = (s: string) => s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+const plain = (s: string) => s.normalize("NFKD").replace(/\p{M}/gu, "").toUpperCase().replace(/\s+/g, " ").trim();
+/** The same without punctuation. */
+const bare = (s: string) => plain(s).replace(/[^\p{L}\p{N}]/gu, "");
+
+/**
+ * True when every owner of every record is named and none of them has the words
+ * asked for: then the owner was not applied. One record that leaves a name out
+ * proves nothing, because EUIPO may match on more than it shows.
+ */
+function ownerIgnored(records: TrademarkRecord[], owner: string): boolean {
+  const names = records.map((r) => r.owners.map((o) => o.name));
+  const words = owner.split(" ").map(bare);
+  return names.length > 0 && names.every((n) => n.length > 0 && !n.includes(null)) &&
+    !names.flat().some((n) => words.every((w) => bare(n!).includes(w)));
+}
 
 export function readAnswer(body: unknown, s: TrademarkSearch, size: number): { total: number; records: TrademarkRecord[] } {
-  if (!isRow(body) || !Array.isArray(body.trademarks) || !isCount(body.totalElements)) throw malformed("it was not a list of trade marks with a count.");
+  if (!isRow(body) || !Array.isArray(body.trademarks) || !isCount(body.totalElements) || !isCount(body.totalPages)) {
+    throw malformed("it was not a list of trade marks with a count.");
+  }
   if (body.page !== 0 || body.size !== size) throw malformed("it was another page than the one asked for.");
   const total = body.totalElements;
   if (body.trademarks.length !== Math.min(total, size)) throw malformed(`it counts ${total} trade marks and holds ${body.trademarks.length}.`);
+  // All five fields are required in the API description. No empty answer is published, so 0 and 1 pages both fit "none".
+  if (total === 0 && body.totalPages > 1) throw malformed(`it counts no trade mark on ${body.totalPages} pages.`);
   const records = body.trademarks.map(record);
   // Records that do not fit the search mean that it was not applied as sent.
   const fits = records.every((r) =>
     (!s.number || r.number === s.number) && (!s.status || r.status === s.status) && (s.nice_class === null || r.nice_classes.includes(s.nice_class)));
   const wanted = plain(s.name ?? "");
   const named = (r: TrademarkRecord) => (s.match === "exact" ? plain(r.name ?? "") === wanted : plain(r.name ?? "").includes(wanted));
-  if (!fits || (records.length > 0 && !records.some(named))) {
+  if (!fits || (records.length > 0 && !records.some(named)) || (s.owner !== null && ownerIgnored(records, s.owner))) {
     throw malformed("it holds trade marks that do not fit the search.");
   }
   return { total, records };
@@ -227,9 +271,18 @@ function described(s: TrademarkSearch): string {
   ].filter(Boolean).join(", with ");
 }
 
+/** What an answer cannot show, said where it can turn a real trade mark into "none". */
+function blindSpots(s: TrademarkSearch, total: number): string {
+  // "the applicant information of a trade mark will be available once the basic application fee is paid"; and for a login
+  // like ours, without a user, "the API may choose to hide specific parts of the trade mark information".
+  if (s.owner) return " EUIPO gives an owner only once the basic application fee is paid, and can leave parts of a record out, so trade marks of this owner can be absent here, new applications above all.";
+  if (total === 0 && /^W\d{8}$/.test(s.number ?? "")) return " Some international registrations have a letter after the 8 digits (W00843427A); this number was searched without one.";
+  return "";
+}
+
 /**
  * The whole search, in whichever EUIPO system EUIPO_ENVIRONMENT names. The tool
- * itself refuses the sandbox; scripts/smoke-euipo-trademark.ts does not.
+ * itself refuses the sandbox; .github/scripts/euipo-sandbox-trial.ts does not.
  */
 export async function searchEuTrademarks(input: Record<string, unknown>): Promise<CapabilityResult> {
   const s = readSearch(input);
@@ -247,7 +300,7 @@ export async function searchEuTrademarks(input: Record<string, unknown>): Promis
     output: {
       searched: { ...s, register_query: query, order: "newest application date first, as asked of EUIPO" },
       result: total === 0 ? "none" : "found",
-      summary: `Searched for ${described(s)}. ${count}${truncated ? " Narrow the search with match exact, owner, nice_class or status to see the rest." : ""}`,
+      summary: `Searched for ${described(s)}. ${count}${truncated ? " Narrow the search with match exact, owner, nice_class or status to see the rest." : ""}${blindSpots(s, total)}`,
       total_results: total,
       returned: trademarks.length,
       truncated,
