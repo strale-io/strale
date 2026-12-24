@@ -63,9 +63,13 @@ export function digitClusters(text: string): DigitCluster[] {
  * Groupings that belong to another kind of number although the digit count can
  * match: dates (4-2-2, 2-2-4), Finnish (7-1) and Swedish (6-4) company numbers,
  * US EIN (2-7), D-U-N-S (2-3-4), Latvian personal codes (6-5), local phone
- * numbers (3-4), US postcodes (5-4).
+ * numbers (3-4), US postcodes (5-4), Belgian (4-3-3) and Korean (3-2-5) company
+ * numbers, Polish NIP (3-3-2-2). A register that groups its own numbers in one
+ * of these ways names it in `groups`.
  */
-const OTHER_NUMBER_SHAPES = new Set(["4-2-2", "2-2-4", "7-1", "6-4", "2-7", "2-3-4", "6-5", "3-4", "5-4"]);
+const OTHER_NUMBER_SHAPES = new Set([
+  "4-2-2", "2-2-4", "7-1", "6-4", "2-7", "2-3-4", "6-5", "3-4", "5-4", "4-3-3", "3-2-5", "3-3-2-2",
+]);
 
 /** True for digits grouped like a date or another country's number. */
 export function hasOtherNumberShape(value: string): boolean {

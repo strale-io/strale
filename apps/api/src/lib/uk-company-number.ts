@@ -38,7 +38,13 @@ const SPACED_PREFIX_BEFORE_RE = new RegExp(`(?<![\\p{L}\\d])(${P}) $`, "u");
 const GLUED_LABEL_RE = /^(?:GB|UK|CRN|COH|NUMBER)$/i;
 /** With six digits these are prefixes, so only a full number says that they are a word here. */
 const GLUED_BEFORE_EIGHT_RE = /^(?:NO|NR)$/i;
-/** Ways of spacing out eight digits. Not 2-2-2-2: that is how Danish numbers and phone numbers are written. */
+/**
+ * Ways of spacing out eight digits. Not 2-2-2-2: that is how Danish numbers and phone numbers are written.
+ * Spaces only. Companies House writes its numbers without separators, and dots
+ * or hyphens in these places belong to other numbers: 5050-1055 is a Swedish
+ * bankgiro, 08-123456 a phone number, 49-091-850 a New Zealand tax number and
+ * 12.345.678 an Argentine or Spanish identity number.
+ */
 const SPACED_SHAPES = new Set(["4-4", "2-3-3", "2-6"]);
 
 export function readUkCompanyNumber(value: string): NumberReading {

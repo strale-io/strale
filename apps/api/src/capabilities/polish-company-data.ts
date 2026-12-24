@@ -10,7 +10,7 @@ const KRS_API = "https://api-krs.ms.gov.pl/api/krs";
 // KRS number: 10 digits (zero-padded)
 
 function findKrs(input: string): string | null {
-  return registerNumberFrom(input, { lengths: [10], labels: ["KRS", "PL"], valid: REGISTER_CHECKS.polish }, "krs_number", "a Polish KRS number (10 digits, starting with 000)", false);
+  return registerNumberFrom(input, { lengths: [10], labels: ["KRS", "PL"], groups: ["4-3-3"], valid: REGISTER_CHECKS.polish }, "krs_number", "a Polish KRS number (10 digits, starting with 000)", false);
 }
 
 /*
