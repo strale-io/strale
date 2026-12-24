@@ -1,0 +1,250 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "ca3dda6b432935aad655bb26cc4424eb3db6ca6c"
+  },
+  "at": "2026-12-24T02:33:27.925Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/n4/mutations-r.json"
+  },
+  "summary": {
+    "mutation_checks": 35,
+    "caught": 35,
+    "ok": true
+  },
+  "topic": "unconfirmed-screening-name-review-2-mutations",
+  "raw": {
+    "summary": {
+      "mutation_checks": 35,
+      "caught": 35,
+      "ok": true
+    },
+    "inputs": {
+      "tests": [
+        "risk-narrative-generate.registry-status.test.ts",
+        "au-company-data.test.ts",
+        "german-company-data.test.ts",
+        "risk-narrative-generate.hardening.test.ts",
+        "risk-narrative-generate.officer-pep.test.ts",
+        "risk-narrative-generate.unrun-checks.test.ts",
+        "bundle-name-gap.billing.integration.test.ts",
+        "bundle-subject.billing.integration.test.ts",
+        "bundle-summary.billing.integration.test.ts",
+        "register-identifiers.test.ts"
+      ]
+    },
+    "raw": [
+      {
+        "file": "src/lib/solution-executor.ts",
+        "change": "by: stepsWithoutValue",
+        "caught": true,
+        "failed_tests": 25
+      },
+      {
+        "file": "src/lib/solution-executor.ts",
+        "change": "new Set([\"directors\"])",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/lib/solution-executor.ts",
+        "change": "new Set([\"legal_representatives\"])",
+        "caught": true,
+        "failed_tests": 7
+      },
+      {
+        "file": "src/lib/solution-executor.ts",
+        "change": "NO_NAME",
+        "caught": true,
+        "failed_tests": 14
+      },
+      {
+        "file": "src/lib/solution-executor.ts",
+        "change": "nameGap && outcomeFromOutput",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/au-company-data.ts",
+        "change": "company_name: companyName ?? \"Unknown\",",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "removed: notStarted(checkResults[f.source_check]) ||",
+        "caught": true,
+        "failed_tests": 2
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "false",
+        "caught": true,
+        "failed_tests": 3
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "f.finding",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "const summaryUnfounded = false;",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "false",
+        "caught": true,
+        "failed_tests": 2
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "false",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "removed: if (source !== undefined && kind.check.test(source) && !didNotRun(checkResults[source])) return fals",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "removed: || (source === undefined && ANY_SCREENING.test(text))",
+        "caught": true,
+        "failed_tests": 3
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "removed: |contact\\s+(?:person|name)",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "removed: |public\\s+(?:office|function)",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "removed: |\\b(?:all|every|each)\\b[^.]*\\bchecks?\\b",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "if (!kind) return false;",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "removed: checkName === \"officer-pep-screen\" ? \"Look up who runs the company, and check each person with pep-c",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "change": "0, results",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "isPlainNumber(number)",
+        "caught": true,
+        "failed_tests": 40
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "false",
+        "caught": true,
+        "failed_tests": 32
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed: !onlyDescribes(before) ||",
+        "caught": true,
+        "failed_tests": 64
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed: || !onlyDescribes(after)",
+        "caught": true,
+        "failed_tests": 105
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "(hasNumberFormat",
+        "caught": true,
+        "failed_tests": 24
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed: /(?:Amts|Register)gericht/i.test(whole) ? \"DE\" :",
+        "caught": true,
+        "failed_tests": 7
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed: COUNTRY_NAMES.has(text.toLowerCase()) ||",
+        "caught": true,
+        "failed_tests": 80
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed: || COURT_RE.test(text)",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed: (?!THE|CO\\d)",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed: .replace(GLUED_LABEL_RE, \"$1 \")",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed: .replace(/#/g, \" No \")",
+        "caught": true,
+        "failed_tests": 16
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed: \"england\", \"scotland\", \"wales\", ",
+        "caught": true,
+        "failed_tests": 8
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "const MAX_PLACE_WORDS = 1;",
+        "caught": true,
+        "failed_tests": 32
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "removed: if (tokens.length > MAX_WORDS) return false;",
+        "caught": true,
+        "failed_tests": 1
+      },
+      {
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "change": "AT: /^FN",
+        "caught": true,
+        "failed_tests": 1
+      }
+    ]
+  }
+}
