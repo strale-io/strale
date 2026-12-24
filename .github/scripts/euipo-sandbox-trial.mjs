@@ -6,13 +6,13 @@
 // codes and HTTP statuses: never a name from a record, an id, a token or reply text.
 import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { readSearch, searchEuTrademarks } from "../../apps/api/src/capabilities/lib/eu-trademark.ts";
+import { hasOwner, readSearch, searchEuTrademarks } from "../../apps/api/src/capabilities/lib/eu-trademark.ts";
 import { euipoEnvironment, euipoGet } from "../../apps/api/src/capabilities/lib/euipo-client.ts";
 import { UpstreamUnavailableError } from "../../apps/api/src/lib/upstream-result.ts";
 
 /** What the last request says about the login and the subscription. The status is EUIPO's; none means that no answer came. */
 function outcome(last, failed) {
-  if (!last) return "NOT SENT (a key is not set in the environment euipo-sandbox)";
+  if (!last) return "NOT SENT (a key is not set in the environment euipo-sandbox, or the client ID holds a space or a line break)";
   const { step, status } = last;
   if (status === null) return `${step} GOT NO ANSWER`;
   if (step === "LOGIN") {
@@ -66,7 +66,7 @@ async function trial(print, wire) {
       const what = outcome(wire.last(), true);
       // The client's own errors are fixed text and a short code. Anything else is only counted as unexpected.
       const known = err instanceof UpstreamUnavailableError;
-      print(`      ${label}: ${what}, HTTP ${wire.last()?.status ?? "none"}, error code ${known ? err.code : "unexpected"}${known && err.code === "malformed" ? ` (${err.message})` : ""}`);
+      print(`      ${label}: ${what}, HTTP ${wire.last()?.status ?? "none"}, error code ${known ? err.code : "unexpected"}${known && ["malformed", "not_configured"].includes(err.code) ? ` (${err.message})` : ""}`);
       if (/^(NOT SENT|LOGIN|KEYS|SUBSCRIPTION)/.test(what)) throw new Stop(what);
       return null;
     }
@@ -94,6 +94,9 @@ async function trial(print, wire) {
     check("the published name White wine is found, exact", some(exact));
     const wine = await search("White wine, contains", { query: "White wine", limit: 100 });
     check("White wine is found with contains, no fewer than exact", some(wine) && wine.total >= (exact?.total ?? 0));
+    // The published example "*Dog*" does not show a space inside a wildcard. If this finds less, so does every search by part of a name.
+    const part = await search("hite win, contains", { query: "hite win", limit: 100 });
+    check("White wine is found by a part with a space that starts inside a word", some(part) && wine !== null && part.total >= wine.total);
     check("White wine is found by class 33 and status, as published", some(await search("White wine, class 33, REGISTERED", { query: "White wine", nice_class: 33, status: "REGISTERED" })));
 
     // Forms on which the documentation is silent. Every name with a space goes out as a wildcard inside quotes.
@@ -109,18 +112,24 @@ async function trial(print, wire) {
     const nothing = await search("a name that no one has", { query: "zzqxzzqxzz" });
     check("an empty answer is read as none", nothing?.total === 0);
 
-    // An owner's name is taken from an answer and stays in memory.
+    // An owner's name is taken from an earlier answer to a search without an owner, and stays in memory. That answer must
+    // also name somebody else: only then does a register that ignores the owner show it.
+    const names = (t) => t.owners.some((o) => o.name);
     const owned = [["Dog", dog], ["White wine", wine]].flatMap(([query, r]) =>
-      (r?.records ?? []).flatMap((t) => t.owners.filter((o) => o.name && usable(o.name)).map((o) => ({ query, owner: o.name }))))[0];
-    if (owned) check("a trade mark is found by its owner", some(await search("one owner from the answers above", owned)));
-    else {
-      await search("owner GmbH, as no answer above names an owner", { query: "Dog", owner: "GmbH" });
+      (r?.records ?? []).flatMap((t) => t.owners.filter((o) => o.name && usable(o.name)).map((o) => ({ query, owner: o.name, limit: 100 })))
+        .filter(({ owner }) => r.records.some((t) => names(t) && !hasOwner(t, owner))))[0];
+    if (owned) {
+      const theirs = await search("one owner from the answers above", owned);
+      check("a trade mark is found by its owner, and nobody else's is", theirs !== null && theirs.records.some(names) && theirs.records.filter(names).every((t) => hasOwner(t, owned.owner)));
+    } else {
+      await search("owner GmbH, as no answer above names two owners", { query: "Dog", owner: "GmbH" });
       unproven.push("the search by owner");
     }
 
     // No right answer is known for these: they show what the tool must say about accents and apostrophes.
+    // Sent as they stand, because the tool itself writes a curly apostrophe as a straight one.
     for (const [what, a, b] of [["with and without an accent", "café", "cafe"], ["straight and curly apostrophe", "d'or", "d\u2019or"]]) {
-      const [x, y] = [await search(`${what}, first`, { query: a }), await search(`${what}, second`, { query: b })];
+      const [x, y] = [await raw(`${what}, first`, `${words}"*${a}*"`), await raw(`${what}, second`, `${words}"*${b}*"`)];
       print(`INFO  ${what}: ${x === null || y === null ? "not compared" : x.total + y.total === 0 ? "0 for both, so nothing learned" : x.total === y.total ? "the same count" : "different counts"}`);
     }
   } catch (err) {

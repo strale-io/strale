@@ -34,7 +34,7 @@ input_schema:
   properties:
     query:
       type: string
-      description: "Name (the words) of the trade mark, at most 250 characters, in Latin, Greek or Cyrillic letters. No asterisk, ® or ™."
+      description: "Name (the words) of the trade mark, at most 250 characters, in Latin, Greek or Cyrillic letters, one alphabet per word. No asterisk, ® or ™."
     match:
       type: string
       enum: [contains, exact]
@@ -201,8 +201,9 @@ limitations:
     workaround: Also search the national offices of the countries that matter to you.
   - title: Finds the words, not similar names
     text: >-
-      A search finds names that contain the text, or are the text with match exact. Other spellings, other punctuation
-      (such as a curly apostrophe), similar sounds and pictures are not found.
+      A search finds names that contain the text, or are the text with match exact. Other spellings, similar
+      sounds and pictures are not found. EUIPO does not say whether accented and plain letters (é and e) count as the
+      same. Curly quotes and long dashes are searched as the plain ones on a keyboard; searched shows the text sent.
     category: coverage
     severity: warning
     workaround: Search each spelling that matters to you.

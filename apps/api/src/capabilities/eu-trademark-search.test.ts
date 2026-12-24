@@ -109,7 +109,7 @@ describe("a search by name", () => {
   });
 
   it("says exactly what was searched", async () => {
-    answers = [() => page([named("Dogma", { niceClasses: [25, 28] })], { size: 40 })];
+    answers = [() => page([named("Dogma", { niceClasses: [25, 28], applicants: [{ office: "EM", identifier: "1", name: "Example GmbH" }] })], { size: 40 })];
     const { output } = await exec({ query: "  dog ", owner: "Example", nice_class: "25", status: "registered", limit: 40 });
     const query = "wordMarkSpecification.verbalElement==*dog* and applicants.name==*Example* and niceClasses=all=(25) and status==REGISTERED";
     expect(params(requests[0]).get("query")).toBe(query);
@@ -154,6 +154,15 @@ describe("a search by name", () => {
     ["the same with something unseen between", "Ko\u200d\u0308ln", "K\u00f6ln"],
     ["full-width letters", "\uff2e\uff49\uff4b\uff45", "Nike"],
     ["joined letters, as copied from a PDF", "\ufb01nca", "finca"],
+    ["full-width letters with an accent of its own", "\uff4bo\u0308ln", "k\u00f6ln"],
+    ["a dash that does not break", "Coca\u2011Cola", "Coca-Cola"],
+    ["a long dash", "Coca\u2013Cola", "Coca-Cola"],
+    ["a minus sign", "Coca\u2212Cola", "Coca-Cola"],
+    ["three dots in one", "Wait\u2026now", "Wait...now"],
+    ["a Roman numeral in one character", "Rocky\u216b", "RockyXII"],
+    ["raised and lowered digits", "H\u2082O\u00b2", "H2O2"],
+    ["a fraction in one character", "Size\u00bd", "Size1/2"],
+    ["a fraction after a number", "Size 3\u00bd", "Size 3 1/2"],
   ])("%s does not reach the register, and the answer shows what was searched", async (_what, typed, searched) => {
     answers = [() => page([], { totalPages: 0 })];
     const { output } = await exec({ query: typed, owner: typed });
@@ -163,8 +172,21 @@ describe("a search by name", () => {
     expect(output.summary).toContain(`names that contain "${searched}", with an owner whose name contains "${searched}"`);
   });
 
+  it.each(["\u2019", "\u2018", "\u201a", "\u201b", "\u2032", "\u2035", "\u00b4", "`", "\u02b9", "\u02bb", "\u02bc", "\uff07"])("the apostrophe %s is searched as the one on a keyboard, for name and owner", (sign) => {
+    expect(readSearch({ query: `L${sign}Or\u00e9al`, owner: `L${sign}Or\u00e9al` })).toMatchObject({ name: "L'Or\u00e9al", owner: "L'Or\u00e9al" });
+  });
+
+  it.each(["\u201c", "\u201d", "\u201e", "\u201f", "\u2033", "\uff02"])("the quote %s is searched as the one on a keyboard", (sign) => {
+    expect(readSearch({ query: `the ${sign}Best` }).name).toBe('the "Best');
+  });
+
+  it("a record that the register writes with a curly apostrophe is the one asked for", async () => {
+    answers = [() => page([named("L\u2019OR\u00c9AL")])];
+    expect((await exec({ query: "L'Or\u00e9al", match: "exact" })).output).toMatchObject({ result: "found", total_results: 1 });
+  });
+
   it("keeps the letters of the European Union's alphabets", () => {
-    for (const query of ["ΑΘΗΝΑ", "Българско вино", "Łódź", "Straße", "1ª Clase", "20° Ost"]) expect(readSearch({ query }).name).toBe(query);
+    for (const query of ["ΑΘΗΝΑ", "Българско вино", "Łódź", "Straße", "1ª Clase", "20° Ost", "Nike Νίκη", "Alpha-Ωμέγα", "μTorrent"]) expect(readSearch({ query }).name).toBe(query);
     // EUIPO's description limits the words of a mark, not an owner's name.
     expect(readSearch({ query: "Nike", owner: "\u8010\u514b" }).owner).toBe("\u8010\u514b");
   });
@@ -199,8 +221,29 @@ describe("a search by name", () => {
     answers = [() => page([], { totalPages: 0 })];
     const { output } = await exec({ query: "zzqx" });
     expect(output).toMatchObject({ result: "none", total_results: 0, returned: 0, truncated: false, trademarks: [], notice: NOTICE });
-    expect(output.summary).toBe('Searched for names that contain "zzqx". EUIPO\'s answer: no trade mark matches.');
+    expect(output.summary).toBe('Searched for names that contain "zzqx". EUIPO\'s answer: no trade mark matches. The search may treat accented and plain letters (é and e) as different: try both spellings.');
     expect(outcomeFromOutput(SLUG, output)).toMatchObject({ billable: true });
+  });
+
+  it("every none for a name says that accents may count, and no other answer does", async () => {
+    const accents = "try both spellings";
+    answers = [() => page([])];
+    for (const input of [{ query: "Caf\u00e9" }, { query: "Cafe", match: "exact" }, { query: "Cafe", owner: "Example" }]) expect((await exec(input)).output.summary).toContain(accents);
+    expect((await exec({ number: "000984401" })).output.summary).not.toContain(accents);
+    answers = [() => page([mark()])];
+    expect((await exec({ query: "wine" })).output.summary).not.toContain(accents);
+  });
+
+  it("says how many of the shown trade marks do not hold the text searched, where EUIPO matched on something else", async () => {
+    const owned = (name: string | null, change: Item = {}) => mark({ applicants: [{ office: "EM", identifier: "1", ...(name ? { name } : {}) }], ...change });
+    const summary = async (input: Item, ...items: Item[]) => {
+      answers = [() => page(items)];
+      return (await exec(input)).output.summary;
+    };
+    expect(await summary({ query: "wine", owner: "Example" }, owned("Example SA"), owned("Other SA"), owned(null)))
+      .toContain("EUIPO counts 3 matching trade marks; all are shown. In 2 of the 3 shown, the name or the owner's name as published does not hold the text searched; EUIPO counts them as matches.");
+    expect(await summary({ query: "wine" }, mark(), named("Vin"))).toContain("In 1 of the 2 shown, the name as published does not hold the text searched;");
+    expect(await summary({ query: "wine", owner: "Example" }, owned("Example SA"), owned("The Example Company"))).not.toContain("does not hold");
   });
 
   it("gives an owner's name where EUIPO gives one, and passes on no representative", async () => {
@@ -257,11 +300,17 @@ describe("[bad-input] refused before anything is sent, unbilled", () => {
     [{ owner: "Example" }, /only narrow a search by name/],
     [{ query: "dog", number: "000984401" }, /'number' must be sent alone/],
     [{ number: "000984401", status: "REGISTERED" }, /'number' must be sent alone/],
-    [{ number: "984401" }, /leading zeros: "000984401"/],
+    [{ number: "984401" }, /leading zeros: "000984401" for an EU trade mark, "W00984401" for an international registration\. They are different marks\./],
     [{ number: "W123" }, /9 digits .* or W, 8 digits and sometimes a last letter \(W00843427A\)/],
     [{ query: "\u8010\u514b" }, /Latin, Greek or Cyrillic/],
     [{ query: "Nike \u0646\u0627\u064a\u0643" }, /Latin, Greek or Cyrillic/],
     [{ query: "Route \u0666\u0666" }, /digits 0 to 9/],
+    [{ query: "Nike\ue000" }, /that Unicode does not define/],
+    [{ query: "Nike\u0378" }, /that Unicode does not define/],
+    [{ query: "dog", owner: "Nike\ue000" }, /that Unicode does not define/],
+    [{ query: "Nik\u0415" }, /each word uses one alphabet/],
+    [{ query: "Air \u039dike" }, /each word uses one alphabet/],
+    [{ query: "dog", owner: "Nik\u0415 GmbH" }, /each word uses one alphabet/],
     [{ query: "Nike\u00ae" }, /without signs such as/],
     [{ query: "Nike\u2122" }, /without signs such as/],
     [{ query: "Ni\uff0ake" }, /without an asterisk/],
@@ -416,9 +465,9 @@ describe("the login", () => {
     expect(logins).toHaveLength(1);
   });
 
-  it("a refused login is ours, and is not tried again for five minutes", async () => {
+  it.each([400, 401, 403])("a refused login (%i) is ours, and is not tried again for five minutes", async (status) => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    loginAnswers = [() => json({ error: "invalid_client" }, 401), tokenReply("placeholder-token-1")];
+    loginAnswers = [() => json({ error: "invalid_client" }, status), tokenReply("placeholder-token-1")];
     for (let i = 0; i < 3; i++) expect(outcomeFromError(await thrown(exec({ query: "wine" })))).toMatchObject(ours);
     expect([logins.length, requests.length]).toEqual([1, 0]);
     vi.setSystemTime(Date.now() + 5 * 60_000 + 1);

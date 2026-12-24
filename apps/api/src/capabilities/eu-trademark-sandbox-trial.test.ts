@@ -3,6 +3,7 @@
  * workflow, against an invented register: what counts as a pass, and what may
  * reach a public Actions log.
  */
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -18,7 +19,7 @@ const mark = (applicationNumber: string, verbalElement: string, applicationDate:
   applicants: [{ office: "EM", identifier: "PRIVATE-1516", name: OWNER }], ...change,
 });
 const REGISTER = [
-  mark("018000003", "Hot Dog PRIVATE", "2024-03-03", { niceClasses: [30] }),
+  mark("018000003", "Hot Dog PRIVATE", "2024-03-03", { niceClasses: [30], applicants: [{ office: "EM", identifier: "PRIVATE-2", name: "PRIVATE Kennel SA" }] }),
   mark("018000002", "Dog", "2023-02-02", { status: "EXPIRED" }),
   mark("018000001", "White wine PRIVATE", "2022-01-01"),
   mark("000984401", "White wine", "1997-02-10"),
@@ -65,6 +66,8 @@ beforeEach(() => {
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
+const q = (name: string) => `wordMarkSpecification.verbalElement==${name}`;
+
 describe("the verdict", () => {
   it("passes when the register behaves as the tool expects, and prints nothing from a record", async () => {
     const r = await trial((url) => page(url, register(query(url))));
@@ -84,7 +87,17 @@ describe("the verdict", () => {
     expect(r.text).not.toContain("DONE");
   });
 
+  /** A good register, except that this one search answers with these records. */
+  const but = (search: string, rows: typeof REGISTER) => (url: string) => page(url, query(url) === search ? rows : register(query(url)));
   it.each([
+    ["part of a name with a space finds nothing", but(q('"*hite win*"'), []), /^FAIL {2}White wine is found by a part with a space/m],
+    ["part of a name with a space finds fewer", but(q('"*hite win*"'), REGISTER.slice(3)), /^FAIL {2}White wine is found by a part with a space/m],
+    ["contains finds fewer than exact", but(q('"White wine"'), REGISTER.slice(2).concat(REGISTER[3]).map((m) => ({ ...m, wordMarkSpecification: { verbalElement: "White wine" } }))), /^FAIL {2}White wine is found with contains, no fewer than exact/m],
+    ["the wildcard inside quotes finds some, but fewer", but(q('"*Dog*"'), REGISTER.slice(1, 2)), /^FAIL {2}a wildcard inside quotes counts the same/m],
+    ["White wine as two words finds fewer", but(`${q("*White*")} and ${q("*wine*")}`, REGISTER.slice(3)), /^FAIL {2}White wine as two words/m],
+    ["class and status find nothing", but(`${q('"*White wine*"')} and niceClasses=all=(33) and status==REGISTERED`, []), /^FAIL {2}White wine is found by class 33 and status/m],
+    ["class and status are not applied", but(`${q('"*White wine*"')} and niceClasses=all=(33) and status==REGISTERED`, [mark("018000009", "White wine", "2020-01-01", { niceClasses: [9] })]), /^FAIL {2}White wine is found by class 33 and status/m],
+    ["the owner is ignored", (url: string) => page(url, register(query(url).replace(/ and applicants\.name==.*/, ""))), /^FAIL {2}a trade mark is found by its owner, and nobody else's is/m],
     ["the published number is not found", (url: string) => page(url, query(url).startsWith("applicationNumber") ? [] : register(query(url))), /^FAIL {2}the published number/m],
     ["a wildcard inside quotes is read as a plain asterisk", (url: string) => page(url, register(query(url), { literal: true })), /^FAIL {2}White wine is found with contains[^]*^FAIL {2}a wildcard inside quotes/m],
     ["case matters", (url: string) => page(url, register(query(url), { fold: (s) => s })), /^FAIL {2}lower case counts the same/m],
@@ -98,11 +111,64 @@ describe("the verdict", () => {
     expect(r.code).toBe(1);
   });
 
-  it("says that the owner search is not proven when no record names its owner", async () => {
-    const r = await trial((url) => page(url, register(query(url)).map((m) => ({ ...m, applicants: [{ office: "EM", identifier: "1516" }] }))));
+  it.each([
+    ["no record names its owner", [{ office: "EM", identifier: "1516" }]],
+    ["every record names the same owner, so an ignored owner would not show", [{ office: "EM", identifier: "1516", name: OWNER }]],
+  ])("says that the owner search is not proven when %s", async (_what, applicants) => {
+    const r = await trial((url) => page(url, register(query(url)).map((m) => ({ ...m, applicants }))));
+    expect(r.text).not.toContain("PRIVATE");
     expect(r.text).toMatch(/NOT PROVEN: the search by owner\.\nDONE: every check passed, except what is not proven\.$/);
     expect(r.code).toBe(0);
   });
+});
+
+describe("the comparison of accents and apostrophes", () => {
+  const cafes = [mark("018000005", "Caf\u00e9 PRIVATE", "2021-01-01"), mark("018000006", "Cafe PRIVATE", "2021-01-01")];
+  it.each([
+    ["tells them apart", "different counts", (wanted: string) => cafes.filter((m) => m.wordMarkSpecification.verbalElement.toLowerCase().includes(wanted)).slice(0, wanted === "cafe" ? 1 : 0)],
+    ["does not", "the same count", () => cafes],
+    ["holds neither", "0 for both, so nothing learned", () => []],
+  ])("a register that %s: %s", async (_what, said, find) => {
+    const r = await trial((url) => {
+      const wanted = /"\*(caf[e\u00e9])\*"$/.exec(query(url))?.[1];
+      return page(url, wanted ? find(wanted) : register(query(url)));
+    });
+    expect(r.text).toContain(`INFO  with and without an accent: ${said}`);
+    expect(r.code).toBe(0);
+  });
+
+  it("asks for the curly apostrophe as it stands, though the tool would send a straight one", async () => {
+    const r = await trial((url) => page(url, register(query(url))));
+    expect(r.sent.map((u) => new URL(u).searchParams.get("query") ?? "").filter((s) => /d.or/.test(s))).toEqual(["'", "\u2019"].map((sign) => q(`"*d${sign}or*"`)));
+  });
+});
+
+describe("a public log", () => {
+  it("shows nothing of an error that nobody foresaw", async () => {
+    const r = await trial(() => ({ status: 200, get ok() { throw new Error("PRIVATE cause"); } }) as unknown as Response);
+    expect(r.text).toContain("number 000984401: SEARCH ANSWERED, NOT USABLE, HTTP 200, error code unexpected\n");
+    expect(r.text).not.toContain("PRIVATE");
+    expect(r.code).toBe(1);
+  });
+
+  // The command as the workflow runs it, without keys, so that nothing is sent.
+  const script = resolve(import.meta.dirname, "../../../../.github/scripts/euipo-sandbox-trial.mjs");
+  const command = (...preload: string[]) => spawnSync(process.execPath, ["--import", "tsx", ...preload.flatMap((code) => ["--import", `data:text/javascript,${encodeURIComponent(code)}`]), script], {
+    encoding: "utf8", timeout: 60_000, env: { LOG_LEVEL: "silent", EUIPO_ENVIRONMENT: "sandbox" },
+  });
+  it("a trial that cannot start ends the run as failed", () => {
+    const r = command();
+    expect(r.stdout).toContain("STOPPED: NOT SENT");
+    expect(r.stdout).toContain("EUIPO_CLIENT_ID is not set");
+    expect(r.status).toBe(1);
+  }, 60_000);
+
+  it("a crash of the script ends the run as failed, and says nothing about the cause", () => {
+    const r = command('const log = console.log; let first = true; console.log = (...a) => { if (first) { first = false; throw new Error("PRIVATE cause"); } log(...a); };');
+    expect(r.stdout).toBe("STOPPED: the script itself failed. Nothing about the cause is printed here.\n");
+    expect(r.stderr).not.toContain("PRIVATE");
+    expect(r.status).toBe(1);
+  }, 60_000);
 });
 
 describe("which step failed", () => {
@@ -135,12 +201,18 @@ describe("which step failed", () => {
   it("sends nothing without the keys, or outside the sandbox", async () => {
     vi.stubEnv("EUIPO_CLIENT_SECRET", "");
     const noKey = await trial((url) => page(url, []));
-    expect(noKey.text).toContain("NOT SENT (a key is not set in the environment euipo-sandbox)");
+    expect(noKey.text).toContain("NOT SENT (a key is not set in the environment euipo-sandbox, or the client ID holds a space or a line break)");
+    expect(noKey.text).toContain("EUIPO_CLIENT_SECRET is not set");
     vi.stubEnv("EUIPO_CLIENT_SECRET", "PRIVATE-client-secret");
+    vi.stubEnv("EUIPO_CLIENT_ID", "PRIVATE client id");
+    const space = await trial((url) => page(url, []));
+    expect(space.text).toContain("EUIPO_CLIENT_ID cannot be sent as a header");
+    expect(space.text).not.toContain("PRIVATE");
+    vi.stubEnv("EUIPO_CLIENT_ID", "PRIVATE-client-id");
     vi.stubEnv("EUIPO_ENVIRONMENT", "production");
     const live = await trial((url) => page(url, []));
     expect(live.text).toContain("this trial is for the sandbox only");
-    for (const r of [noKey, live]) expect(r).toMatchObject({ code: 1, sent: [] });
+    for (const r of [noKey, space, live]) expect(r).toMatchObject({ code: 1, sent: [] });
   });
 });
 

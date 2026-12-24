@@ -8,7 +8,7 @@ import { readSearch, searchEuTrademarks } from "./lib/eu-trademark.js";
  *
  * EUIPO's sandbox holds sample records, so a call that comes through the tool is
  * refused unbilled while EUIPO_ENVIRONMENT is not production. The sandbox is tried
- * with the "EUIPO sandbox trial" workflow (.github/scripts/euipo-sandbox-trial.ts).
+ * with the "EUIPO sandbox trial" workflow (.github/scripts/euipo-sandbox-trial.mjs).
  */
 registerCapability("eu-trademark-search", async (input: CapabilityInput) => {
   readSearch(input);
