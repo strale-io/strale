@@ -11,3 +11,5 @@ Intent: have a notice period ready for the monthly limit on free calls, in case 
 **What an earlier account sees until then:** `free_calls` in answers and in `GET /v1/wallet/balance` has `limit_starts_at` and `note` in place of a count.
 
 **After 1 February 2027:** the exception has ended by itself. To remove it, delete `free-calls-notice-period.ts` and each line that then stops compiling, and the sentence in `docs/api-quickstart.md`.
+
+Receipts: `archive/receipts/2026-12-24-test-run-free-calls-notice-period-{fail-before,pass-after}.json` (before: the routes of PR 1333 as they are).
