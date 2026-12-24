@@ -55,6 +55,8 @@ const DE_COURT_RE = new RegExp(String.raw`^(?:(?:Amts|Register)gericht\s+(?:${DE
 
 const LEGAL_FORMS_ONLY_RE =
   /^(?:\s|[.,&+]|GmbH|gGmbH|mbH|UG|haftungsbeschränkt|\(haftungsbeschränkt\)|AG|KG|OHG|KGaA|SE|eG|e\.?\s?V\.?|e\.?\s?K\.?|Co\b|Ltd|Inc)+$/i;
+/** A longer text is not a number with a court or a name beside it. */
+const MAX_LENGTH = 200;
 const isName = (text: string) => (text.match(/\p{L}/gu)?.length ?? 0) >= 2 && !LEGAL_FORMS_ONLY_RE.test(text) &&
   !/(?:Amts|Register)gericht/i.test(text);
 
@@ -70,6 +72,7 @@ interface GermanNumber {
 
 /** Reads a German register number that has a court, a company name or nothing beside it. */
 export function germanNumberIn(typed: string): GermanNumber | null {
+  if (typed.length > MAX_LENGTH) return null;
   const groups = DE_NUMBER_IN_TEXT_RE.exec(tidy(typed))?.groups;
   if (!groups) return null;
   const { before = "", letter = "", gap = "" } = groups;
@@ -155,6 +158,7 @@ const tidy = (typed: string) => typed.normalize("NFKC").replace(/[\u2010-\u2015\
  * @param register slug of the tool the text was sent to
  */
 export function isRegisterOrTaxNumber(register: string, typed: string): boolean {
+  if (typed.length > MAX_LENGTH) return false;
   const country = COUNTRY_OF[register] ?? "";
   return withoutLabels(tidy(typed)).some((text) => {
     // Digits alone: a CRO, CIK, EHRAID, corporation or tax number. A short one

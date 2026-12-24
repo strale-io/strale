@@ -327,7 +327,7 @@ describeMaybe("a bundle whose register gives no name", () => {
 
   it.each([
     ["de", "SC123456"], ["de", "FN 93363 z, Handelsgericht Wien"], ["de", "HRB Nr. 12345"], ["de", "München HRB 12345"], ["at", "HRB 12345"],
-    ["us", "UEN197200078R"], ["ie", "Reg. No. 249885"],
+    ["us", "UEN197200078R"], ["ie", "Reg. No. 249885"], ["de", "VR 12345"], ["at", "FN 93363"],
   ])("another written form, or another country's number, is not screened: %s, %s", async (country, typed) => {
     const product = productOf("kyb-essentials", country);
     await seed(product, { "sanctions-check": CLEAN });

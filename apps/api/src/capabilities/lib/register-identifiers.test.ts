@@ -63,6 +63,13 @@ describe("isRegisterOrTaxNumber", () => {
     }
   });
 
+  it("reads a long text as a name, also when it starts with a number", () => {
+    const text = `HRB 12345, ${"Beispiel ".repeat(30)}`;
+    expect(isRegisterOrTaxNumber("german-company-data", text)).toBe(false);
+    expect(germanNumberIn(text)).toBeNull();
+    expect(isRegisterOrTaxNumber("us-company-data", "1".repeat(201))).toBe(false);
+  });
+
   it("reads dashes and full-width digits typed in another form", () => {
     expect(isRegisterOrTaxNumber("swiss-company-data", "CHE–123.456.789")).toBe(true);
     expect(isRegisterOrTaxNumber("singapore-company-data", "１９７２０００７８Ｒ")).toBe(true);
