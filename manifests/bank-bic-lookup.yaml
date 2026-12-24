@@ -65,7 +65,7 @@ output_schema:
     error:
       type: string
       description: Why the BIC is not valid. Absent when it is valid
-data_source: "Built-in table of large banks' BICs, checked against GLEIF's BIC-to-LEI file, and ISO 3166 country codes (not the SWIFT BIC directory)"
+data_source: "Built-in table of major-bank BIC prefixes and ISO 3166 country codes (not the SWIFT BIC directory)"
 data_source_type: computed
 transparency_tag: algorithmic
 freshness_category: computed
