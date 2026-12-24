@@ -296,6 +296,33 @@ describe("the copy of the register", () => {
     expect(calls).toHaveLength(4);
   });
 
+  it("[upstream-failure] logs a first reading that fails after its caller has gone, once", async () => {
+    vi.useRealTimers();
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"], now: NOW });
+    let fail!: () => void;
+    const gate = new Promise<void>((_, reject) => { fail = () => reject(new Error("socket closed")); });
+    serve(async () => { await gate; return json([]); });
+    const waiting = run({ manufacturer: "Acme" }).catch((e) => e);
+    await vi.advanceTimersByTimeAsync(11_100);
+    expect((await waiting).message).toContain("send the call again in a minute");
+    expect(logWarn).not.toHaveBeenCalled();
+    fail();
+    await until(() => logWarn.mock.calls.length > 0);
+    expect(logWarn.mock.calls).toEqual([["cpsc-register-read-failed", expect.any(String), { err: expect.stringContaining("could not be read"), copy_in_use: null }]]);
+  });
+
+  it("leaves a recall without a date out of every date range, and says when its copy was read", async () => {
+    serve((url) => json([...between(url, SMALL), ...(url.includes("RecallDateEnd") ? [] : [{ ...SMALL[0], RecallID: 20_000, RecallDate: null, Title: "Acme Recalls Undated Lamp" }])]));
+    const search = getExecutor("us-product-recall-search")!;
+    at(2 * HOUR);
+    expect((await run({ query: "undated" })).recalls[0]).toMatchObject({ recall_id: 20_000, recall_date: null });
+    at(5 * HOUR);
+    expect((await run({ query: "undated", date_to: "2026-12-01" })).total_matches).toBe(0);
+    expect((await run({ query: "undated", date_from: "1950-01-01" })).total_matches).toBe(0);
+    // When the source was asked, not when the caller was answered.
+    expect((await search({ query: "undated" })).provenance.fetched_at).toBe("2026-12-24T10:00:00.000Z");
+  });
+
   it("is refreshed after 12 hours without making the caller wait", async () => {
     await run({ query: "item" });
     const longer = small(10_001);
@@ -313,7 +340,7 @@ describe("the copy of the register", () => {
     at(13 * HOUR);
     expect((await run({ query: "item" })).total_matches).toBe(10_000);
     await until(() => logWarn.mock.calls.length === 1);
-    expect(logWarn.mock.calls[0]).toEqual(["cpsc-register-refresh-failed", expect.any(String), { err: expect.stringContaining("HTTP 503"), read_at: "2026-12-24T08:00:00.000Z" }]);
+    expect(logWarn.mock.calls[0]).toEqual(["cpsc-register-read-failed", expect.any(String), { err: expect.stringContaining("HTTP 503"), copy_in_use: "2026-12-24T08:00:00.000Z" }]);
     // Not again with every call, but after ten minutes.
     at(13 * HOUR + 5 * 60_000);
     await run({ query: "item" });

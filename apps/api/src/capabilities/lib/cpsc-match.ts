@@ -104,7 +104,7 @@ function find(full: string[], short: Map<string, Weight>, recalls: Recall[], sho
     const compare = (company: CompanyName, place: string, listed: string | null, text: string | null) => {
       const exact = meets(full, company.full);
       if (exact) return found("company", exact, place, listed);
-      const similar = meets(full, company.shorter) ?? meets(known, company.full) ?? meets(telling, company.shorter)  ?? (text === null ? undefined : heldBy(text));
+      const similar = meets(full, company.shorter) ?? meets(known, company.full) ?? meets(telling, company.shorter) ?? (text === null ? undefined : heldBy(text));
       if (similar) found("similar_name", similar, place, listed);
     };
     for (const p of r.parties) compare(p.company, p.role, p.name, p.text);

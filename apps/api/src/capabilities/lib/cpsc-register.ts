@@ -168,9 +168,14 @@ async function load(): Promise<Register> {
   }
 }
 
-/** One reading at a time, shared by every call that needs it. */
+/** One reading at a time, shared by every call that needs it. A failure is logged here, because the callers may have stopped waiting. */
 function reload(): Promise<Register> {
-  loading ??= load().then((fresh) => (register = fresh)).finally(() => { loading = null; });
+  if (!loading) {
+    loading = load().then((fresh) => (register = fresh)).finally(() => { loading = null; });
+    loading.catch((err) => logWarn("cpsc-register-read-failed", "The CPSC register could not be read; a copy in use stays until it is 48 hours old", {
+      err: err instanceof Error ? err.message : String(err), copy_in_use: register && new Date(register.readAt).toISOString(),
+    }));
+  }
   return loading;
 }
 
@@ -179,20 +184,16 @@ export async function getRegister(): Promise<Register> {
   if (register && now - register.readAt < TOO_OLD_MS) {
     if (now - register.readAt > REFRESH_AFTER_MS && now - triedAt > RETRY_AFTER_MS) {
       triedAt = now;
-      reload().catch((err) => logWarn("cpsc-register-refresh-failed", "The CPSC register could not be refreshed; the copy in use stays until it is 48 hours old", {
-        err: err instanceof Error ? err.message : String(err), read_at: new Date(register!.readAt).toISOString(),
-      }));
+      void reload();
     }
     return register;
   }
-  const reading = reload();
-  reading.catch(() => {}); // The wait below can end first.
   let timer: NodeJS.Timeout | undefined;
   const patience = new Promise<never>((_, reject) => {
     // Not retried within the call: a second wait would not fit in its time.
     timer = setTimeout(() => reject(new UpstreamUnavailableError(SOURCE, "its register is still being read; send the call again in a minute", { retryable: false })), WAIT_MS);
   });
-  return Promise.race([reading, patience]).finally(() => clearTimeout(timer));
+  return Promise.race([reload(), patience]).finally(() => clearTimeout(timer));
 }
 
 /** For tests: forget the copy. */

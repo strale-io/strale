@@ -1728,6 +1728,17 @@
         "startup_migration_ledger.rows_affected"
       ],
       "sha256": "3aca685dbce000f715d8b11c99ea2836bd7c8520808ceaa5d87ae41f86943e50"
+    },
+    {
+      "id": "M135",
+      "function": "runMigration0195_recallSearchReadsACopy",
+      "title": "Recall Search Reads A Copy",
+      "added": "2026-12-24",
+      "columns_written": [
+        "capabilities.data_update_cycle_days",
+        "capabilities.freshness_category"
+      ],
+      "sha256": "b909ff0ffdd23ddb407e3ac29d4c9ef7f44649c3b6df3c9609f9a45261293721"
     }
   ],
   "known_overlaps": [
