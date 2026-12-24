@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import type { PGlite } from "@electric-sql/pglite";
 import { realSchemaDb, recordingExecutor } from "../test-helpers/real-schema-pglite.js";
 import { createAccountNoticeRoute } from "../routes/internal-account-notice.js";
-import { runMigration0199_accountNotices } from "../startup-migrations/blocks/0199-account-notices.js";
+import { runMigration0200_accountNotices } from "../startup-migrations/blocks/0200-account-notices.js";
 import {
   NOTICE, PACE_MS, PETTER, RESERVE, confirmationCode, figures, parseCutoff, parseText, sendNotice, sendTest,
   type Deps, type MailAnswer, type Message,
@@ -307,15 +307,15 @@ it("logs no address, no account id and no text, also when a send fails", async (
   for (const secret of [...ids, "customer.test", "approved text", PETTER]) expect(lines.join("\n")).not.toContain(secret);
 });
 
-it("block 0199 creates the same table as the schema, and can run twice", async () => {
+it("block 0200 creates the same table as the schema, and can run twice", async () => {
   await db.exec("TRUNCATE users CASCADE");
   const shape = async () => (await db.query(
     `SELECT column_name, data_type, character_maximum_length, is_nullable FROM information_schema.columns WHERE table_name = 'account_notices' ORDER BY column_name`)).rows;
   const fromSchema = await shape();
   await db.exec("DROP TABLE account_notices");
   const { tx } = recordingExecutor(db);
-  await runMigration0199_accountNotices(tx);
-  await runMigration0199_accountNotices(tx);
+  await runMigration0200_accountNotices(tx);
+  await runMigration0200_accountNotices(tx);
   expect(await shape()).toEqual(fromSchema);
   await addUser("one@customer.test", "2026-01-01T00:00:00Z");
   const insert = `INSERT INTO account_notices (notice, user_id, text_sha256, attempted_at) SELECT '${NOTICE}', id, 'x', now() FROM users`;
