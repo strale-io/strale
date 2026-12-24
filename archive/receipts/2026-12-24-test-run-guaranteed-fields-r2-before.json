@@ -1,0 +1,758 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "b71ba3947ab90a0806b44d55844534b2d4474158"
+  },
+  "at": "2026-12-24T08:23:52.763Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/uptime-g2-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 55,
+    "numPassedTests": 43,
+    "numFailedTests": 12,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798100518604,
+    "success": false
+  },
+  "topic": "guaranteed-fields-r2-before",
+  "raw": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 55,
+    "numPassedTests": 43,
+    "numFailedTests": 12,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798100518604,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid age-verify: not a date",
+            "status": "passed",
+            "title": "age-verify: not a date",
+            "duration": 80.43938600000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid age-verify: a birth after the reference date",
+            "status": "passed",
+            "title": "age-verify: a birth after the reference date",
+            "duration": 33.65789399999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid container-track: not a container number",
+            "status": "passed",
+            "title": "container-track: not a container number",
+            "duration": 13.316329000000223,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid container-track: a number without its last digit",
+            "status": "passed",
+            "title": "container-track: a number without its last digit",
+            "duration": 3.9800210000003062,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid cz-bank-account-validate: not an account",
+            "status": "passed",
+            "title": "cz-bank-account-validate: not an account",
+            "duration": 12.695252000000437,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid cz-birth-number-validate: not a birth number",
+            "status": "passed",
+            "title": "cz-birth-number-validate: not a birth number",
+            "duration": 33.18718700000045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid cz-ico-validate: not a company number",
+            "status": "passed",
+            "title": "cz-ico-validate: not a company number",
+            "duration": 2.425180000000182,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid date-parse: not a date",
+            "status": "passed",
+            "title": "date-parse: not a date",
+            "duration": 15.813576999999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid email-reputation-score: not an address",
+            "status": "passed",
+            "title": "email-reputation-score: not an address",
+            "duration": 14.854049999999916,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid eori-validate: too long",
+            "status": "passed",
+            "title": "eori-validate: too long",
+            "duration": 11.158951000000343,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid eori-validate: no country letters",
+            "status": "passed",
+            "title": "eori-validate: no country letters",
+            "duration": 7.650019999999131,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid phone-normalize: not a number",
+            "status": "passed",
+            "title": "phone-normalize: not a number",
+            "duration": 11.488588999999592,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid phone-type-detect: a number the plan gives no type for",
+            "status": "passed",
+            "title": "phone-type-detect: a number the plan gives no type for",
+            "duration": 7.903363999999783,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid vat-format-validate: no country code",
+            "status": "passed",
+            "title": "vat-format-validate: no country code",
+            "duration": 18.684257000000798,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema age-verify {\"date_of_birth\":\"2010-01-01\",\"reference_date\":\"2026-01-02\"}",
+            "status": "passed",
+            "title": "age-verify {\"date_of_birth\":\"2010-01-01\",\"reference_date\":\"2026-01-02\"}",
+            "duration": 6.705445999999938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema credit-score-band {\"score\":750}",
+            "status": "passed",
+            "title": "credit-score-band {\"score\":750}",
+            "duration": 6.730601000000206,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema credit-score-band {\"score\":850}",
+            "status": "passed",
+            "title": "credit-score-band {\"score\":850}",
+            "duration": 5.980647999999746,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema cz-bank-account-validate {\"account\":\"123456/0100\"}",
+            "status": "passed",
+            "title": "cz-bank-account-validate {\"account\":\"123456/0100\"}",
+            "duration": 6.301332000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema cz-birth-number-validate {\"birth_number\":\"750519/0110\"}",
+            "status": "passed",
+            "title": "cz-birth-number-validate {\"birth_number\":\"750519/0110\"}",
+            "duration": 2.869840999999724,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema cz-ico-validate {\"ico\":\"177041\"}",
+            "status": "passed",
+            "title": "cz-ico-validate {\"ico\":\"177041\"}",
+            "duration": 8.398414999999659,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema date-parse {\"date_string\":\"4 March 2025\"}",
+            "status": "passed",
+            "title": "date-parse {\"date_string\":\"4 March 2025\"}",
+            "duration": 6.971597000000656,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema incoterms-explain {\"incoterm\":\"free on board\"}",
+            "status": "passed",
+            "title": "incoterms-explain {\"incoterm\":\"free on board\"}",
+            "duration": 3.7420419999998558,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema phone-type-detect {\"phone_number\":\"+18005551234\"}",
+            "status": "passed",
+            "title": "phone-type-detect {\"phone_number\":\"+18005551234\"}",
+            "duration": 8.574969000000237,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema vat-format-validate {\"vat_number\":\"SE12\"}",
+            "status": "passed",
+            "title": "vat-format-validate {\"vat_number\":\"SE12\"}",
+            "duration": 9.759801999999581,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema phone-normalize gives the type, and calls a number outside the plan not valid",
+            "status": "passed",
+            "title": "phone-normalize gives the type, and calls a number outside the plan not valid",
+            "duration": 24.176854000000276,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema the phone tools know the range of +46787908686, and agree that it is MOBILE",
+            "status": "failed",
+            "title": "the phone tools know the range of +46787908686, and agree that it is MOBILE",
+            "duration": 37.784560999999485,
+            "failureMessages": [
+              "AssertionError: expected { input: '+46787908686', …(8) } to match object { valid: true, type: 'MOBILE' }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:116:71\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema the phone tools know the range of +905567143443, and agree that it is MOBILE",
+            "status": "failed",
+            "title": "the phone tools know the range of +905567143443, and agree that it is MOBILE",
+            "duration": 16.197205000000395,
+            "failureMessages": [
+              "AssertionError: expected { input: '+905567143443', …(8) } to match object { valid: true, type: 'MOBILE' }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:116:71\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema the phone tools know the range of +923968424572, and agree that it is MOBILE",
+            "status": "failed",
+            "title": "the phone tools know the range of +923968424572, and agree that it is MOBILE",
+            "duration": 8.567277999999533,
+            "failureMessages": [
+              "AssertionError: expected { input: '+923968424572', …(8) } to match object { valid: true, type: 'MOBILE' }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:116:71\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema the phone tools know the range of +4768419845, and agree that it is FIXED_LINE",
+            "status": "failed",
+            "title": "the phone tools know the range of +4768419845, and agree that it is FIXED_LINE",
+            "duration": 27.695748000000094,
+            "failureMessages": [
+              "AssertionError: expected { input: '+4768419845', …(8) } to match object { valid: true, type: 'FIXED_LINE' }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:116:71\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema the phone tools know the range of +221791838839, and agree that it is MOBILE",
+            "status": "failed",
+            "title": "the phone tools know the range of +221791838839, and agree that it is MOBILE",
+            "duration": 20.9372429999994,
+            "failureMessages": [
+              "AssertionError: expected { input: '+221791838839', …(8) } to match object { valid: true, type: 'MOBILE' }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:116:71\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema the phone tools know the range of +5925103007, and agree that it is FIXED_LINE",
+            "status": "failed",
+            "title": "the phone tools know the range of +5925103007, and agree that it is FIXED_LINE",
+            "duration": 3.0527200000005905,
+            "failureMessages": [
+              "AssertionError: expected { input: '+5925103007', …(8) } to match object { valid: true, type: 'FIXED_LINE' }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:116:71\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema phone-validate and phone-normalize agree on +46999999999",
+            "status": "failed",
+            "title": "phone-validate and phone-normalize agree on +46999999999",
+            "duration": 12.022406999999475,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(9) } to match object { valid: false, phone_type: 'unknown' }\n(8 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:123:70\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema phone-validate and phone-normalize agree on +46701234567",
+            "status": "failed",
+            "title": "phone-validate and phone-normalize agree on +46701234567",
+            "duration": 7.091921999999613,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(9) } to match object { valid: true, phone_type: 'MOBILE' }\n(8 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:123:70\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema phone-validate and phone-normalize agree on +18005551234",
+            "status": "passed",
+            "title": "phone-validate and phone-normalize agree on +18005551234",
+            "duration": 6.836108999999851,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema phone-validate and phone-normalize agree on +4612345",
+            "status": "passed",
+            "title": "phone-validate and phone-normalize agree on +4612345",
+            "duration": 27.038566999999603,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input without a verdict is refused, unbilled"
+            ],
+            "fullName": "input without a verdict is refused, unbilled credit-score-band {\"score\":700,\"system\":\"schufa\"}",
+            "status": "passed",
+            "title": "credit-score-band {\"score\":700,\"system\":\"schufa\"}",
+            "duration": 1.2000420000003942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input without a verdict is refused, unbilled"
+            ],
+            "fullName": "input without a verdict is refused, unbilled credit-score-band {\"score\":700,\"system\":\"constructor\"}",
+            "status": "passed",
+            "title": "credit-score-band {\"score\":700,\"system\":\"constructor\"}",
+            "duration": 10.862057999999706,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input without a verdict is refused, unbilled"
+            ],
+            "fullName": "input without a verdict is refused, unbilled credit-score-band {\"score\":739.5}",
+            "status": "failed",
+            "title": "credit-score-band {\"score\":739.5}",
+            "duration": 1.2792549999994662,
+            "failureMessages": [
+              "AssertionError: expected 'Cannot read properties of undefined (…' to match /^'score' must be a whole number\\.$/\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:141:36\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input without a verdict is refused, unbilled"
+            ],
+            "fullName": "input without a verdict is refused, unbilled credit-score-band {\"score\":720.5}",
+            "status": "failed",
+            "title": "credit-score-band {\"score\":720.5}",
+            "duration": 17.628633000000264,
+            "failureMessages": [
+              "AssertionError: expected undefined to be an instance of Error\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:140:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input without a verdict is refused, unbilled"
+            ],
+            "fullName": "input without a verdict is refused, unbilled credit-score-band {\"score\":900}",
+            "status": "passed",
+            "title": "credit-score-band {\"score\":900}",
+            "duration": 0.6767999999992753,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input without a verdict is refused, unbilled"
+            ],
+            "fullName": "input without a verdict is refused, unbilled incoterms-explain {\"incoterm\":\"XYZ\"}",
+            "status": "passed",
+            "title": "incoterms-explain {\"incoterm\":\"XYZ\"}",
+            "duration": 0.49519899999995687,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input without a verdict is refused, unbilled"
+            ],
+            "fullName": "input without a verdict is refused, unbilled phone-type-detect {\"phone_number\":\"garbage\"}",
+            "status": "failed",
+            "title": "phone-type-detect {\"phone_number\":\"garbage\"}",
+            "duration": 0.7457780000004277,
+            "failureMessages": [
+              "AssertionError: expected undefined to be an instance of Error\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:140:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input without a verdict is refused, unbilled"
+            ],
+            "fullName": "input without a verdict is refused, unbilled phone-type-detect {\"phone_number\":\"0701234567\"}",
+            "status": "failed",
+            "title": "phone-type-detect {\"phone_number\":\"0701234567\"}",
+            "duration": 19.076616999999715,
+            "failureMessages": [
+              "AssertionError: expected undefined to be an instance of Error\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:140:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input without a verdict is refused, unbilled"
+            ],
+            "fullName": "input without a verdict is refused, unbilled vat-format-validate {\"vat_number\":\"XI123456789\"}",
+            "status": "passed",
+            "title": "vat-format-validate {\"vat_number\":\"XI123456789\"}",
+            "duration": 0.6269970000003013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the values a refusal names"
+            ],
+            "fullName": "the values a refusal names are all accepted",
+            "status": "passed",
+            "title": "are all accepted",
+            "duration": 303.8490959999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "flight-status"
+            ],
+            "fullName": "flight-status gives null for what the source leaves out",
+            "status": "passed",
+            "title": "gives null for what the source leaves out",
+            "duration": 14.914740000000165,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "flight-status"
+            ],
+            "fullName": "flight-status does not sell a flight status without a source",
+            "status": "passed",
+            "title": "does not sell a flight status without a source",
+            "duration": 18.23125699999946,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798100523551,
+        "endTime": 1798100524467.2312,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "phone-validate reserved fictional ranges"
+            ],
+            "fullName": "phone-validate reserved fictional ranges reports +13055550100 as invalid and explains why",
+            "status": "passed",
+            "title": "reports +13055550100 as invalid and explains why",
+            "duration": 29.53717800000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "phone-validate reserved fictional ranges"
+            ],
+            "fullName": "phone-validate reserved fictional ranges reports +13055550150 as invalid and explains why",
+            "status": "passed",
+            "title": "reports +13055550150 as invalid and explains why",
+            "duration": 1.077389999999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "phone-validate reserved fictional ranges"
+            ],
+            "fullName": "phone-validate reserved fictional ranges reports +13055550199 as invalid and explains why",
+            "status": "passed",
+            "title": "reports +13055550199 as invalid and explains why",
+            "duration": 0.3974029999999402,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "phone-validate reserved fictional ranges"
+            ],
+            "fullName": "phone-validate reserved fictional ranges does not apply the reserved-range rule to adjacent number +13055550099",
+            "status": "passed",
+            "title": "does not apply the reserved-range rule to adjacent number +13055550099",
+            "duration": 0.9842750000002525,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "phone-validate reserved fictional ranges"
+            ],
+            "fullName": "phone-validate reserved fictional ranges does not apply the reserved-range rule to adjacent number +13055550200",
+            "status": "passed",
+            "title": "does not apply the reserved-range rule to adjacent number +13055550200",
+            "duration": 0.4462589999998272,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "phone-validate reserved fictional ranges"
+            ],
+            "fullName": "phone-validate reserved fictional ranges does not give the fictional reason to +15555550150, which is invalid for another cause",
+            "status": "passed",
+            "title": "does not give the fictional reason to +15555550150, which is invalid for another cause",
+            "duration": 29.29665100000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "phone-validate reserved fictional ranges"
+            ],
+            "fullName": "phone-validate reserved fictional ranges does not give the fictional reason to +10555550150, which is invalid for another cause",
+            "status": "passed",
+            "title": "does not give the fictional reason to +10555550150, which is invalid for another cause",
+            "duration": 0.5671810000003461,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "phone-validate reserved fictional ranges"
+            ],
+            "fullName": "phone-validate reserved fictional ranges leaves a non-NANP number unchanged",
+            "status": "passed",
+            "title": "leaves a non-NANP number unchanged",
+            "duration": 0.9494320000003427,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798100521063,
+        "endTime": 1798100521125.9495,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/phone-validate.test.ts"
+      }
+    ]
+  }
+}
