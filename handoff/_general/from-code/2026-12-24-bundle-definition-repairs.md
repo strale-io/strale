@@ -22,6 +22,7 @@ The HTTP log shows no successful purchase of any of the four since 24 November, 
 - **VAT text.** Nine KYB Complete and six KYB Essentials bundles said the VAT number is derived from the register when it never is, or have no VAT check. The text now says so.
 - **Manifests:** `email-validate` and `french-company-data` declare a field they return; `swiss-company-data` no longer declares a VAT number it never returns.
 - **Design study:** `design/brand-kit/quiet-material/opening` pins the hash of `email-validate.yaml`, so its manifest hash is updated. Its pages are unchanged; its browser check was run again and gave the same measurements.
+- **Zapier test snapshot:** `packages/zapier-strale/test/fixtures/schemas.json` follows the `email-validate` manifest. The package itself is unchanged; nothing to publish.
 - **Website:** `DATABASE_ONLY_BUNDLES` is gone from `apps/web/src/lib/off-sale.ts`.
 
 ## The guard (`apps/api/src/db/solution-catalogue.integrity.test.ts`)
