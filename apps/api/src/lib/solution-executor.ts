@@ -639,9 +639,10 @@ export async function executeSolution(
         }
 
         phase = "executor";
-        const result = await executeWithTransientRetry(executor, stepInput, {
+        const answer = await executeWithTransientRetry(executor, stepInput, {
           slug: step.capabilitySlug, capabilityType: fresh?.capabilityType,
         });
+        const result = { ...answer, output: bundleStepOutput(step.capabilitySlug, answer.output as Record<string, unknown>) };
         // Google round-2 report 07: a step that returns files cannot deliver
         // them inside a bundle (sync path, no job to attach them to). Same
         // guard /v1/do and x402 apply. Thrown into the catch below, which
@@ -651,10 +652,10 @@ export async function executeSolution(
         assertNoFilesOffAsyncPath(step.capabilitySlug, result.files);
         phase = "enrich";
         // Enrich company data outputs with derived fields (e.g., vat_number)
-        const output = bundleStepOutput(step.capabilitySlug, enrichCompanyOutput(
+        const output = enrichCompanyOutput(
           step.capabilitySlug,
           result.output as Record<string, unknown>,
-        ));
+        );
         // WP9 — the defect this package exists to close. A bundle writes ONE
         // transaction with `capability_id = NULL`, so before this line a
         // capability invoked only inside solutions produced no per-capability

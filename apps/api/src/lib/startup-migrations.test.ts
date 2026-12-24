@@ -143,6 +143,8 @@ const DELISTED_AFTER_0124 = new Set(["price-compare", "eu-trademark-search", "gd
 const NARROWED_AFTER_0124 = new Map([
   // PR #1017: backlink-check dropped its Common Crawl leg; "web archives" went with it.
   ["backlink-check", "Find possible backlinks to a domain from Google search results. Returns linking pages and available link details."],
+  // 2026-12-24: meta-extract also returns hreflang alternates and says which JSON-LD blocks do not parse.
+  ["meta-extract", "Read a page's metadata: title, Open Graph and Twitter tags, canonical, robots, feeds, hreflang alternates, and JSON-LD with parse errors."],
   // PR #1018: country-trade-data's totals fall back to embedded 2023 estimates, and its product and partner breakdown is always those estimates (review round 4, T2).
   ["country-trade-data", "Get a country's trade figures: World Bank totals where available, else 2023 estimates, plus 2023 product and partner estimates."],
   // PR #1205: polish-company-data never searched by company name; the claim went.
@@ -157,8 +159,6 @@ const NARROWED_AFTER_0124 = new Map([
   ["weather-lookup", "Get the current weather and a 7-day forecast for a place or coordinates, from MET Norway, the Norwegian Meteorological Institute."],
   // 2026-12-23: email-deliverability-check dropped Spamhaus and Barracuda (source terms); only SpamCop is asked.
   ["email-deliverability-check", "Score a domain's email deliverability from 0 to 100 from its SPF, DKIM, DMARC, mail servers and one public blocklist (SpamCop)."],
-  // 2026-12-24: meta-extract also returns hreflang alternates and says which JSON-LD blocks do not parse.
-  ["meta-extract", "Read a page's metadata: title, Open Graph and Twitter tags, canonical, robots, feeds, hreflang alternates, and JSON-LD with parse errors."],
 ]);
 
 const pinnedManifestDescription = (slug: string, description: string) =>
