@@ -421,21 +421,6 @@ datasets:
     evidence: "PR #963"
     review_days: 90
     note: "Corrected in PR #963. Each value's source is named in a comment next to it; a value that could not be confirmed is marked unverified there."
-  - id: token-count-model-info
-    harm: B
-    file: apps/api/src/capabilities/token-count.ts
-    symbol: MODEL_INFO
-    tools:
-      - token-count
-    active: true
-    holds: Context sizes and per-1K prices for 14 models
-    source: null
-    recheck_against: OpenAI, Anthropic, Google pricing pages
-    trigger: Monthly
-    as_of: null
-    review_days: 90
-    first_review_by: 2026-12-31
-    note: Prices for gpt-4o era models; no date, no test (unlike llm-cost-calculate)
   - id: marketplace-fee-calculate-amazon-referral-rates
     harm: B
     file: apps/api/src/capabilities/marketplace-fee-calculate.ts
@@ -516,6 +501,7 @@ datasets:
     symbol: PRICING
     tools:
       - llm-cost-calculate
+      - token-count
     active: true
     holds: USD per 1K tokens per model, context windows
     source: vendor pricing pages (PRICING_SOURCES)

@@ -1291,8 +1291,8 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── token-count ──
   { capabilitySlug: "token-count", category: "accuracy", severity: "info",
-    title: "Token counts use character-based heuristics and may vary 5-15% from the model's actual tokenizer",
-    limitationText: "Token counts are estimated using character-based heuristics — actual counts vary by 5-15% depending on the tokenizer",
+    title: "Token counts are estimates",
+    limitationText: "Tokens are estimated from the number of characters, with a rule of thumb for English text. Code and other languages can differ a lot from the model's own tokenizer",
     workaround: "For exact counts, use the model provider's official tokenizer (tiktoken for OpenAI, Anthropic's token counter)" },
 
   // ── tool-call-validate ──

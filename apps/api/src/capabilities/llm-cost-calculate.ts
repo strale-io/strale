@@ -21,7 +21,7 @@ const PRICING_SOURCES = {
   google: "https://ai.google.dev/gemini-api/docs/pricing",
 } as const;
 
-/** Last date every non-legacy row below was checked against its vendor page. */
+/** Last date every non-legacy row below was checked against its vendor page; a later row has its own checkedOn. */
 const PRICING_VERIFIED_ON = "2026-08-15";
 
 /** How long before the staleness test starts failing. */
@@ -37,6 +37,8 @@ interface ModelPrice {
   vendor: Vendor;
   /** Vendor lists it as retired; still priced so existing callers keep working. */
   retired?: true;
+  /** Set on a row added or checked after PRICING_VERIFIED_ON. */
+  checkedOn?: string;
   /** Carried from the Feb 2025 table and NOT re-verified in this pass. */
   unverified?: true;
 }
@@ -66,6 +68,13 @@ const PRICING: Record<string, ModelPrice> = {
   "gpt-3.5-turbo": { inputPer1K: 0.0005, outputPer1K: 0.0015, context: 16385, vendor: "openai" },
 
   // ── Anthropic ── (API model names; dotted spellings aliased below)
+  // Claude Haiku 5.5 is not listed: its price depends on the prompt's length.
+  "claude-fable-5-2": { inputPer1K: 0.008, outputPer1K: 0.04, context: 1000000, vendor: "anthropic", checkedOn: "2026-12-24" },
+  "claude-fable-5-1": { inputPer1K: 0.01, outputPer1K: 0.05, context: 1000000, vendor: "anthropic", checkedOn: "2026-12-24" },
+  "claude-opus-5-6": { inputPer1K: 0.004, outputPer1K: 0.02, context: 1000000, vendor: "anthropic", checkedOn: "2026-12-24" },
+  "claude-opus-5-5": { inputPer1K: 0.004, outputPer1K: 0.02, context: 1000000, vendor: "anthropic", checkedOn: "2026-12-24" },
+  "claude-sonnet-5-6": { inputPer1K: 0.002, outputPer1K: 0.01, context: 1000000, vendor: "anthropic", checkedOn: "2026-12-24" },
+  "claude-sonnet-5-5": { inputPer1K: 0.002, outputPer1K: 0.01, context: 1000000, vendor: "anthropic", checkedOn: "2026-12-24" },
   "claude-fable-5": { inputPer1K: 0.01, outputPer1K: 0.05, context: 1000000, vendor: "anthropic" },
   "claude-opus-5": { inputPer1K: 0.005, outputPer1K: 0.025, context: 1000000, vendor: "anthropic" },
   "claude-opus-4-8": { inputPer1K: 0.005, outputPer1K: 0.025, context: 1000000, vendor: "anthropic" },
@@ -113,6 +122,12 @@ const PRICING: Record<string, ModelPrice> = {
  * the caller who triggered this refresh used the API form, `claude-sonnet-4-5`.
  */
 const MODEL_ALIASES: Record<string, string> = {
+  "claude-fable-5.2": "claude-fable-5-2",
+  "claude-fable-5.1": "claude-fable-5-1",
+  "claude-opus-5.6": "claude-opus-5-6",
+  "claude-opus-5.5": "claude-opus-5-5",
+  "claude-sonnet-5.6": "claude-sonnet-5-6",
+  "claude-sonnet-5.5": "claude-sonnet-5-5",
   "claude-3.5-sonnet": "claude-sonnet-4-5",
   "claude-3.5-haiku": "claude-haiku-3-5",
   "claude-sonnet-4.5": "claude-sonnet-4-5",

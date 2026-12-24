@@ -18,13 +18,15 @@ input_schema:
       type: string
     model:
       type: string
-      description: gpt-4o, claude-3-haiku, etc.
+      description: Model name, such as gpt-4o or claude-opus-5-6. gpt-4o when left out
 output_schema:
   type: object
   example:
     model: gpt-4o
     text_length: 54
     token_count: 14
+    model_assumed: false
+    price_checked_on: "2026-08-15"
     model_recognized: true
     cost_per_1k_tokens: 0.0025
     estimated_cost_usd: 0.000035
@@ -34,12 +36,43 @@ output_schema:
   properties:
     token_count:
       type: integer
+      description: Estimate from the number of characters
     estimated_cost_usd:
-      type: number
+      type:
+        - number
+        - "null"
+      description: Cost of the text as input. Null when the model is not in the price table
     fits_context_window:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: Null when the model's context window is not known
     max_context_for_model:
+      type:
+        - integer
+        - "null"
+      description: Null when the model's context window is not known
+    cost_per_1k_tokens:
+      type:
+        - number
+        - "null"
+      description: Input price in USD. Null when the model is not in the price table
+    price_checked_on:
+      type:
+        - string
+        - "null"
+      description: Date the price was checked with the vendor. Null when it is not known or was not checked again
+    model:
+      type: string
+    model_recognized:
+      type: boolean
+    model_assumed:
+      type: boolean
+      description: True when no model was sent and gpt-4o was used
+    text_length:
       type: integer
+    chars_per_token_used:
+      type: number
 data_source: Algorithmic (tokenizer estimation, no external data)
 data_source_type: api
 transparency_tag: algorithmic
@@ -92,14 +125,26 @@ output_field_reliability:
   estimated_cost_usd: guaranteed
   fits_context_window: guaranteed
   max_context_for_model: guaranteed
+  cost_per_1k_tokens: guaranteed
+  price_checked_on: guaranteed
+  model: guaranteed
+  model_recognized: guaranteed
+  model_assumed: guaranteed
+  text_length: guaranteed
+  chars_per_token_used: guaranteed
 limitations:
-  - title: Estimated token counts can differ by 5–15%
+  - title: Token counts are estimates
     text: >-
-      Token counts are estimated using character-based heuristics — actual counts vary by 5-15% depending on the
-      tokenizer
+      Tokens are estimated from the number of characters, with a rule of thumb for English text. Code and other
+      languages can differ a lot from the model's own tokenizer
     category: accuracy
     severity: info
-    workaround: Use the target model provider’s official tokenizer for exact counts.
+    workaround: Use the model provider's own tokenizer for exact counts.
+  - title: Only listed models have a price
+    text: For a model outside the price table the count is returned, and cost and context window are null
+    category: coverage
+    severity: info
+    workaround: Send one of the model names that llm-cost-calculate supports
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
