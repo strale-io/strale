@@ -5,12 +5,15 @@
  * routes/do.account-free-calls.integration.test.ts.
  */
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import type { PGlite } from "@electric-sql/pglite";
 import { Hono } from "hono";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { realSchemaDb, recordingExecutor } from "../test-helpers/real-schema-pglite.js";
+import { EARLIER_ACCOUNTS_LIMITED_FROM, LIMIT_LIVE_AT, NOTICE_SENTENCE } from "./free-calls-notice-period.js";
 import {
   freeCalls,
+  freeCallsNotice,
   isMeteredFreeTool,
   priceAboveMaximum,
   readAccountFreeCalls,
@@ -99,6 +102,17 @@ describe("the counter", { timeout: 60_000 }, () => {
     expect(rows.map((r) => r.id).sort()).toEqual(dead.sort());
     expect(await reclaimInterruptedFreeCalls(rec.tx, user, now)).toBe(0);
   });
+});
+
+it("the notice period: accounts from before go-live, until their start date", () => {
+  const at = (iso: string, ms = 0) => new Date(Date.parse(iso) + ms);
+  const old = { createdAt: at(LIMIT_LIVE_AT, -1) };
+  expect(freeCallsNotice(old, at(EARLIER_ACCOUNTS_LIMITED_FROM, -1))).toMatchObject({ limit_starts_at: EARLIER_ACCOUNTS_LIMITED_FROM });
+  expect(freeCallsNotice(old, at(EARLIER_ACCOUNTS_LIMITED_FROM))).toBeNull();
+  expect(freeCallsNotice({ createdAt: at(LIMIT_LIVE_AT) }, at(LIMIT_LIVE_AT))).toBeNull();
+  expect(NOTICE_SENTENCE).toBe("For accounts created before 27 December 2026, the limit starts on 1 February 2027; until then their calls to free tools are not counted or charged.");
+  // The quickstart is prose, so it carries a copy.
+  expect(readFileSync(new URL("../../../../docs/api-quickstart.md", import.meta.url), "utf8")).toContain(NOTICE_SENTENCE);
 });
 
 describe("what a caller is told", () => {

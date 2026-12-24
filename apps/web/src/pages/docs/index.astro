@@ -8,7 +8,7 @@ import CodeBlock from "../../components/CodeBlock.astro";
 import artDocs from "../../assets/illustrations/developer-jobs.webp";
 import { getSiteData, tools as allTools, API_BASE } from "../../lib/site-data.ts";
 import { formatEur, json, plural } from "../../lib/format.ts";
-import { FREE_TIER_MONTHLY_LIMIT, MAX_PRICE_CAP_CENTS, MIN_TOPUP_CENTS } from "../../lib/code-facts.ts";
+import { FREE_CALLS_NOTICE, FREE_TIER_MONTHLY_LIMIT, MAX_PRICE_CAP_CENTS, MIN_TOPUP_CENTS } from "../../lib/code-facts.ts";
 import { API as API_HOST, API_PATHS } from "../../lib/machine-readable.ts";
 import { firstCallTool, firstCallSnippets, KEY_REQUESTS_PER_SECOND, IDEMPOTENCY_KEY_MAX, DEFAULT_TIMEOUT_SECONDS, MAX_TIMEOUT_SECONDS, PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS, COBALT_DEFAULT_TIMEOUT_SECONDS, COBALT_MIN_TIMEOUT_SECONDS, ASYNC_THRESHOLD_SECONDS, HOURLY_SPEND_CAP_CENTS } from "../../content/docs-facts.ts";
 
@@ -75,7 +75,7 @@ const toc = [
 
   <section id="first-call" aria-labelledby="first-call-title">
     <h2 id="first-call-title" class="t-section">Make your first call</h2>
-    <p class="t-body">The first call runs <a class="link" href={`/tools/${tool.slug}`}>{tool.name}</a>, a free tool. The API and MCP calls need no key. Without a key you get {FREE_TIER_MONTHLY_LIMIT} free calls a month per IP address, across all free tools. The SDK calls take an API key. With one, your account gets {FREE_TIER_MONTHLY_LIMIT} free calls a month, then each call costs the tool’s normal price.</p>
+    <p class="t-body">The first call runs <a class="link" href={`/tools/${tool.slug}`}>{tool.name}</a>, a free tool. The API and MCP calls need no key. Without a key you get {FREE_TIER_MONTHLY_LIMIT} free calls a month per IP address, across all free tools. The SDK calls take an API key. With one, your account gets {FREE_TIER_MONTHLY_LIMIT} free calls a month, then each call costs the tool’s normal price. {FREE_CALLS_NOTICE}</p>
     <CodeBlock id="first-call-code" title="First call" panels={snippets} />
     {output && <CodeBlock id="first-call-out" title={`${tool.name} output`} wrap panels={[{ label: "Output", lang: "json", code: json(output) }]} />}
     <p class="t-compact muted">The output above is the tool’s published example. A live call returns the same fields for your input. More free tools: <a class="link" href="/tools?free=1">free tools</a>. For a key, <a class="link" href="/signup">sign up</a>.</p>

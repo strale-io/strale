@@ -1,4 +1,5 @@
 import { STATIC_FACTS } from "./lib/platform-facts.js";
+import { NOTICE_SENTENCE } from "./lib/free-calls-notice-period.js";
 import { additionalPublicPaths } from "./openapi-public-paths.js";
 import {
   AUTO_TOPUP_MAX_AMOUNT_CENTS,
@@ -47,13 +48,15 @@ const errorSchema = {
 /** An account's free calls this month (lib/account-free-calls.ts FreeCalls). */
 const freeCallsSchema = (description: string) => ({
   type: "object" as const,
-  description,
-  required: ["monthly_limit", "used", "remaining", "resets_at"],
+  description: `${description} For an account in the notice period: \`limit_starts_at\` and \`note\` in place of \`used\`, \`remaining\` and \`resets_at\`.`,
+  required: ["monthly_limit"],
   properties: {
     monthly_limit: { type: "integer" as const, example: STATIC_FACTS.free_tier_monthly_limit },
     used: { type: "integer" as const },
     remaining: { type: "integer" as const },
     resets_at: { type: "string" as const, format: "date-time", description: "Start of the next calendar month (UTC)." },
+    limit_starts_at: { type: "string" as const, format: "date-time", description: NOTICE_SENTENCE },
+    note: { type: "string" as const },
   },
 });
 
@@ -478,7 +481,7 @@ export const openApiSpec = {
           "2. **Semantic matching**: Provide `task` as a natural language description — the system finds and executes the best matching capability.\n\n" +
           // No slug list here: it drifted (it named 5 when 11 were free).
           // GET /v1/platform/facts is the canonical list.
-          `Free-tier capabilities work without authentication, within ${STATIC_FACTS.free_tier_monthly_limit} calls per calendar month (UTC) per IP. The current list is \`capability_counts.free_tier_slugs\` in GET /v1/platform/facts; GET /v1/capabilities marks them \`is_free_tier: true\`. With an API key the allowance is ${STATIC_FACTS.free_tier_monthly_limit} calls per calendar month (UTC) per account, shared by all of them; a failed call does not count. After that a call costs the capability's list price if \`max_price_cents\` covers it, and is refused uncharged if not. \`free_calls\` shows what is left.\n\n` +
+          `Free-tier capabilities work without authentication, within ${STATIC_FACTS.free_tier_monthly_limit} calls per calendar month (UTC) per IP. The current list is \`capability_counts.free_tier_slugs\` in GET /v1/platform/facts; GET /v1/capabilities marks them \`is_free_tier: true\`. With an API key the allowance is ${STATIC_FACTS.free_tier_monthly_limit} calls per calendar month (UTC) per account, shared by all of them; a failed call does not count. After that a call costs the capability's list price if \`max_price_cents\` covers it, and is refused uncharged if not. \`free_calls\` shows what is left. ${NOTICE_SENTENCE}\n\n` +
           "For long-running capabilities (>10s), the answer is HTTP 202 with `result.status: \"executing\"`, `result.transaction_id` and `result.poll_url`; `meta.audit` carries the audit link. Poll `GET /v1/transactions/{id}` until `status` is `completed` or `failed`.\n\n" +
           "Supports `Idempotency-Key` header for safe retries.",
         security: [{ BearerAuth: [] }, {}],

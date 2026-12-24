@@ -8,7 +8,7 @@ import { getSiteData, toolBySlug, API_BASE } from "../../lib/site-data.ts";
 import { PACKAGES } from "../../lib/snippets.ts";
 import { NARROW_MCP_SERVERS, narrowMcpUrl } from "../../lib/machine-readable.ts";
 import { formatEur, json } from "../../lib/format.ts";
-import { FREE_TIER_MONTHLY_LIMIT } from "../../lib/code-facts.ts";
+import { FREE_CALLS_NOTICE, FREE_TIER_MONTHLY_LIMIT } from "../../lib/code-facts.ts";
 import { narrowServerSlugs, firstCallTool, MCP_DEFAULT_MAX_PRICE_CENTS, ASYNC_THRESHOLD_SECONDS } from "../../content/docs-facts.ts";
 
 const data = await getSiteData();
@@ -119,7 +119,7 @@ const toc = [
         <h3 class="t-subhead">Read the result</h3>
         <p class="t-body">{output ? <>The result carries the tool’s output, the price charged (<code>0</code> for a free call), the latency and the provenance. The tool’s published example:</> : <>The result carries the tool’s output, the price charged (<code>0</code> for a free call), the latency and the provenance.</>}</p>
         {output && <CodeBlock id="mcp-out" title="Output" wrap panels={[{ label: "Output", lang: "json", code: json(output) }]} />}
-        <p class="t-compact muted">Without a key, free tools allow {FREE_TIER_MONTHLY_LIMIT} calls a month per IP address across all free tools. With a key, your account gets {FREE_TIER_MONTHLY_LIMIT} free calls a month. After that a free tool costs its normal price. On the hosted server it then runs only when the call sets <code>max_price_cents</code>. The installed <code>{PACKAGES.mcp}</code> package sends a {formatEur(MCP_DEFAULT_MAX_PRICE_CENTS)} maximum with each call that sets none, so there free tools past the allowance are charged.</p>
+        <p class="t-compact muted">Without a key, free tools allow {FREE_TIER_MONTHLY_LIMIT} calls a month per IP address across all free tools. With a key, your account gets {FREE_TIER_MONTHLY_LIMIT} free calls a month. After that a free tool costs its normal price. On the hosted server it then runs only when the call sets <code>max_price_cents</code>. The installed <code>{PACKAGES.mcp}</code> package sends a {formatEur(MCP_DEFAULT_MAX_PRICE_CENTS)} maximum with each call that sets none, so there free tools past the allowance are charged. {FREE_CALLS_NOTICE}</p>
       </li>
     </ol>
   </section>

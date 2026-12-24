@@ -181,6 +181,8 @@ function buildUserRow(overrides: Record<string, unknown> = {}) {
     apiKeyHash: hashApiKey(TEST_API_KEY),
     keyPrefix: getKeyPrefix(TEST_API_KEY),
     maxSpendPerHourCents: null,
+    // Newer than the limit on free calls, so it holds at once.
+    createdAt: new Date("2027-01-01T00:00:00.000Z"),
     ...overrides,
   };
 }

@@ -11,6 +11,7 @@ import { recordDiscoveryHit } from "../lib/attribution.js";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { capabilities } from "../db/schema.js";
+import { NOTICE_SENTENCE } from "../lib/free-calls-notice-period.js";
 import { computePlatformFacts } from "../lib/platform-facts.js";
 import { logError } from "../lib/log.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
@@ -71,7 +72,7 @@ Pay with USDC on Base
 
 ${facts.capability_counts.free_tier_slugs.length} free tools: ${facts.capability_counts.free_tier_slugs.join(", ") || "none currently listed"}.
 Use POST /v1/do without an API key for eligible free tools, with ${facts.static.free_tier_monthly_limit} calls per calendar month (UTC) per IP and an hourly anti-abuse guard.
-With an API key the same number of calls a month is free per account, shared by all free tools. After that each call costs the tool's list price, only if max_price_cents covers it. Answers show what is left in free_calls.
+With an API key the same number of calls a month is free per account, shared by all free tools. After that each call costs the tool's list price, only if max_price_cents covers it. Answers show what is left in free_calls. ${NOTICE_SENTENCE}
 
 ## Discovery
 

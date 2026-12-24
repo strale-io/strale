@@ -7,7 +7,7 @@ import CodeBlock from "../../components/CodeBlock.astro";
 import { getSiteData, tools as allTools, API_BASE } from "../../lib/site-data.ts";
 import { solutionSnippets, toolSnippets, pyValue } from "../../lib/snippets.ts";
 import { formatEur, json } from "../../lib/format.ts";
-import { FREE_TIER_MONTHLY_LIMIT, MIN_TOPUP_CENTS } from "../../lib/code-facts.ts";
+import { FREE_CALLS_NOTICE, FREE_TIER_MONTHLY_LIMIT, MIN_TOPUP_CENTS } from "../../lib/code-facts.ts";
 import { firstCallTool, KEY_REQUESTS_PER_SECOND } from "../../content/docs-facts.ts";
 
 const data = await getSiteData();
@@ -109,7 +109,7 @@ const toc = [
       </li>
       <li>
         <h3 class="t-subhead">Add a key for more</h3>
-        <p class="t-body">With a key, <code>max_price_cents</code> is required, and your account gets {FREE_TIER_MONTHLY_LIMIT} free calls a month across all free tools. After that a call costs the tool’s normal price, and is refused uncharged if your maximum is lower. <code>free_calls</code> in the answer shows what is left. The same call with a key:</p>
+        <p class="t-body">With a key, <code>max_price_cents</code> is required, and your account gets {FREE_TIER_MONTHLY_LIMIT} free calls a month across all free tools. After that a call costs the tool’s normal price, and is refused uncharged if your maximum is lower. <code>free_calls</code> in the answer shows what is left. {FREE_CALLS_NOTICE} The same call with a key:</p>
         <CodeBlock id="api-key-call" title="With an API key" panels={[{ label: "curl", lang: "shell", code: withKey }]} />
       </li>
     </ol>

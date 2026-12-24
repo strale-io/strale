@@ -4,7 +4,7 @@
 
 These capabilities work without signup or authentication. The anonymous per-IP allowance resets each calendar month (UTC); read `static.free_tier_monthly_limit` from `GET https://api.strale.io/v1/platform/facts` for the current number. An hourly anti-abuse guard also applies.
 
-With an API key the same number of calls a month is free per account, shared by all free capabilities. After that each call costs the capability's price, and is refused uncharged if `max_price_cents` is lower. `free_calls` in the answer and in `GET /v1/wallet/balance` shows how many are left. A failed call does not count.
+With an API key the same number of calls a month is free per account, shared by all free capabilities. After that each call costs the capability's price, and is refused uncharged if `max_price_cents` is lower. `free_calls` in the answer and in `GET /v1/wallet/balance` shows how many are left. A failed call does not count. For accounts created before 27 December 2026, the limit starts on 1 February 2027; until then their calls to free tools are not counted or charged.
 
 ### Validate an email
 

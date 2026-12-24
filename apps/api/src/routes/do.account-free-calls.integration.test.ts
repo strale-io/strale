@@ -12,6 +12,7 @@ import { randomUUID } from "node:crypto";
 
 import { useTestDatabase } from "../test-support/integration-db.js";
 import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
+import { EARLIER_ACCOUNTS_LIMITED_FROM, LIMIT_LIVE_AT, NOTICE_TO_ACCOUNT } from "../lib/free-calls-notice-period.js";
 import { STATIC_FACTS } from "../lib/platform-facts.js";
 import {
   users,
@@ -131,6 +132,8 @@ describeMaybe("an account's monthly free calls", () => {
       apiKeyHash: hashApiKey(apiKey),
       keyPrefix: getKeyPrefix(apiKey),
       maxSpendPerHourCents: 500,
+      // A new account; the earlier ones have their own tests below.
+      createdAt: new Date(LIMIT_LIVE_AT),
     });
     const walletService = await import("../lib/wallet-service.js");
     const wallet = await db.transaction((tx) =>
@@ -195,6 +198,62 @@ describeMaybe("an account's monthly free calls", () => {
     const b = await call({ capability_slug: other });
     expect(b.body.free_calls).toMatchObject({ used: 2, remaining: LIMIT - 2 });
     expect(await balance()).toBe(START);
+  });
+
+  describe("an account created before the limit went live", () => {
+    const start = new Date(EARLIER_ACCOUNTS_LIMITED_FROM);
+    const created = (at: Date) => db.update(users).set({ createdAt: at }).where(eq(users.id, userId));
+    const notice = { monthly_limit: LIMIT, limit_starts_at: EARLIER_ACCOUNTS_LIMITED_FROM, note: NOTICE_TO_ACCOUNT };
+    const readBalance = async () => (await (await app.request("http://localhost/v1/wallet/balance", {
+      headers: { Authorization: `Bearer ${apiKey}` },
+    })).json()) as any;
+    beforeEach(() => created(new Date(Date.parse(LIMIT_LIVE_AT) - 1)));
+
+    it("is neither counted nor charged until its limit starts, and is told when that is", async () => {
+      setClock(new Date(start.getTime() - 1000));
+      await setUsed(LIMIT);
+      const ok = await call({ max_price_cents: PRICE });
+      expect(ok.status).toBe(200);
+      expect(ok.body.result.price_cents).toBe(0);
+      expect(ok.body.free_calls).toEqual(notice);
+      const failed = await call({ inputs: { fail: true } });
+      expect(failed.body.details.free_calls).toEqual(notice);
+      const dry = await call({ dry_run: true });
+      expect(dry.body).toMatchObject({ price_cents: 0, would_be_charged: false, free_calls: notice });
+      expect((await readBalance()).free_calls).toEqual(notice);
+      expect([await used(), await balance()]).toEqual([LIMIT, START]);
+      expect((await rows()).map((r) => r.priceCents)).toEqual([0, 0]);
+    });
+
+    it("has the limit from its start date, with nothing counted before it", async () => {
+      setClock(new Date(start.getTime() - 1000));
+      await call({});
+      vi.setSystemTime(start);
+      const first = await call({});
+      expect(first.body.free_calls).toMatchObject({ used: 1, remaining: LIMIT - 1 });
+      expect((await readBalance()).free_calls).toMatchObject({ used: 1 });
+      await setUsed(LIMIT);
+      expect((await call({ max_price_cents: 1 })).status).toBe(402);
+      expect(await balance()).toBe(START);
+      expect((await call({})).body.result.price_cents).toBe(PRICE);
+      expect(await balance()).toBe(START - PRICE);
+    });
+
+    it("an account created at go-live has the limit at once", async () => {
+      await created(new Date(LIMIT_LIVE_AT));
+      setClock(new Date(start.getTime() - 1000));
+      await setUsed(LIMIT);
+      expect((await readBalance()).free_calls).toMatchObject({ used: LIMIT, remaining: 0 });
+      expect((await call({})).body.result.price_cents).toBe(PRICE);
+    });
+
+    it("says nothing about a limit while the switch is off, and a paid tool costs its price", async () => {
+      setClock(new Date(start.getTime() - 1000));
+      expect((await call({ capability_slug: paid })).body).toMatchObject({ result: { price_cents: PRICE } });
+      vi.stubEnv("STRALE_ACCOUNT_FREE_CALL_LIMIT", "off");
+      expect((await call({})).body.free_calls).toBeUndefined();
+      expect((await readBalance()).free_calls).toBeUndefined();
+    });
   });
 
   it("a paid tool neither uses nor shows free calls", async () => {
