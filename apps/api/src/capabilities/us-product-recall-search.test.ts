@@ -279,6 +279,23 @@ describe("searching the real register", () => {
     }
   });
 
+  it.each([
+    ["Franklin, New Jersey", ""],
+    ["Franklin, New Mexico", ""],
+    ["Franklin, New Mexico USA", ""],
+    ["Franklin, Georgia", ""],
+    ["Franklin, San Juan, P.R.", "franklin"],
+    ["New Jersey", ""],
+    // A town can have the name of a country or a state.
+    ["Toro, Mexico, MO", "toro"],
+    ["Toro, New York, NY", "toro"],
+    ["Toro, P.R. China", "toro"],
+    ["Toro, South Korea", "toro"],
+  ])("reads the address in \"dba Qwzy, %s\"", (address, brand) => {
+    const { full } = readCompany(`Qwzx LLC dba Qwzy, ${address}`);
+    expect(full.filter((key) => !key.startsWith("qwz"))).toEqual(brand ? [brand] : []);
+  });
+
   it("takes no country behind a dba for a company, in its ISO name or the usual one", () => {
     const countries = [...ALL_ISO_IDENTIFIERS.map((c) => c.name).filter((n) => !/[,(]/.test(n)), "USA", "U.S.A.", "UK", "England", "Korea", "Holland", "Türkiye", "Macao", "P.R. China"];
     expect(countries.length).toBeGreaterThan(240);

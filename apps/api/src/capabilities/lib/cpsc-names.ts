@@ -119,12 +119,16 @@ const COUNTRIES = new Set([
   ..."us usa unitedstatesofamerica uk greatbritain england scotland wales northernireland korea republicofkorea holland thenetherlands czechia turkiye uae macao prchina".split(" "),
 ]);
 const isCountry = (text: string) => COUNTRIES.has(inOne(text));
-/** "Md.", "N.J.", "NY 10001", "NJ 08701 USA", "Utah", "Ontario Canada", and "CO", but not the "Co." of a company. */
-function isState(text: string): boolean {
-  const list = text.trim().split(/\s+/);
-  const country = list.findIndex((_, i) => i > 0 && isCountry(list.slice(i).join(" ")));
-  const area = (country > 0 ? list.slice(0, country) : list).join(" ").replace(/\s+\d{5}(?:-\d{4})?$/, "");
+/** "Md.", "N.J.", "NY 10001", "Ontario", and "CO", but not the "Co." of a company. */
+function isArea(text: string): boolean {
+  const area = text.trim().replace(/\s+\d{5}(?:-\d{4})?$/, "");
   return !/^(?:Co\.?|co\.|CO\.)$/.test(area) && (STATES.has(inOne(area)) || PROVINCES.has(inOne(area)));
+}
+/** Also with its country in one piece: "NJ 08701 USA". But "New Mexico" is no "New" in Mexico, and "P.R. China" is not Puerto Rico. */
+function isState(text: string): boolean {
+  if (isArea(text) || isCountry(text)) return isArea(text);
+  const list = text.trim().split(/\s+/);
+  return list.some((_, i) => i > 0 && isCountry(list.slice(i).join(" ")) && isArea(list.slice(0, i).join(" ")));
 }
 const isPlace = (text: string) => isState(text) || isCountry(text) || words(text.replace(/\./g, "")).every((w) => PLACES.has(w) || DESCRIPTIVE.has(w));
 
@@ -136,9 +140,9 @@ const isPlace = (text: string) => isState(text) || isCountry(text) || words(text
 function withoutAddress(text: string): string {
   const pieces = text.split(/\s*,\s*/).filter((p) => bare(p));
   const count = pieces.length;
-  let inState = false;
-  while (pieces.length > 1 && (isState(last(pieces)) || isCountry(last(pieces)))) inState = isState(pieces.pop()!) || inState;
-  if (pieces.length > 1 && inState) pieces.pop();
+  // From the end: the country, the state, and only before a state its town.
+  while (pieces.length > 1 && isCountry(last(pieces)) && !isState(last(pieces))) pieces.pop();
+  if (pieces.length > 1 && isState(last(pieces))) pieces.splice(Math.max(1, pieces.length - 2));
   return pieces.length < count ? pieces.join(", ") : text;
 }
 

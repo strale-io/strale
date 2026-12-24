@@ -180,10 +180,10 @@ limitations:
       Names are compared as whole words, without legal forms, addresses, capitals, accents and punctuation, and "&" as
       "and". Descriptive words at the end ("Industries", "Holdings", "USA") are also dropped for a shorter name, but only
       where a recall names a company by that shorter name ("Polaris Industries Inc." as "Polaris Industries" and
-      "Polaris"). Recalls of a company with exactly the name, or the name with an 's, come first and are counted by
-      themselves; longer or shorter names (one with a final s too, unless it is an 's), words in a title and sales texts follow, each counted apart. Two companies can share a name. Recalls filed
-      only under another brand, parent company, subsidiary or spelling are not found. An empty answer does not show that
-      a company has no recalls.
+      "Polaris"). Recalls of a company with exactly the name, or with it and an 's, come first and are counted by
+      themselves. Longer or shorter names (also one that only adds or lacks a final s), words in a title and sales texts
+      follow, each counted apart. Two companies can share a name. Recalls filed only under another brand, parent company,
+      subsidiary or spelling are not found. An empty answer does not show that a company has no recalls.
     category: accuracy
     severity: warning
     workaround: Read query.company_searched, matches_by_kind and company_match, and search each brand and related company by name
