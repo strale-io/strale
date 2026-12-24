@@ -17,6 +17,7 @@ import {
   pushRangesFor,
   readPushRefs,
   runChecks,
+  surveyBranches,
 } from "./handoff-check.mjs";
 
 const REGISTER = [
@@ -393,6 +394,37 @@ test("a checked-out branch with no commits beyond main is a note (fresh or fast-
     assert.ok(result.warnings.some((w) => /no commits beyond main/.test(w) && /git worktree remove/.test(w)), JSON.stringify(result));
     const own = await r.check(r.batch);
     assert.ok(own.warnings.some((w) => /has landed on main \(ancestor\)/.test(w)), JSON.stringify(own));
+  } finally { r.cleanup(); }
+});
+
+test("the branch survey never rules out a branch that git cherry calls landed", () => {
+  const r = makeRepo();
+  try {
+    const t = r.trunk;
+    const run = (args, { input } = {}) => execFileSync("git", args, { cwd: t, encoding: "utf8", input, stdio: ["pipe", "pipe", "pipe"] }).trim();
+    const branch = (name, file, text) => {
+      git(t, "checkout", "-q", "-b", name, "main");
+      writeFileSync(join(t, file), text);
+      commitAll(t, name);
+    };
+    branch("landed", "a file.md", "one\n");
+    branch("same-path", "a file.md", "different\n");
+    branch("other-path", "elsewhere.md", "one\n");
+    // An unlanded commit under a merge tip, which `git cherry` skips.
+    branch("side", "side.md", "side\n");
+    git(t, "checkout", "-q", "-b", "merge-tip", "landed");
+    git(t, "merge", "-q", "--no-ff", "-m", "merge", "side");
+    git(t, "checkout", "-q", "main");
+    writeFileSync(join(t, "main.md"), "moved\n");
+    commitAll(t, "main moved");
+    git(t, "cherry-pick", "landed");
+
+    const survey = surveyBranches(run, "main");
+    assert.deepEqual([...survey.merged].filter((n) => !n.includes("/")), ["main"]);
+    assert.ok(survey.merged.has("feat/x"));
+    assert.deepEqual([...survey.notEquivalent].sort(), ["other-path", "side"]);
+    assert.match(git(t, "cherry", "main", "landed"), /^- /);
+    assert.match(git(t, "cherry", "main", "same-path"), /^\+ /);
   } finally { r.cleanup(); }
 });
 

@@ -25,6 +25,7 @@
 // the lib computes now), and CLOSING_REVIEW_MUTATED (merge-base immutability
 // once recorded). It records no review and closes nothing by itself.
 import { execFileSync } from "node:child_process";
+import { readBlobs } from "./git-blobs.mjs";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, isAbsolute, resolve } from "node:path";
@@ -222,8 +223,10 @@ export function gitNativeClaims(root) {
   const ids = new Set();
   // The protocol headings moved to docs/governance/protocols/ (DEC-20261221-D).
   const protocolFiles = (gitQuiet(root, ["ls-files", "--", "docs/governance/protocols/*.md"]) ?? "").split(/\r?\n/).filter(Boolean);
-  for (const file of ["CLAUDE.md", "AGENTS.md", ...protocolFiles]) {
-    const text = gitQuiet(root, ["show", `:${file}`]) ?? "";
+  const files = ["CLAUDE.md", "AGENTS.md", ...protocolFiles];
+  const staged = readBlobs(root, files.map((file) => `:${file}`));
+  for (const file of files) {
+    const text = staged.get(`:${file}`) ?? "";
     for (const line of text.split(/\r?\n/)) {
       if (!/^#{1,6}\s/.test(line)) continue;
       for (const m of line.matchAll(/Protocol\s*\((DEC-[0-9]{8}-[A-Za-z0-9-]+)\)/g)) ids.add(m[1]);
@@ -240,8 +243,9 @@ export function gitNativeClaims(root) {
 export function gapReportCitations(root) {
   const files = (gitQuiet(root, ["ls-files", "--", "archive/sessions/*-gaps.md"]) ?? "").split(/\r?\n/).filter(Boolean);
   const byFile = new Map();
+  const staged = readBlobs(root, files.map((f) => `:${f}`));
   for (const f of files) {
-    const text = (gitQuiet(root, ["show", `:${f}`]) ?? "").replace(/-/g, "");
+    const text = (staged.get(`:${f}`) ?? "").replace(/-/g, "");
     byFile.set(f, new Set([...text.matchAll(/(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])/g)].map((m) => m[0])));
   }
   return byFile;

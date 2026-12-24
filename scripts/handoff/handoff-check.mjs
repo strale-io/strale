@@ -105,6 +105,7 @@ function makeGit(root) {
         encoding: "utf8",
         input,
         timeout,
+        maxBuffer: 256 * 1024 * 1024,
         stdio: ["pipe", "pipe", "pipe"],
       }).trim();
     } catch (error) {
@@ -161,6 +162,51 @@ function mergedBranches(git, target, { remote = false } = {}) {
   if (remote) args.splice(1, 0, "-r");
   const out = git(args, { allowFail: true }) ?? "";
   return out.split("\n").map((s) => s.trim()).filter(Boolean);
+}
+
+/**
+ * Settle most branches in four git calls instead of two per branch. With about
+ * 170 branches, the per-branch version took over 25 seconds on every push.
+ *
+ * merged: branches that main already contains.
+ * notEquivalent: branches holding a commit whose set of changed paths matches
+ * no commit on main. Equal patches always change the same paths, so `git
+ * cherry` could not call such a branch landed. A path match proves nothing:
+ * those branches, and any this survey can't read, still go to `git cherry`.
+ */
+export function surveyBranches(git, releaseRef) {
+  const survey = { merged: new Set(), notEquivalent: new Set() };
+  const refs = (filter) => (git(["for-each-ref", "--format=%(refname:short) %(objectname)", filter, releaseRef, "refs/heads", "refs/remotes"], { allowFail: true }) ?? "")
+    .split("\n").filter(Boolean).map((line) => line.trim().split(" "));
+  for (const [name] of refs("--merged")) survey.merged.add(name);
+  const open = refs("--no-merged");
+  if (!open.length) return survey;
+
+  const readCommits = (revisions) => {
+    const out = git(["log", "--stdin", "-z", "--format=%x01%H %P%x00", "--name-only", "--no-renames", "--no-relative"], { allowFail: true, input: `${revisions.join("\n")}\n` });
+    if (out === null) return null;
+    const commits = new Map();
+    for (const record of out.split("\x01").slice(1)) {
+      const [header, ...rest] = record.split("\0");
+      const [sha, ...parents] = header.trim().split(" ");
+      // Patch ids ignore whitespace, in paths too.
+      const paths = rest.map((p) => p.replace(/\s/g, "")).filter(Boolean).sort().join("\0");
+      commits.set(sha, { parents, paths });
+    }
+    return commits;
+  };
+  const onRelease = readCommits([releaseRef]);
+  const onBranches = readCommits([...new Set(open.map(([, sha]) => sha)), `^${releaseRef}`]);
+  if (!onRelease?.size || !onBranches) return survey;
+  const releasePaths = new Set([...onRelease.values()].filter((c) => c.parents.length < 2).map((c) => c.paths));
+
+  for (const [name, tip] of open) {
+    // `git cherry` skips merges, so judge the newest ordinary commit.
+    let commit = onBranches.get(tip);
+    while (commit && commit.parents.length > 1) commit = onBranches.get(commit.parents[0]);
+    if (commit && !releasePaths.has(commit.paths)) survey.notEquivalent.add(name);
+  }
+  return survey;
 }
 
 function diffNames(git, args) {
@@ -313,7 +359,16 @@ export async function runChecks(options = {}) {
     const lines = out.split("\n").filter(Boolean);
     return lines.length > 0 && lines.every((l) => l.startsWith("-"));
   };
-  const landedHow = (ref) => (releaseSha ? (aheadOf(ref) === 0 ? "ancestor" : patchEquivalent(ref) ? "patch-equivalent" : null) : null);
+  let survey = null;
+  const landedHow = (ref) => {
+    if (!releaseSha) return null;
+    if (ref !== "HEAD") {
+      survey ??= surveyBranches(git, releaseRef);
+      if (survey.merged.has(ref)) return "ancestor";
+      if (survey.notEquivalent.has(ref)) return null;
+    }
+    return aheadOf(ref) === 0 ? "ancestor" : patchEquivalent(ref) ? "patch-equivalent" : null;
+  };
 
   // ── ahead ──────────────────────────────────────────────────────────────
   if (mode === "session" && branch) {
