@@ -2,26 +2,26 @@
   "kind": "test-run",
   "produced_by": {
     "script": "scripts/write-receipt.mjs",
-    "commit": "0c9954e3538a2ff34c2038074fd1241d5b36f662"
+    "commit": "92cf6ed5ccf9aac3f6edbf2d96d5d15a05f06737"
   },
-  "at": "2026-12-24T12:33:02.745Z",
+  "at": "2026-12-24T13:08:56.543Z",
   "inputs": {
     "runner": "vitest",
     "note": "the code of this commit"
   },
   "summary": {
-    "numTotalTests": 1186,
-    "numPassedTests": 1186,
+    "numTotalTests": 1189,
+    "numPassedTests": 1189,
     "numFailedTests": 0,
     "numPendingTests": 0,
     "success": true
   },
-  "topic": "bank-lists-2",
+  "topic": "bank-lists-3",
   "raw": {
     "files": [
       {
         "file": "apps/api/src/capabilities/bank-names.test.ts",
-        "passed": 251,
+        "passed": 252,
         "failed": 0
       },
       {
@@ -121,7 +121,7 @@
       },
       {
         "file": "apps/api/src/lib/startup-migration-0202.pglite.test.ts",
-        "passed": 4,
+        "passed": 6,
         "failed": 0
       },
       {
