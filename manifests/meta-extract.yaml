@@ -195,13 +195,15 @@ test_fixtures:
         operator: type
         reliability: guaranteed
         value: array
+      # By value: a presence check on a field that a page may lack is not enforced.
       - field: title
-        operator: not_null
+        operator: contains
         reliability: common
-      - field: title
-        operator: type
-        reliability: common
-        value: string
+        value: strale
+      - field: og.title
+        operator: contains
+        reliability: guaranteed
+        value: strale
       - field: json_ld
         operator: not_null
         reliability: guaranteed

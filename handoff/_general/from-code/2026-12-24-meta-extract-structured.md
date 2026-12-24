@@ -16,6 +16,6 @@ Intent: let meta-extract say which language versions a page declares and what it
 
 ## After the merge
 
-- The boot text sync publishes the manifest text; no startup block and no new variable.
+- The boot text sync publishes the manifest text; no startup block and no new variable. The known answer now checks by value that `title` and `og.title` contain "strale": a presence check on a `common` field is not enforced, so without this no check depended on the page (`archive/receipts/2026-12-24-test-run-meta-extract-replay-contract.json`).
 - `strale-capabilities` holds a copy of the description and is listed in `docs/release/pending-tool-releases.yaml`.
 - Confirm in production with one call on a page that has alternates and JSON-LD.
