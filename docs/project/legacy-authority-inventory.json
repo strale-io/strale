@@ -523,6 +523,7 @@
         "apps/api/src/lib/check-self-staleness.test.ts",
         "apps/api/src/lib/check-self-staleness.ts",
         "apps/api/src/lib/data-retention.ts",
+        "apps/api/src/lib/free-calls-notice-period.ts",
         "apps/api/src/lib/handoff-preservation.test.ts",
         "apps/api/src/lib/handoff-preservation.ts",
         "apps/api/src/lib/onboarding-pipeline.ts",

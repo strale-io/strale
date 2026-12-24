@@ -28,8 +28,10 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { Context } from "hono";
 import { apiError } from "./errors.js";
+import { EARLIER_ACCOUNTS_LIMITED_FROM, NOTICE_TO_ACCOUNT, inNoticePeriod } from "./free-calls-notice-period.js";
 import { freeTierMonth, reserveCounter } from "./free-tier-allowance.js";
 import { STATIC_FACTS } from "./platform-facts.js";
+import { logWarn } from "./log.js";
 import { MAX_FETCHED_HTML_BYTES, readJsonWithLimit } from "./resource-limits.js";
 
 type Executor = { execute(query: SQL): PromiseLike<unknown> };
@@ -59,6 +61,27 @@ export function accountFreeCallLimitOn(): boolean {
 /** Whether an account's calls to this tool count, and cost its price when the allowance is used up. */
 export function isMeteredFreeTool(tool: { isFreeTier: boolean; priceCents: number }): boolean {
   return tool.isFreeTier && tool.priceCents > 0 && accountFreeCallLimitOn();
+}
+
+/** `free_calls` for an account whose limit has not started yet (free-calls-notice-period.ts). */
+export interface FreeCallsNotice {
+  monthly_limit: number;
+  limit_starts_at: string;
+  note: string;
+}
+
+/**
+ * Set while this account's free calls are neither counted nor charged; null when
+ * the limit holds for it. Never throws: it runs in paid calls and the balance.
+ */
+export function freeCallsNotice(account: { id: string; createdAt: Date }, now = new Date()): FreeCallsNotice | null {
+  const created: unknown = account.createdAt;
+  const createdMs = created instanceof Date ? created.getTime() : NaN;
+  if (Number.isNaN(createdMs)) {
+    logWarn("free-calls-account-without-creation-date", "creation date unreadable; treated as an account from before the limit", { user_id: account.id });
+  }
+  if (!inNoticePeriod(createdMs, now)) return null;
+  return { monthly_limit: STATIC_FACTS.free_tier_monthly_limit, limit_starts_at: EARLIER_ACCOUNTS_LIMITED_FROM, note: NOTICE_TO_ACCOUNT };
 }
 
 const accountKey = (userId: string) => `free-tier:month:acct:${userId}`;

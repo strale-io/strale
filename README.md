@@ -39,7 +39,9 @@ Other free tools are listed in `free_tier_slugs` at
 [`/v1/platform/facts`](https://api.strale.io/v1/platform/facts). Paid tools
 need an API key (`Authorization: Bearer sk_live_...`) or an x402 payment. With
 a key, the free tools have a monthly allowance per account instead; each call
-after it costs the tool's price.
+after it costs the tool's price. For accounts created before 29 December 2026
+(UTC), the limit starts on 1 February 2027 (UTC); until then their calls to free
+tools are not counted or charged.
 
 ### MCP server (recommended: no install)
 

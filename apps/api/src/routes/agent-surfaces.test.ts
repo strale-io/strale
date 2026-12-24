@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { NOTICE_SENTENCE } from "../lib/free-calls-notice-period.js";
 
 const { compute, record } = vi.hoisted(() => ({ compute: vi.fn(), record: vi.fn() }));
 vi.mock("../lib/platform-facts.js", () => ({ computePlatformFacts: compute, STATIC_FACTS: { free_tier_monthly_limit: 731 } }));
@@ -149,6 +150,7 @@ describe("API discovery messaging", () => {
       slugs: ["test-free-a", "test-free-b"],
       monthly_limit_per_ip: 731,
       monthly_limit_per_account: 731,
+      account_limit_note: NOTICE_SENTENCE,
       facts_url: "https://api.strale.io/v1/platform/facts",
     });
   });

@@ -25,6 +25,8 @@ export const FREE_TIER_MONTHLY_LIMIT = (() => {
   if (!m) throw new Error(`apps/web expected free_tier_monthly_limit in ${file}; update src/lib/code-facts.ts if it moved`);
   return Number(m[1]);
 })();
+/** The notice period for accounts older than the limit with a key, in one sentence. */
+export { NOTICE_SENTENCE as FREE_CALLS_NOTICE } from "../../../api/src/lib/free-calls-notice-period.ts";
 /** Smallest wallet top-up, in EUR cents (apps/api/src/lib/pricing-constants.ts). */
 export const MIN_TOPUP_CENTS = constant("apps/api/src/lib/pricing-constants.ts", "MIN_TOPUP_CENTS");
 /** Largest single wallet top-up, in EUR cents (apps/api/src/routes/wallet.ts validates POST /v1/wallet/topup against it). */

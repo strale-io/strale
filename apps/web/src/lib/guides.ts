@@ -8,14 +8,14 @@
 //   {{price:slug}}   the tool's price per call, in euro ("€0.05"); refuses a free tool
 //   {{cost:slug}}    "free", or the price
 //   {{name:slug}}    the tool's name
-//   {{fact:free_limit|retention_days|pii_days|free_tools}}   platform facts (free_tools: linked names)
+//   {{fact:free_limit|free_calls_notice|retention_days|pii_days|free_tools}}   platform facts (free_tools: linked names)
 //
 // A token for a tool the catalogue does not list fails the build, naming the guide.
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "yaml";
 import { REPO_ROOT, tools as allTools } from "./site-data.ts";
-import { FREE_TIER_MONTHLY_LIMIT } from "./code-facts.ts";
+import { FREE_CALLS_NOTICE, FREE_TIER_MONTHLY_LIMIT } from "./code-facts.ts";
 import { formatEur } from "./format.ts";
 import { escapeHtml } from "./highlight.ts";
 import type { SiteData } from "./types.ts";
@@ -243,6 +243,7 @@ export function resolveTokens(text: string, d: SiteData, where: string): string 
         return tool(arg, token).name;
       case "fact": {
         if (arg === "free_limit") return String(FREE_TIER_MONTHLY_LIMIT);
+        if (arg === "free_calls_notice") return FREE_CALLS_NOTICE;
         if (arg === "retention_days") return String(d.facts.static.retention_days_default);
         if (arg === "pii_days") return String(d.facts.static.pii_retention_days);
         if (arg === "free_tools") {

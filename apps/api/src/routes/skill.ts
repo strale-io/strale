@@ -1,5 +1,6 @@
 /** Public agent instructions, rendered from the same live facts as llms.txt. */
 import { Hono } from "hono";
+import { NOTICE_SENTENCE } from "../lib/free-calls-notice-period.js";
 import { computePlatformFacts, type PlatformFacts } from "../lib/platform-facts.js";
 import { MIN_TOPUP_CENTS } from "../lib/pricing-constants.js";
 import { TRIAL_CREDITS_CENTS } from "../lib/trial-eligibility.js";
@@ -41,7 +42,7 @@ response carries your API key and \`wallet_balance_cents\`. Eligible first-time 
 ${euros(TRIAL_CREDITS_CENTS)} in trial credits; read the granted balance from the signup
 response rather than assuming eligibility. No credit card is required for the trial.
 Free tools can be called without an API key, with ${facts.static.free_tier_monthly_limit} calls per calendar month (UTC) per IP and an hourly anti-abuse guard.
-With an API key the same number of calls a month is free per account, shared by all free tools; each call after that costs the tool's list price, only if \`max_price_cents\` covers it. \`free_calls\` in the answer shows what is left.
+With an API key the same number of calls a month is free per account, shared by all free tools; each call after that costs the tool's list price, only if \`max_price_cents\` covers it. \`free_calls\` in the answer shows what is left. ${NOTICE_SENTENCE}
 
 ## Call a tool: POST https://api.strale.io/v1/do?src=skill
 

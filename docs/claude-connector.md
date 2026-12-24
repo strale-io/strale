@@ -54,7 +54,7 @@ then run `/mcp` to connect your account when a paid tool asks for it.
 | `strale_balance` | Your wallet balance | Yes |
 | `strale_ping` | Checks the connection | No |
 
-Prices are per call in EUR. Search shows each tool's and bundle's price. Free-tier tools also show a price: your account has a monthly number of free calls across all of them, and each call after that costs the price shown. Such a call is charged only when the run sets `max_price_cents` itself. Each run's result shows the price charged, and a run never costs more than its `max_price_cents` (default 200, €2.00).
+Prices are per call in EUR. Search shows each tool's and bundle's price. Free-tier tools also show a price: your account has a monthly number of free calls across all of them, and each call after that costs the price shown. For accounts created before 29 December 2026 (UTC), the limit starts on 1 February 2027 (UTC); until then their calls to free tools are not counted or charged. Such a call is charged only when the run sets `max_price_cents` itself. Each run's result shows the price charged, and a run never costs more than its `max_price_cents` (default 200, €2.00).
 Claude asks before running `strale_execute`, because a paid call spends from
 your wallet.
 

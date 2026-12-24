@@ -26,6 +26,7 @@ import { suggest, MAX_SUGGEST_QUERY_CHARS } from "../lib/suggest.js";
 import { rateLimitByIp } from "../lib/rate-limit.js";
 import { getClientIp } from "../lib/middleware.js";
 import { readBearer } from "../lib/bearer-placeholder.js";
+import { NOTICE_SENTENCE } from "../lib/free-calls-notice-period.js";
 import { computePlatformFacts } from "../lib/platform-facts.js";
 import { sellerRevenueBySlug, rankBySales } from "../lib/seller-rank.js";
 import type { AppEnv } from "../types.js";
@@ -243,7 +244,7 @@ export async function buildAgentCard(): Promise<{ card: object; etag: string }> 
     .map((cap) => {
       const payable = payableViaX402(cap);
       const priceStr = cap.isFreeTier
-        ? ` FREE — no API key, no payment, no signup, within a monthly allowance per IP. With an API key the allowance is per account; each call after it costs €${((cap.priceCents ?? 0) / 100).toFixed(2)}.`
+        ? ` FREE — no API key, no payment, no signup, within a monthly allowance per IP. With an API key the allowance is per account; each call after it costs €${((cap.priceCents ?? 0) / 100).toFixed(2)}. ${NOTICE_SENTENCE}`
         : payable
           ? ` €${((cap.priceCents ?? 0) / 100).toFixed(2)} per call — pay per use` +
             ` with USDC (x402) at POST ${PUBLIC_API_BASE}/x402/v2/${cap.slug}?src=a2a-card, no signup needed.`

@@ -15,6 +15,7 @@ import { randomUUID } from "node:crypto";
 
 import { useTestDatabase } from "../test-support/integration-db.js";
 import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
+import { LIMIT_LIVE_AT } from "../lib/free-calls-notice-period.js";
 import {
   users,
   wallets,
@@ -84,6 +85,7 @@ describeMaybe("balance and dry_run show spendable money", () => {
       email: `bal-${userId}@example.test`,
       apiKeyHash: hashApiKey(apiKey),
       keyPrefix: getKeyPrefix(apiKey),
+      createdAt: new Date(LIMIT_LIVE_AT),
     });
     const walletService = await import("../lib/wallet-service.js");
     const wallet = await db.transaction((tx) =>
