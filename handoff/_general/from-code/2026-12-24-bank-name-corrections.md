@@ -12,4 +12,4 @@ Intent: stop `iban-to-bank` and `bank-bic-lookup` from naming the wrong bank, st
 
 **Overlap:** pull request 1321 edits the same two executors and manifests. The shapes for invalid input here match it; the second to land merges the other in.
 
-Receipts: `archive/receipts/2026-12-24-audit-bank-name-tables.json` (tables against their sources), `archive/receipts/2026-12-24-audit-bank-code-37040044.json` (that code's sources, and old against new answers), `archive/receipts/2026-12-24-test-run-bank-name-corrections-2-old-code.json` (old executors, fails), `archive/receipts/2026-12-24-test-run-bank-name-corrections-2.json` (this branch, passes).
+Receipts: `archive/receipts/2026-12-24-audit-bank-name-tables.json` (tables against their sources), `archive/receipts/2026-12-24-audit-bank-code-37040044-masked.json` (that code's sources, and old against new answers), `archive/receipts/2026-12-24-test-run-bank-name-corrections-3-old-code.json` (old executors, fails), `archive/receipts/2026-12-24-test-run-bank-name-corrections-3.json` (this branch, passes).
