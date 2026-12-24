@@ -5,7 +5,6 @@
  * routes/do.account-free-calls.integration.test.ts.
  */
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
 import type { PGlite } from "@electric-sql/pglite";
 import { Hono } from "hono";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -123,11 +122,6 @@ it.each([undefined, null, new Date("nonsense")])("an account whose creation date
   expect(warn).toHaveBeenCalledWith(expect.objectContaining({ label: "free-calls-account-without-creation-date", user_id: "a" }), expect.any(String));
   expect(freeCallsNotice(account, new Date(EARLIER_ACCOUNTS_LIMITED_FROM))).toBeNull();
   warn.mockRestore();
-});
-
-it.each(["docs/api-quickstart.md", "docs/claude-connector.md", "README.md"])("%s carries the notice sentence", (file) => {
-  const text = readFileSync(new URL(`../../../../${file}`, import.meta.url), "utf8");
-  expect(text.replace(/\s+/g, " ")).toContain(NOTICE_SENTENCE);
 });
 
 describe("what a caller is told", () => {

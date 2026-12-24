@@ -15,6 +15,7 @@ export const DOCS_READERS = [
   "src/capabilities/risk-narrative-generate.registry-status.test.ts",
   "src/lib/charter-authorization-binding.test.ts",
   "src/lib/claude-md-protocols.test.ts",
+  "src/lib/free-calls-notice-period.docs.test.ts",
   "src/lib/free-tier-rate-limit.test.ts",
   "src/lib/vendor-terms.test.ts",
   "src/lib/wallet-service.guard.test.ts",

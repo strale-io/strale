@@ -6,7 +6,7 @@
  *
  * Both dates are here, and the texts are built from them. Prose copies are in
  * docs/api-quickstart.md, docs/claude-connector.md and README.md, checked by
- * account-free-calls.pglite.test.ts. The exception ends by itself on the second
+ * free-calls-notice-period.docs.test.ts. The exception ends by itself on the second
  * date. How to remove it after that:
  * handoff/_general/from-code/2026-12-24-free-calls-notice-period.md.
  *
