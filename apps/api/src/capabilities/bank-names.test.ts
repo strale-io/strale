@@ -53,6 +53,7 @@ describe("iban-to-bank names the right bank", () => {
     ["SE", "500", "SEB", "ESSESESSXXX"],
     ["SE", "600", "Handelsbanken", "HANDSESSXXX"],
     ["SE", "800", "Swedbank and savings banks", "SWEDSESSXXX"],
+    ["DE", "37040044", "Commerzbank", "COBADEFFXXX"],
     ["DE", "50040000", "Commerzbank", "COBADEFFXXX"],
     ["DE", "50044444", "Commerzbank", "COBADEFFXXX"],
     ["DE", "37010050", "Postbank", "PBNKDEFFXXX"],
@@ -79,9 +80,17 @@ describe("iban-to-bank names the right bank", () => {
     ["DE", "70010080"], // was "Deutsche Bundesbank"
     ["DE", "10020500"], // outdated name, not confirmed
     ["DE", "10010010"], // not confirmed
-    ["DE", "37040044"], // not confirmed
   ])("no longer names a bank for %s %s", async (country, code) => {
     await expect(ibanToBank({ iban: ibanFor(country, code) })).rejects.toThrow("Bank not found in our list");
+  });
+
+  // Stored test suites in production use these two inputs (the defaults of
+  // lib/test-input-generator.ts), so their answers must not change.
+  it.each([
+    ["DE89370400440532013000", { country_code: "DE", country_name: "Germany", bank_code: "37040044", bank_name: "Commerzbank", bic: "COBADEFFXXX" }],
+    ["GB29NWBK60161331926819", { country_code: "GB", country_name: "United Kingdom", bank_code: "NWBK", bank_name: "NatWest", bic: "NWBKGB2L" }],
+  ])("still answers the test generators' default input %s", async (iban, expected) => {
+    expect((await ibanToBank({ iban })).output).toEqual({ valid_iban: true, iban, branch: null, ...expected });
   });
 
   it("answers the known-answer case in its manifest", async () => {

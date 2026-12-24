@@ -722,8 +722,8 @@ datasets:
     tools:
       - iban-to-bank
     active: true
-    holds: Bank code to bank name and BIC for 17 codes in Germany, Sweden, the UK and the Netherlands
-    source: The banks' own websites, named in the code, for Germany and Sweden; GLEIF BIC-to-LEI file of 2026-11-27 for the UK and the Netherlands
+    holds: Bank code to bank name and BIC for 18 codes in Germany, Sweden, the UK and the Netherlands
+    source: The banks' own websites for Germany and Sweden, except DE 37040044 (four account holders' own pages), all named in the code; GLEIF BIC-to-LEI file of 2026-11-27 for the UK and the Netherlands
     recheck_against: The banks' own websites; GLEIF BIC-to-LEI file (monthly)
     trigger: Quarterly
     as_of: 2026-12-24

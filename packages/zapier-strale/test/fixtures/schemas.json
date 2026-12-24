@@ -807,10 +807,16 @@
           "type": "boolean"
         },
         "bank_code": {
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "branch_code": {
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "country_code": {
           "type": "string"

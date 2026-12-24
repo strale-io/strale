@@ -18,10 +18,15 @@ const COUNTRY_NAMES: Record<string, string> = {
 
 // Bank code to bank, for a small number of banks in four countries.
 //
-// A row is here only because the bank's own website or a list we may use
-// confirms it. Checked on the date below:
+// A row is here only because the bank's own website, a list we may use, or
+// (one row) account holders' own published bank details confirm it. Checked on
+// the date below:
 // - DE Commerzbank: two of its own accounts, on commerzbank.de (prepaid card
-//   page and Kulturstiftung Dresden page). ING: ing.de/impressum. Postbank:
+//   page and Kulturstiftung Dresden page). Commerzbank's own pages do not show
+//   37040044, the code in the best-known German example IBAN. Four customers'
+//   pages do, each naming Commerzbank with an IBAN that has this code: the
+//   imprint of lifta.de, sc-janus.de/spenden, lieferlokal.de/bankverbindung
+//   and an agency contract on traveltrex.com. ING: ing.de/impressum. Postbank:
 //   the Postbank Köln account in the Deutsche Bank Immobilien imprint on
 //   postbank.de. SozialBank: sozialbank.de, "Zentrale Köln".
 // - SE Nordea: example IBAN on nordea.com, "Cross-border payments". SEB:
@@ -38,6 +43,7 @@ export const BANK_CODES_AS_OF = "2026-12-24";
 
 export const BANK_CODES: Readonly<Record<string, Readonly<Record<string, { name: string; bic: string }>>>> = {
   DE: {
+    "37040044": { name: "Commerzbank", bic: "COBADEFFXXX" },
     "50040000": { name: "Commerzbank", bic: "COBADEFFXXX" },
     "50044444": { name: "Commerzbank", bic: "COBADEFFXXX" },
     "37010050": { name: "Postbank", bic: "PBNKDEFFXXX" },

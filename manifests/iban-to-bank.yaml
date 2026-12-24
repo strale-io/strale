@@ -60,7 +60,7 @@ output_schema:
     error:
       type: string
       description: Why the IBAN is not valid. Absent when it is valid
-data_source: "Built-in table of a few banks in Germany, Sweden, the UK and the Netherlands, checked against the banks' own websites and GLEIF's BIC-to-LEI file (not a national bank-code list)"
+data_source: "Built-in table of a few banks in Germany, Sweden, the UK and the Netherlands, checked against the banks' own websites, one code against customers' published bank details, and GLEIF's BIC-to-LEI file (not a national bank-code list)"
 data_source_type: reference
 transparency_tag: algorithmic
 freshness_category: reference-data
@@ -119,8 +119,9 @@ limitations:
     workaround: Use iban-validate to check the IBAN and read its bank code, then look the code up with the country's central bank
   - title: The list is checked by hand, not on a schedule
     text: >-
-      The list was last checked on 24 December 2026 against the banks' own websites and GLEIF's BIC-to-LEI file. A bank
-      that has merged or changed its name since then may show its old name.
+      The list was last checked on 24 December 2026 against the banks' own websites, customers' published bank
+      details (one Commerzbank code) and GLEIF's BIC-to-LEI file. A bank that has merged or changed its name since then
+      may show its old name.
     category: freshness
     severity: info
 
