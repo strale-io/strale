@@ -1,3 +1,4 @@
+import { classifyNameMatch, foldDiacritics, nameCandidateRefusal } from "../lib/company-name-match.js";
 import { asUen, uensInText } from "../lib/singapore-uen.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
@@ -21,8 +22,8 @@ const SG_DATASTORE_API = "https://data.gov.sg/api/action/datastore_search";
 // Resource ID for "Entities Registered with ACRA".
 const SG_RESOURCE_ID = "d_3f960c10fed6145404ca7b821f263b87";
 
-/** How many companies a name search asks for. */
-const NAME_SEARCH_LIMIT = 20;
+/** How many companies a name search asks for. The source does not put the best match first. */
+const NAME_SEARCH_LIMIT = 500;
 
 interface SgRecord {
   uen: string;
@@ -73,22 +74,25 @@ async function lookupByUen(uen: string): Promise<SgRecord> {
   return record;
 }
 
-/** The best match first, and whether the register has more matches than it returned. */
+/**
+ * The words to search for: without the legal form, which the register writes in
+ * several ways ("LIMITED" does not find "LTD."), without accents, and without
+ * signs, some of which the search does not accept. Dots stay: "J.D." is one
+ * word there.
+ */
+function searchWords(name: string): string {
+  const words = foldDiacritics(name.toLowerCase()).replace(/[^\p{L}\p{N}.]+/gu, " ").trim();
+  return words.replace(/( (pte|private|ltd|limited|llp|lp)\b\.?)+$/, "");
+}
+
+/** The companies whose name has all the words, and whether the register has more of them than it returned. */
 async function searchByName(name: string): Promise<{ records: SgRecord[]; hasMore: boolean }> {
-  const { records, total } = await callDatastore({ q: name, limit: String(NAME_SEARCH_LIMIT) });
+  // A plain `q` finds every record with any of the words in any field, in no useful order.
+  const q = JSON.stringify({ entity_name: searchWords(name) });
+  const { records, total } = await callDatastore({ q, limit: String(NAME_SEARCH_LIMIT) });
   if (!records.length) {
     throw new Error(`No Singapore entity found matching "${name}".`);
   }
-  // Full-text search ranks loosely — prefer exact-substring + Registered status.
-  const upper = name.toUpperCase();
-  records.sort((a, b) => {
-    const aSub = (a.entity_name ?? "").toUpperCase().includes(upper) ? 0 : 1;
-    const bSub = (b.entity_name ?? "").toUpperCase().includes(upper) ? 0 : 1;
-    if (aSub !== bSub) return aSub - bSub;
-    const aLive = a.uen_status_desc === "Registered" ? 0 : 1;
-    const bLive = b.uen_status_desc === "Registered" ? 0 : 1;
-    return aLive - bLive;
-  });
   return { records, hasMore: typeof total === "number" ? total > records.length : records.length >= NAME_SEARCH_LIMIT };
 }
 
@@ -103,6 +107,7 @@ const SEPARATORS_RE = /[\s.,'"()\-\u2010-\u2015\u2018-\u201F]+/g;
 const LEGAL_FORM_RE = /( (PTE|LTD|LLP|LP))+$/;
 const nameKey = (s: string) =>
   s.normalize("NFC").toUpperCase().replace(SEPARATORS_RE, " ").trim().replace(/\bLIMITED\b/g, "LTD").replace(/\bPRIVATE\b/g, "PTE");
+const bareName = (s: string) => nameKey(s).replace(LEGAL_FORM_RE, "");
 
 /**
  * True when a found name is the one sent, give or take a left-out legal form:
@@ -111,7 +116,54 @@ const nameKey = (s: string) =>
  */
 function isSameName(sent: string, found: string): boolean {
   const name = nameKey(found);
-  return nameKey(sent) === name || nameKey(sent) === name.replace(LEGAL_FORM_RE, "");
+  return nameKey(sent) === name || nameKey(sent) === bareName(found);
+}
+
+const nameOf = (r: SgRecord) => r.entity_name ?? "";
+const isOneWord = (name: string) => !bareName(name).includes(" ");
+const legalForm = (name: string) => LEGAL_FORM_RE.exec(nameKey(name))?.[2]?.replace("PTE", "LTD");
+const initials = (name: string) => (bareName(name).match(/(?<![\p{L}\p{N}])\p{L}(?![\p{L}\p{N}])/gu) ?? []).join("");
+
+/**
+ * How well a found name fits one that is not the same. The shared matcher drops
+ * initials and words such as Holdings. In a name of one word that leaves too
+ * little ("Microsoft", MICROSOFT HOLDINGS PTE. LTD.), and another initial is
+ * another company more often than not ("Tan & Sons", K.H. TAN & SONS).
+ */
+function matchOf(sent: string, found: string): "exact" | "close" | null {
+  if (isOneWord(sent) || isOneWord(found)) return null;
+  if (legalForm(sent) && legalForm(sent) !== legalForm(found)) return null;
+  const { match_confidence } = classifyNameMatch(bareName(sent), bareName(found));
+  if (match_confidence === "low") return null;
+  return match_confidence === "exact" && initials(sent) === initials(found) ? "exact" : "close";
+}
+
+/**
+ * The one record that answers a name search, or a refusal, as in the other
+ * register tools: any other company would be sold as the one that was asked for.
+ * A company with exactly the name that was sent goes first. Closed businesses
+ * often share a name, so among those the only registered one is the answer. A
+ * name that only comes near counts when we saw every record it can be.
+ */
+function pickByName(sent: string, records: SgRecord[], hasMore: boolean): SgRecord {
+  const same = records.filter((r) => isSameName(sent, nameOf(r)));
+  const live = same.filter((r) => r.uen_status_desc === "Registered");
+  const near = (wanted: "exact" | "close") => hasMore ? [] : records.filter((r) => matchOf(sent, nameOf(r)) === wanted);
+  const exact = same.length > 0 ? (live.length > 0 ? live : same) : near("exact");
+  const found = exact.length > 0 ? exact : near("close");
+  if (found.length === 1) return found[0]!;
+
+  const hint = "Provide the UEN for an exact lookup.";
+  if (found.length === 0) {
+    const closest = records.slice(0, 3).map(nameOf).filter(Boolean).join(", ");
+    throw nameCandidateRefusal(`No confident Singapore registry match for "${sent}". The search returned only other entities${closest && ` (such as: ${closest})`}. ${hint}`, undefined, []);
+  }
+  const match = exact.length > 0 ? "exact" as const : "close" as const;
+  const listing = found.slice(0, 5).map((r) => `${nameOf(r)} (${r.uen})`).join("; ");
+  throw nameCandidateRefusal(
+    `Ambiguous Singapore company name "${sent}": ${found.length} entities are ${match} matches — ${listing}. ${hint}`,
+    "uen", found.map((r) => ({ name: r.entity_name, id: r.uen, match })),
+  );
 }
 
 function formatAddress(record: SgRecord): string | null {
@@ -152,14 +204,14 @@ registerCapability("singapore-company-data", async (input: CapabilityInput) => {
   const uenInTask = uen === null && input.company_name == null ? (uensInText(trimmed)[0] ?? null) : null;
   const lookedUp = uen ?? uenInTask;
   const { records, hasMore } = lookedUp ? { records: [await lookupByUen(lookedUp)], hasMore: false } : await searchByName(trimmed);
-  const record = records[0];
+  const record = lookedUp ? records[0]! : pickByName(trimmed, records, hasMore);
   const entityName = clean(record.entity_name);
   // The bundles screen `company_name`. A UEN identifies the record, so its
-  // registered name is the one to screen. The name search is loose: it can pick
-  // another company, or one of several that share the name (an LLP and a Pte
-  // Ltd). Then the field is left out and the bundles screen the name the caller
-  // sent. When there are matches we did not see, one of them can share a name
-  // that was sent without its legal form.
+  // registered name is the one to screen. A name search can find a company with
+  // a slightly different name ("DBS Group", DBS GROUP HOLDINGS LTD), or one of
+  // several with the same name. Then the field is left out and the bundles
+  // screen the name the caller sent. When there are matches we did not see, one
+  // of them can share a name that was sent without its legal form.
   const sameName = records.filter((r) => isSameName(trimmed, r.entity_name ?? ""));
   const sawEveryNamesake = !hasMore || LEGAL_FORM_RE.test(nameKey(trimmed));
   const certain = uen !== null || (sameName.length === 1 && sameName[0] === record && sawEveryNamesake);

@@ -121,10 +121,10 @@ export const toolPages: Partial<Record<string, ToolPage>> = {
     uses: [
       "Match a UEN from a supplier form or invoice to the entity name in ACRA open data.",
       "Retrieve an entity’s status and available address details for an onboarding record.",
-      "Try a short name search such as DBS BANK when you do not know the UEN. Check the returned identity: the tool selects one match.",
+      "Try a short name search such as DBS BANK when you do not know the UEN. Check the returned identity.",
     ],
     results: [
-      { label: "uen and entity_name", explanation: "Prefer an exact UEN lookup when you have the identifier. uen is only looked up as a UEN: without one, or with two, there is no match. company_name is looked up as a UEN when all of it is one, with or without spaces, dots and hyphens. Anything else there is a name search. It selects one record, preferring names containing the search text and then Registered status. Check the returned identity." },
+      { label: "uen and entity_name", explanation: "Prefer an exact UEN lookup when you have the identifier. uen is only looked up as a UEN: without one, or with two, there is no match. company_name is looked up as a UEN when all of it is one, with or without spaces, dots and hyphens. Anything else there is a name search. It returns a record only when one company matches the name. Otherwise the request is refused, with the matching companies and their UENs when there are several. Check the returned identity." },
       { label: "status and is_active", explanation: "is_active is true when the source status is Registered. It describes that monthly record, not a current trading, solvency or compliance assessment. A failed request or missing match does not establish that an entity is deregistered." },
       { label: "Address and dates", explanation: "registered_address combines the available street and postal code. It is not a full mailing address. uen_issue_date is the source’s UEN issue date. Source fields can be missing; this lookup does not include directors, beneficial owners, financial statements or GST registration." },
     ],

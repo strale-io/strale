@@ -15,7 +15,7 @@ input_schema:
       description: Unique Entity Number (e.g. 197200078R)
     company_name:
       type: string
-      description: Singapore entity name (fuzzy match, prefer exact substring)
+      description: Registered name, with or without the legal form (Pte Ltd, LLP). Refused when no company or more than one matches
     task:
       type: string
       description: Free-text input — first matching UEN or entity name is used

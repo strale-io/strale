@@ -29,7 +29,7 @@ Compare `output.uen` and `output.entity_name` with the supplier or customer deta
 
 ## Search by name when needed
 
-Replace the inputs with `{"company_name":"DBS BANK"}`. Supply one lookup input at a time; `uen` takes priority if both are provided. Name search selects one record from the provider’s results, preferring names containing the search text and then Registered status. It does not return a candidate list or establish that the selected entity is the one you intended.
+Replace the inputs with `{"company_name":"DBS BANK"}`. Supply one lookup input at a time; `uen` takes priority if both are provided. A name search returns a record only when one company matches the name. When several have the name you sent and only one of them is Registered, that one is returned. When more than one company still matches, the request is refused and `details.candidates` lists up to five of them with their UENs; send the right one as `uen`. When none matches well enough, the request is refused too. Check that the returned entity is the one you intended.
 
 `uen` is only looked up as a UEN: a value without one, or with two different ones, gives no match. Text in `company_name` is looked up as a UEN when all of it is one, with or without spaces, dots and hyphens. Anything else there is a name search, also when a UEN stands next to a name. Use the UEN when you know it, and do not interpret a failed name lookup as evidence that the company is absent.
 

@@ -35,4 +35,4 @@ Merge only after the adverse-media routing fix (#1322). `adverse-media-check` do
 ## For the bundle repairs
 - `vat_number`: the input text that says it is derived from the register is untrue for some countries. Check it against `enrich-company-output.ts` as well as the register tools.
 - `lei-lookup` should say which name it searched.
-- Later, on its own: refuse a poor name match in Singapore, as the other registers do.
+- Refusing a poor name match in Singapore, as the other registers do, is the next pull request (`claude/singapore-name-match`).

@@ -147,11 +147,11 @@ it("the documented Singapore name example uses name search, also for a name with
   try {
     const result = await getExecutor("singapore-company-data")!(nameInput);
     const request = new URL(String(fetcher.mock.calls[0]?.[0]));
-    expect(request.searchParams.get("q")).toBe("DBS BANK");
+    expect(JSON.parse(request.searchParams.get("q")!)).toEqual({ entity_name: "dbs bank" });
     expect(request.searchParams.has("filters")).toBe(false);
     expect(result.output.uen).toBe("196800306E");
-    await getExecutor("singapore-company-data")!({ company_name: "SINGAPORE AIRLINES LIMITED" });
-    expect(new URL(String(fetcher.mock.calls[1]?.[0])).searchParams.get("q")).toBe("SINGAPORE AIRLINES LIMITED");
+    await expect(getExecutor("singapore-company-data")!({ company_name: "SINGAPORE AIRLINES LIMITED" })).rejects.toThrow("No confident Singapore registry match");
+    expect(JSON.parse(new URL(String(fetcher.mock.calls[1]?.[0])).searchParams.get("q")!)).toEqual({ entity_name: "singapore airlines" });
     expect(guide).toContain("looked up as a UEN when all of it is one");
   } finally { vi.unstubAllGlobals(); }
 });
