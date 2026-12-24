@@ -101,7 +101,7 @@ vi.mock("./mcp.js", () => {
 import { walletRoute } from "./wallet.js";
 import { requestContext } from "../middleware/request-context.js";
 import { TOPUP_BONUS_TIERS } from "../lib/topup-bonus.js";
-import { bonusFor } from "../../../web/src/lib/wallet.js";
+import { loadPageBonus } from "../test-support/page-bonus.js";
 
 // ─── Drizzle condition introspection ───────────────────────────────────────
 // `eq`/`and`/`isNull` used by wallet.ts (and by any test data built here)
@@ -268,6 +268,7 @@ describe("POST /v1/wallet/topup", () => {
   it.each([1000, 2500, 5000, 10_000, 25_000, 50_000])(
     "accepts the suggested amount %i, once or with auto top-up, and states the bonus the page shows",
     async (amount) => {
+      const bonusFor = await loadPageBonus();
       mocks.stripeCreate.mockResolvedValue({ id: "cs_test_s", url: "https://checkout.stripe.com/pay/cs_test_s" });
       for (const auto of [undefined, { threshold_cents: 1000, amount_cents: amount }]) {
         mocks.selectQueue.push([buildUserRow()]);

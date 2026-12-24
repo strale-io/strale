@@ -25,7 +25,7 @@ vi.mock("./pricing-constants.js", async (importOriginal) => ({
 }));
 
 import { useTestDatabase } from "../test-support/integration-db.js";
-import { bonusFor } from "../../../web/src/lib/wallet.js";
+import { loadPageBonus } from "../test-support/page-bonus.js";
 import { SUGGESTED_TOPUP_CENTS } from "./pricing-constants.js";
 import { TOPUP_BONUS_TIERS } from "./topup-bonus.js";
 import { autoTopupSettings, users, wallets, walletTransactions } from "../db/schema.js";
@@ -288,7 +288,7 @@ describeMaybe("auto top-up and bonus against a real database", () => {
 
   it.each(SUGGESTED_TOPUP_CENTS)("a top-up of the suggested %i cents credits the bonus the page shows", async (amount) => {
     const a = await seed(0);
-    const shown = bonusFor(amount, TOPUP_BONUS_TIERS);
+    const shown = (await loadPageBonus())(amount, TOPUP_BONUS_TIERS);
     expect(await credit.creditStripeTopUp(db, { userId: a.userId, amountCents: amount, stripeRef: `cs_test_${randomUUID()}`, label: "Stripe top-up" }))
       .toEqual({ kind: "credited", amountCents: amount, bonusCents: shown });
     expect(await balance(a.walletId)).toBe(amount + shown);
