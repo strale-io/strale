@@ -39,11 +39,11 @@ const file = (name: string) => readFileSync(new URL(`./__fixtures__/${name}`, im
 // ── Denmark ──
 const danish = (over: Record<string, unknown> = {}) => {
   answers({
-    vat: 99999999, name: "Eksempel Test ApS", address: "Testvej 1", zipcode: "2100", city: "København Ø",
+    vat: 99999993, name: "Eksempel Test ApS", address: "Testvej 1", zipcode: "2100", city: "København Ø",
     startdate: "01/01 - 2010", enddate: null, companydesc: "Anpartsselskab",
     creditstartdate: null, creditbankrupt: false, creditstatus: null, ...over,
   });
-  return run("danish-company-data", { cvr_number: "99999999" });
+  return run("danish-company-data", { cvr_number: "99999993" });
 };
 
 // ── Sweden ──
