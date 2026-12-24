@@ -1773,7 +1773,7 @@
     {
       "slug": "credit-score-band",
       "name": "Credit Score Band",
-      "description": "Map a supplied credit score to a risk band using supported scoring systems. Returns the band, estimated percentile and interpretation.",
+      "description": "Map a supplied credit score to a risk band using supported scoring systems. Returns the band, next band and interpretation, plus a percentile for FICO.",
       "category": "data-processing",
       "price_cents": 2,
       "input_schema": {
@@ -4387,7 +4387,7 @@
     {
       "slug": "shipping-track",
       "name": "Shipment Tracking Links",
-      "description": "Work out the carrier from a tracking number and return its tracking link. Covers UPS, FedEx, USPS, DHL, Royal Mail, PostNord and more.",
+      "description": "Recognise possible carriers from a tracking number's format and return their tracking links. Does not track the parcel. Covers UPS, FedEx, USPS, DHL and more.",
       "category": "data-extraction",
       "price_cents": 2,
       "input_schema": {
