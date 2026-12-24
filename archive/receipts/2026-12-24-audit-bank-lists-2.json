@@ -2,9 +2,9 @@
   "kind": "audit",
   "produced_by": {
     "script": "scripts/write-receipt.mjs",
-    "commit": "9fc801b7baf3b4a84889e6c82384b872cb4847e4"
+    "commit": "0c9954e3538a2ff34c2038074fd1241d5b36f662"
   },
-  "at": "2026-12-24T11:04:50.145Z",
+  "at": "2026-12-24T12:33:02.421Z",
   "inputs": {
     "checked": "apps/api/src/lib/bank-lists.data.json",
     "against": [
@@ -15,10 +15,10 @@
   "summary": {
     "ok": true,
     "austrian_codes": 875,
-    "belgian_codes": 783,
+    "belgian_codes": 781,
     "rows_that_differ": 0
   },
-  "topic": "bank-lists",
+  "topic": "bank-lists-2",
   "raw": {
     "ok": true,
     "austria": {
@@ -34,7 +34,8 @@
       "codes_in_file": 1000,
       "unassigned": 209,
       "not_available": 8,
-      "codes_we_name": 783,
+      "clearing_centre": 2,
+      "codes_we_name": 781,
       "with_bic": 771
     },
     "rows_that_differ": []

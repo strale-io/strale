@@ -729,7 +729,7 @@ datasets:
     trigger: Quarterly
     as_of: 2026-12-23
     as_of_symbol: OENB_BANKS_AS_OF
-    evidence: archive/receipts/2026-12-24-audit-bank-lists.json
+    evidence: archive/receipts/2026-12-24-audit-bank-lists-2.json
     review_days: 100
   - id: bank-lists-belgium
     harm: C
@@ -746,7 +746,7 @@ datasets:
     as_of: 2026-12-11
     as_of_symbol: NBB_BANKS_AS_OF
     checked_on: 2026-12-24
-    evidence: archive/receipts/2026-12-24-audit-bank-lists.json
+    evidence: archive/receipts/2026-12-24-audit-bank-lists-2.json
     review_days: 100
     note: The bank's terms require the notice that the list is also free on its website. It is in both tools' descriptions, limitations and answers, and in the description of the bundles that run them. The bank republishes the file only when it changes; when it still has our date, set checked_on and leave as_of.
   - id: iban-to-bank-bank-codes
