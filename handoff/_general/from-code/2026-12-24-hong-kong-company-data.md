@@ -16,3 +16,5 @@ The database has a row for this slug from an early seed (deactivated, 80 cents, 
 After launch: `company-status-check` lists the countries it does not cover from the live tools. Add Hong Kong there (`EXCLUDED_COUNTRIES` in `apps/api/src/lib/company-status/routing.ts`, with its test snapshot); this source gives no company status.
 
 Tests: `archive/receipts/2026-12-24-test-run-hong-kong-company-data.json`.
+
+`risk-narrative-generate` says in its summary that this register gives no company status, on the model route and on the fallback: `archive/receipts/2026-12-24-test-run-hong-kong-narrative-status.json`. The Slovenian register has no status either and gets no such sentence yet.
