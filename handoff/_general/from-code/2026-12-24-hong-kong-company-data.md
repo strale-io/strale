@@ -14,3 +14,5 @@ Intent: build hong-kong-company-data, a lookup in the Hong Kong Companies Regist
 The database has a row for this slug from an early seed (deactivated, 80 cents, category data-extraction). `onboard.ts` skips a slug that exists, and its backfill does not write price or lifecycle. The launch needs a start-up block that sets the price to 5 cents and lists the tool. It is not part of this change.
 
 After launch: `company-status-check` lists the countries it does not cover from the live tools. Add Hong Kong there (`EXCLUDED_COUNTRIES` in `apps/api/src/lib/company-status/routing.ts`, with its test snapshot); this source gives no company status.
+
+Tests: `archive/receipts/2026-12-24-test-run-hong-kong-company-data.json`.
