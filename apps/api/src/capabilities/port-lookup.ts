@@ -1,6 +1,7 @@
+import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
-// ─── Port Lookup — comprehensive UN/LOCODE database ────────────────────────
+// Port lookup in a hand-kept list of major ports. It is not the UN/LOCODE list.
 
 interface PortEntry {
   name: string;
@@ -13,18 +14,20 @@ interface PortEntry {
   timezone: string;
 }
 
-// 200+ major world ports with real coordinates and data
+// Codes compared with UN/LOCODE on 2026-12-24. Coordinates are those of the port
+// or of its city. Some Chinese rows use the older code that trade documents carry,
+// which UN/LOCODE now lists as the airport (CNSHA, CNNGB, CNTAO, CNTSN, CNDLC, CNXMN).
 const PORTS: PortEntry[] = [
   // ── Sweden ──
   { name: "Gothenburg", un_locode: "SEGOT", country: "Sweden", country_code: "SE", latitude: 57.7089, longitude: 11.9746, function: "port", timezone: "Europe/Stockholm" },
   { name: "Stockholm", un_locode: "SESTO", country: "Sweden", country_code: "SE", latitude: 59.3293, longitude: 18.0686, function: "port", timezone: "Europe/Stockholm" },
-  { name: "Malmö", un_locode: "SEMAL", country: "Sweden", country_code: "SE", latitude: 55.6050, longitude: 13.0038, function: "port", timezone: "Europe/Stockholm" },
+  { name: "Malmö", un_locode: "SEMMA", country: "Sweden", country_code: "SE", latitude: 55.6050, longitude: 13.0038, function: "port", timezone: "Europe/Stockholm" },
   { name: "Helsingborg", un_locode: "SEHEL", country: "Sweden", country_code: "SE", latitude: 56.0465, longitude: 12.6945, function: "port", timezone: "Europe/Stockholm" },
   { name: "Norrköping", un_locode: "SENRK", country: "Sweden", country_code: "SE", latitude: 58.5942, longitude: 16.1826, function: "port", timezone: "Europe/Stockholm" },
-  { name: "Luleå", un_locode: "SELUA", country: "Sweden", country_code: "SE", latitude: 65.5848, longitude: 22.1547, function: "port", timezone: "Europe/Stockholm" },
+  { name: "Luleå", un_locode: "SELLA", country: "Sweden", country_code: "SE", latitude: 65.5848, longitude: 22.1547, function: "port", timezone: "Europe/Stockholm" },
   { name: "Sundsvall", un_locode: "SESUN", country: "Sweden", country_code: "SE", latitude: 62.3908, longitude: 17.3069, function: "port", timezone: "Europe/Stockholm" },
   { name: "Gävle", un_locode: "SEGVX", country: "Sweden", country_code: "SE", latitude: 60.6749, longitude: 17.1413, function: "port", timezone: "Europe/Stockholm" },
-  { name: "Karlshamn", un_locode: "SEKAA", country: "Sweden", country_code: "SE", latitude: 56.1706, longitude: 14.8618, function: "port", timezone: "Europe/Stockholm" },
+  { name: "Karlshamn", un_locode: "SEKAN", country: "Sweden", country_code: "SE", latitude: 56.1706, longitude: 14.8618, function: "port", timezone: "Europe/Stockholm" },
 
   // ── Norway ──
   { name: "Oslo", un_locode: "NOOSL", country: "Norway", country_code: "NO", latitude: 59.9139, longitude: 10.7522, function: "port", timezone: "Europe/Oslo" },
@@ -73,7 +76,7 @@ const PORTS: PortEntry[] = [
 
   // ── Germany ──
   { name: "Hamburg", un_locode: "DEHAM", country: "Germany", country_code: "DE", latitude: 53.5511, longitude: 9.9937, function: "port", timezone: "Europe/Berlin" },
-  { name: "Bremerhaven", un_locode: "DEBHV", country: "Germany", country_code: "DE", latitude: 53.5396, longitude: 8.5809, function: "port", timezone: "Europe/Berlin" },
+  { name: "Bremerhaven", un_locode: "DEBRV", country: "Germany", country_code: "DE", latitude: 53.5396, longitude: 8.5809, function: "port", timezone: "Europe/Berlin" },
   { name: "Wilhelmshaven", un_locode: "DEWVN", country: "Germany", country_code: "DE", latitude: 53.5200, longitude: 8.1200, function: "port", timezone: "Europe/Berlin" },
   { name: "Rostock", un_locode: "DERSK", country: "Germany", country_code: "DE", latitude: 54.0887, longitude: 12.1407, function: "port", timezone: "Europe/Berlin" },
   { name: "Lübeck", un_locode: "DELBC", country: "Germany", country_code: "DE", latitude: 53.8655, longitude: 10.6866, function: "port", timezone: "Europe/Berlin" },
@@ -81,7 +84,7 @@ const PORTS: PortEntry[] = [
 
   // ── France ──
   { name: "Le Havre", un_locode: "FRLEH", country: "France", country_code: "FR", latitude: 49.4944, longitude: 0.1079, function: "port", timezone: "Europe/Paris" },
-  { name: "Marseille", un_locode: "FRMAR", country: "France", country_code: "FR", latitude: 43.2965, longitude: 5.3698, function: "port", timezone: "Europe/Paris" },
+  { name: "Marseille", un_locode: "FRMRS", country: "France", country_code: "FR", latitude: 43.2965, longitude: 5.3698, function: "port", timezone: "Europe/Paris" },
   { name: "Dunkirk", un_locode: "FRDKK", country: "France", country_code: "FR", latitude: 51.0348, longitude: 2.3768, function: "port", timezone: "Europe/Paris" },
   { name: "Bordeaux", un_locode: "FRBOD", country: "France", country_code: "FR", latitude: 44.8378, longitude: -0.5792, function: "port", timezone: "Europe/Paris" },
   { name: "Nantes Saint-Nazaire", un_locode: "FRNTE", country: "France", country_code: "FR", latitude: 47.2184, longitude: -1.5536, function: "port", timezone: "Europe/Paris" },
@@ -102,7 +105,7 @@ const PORTS: PortEntry[] = [
   // ── Italy ──
   { name: "Genoa", un_locode: "ITGOA", country: "Italy", country_code: "IT", latitude: 44.4056, longitude: 8.9463, function: "port", timezone: "Europe/Rome" },
   { name: "Gioia Tauro", un_locode: "ITGIT", country: "Italy", country_code: "IT", latitude: 38.4284, longitude: 15.8983, function: "port", timezone: "Europe/Rome" },
-  { name: "La Spezia", un_locode: "ITLSP", country: "Italy", country_code: "IT", latitude: 44.1024, longitude: 9.8240, function: "port", timezone: "Europe/Rome" },
+  { name: "La Spezia", un_locode: "ITSPE", country: "Italy", country_code: "IT", latitude: 44.1024, longitude: 9.8240, function: "port", timezone: "Europe/Rome" },
   { name: "Trieste", un_locode: "ITTRS", country: "Italy", country_code: "IT", latitude: 45.6495, longitude: 13.7768, function: "port", timezone: "Europe/Rome" },
   { name: "Naples", un_locode: "ITNAP", country: "Italy", country_code: "IT", latitude: 40.8518, longitude: 14.2681, function: "port", timezone: "Europe/Rome" },
   { name: "Venice", un_locode: "ITVCE", country: "Italy", country_code: "IT", latitude: 45.4408, longitude: 12.3155, function: "port", timezone: "Europe/Rome" },
@@ -111,7 +114,7 @@ const PORTS: PortEntry[] = [
 
   // ── Greece ──
   { name: "Piraeus", un_locode: "GRPIR", country: "Greece", country_code: "GR", latitude: 37.9475, longitude: 23.6369, function: "port", timezone: "Europe/Athens" },
-  { name: "Thessaloniki", un_locode: "GRTHE", country: "Greece", country_code: "GR", latitude: 40.6401, longitude: 22.9444, function: "port", timezone: "Europe/Athens" },
+  { name: "Thessaloniki", un_locode: "GRSKG", country: "Greece", country_code: "GR", latitude: 40.6401, longitude: 22.9444, function: "port", timezone: "Europe/Athens" },
 
   // ── Croatia ──
   { name: "Rijeka", un_locode: "HRRJK", country: "Croatia", country_code: "HR", latitude: 45.3271, longitude: 14.4422, function: "port", timezone: "Europe/Zagreb" },
@@ -182,7 +185,7 @@ const PORTS: PortEntry[] = [
 
   // ── Saudi Arabia ──
   { name: "Jeddah", un_locode: "SAJED", country: "Saudi Arabia", country_code: "SA", latitude: 21.4858, longitude: 39.1925, function: "port", timezone: "Asia/Riyadh" },
-  { name: "Dammam (King Abdulaziz)", un_locode: "SADAM", country: "Saudi Arabia", country_code: "SA", latitude: 26.4207, longitude: 50.0888, function: "port", timezone: "Asia/Riyadh" },
+  { name: "Dammam (King Abdulaziz)", un_locode: "SADMM", country: "Saudi Arabia", country_code: "SA", latitude: 26.4207, longitude: 50.0888, function: "port", timezone: "Asia/Riyadh" },
 
   // ── Oman ──
   { name: "Salalah", un_locode: "OMSLL", country: "Oman", country_code: "OM", latitude: 16.9410, longitude: 54.0040, function: "port", timezone: "Asia/Muscat" },
@@ -228,7 +231,8 @@ const PORTS: PortEntry[] = [
 
   // ── China ──
   { name: "Shanghai", un_locode: "CNSHA", country: "China", country_code: "CN", latitude: 31.2304, longitude: 121.4737, function: "port", timezone: "Asia/Shanghai" },
-  { name: "Shenzhen (Yantian)", un_locode: "CNSZX", country: "China", country_code: "CN", latitude: 22.5431, longitude: 114.0579, function: "port", timezone: "Asia/Shanghai" },
+  { name: "Shenzhen", un_locode: "CNSZX", country: "China", country_code: "CN", latitude: 22.5431, longitude: 114.0579, function: "port", timezone: "Asia/Shanghai" },
+  { name: "Shenzhen (Yantian)", un_locode: "CNYTN", country: "China", country_code: "CN", latitude: 22.5667, longitude: 114.2667, function: "port", timezone: "Asia/Shanghai" },
   { name: "Ningbo-Zhoushan", un_locode: "CNNGB", country: "China", country_code: "CN", latitude: 29.8683, longitude: 121.5440, function: "port", timezone: "Asia/Shanghai" },
   { name: "Guangzhou (Nansha)", un_locode: "CNGZG", country: "China", country_code: "CN", latitude: 23.1291, longitude: 113.2644, function: "port", timezone: "Asia/Shanghai" },
   { name: "Qingdao", un_locode: "CNTAO", country: "China", country_code: "CN", latitude: 36.0671, longitude: 120.3826, function: "port", timezone: "Asia/Shanghai" },
@@ -245,7 +249,7 @@ const PORTS: PortEntry[] = [
   // ── South Korea ──
   { name: "Busan", un_locode: "KRPUS", country: "South Korea", country_code: "KR", latitude: 35.1028, longitude: 129.0403, function: "port", timezone: "Asia/Seoul" },
   { name: "Incheon", un_locode: "KRINC", country: "South Korea", country_code: "KR", latitude: 37.4563, longitude: 126.7052, function: "port", timezone: "Asia/Seoul" },
-  { name: "Gwangyang", un_locode: "KRKWG", country: "South Korea", country_code: "KR", latitude: 34.9500, longitude: 127.6833, function: "port", timezone: "Asia/Seoul" },
+  { name: "Gwangyang", un_locode: "KRKAN", country: "South Korea", country_code: "KR", latitude: 34.9500, longitude: 127.6833, function: "port", timezone: "Asia/Seoul" },
 
   // ── Japan ──
   { name: "Tokyo", un_locode: "JPTYO", country: "Japan", country_code: "JP", latitude: 35.6762, longitude: 139.6503, function: "port", timezone: "Asia/Tokyo" },
@@ -261,7 +265,7 @@ const PORTS: PortEntry[] = [
   { name: "Savannah", un_locode: "USSAV", country: "United States", country_code: "US", latitude: 32.0809, longitude: -81.0912, function: "port", timezone: "America/New_York" },
   { name: "Houston", un_locode: "USHOU", country: "United States", country_code: "US", latitude: 29.7260, longitude: -95.2657, function: "port", timezone: "America/Chicago" },
   { name: "Seattle", un_locode: "USSEA", country: "United States", country_code: "US", latitude: 47.5798, longitude: -122.3479, function: "port", timezone: "America/Los_Angeles" },
-  { name: "Tacoma", un_locode: "USTCM", country: "United States", country_code: "US", latitude: 47.2529, longitude: -122.4443, function: "port", timezone: "America/Los_Angeles" },
+  { name: "Tacoma", un_locode: "USTIW", country: "United States", country_code: "US", latitude: 47.2529, longitude: -122.4443, function: "port", timezone: "America/Los_Angeles" },
   { name: "Norfolk (Virginia)", un_locode: "USORF", country: "United States", country_code: "US", latitude: 36.8468, longitude: -76.2852, function: "port", timezone: "America/New_York" },
   { name: "Charleston", un_locode: "USCHS", country: "United States", country_code: "US", latitude: 32.7765, longitude: -79.9311, function: "port", timezone: "America/New_York" },
   { name: "Oakland", un_locode: "USOAK", country: "United States", country_code: "US", latitude: 37.7956, longitude: -122.2789, function: "port", timezone: "America/Los_Angeles" },
@@ -340,39 +344,28 @@ const PORTS: PortEntry[] = [
   { name: "Reykjavik", un_locode: "ISREY", country: "Iceland", country_code: "IS", latitude: 64.1466, longitude: -21.9426, function: "port", timezone: "Atlantic/Reykjavik" },
 ];
 
-// Build lookup indices
-const locodeIndex = new Map<string, PortEntry>();
-for (const port of PORTS) {
-  locodeIndex.set(port.un_locode, port);
-}
+const locodeIndex = new Map(PORTS.map((port) => [port.un_locode, port]));
+
+/** Lower case without accents, so "Malmo" finds "Malmö". */
+const plain = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
 function searchPorts(query: string): PortEntry[] {
-  const q = query.trim().toUpperCase();
-
-  // 1. Exact UN/LOCODE match
-  const exact = locodeIndex.get(q);
+  // UN/LOCODE is also written with a space after the country: "NL RTM".
+  const code = query.toUpperCase()
+    .replace(/^([A-Z]{2})[\s-]([A-Z2-9]{3})$/, "$1$2")
+    .replace(/^(UK|USA|UAE)$/, (short) => ({ UK: "GB", USA: "US", UAE: "AE" })[short]!);
+  const exact = locodeIndex.get(code);
   if (exact) return [exact];
 
-  // 2. Partial LOCODE match (e.g. just country code "SE" or "US")
-  if (/^[A-Z]{2,5}$/.test(q)) {
-    const locodeMatches = PORTS.filter((p) => p.un_locode.startsWith(q));
-    if (locodeMatches.length > 0) return locodeMatches;
+  if (/^[A-Z]{2,5}$/.test(code)) {
+    const byCode = PORTS.filter((p) => p.un_locode.startsWith(code));
+    // Two letters are a country code, not a piece of a name.
+    if (byCode.length > 0 || code.length === 2) return byCode;
   }
 
-  // 3. Name search (case insensitive)
-  const lowerQ = query.trim().toLowerCase();
-  const nameMatches = PORTS.filter(
-    (p) =>
-      p.name.toLowerCase().includes(lowerQ) ||
-      p.country.toLowerCase().includes(lowerQ),
-  );
-  if (nameMatches.length > 0) return nameMatches;
-
-  // 4. Country code search
-  const countryMatches = PORTS.filter((p) => p.country_code === q);
-  if (countryMatches.length > 0) return countryMatches;
-
-  return [];
+  const name = plain(query);
+  if (!name) return [];
+  return PORTS.filter((p) => plain(p.name).includes(name) || plain(p.country).includes(name));
 }
 
 registerCapability("port-lookup", async (input: CapabilityInput) => {
@@ -384,12 +377,21 @@ registerCapability("port-lookup", async (input: CapabilityInput) => {
     ""
   ).trim();
   if (!raw) {
-    throw new Error(
-      "'query', 'port', or 'un_locode' is required. Provide a port name or UN/LOCODE (e.g. 'SEGOT', 'Rotterdam', 'US').",
+    throw inputRefusal(
+      "'query' is required.",
+      "query",
+      "Send 'query' as a port name, a UN/LOCODE or a country, such as Rotterdam, SEGOT or US.",
     );
   }
 
   const matches = searchPorts(raw);
+  if (matches.length === 0) {
+    throw inputRefusal(
+      `'${raw.slice(0, 60)}' is not in this tool's list of ${PORTS.length} major ports. That does not mean the port or code does not exist.`,
+      "query",
+      "Send 'query' as the name, UN/LOCODE or country of a major port. For other places, use the UNECE UN/LOCODE list.",
+    );
+  }
 
   return {
     output: {

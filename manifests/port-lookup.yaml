@@ -16,20 +16,29 @@ input_schema:
   properties:
     query:
       type: string
-      description: Port name or UN/LOCODE (e.g. SEGOT, NLRTM)
+      description: Port name, UN/LOCODE or country (e.g. Rotterdam, SEGOT, US)
 output_schema:
   type: object
   example:
-    query: SELECT * FROM users WHERE active = true LIMIT 10
-    matches: []
-    total_matches: 0
+    query: SEGOT
+    matches:
+      - name: Gothenburg
+        un_locode: SEGOT
+        country: Sweden
+        country_code: SE
+        coordinates:
+          lat: 57.7089
+          lng: 11.9746
+        function: port
+        timezone: Europe/Stockholm
+    total_matches: 1
   properties:
     matches:
       type: array
     total_matches:
       type: number
-data_source: Static database (UN/LOCODE port registry)
-data_source_type: api
+data_source: Built-in list of about 200 major ports, kept by Strale
+data_source_type: computed
 transparency_tag: algorithmic
 freshness_category: live-fetch
 maintenance_class: pure-computation
@@ -39,7 +48,7 @@ geography: global
 test_fixtures:
   known_answer:
     input:
-      query: SELECT * FROM users WHERE active = true LIMIT 10
+      query: SEGOT
     expected_fields:
       - field: matches
         operator: not_null
@@ -56,22 +65,33 @@ test_fixtures:
         reliability: guaranteed
         value: number
       - field: total_matches
-        operator: gt
+        operator: equals
         reliability: guaranteed
-        value: -1
+        value: 1
   health_check_input:
-    query: test
+    query: NLRTM
 output_field_reliability:
   matches: guaranteed
   total_matches: guaranteed
 limitations:
-  - title: Small inland ports can have limited data
-    text: AI-based port information — covers major seaports and airports; small inland ports may have limited data
+  - title: Major ports only
+    text: Covers about 200 major ports. A port that is not in the list is refused without charge
     category: coverage
     severity: info
-    workaround: For UN/LOCODE validation, cross-reference against the UNECE code list at unece.org/cefact/locode
+    workaround: For other places, use the UNECE UN/LOCODE list at unece.org/cefact/locode
+  - title: Older codes for some Chinese ports
+    text: >-
+      Shanghai, Ningbo, Qingdao, Tianjin, Dalian and Xiamen are given with the older codes that trade documents often
+      carry. UN/LOCODE now has separate codes for these seaports
+    category: accuracy
+    severity: info
+    workaround: Check the code in the UNECE list when a customs or carrier system needs the current one.
+  - title: Coordinates can be those of the city
+    text: Coordinates are approximate and are for some ports those of the city, not the terminal
+    category: accuracy
+    severity: info
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
-  lane: preferred
-  acquisition_method: licensed_bulk
+  lane: not_applicable
+  acquisition_method: computed

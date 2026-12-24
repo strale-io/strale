@@ -3032,7 +3032,7 @@
         "properties": {
           "query": {
             "type": "string",
-            "description": "Port name or UN/LOCODE (e.g. SEGOT, NLRTM)"
+            "description": "Port name, UN/LOCODE or country (e.g. Rotterdam, SEGOT, US)"
           }
         }
       }

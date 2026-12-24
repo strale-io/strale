@@ -789,9 +789,9 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── port-lookup ──
   { capabilitySlug: "port-lookup", category: "coverage", severity: "info",
-    title: "AI-based port information covers major seaports and airports — small inland ports may have limited data",
-    limitationText: "AI-based port information — covers major seaports and airports; small inland ports may have limited data",
-    workaround: "For UN/LOCODE validation, cross-reference against the UNECE code list at unece.org/cefact/locode" },
+    title: "Major ports only",
+    limitationText: "Covers about 200 major ports. A port that is not in the list is refused without charge",
+    workaround: "For other places, use the UNECE UN/LOCODE list at unece.org/cefact/locode" },
 
   // ── portuguese-company-data ──
   { capabilitySlug: "portuguese-company-data", category: "coverage", severity: "info",
