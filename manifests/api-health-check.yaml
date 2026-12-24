@@ -115,6 +115,15 @@ output_field_reliability:
   response_body: guaranteed
   response_time_ms: guaranteed
 limitations:
+  - title: A request with a body does not follow every redirect
+    text: >-
+      A POST that is answered with 301, 302 or 303 goes on as a GET without the body, as browsers do. A redirect that
+      would send the body on to another host or port, or from https to http, is not followed: the answer has the
+      redirect's own status in status_code and the address it names in redirects_to. A 3xx counts as healthy unless
+      expected_status says otherwise.
+    category: coverage
+    severity: info
+    workaround: Send the final address as url, or set expected_status
   - title: Business logic and data integrity are not checked
     text: Checks endpoint reachability and response status — cannot verify business logic correctness or data integrity
     category: coverage
@@ -128,15 +137,6 @@ limitations:
     category: coverage
     severity: info
     workaround: Check endpoints behind bot protection from an allowlisted monitor of your own.
-  - title: A request with a body does not follow every redirect
-    text: >-
-      A POST that is answered with 301, 302 or 303 goes on as a GET without the body, as browsers do. A redirect that
-      would send the body on to another host or port, or from https to http, is not followed: the answer has the
-      redirect's own status in status_code and the address it names in redirects_to. A 3xx counts as healthy unless
-      expected_status says otherwise.
-    category: coverage
-    severity: info
-    workaround: Send the final address as url, or set expected_status
   - title: API responses are limited to 4 MiB
     text: >-
       API response bodies above 4 MiB are refused during download rather than parsed.
