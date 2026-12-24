@@ -1,0 +1,324 @@
+/** The account notice against the real schema and a stand-in for Resend that keeps its promises about idempotency keys. */
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import type { PGlite } from "@electric-sql/pglite";
+import { realSchemaDb, recordingExecutor } from "../test-helpers/real-schema-pglite.js";
+import { createAccountNoticeRoute } from "../routes/internal-account-notice.js";
+import { runMigration0199_accountNotices } from "../startup-migrations/blocks/0199-account-notices.js";
+import {
+  NOTICE, PACE_MS, PETTER, RESERVE, confirmationCode, figures, parseCutoff, parseText, sendNotice, sendTest,
+  type Deps, type MailAnswer, type Message,
+} from "./account-notice.js";
+import { log } from "./log.js";
+
+const SECRET = "s".repeat(40);
+const RAW = "Subject: A change to free calls\n\nHello,\n\nThis is the approved text.\n";
+const TEXT = parseText(RAW)!;
+const DATE = "2026-12-29";
+const CUTOFF = parseCutoff(DATE)!;
+const HOUR = 3_600_000;
+
+let db: PGlite;
+/** Every bound parameter of every test (DEC-20260504-A). */
+const params: unknown[] = [];
+
+/** `answers` scripts the replies to account holders, in order; undefined means accepted. */
+async function setup(emails: string[], answers: Array<MailAnswer | "accepted, then the answer is lost" | undefined> = [], quota?: { daily: number; monthly?: number }) {
+  await db.exec("TRUNCATE users CASCADE");
+  for (const [i, email] of emails.entries()) await addUser(email, `2026-0${1 + (i % 9)}-01T00:00:00Z`);
+  const exec = recordingExecutor(db);
+  const inbox: Message[] = [];
+  // Worst case: a refusal is remembered under its key too.
+  const remembered = new Map<string, { answer: MailAnswer; at: number }>();
+  let clock = Date.parse("2026-12-30T09:00:00Z");
+  let daily = quota?.daily ?? 0;
+  const deps: Deps = {
+    db: { execute: async (q) => { const n = exec.params.length; const r = await exec.tx.execute(q); params.push(...exec.params.slice(n)); return r; } },
+    mail: async (message, key) => {
+      clock += 200;
+      const headers = quota ? { "x-resend-daily-quota": String(++daily), "x-resend-monthly-quota": String(quota.monthly ?? daily) } : {};
+      const before = remembered.get(key);
+      if (before && clock - before.at < 24 * HOUR) return { ...before.answer, headers };
+      const answer = message.to === PETTER ? undefined : answers.shift();
+      const id = `msg-${remembered.size + 1}`;
+      remembered.set(key, { answer: typeof answer === "object" ? answer : { id }, at: clock });
+      if (typeof answer === "object") return answer;
+      inbox.push(message);
+      return answer ? { error: { name: "application_error", status: null } } : { id, headers };
+    },
+    now: () => clock,
+    sleep: async (ms) => { clock += ms; },
+    stopping: () => false,
+  };
+  const holders = () => inbox.filter((m) => m.to !== PETTER).map((m) => m.to);
+  const petter = () => inbox.filter((m) => m.to === PETTER);
+  return { deps, inbox, holders, petter, later: (ms: number) => { clock += ms; }, now: () => clock };
+}
+async function addUser(email: string, createdAt: string, deletedAt: string | null = null) {
+  await db.query("INSERT INTO users (email, api_key_hash, key_prefix, created_at, deleted_at) VALUES ($1, $2, 'sk', $3, $4)", [email, `h-${email}`, createdAt, deletedAt]);
+}
+const rows = async () => (await db.query<{ sent_at: Date | null; provider_message_id: string | null; refusal: string | null; text_sha256: string }>(
+  "SELECT sent_at, provider_message_id, refusal, text_sha256 FROM account_notices ORDER BY attempted_at")).rows;
+const people = (n: number) => Array.from({ length: n }, (_, i) => `person${i}@customer.test`);
+const refusal = (name: string, status: number): MailAnswer => ({ error: { name, status } });
+
+beforeAll(async () => { db = await realSchemaDb(); }, 60_000);
+afterAll(async () => { await db.close(); });
+afterEach(() => {
+  vi.restoreAllMocks();
+  expect(params.filter((p) => p instanceof Date || Buffer.isBuffer(p))).toEqual([]);
+});
+
+/** The route with the stand-ins; `settle` waits for the background run. */
+function api(deps: Deps) {
+  const route = createAccountNoticeRoute({ secret: () => SECRET, deps: () => deps });
+  return async (body: Record<string, unknown>, secret = SECRET) => {
+    const res = await route.request("/", {
+      method: "POST", body: JSON.stringify({ cutoff: DATE, text: RAW, ...body }),
+      headers: { "content-type": "application/json", authorization: `Bearer ${secret}` },
+    });
+    return { http: res.status, text: await res.text() };
+  };
+}
+const codeIn = (m: Message) => /^Code: (\S+)$/m.exec(m.text)![1]!;
+
+describe("what the route lets through", () => {
+  it("check sends nothing and answers without a number", async () => {
+    const t = await setup(people(3));
+    const r = await api(t.deps)({ action: "check" });
+    expect(r).toEqual({ http: 200, text: '{"action":"check","state":"ready"}' });
+    expect(t.inbox).toEqual([]);
+    expect(await rows()).toEqual([]);
+  });
+
+  it("test writes to Petter only: the exact text, then the figures and the code", async () => {
+    const t = await setup(people(3), [], { daily: 11 });
+    const r = await api(t.deps)({ action: "test" });
+    expect(r).toEqual({ http: 200, text: '{"action":"test","state":"sent_to_petter"}' });
+    expect(t.holders()).toEqual([]);
+    expect(t.petter()).toHaveLength(2);
+    expect(t.petter()[0]).toEqual({ to: PETTER, subject: "A change to free calls", text: "Hello,\n\nThis is the approved text." });
+    expect(t.petter()[1]!.text).toContain("Accounts the email is for: 3");
+    expect(t.petter()[1]!.text).toContain("counted 12 of 100 emails today");
+    expect(codeIn(t.petter()[1]!)).toBe(confirmationCode(SECRET, CUTOFF, TEXT.sha256, 3));
+    expect(await rows()).toEqual([]);
+  });
+
+  it("send goes out with the code from the test email, and answers before it is finished", async () => {
+    const t = await setup(people(3));
+    const call = api(t.deps);
+    await call({ action: "test" });
+    const r = await call({ action: "send", code: codeIn(t.petter()[1]!) });
+    expect(r).toEqual({ http: 202, text: '{"action":"send","state":"started"}' });
+    await vi.waitFor(() => expect(t.petter().at(-1)!.subject).toBe("The account notice: finished"));
+    expect(t.holders().sort()).toEqual(people(3));
+  });
+
+  it("send refuses another text, another date, another number of accounts, and no code", async () => {
+    const t = await setup(people(3));
+    const call = api(t.deps);
+    const code = confirmationCode(SECRET, CUTOFF, TEXT.sha256, 3);
+    const refused = async (body: Record<string, unknown>) => (JSON.parse((await call({ action: "send", ...body })).text) as { error: { code: string } }).error.code;
+    expect(await refused({})).toBe("code_missing");
+    expect(await refused({ code, text: RAW.replace("approved", "changed") })).toBe("text_or_date_changed");
+    expect(await refused({ code, cutoff: "2026-12-30" })).toBe("text_or_date_changed");
+    expect(await refused({ code: confirmationCode("x".repeat(40), CUTOFF, TEXT.sha256, 3) })).toBe("text_or_date_changed");
+    await addUser("fourth@customer.test", "2026-11-01T00:00:00Z");
+    expect(await refused({ code })).toBe("accounts_changed");
+    expect(t.inbox).toEqual([]);
+    expect(await rows()).toEqual([]);
+  });
+
+  it("refuses a wrong secret, a bad date, and a text that is missing or unfinished", async () => {
+    const t = await setup(people(1));
+    const call = api(t.deps);
+    expect((await call({ action: "test" }, "y".repeat(40))).http).toBe(401);
+    for (const bad of [{ cutoff: "29/12/2026" }, { cutoff: "2026-02-30" }, { text: "" }, { text: "Hello" }, { text: "Subject: x\n\nFrom [DATE]" }, { action: "go" }])
+      expect((await call({ action: "test", ...bad })).http, JSON.stringify(bad)).toBe(400);
+    expect(t.inbox).toEqual([]);
+  });
+
+  it("refuses a second run while one is going on", async () => {
+    const t = await setup(people(2));
+    let release = () => {};
+    const held = new Promise<void>((r) => { release = r; });
+    const mail = t.deps.mail;
+    t.deps.mail = async (m, k) => { await held; return mail(m, k); };
+    const call = api(t.deps);
+    const code = confirmationCode(SECRET, CUTOFF, TEXT.sha256, 2);
+    expect((await call({ action: "send", code })).http).toBe(202);
+    expect(await call({ action: "send", code })).toMatchObject({ http: 409 });
+    release();
+    await vi.waitFor(() => expect(t.petter().at(-1)?.subject).toBe("The account notice: finished"));
+    await vi.waitFor(async () => expect((await call({ action: "check" })).http).toBe(200));
+  });
+});
+
+describe("who gets it", () => {
+  it("skips internal and closed accounts and accounts created at or after the date", async () => {
+    const t = await setup(["one@customer.test"]);
+    const early = "2026-05-01T00:00:00Z";
+    for (const internal of ["a@strale.io", "B@STRALE.DEV", "system@strale.internal", "x@example.com"]) await addUser(internal, early);
+    await addUser("closed@customer.test", early, "2026-06-01T00:00:00Z");
+    await addUser("redacted-1@deleted.local", early);
+    await addUser("later@customer.test", "2026-12-29T00:00:00Z");
+    await addUser("justbefore@customer.test", "2026-12-28T23:59:59Z");
+    expect(await figures(t.deps, CUTOFF, TEXT.sha256)).toEqual({ accounts: 2, sent: 0, unresolved: 0, left: 2 });
+    await sendNotice(t.deps, CUTOFF, TEXT);
+    expect(t.holders()).toEqual(["one@customer.test", "justbefore@customer.test"]);
+  });
+
+  it("skips someone who closes their account while the run is going on", async () => {
+    const t = await setup(people(2));
+    const mail = t.deps.mail;
+    t.deps.mail = async (m, k) => {
+      if (m.to === "person0@customer.test") await db.exec("UPDATE users SET deleted_at = now() WHERE email = 'person1@customer.test'");
+      return mail(m, k);
+    };
+    await sendNotice(t.deps, CUTOFF, TEXT);
+    expect(t.holders()).toEqual(["person0@customer.test"]);
+  });
+});
+
+describe("the run", () => {
+  it("sends one message per person, one a second, and records id and time; a second run writes to nobody", async () => {
+    const t = await setup(people(4));
+    const began = t.now();
+    expect(await sendNotice(t.deps, CUTOFF, TEXT)).toEqual({ ending: "done", sentNow: 4, refusedNow: 0, unknownNow: 0 });
+    expect(t.now() - began).toBeGreaterThanOrEqual(4 * PACE_MS);
+    for (const r of await rows()) {
+      expect(r.sent_at).toBeInstanceOf(Date);
+      expect(r.provider_message_id).toMatch(/^msg-\d$/);
+      expect(r.text_sha256).toBe(TEXT.sha256);
+    }
+    // Three days on, with a corrected text: still nobody.
+    t.later(72 * HOUR);
+    const other = parseText(RAW.replace("approved", "corrected"))!;
+    expect((await sendNotice(t.deps, CUTOFF, other)).sentNow).toBe(0);
+    expect(t.holders().sort()).toEqual(people(4));
+    expect(t.petter().at(-1)!.text).toContain("Already sent: 4");
+  });
+
+  it("stops at the first quota error; the next run writes only to the rest", async () => {
+    const t = await setup(people(4), [undefined, refusal("daily_quota_exceeded", 429)]);
+    expect(await sendNotice(t.deps, CUTOFF, TEXT)).toEqual({ ending: "quota", sentNow: 1, refusedNow: 1, unknownNow: 0 });
+    expect(t.holders()).toHaveLength(1);
+    expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "done", sentNow: 3 });
+    expect(t.holders().sort()).toEqual(people(4));
+  });
+
+  it("stops while the free plan still has room for welcome and recovery emails", async () => {
+    const t = await setup(people(5), [], { daily: 100 - RESERVE.daily - 3 });
+    expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "daily_room", sentNow: 2 });
+    expect(t.petter().at(-1)!.text).toContain("after 01:00 Swedish time");
+    const m = await setup(people(5), [], { daily: 5, monthly: 3000 - RESERVE.monthly });
+    expect(await sendNotice(m.deps, CUTOFF, TEXT)).toMatchObject({ ending: "monthly_room", sentNow: 0 });
+  });
+
+  it("stops after three failures in a row, and tries refused people again next time", async () => {
+    const no = refusal("validation_error", 422);
+    const t = await setup(people(6), [no, undefined, no, no, no]);
+    expect(await sendNotice(t.deps, CUTOFF, TEXT)).toEqual({ ending: "failures", sentNow: 1, refusedNow: 4, unknownNow: 0 });
+    expect((await rows()).filter((r) => r.refusal === "validation_error")).toHaveLength(4);
+    await sendNotice(t.deps, CUTOFF, TEXT);
+    expect(t.holders().sort()).toEqual(people(6));
+  });
+
+  it("writes to nobody when the first email, to Petter, is not taken", async () => {
+    const t = await setup(people(2));
+    const mail = t.deps.mail;
+    t.deps.mail = async (m, k) => (m.to === PETTER ? refusal("daily_quota_exceeded", 429) : mail(m, k));
+    expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "quota", sentNow: 0 });
+    expect(t.holders()).toEqual([]);
+  });
+
+  it("stops before a restart", async () => {
+    const t = await setup(people(3));
+    t.deps.stopping = () => t.holders().length >= 1;
+    expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "restart", sentNow: 1 });
+  });
+});
+
+describe("a crash between the send and the record", () => {
+  /** Accepted by Resend, but the row could not be updated: what a killed process leaves behind. */
+  async function crashed() {
+    const t = await setup(people(2));
+    const execute = t.deps.db.execute;
+    let broken = true;
+    t.deps.db.execute = async (q) => {
+      if (broken && t.holders().length === 1) { broken = false; throw new Error("connection lost"); }
+      return execute(q);
+    };
+    expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "error", sentNow: 0 });
+    expect(await rows()).toMatchObject([{ sent_at: null, provider_message_id: null, refusal: null }]);
+    return t;
+  }
+
+  it("within the day: tried again with the same key, delivered once, first message id recorded", async () => {
+    const t = await crashed();
+    t.later(22 * HOUR);
+    await sendNotice(t.deps, CUTOFF, TEXT);
+    expect(t.holders().sort()).toEqual(people(2));
+    expect((await rows()).every((r) => r.sent_at && r.provider_message_id)).toBe(true);
+  });
+
+  it("after the key may have expired: never sent again, and reported as unclear", async () => {
+    const t = await crashed();
+    t.later(23 * HOUR);
+    expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "done", sentNow: 1 });
+    expect(t.holders().sort()).toEqual(people(2));
+    expect(t.petter().at(-1)!.text).toContain("Unclear, not sent again automatically: 1.");
+  });
+
+  it("with a changed text: never sent again, because the key would not cover it", async () => {
+    const t = await crashed();
+    await sendNotice(t.deps, CUTOFF, parseText(RAW.replace("approved", "corrected"))!);
+    expect(t.holders().sort()).toEqual(people(2));
+    // The record still says which text that person may have got.
+    expect((await rows())[0]).toMatchObject({ sent_at: null, text_sha256: TEXT.sha256 });
+  });
+
+  it("a lost answer counts as unknown, and the retry does not deliver twice", async () => {
+    const t = await setup(people(2), ["accepted, then the answer is lost"]);
+    expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ sentNow: 1, unknownNow: 1 });
+    await sendNotice(t.deps, CUTOFF, TEXT);
+    expect(t.holders().sort()).toEqual(people(2));
+  });
+
+  it("a conflict about the key is unknown, never a refusal to try again later", async () => {
+    const t = await setup(people(1), [refusal("invalid_idempotent_request", 409)]);
+    expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ refusedNow: 0, unknownNow: 1 });
+    t.later(48 * HOUR);
+    await sendNotice(t.deps, CUTOFF, TEXT);
+    expect(t.holders()).toEqual([]);
+  });
+});
+
+it("logs no address, no account id and no text, also when a send fails", async () => {
+  const lines: string[] = [];
+  for (const level of ["info", "warn", "error"] as const)
+    vi.spyOn(log, level).mockImplementation(((...a: unknown[]) => { lines.push(JSON.stringify(a)); }) as never);
+  const t = await setup(people(3), [refusal("validation_error", 422)]);
+  const call = api(t.deps);
+  await call({ action: "test" });
+  await sendTest(t.deps, SECRET, CUTOFF, TEXT);
+  await sendNotice(t.deps, CUTOFF, TEXT);
+  const ids = (await db.query<{ id: string }>("SELECT id FROM users")).rows.map((r) => r.id);
+  expect(lines.length).toBeGreaterThan(2);
+  for (const secret of [...ids, "customer.test", "approved text", PETTER]) expect(lines.join("\n")).not.toContain(secret);
+});
+
+it("block 0199 creates the same table as the schema, and can run twice", async () => {
+  await db.exec("TRUNCATE users CASCADE");
+  const shape = async () => (await db.query(
+    `SELECT column_name, data_type, character_maximum_length, is_nullable FROM information_schema.columns WHERE table_name = 'account_notices' ORDER BY column_name`)).rows;
+  const fromSchema = await shape();
+  await db.exec("DROP TABLE account_notices");
+  const { tx } = recordingExecutor(db);
+  await runMigration0199_accountNotices(tx);
+  await runMigration0199_accountNotices(tx);
+  expect(await shape()).toEqual(fromSchema);
+  await addUser("one@customer.test", "2026-01-01T00:00:00Z");
+  const insert = `INSERT INTO account_notices (notice, user_id, text_sha256, attempted_at) SELECT '${NOTICE}', id, 'x', now() FROM users`;
+  await db.exec(insert);
+  await expect(db.exec(insert)).rejects.toThrow(/duplicate key/);
+});

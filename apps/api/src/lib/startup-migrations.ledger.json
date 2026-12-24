@@ -1728,6 +1728,14 @@
         "startup_migration_ledger.rows_affected"
       ],
       "sha256": "3aca685dbce000f715d8b11c99ea2836bd7c8520808ceaa5d87ae41f86943e50"
+    },
+    {
+      "id": "M134",
+      "function": "runMigration0199_accountNotices",
+      "title": "who got a notice by email",
+      "added": "2026-12-24",
+      "columns_written": [],
+      "sha256": "923d586e0ebc7bdda2ff9d7d9ce87578a647cbf487dfbb0e8949f0837f756e94"
     }
   ],
   "known_overlaps": [

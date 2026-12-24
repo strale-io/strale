@@ -1,0 +1,313 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "dabc158edeb67bfc966299867cb01a6ea77d5945"
+  },
+  "at": "2026-12-24T08:11:08.808Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/n1.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 5,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 21,
+    "numPassedTests": 21,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798099843935,
+    "success": true
+  },
+  "topic": "account-notice",
+  "raw": {
+    "numTotalTestSuites": 5,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 21,
+    "numPassedTests": 21,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798099843935,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "what the route lets through"
+            ],
+            "fullName": "what the route lets through check sends nothing and answers without a number",
+            "status": "passed",
+            "title": "check sends nothing and answers without a number",
+            "duration": 361.3776779999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the route lets through"
+            ],
+            "fullName": "what the route lets through test writes to Petter only: the exact text, then the figures and the code",
+            "status": "passed",
+            "title": "test writes to Petter only: the exact text, then the figures and the code",
+            "duration": 370.26342099999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the route lets through"
+            ],
+            "fullName": "what the route lets through send goes out with the code from the test email, and answers before it is finished",
+            "status": "passed",
+            "title": "send goes out with the code from the test email, and answers before it is finished",
+            "duration": 341.3141160000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the route lets through"
+            ],
+            "fullName": "what the route lets through send refuses another text, another date, another number of accounts, and no code",
+            "status": "passed",
+            "title": "send refuses another text, another date, another number of accounts, and no code",
+            "duration": 380.2764559999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the route lets through"
+            ],
+            "fullName": "what the route lets through refuses a wrong secret, a bad date, and a text that is missing or unfinished",
+            "status": "passed",
+            "title": "refuses a wrong secret, a bad date, and a text that is missing or unfinished",
+            "duration": 243.4197209999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the route lets through"
+            ],
+            "fullName": "what the route lets through refuses a second run while one is going on",
+            "status": "passed",
+            "title": "refuses a second run while one is going on",
+            "duration": 372.164423000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "who gets it"
+            ],
+            "fullName": "who gets it skips internal and closed accounts and accounts created at or after the date",
+            "status": "passed",
+            "title": "skips internal and closed accounts and accounts created at or after the date",
+            "duration": 495.3720100000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "who gets it"
+            ],
+            "fullName": "who gets it skips someone who closes their account while the run is going on",
+            "status": "passed",
+            "title": "skips someone who closes their account while the run is going on",
+            "duration": 173.25435699999798,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the run"
+            ],
+            "fullName": "the run sends one message per person, one a second, and records id and time; a second run writes to nobody",
+            "status": "passed",
+            "title": "sends one message per person, one a second, and records id and time; a second run writes to nobody",
+            "duration": 502.63961199999903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the run"
+            ],
+            "fullName": "the run stops at the first quota error; the next run writes only to the rest",
+            "status": "passed",
+            "title": "stops at the first quota error; the next run writes only to the rest",
+            "duration": 478.42870400000174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the run"
+            ],
+            "fullName": "the run stops while the free plan still has room for welcome and recovery emails",
+            "status": "passed",
+            "title": "stops while the free plan still has room for welcome and recovery emails",
+            "duration": 424.73728899999696,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the run"
+            ],
+            "fullName": "the run stops after three failures in a row, and tries refused people again next time",
+            "status": "passed",
+            "title": "stops after three failures in a row, and tries refused people again next time",
+            "duration": 346.08359599999676,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the run"
+            ],
+            "fullName": "the run writes to nobody when the first email, to Petter, is not taken",
+            "status": "passed",
+            "title": "writes to nobody when the first email, to Petter, is not taken",
+            "duration": 210.10754099999758,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the run"
+            ],
+            "fullName": "the run stops before a restart",
+            "status": "passed",
+            "title": "stops before a restart",
+            "duration": 181.16467199999897,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crash between the send and the record"
+            ],
+            "fullName": "a crash between the send and the record within the day: tried again with the same key, delivered once, first message id recorded",
+            "status": "passed",
+            "title": "within the day: tried again with the same key, delivered once, first message id recorded",
+            "duration": 190.31737000000066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crash between the send and the record"
+            ],
+            "fullName": "a crash between the send and the record after the key may have expired: never sent again, and reported as unclear",
+            "status": "passed",
+            "title": "after the key may have expired: never sent again, and reported as unclear",
+            "duration": 164.48747499999808,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crash between the send and the record"
+            ],
+            "fullName": "a crash between the send and the record with a changed text: never sent again, because the key would not cover it",
+            "status": "passed",
+            "title": "with a changed text: never sent again, because the key would not cover it",
+            "duration": 164.94835199999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crash between the send and the record"
+            ],
+            "fullName": "a crash between the send and the record a lost answer counts as unknown, and the retry does not deliver twice",
+            "status": "passed",
+            "title": "a lost answer counts as unknown, and the retry does not deliver twice",
+            "duration": 155.53415999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crash between the send and the record"
+            ],
+            "fullName": "a crash between the send and the record a conflict about the key is unknown, never a refusal to try again later",
+            "status": "passed",
+            "title": "a conflict about the key is unknown, never a refusal to try again later",
+            "duration": 159.2790509999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "logs no address, no account id and no text, also when a send fails",
+            "status": "passed",
+            "title": "logs no address, no account id and no text, also when a send fails",
+            "duration": 195.59710700000142,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "block 0199 creates the same table as the schema, and can run twice",
+            "status": "passed",
+            "title": "block 0199 creates the same table as the schema, and can run twice",
+            "duration": 262.1045260000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798099860900,
+        "endTime": 1798099867075.1045,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/lib/account-notice.pglite.test.ts"
+      }
+    ]
+  }
+}

@@ -334,6 +334,14 @@ export const CLOSURE_PLAN: readonly ClosureRule[] = [
       "It holds no inputs or outputs (those are on the transactions, cleared as above); `changed_fields` names which of the tool's fixed output fields changed, not their values.",
   },
   {
+    table: "account_notices",
+    columns: ["rows", "user_id", "provider_message_id"],
+    disposition: "retained",
+    reason:
+      "That we emailed you a notice about a change to the service: when, and our email provider's id for the message. " +
+      "It is our proof that notice was given. It holds neither your address nor the text, and the user id points at the anonymised users row.",
+  },
+  {
     table: "capability_invocations",
     columns: ["user_id"],
     disposition: "retained",

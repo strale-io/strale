@@ -1499,7 +1499,7 @@
   cost_note: Free public registry, register at zefix.admin.ch/ZefixPublicREST.
 
 - name: ONBOARDING_RUN_SECRET
-  purpose: Dedicated bearer secret for running reviewed capability manifests inside the deployed API; at least 32 characters. Configure the same value in Railway and the GitHub production-onboarding environment secret. It also lets the workflow monitors-trial.yml start, read or stop the one-week monitors trial, and nothing else.
+  purpose: Dedicated bearer secret for running reviewed capability manifests inside the deployed API; at least 32 characters. Configure the same value in Railway and the GitHub production-onboarding environment secret. It also lets the workflow monitors-trial.yml start, read or stop the one-week monitors trial, and account-notice.yml check, test or send the notice about free calls, and nothing else.
   provider: internal
   holder: petter
   cost_class: none
