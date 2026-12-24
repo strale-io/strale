@@ -110,7 +110,9 @@ limitations:
       .co, is refused and not billed.
     category: coverage
     severity: info
-    workaround: For other endings, use domain-age-check for the creation date, or query the registry's own lookup page.
+    workaround: >-
+      For another ending, domain-age-check gives the creation date if the registry has an RDAP service.
+      Neither tool can look up .co; use its registry's own lookup page.
   - title: Redacted registrations have limited owner information
     text: >-
       This is not a way to find a domain's owner. RDAP answers leave out all contact details, and in
@@ -126,6 +128,7 @@ data_access:
   upstream_vendor: the domain's own registry
   checks: pending
   checks_note: >-
-    Pending: one query per call to the domain's own registry, over its official RDAP or WHOIS service. The six RDAP
-    registries' terms allow single lookups for lawful purposes and do not address passing the answer on in a paid
-    API; some WHOIS registries' terms limit commercial use (lib/vendor-terms.data.json; DQ-55).
+    Pending DQ-56: one query per call to the domain's own registry, over its official RDAP or WHOIS service. The six
+    RDAP registries' terms allow single lookups for lawful purposes and do not address passing the answer on in a paid
+    API; Google's (.dev, .app) can be read as barring it. The published terms of the .uk, .no, .fr, .br and .biz
+    registries bar commercial use or reproduction. Each has a row in lib/vendor-terms.data.json.

@@ -10,7 +10,7 @@
  * lookup made for a caller (DEC-20261023-A); lib/vendor-terms.data.json has
  * what each says. They are silent on passing an answer on in a paid API, so
  * the list holds only endings whois-lookup already sold over the same
- * registries' WHOIS, and new endings wait for DQ-55.
+ * registries' WHOIS, and new endings wait for DQ-56.
  *
  * Asked over WHOIS only, although IANA lists an RDAP service: uk, no, fr, br
  * and biz, whose RDAP terms bar commercial use or reproducing the answer; and
@@ -25,11 +25,17 @@ const IDENTITY_DIGITAL_TERMS = "https://www.identity.digital/policies/rdds-acces
 export interface RdapRegistry {
   base: string;
   terms: string;
+  /**
+   * Never ask this registry's WHOIS, not even while RDAP is down: Verisign's
+   * WHOIS notice bars "compilation, repackaging, dissemination or other use"
+   * without its written consent. Its RDAP terms have no such line.
+   */
+  whoisBarred?: true;
 }
 
 export const REVIEWED_RDAP: Readonly<Record<string, RdapRegistry>> = {
-  com: { base: "https://rdap.verisign.com/com/v1/", terms: VERISIGN_TERMS },
-  net: { base: "https://rdap.verisign.com/net/v1/", terms: VERISIGN_TERMS },
+  com: { base: "https://rdap.verisign.com/com/v1/", terms: VERISIGN_TERMS, whoisBarred: true },
+  net: { base: "https://rdap.verisign.com/net/v1/", terms: VERISIGN_TERMS, whoisBarred: true },
   org: { base: "https://rdap.publicinterestregistry.org/rdap/", terms: "https://thenew.org/org-people/about-pir/policies/" },
   info: { base: "https://rdap.identitydigital.services/rdap/", terms: IDENTITY_DIGITAL_TERMS },
   ai: { base: "https://rdap.identitydigital.services/rdap/", terms: IDENTITY_DIGITAL_TERMS },

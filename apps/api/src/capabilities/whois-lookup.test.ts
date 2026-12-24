@@ -184,13 +184,37 @@ describe("not registered is an answer; a registry that did not answer is not", (
     },
   );
 
-  it("an RDAP outage falls back to WHOIS where the ending has a server", async () => {
-    const hosts = whoisAnswers("Domain Name: EXAMPLE.COM\r\nRegistrar: Example Registrar Inc.\r\n");
+  it.each(["example.com", "example.net"])("an RDAP outage fails %s unbilled: Verisign's WHOIS notice bars reuse, so it is never asked", async (domain) => {
     safeFetch.mockResolvedValue(rdap({}, 503));
-    const { output, provenance } = await run("example.com");
-    expect(hosts).toEqual(["whois.verisign-grs.com"]);
+    whoisAnswers("Domain Name: EXAMPLE.COM\r\nRegistrar: Example Registrar Inc.\r\n");
+    const error = await run(domain).catch((e: unknown) => e);
+    expect(outcomeFromError(error as Error)).toMatchObject({ billable: false });
+    expect(netConnect).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["79720", "it asks for a wait of 23 hours before the next one"],
+    ["1800", "it asks for a wait of 30 minutes before the next one"],
+    ["60", "it asks for a wait of 60 seconds before the next one"],
+    ["5", "retry shortly"],
+    [null, "retry shortly"],
+  ])("a rate limit with Retry-After %s says so", async (wait, words) => {
+    safeFetch.mockResolvedValue(rdap({}, 429, wait ? { "retry-after": wait } : {}));
+    await expect(run("nic.ai")).rejects.toThrow(`the registry is rate-limiting queries; ${words}.`);
+  });
+
+  it("the .ch registry's refusal of this client is not a billed answer", async () => {
+    whoisAnswers("Requests of this client are not permitted. Please use https://www.nic.ch/whois/ for queries.\r\n");
+    await expect(run("example.ch")).rejects.toMatchObject({ message: expect.stringContaining("refused the query"), retryable: false });
+  });
+
+  it("an RDAP outage falls back to WHOIS where the ending has a server", async () => {
+    const hosts = whoisAnswers("Domain Name: EXAMPLE.ORG\r\nRegistrar: Example Registrar Inc.\r\n");
+    safeFetch.mockResolvedValue(rdap({}, 503));
+    const { output, provenance } = await run("example.org");
+    expect(hosts).toEqual(["whois.publicinterestregistry.org"]);
     expect(output).toMatchObject({ registrar: "Example Registrar Inc.", registered: true });
-    expect(provenance.source).toBe("whois (whois.verisign-grs.com)");
+    expect(provenance.source).toBe("whois (whois.publicinterestregistry.org)");
   });
 
   it("an RDAP outage fails unbilled where it has none", async () => {

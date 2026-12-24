@@ -3,9 +3,8 @@ import { createConnection } from "node:net";
 import { MAX_WHOIS_RESPONSE_BYTES, createCappedTextSink } from "../lib/resource-limits.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
-import { domainToASCII } from "node:url";
-import { getDomain } from "tldts";
-import { toBareHost } from "../lib/target-input.js";
+import { MAX_RETRY_AFTER_MS } from "../lib/retry.js";
+import { toRegistrableDomain } from "../lib/target-input.js";
 import { lookupRdapRegistration, type RdapRegistration } from "../lib/rdap/domain.js";
 import { REVIEWED_RDAP, type RdapRegistry } from "../lib/rdap/registries.js";
 import { WHOIS_SERVERS } from "./lib/whois-servers.js";
@@ -35,8 +34,8 @@ import { WHOIS_NOT_REGISTERED, WHOIS_RATE_LIMITED, WHOIS_REFUSED } from "./lib/w
 // and WHOIS is asked only when RDAP did not answer at all: a timeout, a lost
 // connection, a 5xx. A 401, 403 or 429 is the registry declining, and asking
 // the same registry by another route would be getting around it
-// (DEC-20261023-A), so the call fails there, unbilled. Every other ending
-// still goes to its WHOIS server.
+// (DEC-20261023-A), so the call fails there, unbilled. .com and .net never go
+// to WHOIS (`whoisBarred`). Every ending without RDAP here still does.
 
 /** Keys (lower-cased) whose value is the registrar's name itself. */
 const REGISTRAR_NAME_KEYS = new Set(["registrar", "sponsoring registrar", "registrar name"]);
@@ -54,10 +53,7 @@ registerCapability("whois-lookup", async (input: CapabilityInput) => {
     throw new Error("'domain' is required. Provide a domain name (e.g. example.com).");
   }
 
-  // Registries hold the registrable domain (example.co.uk), so a host below it
-  // is reduced to that: asked for "shop.example.com" as typed, a registry says
-  // "not registered", which is false of the domain the caller means.
-  const cleaned = getDomain(domainToASCII(toBareHost(typed)));
+  const cleaned = toRegistrableDomain(typed);
   if (!cleaned) {
     throw inputRefusal(
       "'domain' must be a domain name such as example.com; an ending on its own, an IP address or other text cannot be looked up.",
@@ -67,7 +63,7 @@ registerCapability("whois-lookup", async (input: CapabilityInput) => {
   }
   const tld = cleaned.slice(cleaned.lastIndexOf(".") + 1);
   const rdap = REVIEWED_RDAP[tld];
-  const server = WHOIS_SERVERS[tld];
+  const server = rdap?.whoisBarred ? "" : WHOIS_SERVERS[tld];
   if (!rdap && !server) {
     throw inputRefusal(
       `'domain' must be under an ending whose registry Strale can ask; .${tld} is not one of them, so this domain cannot be looked up.`,
@@ -222,7 +218,7 @@ function rdapResult(domain: string, registry: RdapRegistry, found: RdapRegistrat
 function rdapFailure(host: string, status: number | null, retryAfterSeconds: number | null, cause: unknown) {
   const [detail, code] =
     status === 429
-      ? ["the registry is rate-limiting queries; retry shortly.", "rate_limited"]
+      ? [`the registry is rate-limiting queries; ${retryAdvice(retryAfterSeconds)}.`, "rate_limited"]
       : status === 401 || status === 403
         ? ["the registry refused the query.", "refused"]
         : ["the registry did not give a usable answer; retry shortly.", status ? `HTTP ${status}` : null];
@@ -232,6 +228,14 @@ function rdapFailure(host: string, status: number | null, retryAfterSeconds: num
     cause,
   });
   return retryAfterSeconds === null ? error : Object.assign(error, { retryAfterSeconds });
+}
+
+/** A registry can ask for most of a day, and "shortly" would then be false. */
+function retryAdvice(seconds: number | null): string {
+  if (seconds === null || seconds * 1000 <= MAX_RETRY_AFTER_MS) return "retry shortly";
+  const [amount, unit] =
+    seconds < 120 ? [seconds, "seconds"] : seconds < 7200 ? [Math.ceil(seconds / 60), "minutes"] : [Math.ceil(seconds / 3600), "hours"];
+  return `it asks for a wait of ${amount} ${unit} before the next one`;
 }
 
 function registry(server: string): string {

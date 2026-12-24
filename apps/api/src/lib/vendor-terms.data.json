@@ -388,40 +388,64 @@
   },
   {
     "vendor": "Statistics Sweden",
-    "hosts": ["api.scb.se"],
-    "url_prefixes": ["https://api.scb.se/OV0104/v1/"],
-    "capabilities": ["nordic-statistics"],
+    "hosts": [
+      "api.scb.se"
+    ],
+    "url_prefixes": [
+      "https://api.scb.se/OV0104/v1/"
+    ],
+    "capabilities": [
+      "nordic-statistics"
+    ],
     "resale": "permitted",
     "terms_url": "https://www.scb.se/en/services/open-data-api/",
     "accessed": "2026-11-06",
     "how_read": "Fetched the official English Statistics Sweden Open data via API page (https://www.scb.se/en/services/open-data-api/) directly on 2026-11-06 and read the licence statement; the API host was also exercised live (metadata GET and json-stat2 POST for all eight allowlisted tables).",
-    "findings": ["The official page says SCB uses CC0 for API data, allowing use and dissemination without source attribution. If attribution is chosen it recommends ‘Source: Statistics Sweden’. Statistics attributed to another agency require that agency to be named, and processed data must not be presented as sourced by Statistics Sweden."],
+    "findings": [
+      "The official page says SCB uses CC0 for API data, allowing use and dissemination without source attribution. If attribution is chosen it recommends ‘Source: Statistics Sweden’. Statistics attributed to another agency require that agency to be named, and processed data must not be presented as sourced by Statistics Sweden."
+    ],
     "decision_ref": "DEC-20261023-A; portfolio plan item 2.10",
     "basis": "published_terms"
   },
   {
     "vendor": "Statistics Norway",
-    "hosts": ["data.ssb.no"],
-    "url_prefixes": ["https://data.ssb.no/api/v0/"],
-    "capabilities": ["nordic-statistics"],
+    "hosts": [
+      "data.ssb.no"
+    ],
+    "url_prefixes": [
+      "https://data.ssb.no/api/v0/"
+    ],
+    "capabilities": [
+      "nordic-statistics"
+    ],
     "resale": "permitted",
     "terms_url": "https://www.ssb.no/en/api",
     "accessed": "2026-11-06",
     "how_read": "Fetched Statistics Norway’s official English Public APIs page (https://www.ssb.no/en/api) directly on 2026-11-06 and read the licence statement (“Like the rest of ssb.no, the APIs use the license CC BY 4.0”); the v0 API host was also exercised live for all eight allowlisted tables.",
-    "findings": ["Statistics Norway’s Public APIs page says its open, registration-free APIs use CC BY 4.0. The linked current PxWebApi v2 guide repeats CC BY 4.0 and identifies v2 as current; the executor conservatively attributes Statistics Norway, links the licence and identifies Strale’s reshaping."],
+    "findings": [
+      "Statistics Norway’s Public APIs page says its open, registration-free APIs use CC BY 4.0. The linked current PxWebApi v2 guide repeats CC BY 4.0 and identifies v2 as current; the executor conservatively attributes Statistics Norway, links the licence and identifies Strale’s reshaping."
+    ],
     "decision_ref": "DEC-20261023-A; portfolio plan item 2.10",
     "basis": "published_terms"
   },
   {
     "vendor": "Statistics Finland",
-    "hosts": ["pxdata.stat.fi"],
-    "url_prefixes": ["https://pxdata.stat.fi/PxWeb/api/v1/"],
-    "capabilities": ["nordic-statistics"],
+    "hosts": [
+      "pxdata.stat.fi"
+    ],
+    "url_prefixes": [
+      "https://pxdata.stat.fi/PxWeb/api/v1/"
+    ],
+    "capabilities": [
+      "nordic-statistics"
+    ],
     "resale": "permitted",
     "terms_url": "https://stat.fi/en/services/statistical-data-services/open-data-and-interfaces",
     "accessed": "2026-11-06",
     "how_read": "Fetched Statistics Finland’s official English Open data and interfaces page (https://stat.fi/en/services/statistical-data-services/open-data-and-interfaces) directly on 2026-11-06 and read the licence statement (“uses the open data licence – CC BY 4.0 … provided that the source is mentioned”); the page links the PxWeb database at pxdata.stat.fi, which was exercised live for all eight allowlisted tables.",
-    "findings": ["Statistics Finland states that it uses the CC BY 4.0 open-data licence and permits use in every way provided the source is mentioned. Its published terms require the source, table or product, material version date, CC BY 4.0 reference and licence hyperlink; Strale identifies its reshaping."],
+    "findings": [
+      "Statistics Finland states that it uses the CC BY 4.0 open-data licence and permits use in every way provided the source is mentioned. Its published terms require the source, table or product, material version date, CC BY 4.0 reference and licence hyperlink; Strale identifies its reshaping."
+    ],
     "decision_ref": "DEC-20261023-A; portfolio plan item 2.10",
     "basis": "published_terms"
   },
@@ -451,9 +475,17 @@
   },
   {
     "vendor": "Frankfurter",
-    "hosts": ["api.frankfurter.dev"],
-    "url_prefixes": ["https://api.frankfurter.dev/v2/rate/"],
-    "capabilities": ["exchange-rate", "currency-convert", "forex-history"],
+    "hosts": [
+      "api.frankfurter.dev"
+    ],
+    "url_prefixes": [
+      "https://api.frankfurter.dev/v2/rate/"
+    ],
+    "capabilities": [
+      "exchange-rate",
+      "currency-convert",
+      "forex-history"
+    ],
     "resale": "permitted",
     "terms_url": "https://frankfurter.dev/license/",
     "accessed": "2026-11-08",
@@ -467,11 +499,16 @@
     ],
     "decision_ref": "DEC-20261023-A",
     "basis": "published_terms"
-    },
+  },
   {
     "vendor": "CMS (GDPR Enforcement Tracker)",
-    "hosts": ["www.enforcementtracker.com", "enforcementtracker.com"],
-    "capabilities": ["gdpr-fine-lookup"],
+    "hosts": [
+      "www.enforcementtracker.com",
+      "enforcementtracker.com"
+    ],
+    "capabilities": [
+      "gdpr-fine-lookup"
+    ],
     "resale": "prohibited",
     "basis": "published_terms",
     "terms_url": "https://www.enforcementtracker.com/license",
@@ -866,10 +903,10 @@
     "how_read": "Read the RDAP terms page that each .com answer links to.",
     "findings": [
       "'you agree to use the data in Verisign's RDAP database only for lawful purposes', and not to '(1) allow, enable, or otherwise support the transmission of mass unsolicited, commercial advertising or solicitations'; or '(2) enable high volume, automated, electronic processes that send queries or data to the systems of Verisign or an ICANN-accredited registrar'.",
-      "Verisign's WHOIS notice on the same data is stricter: it bars 'compilation, repackaging, dissemination or other use' without written consent. The RDAP terms have no such line, one reason RDAP is asked first.",
+      "Verisign's WHOIS notice on the same data is stricter: 'The compilation, repackaging, dissemination or other use of this Data is expressly prohibited without the prior written consent of VeriSign.' The RDAP terms have no such line, so whois-lookup never asks that WHOIS server: while RDAP is down, a .com or .net lookup fails, unbilled. domain-age-check still asks it when RDAP fails (DQ-56).",
       "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-55"
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
   },
   {
     "vendor": "Public Interest Registry (RDAP: .org)",
@@ -884,10 +921,10 @@
     "accessed": "2026-12-24",
     "how_read": "Read the 'Terms of Service' notice inside a live .org RDAP answer (iana.org), which links to this page.",
     "findings": [
-      "'agree to use the data only for lawful purposes', and not to '(a) allow, enable, or otherwise support the transmission by e-mail, telephone, or facsimile of mass unsolicited, commercial advertising or solicitations'; '(b) enable high volume, automated, electronic processes that send queries or data to the systems of' the registry or a registrar.",
+      "'agree to use the data only for lawful purposes, and under no circumstances may this data be used to: a) allow, enable, or otherwise support the transmission by e-mail, telephone, or facsimile of mass unsolicited, commercial advertising or solicitations to entities other than the registrar's own existing customers and b) enable high volume, automated, electronic processes that send queries or data to the systems of Public Interest Registry or any ICANN-accredited registrar, except as reasonably necessary to register domain names or modify existing registrations.'",
       "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-55"
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
   },
   {
     "vendor": "Identity Digital (RDAP: .info, .ai)",
@@ -904,10 +941,10 @@
     "findings": [
       "'This service is intended only for query-based access'; 'only for lawful purposes', and not to '(a) allow, enable, or otherwise support the transmission by e-mail, telephone, or facsimile of mass unsolicited, commercial advertising or solicitations'; '(b) enable high volume, automated, electronic processes that send queries or data to the systems of' the registry or a registrar.",
       "The notice covers 'a TLD not operated by Identity Digital' that it runs the service for.",
-      "'Queries to the RDAP services are throttled': some of the checking session's own queries were answered HTTP 429.",
+      "'Queries to the RDAP services are throttled. If too many queries are received from a single IP address within a specified time, the service will begin to reject further queries for a period of time'. A few queries from the build container were answered HTTP 429; during review one named a Retry-After of 79720 seconds (about 22 hours).",
       "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-55"
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
   },
   {
     "vendor": "Google Registry (RDAP: .dev, .app)",
@@ -922,11 +959,12 @@
     "accessed": "2026-12-24",
     "how_read": "Read the RDAP terms page and the same text inside live .dev and .app answers.",
     "findings": [
-      "'intended solely for query-based access on an experimental basis'; 'only ... for lawful purposes'; no mass solicitation and no 'high volume, automated electronic processes'.",
+      "'It is intended solely for query-based access on an experimental basis and should not be used for or relied upon for any other purpose.' whois-lookup makes one query per call, but selling the answer can be read as another purpose, so this line may bar our use.",
+      "'You may only use the information contained in the RDAP Domain Database for lawful purposes.' Mass solicitation and 'high volume, automated electronic processes' are barred.",
       "'Do not compile, repackage, disseminate, or otherwise use the information contained in the RDAP Domain Database in its entirety, or in any substantial portion, without our prior written permission.' One record per call is not a substantial portion; collecting records would be.",
-      "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
+      "Whether an answer may be passed on in a paid API is not settled by these terms, so resale is recorded as unverified and put to Petter in DQ-56. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-55"
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
   },
   {
     "vendor": "NIXI (RDAP: .in)",
@@ -944,7 +982,7 @@
       "'This service is intended only for query-based access'; data 'only for lawful purposes', no mass solicitation, no 'high volume, automated, electronic processes that send queries or data to the systems of any Registrar or any Registry'.",
       "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-55"
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
   },
   {
     "vendor": "SGNIC (RDAP: .sg)",
@@ -962,6 +1000,107 @@
       "The service 'enables the public to check the existence and status of .sg Domain Names'. Bulk access, harmful high-volume querying and marketing use are barred.",
       "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-55"
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+  },
+  {
+    "vendor": "Nominet (WHOIS: .uk)",
+    "hosts": [
+      "whois.nic.uk"
+    ],
+    "capabilities": [
+      "domain-age-check",
+      "whois-lookup"
+    ],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://nominet.uk/rdap-tos",
+    "accessed": "2026-12-24",
+    "how_read": "Read the 'Terms of Service' notice inside a live .uk RDAP answer, which links to this page; the page itself answered HTTP 403. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
+    "findings": [
+      "'You are explicitly prohibited from extracting, copying and/or using or re-using in any form and by any means (electronically or not) all or part (quantitatively or qualitatively) of the contents of the RDAP database without prior and explicit permission from the Registry Operator. Any copying or transmission of data for commercial purposes violates this prohibition.'",
+      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-56; nothing was changed."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+  },
+  {
+    "vendor": "Norid (WHOIS: .no)",
+    "hosts": [
+      "whois.norid.no"
+    ],
+    "capabilities": [
+      "domain-age-check",
+      "whois-lookup"
+    ],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://www.norid.no/en/domeneoppslag/vilkar",
+    "accessed": "2026-12-24",
+    "how_read": "Read the terms page of the domain lookup service in English; the Norwegian version takes precedence. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
+    "findings": [
+      "'Any and all commercial use of data from the lookup service, including targeted advertising, is forbidden.'",
+      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-56; nothing was changed."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+  },
+  {
+    "vendor": "Afnic (WHOIS: .fr)",
+    "hosts": [
+      "whois.nic.fr"
+    ],
+    "capabilities": [
+      "domain-age-check",
+      "whois-lookup"
+    ],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://www.afnic.fr/en/domain-names-and-support/everything-there-is-to-know-about-domain-names/find-a-domain-name-or-a-holder-using-whois/",
+    "accessed": "2026-12-24",
+    "how_read": "Read the 'Afnic Whois Terms of Use' on Afnic's WHOIS page. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
+    "findings": [
+      "'Complete or partial reproduction and/or use of the Afnic database without the express permission of Afnic is strictly forbidden.'",
+      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-56; nothing was changed."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+  },
+  {
+    "vendor": "Nic.br (WHOIS: .br)",
+    "hosts": [
+      "whois.registro.br"
+    ],
+    "capabilities": [
+      "domain-age-check",
+      "whois-lookup"
+    ],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://registro.br/upp",
+    "accessed": "2026-12-24",
+    "how_read": "Read the 'Use and Privacy Policy' notice inside a live .br RDAP answer, which links to this page. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
+    "findings": [
+      "'Distribution, commercialization, reproduction, and use for advertising or similar purposes are expressly prohibited.'",
+      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-56; nothing was changed."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+  },
+  {
+    "vendor": "GoDaddy Registry (WHOIS: .biz)",
+    "hosts": [
+      "whois.nic.biz"
+    ],
+    "capabilities": [
+      "domain-age-check",
+      "whois-lookup"
+    ],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://www.registry.godaddy/rdap",
+    "accessed": "2026-12-24",
+    "how_read": "Read the 'RDAP Terms of Service' notice inside a live .biz RDAP answer, which links to this page. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
+    "findings": [
+      "'the copying, compilation, repackaging, dissemination or other use of the information provided by the Service is explicitly forbidden without prior and explicit permission by Registry Services LLC.'",
+      "GoDaddy Registry also runs .us, which IANA lists no RDAP service for; no terms for its WHOIS were found, and the same may apply.",
+      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-56; nothing was changed."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
   }
 ]
