@@ -1,7 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { ALL_ISO_IDENTIFIERS, resolveCountryAlpha2 } from "./lib/iso-3166.js";
-import { timeZoneAt } from "./lib/time-zone-at.js";
+import { isTimeZone, timeZoneAt } from "./lib/time-zone-at.js";
 
 // Zones, offsets and daylight saving all come from the IANA time zone database
 // that ships with Node.js, so they follow its updates. The tables below hold
@@ -239,16 +239,6 @@ function offsetsAt(zone: string, moments: Date[]): number[] {
 /** Now and every ten days for a year, forwards or backwards. */
 const yearFrom = (now: Date, direction: 1 | -1) =>
   Array.from({ length: 37 }, (_, i) => new Date(now.getTime() + direction * i * 10 * 86_400_000));
-
-function isTimeZone(name: string): boolean {
-  try {
-    new Intl.DateTimeFormat("en-US", { timeZone: name });
-    return true;
-  } catch {
-    // degraded-ok: a classifier, not a fetch: Intl throws for a name it does not know.
-    return false;
-  }
-}
 
 // Short names that Node.js gives in US English, with their offset in hours.
 const NAMED_OFFSETS: Record<string, number> = {
