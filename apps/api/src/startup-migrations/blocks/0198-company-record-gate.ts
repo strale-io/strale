@@ -18,12 +18,16 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  * bundle definitions (db/kyb-solution-builders.ts); the values are frozen here so
  * a later edit there does not change what this block wrote.
  *
+ * enhanced-due-diligence takes its company number as an option. Its gate also has
+ * `without_input`: with no number sent the run goes on and says that no company
+ * record was looked up.
+ *
  * Guards: only a step that has no gate yet, runs alone and runs first, so a
  * bundle somebody rebuilt since is left as it is and counted in the outcome.
  * Bundles that are off sale are included: they are safe when they come back.
  *
  * Once only (startup_migration_ledger key and run policy "once"): a gate that is
- * changed or removed later is not put back. At most 73 rows, so not a bulk
+ * changed or removed later is not put back. At most 74 rows, so not a bulk
  * operation (DEC-20260504-B). Only strings and integers are bound and
  * timestamps are now() in SQL (DEC-20260504-A).
  */
@@ -63,10 +67,17 @@ export const BUNDLES_0198: readonly string[] = [
   "verify-us-company",
   "vendor-risk-assess",
   "vendor-onboard",
+  "enhanced-due-diligence",
 ];
 
 export const REASON_0198 =
   "The company register gave us no company record, so the other checks were not run. You were not charged.";
+
+/** Bundles whose register input may be left out: what the answer then says. */
+export const WITHOUT_INPUT_0198: Readonly<Record<string, string>> = {
+  "enhanced-due-diligence":
+    "No company number was sent, so the company record was not looked up in the register. The other checks used the company name you sent.",
+};
 
 /** Block label and startup_migration_ledger key. */
 const BLOCK = "0198_companyRecordGate";
@@ -104,7 +115,9 @@ export async function runMigration0198_companyRecordGate(tx: MigrationExecutor):
                'field', f.value,
                'equals', NULL,
                'reason', ${REASON_0198}::text
-             )
+             ) || jsonb_strip_nulls(jsonb_build_object(
+               'without_input', ${JSON.stringify(WITHOUT_INPUT_0198)}::text::jsonb ->> s.slug
+             ))
         FROM solutions AS s, jsonb_each_text(${JSON.stringify(RECORD_FIELD_0198)}::text::jsonb) AS f
        WHERE st.solution_id = s.id
          AND s.slug IN (SELECT jsonb_array_elements_text(${JSON.stringify(BUNDLES_0198)}::text::jsonb))

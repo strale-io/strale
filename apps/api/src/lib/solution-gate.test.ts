@@ -241,6 +241,17 @@ describe("evaluateGates — enforcement, not just comparison", () => {
     ])).toBeNull();
   });
 
+  it("lets a step without an input pass only when the gate says what the answer then lacks", () => {
+    const record = { field: "id", equals: null };
+    const optional = { ...record, without_input: "No number was sent." };
+    const trips = (gateCondition: unknown, hadNoInput: boolean) =>
+      evaluateGates([{ capabilitySlug: "register", gateCondition, output: {}, hadNoInput }]) !== null;
+    expect(trips(optional, true)).toBe(false);
+    expect(trips(optional, false)).toBe(true);
+    expect(trips(record, true)).toBe(true);
+    expect(trips({ ...record, without_input: "" }, true)).toBe(true);
+  });
+
   it("returns the FIRST trip when a group carries two gates", () => {
     const g = evaluateGates([
       { capabilitySlug: "a", gateCondition: { field: "ok", equals: false }, output: { ok: false } },

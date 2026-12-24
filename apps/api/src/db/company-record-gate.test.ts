@@ -29,13 +29,23 @@ describe("the field that says there is a company record", () => {
 });
 
 describe("bundles that start with a company register", () => {
+  const withoutInput = (step: { gateCondition?: { without_input?: string } }) => step.gateCondition?.without_input;
   const bundles = [...SOLUTIONS, ...buildAllKybSolutions()]
-    .map((b) => ({ slug: b.slug, steps: [...b.steps].sort((x, y) => x.stepOrder - y.stepOrder) }))
+    .map((b) => ({ slug: b.slug, inputSchema: b.inputSchema, steps: [...b.steps].sort((x, y) => x.stepOrder - y.stepOrder) }))
     .filter((b) => b.steps[0].capabilitySlug.endsWith("-company-data"));
 
   it("all stop without a record, but for the ones listed with a reason", () => {
     const without = bundles.filter((b) => !b.steps[0].gateCondition).map((b) => b.slug);
     expect(without.sort()).toEqual([...BUNDLES_WITHOUT_RECORD_GATE.keys()].sort());
+  });
+
+  it("may run without a record only where the buyer may leave out what the register needs", () => {
+    const optional = bundles.filter(({ inputSchema, steps }) => {
+      const { required = [] } = inputSchema as { required?: string[] };
+      return !Object.values(steps[0].inputMap).some((ref) => required.includes(ref.replace("$input.", "")));
+    });
+    expect(bundles.filter((b) => withoutInput(b.steps[0])).map((b) => b.slug)).toEqual(optional.map((b) => b.slug));
+    expect(optional.map((b) => b.slug)).toEqual(["enhanced-due-diligence"]);
   });
 
   it("carry a gate the executor reads, on a step that runs before all others", () => {
@@ -46,6 +56,7 @@ describe("bundles that start with a company register", () => {
         field: COMPANY_RECORD_FIELD[first.capabilitySlug],
         equals: null,
         reason: NO_COMPANY_RECORD,
+        without_input: withoutInput(first),
       });
       expect(first.parallelGroup, slug).toBeNull();
       expect(rest.length, slug).toBeGreaterThan(0);

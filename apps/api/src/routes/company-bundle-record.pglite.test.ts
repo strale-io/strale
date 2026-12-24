@@ -69,9 +69,10 @@ type Bundle = (typeof CATALOGUE)[number];
 const firstStep = (b: Bundle) => [...b.steps].sort((x, y) => x.stepOrder - y.stepOrder)[0];
 const isRegister = (slug: string) => slug.endsWith("-company-data");
 
-/** Bundles that start with a register but are not sold as a check of the company it holds. */
-const LEFT_OUT = [...BUNDLES_WITHOUT_RECORD_GATE.keys()];
-const BUNDLES = CATALOGUE.filter((b) => isRegister(firstStep(b).capabilitySlug) && !LEFT_OUT.includes(b.slug));
+const SEEDED = CATALOGUE.filter((b) => isRegister(firstStep(b).capabilitySlug));
+/** All but the ones that start with a register and have no gate, each with its reason there. */
+const BUNDLES = SEEDED.filter((b) => !BUNDLES_WITHOUT_RECORD_GATE.has(b.slug));
+const bundle = (slug: string) => SEEDED.find((b) => b.slug === slug)!;
 
 const VALUES: Record<string, unknown> = {
   address: "Example Street 1, 111 22 Stockholm",
@@ -121,7 +122,7 @@ beforeAll(async () => {
   });
   vi.stubGlobal("fetch", network);
 
-  for (const slug of new Set(BUNDLES.flatMap((b) => b.steps.map((s) => s.capabilitySlug)))) {
+  for (const slug of new Set(SEEDED.flatMap((b) => b.steps.map((s) => s.capabilitySlug)))) {
     registerCapability(slug, async (input) => {
       ran.push(slug);
       const output = isRegister(slug) ? await register(slug, input) : { checked: true };
@@ -139,7 +140,7 @@ beforeAll(async () => {
     [hashApiKey(KEY), getKeyPrefix(KEY)],
   );
   await pg.query(`INSERT INTO wallets (user_id, balance_cents) VALUES ($1, 1000)`, [rows[0].id]);
-  for (const b of BUNDLES) {
+  for (const b of SEEDED) {
     const { rows: made } = await pg.query<{ id: string }>(
       `INSERT INTO solutions (slug, name, description, category, price_cents, component_sum_cents, value_tier, maintenance_level,
                               geography, input_schema, example_input, example_output, is_active, x402_enabled)
@@ -190,13 +191,18 @@ async function byX402(b: Bundle, inputs: Record<string, unknown>) {
 async function sell(b: Bundle, inputs: Record<string, unknown>) {
   return { wallet: await byWallet(b, inputs), x402: await byX402(b, inputs) };
 }
-const vendor = BUNDLES.find((b) => b.slug === "vendor-onboard")!;
+const vendor = bundle("vendor-onboard");
+const dueDiligence = bundle("enhanced-due-diligence");
+const NO_NUMBER =
+  "No company number was sent, so the company record was not looked up in the register. The other checks used the company name you sent.";
 
 describe("a company check without a company record", { timeout: 300_000 }, () => {
   it("is charged on neither rail, whatever else the buyer sent, and runs no other check", async () => {
     const wrong: string[] = [];
     for (const [label, inputs] of VARIANTS) {
       for (const b of BUNDLES) {
+        // Its required inputs leave out the company number; see the tests of this bundle below.
+        if (b === dueDiligence && inputs === VARIANTS[0][1]) continue;
         ran = [];
         const { wallet, x402 } = await sell(b, inputs(b));
         const others = ran.filter((slug) => !isRegister(slug));
@@ -262,5 +268,48 @@ describe("a company check with a company record", { timeout: 300_000 }, () => {
       }
     }
     expect(wrong).toEqual([]);
+  });
+});
+
+describe("enhanced-due-diligence, where the company number is optional", { timeout: 300_000 }, () => {
+  const named = { company_name: "Example Ltd", country_code: "GB" };
+  const others = ["adverse-media-check", "beneficial-ownership-lookup", "sanctions-check"];
+
+  it.each([
+    ["no number", named],
+    ["null for the number", { ...named, company_number: null }],
+  ])("runs on %s, costs its price, and says that no company record was looked up", async (_label, inputs) => {
+    const { wallet, x402 } = await sell(dueDiligence, inputs);
+    expect([...ran].sort()).toEqual([...others, ...others].sort());
+    const steps = { "uk-company-data": { skipped: true, reason: NO_NUMBER }, "sanctions-check": { checked: true } };
+    expect(wallet).toMatchObject({ http: 200, spent: dueDiligence.priceCents, result: { status: "completed", steps } });
+    expect(wallet.result).not.toHaveProperty("gated");
+    expect(x402).toMatchObject({ http: 200, settled: 1, body: { steps } });
+  });
+
+  it.each([
+    ["a number, while the register is down", "00000001"],
+    ["an empty text as the number", ""],
+  ])("stops on %s, and costs nothing", async (_label, company_number) => {
+    const { wallet, x402 } = await sell(dueDiligence, { ...named, company_number });
+    expect(ran).toEqual(["uk-company-data", "uk-company-data"]);
+    expect(wallet).toMatchObject({ spent: 0, result: { status: "failed", gated: { reason: NO_COMPANY_RECORD, charged: false } } });
+    expect(x402).toMatchObject({ http: 502, settled: 0, body: { failure_class: "gate_tripped" } });
+  });
+
+  it("a required number that cannot be used is not a number left out", async () => {
+    const { wallet, x402 } = await sell(vendor, { company_name: "Example AB", org_number: [] });
+    expect(ran).toEqual([]);
+    expect(wallet).toMatchObject({ spent: 0, result: { gated: { reason: NO_COMPANY_RECORD } } });
+    expect(x402).toMatchObject({ http: 502, settled: 0 });
+  });
+});
+
+describe("prospect-profile, where the register is one of four equal checks", { timeout: 300_000 }, () => {
+  it("marks the answer partial and names the register check as failed", async () => {
+    const { wallet, x402 } = await sell(bundle("prospect-profile"), { company: "Example Inc", url: "https://example.com" });
+    const failed = ["us-company-data: The register is not answering."];
+    expect(wallet.result).toMatchObject({ status: "partial", errors: failed, steps: { "us-company-data": { error: "The register is not answering." } } });
+    expect(x402).toMatchObject({ http: 200, body: { errors: failed, steps: { "us-company-data": { error: "The register is not answering." } } } });
   });
 });

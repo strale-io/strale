@@ -6,7 +6,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import {
-  BUNDLES_0198, LEDGER_KEY_0198, REASON_0198, RECORD_FIELD_0198, runMigration0198_companyRecordGate,
+  BUNDLES_0198, LEDGER_KEY_0198, REASON_0198, RECORD_FIELD_0198, WITHOUT_INPUT_0198, runMigration0198_companyRecordGate,
 } from "../startup-migrations/blocks/0198-company-record-gate.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { BLOCKS } from "./startup-migrations.js";
@@ -29,6 +29,7 @@ const SINGAPORE: Bundle[] = ["kyb-essentials-sg", "kyb-complete-sg", "invoice-ve
   slug, steps: [step("singapore-company-data", 1), step("sanctions-check", 2)],
 }));
 const gate = (register: string) => ({ field: RECORD_FIELD_0198[register], equals: null, reason: REASON_0198 });
+const withoutNumber = { without_input: WITHOUT_INPUT_0198["enhanced-due-diligence"] };
 
 /** Bundles as production has them: the definitions' steps, without the new gates. */
 async function production(bundles: Bundle[]) {
@@ -106,12 +107,17 @@ describe("block 0198 against the real schema", { timeout: 60_000 }, () => {
       { slug: "kyc-norway", steps: [step("norwegian-company-data", 1, { parallelGroup: 1 }), step("sanctions-check", 2, { parallelGroup: 1 })] },
       { slug: "kyc-finland", steps: [step("vat-validate", 1), step("finnish-company-data", 2)] },
       { slug: "vendor-onboard", steps: [step("swedish-company-data", 1), step("sanctions-check", 2)] },
+      { slug: "enhanced-due-diligence", steps: [step("uk-company-data", 1), step("sanctions-check", 2)] },
       ...[...BUNDLES_WITHOUT_RECORD_GATE.keys()].map((slug) => ({ slug, steps: [step("uk-company-data", 1), step("sanctions-check", 2)] })),
     ]);
     const r = await boot();
-    expect(r.rows_affected).toBe(1);
+    expect(r.rows_affected).toBe(2);
     expect(r.outcome).toMatch(/left alone .*kyc-sweden, kyc-norway/);
-    expect(await gates(db)).toEqual({ "kyc-sweden#1": own, "vendor-onboard#1": gate("swedish-company-data") });
+    expect(await gates(db)).toEqual({
+      "kyc-sweden#1": own,
+      "vendor-onboard#1": gate("swedish-company-data"),
+      "enhanced-due-diligence#1": { ...gate("uk-company-data"), ...withoutNumber },
+    });
   });
 
   it("runs once: a gate removed later stays removed", async () => {

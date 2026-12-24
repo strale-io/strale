@@ -1739,7 +1739,7 @@
         "startup_migration_ledger.block",
         "startup_migration_ledger.rows_affected"
       ],
-      "sha256": "5d22c5b6b04c899f97cd98df0b2e0ff7c13637e316eaeb872e177a63bf82522b"
+      "sha256": "ac1378e09a8ca7fbd05e5f47fdbc325f63663e00f8b3e4f05aa0f5aed1262e2e"
     }
   ],
   "known_overlaps": [
@@ -2625,7 +2625,7 @@
         "M117",
         "M138"
       ],
-      "note": "Added 2026-12-22 when M117 (block 0177) joined this column. M048 (block 0088) only adds the column (ALTER TABLE ... ADD COLUMN IF NOT EXISTS) and writes no row; M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug. M138 (block 0198, 2026-12-24) writes it once (run policy once and its own ledger key) and only on the company-register step of the bundles it names (kyb-essentials, kyb-complete and invoice-verify per country, the kyc-* country bundles, verify-us-company, vendor-risk-assess and vendor-onboard), and only where it is NULL. website-launch-check is not one of them, and M048 writes no row, so they cannot fight."
+      "note": "Added 2026-12-22 when M117 (block 0177) joined this column. M048 (block 0088) only adds the column (ALTER TABLE ... ADD COLUMN IF NOT EXISTS) and writes no row; M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug. M138 (block 0198, 2026-12-24) writes it once (run policy once and its own ledger key) and only on the company-register step of the bundles it names (kyb-essentials, kyb-complete and invoice-verify per country, the kyc-* country bundles, verify-us-company, vendor-risk-assess, vendor-onboard and enhanced-due-diligence), and only where it is NULL. website-launch-check is not one of them, and M048 writes no row, so they cannot fight."
     },
     {
       "column": "solutions.target_audience",

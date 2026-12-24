@@ -31,8 +31,10 @@ export interface SolutionStep {
    * are not executed and the caller is refunded — the bundle could not do the
    * work it was sold for. A literal comparison rather than an expression, on
    * purpose: a bundle definition is not a place to accept arbitrary code.
+   * `without_input` is for a step whose input the caller may leave out: the run
+   * then goes on, and the step's result says this sentence.
    */
-  gateCondition?: { field: string; equals: unknown; reason?: string };
+  gateCondition?: { field: string; equals: unknown; reason?: string; without_input?: string };
 }
 
 export interface SolutionDef {
@@ -86,10 +88,6 @@ export const DELISTED_SOLUTIONS: Readonly<Record<string, string>> = {
 
 /** Bundles whose first step is a register and that carry no gate, with the reason. */
 export const BUNDLES_WITHOUT_RECORD_GATE: ReadonlyMap<string, string> = new Map([
-  [
-    "enhanced-due-diligence",
-    "its UK company number is optional and the only thing its register reads, so a gate would refuse every company without one",
-  ],
   [
     "prospect-profile",
     "a sales profile of a website; its register runs at the same time as the other steps, so a gate could not stop them",
@@ -1673,6 +1671,11 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { company_number: "$input.company_number" },
+        gateCondition: {
+          ...recordGate("company_number"),
+          without_input:
+            "No company number was sent, so the company record was not looked up in the register. The other checks used the company name you sent.",
+        },
       },
       {
         capabilitySlug: "beneficial-ownership-lookup",
