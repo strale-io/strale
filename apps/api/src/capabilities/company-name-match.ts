@@ -106,10 +106,11 @@ registerCapability("company-name-match", async (input: CapabilityInput) => {
 
   if (!nameA || !nameB) throw new Error("Both 'name_a' and 'name_b' are required.");
 
-  for (const [field, name] of [["name_a", nameA], ["name_b", nameB]] as const) {
-    if (name.length > MAX_NAME_LENGTH) {
-      throw inputRefusal(`'${field}' must be ${MAX_NAME_LENGTH} characters or fewer.`, field, `Send '${field}' as one company name, not a document.`);
-    }
+  if (nameA.length > MAX_NAME_LENGTH) {
+    throw inputRefusal(`'name_a' must be ${MAX_NAME_LENGTH} characters or fewer.`, "name_a", "Send 'name_a' as one company name, not a document.");
+  }
+  if (nameB.length > MAX_NAME_LENGTH) {
+    throw inputRefusal(`'name_b' must be ${MAX_NAME_LENGTH} characters or fewer.`, "name_b", "Send 'name_b' as one company name, not a document.");
   }
 
   const normA = normalize(nameA);

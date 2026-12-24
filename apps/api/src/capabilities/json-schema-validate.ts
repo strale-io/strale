@@ -11,7 +11,7 @@ registerCapability("json-schema-validate", async (input: CapabilityInput) => {
 
   const errors = withTimeLimit(
     () => validateNode(data, schema as SchemaNode, "#"),
-    () => inputRefusal("'schema' must be a schema that can be checked in one call.", "schema", "Send 'schema' with simpler 'pattern' values, without repeats inside repeats, or check less data at a time."),
+    () => inputRefusal("'schema' must be a schema that can be checked in one call.", "schema", "Send 'schema' with simpler patterns, without repeats inside repeats, or check less data at a time."),
   );
 
   return {

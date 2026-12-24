@@ -21,7 +21,7 @@ registerCapability("data-quality-check", async (input: CapabilityInput) => {
 
   return withTimeLimit(
     () => checkRows(data, rules, issues),
-    () => inputRefusal("'data' must be rows and 'rules' that can be checked in one call.", "data", "Send 'data' in smaller batches, and keep each 'pattern' in 'rules' simple, without repeats inside repeats."),
+    () => inputRefusal("'data' must be rows and 'rules' that can be checked in one call.", "data", "Send 'data' in smaller batches, and keep each pattern in 'rules' simple, without repeats inside repeats."),
   );
 });
 

@@ -76,7 +76,7 @@ registerCapability("llm-output-validate", async (input: CapabilityInput) => {
   if (parsed !== null && schema) {
     withTimeLimit(
       () => validateSchema(parsed, schema as Record<string, unknown>, "#", errors, strictMode),
-      () => inputRefusal("'expected_schema' must be a schema that can be checked in one call.", "expected_schema", "Send 'expected_schema' with simpler 'pattern' values, without repeats inside repeats, or check less data at a time."),
+      () => inputRefusal("'expected_schema' must be a schema that can be checked in one call.", "expected_schema", "Send 'expected_schema' with simpler patterns, without repeats inside repeats, or check less data at a time."),
     );
   }
 
