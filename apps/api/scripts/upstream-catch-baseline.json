@@ -260,12 +260,6 @@
       "line": 35
     },
     {
-      "file": "apps/api/src/capabilities/json-schema-validate.ts",
-      "fingerprint": "f74ebe491d60e001860361863b7e5551ca6050fa25dd25f26884dc0653681f4c",
-      "count": 1,
-      "line": 87
-    },
-    {
       "file": "apps/api/src/capabilities/keyword-suggest.ts",
       "fingerprint": "b6bf4a660e18e79fb4c6e9442ac9ed5d198ae7d886f156ec9badf49b54bfaed2",
       "count": 1,
@@ -456,12 +450,6 @@
       "fingerprint": "9720fa5561b6a7c9b4e171af5f9d071829e1ac2b215bfc0ab1adc5d4fd9dc660",
       "count": 1,
       "line": 48
-    },
-    {
-      "file": "apps/api/src/capabilities/llm-output-validate.ts",
-      "fingerprint": "d490fe9e605803bf15bba65867a586b3bd8988e5c4a2618fb7734ac1f5111c3b",
-      "count": 1,
-      "line": 178
     },
     {
       "file": "apps/api/src/capabilities/log-parse.ts",

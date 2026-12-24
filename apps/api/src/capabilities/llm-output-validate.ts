@@ -1,11 +1,9 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { ErrorList } from "../lib/error-list.js";
-import { jsonShape, MAX_NESTING } from "../lib/json-shape.js";
+import { jsonShape, MAX_NESTING, printJson } from "../lib/json-shape.js";
 import { withTimeLimit } from "../lib/time-limit.js";
 import { extractJsonObject } from "./lib/llm-json.js";
-
-const MAX_INDENTATION = 2_000_000;
 
 registerCapability("llm-output-validate", async (input: CapabilityInput) => {
   const llmOutput = ((input.llm_output as string) ?? (input.output as string) ?? (input.task as string) ?? "").trim();
@@ -16,8 +14,7 @@ registerCapability("llm-output-validate", async (input: CapabilityInput) => {
 
   // Step 1: parse, with repairs
   const { parsed, parseError, autoFixed } = withTimeLimit(() => parseWithRepairs(llmOutput), unreadable);
-  const { depth, indentation } = jsonShape(parsed);
-  if (depth > MAX_NESTING) throw unreadable();
+  if (jsonShape(parsed).depth > MAX_NESTING) throw unreadable();
 
   const errors = new ErrorList();
 
@@ -41,8 +38,7 @@ registerCapability("llm-output-validate", async (input: CapabilityInput) => {
   };
 
   if (autoFixed && parsed !== null) {
-    // Indented for reading, unless the spaces would be most of the answer.
-    output.auto_fixed_output = JSON.stringify(parsed, null, indentation > MAX_INDENTATION ? undefined : 2);
+    output.auto_fixed_output = printJson(parsed);
   }
 
   return {
@@ -198,7 +194,9 @@ function validateSchema(
         if (!new RegExp(schema.pattern as string).test(data)) {
           errors.add(path, () => `String does not match pattern: ${schema.pattern}`);
         }
-      } catch { /* invalid regex in schema */ }
+      } catch {
+        // degraded-ok: no upstream here; a pattern that is not a valid regular expression cannot be checked and is left out, as before.
+      }
     }
   }
 

@@ -1,4 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { withinOneCall } from "../lib/time-limit.js";
 
 // ─── SEPA XML validation — pure algorithmic, no XML library ─────────────────
 // Validates pain.001.001.03 (credit transfer) and pain.008.001.02 (direct debit)
@@ -102,7 +104,12 @@ interface ValidationError {
   message: string;
 }
 
-registerCapability("sepa-xml-validate", async (input: CapabilityInput) => {
+registerCapability("sepa-xml-validate", async (input: CapabilityInput) => withinOneCall(
+  () => validate(input),
+  () => inputRefusal("'xml' must be a payment file that can be checked in one call.", "xml", "Send 'xml' as well-formed XML, with every element closed, or in smaller files."),
+));
+
+function validate(input: CapabilityInput) {
   const rawXml =
     (input.xml as string) ??
     (input.xml_string as string) ??
@@ -409,4 +416,4 @@ registerCapability("sepa-xml-validate", async (input: CapabilityInput) => {
       fetched_at: new Date().toISOString(),
     },
   };
-});
+}

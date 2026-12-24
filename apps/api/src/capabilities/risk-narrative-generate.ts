@@ -1,3 +1,4 @@
+import { printJson } from "../lib/json-shape.js";
 import { createAnthropicClient } from "../lib/anthropic-client.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
@@ -477,7 +478,7 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
     throw new Error("'context' is required and must be 'kyb' or 'invoice_fraud'.");
   }
 
-  const serialisedChecks = JSON.stringify(checkResults, null, 2);
+  const serialisedChecks = printJson(checkResults);
   if (serialisedChecks.length > RISK_NARRATIVE_MAX_INPUT_CHARS) {
     throw inputRefusal(
       `'check_results' must be ${RISK_NARRATIVE_MAX_INPUT_CHARS} characters or less when serialised (got ${serialisedChecks.length}).`,

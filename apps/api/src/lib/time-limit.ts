@@ -1,7 +1,11 @@
 import vm from "node:vm";
+import { isLongerThan } from "./json-shape.js";
 
 /** Long enough for any real document, short enough that other callers do not notice. */
 export const DEFAULT_TIME_LIMIT_MS = 1_000;
+
+/** Some twenty times the largest request; a longer answer is no use to anyone in one piece. */
+export const MAX_ANSWER_CHARS = 20_000_000;
 
 const box: { work?: () => unknown } = {};
 const context = vm.createContext(box);
@@ -30,4 +34,16 @@ export function withTimeLimit<T>(work: () => T, onLimit: () => Error, limitMs = 
   } finally {
     box.work = outer;
   }
+}
+
+/**
+ * `withTimeLimit` for work that builds the answer: also refuses an answer over
+ * MAX_ANSWER_CHARS. A name or value sent once can come back in every row.
+ */
+export function withinOneCall<T>(work: () => T, onLimit: () => Error, limitMs = DEFAULT_TIME_LIMIT_MS): T {
+  return withTimeLimit(() => {
+    const answer = work();
+    if (isLongerThan(answer, MAX_ANSWER_CHARS)) throw onLimit();
+    return answer;
+  }, onLimit, limitMs);
 }

@@ -90,7 +90,9 @@ function validateNode(data: unknown, schema: SchemaNode, path: string, errors: E
         if (!new RegExp(schema.pattern).test(data)) {
           errors.add(path, () => `String does not match pattern: ${schema.pattern}`);
         }
-      } catch { /* invalid regex in schema */ }
+      } catch {
+        // degraded-ok: no upstream here; a pattern that is not a valid regular expression cannot be checked and is left out, as before.
+      }
     }
     if (schema.format === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data)) {
       errors.add(path, () => "Invalid email format");

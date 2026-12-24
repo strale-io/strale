@@ -117,7 +117,7 @@ limitations:
   - title: Non-standard cron extensions may be misread
     text: >-
       Explains standard 5-field cron syntax — non-standard extensions (seconds, years, L/W/# operators) may not be fully
-      explained
+      explained, and an expression with six or seven fields gets no run times
     category: coverage
     severity: info
     workaround: Specify the cron implementation (Quartz, AWS EventBridge, systemd) for accurate explanation of non-standard fields

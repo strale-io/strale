@@ -10,14 +10,27 @@ import { editDistance } from "./edit-distance.js";
 import { withTimeLimit } from "./time-limit.js";
 import "../capabilities/company-name-match.js";
 import "../capabilities/csv-clean.js";
+import "../capabilities/csv-to-json.js";
 import "../capabilities/data-quality-check.js";
 import "../capabilities/deduplicate.js";
+import "../capabilities/diff-json.js";
+import "../capabilities/flatten-json.js";
+import "../capabilities/http-to-curl.js";
 import "../capabilities/json-schema-validate.js";
+import "../capabilities/json-to-csv.js";
+import "../capabilities/json-to-pydantic.js";
+import "../capabilities/json-to-typescript.js";
+import "../capabilities/json-to-zod.js";
+import "../capabilities/license-compatibility-check.js";
 import "../capabilities/llm-output-validate.js";
 import "../capabilities/markdown-to-html.js";
 import "../capabilities/name-parse.js";
+import "../capabilities/schema-infer.js";
+import "../capabilities/sepa-xml-validate.js";
 import "../capabilities/skill-extract.js";
+import "../capabilities/skill-gap-analyze.js";
 import "../capabilities/timezone-meeting-find.js";
+import "../capabilities/tool-call-validate.js";
 import "../capabilities/xml-to-json.js";
 
 const run = async (slug: string, input: Record<string, unknown>) => (await getDirectExecutor(slug)!(input)).output;
@@ -26,6 +39,9 @@ const SLOW_PATTERN = "^(a+)+$";
 const SLOW_TEXT = `${"a".repeat(40)}!`;
 /** `value` inside `levels` lists. */
 const nested = (levels: number, value: unknown = 0) => Array.from({ length: levels }).reduce<unknown>((inner) => [inner], value);
+const LONG_NAME = "n".repeat(20_000);
+/** Rows that each have a field of their own. */
+const sparse = Array.from({ length: 10_000 }, (_, i) => ({ [`f${i}`]: 1 }));
 const nestedSchema = (levels: number) => Array.from({ length: levels }).reduce<object>((inner) => ({ items: inner }), {});
 
 describe("refuses input it cannot finish", () => {
@@ -47,6 +63,18 @@ describe("refuses input it cannot finish", () => {
     ["very deep nesting in the output to check", "llm-output-validate", { llm_output: `x ${"[".repeat(LONG)}${"]".repeat(LONG)}` }, "llm_output"],
     ["very deep nesting in data and schema", "json-schema-validate", { data: nested(LONG), schema: nestedSchema(LONG) }, "schema"],
     ["many brackets that never close", "markdown-to-html", { markdown: "[".repeat(LONG) }, "markdown"],
+    ["a very long column name over many rows", "csv-to-json", { csv_string: `${LONG_NAME}\n${"1\n".repeat(2_000)}` }, "csv_string"],
+    ["rows that share no field, as CSV", "json-to-csv", { data: sparse }, "data"],
+    ["rows that share no field, to describe", "schema-infer", { data: sparse }, "data"],
+    ["a very long name over many items", "flatten-json", { data: { [LONG_NAME]: Array(2_000).fill(0) } }, "data"],
+    ["a very long name over many changes", "diff-json", { before: { [LONG_NAME]: Array(2_000).fill(0) }, after: { [LONG_NAME]: Array(2_000).fill(1) } }, "after"],
+    ["a very long name over many corrections", "tool-call-validate", { tool_name: "t", tool_input: { [LONG_NAME]: Object.assign({}, Array(2_000).fill(1)) }, expected_schema: { properties: { [LONG_NAME]: { type: "object", properties: Object.assign({}, Array(2_000).fill({ type: "string" })) } } } }, "tool_input"],
+    ["very deep nesting to turn into TypeScript", "json-to-typescript", { json: nested(LONG) }, "json"],
+    ["very deep nesting to turn into Zod", "json-to-zod", { json: nested(LONG) }, "json"],
+    ["very deep nesting to turn into Pydantic", "json-to-pydantic", { json: nested(LONG) }, "json"],
+    ["many payments that never close", "sepa-xml-validate", { xml: `<Document><CstmrCdtTrfInitn>${"<PmtInf>".repeat(100_000)}` }, "xml"],
+    ["very deep nesting in a header", "http-to-curl", { url: "https://example.com", headers: { a: nested(4_000) } }, "headers"],
+    ["many conflicting licences", "license-compatibility-check", { licenses: Array(2_000).fill(["GPL-2.0-only", "GPL-3.0-only"]).flat() }, "licenses"],
   ])("%s", { timeout: 15_000 }, async (_name, slug, input, field) => {
     await expect(run(slug, input)).rejects.toMatchObject({
       isCapabilityRefusal: true,
@@ -74,6 +102,16 @@ describe("answers long input", () => {
   it("reads many children under a very long element name", { timeout: 15_000 }, async () => {
     const name = "n".repeat(8_000);
     expect(await run("xml-to-json", { xml_string: `<${name}>${"<b/>".repeat(LONG)}</${name}>` })).toMatchObject({ element_count: LONG + 1 });
+  });
+
+  it("matches two long lists of skills", { timeout: 5_000 }, async () => {
+    const skills = (first: number) => Array.from({ length: 40_000 }, (_, i) => `s${first + i}`);
+    expect(await run("skill-gap-analyze", { required_skills: skills(0), candidate_skills: ["ReactJS", ...skills(20_000)] })).toMatchObject({ match_score_percent: 50 });
+  });
+
+  it("describes a long column of numbers", async () => {
+    const { fields } = await run("schema-infer", { data: Array.from({ length: LONG }, (_, i) => ({ a: i })) }) as { fields: unknown[] };
+    expect(fields).toEqual([expect.objectContaining({ min: 0, max: LONG - 1 })]);
   });
 
   it("reads XML nested 500 levels deep", async () => {
