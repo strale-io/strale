@@ -1784,7 +1784,7 @@
         "properties": {
           "score": {
             "type": "number",
-            "description": "Credit score value"
+            "description": "Credit score, a whole number"
           },
           "system": {
             "type": "string",

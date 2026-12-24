@@ -65,14 +65,14 @@ output_schema:
             type:
               - string
               - "null"
-            description: Null for a national postal service we have no direct link for
+            description: Null when we have no direct link for the carrier, such as another country's postal service
           confidence:
             type: string
             enum:
               - high
               - medium
               - low
-            description: High only when a check digit or a prefix that one carrier uses confirms it. Medium when only one covered carrier publishes this format. Low otherwise.
+            description: High only when a check digit or a prefix that the carrier documents as its own confirms it. Medium when the format points at one covered carrier, or at two companies that share it. Low otherwise.
           basis:
             type: string
           check_digit_valid:
@@ -151,7 +151,7 @@ limitations:
     severity: warning
     workaround: Open the tracking link for the parcel's status
   - title: Many formats are shared
-    text: Several carriers use plain numbers of the same length, such as 9 or 12 digits. Every covered carrier that fits is returned, none is singled out, and carriers outside the list may fit too.
+    text: Several carriers use plain numbers of the same length, such as 9 or 12 digits, and DHL's companies share the JJD and JVGL prefixes. Every covered carrier that fits is returned, none is singled out, and carriers outside the list may fit too.
     category: accuracy
     severity: info
     workaround: Use the carrier named by the sender when several are returned

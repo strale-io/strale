@@ -6,7 +6,8 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 // and no check that the number exists.
 //
 // Checked on COMPANY_ID_PATTERNS_CHECKED_ON:
-// - Belgium: ten digits starting with 0 or 1 (economie.fgov.be, enterprise number).
+// - Belgium: ten digits starting with 0 or 1 (economie.fgov.be, enterprise
+//   number). Older papers leave out the leading 0.
 // - United Kingdom: eight characters, prefixes as listed in the Companies House
 //   URI Customer Guide, page 7, plus RS (registered societies) and OE (overseas
 //   entities), which came later.
@@ -52,8 +53,10 @@ const PATTERNS: IdPattern[] = [
   { country: "France", countryCode: "FR", type: "siret", regex: /^\d{14}$/, description: "French SIRET number", example: "44306184100047", confidence: "medium" },
   { country: "Belgium", countryCode: "BE", type: "enterprise_number", regex: /^[01]\d{3}\.\d{3}\.\d{3}$/, description: "Belgian enterprise number (KBO/BCE)", example: "0404.616.494", confidence: "high" },
   { country: "Belgium", countryCode: "BE", type: "enterprise_number", regex: /^[01]\d{9}$/, description: "Belgian enterprise number (KBO/BCE)", example: "0404.616.494", confidence: "medium" },
+  { country: "Belgium", countryCode: "BE", type: "enterprise_number", regex: /^[2-9]\d{2}\.\d{3}\.\d{3}$/, description: "Belgian enterprise number (KBO/BCE) without its leading zero", example: "0404.616.494", confidence: "medium" },
+  { country: "Belgium", countryCode: "BE", type: "enterprise_number", regex: /^[2-9]\d{8}$/, description: "Belgian enterprise number (KBO/BCE) without its leading zero", example: "0404.616.494", confidence: "low" },
   { country: "Switzerland", countryCode: "CH", type: "uid", regex: /^CHE-?\d{3}\.?\d{3}\.?\d{3}$/, description: "Swiss UID number", example: "CHE-100.155.212", confidence: "high" },
-  { country: "Austria", countryCode: "AT", type: "fn_number", regex: /^\d{6}[a-z]$/i, description: "Austrian Firmenbuchnummer", example: "150913f", confidence: "high" },
+  { country: "Austria", countryCode: "AT", type: "fn_number", regex: /^(FN\s?)?\d{6}\s?[a-z]$/i, description: "Austrian Firmenbuchnummer", example: "150913f", confidence: "high" },
 
   // Southern Europe
   { country: "Spain", countryCode: "ES", type: "cif", regex: /^[A-Z]\d{7}[A-Z0-9]$/, description: "Spanish CIF/NIF", example: "A28015865", confidence: "high" },
@@ -65,7 +68,8 @@ const PATTERNS: IdPattern[] = [
   { country: "Poland", countryCode: "PL", type: "nip", regex: /^\d{10}$/, description: "Polish NIP (tax ID)", example: "5260250995", confidence: "low" },
   { country: "Estonia", countryCode: "EE", type: "registry_code", regex: /^\d{8}$/, description: "Estonian registry code", example: "10421629", confidence: "medium" },
   { country: "Latvia", countryCode: "LV", type: "reg_number", regex: /^\d{11}$/, description: "Latvian registration number", example: "40003000642", confidence: "medium" },
-  { country: "Lithuania", countryCode: "LT", type: "company_code", regex: /^\d{7,9}$/, description: "Lithuanian company code", example: "110755243", confidence: "medium" },
+  { country: "Lithuania", countryCode: "LT", type: "company_code", regex: /^\d{8,9}$/, description: "Lithuanian company code", example: "110755243", confidence: "medium" },
+  { country: "Lithuania", countryCode: "LT", type: "company_code", regex: /^\d{7}$/, description: "Lithuanian company code", example: "110755243", confidence: "low" },
   { country: "Ireland", countryCode: "IE", type: "cro_number", regex: /^\d{5,6}$/, description: "Irish CRO number", example: "616862", confidence: "low" },
 
   // International
@@ -91,7 +95,7 @@ registerCapability("company-id-detect", async (input: CapabilityInput) => {
   }
 
   const trimmed = raw.trim();
-  const matches = detectId(trimmed);
+  const matches = detectId(trimmed.toUpperCase());
   if (matches.length === 0) {
     throw inputRefusal(
       "'id' must be in one of the company number formats this tool knows. No country or number type was found for this one.",

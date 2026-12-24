@@ -24,7 +24,7 @@ describe("shipping-track", () => {
       ["RR473124829US", "usps", "USPS"],
       ["RR473124829GB", "royalmail", "Royal Mail"],
       ["RR473124829SE", "postnord", "PostNord"],
-      ["RR473124829DK", "postnord", "PostNord"],
+      ["CP473124829DK", "postnord", "PostNord"],
       ["RR473124829FR", "postal-service", "National postal service (France)"],
       ["EE473124829KR", "postal-service", "National postal service (South Korea)"],
     ];
@@ -59,9 +59,31 @@ describe("shipping-track", () => {
     expect(summary(typo).usps).toBe("low");
   });
 
-  it("gives high confidence for a prefix only one carrier uses", async () => {
+  it("gives high confidence for the prefix UPS documents as its own", async () => {
     expect((await track("1Z9999999999999999")).best_match).toMatchObject({ code: "ups", confidence: "high" });
-    expect((await track("JJD0099999999")).best_match).toMatchObject({ code: "dhl", confidence: "high" });
+  });
+
+  it("names both DHL companies for the piece numbers they share, and picks neither", async () => {
+    for (const number of ["JJD0099999999", "JJD000390001234567890", "JVGL0999999990"]) {
+      const out = await track(number);
+      expect(summary(out), number).toEqual({ dhl: "medium", "dhl-ecommerce": "medium" });
+      expect(out.best_match, number).toBeNull();
+      expect(out.ambiguous, number).toBe(true);
+    }
+  });
+
+  it("knows USPS retail numbers, and keeps USPS for its older barcodes", async () => {
+    // Channel identifier 95, "USPS Retail": Publication 199, Appendix J, Table 2.
+    expect((await track("9505 5000 0000 0000 0000 08")).best_match).toMatchObject({ code: "usps", confidence: "high", check_digit_valid: true });
+    expect(summary(await track("9505500000000000000001")).usps).toBe("low");
+    expect(summary(await track("9101123456789000000013")).usps).toBe("low");
+    expect(summary(await track("03071790000523483741")).usps).toBe("low");
+    expect((await track("70123456789012345678")).best_match).toMatchObject({ code: "usps", confidence: "medium" });
+  });
+
+  it("gives letters from Denmark medium confidence, since PostNord no longer handles them", async () => {
+    expect((await track("RR473124829DK")).best_match).toMatchObject({ code: "postnord", confidence: "medium" });
+    expect((await track("CP473124829DK")).best_match).toMatchObject({ code: "postnord", confidence: "high" });
   });
 
   it("returns every carrier that fits a plain number, and picks none of them", async () => {
@@ -73,6 +95,12 @@ describe("shipping-track", () => {
     const twelve = await track("123456789012");
     expect(summary(twelve)).toEqual({ ups: "low", fedex: "low", gls: "low", "dhl-paket": "low" });
     expect(twelve.best_match).toBeNull();
+
+    // DPD and DHL eCommerce UK both describe 14 digits.
+    const fourteen = await track("12345678901234");
+    expect(summary(fourteen)).toEqual({ dpd: "low", "dhl-ecommerce": "low", "dhl-paket": "low" });
+    expect(fourteen.best_match).toBeNull();
+    expect(summary(await track("73891051146")).dhl).toBe("low");
   });
 
   it("never says high for a match on length alone", async () => {
@@ -84,7 +112,7 @@ describe("shipping-track", () => {
 
   it("points at one carrier with medium confidence when only its published format fits", async () => {
     expect((await track("1234567890")).best_match).toMatchObject({ code: "dhl", confidence: "medium" });
-    expect((await track("12345678901234")).best_match).toMatchObject({ code: "dpd", confidence: "medium" });
+    expect((await track("1234567890123")).best_match).toMatchObject({ code: "postnord", confidence: "medium" });
     expect((await track("TBA123456789012")).best_match).toMatchObject({ code: "amazon", confidence: "medium" });
   });
 

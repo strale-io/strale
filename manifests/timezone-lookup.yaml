@@ -48,7 +48,7 @@ output_schema:
       type:
         - string
         - "null"
-      description: ISO country code of the zone; null at sea
+      description: ISO country code. Null for coordinates, and for a zone name that several countries share
     timezone_count:
       type: integer
     timezones:
@@ -120,7 +120,7 @@ output_field_reliability:
   note: common
 limitations:
   - title: City lookup limited to major cities
-    text: City names cover about 60 major world cities. Other places are refused without charge
+    text: City names cover about 60 major world cities, alone or with their own state, region or country. Other places are refused without charge
     category: coverage
     severity: info
     workaround: Send coordinates for any other place

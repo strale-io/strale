@@ -4,6 +4,8 @@ import { getExecutor } from "./index.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { ALL_ISO_IDENTIFIERS } from "./lib/iso-3166.js";
 import { TAX_FORMATS } from "../lib/tax-id-formats.js";
+import { validVat } from "./lib/entity-identifier.js";
+import { parseInvoiceInput } from "../lib/invoice-counterparty/input.js";
 import "./swift-validate.js";
 import "./swift-message-parse.js";
 import "./tax-id-validate.js";
@@ -21,6 +23,9 @@ describe("swift-validate", () => {
       if (!(await run("swift-validate", { swift: `BANK${code}22` })).valid) refused.push(code);
     }
     expect(refused).toEqual([]);
+  });
+  it("refuses, unbilled, a missing code", async () => {
+    for (const input of [{}, { swift: " " }]) await expect(run("swift-validate", input)).rejects.toSatisfy(isCapabilityRefusal);
   });
   it("still rejects a country that does not exist", async () => {
     expect((await run("swift-validate", { swift: "BANKZZ22" })).valid).toBe(false);
@@ -66,6 +71,39 @@ describe("tax-id-validate", () => {
   it.each([["12.ABC.345/01DE-3A", "BR"], ["XI12345", "XI"], ["T08GB001A", "SG"]])("rejects %s (%s)", async (tax_id, country_code) => {
     expect((await run("tax-id-validate", { tax_id, country_code })).valid).toBe(false);
   });
+  // The shortest form each country has, without its VAT prefix.
+  const SHORTEST: Record<string, string> = {
+    SE: "556703748501", FI: "01120389", NO: "923609016", DK: "24256790", DE: "129273398", FR: "83404833048", GB: "GD123",
+    NL: "004495445B01", BE: "0404616494", AT: "U14189108", IT: "00905811006", ES: "A28015865", PT: "500299698", PL: "5260250995",
+    CZ: "45274649", IE: "6388047V", HU: "10773381", RO: "12", BG: "831902088", HR: "27759560625", EE: "100366327", LV: "40003000642",
+    LT: "107552415", SI: "82155135", SK: "2020273893", MT: "10271622", CY: "10111176Z", LU: "26375245", GR: "094019245", CH: "116281710MWST",
+    US: "123456789", CA: "123456789", AU: "51824753556", IN: "27AAPFU0939F1ZV", BR: "33000167000101", MX: "ABC850101XYZ",
+    JP: "1234567890123", KR: "2208162517", SG: "12345678A",
+  };
+  it("never lets the country code fill a gap in a number", async () => {
+    expect(Object.keys(SHORTEST).sort()).toEqual(Object.keys(TAX_FORMATS).sort());
+    const wrong: string[] = [];
+    const valid = async (tax_id: string, country_code: string) => (await run("tax-id-validate", { tax_id, country_code })).valid;
+    const invoice = (tax_id: string, country: string) => { try { return parseInvoiceInput({ tax_id, country, company_name: "Example" }).taxId; } catch { return null; } };
+    for (const [country, number] of Object.entries(SHORTEST)) {
+      if (!(await valid(number, country))) wrong.push(`${country} ${number} refused`);
+      const cut = country === "GR" ? 2 : country === "CH" ? 3 : country.length;
+      for (const short of [number.slice(cut), number.slice(0, -cut), country + number.slice(cut), country + number.slice(0, -cut)]) {
+        // An RFC may itself start with MX ("MXC850101XYZ"), so only the bare cut number counts there.
+        if (!short || (country === "MX" && short.startsWith("MX"))) continue;
+        if (await valid(short, country)) wrong.push(`tax-id-validate ${country} ${short}`);
+        if (invoice(short, country)) wrong.push(`invoice ${country} ${short}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+  it("answers as vat-format-validate does, and as the invoice tools do", async () => {
+    for (const vat of ["ES123456789", "FROI123456789", "ESA28015865", "ES12345678Z", "FR83404833048", "FRXX404833048"]) {
+      const { valid } = await run("vat-format-validate", { vat_number: vat });
+      expect((await run("tax-id-validate", { tax_id: vat })).valid, vat).toBe(valid);
+      expect(validVat(vat), vat).toBe(valid);
+    }
+  });
   it("names every country it has a format for", async () => {
     const refusal = await run("tax-id-validate", { tax_id: "1", country_code: "AR" }).catch((e) => e);
     for (const code of [...Object.keys(TAX_FORMATS), "XI"]) expect(refusal.details.fix).toContain(code);
@@ -106,7 +144,7 @@ describe("credit-score-band", () => {
     for (const system of ["vantagescore", "experian", "equifax"]) expect((await run("credit-score-band", { score: 700, system })).percentile_estimate).toBeNull();
   });
   it("refuses, unbilled, a score off the scale and a system it does not know", async () => {
-    for (const input of [{ score: 1251, system: "experian" }, { score: 1001, system: "equifax" }, { score: 900 }, { score: 700, system: "schufa" }]) {
+    for (const input of [{ score: 1251, system: "experian" }, { score: 1001, system: "equifax" }, { score: 900 }, { score: 739.5 }, { score: 700, system: "schufa" }, {}, { score: "700" }]) {
       await expect(run("credit-score-band", input)).rejects.toSatisfy(isCapabilityRefusal);
     }
   });
@@ -121,6 +159,9 @@ describe("vat-format-validate", () => {
   });
   it.each(["ESA12345678", "ES12345678A", "FRXX123456789", "FR12123456789"])("still accepts %s", async (vat_number) => {
     expect((await run("vat-format-validate", { vat_number })).valid).toBe(true);
+  });
+  it("refuses, unbilled, a missing number", async () => {
+    await expect(run("vat-format-validate", {})).rejects.toSatisfy(isCapabilityRefusal);
   });
   it("refuses, unbilled, a prefix it has no format for", async () => {
     await expect(run("vat-format-validate", { vat_number: "LI123456789" })).rejects.toSatisfy(isCapabilityRefusal);

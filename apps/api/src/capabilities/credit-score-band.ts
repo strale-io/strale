@@ -75,8 +75,7 @@ const SCORING_SYSTEMS: Record<string, { name: string; min: number; max: number; 
 
 registerCapability("credit-score-band", async (input: CapabilityInput) => {
   const score = input.score as number;
-  if (score === undefined || score === null) throw new Error("'score' is required (numeric).");
-  if (typeof score !== "number") throw new Error("'score' must be a number.");
+  if (typeof score !== "number") throw inputRefusal("'score' is required and must be a number.", "score", "Send 'score' as a number, for example 720.");
 
   const system = ((input.system as string) ?? "fico").toLowerCase();
   if (!Object.hasOwn(SCORING_SYSTEMS, system)) {
@@ -84,6 +83,9 @@ registerCapability("credit-score-band", async (input: CapabilityInput) => {
   }
   const scoring = SCORING_SYSTEMS[system]!;
 
+  if (!Number.isInteger(score)) {
+    throw inputRefusal("'score' must be a whole number.", "score", "Send 'score' without decimals, as the credit bureau gives it.");
+  }
   if (score < scoring.min || score > scoring.max) {
     throw inputRefusal(
       `'score' must be between ${scoring.min} and ${scoring.max} for ${scoring.name}.`,
@@ -92,7 +94,7 @@ registerCapability("credit-score-band", async (input: CapabilityInput) => {
     );
   }
 
-  const band = scoring.bands.find((b) => score >= b.min)!;
+  const band = scoring.bands.find((b) => score >= b.min && score <= b.max)!;
   const bandIdx = scoring.bands.indexOf(band);
   const nextBand = bandIdx > 0 ? scoring.bands[bandIdx - 1] : null;
 

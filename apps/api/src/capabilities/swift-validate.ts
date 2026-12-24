@@ -1,3 +1,4 @@
+import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { ALL_ISO_IDENTIFIERS } from "./lib/iso-3166.js";
 
@@ -12,7 +13,7 @@ const COUNTRY_CODES = new Set([...ALL_ISO_IDENTIFIERS.map((c) => c.alpha_2), "XK
 registerCapability("swift-validate", async (input: CapabilityInput) => {
   const raw = (input.swift as string) ?? (input.bic as string) ?? (input.swift_code as string) ?? "";
   if (typeof raw !== "string" || !raw.trim()) {
-    throw new Error("'swift' is required. Provide a SWIFT/BIC code (e.g. DABASESX).");
+    throw inputRefusal("'swift' is required.", "swift", "Send 'swift' as a SWIFT/BIC code of 8 or 11 characters, for example 'DABASESX'.");
   }
 
   const code = raw.trim().toUpperCase().replace(/\s/g, "");

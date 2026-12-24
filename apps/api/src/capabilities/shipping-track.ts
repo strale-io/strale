@@ -7,28 +7,38 @@ import { ALL_ISO_IDENTIFIERS } from "./lib/iso-3166.js";
 // not looked up.
 //
 // ─── Sources, checked on CARRIER_FORMATS_CHECKED_ON ─────────────────────────
+// Opened and read. Only these can lead to "high":
 // - Postal numbers: UPU standard S10-12, clauses 5.2-5.6 and 6 (www.upu.int,
 //   S10-12.pdf). Two letters, eight digits, a check digit and the ISO country
 //   code of the postal service that issued the number.
 // - Which operator issues for US, GB, SE and DK: UPU list of designated
 //   operators, position at 5 February 2026.
-// - USPS: Publication 199 (channel identifiers 92, 93 and 94; 22 or 26 digits;
-//   MOD 10 check digit) and PS Form 3800 (20 digits starting with 7).
-// - UPS: ups.com tracking support (1Z and 16 characters, 12 digits, T and 10
-//   digits, 9 digits).
-// - FedEx: fedex.com tracking support (12 digits); developer.fedex.com
-//   announcement of April 2022 (15-digit Ground number, 22-digit barcode); Ship
-//   Manager Server guide (20-digit field).
-// - DHL Express: dhl.com tracking pages (10 digits; piece numbers starting with
-//   JJD or JVGL). DHL Paket: dhl.de help (10 to 39 digits).
+// - USPS: Publication 199, version 29 (channel identifiers 92-95 in Appendix J,
+//   Table 2; 91 in its file layouts; 22 or 26 digits; MOD 10 check digit) and PS
+//   Form 3800 (20 digits starting with 7).
+// - UPS: UPS's own API documentation, github.com/UPS-API/api-documentation,
+//   Shipping.yaml and Tracking.yaml (package numbers start with 1Z, length 18).
+//
+// Read as quoted by a search engine, not on the page itself. Never "high":
+// - UPS: ups.com tracking support (12 digits, T and 10 digits, 9 digits).
+// - FedEx: fedex.com tracking support (12 digits); developer.fedex.com, April
+//   2022 (15-digit Ground number, 22-digit barcode); Ship Manager Server guide
+//   (20-digit field).
+// - DHL Express: dhl.com (10 digits; piece numbers starting with JJD or JVGL).
+//   DHL eCommerce UK: dhl.com (14 digits, or starting with JJD or JVGL). DHL
+//   Paket: dhl.de (10 to 39 digits).
 // - PostNord: portal.postnord.com glossary (usually 13 characters, digits or
 //   digits and letters) and its DataMatrix specification (18-digit GS1 SSCC,
 //   written with 00 in front).
 // - GLS: gls-group.com parcel tracking (11 or 12 digits). DPD: dpd.com FAQ (14
 //   digits). TNT: ExpressConnect Tracking guide (9 digits, or GE, 9 digits and a
 //   country code).
-// - Amazon: no page of Amazon's own was found for TBA and 12 digits, so it is
-//   never given high confidence.
+// - Letters in Denmark: PostNord stopped on 30 December 2025 and dao took over
+//   (lex.dk, "PostNord" and "DAO").
+//
+// Not described by the carrier anywhere we found, only in the open data set
+// github.com/jkeen/tracking_number_data. Never "high":
+// - Amazon: TBA and 12 digits. DHL Express: 11 digits.
 export const CARRIER_FORMATS_CHECKED_ON = "2026-12-24";
 
 type Confidence = "high" | "medium" | "low";
@@ -37,17 +47,18 @@ interface CarrierFormat {
   code: string;
   pattern: RegExp;
   basis: string;
-  /** Only this carrier uses the prefix. */
+  /** The carrier's own documentation gives the prefix, and no other covered carrier uses it. */
   uniquePrefix?: boolean;
   /** The published format is too wide, or too thinly sourced, to point at this carrier. */
   weak?: boolean;
 }
 
-const CARRIERS: Record<string, { name: string; trackUrl: (n: string) => string }> = {
+const CARRIERS: Record<string, { name: string; trackUrl: ((n: string) => string) | null }> = {
   ups: { name: "UPS", trackUrl: (n) => `https://www.ups.com/track?tracknum=${n}` },
   fedex: { name: "FedEx", trackUrl: (n) => `https://www.fedex.com/fedextrack/?trknbr=${n}` },
   usps: { name: "USPS", trackUrl: (n) => `https://tools.usps.com/go/TrackConfirmAction?tLabels=${n}` },
   dhl: { name: "DHL Express", trackUrl: (n) => `https://www.dhl.com/en/express/tracking.html?AWB=${n}` },
+  "dhl-ecommerce": { name: "DHL eCommerce / DHL Parcel", trackUrl: null },
   "dhl-paket": { name: "DHL Paket (Germany)", trackUrl: (n) => `https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=${n}` },
   royalmail: { name: "Royal Mail", trackUrl: (n) => `https://www.royalmail.com/track-your-item#/tracking-results/${n}` },
   postnord: { name: "PostNord", trackUrl: (n) => `https://tracking.postnord.com/tracking.html?id=${n}` },
@@ -57,6 +68,8 @@ const CARRIERS: Record<string, { name: string; trackUrl: (n: string) => string }
   amazon: { name: "Amazon Logistics", trackUrl: (n) => `https://track.amazon.com/tracking/${n}` },
 };
 
+const DHL_PIECE = /^(JJD[A-Z0-9]{7,36}|JVGL[A-Z0-9]{6,35})$/;
+
 const CARRIER_FORMATS: CarrierFormat[] = [
   { code: "ups", pattern: /^1Z[A-Z0-9]{16}$/, basis: "1Z followed by 16 characters", uniquePrefix: true },
   { code: "ups", pattern: /^T\d{10}$/, basis: "T followed by 10 digits" },
@@ -64,8 +77,12 @@ const CARRIER_FORMATS: CarrierFormat[] = [
   { code: "fedex", pattern: /^(\d{12}|\d{15})$/, basis: "12 digits, or 15 digits for older Ground numbers" },
   { code: "fedex", pattern: /^(\d{20}|\d{22})$/, basis: "20 or 22 digits", weak: true },
   { code: "usps", pattern: /^7\d{19}$/, basis: "20 digits starting with 7 (Certified Mail form)" },
+  { code: "usps", pattern: /^(\d{20}|91\d{20})$/, basis: "20 digits, or 22 digits starting with 91 (older USPS barcodes)", weak: true },
   { code: "dhl", pattern: /^\d{10}$/, basis: "10 digits" },
-  { code: "dhl", pattern: /^(JJD[A-Z0-9]{7,36}|JVGL[A-Z0-9]{6,35})$/, basis: "Starts with JJD or JVGL", uniquePrefix: true },
+  { code: "dhl", pattern: DHL_PIECE, basis: "Starts with JJD or JVGL, which DHL Express and DHL's parcel companies share" },
+  { code: "dhl", pattern: /^\d{11}$/, basis: "11 digits, seen on DHL Express waybills but not described by DHL", weak: true },
+  { code: "dhl-ecommerce", pattern: DHL_PIECE, basis: "Starts with JJD or JVGL, which DHL Express and DHL's parcel companies share" },
+  { code: "dhl-ecommerce", pattern: /^\d{14}$/, basis: "14 digits (DHL eCommerce UK)" },
   { code: "dhl-paket", pattern: /^\d{10,39}$/, basis: "10 to 39 digits", weak: true },
   { code: "postnord", pattern: /^\d{13}$/, basis: "13 digits" },
   { code: "gls", pattern: /^\d{11,12}$/, basis: "11 or 12 digits" },
@@ -107,7 +124,7 @@ interface Candidate {
 
 function carrierCandidate(code: string, tracking: string, rest: Pick<Candidate, "confidence" | "basis" | "check_digit_valid">): Candidate {
   const { name, trackUrl } = CARRIERS[code];
-  return { name, code, tracking_url: trackUrl(tracking), ...rest };
+  return { name, code, tracking_url: trackUrl?.(tracking) ?? null, ...rest };
 }
 
 function detectCarriers(tracking: string): Candidate[] {
@@ -118,10 +135,12 @@ function detectCarriers(tracking: string): Candidate[] {
     const [, service, serial, digit, country] = s10;
     const valid = s10CheckDigit(serial) === Number(digit);
     const countryName = COUNTRY_NAMES.get(country)!;
+    // S10-12, table of service indicators: L, R, U and V are letters, M is M bags.
+    const danishLetter = country === "DK" && /^[LRUVM]/.test(service);
     const rest = {
       // GE is not a postal service code in S10, and TNT writes its numbers that way.
-      confidence: (!valid ? "low" : service === "GE" ? "medium" : "high") as Confidence,
-      basis: `International postal number (UPU S10) issued in ${countryName}; its check digit ${valid ? "is correct" : "does not match, so a character may be wrong"}`,
+      confidence: (!valid ? "low" : service === "GE" || danishLetter ? "medium" : "high") as Confidence,
+      basis: `International postal number (UPU S10) issued in ${countryName}; its check digit ${valid ? "is correct" : "does not match, so a character may be wrong"}${danishLetter ? ". Another operator, dao, has handled letters in Denmark since 2026" : ""}`,
       check_digit_valid: valid,
     };
     const issuer = S10_ISSUERS[country];
@@ -132,7 +151,7 @@ function detectCarriers(tracking: string): Candidate[] {
     );
   }
 
-  if (/^9[234](\d{20}|\d{24})$/.test(tracking)) {
+  if (/^9[2-5](\d{20}|\d{24})$/.test(tracking)) {
     const valid = mod10Valid(tracking);
     candidates.push(carrierCandidate("usps", tracking, {
       confidence: valid ? "high" : "low",
@@ -157,9 +176,12 @@ function detectCarriers(tracking: string): Candidate[] {
   const pointers = new Set(byLength.filter((f) => !f.weak).map((f) => f.code));
   for (const format of byLength) {
     if (candidates.some((c) => c.code === format.code)) continue;
+    const sole = pointers.size === 1 && !confirmed;
+    // DHL's parcel companies share a number range: DHL is likely, which part is not known.
+    const dhlPiece = format.pattern === DHL_PIECE;
     const confidence: Confidence = format.uniquePrefix
       ? "high"
-      : !format.weak && !confirmed && pointers.size === 1 ? "medium" : "low";
+      : !format.weak && (sole || dhlPiece) ? "medium" : "low";
     candidates.push(carrierCandidate(format.code, tracking, { confidence, basis: format.basis, check_digit_valid: null }));
   }
 

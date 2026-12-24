@@ -29,10 +29,13 @@ describe("company-id-detect", () => {
     expect(out.ambiguous).toBe(true);
   });
 
-  it("knows Belgian numbers that start with 1, and that they have ten digits", async () => {
+  it("knows Belgian numbers that start with 1, and older ones written without the leading 0", async () => {
     expect((await detect("1000.123.456")).best_match).toMatchObject({ country_code: "BE", confidence: "high" });
     expect(countries(await detect("1000123456"))).toContain("BE");
-    expect(countries(await detect("443061841"))).toEqual(["FR", "LT", "NO", "PT"]);
+    expect((await detect("404.616.494")).best_match).toMatchObject({ country_code: "BE" });
+    const nine = await detect("443061841");
+    expect(countries(nine)).toEqual(["BE", "FR", "LT", "NO", "PT"]);
+    expect(nine.all_matches.find((m) => m.country_code === "BE")).toMatchObject({ confidence: "low" });
     expect(countries(await detect("5593957979"))).not.toContain("BE");
   });
 
@@ -41,6 +44,20 @@ describe("company-id-detect", () => {
     expect((await detect("HRB 86891")).best_match).toMatchObject({ country_code: "DE", confidence: "high" });
     expect((await detect("SC002180")).best_match).toMatchObject({ country_code: "GB", confidence: "high" });
     expect((await detect("CHE-100.155.212")).best_match).toMatchObject({ country_code: "CH", confidence: "high" });
+  });
+
+  it("reads lower case and a leading FN", async () => {
+    expect((await detect("sc002180")).best_match).toMatchObject({ country_code: "GB" });
+    expect((await detect("che-100.155.212")).best_match).toMatchObject({ country_code: "CH" });
+    for (const id of ["150913f", "150913 f", "FN 150913f", "FN150913F", "fn 150913 f"]) {
+      expect((await detect(id)).best_match, id).toMatchObject({ country_code: "AT", id_type: "fn_number" });
+    }
+  });
+
+  it("picks neither Lithuania nor the UK for seven digits", async () => {
+    const out = await detect("1234567");
+    expect(countries(out)).toEqual(["GB", "LT"]);
+    expect(out.best_match).toBeNull();
   });
 
   it("recognises an LEI by its check digits, not by its length alone", async () => {
