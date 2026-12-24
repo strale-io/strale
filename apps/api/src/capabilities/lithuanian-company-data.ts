@@ -1,5 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { registerNumberFrom } from "../lib/register-number.js";
+import { REGISTER_CHECKS, registerNumberFrom } from "../lib/register-number.js";
 import { logWarn } from "../lib/log.js";
 import {
   CLASSIFIER_SNAPSHOT_FETCHED_AT,
@@ -170,7 +170,7 @@ async function lookupByName(name: string): Promise<JaRecord> {
 
 function findCode(input: string): string | null {
   // A Lithuanian VAT number is LT and other digits than the company code, so LT is not accepted.
-  return registerNumberFrom(input, { lengths: [7, 8, 9] }, "company_code", "a Lithuanian company code (7-9 digits)");
+  return registerNumberFrom(input, { lengths: [7, 8, 9], groups: ["3-3-3"], valid: REGISTER_CHECKS.lithuanian }, "company_code", "a Lithuanian company code (7-9 digits)");
 }
 
 function clean(s: string | null | undefined): string | null {

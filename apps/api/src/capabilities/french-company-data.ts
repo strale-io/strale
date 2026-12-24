@@ -1,6 +1,6 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { registerNumberFrom } from "../lib/register-number.js";
+import { REGISTER_CHECKS, registerNumberFrom } from "../lib/register-number.js";
 import { deriveVatFR } from "../lib/vat-derivation.js";
 import { pickByName as pickByNameShared } from "../lib/company-name-match.js";
 import { extractCompanyName } from "./lib/browserless-extract.js";
@@ -19,11 +19,12 @@ const DIRECTORS_CAP = 50;
 
 function findSiren(input: string): string | null {
   // A French VAT number is FR, two key characters and the SIREN.
-  const vat = input.replace(/[\s.-]/g, "").match(/^FR[0-9A-Z]{2}(\d{9})$/i);
-  if (vat) return vat[1];
+  const vat = input.match(/(?<![\p{L}\d])FR[ .-]?[0-9A-Z]{2}[ .-]?(\d{3}[ .-]?\d{3}[ .-]?\d{3})(?![\p{L}\d]|[ .-]\d)/iu);
+  const inVat = vat?.[1].replace(/\D/g, "");
+  if (inVat && REGISTER_CHECKS.french(inVat)) return inVat;
   const digits = registerNumberFrom(
     input,
-    { lengths: [9, 14], labels: ["SIREN", "SIRET", "FR"] },
+    { lengths: [9, 14], labels: ["SIREN", "SIRET", "FR"], groups: ["3-3-3", "3-3-3-5"], valid: REGISTER_CHECKS.french },
     "siren",
     "a 9-digit SIREN or 14-digit SIRET",
   );

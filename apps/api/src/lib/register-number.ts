@@ -11,8 +11,8 @@ import { inputRefusal } from "./capability-refusal.js";
 
 export type NumberReading =
   | { kind: "number"; value: string }
-  /** Digits were sent, but not as a number of this register. */
-  | { kind: "not_ours"; found: string }
+  /** Digits were sent, but not as a number of this register. `mistyped`: the right length, but not a number the register gives out. */
+  | { kind: "not_ours"; found: string; mistyped?: boolean }
   /** No register number was sent: a company name, or free text. */
   | { kind: "none" };
 
@@ -91,14 +91,17 @@ export interface RegisterNumberSpec {
   wholeLengths?: readonly number[];
   /** Letters this register's numbers may carry in front, e.g. ["DK", "CVR"]. */
   labels?: readonly string[];
-  /** This register's own grouping, where it is also in OTHER_NUMBER_SHAPES. */
-  ownShape?: string;
+  /** How this register groups its digits, e.g. "3-3-3". Read inside a sentence too. */
+  groups?: readonly string[];
+  /** The register's check digit, or another rule that all its numbers follow. */
+  valid?: (digits: string) => boolean;
 }
 
 export function readRegisterNumber(value: string, spec: RegisterNumberSpec): NumberReading {
   const text = normaliseSeparators(value);
   const labels = spec.labels ?? [];
   const shortest = Math.min(...spec.lengths);
+  const valid = spec.valid ?? (() => true);
 
   const unlabelled = labels.length
     ? text.replace(new RegExp(`^(?:${labels.join("|")})[\\s.:#-]*(?=\\d)`, "i"), "")
@@ -106,25 +109,28 @@ export function readRegisterNumber(value: string, spec: RegisterNumberSpec): Num
   if (/^\d+(?:[\s.\-/]+\d+)*$/.test(unlabelled)) {
     const digits = unlabelled.replace(/\D/g, "");
     const shape = unlabelled.split(/\D+/).map((r) => r.length).join("-");
-    const grouped = !unlabelled.includes("/") && (shape === spec.ownShape || !OTHER_NUMBER_SHAPES.has(shape));
-    if (grouped && (spec.wholeLengths ?? spec.lengths).includes(digits.length)) return { kind: "number", value: digits };
+    const grouped = !unlabelled.includes("/") && (spec.groups?.includes(shape) || !OTHER_NUMBER_SHAPES.has(shape));
+    if (grouped && (spec.wholeLengths ?? spec.lengths).includes(digits.length)) {
+      return valid(digits) ? { kind: "number", value: digits } : { kind: "not_ours", found: text, mistyped: true };
+    }
     // A few digits alone can be a company name ("3663"); six or more are a number.
     return digits.length >= Math.min(shortest, 6) ? { kind: "not_ours", found: text } : { kind: "none" };
   }
 
-  let notOurs: string | null = null;
+  let notOurs: { found: string; mistyped?: boolean } | null = null;
   for (const c of digitClusters(text)) {
     if (c.isAmount) continue;
     const standsAlone =
       !c.gluedAfter &&
       (c.gluedBefore === "" || labels.some((l) => l.toLowerCase() === c.gluedBefore.toLowerCase())) &&
       !hasOtherLabel(c.before, labels);
-    if (standsAlone && (!c.shape.includes("-") || c.shape === spec.ownShape) && spec.lengths.includes(c.digits.length)) {
-      return { kind: "number", value: c.digits };
+    if (standsAlone && (!c.shape.includes("-") || spec.groups?.includes(c.shape)) && spec.lengths.includes(c.digits.length)) {
+      if (valid(c.digits)) return { kind: "number", value: c.digits };
+      notOurs ??= { found: c.text, mistyped: true };
     }
-    if (c.longestRun >= shortest) notOurs ??= `${c.gluedBefore}${c.text}${c.gluedAfter}`;
+    if (c.longestRun >= shortest) notOurs ??= { found: `${c.gluedBefore}${c.text}${c.gluedAfter}` };
   }
-  return notOurs ? { kind: "not_ours", found: notOurs } : { kind: "none" };
+  return notOurs ? { kind: "not_ours", ...notOurs } : { kind: "none" };
 }
 
 /** What was sent, short enough to repeat in a refusal. */
@@ -149,8 +155,51 @@ export function registerNumberFrom(
   if (reading.kind === "number") return reading.value;
   if (reading.kind === "none") return null;
   throw inputRefusal(
-    `'${field}' must be ${register}, and "${quoteFound(reading.found)}" is not one.`,
+    `'${field}' must be ${register}, and "${quoteFound(reading.found)}" is not one${reading.mistyped ? ": the digits do not follow the register's rule" : ""}.`,
     field,
     `Send '${field}' as ${register}${takesNames ? ", or 'company_name' as a company name" : ""}.`,
   );
 }
+
+const weighted = (digits: string, weights: readonly number[]) =>
+  weights.reduce((sum, weight, i) => sum + weight * Number(digits[i]), 0);
+
+/** Two rounds of modulus 11: Estonian and Lithuanian codes. */
+function twoRoundCheck(digits: string): boolean {
+  const n = digits.length - 1;
+  const round = (start: number) => weighted(digits, Array.from({ length: n }, (_, i) => ((start - 1 + i) % 9) + 1)) % 11;
+  const first = round(1);
+  return (first < 10 ? first : round(3) % 10) === Number(digits[n]);
+}
+
+/**
+ * Check digits, each compared on 2026-12-24 with numbers that the register or
+ * GLEIF (https://api.gleif.org) publishes. The handoff note has the counts.
+ */
+export const REGISTER_CHECKS = {
+  /** Modulus 11 over all eight digits, https://www.dst.dk/da/Statistik/dokumentation/Times/moduldata-for-arbejdsmarked/cvr-nr */
+  danish: (d: string) => weighted(d, [2, 7, 6, 5, 4, 3, 2, 1]) % 11 === 0,
+  estonian: twoRoundCheck,
+  finnish: (d: string) => weighted(d, [7, 9, 10, 5, 8, 4, 2, 1]) % 11 === 0,
+  /** Luhn over the nine SIREN digits, which open a SIRET too. */
+  french: (d: string) =>
+    [...d.slice(0, 9)].reduce((sum, char, i) => {
+      const value = Number(char) * (i % 2 === 1 ? 2 : 1);
+      return sum + (value > 9 ? value - 9 : value);
+    }, 0) % 10 === 0,
+  latvian: (d: string) => ((((3 - weighted(d, [9, 1, 4, 8, 3, 10, 2, 5, 7, 6])) % 11) + 11) % 11) === Number(d[10]),
+  /** Older codes of seven or eight digits have no rule we could confirm. */
+  lithuanian: (d: string) => d.length !== 9 || twoRoundCheck(d),
+  /** No check digit, but KRS numbers are a running number, filled up with zeros. */
+  polish: (d: string) => d.startsWith("000"),
+  /** Only the short form is held to it: one active company's full number does not follow the rule. */
+  slovenian: (d: string) => {
+    const rest = (11 - (weighted(d, [7, 6, 5, 4, 3, 2]) % 11)) % 11;
+    return d.length !== 7 || (rest !== 0 && rest % 10 === Number(d[6]));
+  },
+  /** ABN: modulus 89 with 1 taken from the first digit. ACN: modulus 10. https://abr.business.gov.au/Help/AbnFormat */
+  australian: (d: string) =>
+    d.length === 11
+      ? (weighted(d, [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19]) - 10) % 89 === 0
+      : (10 - (weighted(d, [8, 7, 6, 5, 4, 3, 2, 1]) % 10)) % 10 === Number(d[8]),
+} as const;

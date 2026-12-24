@@ -1,5 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { registerNumberFrom } from "../lib/register-number.js";
+import { REGISTER_CHECKS, registerNumberFrom } from "../lib/register-number.js";
 
 /**
  * Slovenian company data via the data.gov.si CKAN datastore API.
@@ -29,7 +29,7 @@ const SI_RESOURCE_ID = "beb70929-3d0d-41c6-9af2-25d525d906d3";
 function findReg(input: string): string | null {
   const digits = registerNumberFrom(
     input,
-    { lengths: [7, 10] },
+    { lengths: [7, 10], labels: ["SI"], groups: ["7-3"], valid: REGISTER_CHECKS.slovenian },
     "reg_number",
     "a Slovenian matična številka (7 or 10 digits)",
   );
