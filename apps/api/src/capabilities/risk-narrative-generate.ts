@@ -6,6 +6,7 @@ import { logError, logWarn } from "../lib/log.js";
 import { MODELS, promptDigest } from "../lib/models.js";
 import { messageText } from "../lib/llm-response.js";
 import { inputRefusal, isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { isSuccessfulStepOutput } from "../lib/step-output.js";
 import { unsettledRegisterFinding } from "./lib/registry-legal-situation.js";
 import { fenceUntrusted } from "./lib/llm-structured.js";
 import { belgianLegalSituationFinding } from "./lib/belgian-legal-situation.js";
@@ -306,17 +307,20 @@ function registryFinding(checkName: string, result: any): string {
   return `The ${country} company registry lists this company as ${plainStatus}.`;
 }
 
-/** A check the bundle skipped or withheld: no source was asked. */
-const notStarted = (result: any): boolean => Boolean(result?.skipped) || result?.unavailable === true;
+/**
+ * A check that gave no answer. Only the bundle's own marks say so (lib/step-output.ts):
+ * `{valid: false, error: "Invalid length"}` is the answer of a check that ran.
+ */
+const didNotRun = (result: any): boolean => !isSuccessfulStepOutput(result);
 
-/** A check that gave no answer: it was not started, or it failed. */
-const didNotRun = (result: any): boolean => Boolean(result?.error || notStarted(result));
+/** Of those, the ones the bundle skipped or withheld: no source was asked. */
+const notStarted = (result: any): boolean => result?.skipped === true || result?.unavailable === true;
 
 /** A name check the bundle skipped because it had no name (lib/solution-executor.ts). */
 const hadNoName = (result: any): boolean => result?.skipped === true && result?.no_name === true;
 
 /** A check that should have answered: it failed, was withheld, or had no name. One skipped for other input should not. */
-const notCompleted = (result: any): boolean => didNotRun(result) && (!result.skipped || hadNoName(result));
+const notCompleted = (result: any): boolean => didNotRun(result) && (result?.skipped !== true || hadNoName(result));
 
 /** Sanctions, PEP and adverse media: the checks of a name against a list or the press. */
 const isAdverseMedia = (checkName: string): boolean => /(?:^|-)adverse-media(?:-|$)/.test(checkName);
@@ -329,12 +333,11 @@ const LEVELS: readonly string[] = ["none", "low", "medium", "high", "critical"];
 const LEVEL_SCORES: readonly number[] = [0, 25, 50, 75, 90];
 
 /**
- * What the summary must say whatever the model wrote, and the lowest risk
- * level that fits it: which checks gave no answer, and which name was not
- * confirmed. A check without an answer is no finding about the company, so it
- * is named here and never counted as an issue.
+ * What the summary must say whoever wrote it: which checks gave no answer, and
+ * which name was not confirmed. A check without an answer is no finding about
+ * the company, so it is named here and never counted as an issue.
  */
-function caveatsOf(checkResults: Record<string, any>) {
+function caveatsOf(checkResults: Record<string, any>): { sentence: string; flags: Flag[] } {
   const checks = Object.entries(checkResults);
   const named = (which: (result: any) => boolean) => checks.filter(([, result]) => which(result)).map(([name]) => label(name)).join(", ");
   const noName = named(hadNoName);
@@ -349,28 +352,24 @@ function caveatsOf(checkResults: Record<string, any>) {
   ].join(" ");
   const flags = unconfirmed.length === 0 ? [] : [{
     source_check: unconfirmed[0]!,
-    severity: "medium" as const,
+    severity: "medium",
     finding: `The register did not confirm the name used for: ${unconfirmed.map(label).join(", ")}`,
     recommendation: "Compare the name with the official register before relying on these results.",
   }];
-  const nameCheckMissing = noName !== "" || checks.some(([name, result]) => isNameCheck(name) && notCompleted(result));
-  const atLeast = nameCheckMissing || checks.every(([, result]) => didNotRun(result)) ? { risk_level: "medium", risk_score: 50 }
-    : failed || unconfirmed.length > 0 ? { risk_level: "low", risk_score: 25 }
-    : { risk_level: "none", risk_score: 0 };
-  return { sentence, flags, atLeast };
+  return { sentence, flags };
 }
 
 /**
- * The checks the model lists as passed, without those that gave no answer. An
- * entry counts as a check only by its exact key or that key in words. When some
- * check gave no answer, an entry that names no check is left out too: "VAT
- * validation" could be the one that never ran.
+ * The checks the model lists as passed, without those that gave no answer or
+ * have a finding. An entry counts as a check only by its exact key or that key
+ * in words. Unless every check is clean, an entry that names no check is left
+ * out too: "VAT validation" could be the one that never ran.
  */
-function passedChecksThatRan(passed: string[], checkResults: Record<string, any>): string[] {
+function passedOfModel(listed: string[], checkResults: Record<string, any>, isClean: (check: string) => boolean): string[] {
   const key = (text: string) => text.trim().toLowerCase().replace(/[\s_-]+/g, "-");
-  const ran = new Map(Object.entries(checkResults).map(([name, result]) => [key(name), !didNotRun(result)]));
-  const allRan = [...ran.values()].every(Boolean);
-  return passed.filter((entry) => ran.get(key(entry)) ?? allRan);
+  const clean = new Map(Object.keys(checkResults).map((name) => [key(name), isClean(name)]));
+  const allClean = [...clean.values()].every(Boolean);
+  return listed.filter((entry) => clean.get(key(entry)) ?? allClean);
 }
 
 const contextLabelOf = (context: string): string => context === "kyb" ? "entity verification" : "invoice fraud detection";
@@ -396,6 +395,13 @@ const LIVING_STATUS = /^(?:active|registered|normal|live company|ativa|aufrecht|
  */
 function unclearFinding(checkName: string, result: any): Omit<Flag, "source_check"> | null {
   const name = label(checkName);
+  if (typeof result?.error === "string" && result.error !== "") {
+    return {
+      severity: isNameCheck(checkName) ? "medium" : "low",
+      finding: `${name} answered with an error`,
+      recommendation: "Read the error in the detailed result before relying on this check.",
+    };
+  }
   const hits = Math.max(Number(result?.total_hits) || 0, Number(result?.match_count) || 0);
   if (hits > 0) {
     return {
@@ -433,36 +439,22 @@ function unclearFinding(checkName: string, result: any): Omit<Flag, "source_chec
   return null;
 }
 
-/**
- * The assessment by fixed rules. It stands in when there is no answer of the
- * model, and it is the frame for one when a name check gave no answer: the
- * summary and the passed checks are then written here, from the results. Of
- * the model's answer the flags are added, except those that cite a check
- * without an answer, and its level and score are never lowered.
- */
-function algorithmicAssessment(
-  checkResults: Record<string, any>,
-  context: string,
-  preserveRegistryStatus = false,
-  model?: { risk_level: string; risk_score: number; flags: Flag[] },
-): Record<string, unknown> {
-  const checks = Object.entries(checkResults);
+/** What the fixed rules read in the results. */
+function byFixedRules(checkResults: Record<string, any>) {
   const passed: string[] = [];
   const failed: string[] = [];
   const flags: Flag[] = [];
   /** What was not checked. The reader has to know it, but it is no finding about the company. */
   const gaps: Flag[] = [];
 
-  for (const [checkName, result] of checks) {
+  for (const [checkName, result] of Object.entries(checkResults)) {
     if (didNotRun(result)) {
       if (notCompleted(result)) {
         gaps.push({
           source_check: checkName,
           severity: isNameCheck(checkName) || hadNoName(result) ? "medium" : "low",
           finding: `${label(checkName)} could not be completed`,
-          recommendation: hadNoName(result)
-            ? `${result.reason}. ${checkName === "officer-pep-screen" ? "Look up who runs the company, and check each person with pep-check." : "Send the registered name of the company."}`
-            : "Review the error and retry. Manual verification may be needed.",
+          recommendation: hadNoName(result) ? `${result.reason}.` : "Review the error and retry. Manual verification may be needed.",
         });
       }
       continue;
@@ -556,51 +548,92 @@ function algorithmicAssessment(
     }
   }
 
+  return { passed, failed, flags, gaps };
+}
+
+type ModelAnswer = z.infer<typeof riskNarrativeSchema>;
+
+/**
+ * The assessment, by one rule whether or not a model wrote an answer.
+ *
+ * - Flags: those of the model, except one that cites a check without an answer;
+ *   those of the fixed rules that the model did not rate at least as serious;
+ *   and what was not checked.
+ * - Level and score: the highest of the model's, the fixed rules' and the
+ *   flags', so a reader never sees a flag above the level.
+ * - Passed: only checks that answered and have no finding.
+ * - The text is the model's, unless it may claim something the results do not
+ *   say: a name check gave no answer, a dropped flag was a serious one, or the
+ *   model missed or played down a finding. Then the summary only counts.
+ */
+function assess(
+  checkResults: Record<string, any>,
+  context: string,
+  { model, preserveRegistryStatus = false }: { model?: ModelAnswer; preserveRegistryStatus?: boolean } = {},
+): Record<string, unknown> {
+  const checks = Object.entries(checkResults);
+  const rules = byFixedRules(checkResults);
   const caveats = caveatsOf(checkResults);
-  const kept = (model?.flags ?? []).filter((flag) => !didNotRun(checkResults[flag.source_check]));
   const rank = (flag: Flag) => LEVELS.indexOf(flag.severity);
-  const own = flags.filter((flag) => !kept.some((other) => other.source_check === flag.source_check && rank(other) >= rank(flag)));
+  const answers = (flag: Flag) => !didNotRun(checkResults[flag.source_check]);
+
+  const kept = (model?.flags ?? []).filter(answers);
+  /** How serious the model rated a check; -1 when it said nothing or only gave information. */
+  const ratedByModel = (check: string) => Math.max(-1, ...kept.filter((flag) => flag.source_check === check).map(rank));
+  const added = rules.flags.filter((flag) => ratedByModel(flag.source_check) < rank(flag));
   /** What the checks that answered found, without the checks that gave no answer. */
-  const found = [...kept, ...flags, ...gaps].filter((flag) => !didNotRun(checkResults[flag.source_check]));
-  const allFlags = [...kept, ...own, ...gaps, ...caveats.flags];
+  const found = [...kept, ...rules.flags, ...rules.gaps].filter(answers);
+  const flags = [...kept, ...added, ...rules.gaps, ...caveats.flags];
 
   // More failed checks mean a higher level, and one serious finding is enough:
   // a sanctions match is not low because the other checks passed, and a
   // dead-company record is not a passed KYB check.
   const scoreOf = (level: string) => LEVEL_SCORES[LEVELS.indexOf(level)] ?? 0;
-  const ownScore = Math.max(
-    LEVEL_SCORES[Math.min(failed.length, 4)]!,
+  const levelOf = (score: number) => LEVELS[LEVEL_SCORES.filter((least) => score >= least).length - 1]!;
+  const foundScore = Math.max(
+    LEVEL_SCORES[Math.min(rules.failed.length, 4)]!,
     ...found.map((flag) => scoreOf(flag.severity)),
     preserveRegistryStatus ? 50 : 0,
     model ? Math.max(Math.round(model.risk_score), scoreOf(model.risk_level)) : 0,
   );
-  const riskScore = Math.max(ownScore, caveats.atLeast.risk_score);
-  const levelOf = (score: number) => LEVELS[LEVEL_SCORES.filter((least) => score >= least).length - 1]!;
+  const answered = checks.filter(([, result]) => !didNotRun(result)).length;
+  const riskScore = Math.max(foundScore, ...flags.map((flag) => scoreOf(flag.severity)), answered === 0 ? 50 : 0);
 
-  const answered = checks.filter(([, result]) => !didNotRun(result));
-  const contextLabel = contextLabelOf(context);
+  const medium = LEVELS.indexOf("medium");
+  const textOfModel = model !== undefined &&
+    !checks.some(([name, result]) => hadNoName(result) || (isNameCheck(name) && didNotRun(result))) &&
+    !model.flags.some((flag) => !answers(flag) && rank(flag) >= medium) &&
+    // One level milder is a judgement; two or more is a finding the text does not carry.
+    !added.some((flag) => rank(flag) >= medium && ratedByModel(flag.source_check) < rank(flag) - 1);
+
   const flagged = new Set(found.filter((flag) => rank(flag) > 0).map((flag) => flag.source_check));
-  const summary = countSummary(contextLabel, flagged.size, answered.length, checks.length, levelOf(ownScore));
+  const isClean = (check: string) => !flagged.has(check) && !didNotRun(checkResults[check]);
+  const summary = textOfModel ? model.summary : countSummary(contextLabelOf(context), flagged.size, answered, checks.length, levelOf(foundScore));
+  // Counted from the input, not taken from the model. A source that was not asked was not consulted.
+  const consulted = checks.filter(([, result]) => !notStarted(result)).map(([name]) => name);
 
   return {
     risk_level: levelOf(riskScore),
     risk_score: riskScore,
     summary: [summary, caveats.sentence].filter(Boolean).join(" "),
-    flags: allFlags,
-    passed_checks: passed.filter((check) => !flagged.has(check)).map(label),
-    checks_performed: checks.filter(([, result]) => !notStarted(result)).length,
-    data_sources_consulted: checks.filter(([, result]) => !notStarted(result)).map(([name]) => name),
-    note: model
-      ? "A check of a name did not run, so the summary and the passed checks were written from the check results, not by AI"
-      : "AI narrative was unavailable — algorithmic fallback used",
+    flags,
+    passed_checks: textOfModel ? passedOfModel(model.passed_checks, checkResults, isClean) : rules.passed.filter(isClean).map(label),
+    checks_performed: consulted.length,
+    data_sources_consulted: textOfModel ? model.data_sources_consulted.filter((name) => consulted.includes(name)) : consulted,
+    ...(!textOfModel && {
+      note: model
+        ? "The summary and the passed checks were written from the check results, not by AI, because the results do not fully support the AI text"
+        : "AI narrative was unavailable — algorithmic fallback used",
+    }),
+    raw_checks: checkResults,
   };
 }
 
-function algorithmicFallback(checkResults: Record<string, any>, context: string, reason: string) {
-  const output = algorithmicAssessment(checkResults, context);
+/** The assessment without a model's answer, and why there is none. */
+function algorithmicFallback(checkResults: Record<string, any>, context: string, reason?: string) {
   return {
-    output: { ...output, raw_checks: checkResults },
-    provenance: { source: "algorithmic-fallback", fallback_reason: reason, fetched_at: new Date().toISOString() },
+    output: assess(checkResults, context),
+    provenance: { source: "algorithmic-fallback", ...(reason && { fallback_reason: reason }), fetched_at: new Date().toISOString() },
   };
 }
 
@@ -629,12 +662,10 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
   if (!apiKey || preserveRegistryStatus) {
     // Preserve registry lifecycle findings deterministically, including when
     // AI synthesis is available; do not let a model turn them into a pass.
-    const output = algorithmicAssessment(checkResults, context, preserveRegistryStatus);
     return {
       output: {
-        ...output,
+        ...assess(checkResults, context, { preserveRegistryStatus }),
         ...(preserveRegistryStatus && { note: "Registry lifecycle findings preserved by deterministic assessment" }),
-        raw_checks: checkResults,
       },
       provenance: {
         source: "algorithmic-fallback",
@@ -666,18 +697,9 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
     try {
       responseText = messageText(r).trim();
     } catch (err) {
+      // degraded-ok: any other error is thrown on; here the model declined (messageText logs it), so the fixed rules write the assessment; the note says so and the provenance has fallback_reason llm_refusal.
       if (!isCapabilityRefusal(err)) throw err;
-      // The model declined (messageText logs it): the algorithmic
-      // assessment stands in, recorded as such, like a wording-rule violation.
-      const output = algorithmicAssessment(checkResults, context);
-      return {
-        output: { ...output, raw_checks: checkResults },
-        provenance: {
-          source: "algorithmic-fallback",
-          fallback_reason: "llm_refusal",
-          fetched_at: new Date().toISOString(),
-        },
-      };
+      return algorithmicFallback(checkResults, context, "llm_refusal");
     }
 
     // Cert-audit Y-10: regex-check the raw LLM output for prohibited
@@ -693,15 +715,7 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
           "LLM output tripped a prohibited-phrase rule; falling back to algorithmic assessment",
           { pattern: pattern.source, model: r.model },
         );
-        const output = algorithmicAssessment(checkResults, context);
-        return {
-          output: { ...output, raw_checks: checkResults },
-          provenance: {
-            source: "algorithmic-fallback",
-            fallback_reason: "llm_wording_rule_violation",
-            fetched_at: new Date().toISOString(),
-          },
-        };
+        return algorithmicFallback(checkResults, context, "llm_wording_rule_violation");
       }
     }
 
@@ -713,11 +727,7 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
     const parsed = extractJsonObject(responseText) as Record<string, any> | null;
 
     if (!parsed) {
-      const output = algorithmicAssessment(checkResults, context);
-      return {
-        output: { ...output, raw_checks: checkResults },
-        provenance: { source: "algorithmic-fallback", fetched_at: new Date().toISOString() },
-      };
+      return algorithmicFallback(checkResults, context);
     }
 
     // Audit item 1.2: validate the whole answer, not just the level. A wrong
@@ -748,7 +758,7 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
       return algorithmicFallback(checkResults, context, "llm_uncited_flag");
     }
 
-    const modelProvenance = {
+    const provenance = {
       // Cert-audit Y-10: include the actual model version returned by
       // Anthropic so audit replay can identify the snapshot that
       // produced this narrative. pinnedModel() is what we asked for;
@@ -761,55 +771,12 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
       fetched_at: new Date().toISOString(),
     };
 
-    // A name check gave no answer. Whether the model's sentences claim one
-    // anyway cannot be read from their words, so only its findings are used.
-    if (Object.entries(checkResults).some(([name, result]) => hadNoName(result) || (isNameCheck(name) && didNotRun(result)))) {
-      return {
-        output: { ...algorithmicAssessment(checkResults, context, false, answer), raw_checks: checkResults },
-        provenance: modelProvenance,
-      };
-    }
-
-    // The same for a check that never started. A remark is left out, because
-    // our own sentence below names the gap. A finding could be a real one with
-    // the wrong source, so the deterministic narrative replaces the answer.
-    const unfounded = answer.flags.filter((f) => notStarted(checkResults[f.source_check]));
-    if (unfounded.some((f) => f.severity !== "info" && f.severity !== "low")) {
-      logWarn("risk-narrative-unrun-check", "LLM answer rests on a check that did not run; falling back to algorithmic assessment", {
-        unfounded_count: unfounded.length,
-        model: r.model,
-      });
-      return algorithmicFallback(checkResults, context, "llm_unrun_check");
-    }
-    const flags = answer.flags.filter((f) => !unfounded.includes(f));
-
-    const caveats = caveatsOf(checkResults);
-    const passedChecks = passedChecksThatRan(answer.passed_checks, checkResults);
-
-    return {
-      output: {
-        risk_level: LEVELS[Math.max(LEVELS.indexOf(answer.risk_level), LEVELS.indexOf(caveats.atLeast.risk_level))],
-        risk_score: Math.max(Math.round(answer.risk_score), caveats.atLeast.risk_score),
-        summary: [answer.summary, caveats.sentence].filter(Boolean).join(" "),
-        flags: [...flags, ...caveats.flags],
-        passed_checks: passedChecks,
-        // Counted from the input, not taken from the model.
-        checks_performed: [...knownChecks].filter((n) => !notStarted(checkResults[n])).length,
-        // Only sources that were actually in the input can have been consulted.
-        data_sources_consulted: answer.data_sources_consulted.filter((n) => knownChecks.has(n) && !notStarted(checkResults[n])),
-        raw_checks: checkResults,
-      },
-      provenance: modelProvenance,
-    };
+    return { output: assess(checkResults, context, { model: answer }), provenance };
   } catch (err) {
     // The daily AI spend breaker refuses with a typed, unbilled refusal; it must
     // reach the customer, not become a full-price fallback.
     if (isCapabilityRefusal(err)) throw err;
     logError("risk-narrative-generate-sonnet-failed", err);
-    const output = algorithmicAssessment(checkResults, context);
-    return {
-      output: { ...output, raw_checks: checkResults },
-      provenance: { source: "algorithmic-fallback", fetched_at: new Date().toISOString() },
-    };
+    return algorithmicFallback(checkResults, context);
   }
 });

@@ -46,7 +46,9 @@ vi.mock("@anthropic-ai/sdk", async (importOriginal) => ({
 }));
 
 const START = 1000;
-const NO_NAME = "No name was found for the number that was sent, so nothing was screened or looked up";
+const NO_NAME = "The text that was sent has a number in it and no clear company name, so nothing was screened or looked up. " +
+  "Send the registered name on its own, without a number";
+const NO_NAME_AT_ALL = "No name was found, so nothing was screened or looked up. Send the registered name of the company";
 const SKIPPED = { skipped: true, reason: NO_NAME, no_name: true };
 const NARRATIVE = "risk-narrative-generate";
 const NAME_CHECKS = ["lei-lookup", "gleif-l2-ubo-lookup", "sanctions-check", "adverse-media-check"];
@@ -71,7 +73,8 @@ const HIRING = SOLUTIONS.find(({ slug }) => slug === "hr-candidate-screen")!;
 const SWEDEN = SOLUTIONS.find(({ slug }) => slug === "kyc-sweden")!;
 /** The bundles that screen the people a register lists. */
 const OFFICER_BUNDLES = BUILT.filter(({ steps }) => steps.some(({ capabilitySlug }) => capabilitySlug === "officer-pep-screen"));
-const NO_PEOPLE = "The register gave no names of the people who run the company, so nobody was screened";
+const NO_PEOPLE = "The register gave no names of the people who run the company, so nobody was screened. " +
+  "Look up who runs the company, and check each person with pep-check";
 /** The three Singapore bundles exist only in the database. Their steps are the American ones, with two differences. */
 function productOf(type: (typeof TYPES)[number], country: string): Product {
   const product = BUILT.find(({ slug }) => slug === `${type}-${country === "sg" ? "us" : country}`)!;
@@ -280,14 +283,13 @@ describeMaybe("a bundle whose register gives no name", () => {
     ["a register that takes only a number, and gives no name", SWEDEN, { "swedish-company-data": { status: "active" } }, { org_number: "5560000000" }, ["sanctions-check", "adverse-media-check"]],
   ])("%s: each screening is listed as not done, on both rails, at the same price", async (_label, product, given, inputs, checks) => {
     const price = await seed(product, { ...given, ...Object.fromEntries(checks.map((slug) => [slug, CLEAN])) });
-    const none = "No name was found, so nothing was screened or looked up";
     const { result } = await byWallet(inputs);
     const { status, body } = await byX402(inputs);
     for (const slug of checks) {
       expect(calls[slug], slug).toBeUndefined();
-      for (const steps of [result.steps, body.steps]) expect(steps[slug], slug).toEqual({ skipped: true, reason: none, no_name: true });
+      for (const steps of [result.steps, body.steps]) expect(steps[slug], slug).toEqual({ skipped: true, reason: NO_NAME_AT_ALL, no_name: true });
     }
-    for (const errors of [result.errors, body.errors]) expect(errors).toEqual(expect.arrayContaining(checks.map((slug) => `${slug}: ${none}`)));
+    for (const errors of [result.errors, body.errors]) expect(errors).toEqual(expect.arrayContaining(checks.map((slug) => `${slug}: ${NO_NAME_AT_ALL}`)));
     expect(result).toMatchObject({ status: "partial", price_cents: price });
     expect([await balance(), status, settleSpy.mock.calls.length]).toEqual([START - price, 200, 1]);
   }, 60_000);
@@ -347,20 +349,20 @@ describeMaybe("a bundle whose register gives no name", () => {
     }, 60_000);
   });
 
-  it.each(["3M", "1&1", "Forever 21", "4711", "1234567 Canada Inc.", "Acme Foods 197200078R"])("a name with digits is screened: %s", async (name) => {
+  it.each(["3M", "1&1", "Forever 21", "4711", "1234567 Canada Inc."])("a name with digits is screened: %s", async (name) => {
     await seed(productOf("kyb-essentials", "sg"), { "sanctions-check": CLEAN });
     const { result } = await byWallet({ company_name: name });
     expect(calls["sanctions-check"]).toEqual([{ name }]);
     expect(result.steps["sanctions-check"].checked_name).toMatchObject({ value: name, confirmed_by_register: false });
   }, 60_000);
 
-  it.each(["N/A", "Unknown", "-"])("a word that stands for no name is not screened: %s", async (typed) => {
+  it.each(["N/A", "Unknown", "-", "NA", "TBD", "k.A.", "not provided"])("a word that stands for no name is not screened: %s", async (typed) => {
     const product = productOf("kyb-essentials", "ie");
     await seed(product, { "sanctions-check": CLEAN, "lei-lookup": CLEAN });
     const { result } = await byWallet({ company_name: typed });
     for (const slug of nameChecksOf(product)) {
       expect(calls[slug], slug).toBeUndefined();
-      expect(result.steps[slug], slug).toEqual({ skipped: true, reason: "No name was found, so nothing was screened or looked up", no_name: true });
+      expect(result.steps[slug], slug).toEqual({ skipped: true, reason: NO_NAME_AT_ALL, no_name: true });
     }
     expect(result.price_cents).toBe(0);
     expect(await balance()).toBe(START);
@@ -390,15 +392,13 @@ describeMaybe("a bundle whose register gives no name", () => {
     ["HRB 6684 Siemens AG", "Siemens AG", WITHOUT_NUMBER],
     ["Siemens AG HRB 6684", "Siemens AG", WITHOUT_NUMBER],
     ["HRB 12345 Deutsche Bank AG", "Deutsche Bank AG", WITHOUT_NUMBER],
-    ["HRB 12345 Acme Holding", "Acme Holding", WITHOUT_NUMBER],
-    ["HRB 12345 Max Mustermann", "Max Mustermann", WITHOUT_NUMBER],
     ["HRB 12345 Müller GmbH", "Müller GmbH", WITHOUT_NUMBER],
-    ["HRA 1234 Schmidt", "Schmidt", WITHOUT_NUMBER],
-    ["AG Weser HRB 1234", "AG Weser", WITHOUT_NUMBER],
     ["Acme GmbH HRB 1234", "Acme GmbH", WITHOUT_NUMBER],
     ["GSR 2000 Beteiligungs GmbH", "GSR 2000 Beteiligungs GmbH", AS_SENT],
-    ["HRB 12345 GmbH", "HRB 12345 GmbH", AS_SENT],
-    ["HRB 12345 Amtsgericht München Siemens AG", "HRB 12345 Amtsgericht München Siemens AG", AS_SENT],
+    ["Novartis AG CHE-103.867.266", "Novartis AG", WITHOUT_NUMBER],
+    ["Apple Inc EIN 94-2404110", "Apple Inc", WITHOUT_NUMBER],
+    ["SAP SE, USt-ID DE143454214", "SAP SE", WITHOUT_NUMBER],
+    ["Siemens\u200B AG", "Siemens AG", AS_SENT],
   ])("a name beside a register number is screened, on both rails: %s", async (typed, name, note) => {
     const price = await seed(productOf("kyb-essentials", "de"), { "sanctions-check": CLEAN });
     const { result } = await byWallet({ company_name: typed });
@@ -415,12 +415,25 @@ describeMaybe("a bundle whose register gives no name", () => {
     ["us", "UEN197200078R"], ["ie", "Reg. No. 249885"], ["de", "VR 12345"], ["at", "FN 93363"],
     ["de", "HRB 12345, USt-IdNr. DE129273398"], ["de", "DE129273398 HRB 12345"], ["de", "HRB 12345 / HRA 54321"], ["ie", "Company No. 5"], ["us", "CIK 1750"],
     ["ch", "MWST-Nr. CHE-123.456.789"], ["at", "UID-Nr. ATU12345678"], ["de", "HRB 12345 Germany"], ["de", "VR 4711 Amtsgericht Köln"], ["sg", "197200078R (Singapore)"],
-  ])("another written form, or another country's number, is not screened: %s, %s", async (country, typed) => {
+    // Labels, courts and places that no list has to know.
+    ["sg", "Unique Entity Number 197200078R"], ["sg", "Unique Entity Number (UEN): 197200078R"], ["us", "Federal Tax ID 94-2404110"], ["us", "Taxpayer ID: 94-2404110"],
+    ["us", "CIK 320193, EIN 94-2404110"], ["ca", "GST/HST 847871746RT0001"], ["ca", "Numéro d'entreprise 847871746"], ["ca", "Ontario Corporation Number 1234567"],
+    ["ch", "Unternehmens-Identifikationsnummer CHE-105.909.036"], ["ch", "CHE-105.909.036 Zürich"], ["at", "FN 93363z, HG Wien, UID ATU14189108"], ["at", "FB-Nr. 93363z"],
+    ["at", "Firmenbuchnummer 1234a"], ["ie", "249885 Ireland"], ["es", "CIF núm. A39000013"], ["es", "CIF A39000013, Madrid"], ["de", "AG Hagen HRB 6684"],
+    ["de", "Eingetragen beim Amtsgericht München unter HRB 6684"], ["de", "Amtsgericht München · HRB 6684"], ["de", "HRB 6684."], ["de", "\u202AHRB 6684\u202C"],
+    ["de", "RCS Paris B 542 051 180"],
+    // A name may stand here, but it is not clear which words are the name.
+    ["de", "HRB 12345 Acme Holding"], ["de", "HRB 12345 Max Mustermann"], ["de", "HRB 12345 GmbH"], ["sg", "Acme Foods 197200078R"],
+  ])("a number without a clear name is not screened, and the run is free on both rails: %s, %s", async (country, typed) => {
     const product = productOf("kyb-essentials", country);
-    await seed(product, { "sanctions-check": CLEAN });
+    await seed(product, Object.fromEntries(nameChecksOf(product).map((slug) => [slug, CLEAN])));
     const { result } = await byWallet({ company_name: typed });
+    const { status, body } = await byX402({ company_name: typed });
     nothingScreened(product, result.steps);
-    expect(result.price_cents).toBe(0);
+    expect(result).toMatchObject({ status: "failed", price_cents: 0, details: { charged: false } });
+    expect(await balance()).toBe(START);
+    expect(status, JSON.stringify(body)).toBe(502);
+    expect(settleSpy).not.toHaveBeenCalled();
   }, 60_000);
 
   describe("the risk summary of kyb-complete-de, from the real tool", () => {

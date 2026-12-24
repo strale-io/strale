@@ -12,7 +12,7 @@ vi.mock("@anthropic-ai/sdk", () => ({ default: class { messages = { create: mess
 import { getDirectExecutor } from "./index.js";
 import "./risk-narrative-generate.js";
 
-const NO_NAME = { skipped: true, reason: "No name was found for the number that was sent, so nothing was screened or looked up", no_name: true };
+const NO_NAME = { skipped: true, reason: "No name was found, so nothing was screened or looked up. Send the registered name of the company", no_name: true };
 const REGISTER_DOWN = { error: "The register is closed." };
 const UNCONFIRMED = { is_sanctioned: false, checked_name: { value: "Example GmbH", confirmed_by_register: false, note: "The register did not confirm this name." } };
 const DOMAIN = { "domain-reputation": { risk_level: "low" } };
@@ -44,7 +44,7 @@ describe("a name check that had no name", () => {
     expect(output.data_sources_consulted).toEqual(["domain-reputation", "german-company-data"]);
     expect(output.flags).toEqual([{
       source_check: "sanctions-check", severity: "medium", finding: "sanctions check could not be completed",
-      recommendation: `${NO_NAME.reason}. Send the registered name of the company.`,
+      recommendation: `${NO_NAME.reason}.`,
     }]);
   });
 
@@ -68,8 +68,8 @@ describe("a name the register did not confirm", () => {
     const { output, provenance } = await run(results);
     expect(provenance.source).toBe("claude-sonnet");
     expect(output.summary).toBe(`${CLEAN.summary} These checks could not be completed: german company data. The register did not confirm the name that was checked.`);
-    expect(output.flags).toEqual([flag]);
-    expect(output).toMatchObject({ risk_level: "low", risk_score: 25 });
+    expect(output.flags).toEqual([expect.objectContaining({ source_check: "german-company-data", severity: "low", finding: "german company data could not be completed" }), flag]);
+    expect(output).toMatchObject({ risk_level: "medium", risk_score: 50 });
   });
 
   it("is said in the assessment without a model, also when every check answered", async () => {
@@ -77,7 +77,7 @@ describe("a name the register did not confirm", () => {
     const { output } = await run({ ...DOMAIN, "sanctions-check": UNCONFIRMED });
     expect(output.summary).toMatch(/The register did not confirm the name that was checked\.$/);
     expect(output.flags).toEqual([flag]);
-    expect(output).toMatchObject({ risk_level: "low", risk_score: 25 });
+    expect(output).toMatchObject({ risk_level: "medium", risk_score: 50 });
   });
 
   it("changes nothing when the register gave the name", async () => {
@@ -88,7 +88,7 @@ describe("a name the register did not confirm", () => {
 });
 
 describe("an officer check that had no names", () => {
-  const NO_PEOPLE = { skipped: true, no_name: true, reason: "The register gave no names of the people who run the company, so nobody was screened" };
+  const NO_PEOPLE = { skipped: true, no_name: true, reason: "The register gave no names of the people who run the company, so nobody was screened. Look up who runs the company, and check each person with pep-check" };
 
   it("is not completed: at least medium, whatever the model says", async () => {
     reply(CLEAN);
@@ -97,7 +97,7 @@ describe("an officer check that had no names", () => {
     expect(output.summary).toContain("so these checks did not run: officer pep screen.");
     expect(output.flags).toEqual([{
       source_check: "officer-pep-screen", severity: "medium", finding: "officer pep screen could not be completed",
-      recommendation: `${NO_PEOPLE.reason}. Look up who runs the company, and check each person with pep-check.`,
+      recommendation: `${NO_PEOPLE.reason}.`,
     }]);
   });
 });
@@ -273,18 +273,80 @@ describe("a model's answer when a name check gave no answer", () => {
     expect(output.note).toBeUndefined();
   });
 
-  it.each(["skipped", "failed"])("another check that %s may be described, but a flag must rest on a check that was started", async (how) => {
+  it.each<[string, object, number]>([["skipped", NOT_ASKED, 0], ["failed", { error: "timeout" }, 1]])("a remark that cites another check that %s is left out, the text stays", async (_how, vat, gaps) => {
     reply({ ...CLEAN, summary: "The VAT number was not checked.", flags: [flag("info", "No VAT number was sent.", "vat-validate")] });
-    const { output } = await run({ ...DOMAIN, "vat-validate": how === "skipped" ? NOT_ASKED : { error: "timeout" } });
+    const { output } = await run({ ...DOMAIN, "vat-validate": vat });
     expect(output.summary).toMatch(/^The VAT number was not checked\./);
-    expect(output.flags).toHaveLength(how === "skipped" ? 0 : 1);
+    expect(output.flags).toEqual(gaps === 0 ? [] : [expect.objectContaining({ finding: "vat validate could not be completed" })]);
+  });
+});
+
+describe("one rule for the level, the findings and the passed checks", () => {
+  const flag = (severity: string, finding: string, source_check: string) => ({ severity, finding, source_check });
+  const YOUNG = flag("high", "The domain was registered five days ago.", "domain-reputation");
+
+  it("a real finding stays beside a dropped one about a check that did not run", async () => {
+    reply({ ...CLEAN, risk_level: "high", risk_score: 75, summary: "The domain is new and the VAT number is missing.", flags: [YOUNG, flag("medium", "The VAT number could not be confirmed.", "vat-validate")] });
+    const { output, provenance } = await run({ ...DOMAIN, "sanctions-check": { is_sanctioned: false }, "vat-validate": NOT_ASKED });
+    expect(provenance.source).toBe("claude-sonnet");
+    expect(output).toMatchObject({ risk_level: "high", risk_score: 75, flags: [YOUNG], passed_checks: ["sanctions check"] });
+    expect(output.summary).toBe("1 of the 2 answered checks flagged issues during entity verification. Manual review is recommended before proceeding. These checks did not run: vat validate.");
   });
 
-  it("a finding that rests on another check that was not started is replaced by the fixed rules", async () => {
+  it("a level that came only from a dropped finding is kept", async () => {
     reply({ ...CLEAN, risk_level: "high", risk_score: 80, flags: [flag("high", "The VAT number belongs to another company.", "vat-validate")] });
-    const { output, provenance } = await run({ ...DOMAIN, "vat-validate": NOT_ASKED });
-    expect(provenance.fallback_reason).toBe("llm_unrun_check");
-    expect(output).toMatchObject({ risk_level: "none", flags: [] });
+    const { output } = await run({ ...DOMAIN, "vat-validate": NOT_ASKED });
+    expect(output).toMatchObject({ risk_level: "high", risk_score: 80, flags: [] });
+    expect(output.summary).toMatch(/^The overall risk for entity verification was rated high, although no single check was flagged\./);
+  });
+
+  it("a sanctions match cannot be passed or no risk, whatever the model says", async () => {
+    reply({ ...CLEAN, passed_checks: ["sanctions-check", "domain-reputation"], flags: [flag("info", "Sanctions screening passed.", "sanctions-check")] });
+    const { output } = await run({ ...DOMAIN, "sanctions-check": { is_sanctioned: true, match_count: 1 } });
+    expect(output).toMatchObject({ risk_level: "critical", risk_score: 90, passed_checks: ["domain reputation"] });
+    expect(output.summary).toMatch(/^1 of the 2 answered checks flagged issues/);
+    expect(output.flags).toContainEqual(expect.objectContaining({ source_check: "sanctions-check", severity: "critical" }));
+  });
+
+  it("a finding that the model rates one level milder keeps the model's text, at the higher level", async () => {
+    const mild = flag("medium", "The website has no valid certificate.", "ssl-check");
+    reply({ ...CLEAN, risk_level: "medium", risk_score: 55, summary: "The website has no valid certificate.", flags: [mild], passed_checks: ["domain-reputation", "ssl-check", "SSL certificate"] });
+    const { output } = await run({ ...DOMAIN, "ssl-check": { valid: false } });
+    expect(output).toMatchObject({ risk_level: "high", risk_score: 75, summary: "The website has no valid certificate.", passed_checks: ["domain-reputation"] });
+    expect(output.flags).toEqual([mild, expect.objectContaining({ source_check: "ssl-check", severity: "high" })]);
+    expect(output.note).toBeUndefined();
+  });
+
+  it("a finding of the model itself is not a passed check, and the level is never below a flag", async () => {
+    reply({ ...CLEAN, flags: [YOUNG], summary: "The domain is new.", passed_checks: ["domain-reputation", "sanctions-check"] });
+    const { output } = await run({ ...DOMAIN, "sanctions-check": { is_sanctioned: false } });
+    expect(output).toMatchObject({ risk_level: "high", risk_score: 75, summary: "The domain is new.", passed_checks: ["sanctions-check"] });
+  });
+
+  /** What the three tools really return for a bad value, not a copy of it. */
+  describe.each<[string, string, object]>([
+    ["iban-validate", "an IBAN of the wrong length", { iban: "DE8937040044053201300" }],
+    ["bank-bic-lookup", "a BIC of the wrong length", { bic: "XYZ" }],
+    ["vat-format-validate", "a VAT number without a country", { vat_number: "129273398" }],
+  ])("%s", (slug, what, input) => {
+    it.each(["with a model that saw nothing", "without a model"])(`${what} is a finding, %s`, async (how) => {
+      await import(`./${slug}.ts`);
+      const { output: answer } = await getDirectExecutor(slug)!(input as never) as { output: Record<string, unknown> };
+      expect(answer).toMatchObject({ valid: false, error: expect.any(String) });
+      if (how === "without a model") delete process.env.ANTHROPIC_API_KEY;
+      else reply({ ...CLEAN, passed_checks: [slug, "domain-reputation"] });
+      const { output } = await run({ ...DOMAIN, [slug]: answer });
+      expect(output).toMatchObject({ risk_level: "high", risk_score: 75, checks_performed: 2, passed_checks: ["domain reputation"] });
+      expect(output.flags).toEqual([expect.objectContaining({ source_check: slug, severity: "high", finding: `${slug.replace(/-/g, " ")} validation failed` })]);
+      expect(output.summary).toBe("1 of the 2 answered checks flagged issues during entity verification. Manual review is recommended before proceeding.");
+    });
+  });
+
+  it.each<[string, string, number]>([["ssl-check", "low", 25], ["sanctions-check", "medium", 50]])("an answer that holds an error and no verdict is not passed: %s", async (check, level, score) => {
+    delete process.env.ANTHROPIC_API_KEY;
+    const { output } = await run({ ...DOMAIN, [check]: { error: "The source answered 503", status: 503 } });
+    expect(output).toMatchObject({ risk_level: level, risk_score: score, passed_checks: ["domain reputation"] });
+    expect(output.flags).toEqual([expect.objectContaining({ source_check: check, severity: level, finding: `${check.replace(/-/g, " ")} answered with an error` })]);
   });
 });
 

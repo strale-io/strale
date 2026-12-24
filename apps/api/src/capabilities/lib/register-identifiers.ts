@@ -1,90 +1,25 @@
 import { TAX_FORMATS } from "../../lib/tax-id-formats.js";
+import { LEGAL_FORMS } from "./screening-input.js";
 
 /**
- * Is a text a register or tax number instead of a company name?
+ * The company name in a text that can hold a register or tax number.
  *
  * Several register tools take "company name or number" in one field. When such
- * a register gives no name, a bundle must not screen the number as if it were
- * a name (lib/solution-executor.ts). The number formats of every register are
- * tried for every register: customers also send a German number to a Swiss
- * bundle. A format a register tool uses itself is defined here and imported there.
+ * a register gives no name, a bundle must not screen a number as if it were a
+ * name (lib/solution-executor.ts): a list finds nothing for a number, and that
+ * reads as clean. So a text with a number in it fails closed. What is left
+ * without the number is a name only when it has a legal form with a real word
+ * before it ("Novartis AG"); anything else ("Unique Entity Number", "AG Hagen",
+ * "Ireland") is not screened, and the answer says so. No list of labels or
+ * courts has to be complete for that.
  *
- * Only a text that is a number as a whole counts, and a doubtful one counts as
- * a name. A false "number" leaves a company unscreened; a false "name" only
- * adds a check whose answer says that the name is unconfirmed. So "3M", "1&1",
- * "4711", "VR 2000" and "1234567 Canada Inc." are names.
+ * A text without a register number, and without five digits in a row, is the
+ * name as it stands: "3M", "1&1", "4711", "VR 46".
  */
 
 /** German register numbers: the id openregister.de gives a company, and the plain number. */
 export const DE_COMPANY_ID_RE = /^DE-(HRB|HRA|GnR|PR|VR|GsR)-[A-Z0-9]+-\d+$/i;
 export const DE_REGISTER_NUMBER_RE = /^(HRB|HRA|GnR|PR|VR|GsR)\s*\d+$/i;
-
-/** A German number as people write it, with what stands before and after it. */
-const DE_NUMBER_IN_TEXT_RE = new RegExp(
-  String.raw`^(?:(?<before>.*?)[\s,;:(/-]+)?` +
-    String.raw`(?<kind>H\s?R\s?A|H\s?R\s?B|GnR|GsR)(?:[\s-]*(?:Nr|No|Nummer|Number)\b\.?)?\s*[-:.#]?\s*` +
-    String.raw`(?<digits>\d{1,3}(?:[.\s]\d{3})+|\d+)(?<letter>\s?[A-Z])?\)?` +
-    String.raw`(?:(?<gap>[\s,;:(/-]+)(?<after>.*))?$`,
-  "iu",
-);
-/** The same number in the European register network: "DEK1101R.HRB12345". */
-const DE_EUID_RE = /^(?:DE)?[A-Z]\d{4}[A-Z]?[._-](?:HRB|HRA|GnR|PR|VR|GsR)\d+$/i;
-
-/**
- * The towns whose court keeps a commercial register. Left out, because they are
- * surnames as well: Friedberg, Hagen, Hamm, Hof, Landau, Limburg, Oldenburg,
- * Siegen, Stade. With "Amtsgericht" in front any place counts.
- */
-const DE_COURT_TOWNS =
-  "Aachen|Amberg|Ansbach|Arnsberg|Aschaffenburg|Augsburg|Aurich|Bad Hersfeld|Bad Homburg|Bad Kreuznach|Bad Oeynhausen|" +
-  "Bamberg|Bayreuth|Berlin|Bielefeld|Bochum|Bonn|Braunschweig|Bremen|Charlottenburg|Chemnitz|Coburg|Coesfeld|Cottbus|" +
-  "Darmstadt|Deggendorf|Dortmund|Dresden|Duisburg|Düren|Düsseldorf|Duesseldorf|Eschwege|Essen|Flensburg|Frankfurt|Freiburg|" +
-  "Fritzlar|Fulda|Fürth|Fuerth|Gelsenkirchen|Gießen|Giessen|Göttingen|Goettingen|Gütersloh|Hamburg|Hanau|Hannover|Hildesheim|" +
-  "Ingolstadt|Iserlohn|Jena|Kaiserslautern|Kassel|Kempten|Kiel|Kleve|Koblenz|Köln|Koeln|Cologne|Königstein|Korbach|Krefeld|" +
-  "Landshut|Leipzig|Lemgo|Lübeck|Luebeck|Ludwigshafen|Lüneburg|Lueneburg|Mainz|Mannheim|Marburg|Memmingen|Mönchengladbach|" +
-  "Montabaur|München|Muenchen|Munich|Münster|Muenster|Neubrandenburg|Neuruppin|Neuss|Nürnberg|Nuernberg|Nuremberg|Offenbach|" +
-  "Osnabrück|Osnabrueck|Paderborn|Passau|Pinneberg|Potsdam|Recklinghausen|Regensburg|Rostock|Saarbrücken|Saarbruecken|" +
-  "Schweinfurt|Schwerin|Siegburg|Steinfurt|Stendal|Straubing|Stralsund|Stuttgart|Tostedt|Traunstein|Ulm|Walsrode|Wetzlar|" +
-  "Wiesbaden|Wittlich|Wuppertal|Würzburg|Wuerzburg|Zweibrücken";
-const DE_TOWN = String.raw`(?:Berlin[\s-]*\(?Charlottenburg\)?|Charlottenburg\s*\(Berlin\)|` +
-  String.raw`Frankfurt\s*(?:am\s+Main|a\.?\s?M\.?|\((?:Main|Oder)\)|an\s+der\s+Oder)|${DE_COURT_TOWNS})`;
-/** One place name, such as "Weiden i.d. OPf.", "Mülheim an der Ruhr" or "Landsberg a. Lech". Two names in a row are no place. */
-const PLACE = String.raw`(?:(?:Bad|St\.?|Sankt|Berlin)[\s-]+)?\p{L}[\p{L}-]+` +
-  String.raw`(?:\s+(?:am|im|an\s+der|in\s+der|a\.|i\.|a\.\s?d\.|i\.\s?d\.)\s*\p{L}+\.?|\s*\(\p{L}[\p{L}\s]*\))?`;
-const DE_COURT_RE = new RegExp(String.raw`^(?:(?:Amts|Register)gericht\s+(?:${DE_TOWN}|${PLACE})|(?:AG\s+)?${DE_TOWN})$`, "iu");
-
-const LEGAL_FORMS_ONLY_RE =
-  /^(?:\s|[.,&+]|GmbH|gGmbH|mbH|UG|haftungsbeschränkt|\(haftungsbeschränkt\)|AG|KG|OHG|KGaA|SE|eG|e\.?\s?V\.?|e\.?\s?K\.?|Co\b|Ltd|Inc)+$/i;
-/** A longer text is not a number with a court or a name beside it. */
-const MAX_LENGTH = 200;
-const isName = (text: string) => (text.match(/\p{L}/gu)?.length ?? 0) >= 2 && !LEGAL_FORMS_ONLY_RE.test(text) &&
-  !/(?:Amts|Register)gericht/i.test(text);
-
-interface GermanNumber {
-  /** "HRB", "HRA", "GNR" or "GSR". */
-  kind: string;
-  digits: string;
-  /** The company name beside the number. Null when there is none, or when it is not clear where it begins. */
-  name: string | null;
-  /** The number, with its court or without, is all the text says. */
-  alone: boolean;
-}
-
-/** Reads a German register number that has a court, a company name or nothing beside it. */
-export function germanNumberIn(typed: string): GermanNumber | null {
-  if (typed.length > MAX_LENGTH) return null;
-  const groups = DE_NUMBER_IN_TEXT_RE.exec(tidy(typed))?.groups;
-  if (!groups) return null;
-  const { before = "", letter = "", gap = "" } = groups;
-  // The bracket in "HRB 12345 (Amtsgericht München)" was opened in the gap.
-  const after = gap.includes("(") ? (groups.after ?? "").replace(/\)$/, "") : groups.after ?? "";
-  const names = [before, after].filter((text) => text && !DE_COURT_RE.test(text));
-  const digits = groups.digits!.replace(/\D/g, "");
-  // "HRB 12345 B Braun": the letter belongs to the number or to the name.
-  // "GSR 2000 Beteiligungs GmbH": three letters that few people know as a register, and a round number.
-  const unclear = names.length !== 1 || (names[0] === after && /^G/i.test(groups.kind!) && !/[,;:(/]/.test(gap)) || !isName(names[0]!) || digits.length < 3 || (names[0] === after && letter !== "" && !/[,;:(/]/.test(gap));
-  return { kind: groups.kind!.replace(/\s/g, "").toUpperCase(), digits, name: unclear ? null : names[0]!, alone: names.length === 0 };
-}
 
 // CIF/NIF canonical: 1 letter + 7 digits + 1 check char (letter or digit).
 const ES_NIF_RE = /^[A-Z]\d{7}[A-Z0-9]$/;
@@ -113,147 +48,189 @@ export function normaliseFnr(raw: string): { fnr: string; formatted: string } | 
   };
 }
 
-/** With its letter and court: "FN 93363 z, Handelsgericht Wien". Bare, it needs five digits: "3M" fits too. */
-const AT_NUMBER_RE = new RegExp(
-  String.raw`^(?:FN(?:[\s-]*Nr\b\.?)?\s*[-:.]?\s*\d{1,6}|\d{5,6})\s?[a-z](?:[\s,(]+(?:(?:Handels|Landes)gericht|HG|LG)\s+` +
-    String.raw`(?:Wien|Graz|Linz|Salzburg|Innsbruck|Klagenfurt|St\.?\s?Pölten|Wels|Steyr|Ried(?:\s+im\s+Innkreis)?|` +
-    String.raw`Krems(?:\s+an\s+der\s+Donau)?|Korneuburg|Wiener\s+Neustadt|Eisenstadt|Leoben|Feldkirch)\)?)?$`, "i");
+/** A longer text with a digit in it is no name with a number beside it. */
+const MAX_LENGTH = 200;
 
-const digitsIn = (text: string) => text.replace(/\D/g, "").length;
-const compact = (text: string) => text.replace(/[\s.-]/g, "").toUpperCase();
+/** Without the characters that nobody sees: control and format characters, and the other invisible ones. */
+const visible = (typed: string) =>
+  typed.replace(/\s+/g, " ").replace(/[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/gu, "").trim();
 
-/** Formats that are ordinary words elsewhere, so only the register's own country has them. */
+/** One spelling for lines, dashes, quotes, full-width characters, "N°" and a comma inside a number or before a legal form. */
+const tidy = (typed: string) => visible(typed.replace(/[\r\n]+/g, "; ")).normalize("NFKC").replace(/[\u2010-\u2015\u2212]/g, "-")
+  .replace(/["\u201C-\u201F\u00AB\u00BB]|(?<![\p{L}\d])['\u2018\u2019\u201A\u2039]|['\u2018\u2019\u203A](?![\p{L}\d])/gu, " ")
+  .replace(/(?<!\p{L})N\s?°/giu, "No ").replace(/(\d),(?=\d)/g, "$1.")
+  .replace(/,\s*(?=([\p{L}.]+)(?![\p{L}\d])(\s*(?:$|[,;(]))?)/gu, (comma, next: string, alone?: string) => (belongsToName(bare(next), alone !== undefined) ? " " : comma))
+  .replace(/\s+/g, " ").trim();
+/** "Example Foods, Inc." and "Banco Ejemplo, S.A., CIF ..." are one name; "HRB 6684, AG Hagen" is a number and a court. */
+const belongsToName = (form: string, alone: boolean) => ONLY_A_FORM.has(form) || (FORMS.has(form) && (alone || form.includes(".")));
+/** A word without the punctuation around it. */
+const bare = (word: string) => word.replace(/^[^\p{L}\p{N}&]+|[^\p{L}\p{N}&]+$/gu, "");
+
+// ─── Numbers ────────────────────────────────────────────────────────────────
+
+const NOT_IN_A_WORD = String.raw`(?<![\p{L}\p{N}])`;
+const NUMBER_SIGN = String.raw`[\s.:#/_-]*(?:(?:number|nummer|num|nr|no|is)(?!\p{L}))?[\s.:#/_-]*`;
+const GROUPED_DIGITS = String.raw`(?:\d{1,3}(?:[.\s']\d{3})+(?!\d)|\d+)`;
+/** "HRB 6684 B", "HR B 6.684", "HRB-Nr. 6684". */
+const DE_NUMBER = String.raw`${NOT_IN_A_WORD}(?<kind>H\.?\s?R\.?[\s-]?[AB]\.?|G[ns]R(?=[^\p{L}]*\d+\s*(?:$|[,;:(/|])))${NUMBER_SIGN}(?<digits>${GROUPED_DIGITS})`;
+/** What can follow a number: "93363 z", "197200078 R", "847871746 RC 0001". */
+const TAIL = String.raw`(?:\s(?:R[A-Z]|TQ)\s?\d{4}(?![\p{L}\p{N}])|(?<letter>\s?[A-Za-z])(?![\p{L}\p{N}.&'-]))?`;
+
+/** Numbers that a label or their form gives away, also with fewer than five digits. */
+const KNOWN_NUMBERS: readonly RegExp[] = [
+  DE_NUMBER,
+  String.raw`${NOT_IN_A_WORD}FN(?:[\s.:-]*Nr(?!\p{L}))?[\s.:-]*\d{1,6}(?=[\s-]?[a-z](?![\p{L}\p{N}.&'-]))`,
+  String.raw`${NOT_IN_A_WORD}[A-Z]\d{2}\s?[A-Z]{2}\s?\d{4}(?=\s?[A-Z](?![\p{L}\p{N}]))`, // Singapore UEN "T09LL0001B"
+  // "CRO 3049", "Company No. 5", "Companies House 123"
+  String.raw`${NOT_IN_A_WORD}(?:C\.?R\.?O|CIK|UEN|IRS\s+EIN|companies\s+house|(?:company|corporation|corp|co|file|entity|registration|registered|registry|incorporation|reg)[\s.-]+` +
+    String.raw`(?:reg(?:istration)?[\s.-]+)?(?:number|num|no|nr|id))(?!\p{L})${NUMBER_SIGN}(?:[A-Z]{1,3}[\s-]?)?\d+(?![\p{L}\p{N}])`,
+  String.raw`${NOT_IN_A_WORD}UEI[\s.:#-]*[A-Z\d]{12}(?![\p{L}\p{N}])`,
+].map((source) => new RegExp(source + TAIL, "giu"));
+/** With a court or a register named in the text, any number is one: "VR 201 Amtsgericht Ulm". */
+const REGISTER_WORD_RE = /gericht|regist|firmenbuch|(?<!\p{L})HR\s+\p{L}+\s+[AB]\s/iu;
+const ANY_NUMBER_RE = new RegExp(String.raw`${NOT_IN_A_WORD}(?:[A-Z]{1,3}[\s-]?)?\d+(?!\p{N}|\p{L}{2})${TAIL}`, "giu");
+/** Digits in groups ("94 2404110"), and one word with its digits ("CHE-105.909.036"). Five digits make either a number. */
+const WORD = String.raw`[\p{L}\p{N}][\p{L}\p{N}.\-/_'+]*`;
+const DIGIT_RUN_RE = new RegExp(String.raw`(?:(?<=^|\s)(?<prefix>[A-Z]{2})\s)?(?:(?<![\p{L}\p{N}.\-/_'+])\p{N}[\p{N}.\-/']*(?:\s\p{N}[\p{N}.\-/']*)+(?!\p{L})|${WORD})${TAIL}`, "gu");
+const digitsIn = (text: string) => text.match(/\p{N}/gu)?.length ?? 0;
+
+/** Legal Entity Identifier: 18 characters and two check digits (ISO 7064, mod 97-10). */
+const isLei = (word: string) => /^[A-Z0-9]{18}\d{2}$/.test(word) &&
+  BigInt([...word].map((char) => parseInt(char, 36)).join("")) % 97n === 1n;
+
+/** Forms that are ordinary words elsewhere: a number for the register of their own country, when nothing stands beside them. */
 const OWN_FORMATS: Record<string, RegExp> = {
-  DE: /^[VP]R\s*\d{4,}(?:\s?[A-Z])?$/i,
-  AT: /^FN(?:[\s-]*Nr\b\.?)?\s*\d{1,6}$/i,
+  "german-company-data": /^[VP]R\s*\d+(?:\s?[A-Z])?$/i,
+  "austrian-company-data": /^(?:FN(?:[\s-]*Nr\b\.?)?\s*\d{1,6}|\d{4,6}\s?[a-z])$/i,
+  "irish-company-data": /^\d{3,}$/,
 };
 
-/** Written without spaces, dots and dashes. */
-const PACKED_FORMATS = [
-  /^CH(?:E\d{9}(?:\/?(?:MWST|TVA|IVA|HR|RC))?|\d{11})$/, // Swiss UID and the older CH number
-  /^\d{9}R[A-Z]\d{4}$/, // Canadian business number with its account
-  /^(?:\d{8,9}|[A-Z]\d{2}[A-Z]{2}\d{4}|[A-Z]\d{8})[A-Z]$/, // Singapore UEN
-  /^(?!THE|CO\d)[A-Z]{1,3}\d{6,}$/, // "SC123456", "IE249885", "KRS 0000019193"
-];
+/** Latin and Cyrillic letters in one word: "HRB" typed with a Cyrillic "В" is still a register number. */
+const MIXED_LETTERS_RE = /\p{Script=Latin}\p{Script=Cyrillic}|\p{Script=Cyrillic}\p{Script=Latin}/u;
 
-/** Legal Entity Identifier: 18 characters and two check digits (ISO 7064, mod 97-10). "Kulturhauptstadt2025" only has its form. */
-const isLei = (packed: string) => /^[A-Z0-9]{18}\d{2}$/.test(packed) &&
-  BigInt([...packed].map((char) => parseInt(char, 36)).join("")) % 97n === 1n;
+/** Marks where a number stood. */
+const GAP = "\u00A6";
 
-const SHORT_LABELS = "UEN|CRO|CIK|F?EIN|TIN|BN|UID|IDE|IDI|EHRAID|CIF|NIF|LEI|ACRA|ROC|UST|MWST|TVA|IVA|BTW|VAT|GST|KRS|NIP|IČO|ICO|CVR|KvK|ABN|ACN|SIREN|SIRET";
-/** Words that say that a number follows: "Nr.", "ID", "Umsatzsteuer-Identifikationsnummer", and the usual short names. */
-const NUMBER_WORD_RE = new RegExp(
-  String.raw`^(?:\p{L}*(?:nummer|number|num[eé]ro|número)|(?:\p{L}*(?:id|ident))?nr|no|num|id|ident|identifier|identifikation|identification|${SHORT_LABELS})$`, "iu");
-/** Words that can stand around such a word or a number and name no company by themselves. */
-const FILLER_WORD_RE = new RegExp(
-  String.raw`^(?:\p{L}*(?:steuer|register|registration|registrierung)|registered|registry|reg|company|companies|house|file|irs|state|incorporation|st|co|corporation|corp|firmen|firmenbuch|business|trade|` +
-    String.raw`employer|entity|legal|commercial|tax|org|organisation|organization|HR|RC|and|und|of|in|at|beim|im|für|for|de|del|der|des)$`, "iu");
-/** "UEN197200078R" */
-const GLUED_LABEL_RE = new RegExp(String.raw`(?<![\p{L}\d])(${SHORT_LABELS})(?=\d)`, "giu");
-/**
- * Words in front of a number that say which register it is from, so that a
- * short one is a number too: "CRO 3049", "Company no. 123", "IRS EIN 12-3456789".
- * "Nr. 5", "No. 5" and "VAT 69" say too little.
- */
-const SPECIFIC_LABEL_RE = new RegExp(
-  String.raw`(?<!\p{L})(?:CRO|CIK|UEN|IRS\s+EIN|companies\s+house|` +
-    String.raw`(?:company|corporation|corp|co|file|entity|registration|registered|registry|reg|\p{L}*register)[\s.-]+(?:reg(?:istration)?[\s.-]+)?(?:number|num|no|nr|id))$`, "iu");
-const REGISTERED_IN_RE = /^(?:registered|incorporated|registriert|eingetragen) in (.+)$/i;
-/** Do these words in front of a number leave no doubt that it is one, however short? */
-function isSpecificLabel(tokens: string[]): boolean {
-  const text = tokens.join(" ").replace(/[.\s-]+$/, "");
-  const country = REGISTERED_IN_RE.exec(text)?.[1]?.replace(/[\s.,]+(?:number|num|no|nr)$/i, "");
-  return SPECIFIC_LABEL_RE.test(text) || (country !== undefined && country.split(/ and /i).every((name) => COUNTRY_NAMES.has(name.toLowerCase())));
+/** The text with a mark in place of every number. Null when a letter could belong to the number or to a name: "HRB 12345 B Braun SE". */
+function withoutNumbers(text: string): string | null {
+  let unclear = false;
+  const cut = (match: string, ...args: unknown[]) => {
+    const { letter, prefix } = args.at(-1) as { letter?: string; prefix?: string };
+    const [offset, whole] = args.slice(-3) as [number, string];
+    if (letter && /^\s+[\p{L}\p{N}]/u.test(whole.slice(offset + match.length))) unclear = true;
+    // "Volvo AB SE 556703748501": the country belongs to the tax number.
+    const isTaxPrefix = prefix && TAX_FORMATS[prefix]?.pattern.test(match.replace(/[^\p{L}\p{N}]/gu, "").toUpperCase());
+    return `${prefix && !isTaxPrefix ? prefix : ""} ${GAP} `;
+  };
+  let rest = KNOWN_NUMBERS.reduce((left, number) => left.replace(number, cut), text);
+  rest = rest.replace(DIGIT_RUN_RE, (match, ...args) =>
+    digitsIn(match) >= 5 || isLei(match) ? cut(match, ...args) : match);
+  if (REGISTER_WORD_RE.test(text)) rest = rest.replace(ANY_NUMBER_RE, cut);
+  return unclear ? null : rest;
 }
-const words = (token: string) => token.split(/[-./]+/).filter(Boolean);
-const isNumberWord = (token: string) => words(token).some((word) => NUMBER_WORD_RE.test(word)) && isFillerWord(token);
-const isFillerWord = (token: string) => words(token).every((word) => NUMBER_WORD_RE.test(word) || FILLER_WORD_RE.test(word));
 
-/** Every country's name in the languages customers write in, and the names for (parts of) a country that are no official ones. */
-const COUNTRY_NAMES: ReadonlySet<string> = new Set(["uk", "usa", "england", "scotland", "wales", "northern ireland", ...["en", "de", "fr", "es", "it"].flatMap((language) => {
-  const names = new Intl.DisplayNames([language], { type: "region", fallback: "none" });
-  const letters = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
-  return letters.flatMap((a) => letters.flatMap((b) => names.of(a + b)?.toLowerCase() ?? []));
-})]);
-/** A court of any country with its place: "Handelsgericht Wien". */
-const COURT_RE = new RegExp(String.raw`^(?:\p{L}+gericht|HG|LG)\s+${PLACE}$`, "iu");
-const isPlace = (text: string) => COUNTRY_NAMES.has(text.toLowerCase()) || DE_COURT_RE.test(text) || COURT_RE.test(text);
+// ─── Names ──────────────────────────────────────────────────────────────────
 
-/** Do these words, all of them, only describe a number: what it is, its country, its court? */
-function onlyDescribes(tokens: string[]): boolean {
-  if (tokens.length === 0) return true;
-  for (let size = Math.min(MAX_PLACE_WORDS, tokens.length); size > 0; size--) {
-    if (isPlace(tokens.slice(0, size).join(" ")) && onlyDescribes(tokens.slice(size))) return true;
+/** Forms the screening tools do not need to know, because a name with them is screened as a person too. */
+const MORE_LEGAL_FORMS = ["KGaA", "gGmbH", "mbH", "UG", "OHG", "eG", "e.V", "e.K", "Aktiengesellschaft", "Incorporated", "Company",
+  "S.L", "SL", "S.L.U", "SLU", "S.A.U", "SAU", "Ltée", "Limitée", "Sàrl", "Sagl", "LP", "DAC", "CLG", "Aktiebolag"];
+const FORMS: ReadonlySet<string> = new Set([...LEGAL_FORMS, ...MORE_LEGAL_FORMS]);
+/** Short forms that are no word, no court and no country code. */
+const ONLY_A_FORM: ReadonlySet<string> = new Set(["Ltd", "LTD", "LLC", "LLP", "Inc", "PLC", "Plc", "plc", "ApS", "Oyj", "OYJ", "JSC", "OOO"]);
+/** The forms that no spelling makes an ordinary word or a country code: "gmbh", "INC". */
+const FORMS_IN_ANY_CASE: ReadonlySet<string> = new Set([...FORMS].filter((form) => form.length >= 4 || ONLY_A_FORM.has(form)).map((form) => form.toLowerCase()));
+const isLegalForm = (word: string) => FORMS.has(bare(word)) || FORMS_IN_ANY_CASE.has(bare(word).toLowerCase());
+
+/** Words that say what a number is. Before a legal form they make it unclear where a name begins, so there is none. */
+const LABEL_RE = new RegExp(String.raw`^(?:\p{L}*(?:gericht|regist|firmenbuch|court|nummer|number|num[eé]ro|número|ident)\p{L}*|nr|no|num|id|\p{L}+-(?:id|nr)|org\p{L}*nr)$`, "iu");
+const SHORT_LABEL_RE = /^(?:UEN|CRO|CIK|F?EIN|TIN|BN|UID|UST|MWST|VAT|GST|HST|TVA|IVA|CIF|NIF|LEI|HR|RCS|KRS|NIP|CVR|KVK|ABN|ACN|SIREN|SIRET)$/;
+const isLabel = (word: string) => LABEL_RE.test(bare(word)) || bare(word).split(/[-/.]/).some((part) => SHORT_LABEL_RE.test(part));
+/** Words that name no company by themselves: "a Delaware corporation", "Swiss AG". */
+const FILLER_RE = /^(?:the|an?|and|und|of|in|at|beim|im|für|for|de|del|der|des|firma|fa|company|co|business|corporate|trade|tax|commercial|legal|entity|federal|provincial|state|sociedad|empresa|société|private|public|limited|foreign|domestic|german|austrian|irish|spanish|swiss|canadian|american|singapore|deutsche|österreichische|schweizer(?:ische)?|us)$/iu;
+
+/** Every country's name in the languages customers write in, and the parts of Canada and the United States, which register companies themselves. */
+const US_STATES = "alabama,alaska,arizona,arkansas,california,colorado,connecticut,delaware,florida,georgia,hawaii,idaho,illinois,indiana,iowa,kansas,kentucky," +
+  "louisiana,maine,maryland,massachusetts,michigan,minnesota,mississippi,missouri,montana,nebraska,nevada,new hampshire,new jersey,new mexico,new york,north carolina," +
+  "north dakota,ohio,oklahoma,oregon,pennsylvania,rhode island,south carolina,south dakota,tennessee,texas,utah,vermont,virginia,washington,west virginia,wisconsin,wyoming";
+const PLACES: ReadonlySet<string> = new Set(["uk", "usa", "england", "scotland", "wales", "northern ireland",
+  "alberta", "british columbia", "bc", "b.c", "manitoba", "new brunswick", "newfoundland", "newfoundland and labrador", "newfoundland & labrador", "nova scotia",
+  "northwest territories", "n.w.t", "nunavut", "ontario", "prince edward island", "p.e.i", "quebec", "québec", "saskatchewan", "yukon", ...US_STATES.split(","),
+  ...["en", "de", "fr", "es", "it"].flatMap((language) => {
+    const names = new Intl.DisplayNames([language], { type: "region", fallback: "none" });
+    const letters = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+    return letters.flatMap((a) => letters.flatMap((b) => names.of(a + b)?.toLowerCase() ?? []));
+  })]);
+const isPlace = (words: string[]) => PLACES.has(words.map(bare).join(" ").toLowerCase());
+const isRealWord = (word: string) => /[\p{L}&]/u.test(bare(word)) && (bare(word).length >= 2 || /\p{Lo}/u.test(word)) && !FILLER_RE.test(bare(word)) && !isPlace([word]);
+
+/** The company name in one piece of a text beside a number: up to its last legal form, with a real word before that. */
+function nameInPiece(piece: string): string | null {
+  const words = piece.trim().split(/\s+/).filter((word) => /[\p{L}\p{N}&]/u.test(word));
+  if (/^(?:Firma|Fa)$/i.test(bare(words[0] ?? ""))) words.shift();
+  for (let at = words.length - 1; at > 0; at--) {
+    if (!isLegalForm(words[at]!)) continue;
+    const next = words[at + 1];
+    const form = bare(words[at]!);
+    // "Acme Ltd Co. Reg. No." and "Ontario Corporation Number": part of a label.
+    if (next !== undefined && (form === "Co" || (/^corp/i.test(form) && isLabel(next)))) continue;
+    // A court is an "AG" too: "München AG Siegburg".
+    if (form === "AG" && next !== undefined && !isLabel(next) && !isPlace([next])) return null;
+    const before = words.slice(0, at);
+    // "AG Hagen" is a court, and "Tax Number Ltd" is no company.
+    if (isLegalForm(before[0]!) || before.some(isLabel) || isPlace(before) || !before.some(isRealWord)) return null;
+    return words.slice(0, at + 1).join(" ");
   }
-  return isFillerWord(tokens[0]!) && onlyDescribes(tokens.slice(1));
+  return null;
 }
-const MAX_PLACE_WORDS = 5;
-/** A number with its label and court is short. */
-const MAX_WORDS = 14;
 
-/** One spelling for dashes, full-width characters, quotes, "N°", "Handelsregister B", initials ("C.I.F.") and a bracket around it all. */
-const tidy = (typed: string) => typed.normalize("NFKC").replace(/[\u00AD\u200B-\u200F\u2060\uFEFF]/g, "")
-  .replace(/[\u2010-\u2015\u2212]/g, "-").replace(/["\u201C-\u201F\u00AB\u00BB=]|(?<![\p{L}\d])['\u2018\u2019\u201A\u2039]|['\u2018\u2019\u203A](?![\p{L}\d])/gu, " ")
-  .replace(/(?<!\p{L})N\s?°/giu, "No ").replace(/(?<!\p{L})Handelsregister\s+(?:Abteilung\s+)?([AB])(?=[\s:.-]*\d)/giu, "HR$1").replace(/\s+/g, " ").trim()
-  .replace(/^\(([^()]*)\)$/, "$1").replace(/^(?:[A-Z]\.\s?){2,}(?=\s?[:\dA-Z])/i, (initials) => `${initials.replace(/[.\s]/g, "")} `);
+/** The pieces of a text: a name does not go on after a comma, a bracket or a number. */
+const piecesOf = (text: string) => text.split(new RegExp(String.raw`[,;:|()[\]{}<>\u2022\u00B7*\x60=${GAP}]|(?:^|\s)[-/+]+(?=\s|$)`, "u"))
+  .map((piece) => piece.trim()).filter((piece) => /[\p{L}\p{N}]/u.test(piece));
 
-/** Digits alone: a CRO, CIK, EHRAID, corporation or tax number. A short one ("4711"), or short groups ("24/7/365"), can as well be a name. */
-const isPlainNumber = (text: string) => /^[\d\s.\-/]+$/.test(text) && digitsIn(text) >= (text.includes("/") ? 10 : /\D/.test(text) ? 7 : 5);
-
-/** A number that is written in the form of some register or tax office, and nothing else. */
-function hasNumberFormat(country: string, text: string): boolean {
-  if (DE_COMPANY_ID_RE.test(text) || DE_EUID_RE.test(text) || germanNumberIn(text)?.alone) return true;
-  if (AT_NUMBER_RE.test(text) || OWN_FORMATS[country]?.test(text) || normaliseEsIdentifier(text) !== null) return true;
-  const packed = compact(text);
-  if (PACKED_FORMATS.some((format) => format.test(packed)) || isLei(packed)) return true;
-  // A tax number of any country, or of the register's own without its prefix.
-  return digitsIn(packed) >= 7 && (Object.values(TAX_FORMATS).some(({ pattern }) => pattern.test(packed)) ||
-    (TAX_FORMATS[country]?.pattern.test(country + packed) ?? false));
+/** "1234567 Canada Inc.": the number is the name of the company. */
+function isNumberedCompany(text: string): boolean {
+  const words = /^\d[\d-]*\s(.+)$/.exec(text)?.[1]!.split(" ") ?? [];
+  return words.length >= 2 && isLegalForm(words.at(-1)!) && isPlace(words.slice(0, -1));
 }
 
 /**
- * The rule: one number, and beside it only words that say what the number is,
- * its country or its court. Any other word ("Beratung", "Inc.") makes the text
- * a name. Digits alone have no form of their own, so with words beside them
- * they need a word in front that says a number follows: "1234567 Canada" is a name.
+ * The name to screen in a text that was sent as a "name or number".
  *
  * @param register slug of the tool the text was sent to
+ * @returns the name, or null when there is a number and no clear name beside
+ * it; `cut` when a number was left out of the text
  */
-export function isRegisterOrTaxNumber(register: string, typed: string): boolean {
-  if (typed.length > MAX_LENGTH) return false;
-  const whole = tidy(typed);
-  // "VR 4711 Amtsgericht Köln": with a German court beside it, it is a German number for every register.
-  const country = /(?:Amts|Register)gericht/i.test(whole) ? "DE" : COUNTRY_OF[register] ?? "";
-  if (isPlainNumber(whole) || hasNumberFormat(country, whole)) return true;
-  const tokens = whole.replace(/#/g, " No ").replace(GLUED_LABEL_RE, "$1 ").split(/[\s()[\],;:|_]+/).map((token) => token.replace(/^[-/]+|[-/]+$/g, "")).filter(Boolean);
-  if (tokens.length > MAX_WORDS) return false;
-  return tokens.some((_, start) => tokens.some((__, end) => {
-    if (end < start) return false;
-    const [before, number, after] = [tokens.slice(0, start), tokens.slice(start, end + 1).join(" "), tokens.slice(end + 1)];
-    if (!/\d/.test(number) || !onlyDescribes(before) || !onlyDescribes(after)) return false;
-    return (/\p{L}/u.test(number) && hasNumberFormat(country, number)) || (before.some(isNumberWord) && isPlainNumber(number)) ||
-      (/^\d[\d\s.\-/]*$/.test(number) && isSpecificLabel(before));
-  }));
+export function nameInText(register: string, typed: string): { name: string | null; cut: boolean } {
+  const whole = visible(typed);
+  if (!/\p{N}/u.test(whole)) return { name: whole, cut: false };
+  if (whole.length > MAX_LENGTH) return { name: null, cut: false };
+  const text = tidy(typed);
+  if (OWN_FORMATS[register]?.test(text) || MIXED_LETTERS_RE.test(text)) return { name: null, cut: false };
+  const rest = withoutNumbers(text);
+  if (rest !== null && !rest.includes(GAP)) return { name: whole, cut: false };
+  if (isNumberedCompany(text)) return { name: whole, cut: false };
+  const names = new Set(piecesOf(rest ?? "").flatMap((piece) => nameInPiece(piece) ?? []));
+  return names.size === 1 ? { name: [...names][0]!, cut: true } : { name: null, cut: false };
+}
+
+/**
+ * A German register number with something beside it, for the German register
+ * itself: there the number has to agree with the company that the name finds,
+ * so a name without a legal form will do.
+ */
+export function germanNumberIn(typed: string): { kind: string; digits: string; name: string } | null {
+  if (typed.length > MAX_LENGTH) return null;
+  const text = tidy(typed);
+  const groups = new RegExp(DE_NUMBER, "iu").exec(text)?.groups;
+  const { name } = nameInText("german-company-data", typed);
+  const pieces = piecesOf(withoutNumbers(text) ?? "").filter((piece) => !piece.split(" ").some((word) => isLabel(word)));
+  const beside = name ?? (pieces.length === 1 && isRealWord(pieces[0]!) && !isLegalForm(pieces[0]!.split(" ")[0]!) ? pieces[0]! : null);
+  return groups && beside !== null
+    ? { kind: groups.kind!.replace(/[^\p{L}]/gu, "").toUpperCase(), digits: groups.digits!.replace(/\D/g, ""), name: beside }
+    : null;
 }
 
 /** What people type into a name field when they have no name. */
-const PLACEHOLDER_RE = /^(?:n\s?[/.]\s?a\.?|unknown|undefined|null|none|not (?:available|known|applicable)|unbekannt|[^\p{L}\p{N}]*)$/iu;
-export const isPlaceholderName = (typed: string): boolean => PLACEHOLDER_RE.test(tidy(typed));
-
-/**
- * The company name in a text that can hold a number too, with several numbers
- * as well: "HRB 6684 Siemens AG" gives "Siemens AG". Null when the text is only
- * numbers, such as "HRB 12345 / HRA 54321". A text without a number, or where
- * it is not clear where the name begins, comes back as it is.
- */
-export function nameWithoutNumbers(register: string, typed: string): string | null {
-  if (isRegisterOrTaxNumber(register, typed)) return null;
-  const name = germanNumberIn(typed)?.name ?? null;
-  return name === null ? typed : nameWithoutNumbers(register, name);
-}
-
-/** The registers that take a name or a number in one field. */
-const COUNTRY_OF: Record<string, string> = {
-  "german-company-data": "DE", "austrian-company-data": "AT", "irish-company-data": "IE", "spanish-company-data": "ES",
-  "swiss-company-data": "CH", "us-company-data": "US", "canadian-company-data": "CA", "singapore-company-data": "SG",
-};
+const PLACEHOLDER_RE = /^(?:n\s?[/.]?\s?a|t\s?[/.]?\s?b\s?[/.]?\s?[adc]|k\.?\s?a|keine angabe|unknown|undefined|null|none|not (?:available|known|applicable|provided|specified|given)|unbekannt|)$/iu;
+export const isPlaceholderName = (typed: string): boolean =>
+  PLACEHOLDER_RE.test(tidy(typed).slice(0, MAX_LENGTH).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""));

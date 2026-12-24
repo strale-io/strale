@@ -626,12 +626,6 @@
       "line": 39
     },
     {
-      "file": "apps/api/src/capabilities/risk-narrative-generate.ts",
-      "fingerprint": "abbef188f0fbe956f0fb5187a317d44e3356ed3a075fafc12a42832e645588fd",
-      "count": 1,
-      "line": 412
-    },
-    {
       "file": "apps/api/src/capabilities/salary-benchmark.ts",
       "fingerprint": "07f9a9188ff03f3635cc08c4c77d52a43e8a83aa824fcdf6046cce938f059383",
       "count": 1,

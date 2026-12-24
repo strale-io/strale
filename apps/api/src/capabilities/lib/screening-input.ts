@@ -25,7 +25,7 @@ export type ScreenAs = "person" | "company";
 
 // Legal forms, matched in the case they are written in. Lower-case words that
 // collide with name particles (da, de, as, ab) are deliberately absent.
-const LEGAL_FORMS = new Set([
+export const LEGAL_FORMS = new Set([
   "AB", "AS", "ASA", "A/S", "ApS", "HB", "KB", "ANS", "DA", "ehf", "hf", "Oy", "OY", "Oyj", "OYJ",
   "Ltd", "LTD", "Limited", "LLC", "L.L.C", "LLP", "Inc", "PLC", "Plc", "plc",
   "Corp", "Corporation", "Co",

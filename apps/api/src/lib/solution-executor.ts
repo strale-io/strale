@@ -34,36 +34,15 @@ import {
   outcomeFromPlatformFault,
   type StepBasis,
 } from "./execution-outcome.js";
+import { isSuccessfulStepOutput } from "./step-output.js";
 import { recordPaidInvocation } from "./invocation-facts.js";
 import { enrichCompanyOutput } from "../capabilities/lib/enrich-company-output.js";
 import { executeWithTransientRetry } from "./retry.js";
-import { isPlaceholderName, nameWithoutNumbers } from "../capabilities/lib/register-identifiers.js";
+import { isPlaceholderName, nameInText } from "../capabilities/lib/register-identifiers.js";
 import { assertNoFilesOffAsyncPath, FileOutputError } from "./jobs/files.js";
 import { logWarn } from "./log.js";
 
-/**
- * True iff a step's recorded value is real capability output — not an error,
- * not skipped-for-missing-inputs, not unavailable.
- *
- * Money-integrity 2026-08-12: this predicate is the billing boundary. The
- * wallet path used `step_count - errors.length`, which counted SKIPPED steps
- * as successes — a solution whose step 1 failed (starving every downstream
- * step's inputs) billed full price for zero executed checks. The x402 path
- * already refused settlement on this exact predicate; both rails now share
- * it. DEC-14: no successful step ⇒ no charge.
- */
-export function isSuccessfulStepOutput(v: unknown): boolean {
-  if (!v || typeof v !== "object") return false;
-  const obj = v as Record<string, unknown>;
-  // Executor markers ONLY (review H-1): capabilities legitimately return
-  // soft verdicts like {valid:false, error:"Invalid IBAN checksum"} — that
-  // is the purchased answer, not a failure. The executor's own failure
-  // marker is EXACTLY {error: string} (single key, written in the catch
-  // block above); skipped/unavailable carry their boolean flags.
-  if (obj.skipped === true || obj.unavailable === true) return false;
-  if (Object.keys(obj).length === 1 && typeof obj.error === "string") return false;
-  return true;
-}
+export { isSuccessfulStepOutput };
 
 /**
  * True for a resolved step input that carries nothing: null, undefined or an
@@ -73,10 +52,12 @@ export function isAbsentStepInput(v: unknown): boolean {
   return v === null || v === undefined || (Array.isArray(v) && v.length === 0);
 }
 
-/** Why a step that checks a name did not run, in the answer the customer gets. */
-export const NO_NAME_FOR_NUMBER = "No name was found for the number that was sent, so nothing was screened or looked up";
-export const NO_NAME = "No name was found, so nothing was screened or looked up";
-export const NO_PEOPLE = "The register gave no names of the people who run the company, so nobody was screened";
+/** Why a step that checks a name did not run, and what to do, in the answer the customer gets. */
+export const NO_NAME_FOR_NUMBER = "The text that was sent has a number in it and no clear company name, so nothing was screened or looked up. " +
+  "Send the registered name on its own, without a number";
+export const NO_NAME = "No name was found, so nothing was screened or looked up. Send the registered name of the company";
+export const NO_PEOPLE = "The register gave no names of the people who run the company, so nobody was screened. " +
+  "Look up who runs the company, and check each person with pep-check";
 /** Beside the answer of a check that used the caller's own text as the name. */
 export const UNCONFIRMED_NAME =
   "The register did not confirm this name. The check used the text as it was sent.";
@@ -788,10 +769,9 @@ export async function executeSolution(
         const nameGap = missingName(inputMap, stepInput, completedSteps);
         const typed = nameGap?.typed === undefined ? null : String(nameGap.typed);
         // "HRB 6684 Siemens AG": a list is searched for the name, not for the number beside it.
-        const typedName = typed === null ? null : nameWithoutNumbers(steps[nameGap!.step]!.capabilitySlug, typed);
-        const typedNumber = typed !== null && typedName === null;
-        const namePart = typedName === typed ? null : typedName;
-        if (namePart !== null) stepInput[nameGap!.field] = namePart;
+        const inText = typed === null ? null : nameInText(steps[nameGap!.step]!.capabilitySlug, typed);
+        const typedNumber = inText !== null && inText.name === null;
+        if (inText !== null && !typedNumber) stepInput[nameGap!.field] = inText.name;
         const noName = typedNumber || (typed !== null && isPlaceholderName(typed));
         const missingInput = missingInputReason(inputMap, stepInput);
         if (missingInput || noName) {
@@ -862,7 +842,7 @@ export async function executeSolution(
         // A name nobody confirmed was checked. The answer has to say so, or a
         // clean result reads as one about the registered company.
         const output = nameGap?.typed !== undefined && outcomeFromOutput(step.capabilitySlug, enriched).success
-          ? { ...enriched, checked_name: { value: namePart ?? nameGap.typed, confirmed_by_register: false, note: namePart === null ? UNCONFIRMED_NAME : UNCONFIRMED_NAME_PART } }
+          ? { ...enriched, checked_name: { value: inText!.name, confirmed_by_register: false, note: inText!.cut ? UNCONFIRMED_NAME_PART : UNCONFIRMED_NAME } }
           : enriched;
         // WP9 — the defect this package exists to close. A bundle writes ONE
         // transaction with `capability_id = NULL`, so before this line a

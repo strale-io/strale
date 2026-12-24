@@ -1,0 +1,321 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "70d4742ef80926297b9af2194856e58dada0cc3f"
+  },
+  "at": "2026-12-24T09:30:20.452Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/m/mut-all.json"
+  },
+  "summary": {
+    "faults": 37,
+    "caught": 37,
+    "caught_only_after_a_test_was_added": 4
+  },
+  "topic": "unconfirmed-screening-name-review-4-mutations",
+  "raw": {
+    "faults": [
+      {
+        "n": 0,
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "from": ".replace(/[\\p{Cc}\\p{Cf}\\p{Default_Ignorable_Code_Point}]/gu, \"\")",
+        "to": "",
+        "failed_tests": 9,
+        "caught": true
+      },
+      {
+        "n": 1,
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "from": "digitsIn(match) >= 5 || isLei(match)",
+        "to": "digitsIn(match) >= 6 || isLei(match)",
+        "failed_tests": 31,
+        "caught": true
+      },
+      {
+        "n": 2,
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "from": "digitsIn(match) >= 5 || isLei(match)",
+        "to": "digitsIn(match) >= 5",
+        "failed_tests": 16,
+        "caught": true,
+        "note": "not caught at first; a test was added"
+      },
+      {
+        "n": 3,
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "from": "if (REGISTER_WORD_RE.test(text)) rest",
+        "to": "if (false) rest",
+        "failed_tests": 64,
+        "caught": true
+      },
+      {
+        "n": 4,
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "from": "return unclear ? null : rest;",
+        "to": "return rest;",
+        "failed_tests": 9,
+        "caught": true
+      },
+      {
+        "n": 5,
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "from": "if (whole.length > MAX_LENGTH) return { name: null, cut: false };",
+        "to": "",
+        "failed_tests": 1,
+        "caught": true,
+        "note": "not caught at first; a test was added"
+      },
+      {
+        "n": 6,
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "from": "OWN_FORMATS[register]?.test(text) || ",
+        "to": "",
+        "failed_tests": 1,
+        "caught": true
+      },
+      {
+        "n": 7,
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "from": " || MIXED_LETTERS_RE.test(text)",
+        "to": "",
+        "failed_tests": 8,
+        "caught": true
+      },
+      {
+        "n": 8,
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "from": "if (isNumberedCompany(text)) return { name: whole, cut: false };",
+        "to": "",
+        "failed_tests": 32,
+        "caught": true
+      },
+      {
+        "n": 9,
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "from": "names.size === 1 ?",
+        "to": "names.size >= 1 ?",
+        "failed_tests": 8,
+        "caught": true
+      },
+      {
+        "n": 10,
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "from": "if (isLegalForm(before[0]!) || ",
+        "to": "if (",
+        "failed_tests": 8,
+        "caught": true,
+        "note": "not caught at first; a test was added"
+      },
+      {
+        "n": 11,
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "from": "before.some(isLabel) || ",
+        "to": "",
+        "failed_tests": 33,
+        "caught": true
+      },
+      {
+        "n": 12,
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "from": "isPlace(before) || !before.some(isRealWord)",
+        "to": "false",
+        "failed_tests": 64,
+        "caught": true
+      },
+      {
+        "n": 13,
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "from": "if (form === \"AG\" && next !== undefined && !isLabel(next) && !isPlace([next])) return null;",
+        "to": "",
+        "failed_tests": 8,
+        "caught": true
+      },
+      {
+        "n": 14,
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "from": "(alone || form.includes(\".\"))",
+        "to": "true",
+        "failed_tests": 8,
+        "caught": true,
+        "note": "not caught at first; a test was added"
+      },
+      {
+        "n": 15,
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "from": "(alone || form.includes(\".\"))",
+        "to": "false",
+        "failed_tests": 24,
+        "caught": true
+      },
+      {
+        "n": 16,
+        "file": "src/capabilities/lib/register-identifiers.ts",
+        "from": "not (?:available|known|applicable|provided|specified|given)",
+        "to": "not available",
+        "failed_tests": 2,
+        "caught": true
+      },
+      {
+        "n": 17,
+        "file": "src/lib/solution-executor.ts",
+        "from": "if (inText !== null && !typedNumber) stepInput[nameGap!.field] = inText.name;",
+        "to": "",
+        "failed_tests": 9,
+        "caught": true
+      },
+      {
+        "n": 18,
+        "file": "src/lib/solution-executor.ts",
+        "from": "if (missingInput || noName) {",
+        "to": "if (missingInput) {",
+        "failed_tests": 92,
+        "caught": true
+      },
+      {
+        "n": 19,
+        "file": "src/lib/solution-executor.ts",
+        "from": "inText!.cut ? UNCONFIRMED_NAME_PART : UNCONFIRMED_NAME",
+        "to": "UNCONFIRMED_NAME",
+        "failed_tests": 8,
+        "caught": true
+      },
+      {
+        "n": 20,
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "from": "!isSuccessfulStepOutput(result);",
+        "to": "Boolean(result?.error || result?.skipped || result?.unavailable);",
+        "failed_tests": 8,
+        "caught": true
+      },
+      {
+        "n": 21,
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "from": "if (typeof result?.error === \"string\" && result.error !== \"\") {",
+        "to": "if (false) {",
+        "failed_tests": 2,
+        "caught": true
+      },
+      {
+        "n": 22,
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "from": "const kept = (model?.flags ?? []).filter(answers);",
+        "to": "const kept = (model?.flags ?? []);",
+        "failed_tests": 7,
+        "caught": true
+      },
+      {
+        "n": 23,
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "from": "const kept = (model?.flags ?? []).filter(answers);",
+        "to": "const kept: Flag[] = [];",
+        "failed_tests": 12,
+        "caught": true
+      },
+      {
+        "n": 24,
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "from": "ratedByModel(flag.source_check) < rank(flag));",
+        "to": "false);",
+        "failed_tests": 27,
+        "caught": true
+      },
+      {
+        "n": 25,
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "from": "model ? Math.max(Math.round(model.risk_score), scoreOf(model.risk_level)) : 0,",
+        "to": "0,",
+        "failed_tests": 12,
+        "caught": true
+      },
+      {
+        "n": 26,
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "from": "model ? Math.max(Math.round(model.risk_score), scoreOf(model.risk_level)) : 0,",
+        "to": "model ? Math.round(model.risk_score) : 0,",
+        "failed_tests": 3,
+        "caught": true
+      },
+      {
+        "n": 27,
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "from": "Math.max(foundScore, ...flags.map((flag) => scoreOf(flag.severity)), ",
+        "to": "Math.max(foundScore, ",
+        "failed_tests": 10,
+        "caught": true
+      },
+      {
+        "n": 28,
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "from": "answered === 0 ? 50 : 0",
+        "to": "0",
+        "failed_tests": 1,
+        "caught": true
+      },
+      {
+        "n": 29,
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "from": "!checks.some(([name, result]) => hadNoName(result) || (isNameCheck(name) && didNotRun(result))) &&",
+        "to": "",
+        "failed_tests": 14,
+        "caught": true
+      },
+      {
+        "n": 30,
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "from": "!model.flags.some((flag) => !answers(flag) && rank(flag) >= medium) &&",
+        "to": "",
+        "failed_tests": 2,
+        "caught": true
+      },
+      {
+        "n": 31,
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "from": "!added.some((flag) => rank(flag) >= medium && ratedByModel(flag.source_check) < rank(flag) - 1);",
+        "to": "true;",
+        "failed_tests": 4,
+        "caught": true
+      },
+      {
+        "n": 32,
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "from": "ratedByModel(flag.source_check) < rank(flag) - 1",
+        "to": "ratedByModel(flag.source_check) < rank(flag)",
+        "failed_tests": 1,
+        "caught": true
+      },
+      {
+        "n": 33,
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "from": "!flagged.has(check) && !didNotRun(checkResults[check])",
+        "to": "!didNotRun(checkResults[check])",
+        "failed_tests": 6,
+        "caught": true
+      },
+      {
+        "n": 34,
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "from": "!flagged.has(check) && !didNotRun(checkResults[check])",
+        "to": "!flagged.has(check)",
+        "failed_tests": 3,
+        "caught": true
+      },
+      {
+        "n": 35,
+        "file": "src/capabilities/risk-narrative-generate.ts",
+        "from": "clean.get(key(entry)) ?? allClean",
+        "to": "clean.get(key(entry)) ?? true",
+        "failed_tests": 2,
+        "caught": true
+      },
+      {
+        "n": 36,
+        "file": "src/lib/step-output.ts",
+        "from": "if (Object.keys(obj).length === 1 && typeof obj.error === \"string\") return false;",
+        "to": "if (typeof obj.error === \"string\") return false;",
+        "failed_tests": 8,
+        "caught": true
+      }
+    ]
+  }
+}
