@@ -282,13 +282,17 @@ describe("timezone-lookup, offsets and abbreviations", () => {
 
   it("gives every abbreviation the offset of a zone that uses it", async () => {
     expect(Object.keys(USED_IN).sort()).toEqual(Object.keys(FIXED_ABBREVIATIONS).sort());
+    const hoursIn = (zone: string, when: string) => {
+      const name = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "longOffset" }).formatToParts(new Date(when)).find((p) => p.type === "timeZoneName")!.value;
+      const [, sign, hours, minutes] = /^GMT(?:([+-])(\d{2}):(\d{2}))?$/.exec(name)!;
+      return sign ? Number(`${sign}1`) * (Number(hours) + Number(minutes) / 60) : 0;
+    };
     for (const [name, [zone, when]] of Object.entries(USED_IN)) {
-      at(when);
-      const [fixed, place] = [await lookup(name), await lookup(zone)];
-      expect([fixed.utc_offset_hours, fixed.is_dst], name).toEqual([place.utc_offset_hours, place.is_dst]);
+      const [hours, other] = [hoursIn(zone, when), hoursIn(zone, when === winter ? summer : winter)];
+      const out = await lookup(name);
+      expect([out.utc_offset_hours, out.is_dst], name).toEqual([hours, hours > other]);
       // An abbreviation of a place that changes its clocks says so.
-      const changes = (await Promise.all([winter, summer].map(async (now) => { at(now); return (await lookup(zone)).utc_offset_hours; })));
-      if (changes[0] !== changes[1] && name !== "GMT") expect(fixed.note, name).toContain("send a city for the time there");
+      if (hours !== other && name !== "GMT") expect(out.note, name).toContain("send a city for the time there");
     }
   });
 
