@@ -728,7 +728,7 @@ datasets:
     trigger: Quarterly
     as_of: 2026-12-24
     as_of_symbol: BANK_CODES_AS_OF
-    evidence: archive/receipts/2026-12-24-audit-bank-name-tables.json
+    evidence: archive/receipts/2026-12-24-audit-bank-code-37040044.json
     review_days: 100
     note: Do not copy from the Bundesbank, BSAB, Vocalink, BPFI or Betaalvereniging lists. Their terms do not allow it.
   - id: business-day-check-fri-sat-weekend
