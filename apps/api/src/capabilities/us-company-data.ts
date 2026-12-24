@@ -29,6 +29,7 @@ import { classifyNameMatch } from "../lib/company-name-match.js";
 import type { MatchConfidence } from "../lib/company-name-match.js";
 import { resolveByTicker, resolveByTitle, stripSecTitleAnnotation } from "../lib/sec-ticker-map.js";
 import { messageText } from "../lib/llm-response.js";
+import { registerIdentifier } from "./lib/register-record.js";
 
 // A ticker is normally 1-5 chars, but don't hard-fail longer ones — just try
 // the map and fall through on a miss. Deliberately NO case coercion: only
@@ -228,8 +229,8 @@ async function fetchCompany(cik: string): Promise<Record<string, unknown>> {
   ].filter(Boolean).join(", ");
 
   return {
-    company_name: data.name || "",
-    cik: data.cik || cik,
+    company_name: data.name || null,
+    cik: registerIdentifier(data.cik, "SEC EDGAR"),
     entity_type: data.entityType || null,
     sic: data.sic || null,
     sic_description: data.sicDescription || null,

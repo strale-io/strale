@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { registerIdentifier } from "./lib/register-record.js";
 
 /**
  * Singapore company data via the data.gov.sg CKAN datastore_search API.
@@ -134,7 +135,7 @@ registerCapability("singapore-company-data", async (input: CapabilityInput) => {
 
   const output = {
     entity_name: clean(record.entity_name),
-    uen: clean(record.uen) ?? record.uen,
+    uen: registerIdentifier(record.uen, "The Singapore company register (ACRA)"),
     entity_type: clean(record.entity_type_desc),
     status: clean(record.uen_status_desc),
     is_active: record.uen_status_desc === "Registered",

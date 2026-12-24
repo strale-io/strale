@@ -4,6 +4,7 @@ import { deriveVatDK } from "../lib/vat-derivation.js";
 import { firstString } from "./lib/input-aliases.js";
 import { assertSingleResultMatch } from "../lib/company-name-match.js";
 import { danishLegalSituation, statusFromSituation, whenClosed } from "./lib/registry-legal-situation.js";
+import { registerIdentifier } from "./lib/register-record.js";
 
 // CVR API — Danish Central Business Register
 // NOTE: cvrapi.dk free tier has aggressive quota limits that trigger QUOTA_EXCEEDED
@@ -75,6 +76,8 @@ async function fetchCompany(
     throw new Error(rawErr || `No Danish company found for query: ${JSON.stringify(query)}.`);
   }
 
+  const cvrNumber = registerIdentifier(data.vat, "The Danish business registry (cvrapi.dk)");
+
   const address = [data.address, [data.zipcode, data.city].filter(Boolean).join(" ")]
     .filter(Boolean)
     .join(", ");
@@ -87,8 +90,8 @@ async function fetchCompany(
   const situation = data.enddate ? whenClosed(found) : found;
 
   return {
-    company_name: data.name || "",
-    cvr_number: String(data.vat || ""),
+    company_name: data.name || null,
+    cvr_number: cvrNumber,
     business_type: data.companydesc || "",
     industry_code: data.industrycode?.toString() || null,
     industry_description: data.industrydesc || null,
@@ -101,7 +104,7 @@ async function fetchCompany(
     legal_situation_code: situation.code ?? null,
     legal_situation_description: situation.description,
     legal_situation_category: situation.category,
-    vat_number: deriveVatDK(String(data.vat || "")),
+    vat_number: deriveVatDK(cvrNumber),
   };
 }
 

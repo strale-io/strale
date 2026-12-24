@@ -23,7 +23,7 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  * record was looked up.
  *
  * Guards: only a step that has no gate yet, runs alone and runs first, so a
- * bundle somebody rebuilt since is left as it is and counted in the outcome.
+ * bundle somebody rebuilt since is left as it is and named in the outcome.
  * Bundles that are off sale are included: they are safe when they come back.
  *
  * Once only (startup_migration_ledger key and run policy "once"): a gate that is
@@ -73,10 +73,16 @@ export const BUNDLES_0198: readonly string[] = [
 export const REASON_0198 =
   "The company register gave us no company record, so the other checks were not run. You were not charged.";
 
+/** Bundles that take companies of any country but ask one register: the reason names it. */
+export const OWN_REASON_0198: Readonly<Record<string, string>> = {
+  "enhanced-due-diligence":
+    "This check looks up company numbers in the UK company register only. It gave us no company record, so the other checks were not run. You were not charged.",
+};
+
 /** Bundles whose register input may be left out: what the answer then says. */
 export const WITHOUT_INPUT_0198: Readonly<Record<string, string>> = {
   "enhanced-due-diligence":
-    "No company number was sent, so the company record was not looked up in the register. The other checks used the company name you sent.",
+    "No `company_number` was sent, so the company record was not looked up in the UK company register. The other checks used the company name you sent.",
 };
 
 /** Block label and startup_migration_ledger key. */
@@ -108,16 +114,18 @@ export async function runMigration0198_companyRecordGate(tx: MigrationExecutor):
   }
 
   // ::text first, so no driver encodes the JSON a second time.
+  const gate = sql`(
+    jsonb_build_object(
+      'field', f.value,
+      'equals', NULL,
+      'reason', coalesce(${JSON.stringify(OWN_REASON_0198)}::text::jsonb ->> s.slug, ${REASON_0198}::text)
+    ) || jsonb_strip_nulls(jsonb_build_object(
+      'without_input', ${JSON.stringify(WITHOUT_INPUT_0198)}::text::jsonb ->> s.slug
+    )))`;
   const gated = rowsOf(
     await tx.execute(sql`
       UPDATE solution_steps AS st
-         SET gate_condition = jsonb_build_object(
-               'field', f.value,
-               'equals', NULL,
-               'reason', ${REASON_0198}::text
-             ) || jsonb_strip_nulls(jsonb_build_object(
-               'without_input', ${JSON.stringify(WITHOUT_INPUT_0198)}::text::jsonb ->> s.slug
-             ))
+         SET gate_condition = ${gate}
         FROM solutions AS s, jsonb_each_text(${JSON.stringify(RECORD_FIELD_0198)}::text::jsonb) AS f
        WHERE st.solution_id = s.id
          AND s.slug IN (SELECT jsonb_array_elements_text(${JSON.stringify(BUNDLES_0198)}::text::jsonb))
@@ -133,7 +141,19 @@ export async function runMigration0198_companyRecordGate(tx: MigrationExecutor):
       RETURNING s.slug
     `),
   ).map((row) => String(row.slug));
-  const left = BUNDLES_0198.filter((slug) => !gated.includes(slug));
+  // A stop between the update and the ledger row leaves the gates in place, and
+  // the next boot finds nothing to write. That is not a bundle left alone.
+  const alreadyThere = rowsOf(
+    await tx.execute(sql`
+      SELECT s.slug
+        FROM solution_steps AS st
+        JOIN solutions AS s ON s.id = st.solution_id
+        JOIN jsonb_each_text(${JSON.stringify(RECORD_FIELD_0198)}::text::jsonb) AS f ON f.key = st.capability_slug
+       WHERE s.slug IN (SELECT jsonb_array_elements_text(${JSON.stringify(BUNDLES_0198)}::text::jsonb))
+         AND st.gate_condition = ${gate}
+    `),
+  ).map((row) => String(row.slug)).filter((slug) => !gated.includes(slug));
+  const left = BUNDLES_0198.filter((slug) => !gated.includes(slug) && !alreadyThere.includes(slug));
 
   await tx.execute(sql`
     INSERT INTO startup_migration_ledger (block, rows_affected)
@@ -145,6 +165,7 @@ export async function runMigration0198_companyRecordGate(tx: MigrationExecutor):
     block: BLOCK,
     outcome:
       `${gated.length} company check(s) now stop unbilled without a company record` +
+      (alreadyThere.length ? `; already has this gate: ${alreadyThere.length}` : "") +
       (left.length ? `; left alone (absent, or not as expected): ${left.join(", ")}` : ""),
     rows_affected: gated.length,
     duration_ms: Date.now() - startedAt,

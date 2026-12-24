@@ -55,7 +55,8 @@ describe("bundles that start with a company register", () => {
       expect(parseGateCondition(first.gateCondition), slug).toEqual({
         field: COMPANY_RECORD_FIELD[first.capabilitySlug],
         equals: null,
-        reason: NO_COMPANY_RECORD,
+        // This one takes companies of any country, so it names the register it asks.
+        reason: slug === "enhanced-due-diligence" ? expect.stringContaining("in the UK company register only") : NO_COMPANY_RECORD,
         without_input: withoutInput(first),
       });
       expect(first.parallelGroup, slug).toBeNull();

@@ -2,6 +2,7 @@ import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { pickByName as pickByNameShared } from "../lib/company-name-match.js";
 import { extractCompanyName } from "./lib/browserless-extract.js";
+import { registerIdentifier } from "./lib/register-record.js";
 
 // UK VAT validation is handled by vat-validate.ts (which routes GB → HMRC v2),
 // not by this Identity capability. Companies House (the source for this
@@ -162,8 +163,8 @@ async function fetchCompany(companyNumber: string): Promise<Record<string, unkno
   };
 
   return {
-    company_name: c.company_name || "",
-    company_number: c.company_number || companyNumber,
+    company_name: c.company_name || null,
+    company_number: registerIdentifier(c.company_number, "Companies House"),
     business_type: c.type || null,
     jurisdiction: c.jurisdiction || null,
     address,

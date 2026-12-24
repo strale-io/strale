@@ -1673,8 +1673,10 @@ export const SOLUTIONS: SolutionDef[] = [
         inputMap: { company_number: "$input.company_number" },
         gateCondition: {
           ...recordGate("company_number"),
+          reason:
+            "This check looks up company numbers in the UK company register only. It gave us no company record, so the other checks were not run. You were not charged.",
           without_input:
-            "No company number was sent, so the company record was not looked up in the register. The other checks used the company name you sent.",
+            "No `company_number` was sent, so the company record was not looked up in the UK company register. The other checks used the company name you sent.",
         },
       },
       {

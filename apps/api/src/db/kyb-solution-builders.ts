@@ -47,7 +47,9 @@ export const OFFICER_LIST_FIELD: Record<string, string> = {
  *
  * The gate reads the one identifier each register tool puts in every record it
  * returns. Not the company name: a real record can lack it, and that run must
- * still count. An identifier read as null means there is no record at all.
+ * still count. Null or blank means there is no record at all. So a register
+ * tool must take the identifier from the register's answer and never fill it in
+ * itself: see `registerIdentifier` in capabilities/lib/register-record.ts.
  * `company-record-gate.test.ts` holds each field against the tool's manifest.
  */
 export const COMPANY_RECORD_FIELD: Readonly<Record<string, string>> = {

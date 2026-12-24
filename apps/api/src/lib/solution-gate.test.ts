@@ -82,12 +82,16 @@ describe("gateTrips", () => {
     expect(gateTrips({ is_up: "false" }, gate)).toBe(false);
   });
 
-  it("a gate on null trips when the step gave no value, and on nothing else", () => {
+  it("a gate on null trips when the step gave no value or blank text, and on nothing else", () => {
     const record = { field: "org_number", equals: null };
     expect(gateTrips({ error: "The register is not answering." }, record)).toBe(true);
     expect(gateTrips({ skipped: true, reason: "All required inputs were not provided" }, record)).toBe(true);
     expect(gateTrips({ company_name: "Example AB", org_number: null }, record)).toBe(true);
-    for (const org_number of ["556703-7485", "", 0, false]) {
+    for (const org_number of ["", " ", "\n\t"]) {
+      expect(gateTrips({ company_name: "Example AB", org_number }, record)).toBe(true);
+    }
+    expect(gateTrips({ is_up: "" }, gate)).toBe(false);
+    for (const org_number of ["556703-7485", 0, false]) {
       expect(gateTrips({ company_name: null, org_number }, record)).toBe(false);
     }
   });

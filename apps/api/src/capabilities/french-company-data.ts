@@ -3,6 +3,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatFR } from "../lib/vat-derivation.js";
 import { pickByName as pickByNameShared } from "../lib/company-name-match.js";
 import { extractCompanyName } from "./lib/browserless-extract.js";
+import { registerIdentifier } from "./lib/register-record.js";
 
 // French company data via recherche-entreprises.api.gouv.fr — FREE, no auth
 const API = "https://recherche-entreprises.api.gouv.fr";
@@ -53,7 +54,7 @@ function shapeCompany(c: any): Record<string, unknown> {
 
   return {
     company_name: c.nom_complet || c.nom_raison_sociale || null,
-    siren: c.siren || null,
+    siren: registerIdentifier(c.siren, "The French company register"),
     siret: siege.siret || null,
     business_type: c.nature_juridique || null,
     address: siege.adresse || siege.geo_adresse || null,
@@ -63,7 +64,7 @@ function shapeCompany(c: any): Record<string, unknown> {
     creation_date: c.date_creation || null,
     employee_range: c.tranche_effectif_salarie || null,
     status: c.etat_administratif === "A" ? "active" : c.etat_administratif === "C" ? "closed" : c.etat_administratif || "unknown",
-    vat_number: c.siren ? deriveVatFR(c.siren) : null,
+    vat_number: deriveVatFR(c.siren),
     directors,
     directors_truncated: allDirectors.length > DIRECTORS_CAP,
     total_directors: allDirectors.length,

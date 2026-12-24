@@ -194,7 +194,11 @@ async function sell(b: Bundle, inputs: Record<string, unknown>) {
 const vendor = bundle("vendor-onboard");
 const dueDiligence = bundle("enhanced-due-diligence");
 const NO_NUMBER =
-  "No company number was sent, so the company record was not looked up in the register. The other checks used the company name you sent.";
+  "No `company_number` was sent, so the company record was not looked up in the UK company register. The other checks used the company name you sent.";
+/** The same words in both, but for the one that takes companies of any country and asks only the UK register. */
+const UK_ONLY =
+  "This check looks up company numbers in the UK company register only. It gave us no company record, so the other checks were not run. You were not charged.";
+const reasonOf = (b: Bundle) => (b === dueDiligence ? UK_ONLY : NO_COMPANY_RECORD);
 
 describe("a company check without a company record", { timeout: 300_000 }, () => {
   it("is charged on neither rail, whatever else the buyer sent, and runs no other check", async () => {
@@ -206,7 +210,7 @@ describe("a company check without a company record", { timeout: 300_000 }, () =>
         ran = [];
         const { wallet, x402 } = await sell(b, inputs(b));
         const others = ran.filter((slug) => !isRegister(slug));
-        if (wallet.spent || x402.settled || others.length || wallet.result.gated?.reason !== NO_COMPANY_RECORD) {
+        if (wallet.spent || x402.settled || others.length || wallet.result.gated?.reason !== reasonOf(b)) {
           wrong.push(`${b.slug}, ${label}: wallet ${wallet.spent}, x402 settled ${x402.settled}, also ran ${others.join(" ") || "nothing"}`);
         }
       }
@@ -293,7 +297,7 @@ describe("enhanced-due-diligence, where the company number is optional", { timeo
   ])("stops on %s, and costs nothing", async (_label, company_number) => {
     const { wallet, x402 } = await sell(dueDiligence, { ...named, company_number });
     expect(ran).toEqual(["uk-company-data", "uk-company-data"]);
-    expect(wallet).toMatchObject({ spent: 0, result: { status: "failed", gated: { reason: NO_COMPANY_RECORD, charged: false } } });
+    expect(wallet).toMatchObject({ spent: 0, result: { status: "failed", gated: { reason: UK_ONLY, charged: false } } });
     expect(x402).toMatchObject({ http: 502, settled: 0, body: { failure_class: "gate_tripped" } });
   });
 

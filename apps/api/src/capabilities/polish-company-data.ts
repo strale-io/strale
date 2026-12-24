@@ -2,6 +2,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatPL } from "../lib/vat-derivation.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
 import { polishLegalSituation, statusFromSituation, whenClosed } from "./lib/registry-legal-situation.js";
+import { registerIdentifier } from "./lib/register-record.js";
 
 // Polish company data via KRS API — FREE, no auth
 const KRS_API = "https://api-krs.ms.gov.pl/api/krs";
@@ -79,6 +80,9 @@ function parseKrsResponse(data: any, krsNumber: string, register: "P" | "S"): Re
     const current = nazwy.find((n: any) => !n.nrWpisuWykr) || nazwy[nazwy.length - 1];
     nazwa = current?.nazwa || (typeof current === "string" ? current : "") || "";
   }
+
+  // Every KRS extract names its entity; one without a name is not a record.
+  registerIdentifier(nazwa, "The Polish court register (KRS)");
 
   // Address — KRS nests address inside siedzibaIAdres
   const siedzibaIAdres = dzial1?.siedzibaIAdres || {};

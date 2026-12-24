@@ -515,11 +515,12 @@ export function markSkippedByGate(
   }
 }
 
-/** Does this step's output trip its gate? */
+/** Does this step's output trip its gate? A gate on null asks for a value: missing, null and blank text all trip it. */
 export function gateTrips(output: unknown, gate: GateCondition): boolean {
   if (!output || typeof output !== "object" || Array.isArray(output)) return false;
   const value = (output as Record<string, unknown>)[gate.field];
-  return (value ?? null) === gate.equals;
+  if (gate.equals === null) return value == null || (typeof value === "string" && value.trim() === "");
+  return value === gate.equals;
 }
 
 /**
