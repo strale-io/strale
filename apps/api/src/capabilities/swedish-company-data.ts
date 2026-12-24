@@ -36,27 +36,33 @@ function isSwedishNumber(digits: string): boolean {
 }
 
 /**
- * The ten digits a run of digits can stand for, the likeliest first. Twelve are
- * a century and the number or the number and 01, and 202100548901 can look like
- * both: after SE it is a VAT number, else the century is tried first.
+ * The number in a run of digits. Twelve digits are a century and the number, or
+ * the number and 01: 202100548901 is an authority's VAT number and not something
+ * from the year 2021. The hyphen before the last four or SE in front says which.
+ * Without them a run that can be both is refused: it would be a guess at a company.
  */
-function tenDigitReadings(digits: string, afterSE: boolean): string[] {
-  if (digits.length === 10) return [digits];
+function tenDigits(run: string, afterSE: boolean): string | null {
+  const digits = run.replace("-", "");
+  const hyphen = run.indexOf("-");
   const century = /^(?:16|18|19|20)/.test(digits);
   const vat = digits.endsWith("01");
-  if (digits.length === 14) return century && vat ? [digits.slice(2, 12)] : [];
-  const readings = [...(century ? [digits.slice(2)] : []), ...(vat ? [digits.slice(0, 10)] : [])];
-  return afterSE ? readings.reverse() : readings;
+  const readings = digits.length === 10
+    ? [digits]
+    : digits.length === 14
+      ? [century && vat ? digits.slice(2, 12) : ""]
+      : [vat && hyphen !== 8 ? digits.slice(0, 10) : "", century && hyphen !== 6 ? digits.slice(2) : ""];
+  const valid = readings.filter((reading) => reading && isSwedishNumber(reading));
+  return valid.length === 1 || afterSE ? valid[0] ?? null : null;
 }
 
 function readOrgNumber(raw: string): { orgnr10: string; formatted: string } | null {
-  const joined = raw.replace(/[\s-]/g, "");
   // Spaces and hyphens may stand anywhere when the number is all there is.
-  const text = /^(?:SE)?\d+$/i.test(joined) ? joined : raw;
-  for (const run of text.matchAll(DIGITS)) {
-    const afterSE = /\bSE[\s-]*$/i.test(text.slice(0, run.index));
-    const orgnr10 = tenDigitReadings(run[0].replace("-", ""), afterSE).find(isSwedishNumber);
-    if (orgnr10) return { orgnr10, formatted: `${orgnr10.slice(0, 6)}-${orgnr10.slice(6)}` };
+  const joined = raw.replace(/[\s-]/g, "");
+  for (const text of /^(?:SE)?\d+$/i.test(joined) ? [raw, joined] : [raw]) {
+    for (const run of text.matchAll(DIGITS)) {
+      const orgnr10 = tenDigits(run[0], /\bSE[\s:-]*$/i.test(text.slice(0, run.index)));
+      if (orgnr10) return { orgnr10, formatted: `${orgnr10.slice(0, 6)}-${orgnr10.slice(6)}` };
+    }
   }
   return null;
 }

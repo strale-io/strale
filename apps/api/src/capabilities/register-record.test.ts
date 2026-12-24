@@ -132,6 +132,19 @@ describe("a record with little more than its number", () => {
   });
 });
 
+describe("a record without any number", () => {
+  it.each([
+    ["canadian-company-data", [{ corporationNames: [{ CorporationName: { name: "Example Inc." } }], status: "Active" }]],
+    ["dutch-company-data", { success: true, data: [{ companyName: "Example B.V.", companyNumber: "" }] }],
+    ["italian-company-data", { success: true, data: [{ companyName: "Example S.p.A." }] }],
+    ["portuguese-company-data", { success: true, data: [{ companyName: "Example, S.A.", taxCode: " " }] }],
+  ])("%s does not fall back to the number the buyer typed", async (slug, answer) => {
+    const { output, error } = await lookUp(slug, answer);
+    expect(output).toBeUndefined();
+    expect(error).toContain("answered without a company record");
+  });
+});
+
 describe("registerIdentifier", () => {
   it("gives what the register sent, as text", () => {
     expect(registerIdentifier(" 12 ", "The register")).toBe("12");

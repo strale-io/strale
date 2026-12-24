@@ -52,9 +52,14 @@ process.env.X402_NETWORK = "base-sepolia";
 process.env.X402_WALLET_ADDRESS = "0x2222222222222222222222222222222222222222";
 
 const { getExecutor, registerCapability } = await import("../capabilities/index.js");
-await import("../capabilities/swedish-company-data.js");
-const swedishTool = getExecutor("swedish-company-data")!;
-const realSwedish = async (input: Record<string, unknown>) => (await swedishTool(input)).output;
+const REAL: Record<string, NonNullable<ReturnType<typeof getExecutor>>> = {};
+for (const slug of ["swedish", "au", "greek", "norwegian", "danish", "canadian"].map((c) => `${c}-company-data`)) {
+  await import(`../capabilities/${slug}.ts`);
+  REAL[slug] = getExecutor(slug)!;
+}
+const realTool = async (slug: string, input: Record<string, unknown>) => (await REAL[slug](input)).output;
+process.env.ABN_LOOKUP_GUID ??= "test";
+process.env.GEMI_API_KEY ??= "test";
 const { __resetX402CacheForTests, x402GatewayV2 } = await import("./x402-gateway-v2.js");
 const { solutionExecuteRoute } = await import("./solution-execute.js");
 
@@ -103,9 +108,10 @@ const down = (): never => {
 type Answer = Record<string, unknown>;
 let register: (slug: string, input: Answer) => Answer | Promise<Answer> = down;
 let ran: string[] = [];
-const network = vi.fn(async (): Promise<Response> => {
+const noNetwork = async (..._request: unknown[]): Promise<Response> => {
   throw new Error("no network in this test");
-});
+};
+const network = vi.fn(noNetwork);
 
 beforeAll(async () => {
   pg = await realSchemaDb();
@@ -161,7 +167,7 @@ beforeAll(async () => {
 beforeEach(() => {
   __resetX402CacheForTests();
   ran = [];
-  network.mockClear();
+  network.mockReset().mockImplementation(noNetwork);
   register = down;
 });
 
@@ -249,13 +255,57 @@ describe("a company check without a company record", { timeout: 300_000 }, () =>
     ["a Polish ten-digit number", "5260001246"],
     ["a mistyped number", "556012-5791"],
   ])("vendor-onboard refuses %s before any call, with the real Swedish tool", async (_label, org_number) => {
-    register = (_slug, input) => realSwedish(input);
+    register = realTool;
     const { wallet, x402 } = await sell(vendor, { company_name: "Example AS", org_number });
     expect(network).not.toHaveBeenCalled();
     expect(ran).toEqual(["swedish-company-data", "swedish-company-data"]);
     expect(wallet).toMatchObject({ spent: 0, result: { gated: { charged: false }, details: { retryable: false } } });
     expect(wallet.result.errors![0]).toContain("is not a valid Swedish organisationsnummer");
     expect(x402).toMatchObject({ http: 502, settled: 0, body: { details: { retryable: false } } });
+  });
+});
+
+describe("a register that answers without a company record", { timeout: 300_000 }, () => {
+  it.each([
+    ["an empty text", ""],
+    ["a blank text", " \n"],
+  ])("is charged on neither rail when the identifier is %s and the status says active", async (_label, blank) => {
+    register = (slug) => ({ company_name: "Unknown", status: "active", [COMPANY_RECORD_FIELD[slug]]: blank });
+    const wrong: string[] = [];
+    for (const b of BUNDLES) {
+      ran = [];
+      const { wallet, x402 } = await sell(b, VARIANTS[1][1](b));
+      const others = ran.filter((slug) => !isRegister(slug));
+      if (wallet.spent || x402.settled || others.length || wallet.result.gated?.charged !== false) {
+        wrong.push(`${b.slug}: wallet ${wallet.spent}, x402 settled ${x402.settled}, also ran ${others.join(" ") || "nothing"}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  const MAINTENANCE = { message: "The service is closed for maintenance." };
+  const real = BUNDLES.filter((b) => firstStep(b).capabilitySlug !== "swedish-company-data" && firstStep(b).capabilitySlug in REAL);
+  it.each([
+    ["{}", {}],
+    ["[]", []],
+    ["a maintenance message", MAINTENANCE],
+  ])("is charged on neither rail when the real tool gets HTTP 200 with %s", async (_label, record) => {
+    // The Canadian register wraps its records in a list, the Australian one answers in XML.
+    network.mockImplementation(async (...request: unknown[]) =>
+      String(request[0]).includes("abr.business.gov.au")
+        ? new Response("<response><businessEntity201408></businessEntity201408></response>")
+        : Response.json(String(request[0]).includes("ised-isde") ? [record] : record));
+    register = realTool;
+    expect(new Set(real.map((b) => firstStep(b).capabilitySlug)).size).toBe(5);
+    const wrong: string[] = [];
+    for (const b of real) {
+      network.mockClear();
+      const { wallet, x402 } = await sell(b, VARIANTS[1][1](b));
+      if (wallet.spent || x402.settled || !network.mock.calls.length || !wallet.result.gated) {
+        wrong.push(`${b.slug}: wallet ${wallet.spent}, x402 settled ${x402.settled}, ${JSON.stringify(wallet.result.errors)}`);
+      }
+    }
+    expect(wrong).toEqual([]);
   });
 });
 
