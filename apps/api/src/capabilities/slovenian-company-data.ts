@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { registerNumberFrom } from "../lib/register-number.js";
 
 /**
  * Slovenian company data via the data.gov.si CKAN datastore API.
@@ -24,17 +25,16 @@ const SI_RESOURCE_ID = "beb70929-3d0d-41c6-9af2-25d525d906d3";
 // Matična številka: 7 digits identify the entity; an optional 3-digit
 // suffix identifies the establishment (000 = main entity, 001-999 =
 // branches). The published dataset uses the 10-digit form throughout.
-const REG_RE = /^\d{10}$/;
 
 function findReg(input: string): string | null {
-  const cleaned = input.replace(/[\s.-]/g, "");
-  if (REG_RE.test(cleaned)) return cleaned;
-  // Accept the bare 7-digit form by appending the main-entity suffix.
-  if (/^\d{7}$/.test(cleaned)) return `${cleaned}000`;
-  const tenDigit = input.match(/\d{10}/);
-  if (tenDigit) return tenDigit[0];
-  const sevenDigit = input.match(/\b\d{7}\b/);
-  return sevenDigit ? `${sevenDigit[0]}000` : null;
+  const digits = registerNumberFrom(
+    input,
+    { lengths: [7, 10] },
+    "reg_number",
+    "a Slovenian matična številka (7 or 10 digits)",
+  );
+  // The bare 7-digit form gets the main-entity suffix.
+  return digits?.length === 7 ? `${digits}000` : digits;
 }
 
 interface SiRecord {

@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { registerNumberFrom } from "../lib/register-number.js";
 import { deriveVatPL } from "../lib/vat-derivation.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
 import { polishLegalSituation, statusFromSituation, whenClosed } from "./lib/registry-legal-situation.js";
@@ -7,13 +8,9 @@ import { polishLegalSituation, statusFromSituation, whenClosed } from "./lib/reg
 const KRS_API = "https://api-krs.ms.gov.pl/api/krs";
 
 // KRS number: 10 digits (zero-padded)
-const KRS_RE = /^\d{10}$/;
 
 function findKrs(input: string): string | null {
-  const cleaned = input.replace(/[\s.-]/g, "");
-  if (KRS_RE.test(cleaned)) return cleaned;
-  const match = input.match(/\d{10}/);
-  return match ? match[0] : null;
+  return registerNumberFrom(input, { lengths: [10], labels: ["KRS"] }, "krs_number", "a Polish KRS number (10 digits)", false);
 }
 
 /*

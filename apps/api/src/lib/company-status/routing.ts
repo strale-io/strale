@@ -20,6 +20,8 @@
  */
 
 import { normalizeIco, isValidIcoChecksum } from "../cz-validation.js";
+import { hasOtherNumberShape } from "../register-number.js";
+import { readUkCompanyNumber } from "../uk-company-number.js";
 
 export interface InsolvencySource {
   /**
@@ -60,7 +62,7 @@ const digits = (raw: string): string => raw.replace(/[\s.\-/]/g, "");
 function exactDigits(n: number): (raw: string) => string | null {
   return (raw) => {
     const d = digits(raw);
-    return new RegExp(`^\\d{${n}}$`).test(d) ? d : null;
+    return new RegExp(`^\\d{${n}}$`).test(d) && !hasOtherNumberShape(raw) ? d : null;
   };
 }
 
@@ -119,9 +121,9 @@ export const COUNTRY_ROUTES: readonly CountryRoute[] = [
     registry: { slug: "uk-company-data", name: "Companies House (UK Government)", input_field: "company_number" },
     identifier_help: "a Companies House number: 8 characters, e.g. 00445790 or SC123456",
     normalise_identifier: (raw) => {
-      // Same shape as uk-company-data.ts COMPANY_NUMBER_RE.
-      const cleaned = raw.replace(/[\s.-]/g, "").toUpperCase();
-      return /^(SC|NI|OC|SO|NC|R|IP|SP|RS|NO|NP)?\d{6,8}$/.test(cleaned) ? cleaned.padStart(8, "0") : null;
+      // The identifier alone, so not a number inside a sentence.
+      const reading = raw.replace(/[^\p{L}\d]/gu, "").length <= 8 ? readUkCompanyNumber(raw) : null;
+      return reading?.kind === "number" ? reading.value : null;
     },
     insolvency: { kind: "separate", slug: "insolvency-check", name: "Companies House insolvency register" },
   },

@@ -1,0 +1,145 @@
+/**
+ * Reads a UK Companies House number, and refuses digits that are not one.
+ *
+ * Shared by every tool that turns caller input into a Companies House number.
+ */
+import { inputRefusal } from "./capability-refusal.js";
+import { digitClusters, hasOtherLabel, normaliseSeparators, quoteFound, type NumberReading } from "./register-number.js";
+
+/**
+ * Two-letter prefixes, each followed by six digits. From Companies House's own
+ * "Uniform Resource Identifiers (URI) Customer Guide", section "List of Company
+ * Numbers and Prefixes":
+ * https://assets.publishing.service.gov.uk/media/5d08c0f340f0b6094a379078/uniformResourceIdentifiersCustomerGuide.pdf
+ *
+ * The second line is newer than that guide. Those prefixes were read on the
+ * register itself (find-and-update.company-information.service.gov.uk,
+ * 2026-12-24): charitable incorporated organisations, overseas entities,
+ * further education corporations, protected cell companies, registered societies.
+ */
+export const UK_NUMBER_PREFIXES = [
+  "AC", "ZC", "FC", "GE", "LP", "OC", "SE", "SA", "SZ", "SF", "GS", "SL", "SO", "SC", "ES", "NA", "NZ", "NF", "GN",
+  "NL", "NC", "R0", "NI", "EN", "IP", "SP", "IC", "SI", "NP", "NV", "RC", "SR", "NR", "NO",
+  "CE", "CS", "OE", "FE", "PC", "RS",
+] as const;
+
+/** Prefixes that are also a legal form or a word: "Example SE 123456" does not say which is meant. */
+const PREFIXES_THAT_ARE_WORDS = new Set(["SE", "SA", "LP", "NO", "NV"]);
+
+const P = UK_NUMBER_PREFIXES.join("|");
+/** Older registered societies end in a letter instead of a sixth digit, e.g. "IP12345R". */
+const TAIL = "\\d{6}|\\d{5}[A-Z]";
+const WHOLE_PREFIXED_RE = new RegExp(`^(${P})([ .-]?)(${TAIL}|\\d{3} \\d{3})$`, "i");
+const GLUED_IN_TEXT_RE = new RegExp(`(?<![\\p{L}\\d])(?:${P})(?:${TAIL})(?![\\p{L}\\d]|[ .\\-/]\\d)`, "iu");
+const SPACED_IN_TEXT_RE = new RegExp(`(?<![\\p{L}\\d])(${P}) (${TAIL})(?![\\p{L}\\d]|[ .\\-/]\\d)`, "u");
+const SPACED_PREFIX_BEFORE_RE = new RegExp(`(?<![\\p{L}\\d])(${P}) $`, "u");
+
+/** Written against an 8-digit number without being part of it: "GB00445790". */
+const GLUED_LABEL_RE = /^(?:GB|UK|CRN|COH|NO|NR|NUMBER)$/i;
+/** Ways of spacing out eight digits. Not 2-2-2-2: that is how Danish numbers and phone numbers are written. */
+const SPACED_SHAPES = new Set(["4-4", "2-3-3", "2-6"]);
+
+export function readUkCompanyNumber(value: string): NumberReading {
+  const text = normaliseSeparators(value);
+
+  const whole = text.match(WHOLE_PREFIXED_RE);
+  // "No. 445790" and "No 445790" say "number"; "NO445790" carries the prefix.
+  const isTheWordNo = whole?.[1].toUpperCase() === "NO" && whole[2] !== "" && (whole[1] !== "NO" || whole[2] === ".");
+  if (whole && !isTheWordNo) return { kind: "number", value: `${whole[1]}${whole[3].replace(/ /g, "")}`.toUpperCase() };
+
+  if (/^\d+(?:[\s.\-/]+\d+)*$/.test(text)) {
+    const digits = text.replace(/\D/g, "");
+    const spaced = /^[\d ]+$/.test(text) && SPACED_SHAPES.has(text.split(/ +/).map((r) => r.length).join("-"));
+    if (/^\d{6,8}$/.test(text) || spaced) return { kind: "number", value: digits.padStart(8, "0") };
+    // A few digits alone can be a company name ("3663"); six or more are a number.
+    return digits.length >= 6 ? { kind: "not_ours", found: text } : { kind: "none" };
+  }
+  // A UK VAT number: GB or XI and nine digits or more, however it is spaced.
+  if (/^(?:GB|XI)[ -]?\d/i.test(text) && /^\D{2}[\d -]+$/.test(text) && text.replace(/\D/g, "").length >= 9) {
+    return { kind: "not_ours", found: text };
+  }
+
+  const glued = text.match(GLUED_IN_TEXT_RE);
+  if (glued) return { kind: "number", value: glued[0].toUpperCase() };
+  const spacedPrefix = text.match(SPACED_IN_TEXT_RE);
+  if (spacedPrefix && !PREFIXES_THAT_ARE_WORDS.has(spacedPrefix[1])) {
+    return { kind: "number", value: `${spacedPrefix[1]}${spacedPrefix[2]}` };
+  }
+
+  let short: string | null = null;
+  let notOurs: string | null = null;
+  for (const c of digitClusters(text)) {
+    if (c.isAmount || c.longestRun < 6) continue;
+    const word = c.before.match(SPACED_PREFIX_BEFORE_RE)?.[1];
+    const prefix = word === "NO" ? undefined : word; // "COMPANY NO 445790"
+    const unclearPrefix =
+      prefix !== undefined && !(PREFIXES_THAT_ARE_WORDS.has(prefix) && c.digits.length === 8);
+    const standsAlone =
+      !c.shape.includes("-") && !c.gluedAfter && !unclearPrefix && !hasOtherLabel(c.before) &&
+      (c.gluedBefore === "" || (c.digits.length === 8 && GLUED_LABEL_RE.test(c.gluedBefore)));
+    // A number written in full wins over one that needs leading zeros.
+    if (standsAlone && c.digits.length === 8) return { kind: "number", value: c.digits };
+    if (standsAlone && c.digits.length < 8) short ??= c.digits.padStart(8, "0");
+    else notOurs ??= `${prefix ? `${prefix} ` : ""}${c.gluedBefore}${c.text}${c.gluedAfter}`;
+  }
+  if (short) return { kind: "number", value: short };
+  return notOurs ? { kind: "not_ours", found: notOurs } : { kind: "none" };
+}
+
+const UK_NAMES = new Set([
+  "GB", "GBR", "UK", "UNITED KINGDOM", "GREAT BRITAIN", "BRITAIN", "ENGLAND", "WALES", "SCOTLAND", "NORTHERN IRELAND",
+  "ENGLAND-WALES", "ENGLAND AND WALES",
+]);
+
+/** The country sent with the number, when it names another country than the UK. */
+function otherCountry(input: Record<string, unknown>): string | null {
+  for (const field of ["country_code", "country", "jurisdiction"]) {
+    const raw = input[field];
+    if (typeof raw !== "string" || !raw.trim()) continue;
+    const name = raw.trim().toUpperCase();
+    if (UK_NAMES.has(name) || /^GB-/.test(name)) continue;
+    if (/^[A-Z]{2,3}(?:-[A-Z0-9]{1,3})?$/.test(name) || countryNames().has(name)) return raw.trim();
+  }
+  return null;
+}
+
+let namesCache: Set<string> | null = null;
+function countryNames(): Set<string> {
+  if (namesCache) return namesCache;
+  const display = new Intl.DisplayNames(["en"], { type: "region", fallback: "none" });
+  const letters = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+  namesCache = new Set(letters.flatMap((a) => letters.map((b) => display.of(a + b)?.toUpperCase() ?? "")).filter(Boolean));
+  return namesCache;
+}
+
+const FIX =
+  "Send 'company_number' as a UK Companies House number (8 digits, or a two-letter prefix and 6 digits), or 'company_name' as a UK company name.";
+
+/**
+ * The Companies House number in `raw`, or null when `raw` holds none and is to
+ * be read as a company name. Refuses, before any call, digits that are not a UK
+ * number.
+ *
+ * Eight digits alone do not say which register they come from: Danish, Estonian
+ * and Dutch numbers look the same. Only a country sent alongside can tell, so a
+ * plain number sent with another country is refused. A prefixed number is not:
+ * overseas companies are on the UK register too, under FC and OE.
+ */
+export function ukCompanyNumberFrom(raw: string, input: Record<string, unknown>): string | null {
+  const reading = readUkCompanyNumber(raw);
+  if (reading.kind === "not_ours") {
+    throw inputRefusal(
+      `'company_number' must be a UK company number, and "${quoteFound(reading.found)}" is not one. Only UK company numbers work here: 8 digits, or a two-letter prefix and 6 digits.`,
+      "company_number", FIX,
+    );
+  }
+  if (reading.kind === "none") return null;
+  const country = /^\d/.test(reading.value) ? otherCountry(input) : null;
+  if (country) {
+    throw inputRefusal(
+      `'company_number' must be a UK company number, but it was sent with the country "${quoteFound(country)}". Only UK company numbers work here.`,
+      "company_number", FIX,
+    );
+  }
+  return reading.value;
+}

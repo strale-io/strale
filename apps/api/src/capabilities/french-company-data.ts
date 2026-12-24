@@ -1,5 +1,6 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { registerNumberFrom } from "../lib/register-number.js";
 import { deriveVatFR } from "../lib/vat-derivation.js";
 import { pickByName as pickByNameShared } from "../lib/company-name-match.js";
 import { extractCompanyName } from "./lib/browserless-extract.js";
@@ -8,8 +9,6 @@ import { extractCompanyName } from "./lib/browserless-extract.js";
 const API = "https://recherche-entreprises.api.gouv.fr";
 
 // SIREN: 9 digits; SIRET: 14 digits
-const SIREN_RE = /^\d{9}$/;
-const SIRET_RE = /^\d{14}$/;
 
 // Cap directors at 50. Typical major French entities have 15-20 directors;
 // the prior cap of 3 was empirically too aggressive (audit:
@@ -19,11 +18,16 @@ const SIRET_RE = /^\d{14}$/;
 const DIRECTORS_CAP = 50;
 
 function findSiren(input: string): string | null {
-  const cleaned = input.replace(/[\s.-]/g, "");
-  if (SIREN_RE.test(cleaned)) return cleaned;
-  if (SIRET_RE.test(cleaned)) return cleaned.slice(0, 9);
-  const match = input.match(/\d{9}/);
-  return match && SIREN_RE.test(match[0]) ? match[0] : null;
+  // A French VAT number is FR, two key characters and the SIREN.
+  const vat = input.replace(/[\s.-]/g, "").match(/^FR[0-9A-Z]{2}(\d{9})$/i);
+  if (vat) return vat[1];
+  const digits = registerNumberFrom(
+    input,
+    { lengths: [9, 14], labels: ["SIREN", "SIRET", "FR"] },
+    "siren",
+    "a 9-digit SIREN or 14-digit SIRET",
+  );
+  return digits && digits.slice(0, 9);
 }
 
 

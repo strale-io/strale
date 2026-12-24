@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { registerNumberFrom } from "../lib/register-number.js";
 import { logWarn } from "../lib/log.js";
 import {
   CLASSIFIER_SNAPSHOT_FETCHED_AT,
@@ -27,7 +28,6 @@ const FORMA_MODEL = `${SPINTA_BASE}/formos_statusai/Forma/:format/json`;
 const STATUSAS_MODEL = `${SPINTA_BASE}/formos_statusai/Statusas/:format/json`;
 
 // LT entity registration code: 7-9 digits (modern codes are 9 digits).
-const JA_KODAS_RE = /^\d{7,9}$/;
 
 interface JaRecord {
   _id: string;
@@ -169,10 +169,8 @@ async function lookupByName(name: string): Promise<JaRecord> {
 }
 
 function findCode(input: string): string | null {
-  const cleaned = input.replace(/[\s.-]/g, "");
-  if (JA_KODAS_RE.test(cleaned)) return cleaned;
-  const match = input.match(/\d{7,9}/);
-  return match && JA_KODAS_RE.test(match[0]) ? match[0] : null;
+  // A Lithuanian VAT number is LT and other digits than the company code, so LT is not accepted.
+  return registerNumberFrom(input, { lengths: [7, 8, 9] }, "company_code", "a Lithuanian company code (7-9 digits)");
 }
 
 function clean(s: string | null | undefined): string | null {
