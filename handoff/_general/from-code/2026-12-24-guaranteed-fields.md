@@ -13,7 +13,7 @@ A missing field that the manifest guarantees raises the "guaranteed output field
 | `email-reputation-score` | not an address | `domain`, `provider_type` absent | null |
 | `eori-validate` | wrong format | trader fields absent; `country_code` the first two characters, letters or not | null; `country_code` null unless it starts with two letters |
 | `incoterms-explain` | unknown term | billed answer with `error` and the list of codes | refused, unbilled; the refusal lists the codes |
-| `phone-normalize` | not a number | all but `valid` absent | null |
+| `phone-normalize`, `phone-validate` | text that cannot be read as a number, or a local number without its country | billed `valid: false` | refused, unbilled |
 | `phone-type-detect` | text that cannot be read as a number | billed answer with every flag false | refused, unbilled |
 | `phone-type-detect` | type not known | `is_mobile` and the others false | null |
 | `vat-format-validate` | no country prefix | country and `format_valid` absent | country null, `format_valid` false |
@@ -47,3 +47,13 @@ After review round 1:
 - Before `flight-status` is ever sold: its old example, just an airline's name, may still be stored in the production database. The startup sync keeps a stored example when the manifest declares none (`withRuntimeExample`, `apps/api/src/lib/capability-field-authority.ts`). Check `output_schema.example` and replace it.
 - `claude/wrong-facts-1` changes `credit-score-band` too and gives 739.5 the lower band. After a merge the refusal here comes first, so 739.5 is refused. `vat-format-validate.ts` and `manifest-consistency-allowlist.txt` conflict with that branch.
 - Evidence: `archive/receipts/2026-12-24-test-run-guaranteed-fields-r2-before.json` (source and package of 6b6eed12: 12 of 55 fail) and `archive/receipts/2026-12-24-test-run-guaranteed-fields-r2.json` (0 of 630). Two planted faults, both caught.
+
+After review round 2:
+
+- The three phone tools read the number in one place, `readPhoneNumber` in `apps/api/src/capabilities/lib/phone-number.ts`. `0701234567` without a country is a real mobile once SE is known, so "not valid" was a guess: the call is now refused, unbilled, and says to add the country calling code or the country. When the country given is not one the library knows (`UK`, `Sweden`), the refusal names that field. A number that was read and is not valid is still a billed `valid: false`.
+- Bundles `contact-verify` and `hr-candidate-screen` run `phone-validate`. For such a number that step now fails, the run reads "partial" and is charged as long as another step gives an answer, and the step's error says what to send. The advice also mentions `country_code`, which these two bundles do not take; the country calling code works in both.
+- `phone-validate`'s schema now names every field of its answer, and allows null for the country of a number that has none, such as `+80012345678`.
+- `age-verify` refuses an unreadable `reference_date` as an input error, so the caller is not told to retry.
+- Known-answer tests, health inputs and bundle examples all use numbers with a calling code, so none relied on the old answer. The website's example for `phone-validate` shows `phone_type: "mobile"`; the tool answers `MOBILE`. Not changed here.
+- The comparison of old and new answers over the review's inputs was not finished in this session.
+- Evidence: `archive/receipts/2026-12-24-test-run-guaranteed-fields-r3-before.json` (source of e99d44c5: 17 of 79 fail) and `archive/receipts/2026-12-24-test-run-guaranteed-fields-r3.json` (0 of 715). Three planted faults, all caught.
