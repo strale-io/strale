@@ -1,4 +1,5 @@
-import { CapabilityRefusalError } from "../lib/capability-refusal.js";
+import { BANK_NOT_LISTED_PREFIX, CapabilityRefusalError } from "../lib/capability-refusal.js";
+import { GLEIF_BIC_LEI_CREDIT } from "../lib/gleif-bic-lei.js";
 import { ALL_ISO_IDENTIFIERS } from "./lib/iso-3166.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
@@ -10,13 +11,6 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 // Every row was checked on the date below against the GLEIF BIC-to-LEI file of
 // 27 November 2026 and the LEI record it points to. PBNKDEFF and BFSWDE33 are
 // not in that file; postbank.de and sozialbank.de state them.
-//
-// SWIFT © and database rights November 2026. All rights reserved. This Mapping
-// Table has been developed by SWIFT. Any use of the Mapping Table, in whole or
-// in part, is subject to the BIC/LEI Mapping Table License Agreement as
-// published with the Mapping Table available on GLEIF's website. The Mapping
-// Table is updated monthly. For the latest BIC information and updates, always
-// refer to www.swift.com/bic .
 export const KNOWN_BICS_AS_OF = "2026-12-24";
 
 export const KNOWN_BICS: Readonly<Record<string, string>> = {
@@ -43,6 +37,8 @@ export const KNOWN_BICS: Readonly<Record<string, string>> = {
   // From the bank's own website
   BFSWDE33: "SozialBank", PBNKDEFF: "Postbank",
 };
+
+const NOT_FROM_GLEIF = new Set(["BFSWDE33", "PBNKDEFF"]);
 
 const ISO_COUNTRIES: Record<string, string> = {
   AF:"Afghanistan",AL:"Albania",DZ:"Algeria",AD:"Andorra",AO:"Angola",
@@ -109,7 +105,7 @@ registerCapability("bank-bic-lookup", async (input: CapabilityInput) => {
   // tool's own failure count on the paths that keep only the message.
   if (!bankName) {
     throw new CapabilityRefusalError(
-      `Bank not found in our list for BIC ${raw}. The BIC itself is valid in form: bank code ${bankCode}, country ${country}, ${isHeadOffice ? "head office" : `branch ${branchCode}`}. That does not confirm it is registered or active.`,
+      `${BANK_NOT_LISTED_PREFIX} for BIC ${raw}. The BIC itself is valid in form: bank code ${bankCode}, country ${country}, ${isHeadOffice ? "head office" : `branch ${branchCode}`}. That does not confirm it is registered or active.`,
       {
         field: "bic",
         fix: "Do not retry the same BIC. Our list holds a limited set of large banks, matched on the first 8 characters or on bank and country together.",
@@ -124,6 +120,6 @@ registerCapability("bank-bic-lookup", async (input: CapabilityInput) => {
       location_code: locationCode, branch_code: branchCode,
       bank_name: bankName, country, is_head_office: isHeadOffice,
     },
-    provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
+    provenance: { source: "algorithmic", fetched_at: new Date().toISOString(), ...(NOT_FROM_GLEIF.has(raw.slice(0, 8)) ? {} : GLEIF_BIC_LEI_CREDIT) },
   };
 });

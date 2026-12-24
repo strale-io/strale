@@ -24,6 +24,7 @@
  */
 import { isAccessPolicyRefusal, SITE_BLOCK_MARKER } from "./tos-blocklist.js";
 import {
+  BANK_NOT_LISTED_PREFIX,
   CALLER_FIELD_REFUSAL_SOURCE,
   isRefusalMessage,
 } from "./capability-refusal.js";
@@ -402,6 +403,9 @@ export function classifyTransactionFailure(error: string | null | undefined): Tr
   // embeds suite metadata and timestamps that must never be pattern-matched
   // as though they were a capability's error text.
   if (FIXTURE_STALE_RE.test(msg)) return "config";
+  // iban-to-bank / bank-bic-lookup refusals repeat the caller's bank code or
+  // BIC. "bank code 429" is a bank, not a rate limit.
+  if (msg.startsWith(BANK_NOT_LISTED_PREFIX)) return "caller_input";
   if (OWN_AI_ACCOUNT_RE.test(msg)) return "own_account";
   if (CONFIG_ENV_RE.test(msg) || CONFIG_PHRASE_RE.test(msg)) return "config";
   // Before timeout/upstream/caller: these messages quote raw third-party text

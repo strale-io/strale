@@ -72,18 +72,3 @@ docs/company/drafts/distribution/06-third-party-fixes/activepieces/packages/piec
 # The widely published example IBAN for Sweden (IBAN calculators and format
 # guides show it as the country's sample). Not a real account.
 manifests/iban-to-bank.yaml|SE4550000000058398257466
-
-# Receipts that list the inputs or test titles of the bank-name checks (2026-12-24).
-# Every value is a published example IBAN that the repo's seeds and test
-# generators already use, not a real account. Receipts cannot be edited, so the
-# values stay; later receipts of the same checks mask them.
-archive/receipts/2026-12-24-audit-bank-code-37040044.json|DE89370400440532013000
-archive/receipts/2026-12-24-audit-bank-code-37040044.json|GB29NWBK60161331926819
-archive/receipts/2026-12-24-audit-bank-code-37040044.json|SE4550000000058398257466
-archive/receipts/2026-12-24-audit-bank-code-37040044.json|SE3550000000054910000003
-archive/receipts/2026-12-24-audit-bank-code-37040044.json|GB82WEST12345698765432
-archive/receipts/2026-12-24-audit-bank-code-37040044.json|DK5000400440116243
-archive/receipts/2026-12-24-test-run-bank-name-corrections-2.json|DE89370400440532013000
-archive/receipts/2026-12-24-test-run-bank-name-corrections-2.json|GB29NWBK60161331926819
-archive/receipts/2026-12-24-test-run-bank-name-corrections-2-old-code.json|DE89370400440532013000
-archive/receipts/2026-12-24-test-run-bank-name-corrections-2-old-code.json|GB29NWBK60161331926819

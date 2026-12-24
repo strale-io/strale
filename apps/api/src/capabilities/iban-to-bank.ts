@@ -1,4 +1,5 @@
-import { CapabilityRefusalError } from "../lib/capability-refusal.js";
+import { BANK_NOT_LISTED_PREFIX, CapabilityRefusalError } from "../lib/capability-refusal.js";
+import { GLEIF_BIC_LEI_CREDIT } from "../lib/gleif-bic-lei.js";
 import { IBAN_LENGTHS, ibanBankCode } from "../lib/iban-registry.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
@@ -23,10 +24,9 @@ const COUNTRY_NAMES: Record<string, string> = {
 // the date below:
 // - DE Commerzbank: two of its own accounts, on commerzbank.de (prepaid card
 //   page and Kulturstiftung Dresden page). Commerzbank's own pages do not show
-//   37040044, the code in the best-known German example IBAN. Four customers'
-//   pages do, each naming Commerzbank with an IBAN that has this code: the
-//   imprint of lifta.de, sc-janus.de/spenden, lieferlokal.de/bankverbindung
-//   and an agency contract on traveltrex.com. ING: ing.de/impressum. Postbank:
+//   37040044, the code in the best-known German example IBAN. Four account
+//   holders' own published pages do, each naming Commerzbank with an IBAN that
+//   has this code. ING: ing.de/impressum. Postbank:
 //   the Postbank Köln account in the Deutsche Bank Immobilien imprint on
 //   postbank.de. SozialBank: sozialbank.de, "Zentrale Köln".
 // - SE Nordea: example IBAN on nordea.com, "Cross-border payments". SEB:
@@ -34,8 +34,7 @@ const COUNTRY_NAMES: Record<string, string> = {
 //   developer.handelsbanken.com. Swedbank: example IBAN on swedbank.se, "IBAN,
 //   BIC & SWIFT", which says the savings banks share it.
 // - GB and NL: the code is the first four letters of the bank's BIC. The BIC
-//   and its owner are in the GLEIF BIC-to-LEI file of 27 November 2026 (its
-//   notice is in bank-bic-lookup.ts).
+//   and its owner are in the GLEIF BIC-to-LEI file of 27 November 2026.
 //
 // Do not add rows from the Bundesbank, BSAB, Vocalink, BPFI or
 // Betaalvereniging lists: their terms do not allow it.
@@ -107,14 +106,15 @@ registerCapability("iban-to-bank", async (input: CapabilityInput) => {
   const countryName = COUNTRY_NAMES[countryCode] ?? countryCode;
   const bankCode = ibanBankCode(countryCode, iban.slice(4));
   const countryBanks = BANK_CODES[countryCode] ?? {};
-  const bankInfo = bankCode && Object.hasOwn(countryBanks, bankCode) ? countryBanks[bankCode] : null;
+  // Wrong check digits mean the bank code itself may be mistyped, so it names no bank.
+  const bankInfo = validChecksum && bankCode && Object.hasOwn(countryBanks, bankCode) ? countryBanks[bankCode] : null;
 
   // A valid IBAN whose bank we do not know is not an answer to "which bank?".
   // Thrown, so it is not charged; "not found" keeps it out of the tool's own
   // failure count on the paths that keep only the message.
   if (validChecksum && !bankInfo) {
     throw new CapabilityRefusalError(
-      `Bank not found in our list for this IBAN. The IBAN itself is valid: country ${countryName}, ${bankCode ? `bank code ${bankCode}` : "bank code not read for this country"}, and its length and check digits are correct.`,
+      `${BANK_NOT_LISTED_PREFIX} for this IBAN. The IBAN itself is valid: country ${countryName}, ${bankCode ? `bank code ${bankCode}` : "bank code not read for this country"}, and its length and check digits are correct.`,
       {
         field: "iban",
         fix: "Do not retry the same IBAN. Our list holds a small number of banks in Germany, Sweden, the United Kingdom and the Netherlands.",
@@ -135,6 +135,11 @@ registerCapability("iban-to-bank", async (input: CapabilityInput) => {
       branch: null,
       ...(validChecksum ? {} : { error: "IBAN check digits are invalid (mod-97 check failed)." }),
     },
-    provenance: { source: "strale-iban-bank-lookup", fetched_at: new Date().toISOString() },
+    provenance: {
+      source: "strale-iban-bank-lookup",
+      fetched_at: new Date().toISOString(),
+      // The rows for these two countries rest on the GLEIF file, which asks for its notice.
+      ...(bankInfo && (countryCode === "GB" || countryCode === "NL") ? GLEIF_BIC_LEI_CREDIT : {}),
+    },
   };
 });

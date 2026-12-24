@@ -1,13 +1,7 @@
 /**
- * Bank names from an IBAN or a BIC, corrected on 2026-12-24.
- *
- * - iban-to-bank named the wrong bank for Swedish code 500 (SEB, not Nordea)
- *   and German code 70010080, and held a Swedish code that does not exist.
- * - bank-bic-lookup matched the bank's four letters in any country, so
- *   Shinhan Bank in Korea came back as Handelsbanken.
- * - iban-validate and iban-to-bank cut bank codes to four characters for every
- *   country they did not list.
- * - A valid code with an unknown bank was charged for a null name.
+ * Bank names from an IBAN or a BIC (iban-to-bank, bank-bic-lookup), the bank
+ * code in an IBAN (iban-validate), and what is charged when the bank is not in
+ * our list.
  *
  * Account numbers here are zeros or published examples, never a real account.
  */
@@ -18,10 +12,11 @@ import { describe, expect, it } from "vitest";
 import * as yaml from "js-yaml";
 
 import { getExecutor } from "./index.js";
-import { CapabilityRefusalError, isCapabilityRefusal, refusalDetails } from "../lib/capability-refusal.js";
+import { CapabilityRefusalError, isCapabilityRefusal, isRefusalMessage, refusalDetails } from "../lib/capability-refusal.js";
 import { isUserInputError } from "../lib/circuit-breaker.js";
 import { outcomeFromError, outcomeFromOutput } from "../lib/execution-outcome.js";
 import { IBAN_LENGTHS, ibanBankCode } from "../lib/iban-registry.js";
+import { categorizeError } from "../lib/quality-capture.js";
 import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
 import "./bank-bic-lookup.js";
 import "./iban-to-bank.js";
@@ -93,6 +88,15 @@ describe("iban-to-bank names the right bank", () => {
     expect((await ibanToBank({ iban })).output).toEqual({ valid_iban: true, iban, branch: null, ...expected });
   });
 
+  it.each([
+    ["British, wrong check digits", "GB20BARC00000000000000", "BARC"],
+    ["Swedish, 500 typed as 300", ibanFor("SE", "500").replace(/^(SE\d\d)500/, "$1300"), "300"],
+  ])("names no bank when the check digits are wrong: %s", async (_case, iban, code) => {
+    const { output, provenance } = await ibanToBank({ iban });
+    expect(output).toMatchObject({ valid_iban: false, bank_code: code, bank_name: null, bic: null, error: expect.any(String) });
+    expect(provenance).not.toHaveProperty("attribution");
+  });
+
   it("answers the known-answer case in its manifest", async () => {
     await expectKnownAnswer("iban-to-bank");
   });
@@ -114,6 +118,30 @@ describe("bank codes have the official length", () => {
     const { output } = await ibanValidate({ iban: ibanFor(country, bbanStart) });
     expect(output.valid).toBe(true);
     expect(output.bank_code).toBe(code);
+  });
+
+  // Every country whose bank code is not simply the first four characters and
+  // had no rule of its own before. San Marino has a check letter first.
+  const CODE_OF_123456789: [code: string | null, countries: string][] = [
+    ["12", "EE FK GE IS MD SA SD TN"],
+    ["123", "AE AL BA BE CY GR HU IL KZ LU LY ME MK OM RS TL VA"],
+    ["12345", "BI DJ LI LT MC MR TR SM"],
+    ["123456", "MU SC UA"],
+    ["1234567", "HR"],
+    ["12345678", "BR PL"],
+    ["123456789", "RU"],
+    [null, "SI XK"],
+  ];
+  const changed = CODE_OF_123456789.flatMap(([code, countries]) => countries.split(" ").map((country) => [country, code] as const));
+
+  it("lists 42 countries", () => {
+    expect(new Set(changed.map(([country]) => country)).size).toBe(42);
+  });
+
+  it.each(changed)("%s reads %s from an account that starts 123456789", async (country, code) => {
+    const iban = ibanFor(country, country === "SM" ? "X123456789" : "123456789");
+    const { output } = await ibanValidate({ iban });
+    expect(output).toMatchObject({ valid: true, bank_code: code });
   });
 
   it.each(["SI", "XK"])("%s returns null, because the length is not confirmed", async (country) => {
@@ -173,6 +201,14 @@ describe("bank-bic-lookup matches the bank in its own country", () => {
     await expect(bicLookup({ bic })).rejects.toThrow("Bank not found in our list");
   });
 
+  it("carries the notice the GLEIF file asks for", async () => {
+    const notice = { attribution: expect.stringMatching(/^SWIFT © and database rights [A-Z][a-z]+ 20\d\d\. All rights reserved\./) };
+    expect((await bicLookup({ bic: "COBADEFF" })).provenance).toMatchObject(notice);
+    expect((await ibanToBank({ iban: ibanFor("NL", "INGB") })).provenance).toMatchObject(notice);
+    expect((await bicLookup({ bic: "PBNKDEFF" })).provenance).not.toHaveProperty("attribution");
+    expect((await ibanToBank({ iban: ibanFor("SE", "500") })).provenance).not.toHaveProperty("attribution");
+  });
+
   it("knows every ISO country, not only the larger ones", async () => {
     // Cayman Islands: was answered as an invalid country code.
     const error = await failure(bicLookup({ bic: "ZZZZKYK1" }));
@@ -204,6 +240,20 @@ describe("charging", () => {
     expect(isCapabilityRefusal(error)).toBe(true);
   });
 
+  // The message repeats the caller's code, which can look like a source's error.
+  it.each([
+    ["a BIC with branch 429", () => bicLookup({ bic: "ZZZZDEFF429" }), "429"],
+    ["a BIC that starts with QUOTA", () => bicLookup({ bic: "QUOTADAD" }), "QUOTA"],
+    ["an IBAN with bank code 429", () => ibanToBank({ iban: ibanFor("HU", "429") }), "bank code 429"],
+  ])("%s is still the caller's refusal, not a source's error", async (_case, run, repeated) => {
+    const { message } = await failure(run());
+    expect(message).toContain(repeated);
+    expect(isRefusalMessage(message)).toBe(true);
+    expect(isUserInputError(message)).toBe(true);
+    expect(categorizeError(message)).toBe("capability_refusal");
+    expect(classifyTransactionFailure(message)).toBe("caller_input");
+  });
+
   it("does not repeat the caller's IBAN in the error", async () => {
     const iban = ibanFor("FR", "2004101005");
     expect((await failure(ibanToBank({ iban }))).message).not.toContain(iban);
@@ -213,7 +263,7 @@ describe("charging", () => {
   it.each([
     ["iban-to-bank", () => ibanToBank({ iban: "SE12" }), { valid_iban: false, country_name: "Sweden", bank_code: null }],
     ["iban-to-bank", () => ibanToBank({ iban: "ZZ001234" }), { valid_iban: false, country_name: null, bank_code: null }],
-    ["iban-to-bank", () => ibanToBank({ iban: "SE0050000000000000000000" }), { valid_iban: false, bank_code: "500", bank_name: "SEB" }],
+    ["iban-to-bank", () => ibanToBank({ iban: "SE0050000000000000000000" }), { valid_iban: false, bank_code: "500", bank_name: null, bic: null }],
     ["iban-to-bank", () => ibanToBank({ iban: "FR0020041010050000000000000" }), { valid_iban: false, bank_name: null, bic: null }],
     ["bank-bic-lookup", () => bicLookup({ bic: "123" }), { valid: false, bank_name: null, country: null, is_head_office: null }],
     ["bank-bic-lookup", () => bicLookup({ bic: "ABCDZZ22" }), { valid: false, bank_name: null, country: null, is_head_office: null }],
