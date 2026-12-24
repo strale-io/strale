@@ -127,7 +127,7 @@ async function consolidatedRegistryRefusals(): Promise<Array<{ label: string; er
   const ca = await import("../capabilities/canadian-company-data.js");
   const fr = await import("../capabilities/french-company-data.js");
   const ie = await import("../capabilities/irish-company-data.js");
-  const uk = await import("../capabilities/uk-company-data.js");
+  const uk = await import("./uk-company-lookup.js");
 
   // Two indistinguishable candidates each — the ambiguity refusal, which is
   // the shape the taxonomy pattern was missing.
@@ -149,11 +149,13 @@ async function consolidatedRegistryRefusals(): Promise<Array<{ label: string; er
       { company_name: "Kerry", company_num: "2" },
     ] as never),
   );
-  capture("uk pickByName", () =>
-    uk.pickByName("HSBC", [
-      { title: "HSBC", company_number: "00000001" },
-      { title: "hsbc", company_number: "00000002" },
-    ]),
+
+  // The UK tools share one exact-name lookup, which reads the register itself.
+  const hsbc = [{ title: "HSBC", company_number: "00000001" }, { title: "hsbc", company_number: "00000002" }];
+  const ukRegister = { read: async () => ({ items: hsbc, total_results: 2 }), list: async () => null };
+  await uk.findUkCompany(ukRegister as never, { name: "HSBC" }, {}).then(
+    () => { throw new Error("expected uk findUkCompany to refuse, but it returned"); },
+    (err) => out.push({ label: "uk findUkCompany", err }),
   );
 
   // German keeps its own implementation (see the docstring above), so it is

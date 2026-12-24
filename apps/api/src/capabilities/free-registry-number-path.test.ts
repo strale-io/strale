@@ -1,8 +1,9 @@
 /**
  * The seven company registers classed free: each manifest fixture that gives a
  * registration number is answered inside a test run, by the register alone,
- * with no paid call. Free text still needs the paid name extraction, and the
- * paid-call guard refuses it there. Registry replies are stubbed.
+ * with no paid call. Free text, where a tool takes it, still needs the paid
+ * name extraction, and the paid-call guard refuses it there. Registry replies
+ * are stubbed.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -24,10 +25,10 @@ import "./us-company-data.js";
 // is reported in its answer and does not fail the lookup.
 vi.mock("../db/index.js", () => ({ getDb: () => { throw new Error("no database in this test"); } }));
 
-/** Each tool, and the input field it takes free text in. */
+/** Each tool, and the input field it takes free text in; null for a tool that takes none. */
 const FREE_TEXT_FIELD = {
   "norwegian-company-data": "task", "finnish-company-data": "task", "french-company-data": "task",
-  "uk-company-data": "task", "cz-company-data": "company_name", "estonian-company-data": "task", "us-company-data": "company",
+  "uk-company-data": null, "cz-company-data": "company_name", "estonian-company-data": "task", "us-company-data": "company",
 };
 const SLUGS = Object.keys(FREE_TEXT_FIELD) as Array<keyof typeof FREE_TEXT_FIELD>;
 
@@ -65,7 +66,7 @@ const REGISTERS: Record<string, unknown> = {
     company_name: "TESCO PLC", company_number: "00445790", company_status: "active", type: "plc",
     registered_office_address: { address_line_1: "Tesco House", locality: "Welwyn Garden City", postal_code: "AL7 1GA" },
   },
-  [`${CH}/officers?items_per_page=100`]: { items: [] },
+  [`${CH}/officers?items_per_page=100`]: { items: [], total_results: 0 },
   [`${ARES}/00177041`]: {
     ico: "00177041", obchodniJmeno: "Škoda Auto a.s.", sidlo: { textovaAdresa: "tř. Václava Klementa 869, Mladá Boleslav" },
     pravniForma: "121", dic: "CZ00177041", czNace2008: ["29100"], datumVzniku: "1990-11-20", datumAktualizace: "2026-12-01",
@@ -128,8 +129,9 @@ describe.each(SLUGS)("%s in a scheduled test", (slug) => {
     expect(requested.length).toBeGreaterThan(0);
   });
 
-  it("is refused the paid name extraction on free text", async () => {
-    const message = await inTestRun(slug, { [FREE_TEXT_FIELD[slug]]: "please look up the company behind the big yellow signs" })
+  const freeText = FREE_TEXT_FIELD[slug];
+  it.skipIf(!freeText)("is refused the paid name extraction on free text", async () => {
+    const message = await inTestRun(slug, { [freeText!]: "please look up the company behind the big yellow signs" })
       .then(() => "answered", (err: Error) => err.message);
     expect(isPaidCallBlockedMessage(message), message).toBe(true);
     // The US tool first tries SEC's own free ticker list.

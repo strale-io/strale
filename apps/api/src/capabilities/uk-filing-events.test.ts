@@ -5,9 +5,8 @@
  * took `items_per_page=1` -> `items[0]` unconditionally, so a generic or
  * ambiguous query could silently return filing history for the wrong company.
  *
- * Post-fix: pulls a page of candidates (items_per_page=20) and scores every
- * one with the shared `pickByName` helper (apps/api/src/lib/company-name-match.ts),
- * refusing on ambiguity or on no confident match instead of guessing.
+ * Post-fix: only the one company with exactly the name asked for is answered
+ * (lib/uk-company-lookup.ts); see also uk-company-names.test.ts.
  *
  * All fetches are mocked — no live network calls, no COMPANIES_HOUSE_API_KEY
  * required.
@@ -48,6 +47,7 @@ describe("uk-filing-events — UK Companies House name resolution", () => {
       if (url.includes("/search/companies")) {
         return Promise.resolve(
           chJson({
+            total_results: 2,
             items: [
               { title: "Acme Consulting Ltd", company_number: "11111111" },
               { title: "Acme Consulting Ltd", company_number: "22222222" },
@@ -59,7 +59,7 @@ describe("uk-filing-events — UK Companies House name resolution", () => {
     });
 
     await expect(exec()({ company_name: "Acme Consulting" })).rejects.toThrow(
-      /Ambiguous UK Companies House name "Acme Consulting": 2 distinct/,
+      /Ambiguous UK company name "Acme Consulting": 2 companies/,
     );
   });
 
@@ -67,14 +67,14 @@ describe("uk-filing-events — UK Companies House name resolution", () => {
     fetchMock.mockImplementation((url: string) => {
       if (url.includes("/search/companies")) {
         return Promise.resolve(
-          chJson({ items: [{ title: "Totally Unrelated Ltd", company_number: "33333333" }] }),
+          chJson({ total_results: 1, items: [{ title: "Totally Unrelated Ltd", company_number: "33333333" }] }),
         );
       }
       throw new Error(`unexpected fetch to ${url}`);
     });
 
     await expect(exec()({ company_name: "Nokia" })).rejects.toThrow(
-      /No confident UK Companies House match for "Nokia".*Companies House number \(8 digits\)/s,
+      /No confident Companies House match for "Nokia".*Companies House number of the intended company/s,
     );
   });
 
@@ -82,7 +82,7 @@ describe("uk-filing-events — UK Companies House name resolution", () => {
     fetchMock.mockImplementation((url: string) => {
       if (url.includes("/search/companies")) {
         return Promise.resolve(
-          chJson({ items: [{ title: "Rolls-Royce Holdings plc", company_number: "07524813" }] }),
+          chJson({ total_results: 1, items: [{ title: "Rolls-Royce Holdings plc", company_number: "07524813" }] }),
         );
       }
       if (url.includes("/filing-history")) {
@@ -94,7 +94,7 @@ describe("uk-filing-events — UK Companies House name resolution", () => {
         );
       }
       if (url.includes("/company/07524813")) {
-        return Promise.resolve(chJson({ company_name: "ROLLS-ROYCE HOLDINGS PLC", company_status: "active" }));
+        return Promise.resolve(chJson({ company_name: "ROLLS-ROYCE HOLDINGS PLC", company_number: "07524813", company_status: "active" }));
       }
       throw new Error(`unexpected fetch to ${url}`);
     });
@@ -112,7 +112,7 @@ describe("uk-filing-events — UK Companies House name resolution", () => {
         return Promise.resolve(chJson({ total_count: 0, items: [] }));
       }
       if (url.includes("/company/00445790")) {
-        return Promise.resolve(chJson({ company_name: "ROLLS-ROYCE HOLDINGS PLC", company_status: "active" }));
+        return Promise.resolve(chJson({ company_name: "TESCO PLC", company_number: "00445790", company_status: "active" }));
       }
       throw new Error(`unexpected fetch to ${url}`);
     });

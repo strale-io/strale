@@ -84,7 +84,7 @@ const jobs = {
       registration,
       field("company_name", "Company name", "string", false, {
         helpText:
-          "Name lookup in GB, NO and FI returns the best fuzzy match; check the registration number. Supply either a number or a name.",
+          "In GB, send the exact registered name; the legal form can be left out. In NO and FI the closest match is returned; check the registration number. Supply either a number or a name.",
       }),
     ],
     outputFields: [

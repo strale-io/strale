@@ -5,9 +5,7 @@ slug: uk-company-data
 name: "UK Company Data"
 description: "Look up a UK company at Companies House by company number or name. Returns name, status, incorporation date, SIC codes and registered address."
 category: data-extraction
-# The registry lookup is free. The paid step (a Claude call) runs only when the
-# input is free text; a registration number skips it, and lib/paid-call-guard.ts
-# refuses it inside a test run (free-registry-number-path.test.ts).
+# The registry lookup is free, and the tool makes no paid call.
 # quota_cap is our own daily ceiling, far below the documented limit.
 cost_class: free_quota
 quota_window: daily
@@ -26,10 +24,14 @@ input_schema:
   properties:
     company_number:
       type: string
-      description: UK Companies House number (8 characters, including any letter prefix); company names are also accepted for compatibility
+      description: >-
+        UK Companies House number (8 characters, including any letter prefix). company_name is the field for names; a
+        name sent here is still looked up when no other field is sent
     company_name:
       type: string
-      description: Registered company name
+      description: >-
+        Registered company name. Only a company with exactly this name is returned; capitals, punctuation and accents do
+        not matter, and the legal form can be left out when one company has the name
 output_schema:
   type: object
   example:
@@ -75,7 +77,19 @@ output_schema:
       type: array
       description: Active officers with type (person/organisation), role, role_code, start_date; date_of_birth deliberately null (see uk-companies-house-officers for partial DOB)
     total_legal_representatives:
-      type: integer
+      type:
+        - integer
+        - "null"
+      description: Current officers on the register, null when the register gives no count for a list that was cut
+    legal_representatives_complete:
+      type: boolean
+      description: Whether legal_representatives holds every current officer. False when a very long list was cut, or when the register's own count is another one
+    match_confidence:
+      type: string
+      description: Only when the company was found by name. Always "exact"
+    matched_registry_name:
+      type: string
+      description: Only when the company was found by name. The name of the company in the register's search
     tier_2_available:
       type: boolean
     tier_2_available_reason:
@@ -138,6 +152,7 @@ output_field_reliability:
   sic_codes: common
   has_charges: guaranteed
   legal_representatives: common
+  legal_representatives_complete: guaranteed
   tier_2_available: guaranteed
   tier_2_available_reason: guaranteed
   ubo_availability: guaranteed
@@ -155,6 +170,13 @@ limitations:
     category: coverage
     severity: info
     workaround: For sole traders, check HMRC's contractor verification or use the business name with google-search
+  - title: A name must be the registered name
+    text: >-
+      A company name is matched exactly. When no company has the name, or several have it, the call is refused without
+      charge, with up to five candidates and their numbers when the register has names close to it
+    category: coverage
+    severity: info
+    workaround: Send company_number, for example the number of one of the candidates
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

@@ -202,7 +202,8 @@ export interface NameSearchResolution<T = unknown> {
  * see this module's header comment) — score every candidate with
  * classifyNameMatch and refuse rather than take candidates[0].
  *
- * uk-company-data.ts, canadian-company-data.ts, french-company-data.ts and
+ * uk-company-data.ts (which has since moved to the exact names of
+ * uk-company-lookup.ts), canadian-company-data.ts, french-company-data.ts and
  * irish-company-data.ts each grew an identically-shaped local `pickByName`
  * independently (PR #224, 2026-08-14): the bucket/score/refuse logic was
  * genuinely duplicated four ways, and each copy threw a plain `Error` rather
@@ -213,9 +214,8 @@ export interface NameSearchResolution<T = unknown> {
  * `pickByName(query, candidates)` two-argument signature its own test file
  * already exercises, same caller-facing wording, but the bucket/score/refuse
  * logic and the CapabilityRefusalError throw live here exactly once.
- * officer-search.ts and uk-filing-events.ts call this directly (no per-file
- * wrapper needed there — their candidate shape is already Companies House's
- * raw item shape).
+ * officer-search.ts calls this directly (no per-file wrapper needed there —
+ * its candidate shape is already Companies House's raw item shape).
  *
  * The four registries' wording is NOT uniform between the two refusal
  * messages: the "no confident match" refusal names the SOURCE ("Companies
@@ -227,7 +227,7 @@ export interface NameSearchResolution<T = unknown> {
  * / `noMatchHint` exist so a caller can reproduce that without forking the
  * function — they default to `subjectLabel` / "The search" /
  * `disambiguationHint` respectively, which is exactly officer-search.ts's
- * and uk-filing-events.ts's existing (unchanged) behaviour.
+ * existing (unchanged) behaviour.
  */
 export function pickByName<T>(
   query: string,

@@ -1,0 +1,2273 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "2784c79a96282bdf03a4fe0da53526d9ffa5cf98"
+  },
+  "at": "2026-12-24T18:05:11.217Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 11,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 11,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 162,
+    "numPassedTests": 28,
+    "numFailedTests": 134,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798135509553,
+    "success": false
+  },
+  "topic": "uk-company-names-before",
+  "raw": {
+    "numTotalTestSuites": 11,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 11,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 162,
+    "numPassedTests": 28,
+    "numFailedTests": 134,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798135509553,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name finds the company with that name: \"Sample Trading Limited\"",
+            "status": "failed",
+            "title": "finds the company with that name: \"Sample Trading Limited\"",
+            "duration": 7.3443529999999555,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific UK company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-data.ts:189:18"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name finds the company with that name: \"sample trading ltd.\"",
+            "status": "failed",
+            "title": "finds the company with that name: \"sample trading ltd.\"",
+            "duration": 0.7331010000000333,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific UK company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-data.ts:189:18"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name finds the company with that name: \"Sample Trading\"",
+            "status": "failed",
+            "title": "finds the company with that name: \"Sample Trading\"",
+            "duration": 0.6306039999999484,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific UK company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-data.ts:189:18"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name finds the company with that name: \" SAMPLE  TRADING LTD \"",
+            "status": "failed",
+            "title": "finds the company with that name: \" SAMPLE  TRADING LTD \"",
+            "duration": 0.377990000000068,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific UK company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-data.ts:189:18"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"Sample + Partner\" is refused when the register has \"SAMPLE PARTNER LIMITED\" only",
+            "status": "failed",
+            "title": "\"Sample + Partner\" is refused when the register has \"SAMPLE PARTNER LIMITED\" only",
+            "duration": 7.242668999999978,
+            "failureMessages": [
+              "AssertionError: expected 'Could not identify a specific UK comp…' to contain 'SAMPLE PARTNER LIMITED (00000101, act…'\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:129:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"$ample\" is refused when the register has \"AMPLE LIMITED\" only",
+            "status": "failed",
+            "title": "\"$ample\" is refused when the register has \"AMPLE LIMITED\" only",
+            "duration": 1.645934000000011,
+            "failureMessages": [
+              "AssertionError: expected 'Could not identify a specific UK comp…' to contain 'AMPLE LIMITED (00000101, active)'\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:129:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"Sample #1\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "status": "failed",
+            "title": "\"Sample #1\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "duration": 1.1519150000000309,
+            "failureMessages": [
+              "AssertionError: expected 'Could not identify a specific UK comp…' to contain 'SAMPLE LIMITED (00000101, active)'\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:129:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"Sample 2\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "status": "failed",
+            "title": "\"Sample 2\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "duration": 1.044644000000062,
+            "failureMessages": [
+              "AssertionError: expected 'Could not identify a specific UK comp…' to contain 'SAMPLE LIMITED (00000101, active)'\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:129:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"Sample 2 Ltd\" is refused when the register has \"SAMPLE 3 LIMITED\" only",
+            "status": "failed",
+            "title": "\"Sample 2 Ltd\" is refused when the register has \"SAMPLE 3 LIMITED\" only",
+            "duration": 4.838898999999969,
+            "failureMessages": [
+              "AssertionError: expected 'Could not identify a specific UK comp…' to contain 'SAMPLE 3 LIMITED (00000101, active)'\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:129:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"Sample Holdings Ltd\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "status": "failed",
+            "title": "\"Sample Holdings Ltd\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "duration": 0.8305629999999837,
+            "failureMessages": [
+              "AssertionError: expected 'Could not identify a specific UK comp…' to contain 'SAMPLE LIMITED (00000101, active)'\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:129:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"Sample Ltd\" is refused when the register has \"SAMPLE GROUP LIMITED\" only",
+            "status": "failed",
+            "title": "\"Sample Ltd\" is refused when the register has \"SAMPLE GROUP LIMITED\" only",
+            "duration": 0.7481929999999011,
+            "failureMessages": [
+              "AssertionError: expected 'Could not identify a specific UK comp…' to contain 'SAMPLE GROUP LIMITED (00000101, activ…'\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:129:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"Sample Trading PLC\" is refused when the register has \"SAMPLE TRADING LIMITED\" only",
+            "status": "failed",
+            "title": "\"Sample Trading PLC\" is refused when the register has \"SAMPLE TRADING LIMITED\" only",
+            "duration": 0.5990389999999479,
+            "failureMessages": [
+              "AssertionError: expected 'Could not identify a specific UK comp…' to contain 'SAMPLE TRADING LIMITED (00000101, act…'\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:129:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"Sample Trading Ltd\" is refused when the register has \"SAMPLE TRADING LLP\" only",
+            "status": "failed",
+            "title": "\"Sample Trading Ltd\" is refused when the register has \"SAMPLE TRADING LLP\" only",
+            "duration": 0.741243000000054,
+            "failureMessages": [
+              "AssertionError: expected 'Could not identify a specific UK comp…' to contain 'SAMPLE TRADING LLP (00000101, active)'\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:129:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"Sample Trading Ltd\" is refused when the register has \"TRADING SAMPLE LIMITED\" only",
+            "status": "failed",
+            "title": "\"Sample Trading Ltd\" is refused when the register has \"TRADING SAMPLE LIMITED\" only",
+            "duration": 0.7199669999999969,
+            "failureMessages": [
+              "AssertionError: expected 'Could not identify a specific UK comp…' to contain 'TRADING SAMPLE LIMITED (00000101, act…'\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:129:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"Sample Trading Services Ltd\" is refused when the register has \"SAMPLE TRADING LOGISTICS LIMITED\" only",
+            "status": "failed",
+            "title": "\"Sample Trading Services Ltd\" is refused when the register has \"SAMPLE TRADING LOGISTICS LIMITED\" only",
+            "duration": 0.8339290000000119,
+            "failureMessages": [
+              "AssertionError: expected 'Could not identify a specific UK comp…' to contain 'SAMPLE TRADING LOGISTICS LIMITED (000…'\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:129:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name gives a close name as a candidate with its number",
+            "status": "failed",
+            "title": "gives a close name as a candidate with its number",
+            "duration": 4.194403999999963,
+            "failureMessages": [
+              "AssertionError: expected { …(3) } to match object { candidates: [ { …(2) } ] }\n(3 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:135:73\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name reads '&', '+' between words and 'and' as the same word",
+            "status": "failed",
+            "title": "reads '&', '+' between words and 'and' as the same word",
+            "duration": 0.3671509999999216,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific UK company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-data.ts:189:18"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name lets the legal form decide, and asks when there is none",
+            "status": "failed",
+            "title": "lets the legal form decide, and asks when there is none",
+            "duration": 0.2932869999999639,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific UK company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-data.ts:189:18"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name asks when a second company with the name is beyond the first page of hits",
+            "status": "failed",
+            "title": "asks when a second company with the name is beyond the first page of hits",
+            "duration": 0.8651370000000043,
+            "failureMessages": [
+              "AssertionError: expected 'Could not identify a specific UK comp…' to match /^Ambiguous UK company name .+: 2 comp…/\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:156:79\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name does not take digits in the name for a company number",
+            "status": "failed",
+            "title": "does not take digits in the name for a company number",
+            "duration": 3.5747819999999138,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"UNRELATED LIMITED\",\"company_number\":\"02010123\",\"business_type\":\"ltd\",\"jurisdiction\":\"england-wales\",\"address\":\"1 Example Street, EX1 1EX\",\"incorporation_date\":\"2017-06-30\",\"dissolution_date\":null,\"status\":\"active\",\"sic_codes\":[],\"has_charges\":false,\"legal_name\":\"UNRELATED LIMITED\",\"primary_registration_id\":\"02010123\",\"legal_form\":\"ltd\",\"registered_address\":\"1 Example Street, EX1 1EX\",\"date_incorporated\":\"2017-06-30\",\"legal_representatives\":[{\"type\":\"person\",\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"role_code\":\"director\",\"start_date\":\"2020-01-01\",\"date_of_birth\":null}],\"total_legal_representatives\":1,\"tier_2_available\":true,\"tier_2_available_reason\":\"Legal representatives extracted from UK Companies House Officers register.\",\"ubo_availability\":\"available\",\"ubo_availability_reason\":\"Beneficial ownership data available via UK PSC register.\"}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:100:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:163:5\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name is used when company_number is empty or null",
+            "status": "failed",
+            "title": "is used when company_number is empty or null",
+            "duration": 1.7995639999999185,
+            "failureMessages": [
+              "CapabilityRefusalError: 'company_number' or 'company_name' is required. Provide a UK Companies House number (8 digits) or company name.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-data.ts:181:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:123\n    at withExpectedLlmUsage (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/call-cost.ts:64:21)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:96\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at run (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:97:74)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:170:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name finds the company with that name: \"Sample Trading Limited\"",
+            "status": "passed",
+            "title": "finds the company with that name: \"Sample Trading Limited\"",
+            "duration": 3.222766999999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name finds the company with that name: \"sample trading ltd.\"",
+            "status": "passed",
+            "title": "finds the company with that name: \"sample trading ltd.\"",
+            "duration": 0.9409519999999247,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name finds the company with that name: \"Sample Trading\"",
+            "status": "passed",
+            "title": "finds the company with that name: \"Sample Trading\"",
+            "duration": 1.412033000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name finds the company with that name: \" SAMPLE  TRADING LTD \"",
+            "status": "passed",
+            "title": "finds the company with that name: \" SAMPLE  TRADING LTD \"",
+            "duration": 0.686198000000104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"Sample + Partner\" is refused when the register has \"SAMPLE PARTNER LIMITED\" only",
+            "status": "failed",
+            "title": "\"Sample + Partner\" is refused when the register has \"SAMPLE PARTNER LIMITED\" only",
+            "duration": 0.5526780000000144,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE PARTNER LIMITED\",\"company_number\":\"00000101\",\"company_status\":\"active\",\"company_type\":\"ltd\",\"incorporated\":\"2017-06-30\",\"sic_codes\":null,\"registered_address\":\"1 Example Street, EX1 1EX\",\"total_filings\":1,\"events_returned\":1,\"filings\":[{\"date\":\"2026-01-01\",\"type\":\"AA\",\"category\":\"accounts\",\"category_description\":\"Annual accounts filing\",\"description\":\"accounts-with-accounts-type-full\",\"description_values\":null,\"paper_filed\":false,\"filing_url\":null}]}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:100:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:128:25\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"$ample\" is refused when the register has \"AMPLE LIMITED\" only",
+            "status": "failed",
+            "title": "\"$ample\" is refused when the register has \"AMPLE LIMITED\" only",
+            "duration": 0.5467620000001716,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"AMPLE LIMITED\",\"company_number\":\"00000101\",\"company_status\":\"active\",\"company_type\":\"ltd\",\"incorporated\":\"2017-06-30\",\"sic_codes\":null,\"registered_address\":\"1 Example Street, EX1 1EX\",\"total_filings\":1,\"events_returned\":1,\"filings\":[{\"date\":\"2026-01-01\",\"type\":\"AA\",\"category\":\"accounts\",\"category_description\":\"Annual accounts filing\",\"description\":\"accounts-with-accounts-type-full\",\"description_values\":null,\"paper_filed\":false,\"filing_url\":null}]}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:100:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:128:25\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"Sample #1\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "status": "failed",
+            "title": "\"Sample #1\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "duration": 0.6535370000001421,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE LIMITED\",\"company_number\":\"00000101\",\"company_status\":\"active\",\"company_type\":\"ltd\",\"incorporated\":\"2017-06-30\",\"sic_codes\":null,\"registered_address\":\"1 Example Street, EX1 1EX\",\"total_filings\":1,\"events_returned\":1,\"filings\":[{\"date\":\"2026-01-01\",\"type\":\"AA\",\"category\":\"accounts\",\"category_description\":\"Annual accounts filing\",\"description\":\"accounts-with-accounts-type-full\",\"description_values\":null,\"paper_filed\":false,\"filing_url\":null}]}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:100:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:128:25\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"Sample 2\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "status": "failed",
+            "title": "\"Sample 2\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "duration": 0.6351989999998295,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE LIMITED\",\"company_number\":\"00000101\",\"company_status\":\"active\",\"company_type\":\"ltd\",\"incorporated\":\"2017-06-30\",\"sic_codes\":null,\"registered_address\":\"1 Example Street, EX1 1EX\",\"total_filings\":1,\"events_returned\":1,\"filings\":[{\"date\":\"2026-01-01\",\"type\":\"AA\",\"category\":\"accounts\",\"category_description\":\"Annual accounts filing\",\"description\":\"accounts-with-accounts-type-full\",\"description_values\":null,\"paper_filed\":false,\"filing_url\":null}]}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:100:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:128:25\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"Sample 2 Ltd\" is refused when the register has \"SAMPLE 3 LIMITED\" only",
+            "status": "failed",
+            "title": "\"Sample 2 Ltd\" is refused when the register has \"SAMPLE 3 LIMITED\" only",
+            "duration": 0.6190670000000864,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE 3 LIMITED\",\"company_number\":\"00000101\",\"company_status\":\"active\",\"company_type\":\"ltd\",\"incorporated\":\"2017-06-30\",\"sic_codes\":null,\"registered_address\":\"1 Example Street, EX1 1EX\",\"total_filings\":1,\"events_returned\":1,\"filings\":[{\"date\":\"2026-01-01\",\"type\":\"AA\",\"category\":\"accounts\",\"category_description\":\"Annual accounts filing\",\"description\":\"accounts-with-accounts-type-full\",\"description_values\":null,\"paper_filed\":false,\"filing_url\":null}]}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:100:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:128:25\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"Sample Holdings Ltd\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "status": "failed",
+            "title": "\"Sample Holdings Ltd\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "duration": 0.4787399999997888,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE LIMITED\",\"company_number\":\"00000101\",\"company_status\":\"active\",\"company_type\":\"ltd\",\"incorporated\":\"2017-06-30\",\"sic_codes\":null,\"registered_address\":\"1 Example Street, EX1 1EX\",\"total_filings\":1,\"events_returned\":1,\"filings\":[{\"date\":\"2026-01-01\",\"type\":\"AA\",\"category\":\"accounts\",\"category_description\":\"Annual accounts filing\",\"description\":\"accounts-with-accounts-type-full\",\"description_values\":null,\"paper_filed\":false,\"filing_url\":null}]}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:100:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:128:25\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"Sample Ltd\" is refused when the register has \"SAMPLE GROUP LIMITED\" only",
+            "status": "failed",
+            "title": "\"Sample Ltd\" is refused when the register has \"SAMPLE GROUP LIMITED\" only",
+            "duration": 0.4397310000001653,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE GROUP LIMITED\",\"company_number\":\"00000101\",\"company_status\":\"active\",\"company_type\":\"ltd\",\"incorporated\":\"2017-06-30\",\"sic_codes\":null,\"registered_address\":\"1 Example Street, EX1 1EX\",\"total_filings\":1,\"events_returned\":1,\"filings\":[{\"date\":\"2026-01-01\",\"type\":\"AA\",\"category\":\"accounts\",\"category_description\":\"Annual accounts filing\",\"description\":\"accounts-with-accounts-type-full\",\"description_values\":null,\"paper_filed\":false,\"filing_url\":null}]}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:100:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:128:25\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"Sample Trading PLC\" is refused when the register has \"SAMPLE TRADING LIMITED\" only",
+            "status": "failed",
+            "title": "\"Sample Trading PLC\" is refused when the register has \"SAMPLE TRADING LIMITED\" only",
+            "duration": 0.40348199999993994,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LIMITED\",\"company_number\":\"00000101\",\"company_status\":\"active\",\"company_type\":\"ltd\",\"incorporated\":\"2017-06-30\",\"sic_codes\":null,\"registered_address\":\"1 Example Street, EX1 1EX\",\"total_filings\":1,\"events_returned\":1,\"filings\":[{\"date\":\"2026-01-01\",\"type\":\"AA\",\"category\":\"accounts\",\"category_description\":\"Annual accounts filing\",\"description\":\"accounts-with-accounts-type-full\",\"description_values\":null,\"paper_filed\":false,\"filing_url\":null}]}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:100:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:128:25\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"Sample Trading Ltd\" is refused when the register has \"SAMPLE TRADING LLP\" only",
+            "status": "failed",
+            "title": "\"Sample Trading Ltd\" is refused when the register has \"SAMPLE TRADING LLP\" only",
+            "duration": 0.4098270000001776,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LLP\",\"company_number\":\"00000101\",\"company_status\":\"active\",\"company_type\":\"ltd\",\"incorporated\":\"2017-06-30\",\"sic_codes\":null,\"registered_address\":\"1 Example Street, EX1 1EX\",\"total_filings\":1,\"events_returned\":1,\"filings\":[{\"date\":\"2026-01-01\",\"type\":\"AA\",\"category\":\"accounts\",\"category_description\":\"Annual accounts filing\",\"description\":\"accounts-with-accounts-type-full\",\"description_values\":null,\"paper_filed\":false,\"filing_url\":null}]}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:100:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:128:25\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"Sample Trading Ltd\" is refused when the register has \"TRADING SAMPLE LIMITED\" only",
+            "status": "failed",
+            "title": "\"Sample Trading Ltd\" is refused when the register has \"TRADING SAMPLE LIMITED\" only",
+            "duration": 0.5199730000001637,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"TRADING SAMPLE LIMITED\",\"company_number\":\"00000101\",\"company_status\":\"active\",\"company_type\":\"ltd\",\"incorporated\":\"2017-06-30\",\"sic_codes\":null,\"registered_address\":\"1 Example Street, EX1 1EX\",\"total_filings\":1,\"events_returned\":1,\"filings\":[{\"date\":\"2026-01-01\",\"type\":\"AA\",\"category\":\"accounts\",\"category_description\":\"Annual accounts filing\",\"description\":\"accounts-with-accounts-type-full\",\"description_values\":null,\"paper_filed\":false,\"filing_url\":null}]}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:100:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:128:25\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"Sample Trading Services Ltd\" is refused when the register has \"SAMPLE TRADING LOGISTICS LIMITED\" only",
+            "status": "failed",
+            "title": "\"Sample Trading Services Ltd\" is refused when the register has \"SAMPLE TRADING LOGISTICS LIMITED\" only",
+            "duration": 0.4242139999998926,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LOGISTICS LIMITED\",\"company_number\":\"00000101\",\"company_status\":\"active\",\"company_type\":\"ltd\",\"incorporated\":\"2017-06-30\",\"sic_codes\":null,\"registered_address\":\"1 Example Street, EX1 1EX\",\"total_filings\":1,\"events_returned\":1,\"filings\":[{\"date\":\"2026-01-01\",\"type\":\"AA\",\"category\":\"accounts\",\"category_description\":\"Annual accounts filing\",\"description\":\"accounts-with-accounts-type-full\",\"description_values\":null,\"paper_filed\":false,\"filing_url\":null}]}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:100:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:128:25\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name gives a close name as a candidate with its number",
+            "status": "failed",
+            "title": "gives a close name as a candidate with its number",
+            "duration": 0.5438280000000759,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LIMITED\",\"company_number\":\"00000101\",\"company_status\":\"active\",\"company_type\":\"ltd\",\"incorporated\":\"2017-06-30\",\"sic_codes\":null,\"registered_address\":\"1 Example Street, EX1 1EX\",\"total_filings\":1,\"events_returned\":1,\"filings\":[{\"date\":\"2026-01-01\",\"type\":\"AA\",\"category\":\"accounts\",\"category_description\":\"Annual accounts filing\",\"description\":\"accounts-with-accounts-type-full\",\"description_values\":null,\"paper_filed\":false,\"filing_url\":null}]}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:100:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:135:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name reads '&', '+' between words and 'and' as the same word",
+            "status": "passed",
+            "title": "reads '&', '+' between words and 'and' as the same word",
+            "duration": 0.9318450000000666,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name lets the legal form decide, and asks when there is none",
+            "status": "failed",
+            "title": "lets the legal form decide, and asks when there is none",
+            "duration": 1.2722850000000108,
+            "failureMessages": [
+              "CapabilityRefusalError: Ambiguous UK Companies House name \"Sample PLC\": 2 distinct registered entities are exact matches — SAMPLE LIMITED (00000101); SAMPLE PLC (00000102). Provide the Companies House number (8 digits) to disambiguate.\n    at nameCandidateRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/company-name-match.ts:176:10)\n    at pickUnambiguous (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/company-name-match.ts:275:11)\n    at pickByName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/company-name-match.ts:283:18)\n    at searchCompany (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-filing-events.ts:50:20)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-filing-events.ts:84:19\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:13\n    at run (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:97:51)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:149:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name asks when a second company with the name is beyond the first page of hits",
+            "status": "failed",
+            "title": "asks when a second company with the name is beyond the first page of hits",
+            "duration": 1.007652999999891,
+            "failureMessages": [
+              "AssertionError: expected 'Ambiguous UK Companies House name \"Sa…' to match /^Ambiguous UK company name .+: 2 comp…/\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:156:79\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name does not take digits in the name for a company number",
+            "status": "passed",
+            "title": "does not take digits in the name for a company number",
+            "duration": 0.7338330000000042,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name is used when company_number is empty or null",
+            "status": "passed",
+            "title": "is used when company_number is empty or null",
+            "duration": 0.8408269999999902,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number is looked up without a search: \"00000101\"",
+            "status": "passed",
+            "title": "is looked up without a search: \"00000101\"",
+            "duration": 0.9751339999997981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number is looked up without a search: \"SC000101\"",
+            "status": "passed",
+            "title": "is looked up without a search: \"SC000101\"",
+            "duration": 0.4679909999999836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number is looked up without a search: \"101000\"",
+            "status": "passed",
+            "title": "is looked up without a search: \"101000\"",
+            "duration": 0.39000499999997373,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number is looked up without a search: 1010000",
+            "status": "failed",
+            "title": "is looked up without a search: 1010000",
+            "duration": 0.3248550000000705,
+            "failureMessages": [
+              "CapabilityRefusalError: 'company_number' or 'company_name' is required. Provide a UK Companies House number (8 digits) or company name.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-data.ts:181:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:123\n    at withExpectedLlmUsage (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/call-cost.ts:64:21)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:96\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at run (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:97:74)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:179:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"unknown\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"unknown\"",
+            "duration": 0.5347130000000107,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:95\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"N/A\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"N/A\"",
+            "duration": 0.30342800000016723,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:95\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"n.a.\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"n.a.\"",
+            "duration": 0.22444399999994857,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:95\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"none\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"none\"",
+            "duration": 0.2251130000001922,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:95\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"null\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"null\"",
+            "duration": 0.24941600000011022,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:95\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"TBC\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"TBC\"",
+            "duration": 0.22412099999996826,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:95\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"not provided\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"not provided\"",
+            "duration": 0.1892809999999372,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:95\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"<null>\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"<null>\"",
+            "duration": 5.178256999999803,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:95\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"-\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"-\"",
+            "duration": 0.5553959999999734,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:95\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"test\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"test\"",
+            "duration": 0.3250519999999142,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:95\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"2065\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"2065\"",
+            "duration": 0.2541630000000623,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:95\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"SC1234\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"SC1234\"",
+            "duration": 0.35845000000017535,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:95\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: 2065",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: 2065",
+            "duration": 0.3461120000001756,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"#\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"#\"",
+            "duration": 0.2633539999999357,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:95\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"Tesco\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"Tesco\"",
+            "duration": 0.2859570000000531,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:95\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: true",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: true",
+            "duration": 0.19130700000005163,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"00000101\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"00000101\"",
+            "duration": 0.19931599999995342,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"unknown\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"unknown\"",
+            "duration": 0.3062819999997828,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:199:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"N/A\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"N/A\"",
+            "duration": 0.2530730000000858,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:199:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"na\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"na\"",
+            "duration": 0.23622199999999793,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:199:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"none\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"none\"",
+            "duration": 0.20430000000010295,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:199:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"null\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"null\"",
+            "duration": 0.2020830000001297,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:199:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"nil\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"nil\"",
+            "duration": 0.16932500000007167,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:199:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"undefined\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"undefined\"",
+            "duration": 0.2879539999998997,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:199:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"TBC\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"TBC\"",
+            "duration": 0.21909499999992477,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:199:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"tbd\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"tbd\"",
+            "duration": 0.1822589999999309,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:199:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"not available\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"not available\"",
+            "duration": 0.17619899999999689,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:199:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"Not Applicable\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"Not Applicable\"",
+            "duration": 0.2113689999998769,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:199:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"not provided\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"not provided\"",
+            "duration": 0.1969859999999244,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:199:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"test\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"test\"",
+            "duration": 0.17453999999997905,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:199:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"-\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"-\"",
+            "duration": 0.17901899999992565,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:199:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"2065\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"2065\"",
+            "duration": 0.164752000000135,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:199:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"SC1234\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"SC1234\"",
+            "duration": 0.1558620000000701,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:199:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: 2065",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: 2065",
+            "duration": 0.258935000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"#\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"#\"",
+            "duration": 0.29735500000015236,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:199:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"A 12 34\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"A 12 34\"",
+            "duration": 0.26837700000010045,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:199:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is not on the register is refused as the caller's input",
+            "status": "failed",
+            "title": "that is not on the register is refused as the caller's input",
+            "duration": 0.8007659999998396,
+            "failureMessages": [
+              "AssertionError: UK company with number 09999999 not found.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:205:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number is looked up without a search: \"00000101\"",
+            "status": "passed",
+            "title": "is looked up without a search: \"00000101\"",
+            "duration": 0.4727450000000317,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number is looked up without a search: \"SC000101\"",
+            "status": "passed",
+            "title": "is looked up without a search: \"SC000101\"",
+            "duration": 0.40954899999996996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number is looked up without a search: \"101000\"",
+            "status": "failed",
+            "title": "is looked up without a search: \"101000\"",
+            "duration": 0.2588739999998779,
+            "failureMessages": [
+              "Error: UK company 101000 not found in Companies House.\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-filing-events.ts:102:11\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:13\n    at run (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:97:51)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:179:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number is looked up without a search: 1010000",
+            "status": "failed",
+            "title": "is looked up without a search: 1010000",
+            "duration": 0.4746900000000096,
+            "failureMessages": [
+              "TypeError: input.company_number?.trim is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-filing-events.ts:65:59\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at run (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:97:74)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:179:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"unknown\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"unknown\"",
+            "duration": 0.46584200000006604,
+            "failureMessages": [
+              "AssertionError: UK company unknown not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"N/A\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"N/A\"",
+            "duration": 0.5057380000000649,
+            "failureMessages": [
+              "AssertionError: UK company N/A not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"n.a.\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"n.a.\"",
+            "duration": 0.3589079999999285,
+            "failureMessages": [
+              "AssertionError: UK company n.a. not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"none\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"none\"",
+            "duration": 0.476071999999931,
+            "failureMessages": [
+              "AssertionError: UK company none not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"null\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"null\"",
+            "duration": 0.42004099999985556,
+            "failureMessages": [
+              "AssertionError: UK company null not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"TBC\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"TBC\"",
+            "duration": 0.3583040000000892,
+            "failureMessages": [
+              "AssertionError: UK company TBC not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"not provided\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"not provided\"",
+            "duration": 0.7766960000001291,
+            "failureMessages": [
+              "AssertionError: UK company not provided not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"<null>\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"<null>\"",
+            "duration": 0.5253510000000006,
+            "failureMessages": [
+              "AssertionError: UK company <null> not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"-\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"-\"",
+            "duration": 0.34102999999981876,
+            "failureMessages": [
+              "AssertionError: Provide 'company_number' (e.g. 00445790) or 'company_name' (e.g. Rolls-Royce) to look up UK filing events.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"test\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"test\"",
+            "duration": 0.3138179999998556,
+            "failureMessages": [
+              "AssertionError: UK company test not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"2065\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"2065\"",
+            "duration": 0.34375,
+            "failureMessages": [
+              "AssertionError: UK company 2065 not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"SC1234\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"SC1234\"",
+            "duration": 0.36303899999984424,
+            "failureMessages": [
+              "AssertionError: UK company SC1234 not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: 2065",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: 2065",
+            "duration": 0.5360740000000987,
+            "failureMessages": [
+              "AssertionError: input.company_number?.trim is not a function: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"#\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"#\"",
+            "duration": 0.2868020000000797,
+            "failureMessages": [
+              "AssertionError: Provide 'company_number' (e.g. 00445790) or 'company_name' (e.g. Rolls-Royce) to look up UK filing events.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"Tesco\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"Tesco\"",
+            "duration": 0.34815099999991617,
+            "failureMessages": [
+              "AssertionError: UK company Tesco not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: true",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: true",
+            "duration": 0.44673499999998967,
+            "failureMessages": [
+              "AssertionError: input.company_number?.trim is not a function: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"00000101\"",
+            "status": "failed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"00000101\"",
+            "duration": 0.3557419999999638,
+            "failureMessages": [
+              "AssertionError: input.company_number?.trim is not a function: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:189:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"unknown\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"unknown\"",
+            "duration": 0.32471400000008543,
+            "failureMessages": [
+              "AssertionError: UK company unknown not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:198:32\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"N/A\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"N/A\"",
+            "duration": 0.41176900000004935,
+            "failureMessages": [
+              "AssertionError: UK company N/A not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:198:32\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"na\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"na\"",
+            "duration": 0.29943699999989803,
+            "failureMessages": [
+              "AssertionError: UK company na not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:198:32\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"none\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"none\"",
+            "duration": 0.2429179999999178,
+            "failureMessages": [
+              "AssertionError: UK company none not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:198:32\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"null\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"null\"",
+            "duration": 0.3334950000000845,
+            "failureMessages": [
+              "AssertionError: UK company null not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:198:32\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"nil\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"nil\"",
+            "duration": 0.2800999999999476,
+            "failureMessages": [
+              "AssertionError: UK company nil not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:198:32\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"undefined\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"undefined\"",
+            "duration": 0.23658999999997832,
+            "failureMessages": [
+              "AssertionError: UK company undefined not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:198:32\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"TBC\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"TBC\"",
+            "duration": 0.34473800000000665,
+            "failureMessages": [
+              "AssertionError: UK company TBC not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:198:32\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"tbd\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"tbd\"",
+            "duration": 0.3773469999998724,
+            "failureMessages": [
+              "AssertionError: UK company tbd not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:198:32\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"not available\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"not available\"",
+            "duration": 0.2794099999998707,
+            "failureMessages": [
+              "AssertionError: UK company not available not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:198:32\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"Not Applicable\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"Not Applicable\"",
+            "duration": 0.5739949999999681,
+            "failureMessages": [
+              "AssertionError: UK company Not Applicable not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:198:32\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"not provided\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"not provided\"",
+            "duration": 0.49944399999981215,
+            "failureMessages": [
+              "AssertionError: UK company not provided not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:198:32\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"test\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"test\"",
+            "duration": 0.38724600000000464,
+            "failureMessages": [
+              "AssertionError: UK company test not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:198:32\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"-\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"-\"",
+            "duration": 0.24518499999999221,
+            "failureMessages": [
+              "AssertionError: Provide 'company_number' (e.g. 00445790) or 'company_name' (e.g. Rolls-Royce) to look up UK filing events.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:198:32\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"2065\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"2065\"",
+            "duration": 0.26163499999984197,
+            "failureMessages": [
+              "AssertionError: UK company 2065 not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:198:32\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"SC1234\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"SC1234\"",
+            "duration": 0.31351100000006227,
+            "failureMessages": [
+              "AssertionError: UK company SC1234 not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:198:32\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: 2065",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: 2065",
+            "duration": 0.40286300000002484,
+            "failureMessages": [
+              "AssertionError: input.company_number?.trim is not a function: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:198:32\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"#\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"#\"",
+            "duration": 0.21248500000001513,
+            "failureMessages": [
+              "AssertionError: Provide 'company_number' (e.g. 00445790) or 'company_name' (e.g. Rolls-Royce) to look up UK filing events.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:198:32\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"A 12 34\"",
+            "status": "failed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"A 12 34\"",
+            "duration": 0.39864399999987654,
+            "failureMessages": [
+              "AssertionError: UK company A 12 34 not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:198:32\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is not on the register is refused as the caller's input",
+            "status": "failed",
+            "title": "that is not on the register is refused as the caller's input",
+            "duration": 0.3111539999999877,
+            "failureMessages": [
+              "AssertionError: UK company 09999999 not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:205:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: an answer that is not one"
+            ],
+            "fullName": "uk-company-data: an answer that is not one is the register's failure: search",
+            "status": "failed",
+            "title": "is the register's failure: search",
+            "duration": 0.645968000000039,
+            "failureMessages": [
+              "AssertionError: Could not identify a specific UK company name in the request. Provide the company's registration number, or a more specific company name.: expected CapabilityRefusalError: Could not identif… { …(2) } to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:214:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: an answer that is not one"
+            ],
+            "fullName": "uk-company-data: an answer that is not one is the register's failure: profile",
+            "status": "failed",
+            "title": "is the register's failure: profile",
+            "duration": 0.33967299999994793,
+            "failureMessages": [
+              "AssertionError: Could not identify a specific UK company name in the request. Provide the company's registration number, or a more specific company name.: expected CapabilityRefusalError: Could not identif… { …(2) } to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:214:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: an answer that is not one"
+            ],
+            "fullName": "uk-company-data: an answer that is not one includes the record of another company",
+            "status": "failed",
+            "title": "includes the record of another company",
+            "duration": 0.49822400000016387,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"OTHER EXAMPLE LIMITED\",\"company_number\":\"00000102\",\"business_type\":null,\"jurisdiction\":null,\"address\":\"\",\"incorporation_date\":null,\"dissolution_date\":null,\"status\":\"unknown\",\"sic_codes\":[],\"has_charges\":false,\"legal_name\":\"OTHER EXAMPLE LIMITED\",\"primary_registration_id\":\"00000102\",\"registered_address\":\"\",\"legal_representatives\":[{\"type\":\"person\",\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"role_code\":\"director\",\"start_date\":\"2020-01-01\",\"date_of_birth\":null}],\"total_legal_representatives\":1,\"tier_2_available\":true,\"tier_2_available_reason\":\"Legal representatives extracted from UK Companies House Officers register.\",\"ubo_availability\":\"available\",\"ubo_availability_reason\":\"Beneficial ownership data available via UK PSC register.\"}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:220:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: an answer that is not one"
+            ],
+            "fullName": "uk-filing-events: an answer that is not one is the register's failure: search",
+            "status": "failed",
+            "title": "is the register's failure: search",
+            "duration": 0.709186999999929,
+            "failureMessages": [
+              "AssertionError: No UK company found matching \"Sample Trading\". Try a more specific name or provide the Companies House number directly.: expected Error: No UK company found matching \"Samp… to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:214:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: an answer that is not one"
+            ],
+            "fullName": "uk-filing-events: an answer that is not one is the register's failure: profile",
+            "status": "failed",
+            "title": "is the register's failure: profile",
+            "duration": 0.5226410000000214,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LIMITED\",\"company_number\":\"00000101\",\"company_status\":null,\"company_type\":null,\"incorporated\":null,\"sic_codes\":null,\"registered_address\":null,\"total_filings\":1,\"events_returned\":1,\"filings\":[{\"date\":\"2026-01-01\",\"type\":\"AA\",\"category\":\"accounts\",\"category_description\":\"Annual accounts filing\",\"description\":\"accounts-with-accounts-type-full\",\"description_values\":null,\"paper_filed\":false,\"filing_url\":null}]}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:213:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: an answer that is not one"
+            ],
+            "fullName": "uk-filing-events: an answer that is not one includes the record of another company",
+            "status": "failed",
+            "title": "includes the record of another company",
+            "duration": 0.3132510000000366,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"OTHER EXAMPLE LIMITED\",\"company_number\":\"00000101\",\"company_status\":null,\"company_type\":null,\"incorporated\":null,\"sic_codes\":null,\"registered_address\":null,\"total_filings\":1,\"events_returned\":1,\"filings\":[{\"date\":\"2026-01-01\",\"type\":\"AA\",\"category\":\"accounts\",\"category_description\":\"Annual accounts filing\",\"description\":\"accounts-with-accounts-type-full\",\"description_values\":null,\"paper_filed\":false,\"filing_url\":null}]}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:220:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a name in company_number"
+            ],
+            "fullName": "uk-company-data: a name in company_number is looked up by the same rule when it is sent alone: \"Sample Trading Ltd\"",
+            "status": "failed",
+            "title": "is looked up by the same rule when it is sent alone: \"Sample Trading Ltd\"",
+            "duration": 0.23844600000006722,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific UK company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-data.ts:189:18"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a name in company_number"
+            ],
+            "fullName": "uk-company-data: a name in company_number is looked up by the same rule when it is sent alone: \"Sample Trading\"",
+            "status": "failed",
+            "title": "is looked up by the same rule when it is sent alone: \"Sample Trading\"",
+            "duration": 0.18971200000009958,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific UK company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-data.ts:189:18"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a name in company_number"
+            ],
+            "fullName": "uk-company-data: a name in company_number can hold digits",
+            "status": "failed",
+            "title": "can hold digits",
+            "duration": 0.9775889999998526,
+            "failureMessages": [
+              "AssertionError: expected { …(21) } to match object { company_number: '00000103' }\n(20 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:236:75\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a name in company_number"
+            ],
+            "fullName": "uk-company-data: a name in company_number is refused with candidates when no company has it",
+            "status": "failed",
+            "title": "is refused with candidates when no company has it",
+            "duration": 1.0208829999999125,
+            "failureMessages": [
+              "AssertionError: expected undefined to deeply equal [ ObjectContaining {\"id\": \"00000101\"} ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:242:88\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a name in company_number"
+            ],
+            "fullName": "uk-company-data: a name in company_number is not read in uk-filing-events, which takes numbers only there",
+            "status": "failed",
+            "title": "is not read in uk-filing-events, which takes numbers only there",
+            "duration": 0.44523899999990135,
+            "failureMessages": [
+              "AssertionError: UK company Sample Trading Ltd not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:246:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a name in company_number"
+            ],
+            "fullName": "uk-company-data: a name in company_number does not stand in the way of a company called like a placeholder",
+            "status": "failed",
+            "title": "does not stand in the way of a company called like a placeholder",
+            "duration": 0.24296699999990778,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific UK company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-data.ts:189:18"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: free text"
+            ],
+            "fullName": "uk-company-data: free text is read for a number first, without the model",
+            "status": "passed",
+            "title": "is read for a number first, without the model",
+            "duration": 0.5098210000001018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: free text"
+            ],
+            "fullName": "uk-company-data: free text \"please check Sample Trading\" is answered under the exact rule",
+            "status": "passed",
+            "title": "\"please check Sample Trading\" is answered under the exact rule",
+            "duration": 3.9822169999999915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: free text"
+            ],
+            "fullName": "uk-company-data: free text \"what are Sample Trading's details?\" is answered under the exact rule",
+            "status": "passed",
+            "title": "\"what are Sample Trading's details?\" is answered under the exact rule",
+            "duration": 1.9602139999999508,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: free text"
+            ],
+            "fullName": "uk-company-data: free text \"please check Sample Trading Ltd for me\" is answered under the exact rule",
+            "status": "passed",
+            "title": "\"please check Sample Trading Ltd for me\" is answered under the exact rule",
+            "duration": 0.784637999999859,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: free text"
+            ],
+            "fullName": "uk-company-data: free text \"please check Sample Trading for me\" is answered under the exact rule",
+            "status": "passed",
+            "title": "\"please check Sample Trading for me\" is answered under the exact rule",
+            "duration": 0.44245599999999286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: free text"
+            ],
+            "fullName": "uk-company-data: free text keeps the legal form of the text",
+            "status": "failed",
+            "title": "keeps the legal form of the text",
+            "duration": 0.6037010000000009,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LIMITED\",\"company_number\":\"00000101\",\"business_type\":\"ltd\",\"jurisdiction\":\"england-wales\",\"address\":\"1 Example Street, EX1 1EX\",\"incorporation_date\":\"2017-06-30\",\"dissolution_date\":null,\"status\":\"active\",\"sic_codes\":[],\"has_charges\":false,\"match_confidence\":\"exact\",\"matched_registry_name\":\"SAMPLE TRADING LIMITED\",\"legal_name\":\"SAMPLE TRADING LIMITED\",\"primary_registration_id\":\"00000101\",\"legal_form\":\"ltd\",\"registered_address\":\"1 Example Street, EX1 1EX\",\"date_incorporated\":\"2017-06-30\",\"legal_representatives\":[{\"type\":\"person\",\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"role_code\":\"director\",\"start_date\":\"2020-01-01\",\"date_of_birth\":null}],\"total_legal_representatives\":1,\"tier_2_available\":true,\"tier_2_available_reason\":\"Legal representatives extracted from UK Companies House Officers register.\",\"ubo_availability\":\"available\",\"ubo_availability_reason\":\"Beneficial ownership data available via UK PSC register.\"}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:100:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:278:5\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: free text"
+            ],
+            "fullName": "uk-company-data: free text asks when the text gives no legal form and two companies have the name",
+            "status": "passed",
+            "title": "asks when the text gives no legal form and two companies have the name",
+            "duration": 0.7663560000000871,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: free text"
+            ],
+            "fullName": "uk-company-data: free text does not take digits before a legal form for a company number",
+            "status": "failed",
+            "title": "does not take digits before a legal form for a company number",
+            "duration": 0.504423000000088,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"UNRELATED LIMITED\",\"company_number\":\"02010123\",\"business_type\":\"ltd\",\"jurisdiction\":\"england-wales\",\"address\":\"1 Example Street, EX1 1EX\",\"incorporation_date\":\"2017-06-30\",\"dissolution_date\":null,\"status\":\"active\",\"sic_codes\":[],\"has_charges\":false,\"legal_name\":\"UNRELATED LIMITED\",\"primary_registration_id\":\"02010123\",\"legal_form\":\"ltd\",\"registered_address\":\"1 Example Street, EX1 1EX\",\"date_incorporated\":\"2017-06-30\",\"legal_representatives\":[{\"type\":\"person\",\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"role_code\":\"director\",\"start_date\":\"2020-01-01\",\"date_of_birth\":null}],\"total_legal_representatives\":1,\"tier_2_available\":true,\"tier_2_available_reason\":\"Legal representatives extracted from UK Companies House Officers register.\",\"ubo_availability\":\"available\",\"ubo_availability_reason\":\"Beneficial ownership data available via UK PSC register.\"}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:100:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:289:5\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: free text"
+            ],
+            "fullName": "uk-company-data: free text does not search when the text holds no name the model gave: \"the company behind the big yellow signs\", \"Other Example Limited\"",
+            "status": "failed",
+            "title": "does not search when the text holds no name the model gave: \"the company behind the big yellow signs\", \"Other Example Limited\"",
+            "duration": 0.5867380000001958,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"OTHER EXAMPLE LIMITED\",\"company_number\":\"00000102\",\"business_type\":\"ltd\",\"jurisdiction\":\"england-wales\",\"address\":\"1 Example Street, EX1 1EX\",\"incorporation_date\":\"2017-06-30\",\"dissolution_date\":null,\"status\":\"active\",\"sic_codes\":[],\"has_charges\":false,\"match_confidence\":\"exact\",\"matched_registry_name\":\"OTHER EXAMPLE LIMITED\",\"legal_name\":\"OTHER EXAMPLE LIMITED\",\"primary_registration_id\":\"00000102\",\"legal_form\":\"ltd\",\"registered_address\":\"1 Example Street, EX1 1EX\",\"date_incorporated\":\"2017-06-30\",\"legal_representatives\":[{\"type\":\"person\",\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"role_code\":\"director\",\"start_date\":\"2020-01-01\",\"date_of_birth\":null}],\"total_legal_representatives\":1,\"tier_2_available\":true,\"tier_2_available_reason\":\"Legal representatives extracted from UK Companies House Officers register.\",\"ubo_availability\":\"available\",\"ubo_availability_reason\":\"Beneficial ownership data available via UK PSC register.\"}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:301:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: free text"
+            ],
+            "fullName": "uk-company-data: free text does not search when the text holds no name the model gave: \"look up some company\", \"NONE\"",
+            "status": "passed",
+            "title": "does not search when the text holds no name the model gave: \"look up some company\", \"NONE\"",
+            "duration": 7.448352999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: free text"
+            ],
+            "fullName": "uk-company-data: free text does not search when the text holds no name the model gave: \"look up some company\", \"\"",
+            "status": "passed",
+            "title": "does not search when the text holds no name the model gave: \"look up some company\", \"\"",
+            "duration": 0.21914399999991474,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: free text"
+            ],
+            "fullName": "uk-company-data: free text does not search when the text holds no name the model gave: \"look up some company\", \"unknown\"",
+            "status": "passed",
+            "title": "does not search when the text holds no name the model gave: \"look up some company\", \"unknown\"",
+            "duration": 0.11918700000001081,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: free text"
+            ],
+            "fullName": "uk-company-data: free text does not search when the text holds no name the model gave: \"look up some company\", \"TBC\"",
+            "status": "failed",
+            "title": "does not search when the text holds no name the model gave: \"look up some company\", \"TBC\"",
+            "duration": 0.7349790000000667,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:303:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: free text"
+            ],
+            "fullName": "uk-company-data: free text does not search when the text holds no name the model gave: \"look up some company\", \"I cannot extract a UK company name from this request.\"",
+            "status": "passed",
+            "title": "does not search when the text holds no name the model gave: \"look up some company\", \"I cannot extract a UK company name from this request.\"",
+            "duration": 0.1586259999999129,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: free text"
+            ],
+            "fullName": "uk-company-data: free text does not search when the text holds no name the model gave: \"look up some company\", {}",
+            "status": "passed",
+            "title": "does not search when the text holds no name the model gave: \"look up some company\", {}",
+            "duration": 0.09341500000004999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: free text"
+            ],
+            "fullName": "uk-company-data: free text asks the model nothing about \"TBC\"",
+            "status": "failed",
+            "title": "asks the model nothing about \"TBC\"",
+            "duration": 0.705344999999852,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LIMITED\",\"company_number\":\"00000101\",\"business_type\":\"ltd\",\"jurisdiction\":\"england-wales\",\"address\":\"1 Example Street, EX1 1EX\",\"incorporation_date\":\"2017-06-30\",\"dissolution_date\":null,\"status\":\"active\",\"sic_codes\":[],\"has_charges\":false,\"match_confidence\":\"exact\",\"matched_registry_name\":\"SAMPLE TRADING LIMITED\",\"legal_name\":\"SAMPLE TRADING LIMITED\",\"primary_registration_id\":\"00000101\",\"legal_form\":\"ltd\",\"registered_address\":\"1 Example Street, EX1 1EX\",\"date_incorporated\":\"2017-06-30\",\"legal_representatives\":[{\"type\":\"person\",\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"role_code\":\"director\",\"start_date\":\"2020-01-01\",\"date_of_birth\":null}],\"total_legal_representatives\":1,\"tier_2_available\":true,\"tier_2_available_reason\":\"Legal representatives extracted from UK Companies House Officers register.\",\"ubo_availability\":\"available\",\"ubo_availability_reason\":\"Beneficial ownership data available via UK PSC register.\"}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:100:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:307:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: free text"
+            ],
+            "fullName": "uk-company-data: free text asks the model nothing about \"n/a\"",
+            "status": "failed",
+            "title": "asks the model nothing about \"n/a\"",
+            "duration": 0.5608850000000984,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LIMITED\",\"company_number\":\"00000101\",\"business_type\":\"ltd\",\"jurisdiction\":\"england-wales\",\"address\":\"1 Example Street, EX1 1EX\",\"incorporation_date\":\"2017-06-30\",\"dissolution_date\":null,\"status\":\"active\",\"sic_codes\":[],\"has_charges\":false,\"match_confidence\":\"exact\",\"matched_registry_name\":\"SAMPLE TRADING LIMITED\",\"legal_name\":\"SAMPLE TRADING LIMITED\",\"primary_registration_id\":\"00000101\",\"legal_form\":\"ltd\",\"registered_address\":\"1 Example Street, EX1 1EX\",\"date_incorporated\":\"2017-06-30\",\"legal_representatives\":[{\"type\":\"person\",\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"role_code\":\"director\",\"start_date\":\"2020-01-01\",\"date_of_birth\":null}],\"total_legal_representatives\":1,\"tier_2_available\":true,\"tier_2_available_reason\":\"Legal representatives extracted from UK Companies House Officers register.\",\"ubo_availability\":\"available\",\"ubo_availability_reason\":\"Beneficial ownership data available via UK PSC register.\"}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:100:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:307:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: free text"
+            ],
+            "fullName": "uk-company-data: free text asks the model nothing about \"2065\"",
+            "status": "failed",
+            "title": "asks the model nothing about \"2065\"",
+            "duration": 0.4685349999999744,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LIMITED\",\"company_number\":\"00000101\",\"business_type\":\"ltd\",\"jurisdiction\":\"england-wales\",\"address\":\"1 Example Street, EX1 1EX\",\"incorporation_date\":\"2017-06-30\",\"dissolution_date\":null,\"status\":\"active\",\"sic_codes\":[],\"has_charges\":false,\"match_confidence\":\"exact\",\"matched_registry_name\":\"SAMPLE TRADING LIMITED\",\"legal_name\":\"SAMPLE TRADING LIMITED\",\"primary_registration_id\":\"00000101\",\"legal_form\":\"ltd\",\"registered_address\":\"1 Example Street, EX1 1EX\",\"date_incorporated\":\"2017-06-30\",\"legal_representatives\":[{\"type\":\"person\",\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"role_code\":\"director\",\"start_date\":\"2020-01-01\",\"date_of_birth\":null}],\"total_legal_representatives\":1,\"tier_2_available\":true,\"tier_2_available_reason\":\"Legal representatives extracted from UK Companies House Officers register.\",\"ubo_availability\":\"available\",\"ubo_availability_reason\":\"Beneficial ownership data available via UK PSC register.\"}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:100:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:307:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: free text"
+            ],
+            "fullName": "uk-company-data: free text asks the model nothing about \"-\"",
+            "status": "failed",
+            "title": "asks the model nothing about \"-\"",
+            "duration": 0.9019379999999728,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LIMITED\",\"company_number\":\"00000101\",\"business_type\":\"ltd\",\"jurisdiction\":\"england-wales\",\"address\":\"1 Example Street, EX1 1EX\",\"incorporation_date\":\"2017-06-30\",\"dissolution_date\":null,\"status\":\"active\",\"sic_codes\":[],\"has_charges\":false,\"match_confidence\":\"exact\",\"matched_registry_name\":\"SAMPLE TRADING LIMITED\",\"legal_name\":\"SAMPLE TRADING LIMITED\",\"primary_registration_id\":\"00000101\",\"legal_form\":\"ltd\",\"registered_address\":\"1 Example Street, EX1 1EX\",\"date_incorporated\":\"2017-06-30\",\"legal_representatives\":[{\"type\":\"person\",\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"role_code\":\"director\",\"start_date\":\"2020-01-01\",\"date_of_birth\":null}],\"total_legal_representatives\":1,\"tier_2_available\":true,\"tier_2_available_reason\":\"Legal representatives extracted from UK Companies House Officers register.\",\"ubo_availability\":\"available\",\"ubo_availability_reason\":\"Beneficial ownership data available via UK PSC register.\"}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:98:85\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:100:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:307:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: officers"
+            ],
+            "fullName": "uk-company-data: officers lists the current ones, also beyond the first hundred entries",
+            "status": "failed",
+            "title": "lists the current ones, also beyond the first hundred entries",
+            "duration": 1.1156980000000658,
+            "failureMessages": [
+              "AssertionError: expected { …(21) } to match object { Object (total_legal_representatives, legal_representatives_complete, ...) }\n(19 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:320:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: officers"
+            ],
+            "fullName": "uk-company-data: officers says so when a very long list was cut, and counts by the register",
+            "status": "failed",
+            "title": "says so when a very long list was cut, and counts by the register",
+            "duration": 1.1362899999999172,
+            "failureMessages": [
+              "AssertionError: expected [ { type: 'person', …(5) }, …(99) ] to have a length of 500 but got 100\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:329:42\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: officers"
+            ],
+            "fullName": "uk-company-data: officers says that there are none only when the register says so",
+            "status": "failed",
+            "title": "says that there are none only when the register says so",
+            "duration": 0.536265000000185,
+            "failureMessages": [
+              "Error: Companies House officers returned HTTP 404\n    at fetchOfficers (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-data.ts:104:27)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async Promise.all (index 1)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-data.ts:194:30"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: filings"
+            ],
+            "fullName": "uk-filing-events: filings says that there are none only when the register says so",
+            "status": "failed",
+            "title": "says that there are none only when the register says so",
+            "duration": 0.8964070000001811,
+            "failureMessages": [
+              "AssertionError: expected { …(10) } to match object { Object (filings, total_filings, ...) }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:354:39\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: filings"
+            ],
+            "fullName": "uk-filing-events: filings is refused when the register has no filing history for the company",
+            "status": "failed",
+            "title": "is refused when the register has no filing history for the company",
+            "duration": 0.4315990000000056,
+            "failureMessages": [
+              "AssertionError: UK company 00000101 not found in Companies House.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:101:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts:363:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-company-data: every field of an answer by name that is new here is declared, with a reliability level",
+            "status": "failed",
+            "title": "uk-company-data: every field of an answer by name that is new here is declared, with a reliability level",
+            "duration": 5.42128300000013,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific UK company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-data.ts:189:18"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-filing-events: every field of an answer by name that is new here is declared, with a reliability level",
+            "status": "passed",
+            "title": "uk-filing-events: every field of an answer by name that is new here is declared, with a reliability level",
+            "duration": 1.5958989999999176,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798135510592,
+        "endTime": 1798135510723.596,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts"
+      }
+    ]
+  }
+}

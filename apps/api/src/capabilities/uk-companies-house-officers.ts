@@ -50,9 +50,8 @@ registerCapability("uk-companies-house-officers", async (input: CapabilityInput)
 
   const active = list.items.filter((o) => !o.resigned_on);
   const resigned = list.items.filter((o) => o.resigned_on);
-  // The counts are for the whole list. When it was cut, only the register's own count covers it.
-  const complete = list.items.length >= list.total;
-  const resignedCount = complete ? resigned.length : list.ended;
+  // The counts are for the whole list. When it was cut, or changed between two pages, only the register's own count covers it.
+  const resignedCount = list.ended ?? (list.items.length >= list.total ? resigned.length : null);
   const activeCount = resignedCount === null ? null : list.total - resignedCount;
 
   return {

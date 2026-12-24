@@ -1,5 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { anySent, findUkCompany, firstText, isObject, openRegister, unreadable, type Register, type UkCompany } from "../lib/uk-company-lookup.js";
+import { isUkOrEmpty } from "../lib/uk-company-number.js";
 import { PSC_EXEMPTIONS, PSC_STATEMENTS, PSC_STATEMENTS_OF_MISSING_OWNERS, PSC_WITHHELD } from "../lib/uk-psc-texts.js";
 
 /** Pages of 100. Longer lists are cut, and the answer says so. */
@@ -48,13 +49,13 @@ function pscKindToType(kind: string): "individual" | "corporate" | "legal_person
 registerCapability("beneficial-ownership-lookup", async (input: CapabilityInput) => {
   const companyName = firstText(input.company_name, input.name);
   const companyNumber = firstText(input.company_number);
-  const jurisdiction = ((input.jurisdiction as string) ?? "gb").trim().toLowerCase();
+  const jurisdiction = isUkOrEmpty(input.jurisdiction) ? "gb" : String(input.jurisdiction).trim().toLowerCase();
 
   if (!companyName && !anySent(input.company_number)) {
     throw new Error("At least one of 'company_name' or 'company_number' is required.");
   }
 
-  if (jurisdiction !== "gb" && jurisdiction !== "uk") {
+  if (jurisdiction !== "gb") {
     // Unsupported-jurisdiction envelope: `supported_jurisdiction: false`
     // discriminator; data fields dropped per discriminated-runtime-shape
     // pattern (PR #75/#76, DEC-20260428-B). `total_beneficial_owners: 0`

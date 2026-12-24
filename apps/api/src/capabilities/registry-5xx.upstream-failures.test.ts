@@ -67,7 +67,7 @@ describe("a registry's 5xx counts against the tool", () => {
   it("(56) uk-filing-events: Companies House answering 503", async () => {
     fetchMock.mockResolvedValue(status(503));
     const message = await failure("uk-filing-events", { company_number: "00445790" });
-    expect(message).toMatch(/Companies House API returned a server error \(HTTP 503\)/);
+    expect(message).toMatch(/Companies House company profile: HTTP 503/);
     expectCountedAgainstTheTool(message);
   });
 

@@ -160,13 +160,16 @@ const UK_NAMES = new Set([
   "ENGLAND-WALES", "ENGLAND AND WALES",
 ]);
 
-/** The country sent with the number, when it names another country than the UK. */
-function otherCountry(input: Record<string, unknown>): string | null {
+/** Whether a country field says the UK, or says nothing. */
+export const isUkOrEmpty = (value: unknown): boolean =>
+  value === undefined || value === null || (typeof value === "string" && (!value.trim() || UK_NAMES.has(value.trim().toUpperCase()) || /^GB-/i.test(value.trim())));
+
+/** The country sent with a number or a name, when it names another country than the UK. */
+export function otherCountry(input: Record<string, unknown>): string | null {
   for (const field of ["country_code", "country", "jurisdiction"]) {
     const raw = input[field];
-    if (typeof raw !== "string" || !raw.trim()) continue;
+    if (typeof raw !== "string" || isUkOrEmpty(raw)) continue;
     const name = raw.trim().toUpperCase();
-    if (UK_NAMES.has(name) || /^GB-/.test(name)) continue;
     if (/^[A-Z]{2,3}(?:-[A-Z0-9]{1,3})?$/.test(name) || countryNames().has(name)) return raw.trim();
   }
   return null;

@@ -113,7 +113,7 @@ const AI_ASSISTED_SLUGS = [
   "regex-generate", "release-notes-generate", "resume-parse", "sanctions-check",
   "schema-migration-generate", "secret-scan", "sentiment-analyze", "social-post-generate",
   "sql-explain", "sql-generate", "sql-optimize", "summarize", "test-case-generate",
-  "token-count", "translate", "uk-company-data", "us-company-data", "web-extract",
+  "token-count", "translate", "us-company-data", "web-extract",
   "webhook-test-payload", "youtube-summarize",
 ];
 

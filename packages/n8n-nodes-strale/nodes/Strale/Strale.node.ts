@@ -155,7 +155,7 @@ export class Strale implements INodeType {
 				},
 				default: '',
 				description:
-					'Returns the best match from the registry. Check the returned registration number before relying on it.',
+					'In GB, the exact registered name; the legal form can be left out. In NO and FI the closest match is returned: check its registration number before relying on it.',
 			},
 			{
 				displayName: 'VAT Number',
