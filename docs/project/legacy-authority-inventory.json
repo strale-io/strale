@@ -526,6 +526,7 @@
         "apps/api/src/lib/handoff-preservation.test.ts",
         "apps/api/src/lib/handoff-preservation.ts",
         "apps/api/src/lib/onboarding-pipeline.ts",
+        "apps/api/src/lib/register-number.ts",
         "apps/api/src/lib/startup-migrations.ledger.json",
         "apps/api/src/lib/test-input-drift.test.ts",
         "apps/api/src/lib/test-input-drift.ts",
