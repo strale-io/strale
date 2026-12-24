@@ -17,7 +17,10 @@ input_schema:
     url:
       type: string
       description: API endpoint URL
-    body: {}
+    body:
+      description: >-
+        Optional. Request body, not sent with GET or HEAD. It is not sent on to another host or port, or from https to
+        http.
     method:
       type: string
     headers:
@@ -52,6 +55,12 @@ output_schema:
     response_body: {}
     response_time_ms:
       type: integer
+    redirects_to:
+      type: string
+      description: Only when a redirect was not followed because the body would go to another address. Where it leads.
+    note:
+      type: string
+      description: Only with redirects_to. What to send instead.
 data_source: HTTP fetch (API endpoint status, response time, schema validation)
 data_source_type: api
 transparency_tag: algorithmic
@@ -119,6 +128,15 @@ limitations:
     category: coverage
     severity: info
     workaround: Check endpoints behind bot protection from an allowlisted monitor of your own.
+  - title: A request with a body does not follow every redirect
+    text: >-
+      A POST that is answered with 301, 302 or 303 goes on as a GET without the body, as browsers do. A redirect that
+      would send the body on to another host or port, or from https to http, is not followed: the answer has the
+      redirect's own status in status_code and the address it names in redirects_to. A 3xx counts as healthy unless
+      expected_status says otherwise.
+    category: coverage
+    severity: info
+    workaround: Send the final address as url, or set expected_status
   - title: API responses are limited to 4 MiB
     text: >-
       API response bodies above 4 MiB are refused during download rather than parsed.

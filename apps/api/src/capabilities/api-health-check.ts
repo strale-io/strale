@@ -2,7 +2,7 @@ import { inputRefusal, isCapabilityRefusal } from "../lib/capability-refusal.js"
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { UrlValidationError } from "../lib/url-validator.js";
 import { ssrfBlocked } from "../lib/upstream-result.js";
-import { safeFetch, type SafeFetchOptions } from "../lib/safe-fetch.js";
+import { safeFetch, unfollowedRedirect, type SafeFetchOptions } from "../lib/safe-fetch.js";
 import { toFetchUrl } from "../lib/target-input.js";
 import {
   MAX_FETCHED_API_RESPONSE_BYTES,
@@ -58,6 +58,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
   let responseBody: unknown = null;
   let contentType: string | null = null;
   let responseHeaders: Record<string, string> = {};
+  let redirectsTo: string | null = null;
 
   try {
     const response = await safeFetch(fullUrl, fetchOptions);
@@ -65,6 +66,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
     statusCode = response.status;
     contentType = response.headers.get("content-type");
     responseHeaders = Object.fromEntries(response.headers.entries());
+    redirectsTo = unfollowedRedirect(response, fullUrl);
 
     // Bounded (#432). The caller picks the URL, method, headers and body, so
     // the response size is entirely caller-shaped — this was the ledger's
@@ -145,6 +147,10 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
       schema_errors: schemaErrors.length > 0 ? schemaErrors : undefined,
       response_body: responseBody,
       response_headers: responseHeaders,
+      ...(redirectsTo === null ? {} : {
+        redirects_to: redirectsTo,
+        note: "The endpoint redirects to another address, and the body was not sent on. To check that address, send it as 'url'.",
+      }),
     },
     provenance: { source: "http-request", fetched_at: new Date().toISOString() },
   };

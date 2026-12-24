@@ -15,7 +15,8 @@ import { asSourceBlocked, isChallengeResponse, SiteAccessRefusedError, siteAcces
  *      URL is re-validated before we follow it. Raw fetch with
  *      `redirect: "follow"` is the classic SSRF bypass.
  *      A header that may identify the sender is not sent on to another
- *      address (`headersAfterRedirect`).
+ *      address (`headersAfterRedirect`), and neither is a body: that redirect
+ *      is returned instead of followed (`unfollowedRedirect` reads it).
  *   4. `isBlockedIp` covers IPv4-mapped IPv6, 100.64/10 carrier-grade
  *      NAT, and cloud metadata IPv6 ranges (F-0-006 hardening).
  *
@@ -185,6 +186,8 @@ const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
  *   - The URL is validated before any network I/O.
  *   - Redirects are followed manually with per-hop re-validation. Hops
  *     beyond `maxRedirects` (default 3) throw.
+ *   - A redirect that would send the body on to another address is returned
+ *     as it is, with its 3xx status, instead of followed.
  *   - Non-http(s) schemes and resolved-private-IP hosts throw synchronously
  *     via validateUrl.
  *   - DNS rebinding at connection time is refused by the dispatcher.
@@ -293,6 +296,24 @@ function headersAfterRedirect(headers: HeadersInit | undefined, from: string, to
   return [...new Headers(headers)].filter(([name]) => HEADERS_FOR_ANY_ADDRESS.has(name));
 }
 
+/** Headers that describe a body, dropped together with it (the fetch standard's request-body-header names). */
+const BODY_HEADERS: ReadonlySet<string> = new Set(["content-encoding", "content-language", "content-length", "content-location", "content-type"]);
+
+/** Whether the request goes on as a GET without a body: a POST after 301 or 302, anything but GET and HEAD after 303 (the fetch standard's rule). */
+function becomesGet(status: number, method: string): boolean {
+  return ((status === 301 || status === 302) && method === "POST") || (status === 303 && method !== "GET" && method !== "HEAD");
+}
+
+/**
+ * Where a redirect that safeFetch returned instead of following leads, or null
+ * for any other response. `requestedUrl` is used when the response has no
+ * address of its own.
+ */
+export function unfollowedRedirect(response: Response, requestedUrl: string): string | null {
+  const location = REDIRECT_STATUSES.has(response.status) ? response.headers.get("location") : null;
+  return location ? new URL(location, response.url || requestedUrl).toString() : null;
+}
+
 /**
  * Exported for test coverage (F-0-006). Runs the redirect-follow loop with
  * an injectable `validate` function so tests can exercise loop mechanics
@@ -312,7 +333,7 @@ export async function followRedirects(
   onRequestTiming?: (durationMs: number) => void,
 ): Promise<Response> {
   let current = url;
-  let headers = init.headers;
+  let { method = "GET", headers, body } = init;
   let hop = 0;
 
   while (true) {
@@ -324,7 +345,9 @@ export async function followRedirects(
     // about `dispatcher`, hence the local cast.
     const initWithDispatcher: RequestInit & { dispatcher: UndiciAgent } = {
       ...init,
+      method,
       headers,
+      body,
       redirect: "manual",
       dispatcher: safeDispatcher,
     };
@@ -366,6 +389,14 @@ export async function followRedirects(
     }
 
     const next = new URL(location, current).toString();
+    if (becomesGet(response.status, method.toUpperCase())) {
+      method = "GET";
+      body = undefined;
+      headers = headers && [...new Headers(headers)].filter(([name]) => !BODY_HEADERS.has(name));
+    } else if (body !== undefined && body !== null && !sameAddress(new URL(current), new URL(next))) {
+      // A body stays with the address it was sent for: the redirect is the answer.
+      return response;
+    }
     headers = headersAfterRedirect(headers, current, next);
     current = next;
     // A redirect into a ToS-prohibited host is the same policy violation as
