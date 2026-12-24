@@ -10,6 +10,7 @@ import {
   PUBLICATIONS_0169,
   runMigration0169_publishComplianceTexts,
 } from "../startup-migrations/blocks/0169-publish-compliance-texts.js";
+import { LIMITATION_0203, SLUG_0203 } from "../startup-migrations/blocks/0203-uk-owners-lookup-texts.js";
 import type { MigrationExecutor } from "../startup-migrations/types.js";
 import { BLOCKS } from "./startup-migrations.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
@@ -80,7 +81,11 @@ describe("block 0169: publish the approved compliance tool texts", () => {
       // Only report-only rows need a block; the sync writes every other one.
       expect(isReportOnly(manifest)).toBe(true);
       const payload = textPayload(manifest);
-      expect(p.limitations).toEqual(payload.limitations);
+      // Block 0203 has since replaced one text of one slug.
+      const { from, to } = LIMITATION_0203;
+      const now = p.limitations.map((l) =>
+        p.slug === SLUG_0203 && l.title === from.title && l.limitationText === from.text ? { ...l, title: to.title, limitationText: to.text } : l);
+      expect(now).toEqual(payload.limitations);
       if (p.outputSchema) expect(p.outputSchema).toEqual(payload.patch.outputSchema);
       if (p.outputFieldReliability) expect(p.outputFieldReliability).toEqual(payload.patch.outputFieldReliability);
     });

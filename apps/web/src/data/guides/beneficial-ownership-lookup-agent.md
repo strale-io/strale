@@ -10,10 +10,10 @@ countries: [GB]
 steps:
   - "Install the Strale Python SDK, `straleio`."
   - "Create the client with your API key."
-  - "Call `beneficial-ownership-lookup` with the company name and `gb` as the jurisdiction."
+  - "Call `beneficial-ownership-lookup` with the company name or number, and `gb` as the jurisdiction."
   - "Go through the owners in the answer."
 ---
-Call `beneficial-ownership-lookup` with a company name and `"gb"` as the jurisdiction to read the register of persons with significant control at Companies House. It covers UK companies only, and costs {{price:beneficial-ownership-lookup}} a call.
+Call `beneficial-ownership-lookup` with a company name or number and `"gb"` as the jurisdiction to read the register of persons with significant control at Companies House. It covers UK companies only, and costs {{price:beneficial-ownership-lookup}} a call.
 
 ## The solution
 
@@ -39,6 +39,8 @@ for owner in result.output.get("beneficial_owners", []):
 
 Beneficial ownership shows who ultimately controls a company. This tool reads the UK register of persons with significant control (PSC). Other jurisdictions return a coverage notice rather than owners.
 
-The answer has `data_source`, `company_status`, `total_beneficial_owners`, a `beneficial_owners` list and `has_psc_data`. Check `has_psc_data` before treating an empty list as "no owners": it can mean there is no register to read for that company.
+The answer has `data_source`, `company_status`, `total_beneficial_owners`, a `beneficial_owners` list and `has_psc_data`. An empty list does not mean "no owners". `no_owners_reason` then says what the register holds instead: an exemption, a filed statement, former owners only, or nothing. `note` quotes it.
+
+A name is answered only when one company on the register has it. Otherwise the call is refused, without a charge, and names close companies with their numbers. Send `company_number` to look up one exact company.
 
 The register can lag real ownership changes, and complex ownership chains are not always fully resolved.

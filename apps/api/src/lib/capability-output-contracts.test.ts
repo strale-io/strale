@@ -75,6 +75,7 @@ const PROD: Record<string, Record<string, unknown>> = {
     company_status: "active",
     beneficial_owners: [],
     total_beneficial_owners: 0,
+    // Answers have more keys since 2026-12-24; uk-people-lookups.test.ts checks them all.
     has_psc_data: true,
     data_source: "UK Companies House PSC Register",
   },

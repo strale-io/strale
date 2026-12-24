@@ -39,7 +39,7 @@ export type Reliability = "guaranteed" | "common" | "rare";
 
 export interface OutputContract {
   /** JSON-schema `properties` for the capability's output. */
-  properties: Record<string, { type: string }>;
+  properties: Record<string, { type: string; description?: string }>;
   /** Per-field reliability, keyed by the same names. */
   reliability: Record<string, Reliability>;
   /**
@@ -221,7 +221,9 @@ export const CAPABILITY_OUTPUT_CONTRACTS: Record<string, OutputContract> = {
 
   // {company_name:"Tesco PLC", jurisdiction:"GB"} ->
   //   {company_name, company_number, jurisdiction, company_status,
-  //    beneficial_owners, total_beneficial_owners, has_psc_data, data_source}
+  //    beneficial_owners, total_beneficial_owners, owners_list_complete,
+  //    has_psc_data, data_source}, and without a current owner also
+  //   {no_owners_reason, register_exemptions, register_statements, note}
   // unsupported jurisdiction ->
   //   {company_name, company_number, jurisdiction, supported_jurisdiction,
   //    message, supported_jurisdictions}
@@ -233,7 +235,15 @@ export const CAPABILITY_OUTPUT_CONTRACTS: Record<string, OutputContract> = {
       company_status: { type: "string" },
       beneficial_owners: { type: "array" },
       total_beneficial_owners: { type: "integer" },
-      has_psc_data: { type: "boolean" },
+      owners_list_complete: { type: "boolean" },
+      has_psc_data: { type: "boolean", description: "True when the register lists a current or former person with significant control" },
+      no_owners_reason: {
+        type: "string",
+        description: "Only when no current owner is listed: exemption_recorded, statement_filed, former_owners_only, nothing_filed, or list_cut when the list was too long to read whole",
+      },
+      register_exemptions: { type: "array" },
+      register_statements: { type: "array" },
+      note: { type: "string" },
       data_source: { type: "string" },
       supported_jurisdiction: { type: "boolean" },
       message: { type: "string" },
@@ -246,7 +256,12 @@ export const CAPABILITY_OUTPUT_CONTRACTS: Record<string, OutputContract> = {
       company_status: "common",
       beneficial_owners: "common",
       total_beneficial_owners: "common",
+      owners_list_complete: "common",
       has_psc_data: "common",
+      no_owners_reason: "rare",
+      register_exemptions: "rare",
+      register_statements: "rare",
+      note: "rare",
       data_source: "common",
       supported_jurisdiction: "rare",
       message: "rare",

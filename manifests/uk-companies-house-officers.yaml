@@ -16,22 +16,32 @@ price_cents: 5
 is_free_tier: false
 input_schema:
   type: object
+  anyOf:
+    - required: [company_number]
+    - required: [company_name]
   properties:
     company_name:
       type: string
+      description: Registered company name. Answered only when one company on the UK register has it; otherwise the refusal names close companies and their numbers
     company_number:
       type: string
+      description: UK Companies House number (8 characters, including any letter prefix). When sent, it decides which company is looked up
 output_schema:
   type: object
+  # A made-up company with made-up officers.
   example:
-    active_count: 1
-    company_number: "06770815"
-    resigned_count: 1
+    company_name: EXAMPLE TRADING LIMITED
+    company_number: "00000000"
+    company_status: active
     total_officers: 2
+    active_count: 1
+    resigned_count: 1
+    active_list_complete: true
+    resigned_list_complete: true
     active_officers:
-      - name: EMIN, Elaine
+      - name: SAMPLE, Alex Director
         role: director
-        address: Nelmes Way, Hornchurch, RM11 2QY
+        address: 1 Example Street, Exampletown, ZZ1 1ZZ
         occupation: null
         nationality: British
         resigned_on: null
@@ -39,20 +49,32 @@ output_schema:
         date_of_birth: 1965-01
         country_of_residence: United Kingdom
     resigned_officers:
-      - name: BLAKE, Andrew Charles
-        role: director
-        address: Hainault Road, Chigwell, 1G7 5DL
+      - name: SAMPLE, Robin Secretary
+        role: secretary
+        address: 1 Example Street, Exampletown, ZZ1 1ZZ
         occupation: null
-        nationality: British
+        nationality: null
         resigned_on: "2010-12-22"
         appointed_on: "2008-12-11"
-        date_of_birth: 1970-12
+        date_of_birth: null
         country_of_residence: null
   properties:
-    active_count:
-      type: integer
+    company_name:
+      type: string
     company_number:
       type: string
+    company_status:
+      type: [string, "null"]
+    total_officers:
+      type: integer
+    active_count:
+      type: [integer, "null"]
+    resigned_count:
+      type: [integer, "null"]
+    active_list_complete:
+      type: boolean
+    resigned_list_complete:
+      type: boolean
     active_officers:
       type: array
     resigned_officers:
@@ -75,6 +97,9 @@ test_fixtures:
       company_name: Tesco PLC
       company_number: "00445790"
     expected_fields:
+      - field: company_name
+        operator: not_null
+        reliability: guaranteed
       - field: active_count
         operator: not_null
         reliability: guaranteed
@@ -108,18 +133,25 @@ test_fixtures:
         reliability: guaranteed
         value: array
   health_check_input:
-    company_name: Google
+    company_number: "00445790"
 output_field_reliability:
-  active_count: guaranteed
+  company_name: guaranteed
   company_number: guaranteed
+  company_status: common
+  total_officers: guaranteed
+  active_count: guaranteed
+  resigned_count: common
+  active_list_complete: guaranteed
+  resigned_list_complete: guaranteed
   active_officers: guaranteed
   resigned_officers: guaranteed
 limitations:
   - title: >-
       Older officer records can be incomplete
     text: >-
-      Returns current and recently resigned officers — historical officer data beyond Companies House retention may be
-      incomplete
+      Returns the current officers and up to 20 officers who have left. resigned_list_complete is false when the register
+      lists more, and active_list_complete is false when a very long list was cut. Historical officer data beyond
+      Companies House retention may be incomplete
     category: coverage
     severity: info
     workaround: For complete officer history, use the filing_history endpoint at Companies House with the company number

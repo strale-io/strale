@@ -232,8 +232,8 @@ export const LIMITATIONS: LimitationDef[] = [
     limitationText: "PSC data is self-reported by companies to Companies House. Accuracy depends on the filing company — data is not independently verified",
     workaround: "Cross-reference with other compliance data sources for high-value due diligence" },
   { capabilitySlug: "beneficial-ownership-lookup", category: "coverage", severity: "info",
-    title: "Companies listed on regulated markets are exempt from PSC filing requirements",
-    limitationText: "Companies listed on regulated markets (e.g. London Stock Exchange) are exempt from PSC filing requirements",
+    title: "Some listed companies are exempt from PSC filing",
+    limitationText: "Some companies with shares traded on a stock market are exempt from PSC filing requirements, so they can have no beneficial owners here. When no owner is listed, the answer gives the exemption or statement the register holds, if it holds one.",
     workaround: "For listed companies, check shareholder registers and annual reports instead" },
 
   // ── url-to-markdown ──
@@ -921,8 +921,8 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── uk-companies-house-officers ──
   { capabilitySlug: "uk-companies-house-officers", category: "coverage", severity: "info",
-    title: "Returns current and recently resigned officers — historical data beyond Companies House retention may be incomplete",
-    limitationText: "Returns current and recently resigned officers — historical officer data beyond Companies House retention may be incomplete",
+    title: "Older officer records can be incomplete",
+    limitationText: "Returns the current officers and up to 20 officers who have left. resigned_list_complete is false when the register lists more, and active_list_complete is false when a very long list was cut. Historical officer data beyond Companies House retention may be incomplete",
     workaround: "For complete officer history, use the filing_history endpoint at Companies House with the company number" },
 
   // ── uk-company-data ──
