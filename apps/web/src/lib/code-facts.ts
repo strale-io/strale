@@ -69,3 +69,4 @@ export const TOPUP_BONUS_TIERS = [
 ] as const;
 /** Auto top-up limits (apps/api/src/lib/auto-topup.ts). */
 export const AUTO_TOPUP_MAX_CHARGES_PER_DAY = constant("apps/api/src/lib/auto-topup.ts", "AUTO_TOPUP_MAX_CHARGES_PER_DAY");
+export const AUTO_TOPUP_MAX_AMOUNT_CENTS = constant("apps/api/src/lib/auto-topup.ts", "AUTO_TOPUP_MAX_AMOUNT_CENTS");

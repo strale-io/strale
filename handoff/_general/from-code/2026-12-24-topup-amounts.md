@@ -8,6 +8,10 @@ Branch `claude/topup-amounts`.
 - €25 is still selected first. Offers, limits and legal text are unchanged.
 - `/topup`: the introduction mentions automatic top-up, the option has its own heading, and the Auto top-up
   card has a "Set up auto top-up" button when it is off. The button moves to the checkbox and ticks nothing.
+  It highlights the option for two seconds, because a tap shows no focus ring.
+- Automatic top-up is limited to €1,000 per charge. Above that the page now says so in euros before sending.
+- With `TOPUP_OFFERS_LIVE` at 0 the tests still pass: the API test sets the switch itself, and the browser
+  tests skip only the offer steps. They read the switch from the source, so a build that lost the offers fails.
 
 After the deploy: open `/topup` with a key, choose €250 and €500, and check that the bonus line reads
 €25.00 and €75.00.

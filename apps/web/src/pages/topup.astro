@@ -8,7 +8,7 @@
 //   card processor  facts.static.vendors.payments_card
 import Base from "../layouts/Base.astro";
 import { getSiteData, API_BASE } from "../lib/site-data";
-import { MIN_TOPUP_CENTS, MAX_TOPUP_CENTS, SUGGESTED_TOPUP_CENTS, TOPUP_OFFERS_LIVE, TOPUP_BONUS_TIERS, AUTO_TOPUP_MAX_CHARGES_PER_DAY } from "../lib/code-facts";
+import { MIN_TOPUP_CENTS, MAX_TOPUP_CENTS, SUGGESTED_TOPUP_CENTS, TOPUP_OFFERS_LIVE, TOPUP_BONUS_TIERS, AUTO_TOPUP_MAX_AMOUNT_CENTS, AUTO_TOPUP_MAX_CHARGES_PER_DAY } from "../lib/code-facts";
 import { AUTO_TOPUP_THRESHOLDS_CENTS, DEFAULT_AUTO_TOPUP_THRESHOLD_CENTS, DEFAULT_SUGGESTED_CENTS, centsToEur } from "../lib/wallet";
 // Top-up bonus and auto top-up (growth bet 1) render only while the launch switch is on.
 const [bonusHigh, bonusLow] = TOPUP_BONUS_TIERS;
@@ -27,7 +27,7 @@ const checkout = card ? `${card} Checkout` : "card checkout";
   </section>
 
   <section class="section-tight" aria-label="Top up">
-    <div class="container narrow stack" data-topup data-api={API_BASE} data-min={MIN_TOPUP_CENTS} data-max={MAX_TOPUP_CENTS} data-offers={TOPUP_OFFERS_LIVE ? JSON.stringify(TOPUP_BONUS_TIERS) : undefined}>
+    <div class="container narrow stack" data-topup data-api={API_BASE} data-min={MIN_TOPUP_CENTS} data-max={MAX_TOPUP_CENTS} data-auto-max={AUTO_TOPUP_MAX_AMOUNT_CENTS} data-offers={TOPUP_OFFERS_LIVE ? JSON.stringify(TOPUP_BONUS_TIERS) : undefined}>
       <noscript><p class="notice notice-warning t-compact">This page needs JavaScript to check your balance and start a payment.</p></noscript>
 
       <div class="notice" data-banner hidden>
@@ -92,7 +92,7 @@ const checkout = card ? `${card} Checkout` : "card checkout";
           </p>
         )}
         {TOPUP_OFFERS_LIVE && (
-          <div class="stack-tight auto-option">
+          <div class="stack-tight auto-option" data-auto-option>
             <h3 class="t-subhead">Top up automatically</h3>
             <label class="choice"><input type="checkbox" data-auto-enable /> <span>Top up automatically with this amount when my balance falls below</span></label>
             <div class="field">
@@ -165,7 +165,9 @@ const checkout = card ? `${card} Checkout` : "card checkout";
   .amounts { display: grid; gap: var(--space-8); grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @media (min-width: 640px) { .amounts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .amount { justify-content: center; min-height: var(--control-h); }
-  .auto-option { padding-top: var(--space-16); border-top: var(--border-width) solid var(--border); }
+  .auto-option { padding-top: var(--space-16); border-top: var(--border-width) solid var(--border); transition: background-color var(--duration-slow) var(--ease-standard), box-shadow var(--duration-slow) var(--ease-standard); }
+  /* Set for a moment by "Set up auto top-up", to show where it leads. Without motion it appears and goes at once. */
+  .auto-option.is-pointed { background: var(--action-subtle); border-top-color: transparent; border-radius: var(--radius-control); box-shadow: 0 0 0 var(--space-8) var(--action-subtle), 0 0 0 calc(var(--space-8) + var(--focus-width)) var(--focus); }
   .currency { position: absolute; left: var(--space-12); pointer-events: none; color: var(--text-muted); font-family: var(--type-ui-family); }
   .row-skeleton { height: var(--control-h); }
   .activity { display: grid; }

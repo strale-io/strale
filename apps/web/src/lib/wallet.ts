@@ -106,13 +106,16 @@ export function parseCustomEuros(raw: string): number | null {
   return Math.round(euros * 100);
 }
 
-/** The error to show for an amount, or "" when it may go to checkout. Bounds are the API's (wallet.ts). */
-export function validateAmount(cents: number | null, opts: { custom: boolean; raw: string; min: number; max: number }): string {
+/** The error to show for an amount, or "" when it may go to checkout. Bounds are the API's (wallet.ts); `autoMax` applies only with auto top-up ticked. */
+export function validateAmount(cents: number | null, opts: { custom: boolean; raw: string; min: number; max: number; autoMax?: number }): string {
   if (cents === null) {
     return opts.raw.trim() && opts.custom ? "Enter an amount like 25 or 25.50 (max 2 decimal places)." : "Enter an amount.";
   }
   if (cents < opts.min) return `Minimum top-up is ${centsToEur(opts.min)}.`;
   if (cents > opts.max) return `Maximum top-up is ${centsToEur(opts.max)}.`;
+  if (opts.autoMax !== undefined && cents > opts.autoMax) {
+    return `Automatic top-up is limited to ${centsToEur(opts.autoMax)} at a time. Choose a lower amount, or untick it to pay once.`;
+  }
   return "";
 }
 

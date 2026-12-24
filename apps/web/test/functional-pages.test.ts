@@ -23,7 +23,7 @@ import {
   validateAmount,
 } from "../src/lib/wallet.ts";
 import { REGULATORY_CHECKLIST, isAiActRow, recordUsesAi, auditOutcome, removalNotice, auditRequestUrl, entityPath, formatPeriod, parseAuditLocation, safeHttpUrl } from "../src/lib/audit-record.ts";
-import { MAX_TOPUP_CENTS, MIN_TOPUP_CENTS, SUGGESTED_TOPUP_CENTS, TOPUP_BONUS_TIERS, TRIAL_CREDITS_CENTS } from "../src/lib/code-facts.ts";
+import { AUTO_TOPUP_MAX_AMOUNT_CENTS, MAX_TOPUP_CENTS, MIN_TOPUP_CENTS, SUGGESTED_TOPUP_CENTS, TOPUP_BONUS_TIERS, TRIAL_CREDITS_CENTS } from "../src/lib/code-facts.ts";
 import { product } from "../src/lib/load-preview.ts";
 
 const repo = resolve(import.meta.dirname, "../../..");
@@ -83,6 +83,9 @@ test("amount errors match the old page and the API's bounds", () => {
   assert.equal(validateAmount(MIN_TOPUP_CENTS - 1, { ...opts, custom: true, raw: "9.99" }), `Minimum top-up is ${centsToEur(MIN_TOPUP_CENTS)}.`);
   assert.equal(validateAmount(MAX_TOPUP_CENTS + 1, { ...opts, custom: true, raw: "10000.01" }), `Maximum top-up is ${centsToEur(MAX_TOPUP_CENTS)}.`);
   assert.equal(validateAmount(MAX_TOPUP_CENTS, { ...opts, custom: true, raw: "10000" }), "");
+  const auto = { ...opts, custom: true, autoMax: AUTO_TOPUP_MAX_AMOUNT_CENTS };
+  assert.equal(validateAmount(100_000, { ...auto, raw: "1000" }), "");
+  assert.equal(validateAmount(100_001, { ...auto, raw: "1000.01" }), "Automatic top-up is limited to €1000.00 at a time. Choose a lower amount, or untick it to pay once.");
 });
 
 test("top-up bounds and the trial credit are read from the API source", () => {

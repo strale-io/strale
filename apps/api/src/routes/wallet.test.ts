@@ -98,6 +98,13 @@ vi.mock("./mcp.js", () => {
   return { mcpRoute: new HonoCtor() };
 });
 
+// The bonus and auto top-up tests cover the offers while they are on, so they do
+// not depend on where the launch switch stands.
+vi.mock("../lib/pricing-constants.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/pricing-constants.js")>()),
+  TOPUP_OFFERS_LIVE: 1,
+}));
+
 import { walletRoute } from "./wallet.js";
 import { requestContext } from "../middleware/request-context.js";
 import { TOPUP_BONUS_TIERS } from "../lib/topup-bonus.js";
