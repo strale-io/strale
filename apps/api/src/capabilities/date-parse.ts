@@ -1,5 +1,6 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { isCalendarDay } from "./lib/calendar-date.js";
 
 const MONTH_NAMES: Record<string, number> = {
   january: 1, february: 2, march: 3, april: 4, may: 5, june: 6,
@@ -40,7 +41,7 @@ function parseDate(input: string, preferredFormat: string): Record<string, unkno
   const cleaned = input.trim().replace(/\.$/, "").replace(/\s+/g, " ");
 
   // ISO 8601: 2025-03-04 or 2025-03-04T...
-  const isoMatch = cleaned.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  const isoMatch = cleaned.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)/);
   if (isoMatch) {
     year = Number(isoMatch[1]);
     month = Number(isoMatch[2]);
@@ -56,6 +57,11 @@ function parseDate(input: string, preferredFormat: string): Record<string, unkno
       const weekDay = Number(weekMatch[3] ?? 1);
       const jan4 = new Date(year, 0, 4);
       const start = new Date(jan4.getTime() - (jan4.getDay() || 7) * 86400000 + 86400000);
+      // Week 53 exists only when its Thursday is still in the same year.
+      const thursday = new Date(start.getTime() + ((week - 1) * 7 + 3) * 86400000);
+      if (week < 1 || thursday.getFullYear() !== year || weekDay < 1 || weekDay > 7) {
+        return notInCalendar(input, cleaned);
+      }
       const target = new Date(start.getTime() + ((week - 1) * 7 + weekDay - 1) * 86400000);
       day = target.getDate();
       month = target.getMonth() + 1;
@@ -130,6 +136,7 @@ function parseDate(input: string, preferredFormat: string): Record<string, unkno
 
   if (!year) year = new Date().getFullYear();
   year = expandYear(year);
+  if (!isCalendarDay(year, month, day)) return notInCalendar(input, `${year}-${pad(month)}-${pad(day)}`);
 
   const date = new Date(year, month - 1, day);
   const isoDate = `${year}-${pad(month)}-${pad(day)}`;
@@ -145,6 +152,21 @@ function parseDate(input: string, preferredFormat: string): Record<string, unkno
     day_of_week: dayOfWeek,
     is_ambiguous: isAmbiguous,
     possible_interpretations: possibleInterpretations.length > 0 ? possibleInterpretations : undefined,
+  };
+}
+
+/** The answer for a text that reads as a date, on a day (or in a week) that does not exist. */
+function notInCalendar(input: string, readAs: string): Record<string, unknown> {
+  return {
+    input,
+    parsed: false,
+    iso_date: null,
+    day: null,
+    month: null,
+    year: null,
+    day_of_week: null,
+    is_ambiguous: null,
+    error: `Read as ${readAs}, which does not exist in the calendar.`,
   };
 }
 

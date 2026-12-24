@@ -1,6 +1,44 @@
+import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { isIsoCalendarDate } from "./lib/calendar-date.js";
 
 registerCapability("age-verify", async (input: CapabilityInput) => {
+  const givenDob = input.date_of_birth ?? input.dob ?? input.task;
+  if (givenDob != null && typeof givenDob !== "string") {
+    throw inputRefusal("'date_of_birth' must be a date written YYYY-MM-DD.", "date_of_birth", "Send 'date_of_birth' as text, written YYYY-MM-DD.");
+  }
+  const givenReference = typeof input.reference_date === "string" ? input.reference_date.trim() : input.reference_date;
+  if (givenReference != null && givenReference !== "" && (typeof givenReference !== "string" || !isIsoCalendarDate(givenReference))) {
+    throw inputRefusal("'reference_date' must be a date written YYYY-MM-DD.", "reference_date", "Send 'reference_date' as YYYY-MM-DD, or omit it for today.");
+  }
+  if (input.minimum_age != null) {
+    const minimum = typeof input.minimum_age === "string" && /^\s*\d+\s*$/.test(input.minimum_age) ? Number(input.minimum_age) : input.minimum_age;
+    if (typeof minimum !== "number" || !Number.isInteger(minimum) || minimum < 0) {
+      throw inputRefusal("'minimum_age' must be a whole number of years.", "minimum_age", "Send 'minimum_age' as a whole number, or omit it for 18.");
+    }
+    input = { ...input, minimum_age: minimum };
+  }
+  // Decided here, because the Date constructor below moves 30 February on to
+  // 2 March and reads "1990" as 1 January.
+  const dobText = (givenDob ?? "").trim();
+  if (dobText && !isIsoCalendarDate(dobText)) {
+    return {
+      output: {
+        date_of_birth: dobText,
+        date_of_birth_valid: false,
+        age_years: null,
+        age_months: null,
+        age_days: null,
+        meets_minimum: null,
+        minimum_age_checked: input.minimum_age ?? 18,
+        days_until_minimum: null,
+        reference_date: givenReference || new Date().toISOString().split("T")[0],
+        error: "Invalid date format. Use YYYY-MM-DD.",
+      },
+      provenance: { source: "strale-age-calculator", fetched_at: new Date().toISOString() },
+    };
+  }
+
   const dobStr = ((input.date_of_birth as string) ?? (input.dob as string) ?? (input.task as string) ?? "").trim();
   if (!dobStr) {
     throw new Error("'date_of_birth' is required (YYYY-MM-DD format).");

@@ -19,7 +19,8 @@ registerCapability("cz-birth-number-validate", async (input: CapabilityInput) =>
     };
   }
 
-  const isValid = parsed.is_valid_date && parsed.checksum_ok;
+  // A nine-digit number has nothing to test beyond its format and its date.
+  const isValid = parsed.is_valid_date && parsed.year_fits_length && parsed.checksum_ok !== false;
   return {
     output: {
       input: raw,
@@ -34,9 +35,13 @@ registerCapability("cz-birth-number-validate", async (input: CapabilityInput) =>
       checksum_ok: parsed.checksum_ok,
       reason: !parsed.is_valid_date
         ? "Embedded date is not a real calendar date."
-        : !parsed.checksum_ok
-          ? "Mod-11 checksum on 10-digit number failed."
-          : "Birth number is well-formed.",
+        : !parsed.year_fits_length
+          ? `Nine digits were only used for births before 1954, and the year reads as ${parsed.year}. A digit may be missing.`
+          : parsed.checksum_ok === null
+            ? "Format and date are valid. Nine-digit numbers have no check digit, so the number itself could not be checked."
+            : !parsed.checksum_ok
+              ? "Mod-11 checksum on 10-digit number failed."
+              : "Birth number is well-formed.",
     },
     provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
   };

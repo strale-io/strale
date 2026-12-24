@@ -28,7 +28,9 @@ export function isValidIcoChecksum(ico: string): boolean {
 /**
  * Czech birth number (rodné číslo) — YYMMDD/SSSC or YYMMDDSSSC.
  *  - Women: month is +50. Pre-2004 special: +20 for overflow allocations.
- *  - Pre-1954 birth numbers are 9 digits and have no check digit.
+ *  - Pre-1954 birth numbers are 9 digits and have no check digit, so
+ *    `checksum_ok` is null for them. Nine digits with a later year (54-99) are
+ *    not such a number: `year_fits_length` is false.
  *  - Post-1954 are 10 digits; mod-11 check on full 10-digit number.
  *    Historical edge: if number mod 11 == 10, the check digit may be 0
  *    (allowed pre-1985 for allocation-overflow cases).
@@ -40,7 +42,8 @@ export type RcParsed = {
   gender: "male" | "female";
   is_valid_date: boolean;
   has_check_digit: boolean;
-  checksum_ok: boolean;
+  checksum_ok: boolean | null;
+  year_fits_length: boolean;
   normalized: string;
 };
 
@@ -75,7 +78,7 @@ export function parseBirthNumber(raw: string): RcParsed | null {
     dd >= 1 &&
     dd <= 31;
 
-  let checksumOk = true;
+  let checksumOk: boolean | null = null;
   if (hasCheck) {
     const body = parseInt(cleaned.slice(0, 9), 10);
     const check = parseInt(cleaned[9], 10);
@@ -91,6 +94,7 @@ export function parseBirthNumber(raw: string): RcParsed | null {
     is_valid_date: validDate,
     has_check_digit: hasCheck,
     checksum_ok: checksumOk,
+    year_fits_length: hasCheck || yy < 54,
     normalized: cleaned,
   };
 }
