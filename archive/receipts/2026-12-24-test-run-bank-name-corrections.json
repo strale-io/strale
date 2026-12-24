@@ -1,0 +1,962 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "ce83399e74ed3f78fb3b68b7efbca80dde1100e2"
+  },
+  "at": "2026-12-24T07:37:52.200Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/fish/after.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 8,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 74,
+    "numPassedTests": 74,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798097868846,
+    "success": true
+  },
+  "topic": "bank-name-corrections",
+  "raw": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 8,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 74,
+    "numPassedTests": 74,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798097868846,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank SE 300 is Nordea",
+            "status": "passed",
+            "title": "SE 300 is Nordea",
+            "duration": 4.386296000000129,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank SE 500 is SEB",
+            "status": "passed",
+            "title": "SE 500 is SEB",
+            "duration": 0.44029500000033295,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank SE 600 is Handelsbanken",
+            "status": "passed",
+            "title": "SE 600 is Handelsbanken",
+            "duration": 0.29318700000021636,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank SE 800 is Swedbank and savings banks",
+            "status": "passed",
+            "title": "SE 800 is Swedbank and savings banks",
+            "duration": 0.525286000000051,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank DE 50040000 is Commerzbank",
+            "status": "passed",
+            "title": "DE 50040000 is Commerzbank",
+            "duration": 0.27012199999990116,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank DE 50044444 is Commerzbank",
+            "status": "passed",
+            "title": "DE 50044444 is Commerzbank",
+            "duration": 0.2434490000000551,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank DE 37010050 is Postbank",
+            "status": "passed",
+            "title": "DE 37010050 is Postbank",
+            "duration": 0.18608799999992698,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank DE 37020500 is SozialBank",
+            "status": "passed",
+            "title": "DE 37020500 is SozialBank",
+            "duration": 0.14001099999995859,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank DE 50010517 is ING",
+            "status": "passed",
+            "title": "DE 50010517 is ING",
+            "duration": 0.6450879999997596,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank GB NWBK is NatWest",
+            "status": "passed",
+            "title": "GB NWBK is NatWest",
+            "duration": 0.25072499999987485,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank GB LOYD is Lloyds Bank",
+            "status": "passed",
+            "title": "GB LOYD is Lloyds Bank",
+            "duration": 0.3730709999999817,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank GB BARC is Barclays",
+            "status": "passed",
+            "title": "GB BARC is Barclays",
+            "duration": 0.19733099999984915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank GB MIDL is HSBC Bank",
+            "status": "passed",
+            "title": "GB MIDL is HSBC Bank",
+            "duration": 0.0943080000001828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank GB HBUK is HSBC UK",
+            "status": "passed",
+            "title": "GB HBUK is HSBC UK",
+            "duration": 0.08212299999968309,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank NL INGB is ING",
+            "status": "passed",
+            "title": "NL INGB is ING",
+            "duration": 0.0791349999999511,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank NL ABNA is ABN AMRO",
+            "status": "passed",
+            "title": "NL ABNA is ABN AMRO",
+            "duration": 0.2324349999998958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank NL RABO is Rabobank",
+            "status": "passed",
+            "title": "NL RABO is Rabobank",
+            "duration": 0.11164400000006935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank no longer names a bank for SE 900",
+            "status": "passed",
+            "title": "no longer names a bank for SE 900",
+            "duration": 1.3976090000001022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank no longer names a bank for DE 70010080",
+            "status": "passed",
+            "title": "no longer names a bank for DE 70010080",
+            "duration": 0.30624200000011115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank no longer names a bank for DE 10020500",
+            "status": "passed",
+            "title": "no longer names a bank for DE 10020500",
+            "duration": 0.22559899999987465,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank no longer names a bank for DE 10010010",
+            "status": "passed",
+            "title": "no longer names a bank for DE 10010010",
+            "duration": 0.19261099999994258,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank no longer names a bank for DE 37040044",
+            "status": "passed",
+            "title": "no longer names a bank for DE 37040044",
+            "duration": 0.2050850000000537,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank answers the known-answer case in its manifest",
+            "status": "passed",
+            "title": "answers the known-answer case in its manifest",
+            "duration": 9.053460000000086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length PL",
+            "status": "passed",
+            "title": "PL",
+            "duration": 3.7439770000000863,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length PT",
+            "status": "passed",
+            "title": "PT",
+            "duration": 0.4983620000002702,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length BE",
+            "status": "passed",
+            "title": "BE",
+            "duration": 0.369202000000314,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length IE",
+            "status": "passed",
+            "title": "IE",
+            "duration": 0.4230400000001282,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length LU",
+            "status": "passed",
+            "title": "LU",
+            "duration": 0.3924889999998413,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length LT",
+            "status": "passed",
+            "title": "LT",
+            "duration": 0.14152800000010757,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length HR",
+            "status": "passed",
+            "title": "HR",
+            "duration": 0.1521259999999529,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length IT",
+            "status": "passed",
+            "title": "IT",
+            "duration": 0.6025810000001002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length AT",
+            "status": "passed",
+            "title": "AT",
+            "duration": 0.35188400000015463,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length DE",
+            "status": "passed",
+            "title": "DE",
+            "duration": 0.35358599999972284,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length SI returns null, because the length is not confirmed",
+            "status": "passed",
+            "title": "SI returns null, because the length is not confirmed",
+            "duration": 0.26862000000028274,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length XK returns null, because the length is not confirmed",
+            "status": "passed",
+            "title": "XK returns null, because the length is not confirmed",
+            "duration": 0.07660800000030576,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length covers every registry country except Slovenia and Kosovo, and nothing else",
+            "status": "passed",
+            "title": "covers every registry country except Slovenia and Kosovo, and nothing else",
+            "duration": 1.4770399999997608,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length is the same code in both IBAN tools",
+            "status": "passed",
+            "title": "is the same code in both IBAN tools",
+            "duration": 0.6893460000001141,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length keeps the branch codes it returned before",
+            "status": "passed",
+            "title": "keeps the branch codes it returned before",
+            "duration": 1.2750649999998132,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country SHBKKRSE is Shinhan Bank",
+            "status": "passed",
+            "title": "SHBKKRSE is Shinhan Bank",
+            "duration": 0.18479500000012195,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country POLUPLPR is Bank Polskiej Spółdzielczości",
+            "status": "passed",
+            "title": "POLUPLPR is Bank Polskiej Spółdzielczości",
+            "duration": 0.11007100000006176,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country HELSFIHH is Aktia Bank",
+            "status": "passed",
+            "title": "HELSFIHH is Aktia Bank",
+            "duration": 0.07482900000013615,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country SPKRDE33 is Sparkasse Krefeld",
+            "status": "passed",
+            "title": "SPKRDE33 is Sparkasse Krefeld",
+            "duration": 0.0509530000003906,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country ESSESESS is SEB",
+            "status": "passed",
+            "title": "ESSESESS is SEB",
+            "duration": 0.04986899999994421,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country ESSESESSXXX is SEB",
+            "status": "passed",
+            "title": "ESSESESSXXX is SEB",
+            "duration": 0.04545000000007349,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country NDEASESS is Nordea",
+            "status": "passed",
+            "title": "NDEASESS is Nordea",
+            "duration": 0.04550399999970978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country DABADKKK is Danske Bank",
+            "status": "passed",
+            "title": "DABADKKK is Danske Bank",
+            "duration": 0.5680919999999787,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country COBADEFFXXX is Commerzbank",
+            "status": "passed",
+            "title": "COBADEFFXXX is Commerzbank",
+            "duration": 0.28803500000003623,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country DEUTDEFF500 is Deutsche Bank",
+            "status": "passed",
+            "title": "DEUTDEFF500 is Deutsche Bank",
+            "duration": 0.12690100000008897,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country no longer names the wrong bank for ABNAINBB",
+            "status": "passed",
+            "title": "no longer names the wrong bank for ABNAINBB",
+            "duration": 0.26843800000006013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country no longer names the wrong bank for ABNASGF1",
+            "status": "passed",
+            "title": "no longer names the wrong bank for ABNASGF1",
+            "duration": 0.16406899999992675,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country no longer names the wrong bank for RABOTRIS",
+            "status": "passed",
+            "title": "no longer names the wrong bank for RABOTRIS",
+            "duration": 0.6338380000001962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country no longer names the wrong bank for MIDLPAPA",
+            "status": "passed",
+            "title": "no longer names the wrong bank for MIDLPAPA",
+            "duration": 0.6722420000000966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country no longer names the wrong bank for DABAGB2B",
+            "status": "passed",
+            "title": "no longer names the wrong bank for DABAGB2B",
+            "duration": 0.33325799999965966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country no longer names the wrong bank for ICRAITRR",
+            "status": "passed",
+            "title": "no longer names the wrong bank for ICRAITRR",
+            "duration": 0.12981100000024526,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country no longer names the wrong bank for DEUTDE5D",
+            "status": "passed",
+            "title": "no longer names the wrong bank for DEUTDE5D",
+            "duration": 1.3689269999999851,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country knows every ISO country, not only the larger ones",
+            "status": "passed",
+            "title": "knows every ISO country, not only the larger ones",
+            "duration": 0.6221940000000359,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country answers the known-answer case in its manifest",
+            "status": "passed",
+            "title": "answers the known-answer case in its manifest",
+            "duration": 1.1236450000001241,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging iban-to-bank does not charge for a valid code with an unknown bank",
+            "status": "passed",
+            "title": "iban-to-bank does not charge for a valid code with an unknown bank",
+            "duration": 8.914686999999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging bank-bic-lookup does not charge for a valid code with an unknown bank",
+            "status": "passed",
+            "title": "bank-bic-lookup does not charge for a valid code with an unknown bank",
+            "duration": 2.2439359999998487,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging does not repeat the caller's IBAN in the error",
+            "status": "passed",
+            "title": "does not repeat the caller's IBAN in the error",
+            "duration": 0.6536200000000463,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging iban-to-bank still answers and charges for an invalid code (0)",
+            "status": "passed",
+            "title": "iban-to-bank still answers and charges for an invalid code (0)",
+            "duration": 0.45948100000032355,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging iban-to-bank still answers and charges for an invalid code (1)",
+            "status": "passed",
+            "title": "iban-to-bank still answers and charges for an invalid code (1)",
+            "duration": 0.6394159999999829,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging iban-to-bank still answers and charges for an invalid code (2)",
+            "status": "passed",
+            "title": "iban-to-bank still answers and charges for an invalid code (2)",
+            "duration": 0.8088960000000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging iban-to-bank still answers and charges for an invalid code (3)",
+            "status": "passed",
+            "title": "iban-to-bank still answers and charges for an invalid code (3)",
+            "duration": 0.20775500000036118,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging bank-bic-lookup still answers and charges for an invalid code (4)",
+            "status": "passed",
+            "title": "bank-bic-lookup still answers and charges for an invalid code (4)",
+            "duration": 0.11763900000005378,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging bank-bic-lookup still answers and charges for an invalid code (5)",
+            "status": "passed",
+            "title": "bank-bic-lookup still answers and charges for an invalid code (5)",
+            "duration": 0.10923099999990882,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798097871653,
+        "endTime": 1798097871709.2078,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "IBAN registry lengths"
+            ],
+            "fullName": "IBAN registry lengths iban-validate accepts a valid Andorran IBAN",
+            "status": "passed",
+            "title": "iban-validate accepts a valid Andorran IBAN",
+            "duration": 2.710491999999931,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "IBAN registry lengths"
+            ],
+            "fullName": "IBAN registry lengths iban-to-bank accepts a valid Andorran IBAN",
+            "status": "passed",
+            "title": "iban-to-bank accepts a valid Andorran IBAN",
+            "duration": 1.5392749999998614,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "IBAN registry lengths"
+            ],
+            "fullName": "IBAN registry lengths iban-validate checks the length of a registry country it used to skip",
+            "status": "passed",
+            "title": "iban-validate checks the length of a registry country it used to skip",
+            "duration": 0.4250400000000809,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "IBAN registry lengths"
+            ],
+            "fullName": "IBAN registry lengths iban-to-bank recognises a registry country it used to call unknown",
+            "status": "passed",
+            "title": "iban-to-bank recognises a registry country it used to call unknown",
+            "duration": 0.30231400000002395,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "IBAN registry lengths"
+            ],
+            "fullName": "IBAN registry lengths holds the 89 registry countries with a dated source",
+            "status": "passed",
+            "title": "holds the 89 registry countries with a dated source",
+            "duration": 2.837937000000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check weekends"
+            ],
+            "fullName": "business-day-check weekends holds the UAE as Saturday-Sunday and Saudi Arabia as Friday-Saturday",
+            "status": "passed",
+            "title": "holds the UAE as Saturday-Sunday and Saudi Arabia as Friday-Saturday",
+            "duration": 0.2996700000001056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check weekends"
+            ],
+            "fullName": "business-day-check weekends treats a Bahrain Friday as a weekend day",
+            "status": "passed",
+            "title": "treats a Bahrain Friday as a weekend day",
+            "duration": 1.020668999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business-day-check weekends"
+            ],
+            "fullName": "business-day-check weekends treats a Bahrain Sunday as a business day",
+            "status": "passed",
+            "title": "treats a Bahrain Sunday as a business day",
+            "duration": 0.3883539999999357,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798097870540,
+        "endTime": 1798097870550.3884,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/reference-data-validation.test.ts"
+      }
+    ]
+  }
+}

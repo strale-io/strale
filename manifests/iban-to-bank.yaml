@@ -1,6 +1,6 @@
 slug: iban-to-bank
 name: "IBAN to Bank"
-description: "Find the bank behind an IBAN, for a small list of banks in Germany, Sweden, the UK and the Netherlands: bank name and BIC/SWIFT code. Also checks the IBAN's length and check digits."
+description: "Name the bank and BIC behind an IBAN, for a small list of banks in Germany, Sweden, the UK and the Netherlands. Also checks length and check digits."
 category: data-extraction
 cost_class: free_unlimited
 quota_window: none
