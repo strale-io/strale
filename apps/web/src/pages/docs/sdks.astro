@@ -136,7 +136,7 @@ const toc = [
       </li>
       <li>
         <h3 class="t-subhead">Get a key</h3>
-        <p class="t-body">The SDKs send your API key with every call, so they need one even for free tools. <a class="link" href="/signup">Sign up</a>, then set <code>STRALE_API_KEY</code> in your environment. Free tools cost nothing with a key, and keyless free calls are limited to {FREE_TIER_MONTHLY_LIMIT} a month per IP address. To call without a key, use the <a class="link" href="/docs/api">REST API</a>.</p>
+        <p class="t-body">The SDKs send your API key with every call, so they need one even for free tools. <a class="link" href="/signup">Sign up</a>, then set <code>STRALE_API_KEY</code> in your environment. With a key your account gets {FREE_TIER_MONTHLY_LIMIT} free calls a month across all free tools, then each call costs the tool’s normal price. To call without a key, use the <a class="link" href="/docs/api">REST API</a>.</p>
       </li>
       <li>
         <h3 class="t-subhead">Call a free tool</h3>
@@ -191,7 +191,7 @@ const toc = [
 
   <section id="frameworks" aria-labelledby="frameworks-title">
     <h2 id="frameworks-title" class="t-section">Framework packages</h2>
-    <p class="t-body">Each package turns Strale’s tools into the tool type its framework already uses. Every package takes an API key.</p>
+    <p class="t-body">Each package turns Strale’s tools into the tool type its framework already uses. Every package takes an API key. It also sends a maximum price with each call, either the tool’s own price or €2.00 unless you set another, so free tools past your monthly free calls are charged.</p>
     {frameworks.map((f) => (
       <div class="stack-tight" id={f.id}>
         <h3 class="t-subhead">{f.name}</h3>

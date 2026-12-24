@@ -14,6 +14,7 @@ import { hasMissingRequiredCredential } from "../lib/dependency-manifest.js";
 import { apiError } from "../lib/errors.js";
 import { shouldExecuteAsync } from "../lib/execution-routing.js";
 import { fireAndForget } from "../lib/fire-and-forget.js";
+import { freeCallsUsedUp, isMeteredFreeTool, priceAboveMaximum, readAccountFreeCalls, withFreeCalls, type FreeCalls } from "../lib/account-free-calls.js";
 import { enforceFreeTierAllowance } from "../lib/free-tier-allowance.js";
 import { getFreeTierSlugs } from "../lib/free-tier.js";
 import { computeIdempotencyFingerprint } from "../lib/idempotency-fingerprint.js";
@@ -580,6 +581,8 @@ doRoute.post(
 
   const capability = match.capability;
   const isFreeTier = capability.isFreeTier;
+  // An account's calls to it count towards the monthly free calls (DEC-20261224-A).
+  const meteredFree = !!user && isMeteredFreeTool(capability);
   const capabilityTimeoutSeconds = doTimeoutSeconds(body.timeout_seconds, capability.slug);
   if (capabilityTimeoutSeconds !== timeoutSeconds) {
     timeoutSeconds = capabilityTimeoutSeconds;
@@ -605,8 +608,9 @@ doRoute.post(
   // debit — the cap is breached. The atomic check inside the tx fixes
   // it; this pre-check is kept only to avoid spinning up the executor
   // for the trivially-over case.
-  // Free-tier calls debit nothing, so the cap does not apply to them (a cap
-  // of 0 blocks paid spend, not free tools).
+  // Free calls debit nothing, so the cap does not apply to them (a cap of 0
+  // blocks paid spend, not free tools). A free tool past the account's monthly
+  // allowance is paid spend: executeSync/executeAsync check the cap then.
   if (user && !isFreeTier && user.maxSpendPerHourCents != null) {
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
     const [spendRow] = await db
@@ -642,15 +646,26 @@ doRoute.post(
     if (user) {
       const snap = await walletService.readWalletSnapshot(db, user.id);
       const available = snap?.availableCents ?? 0;
+      // A free tool costs its list price only when the account's free calls
+      // for the month are used up. A dry run takes none of them.
+      const calls = meteredFree ? await readAccountFreeCalls(db, user.id) : null;
+      const charged = !isFreeTier || calls?.remaining === 0;
+      if (calls && charged) {
+        const refusal = priceAboveMaximum(capability, effectiveMaxPrice, calls);
+        if (refusal) return c.json(refusal, 402);
+      }
+      const priceCents = charged ? capability.priceCents : 0;
       return c.json({
         dry_run: true,
         would_execute: capability.slug,
-        price_cents: capability.priceCents,
+        price_cents: priceCents,
+        ...(isFreeTier ? { would_be_charged: charged, list_price_cents: capability.priceCents } : {}),
+        ...(calls ? { free_calls: calls } : {}),
         wallet_balance_cents: snap?.balanceCents ?? 0,
         available_cents: available,
         held_cents: snap?.heldCents ?? 0,
         // Sufficient means spendable: open holds are already promised elsewhere.
-        wallet_sufficient: available >= capability.priceCents,
+        wallet_sufficient: available >= priceCents,
       });
     }
     // Unauthenticated dry run (free-tier only)
@@ -938,18 +953,26 @@ doRoute.post(
     return anonymousPaidRefusal(c, db, capability);
   }
 
-  // Free-tier with auth: skip wallet operations but still record transaction
+  // Free tool with an account: no wallet operations, but still a transaction
+  // row, while the account has free calls left this month. After that it is an
+  // ordinary paid call, if the caller's maximum covers the price.
+  let allowanceUsed: FreeCalls | null = null;
   if (user && isFreeTier) {
-    return executeFreeTierAuthenticated({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness });
+    const now = new Date();
+    const free = await executeFreeTierAuthenticated({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, metered: meteredFree, now });
+    if (free) return free;
+    // Known from the refused slot, so nothing is read once the money is taken:
+    // an error there would answer a paid call with a retryable 500.
+    allowanceUsed = freeCallsUsedUp(now);
+    const refusal = priceAboveMaximum(capability, effectiveMaxPrice, allowanceUsed);
+    if (refusal) return c.json(refusal, 402);
   }
 
   // Paid execution: sync or async (DEC-22)
-  const isAsync = shouldExecuteAsync(capability.avgLatencyMs);
-  if (isAsync) {
-    return executeAsync({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, callbackUrl });
-  } else {
-    return executeSync({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, timeoutMs: timeoutSeconds * 1000 });
-  }
+  const paid = shouldExecuteAsync(capability.avgLatencyMs)
+    ? await executeAsync({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, callbackUrl })
+    : await executeSync({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, timeoutMs: timeoutSeconds * 1000 });
+  return allowanceUsed && paid ? withFreeCalls(c, paid, capability, allowanceUsed) : paid;
 });
 
 

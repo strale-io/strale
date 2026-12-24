@@ -148,6 +148,7 @@ describe("API discovery messaging", () => {
     expect(card.metadata.free_tier).toEqual({
       slugs: ["test-free-a", "test-free-b"],
       monthly_limit_per_ip: 731,
+      monthly_limit_per_account: 731,
       facts_url: "https://api.strale.io/v1/platform/facts",
     });
   });

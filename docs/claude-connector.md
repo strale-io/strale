@@ -54,7 +54,7 @@ then run `/mcp` to connect your account when a paid tool asks for it.
 | `strale_balance` | Your wallet balance | Yes |
 | `strale_ping` | Checks the connection | No |
 
-Prices are per call in EUR. Search shows each tool's and bundle's price. Free-tier tools show 0 because they are never charged; the public catalogue (https://api.strale.io/v1/capabilities) lists their list price. Each run's result shows the price charged, and a run never costs more than its `max_price_cents` (default 200, €2.00).
+Prices are per call in EUR. Search shows each tool's and bundle's price. Free-tier tools also show a price: your account has a monthly number of free calls across all of them, and each call after that costs the price shown. Such a call is charged only when the run sets `max_price_cents` itself. Each run's result shows the price charged, and a run never costs more than its `max_price_cents` (default 200, €2.00).
 Claude asks before running `strale_execute`, because a paid call spends from
 your wallet.
 
@@ -79,8 +79,8 @@ review, not decisions about anyone.
   `sk_live_`. If you lost it, recover it with `POST /v1/auth/recover`.
 - **Free allowance reached.** Free tools share a monthly allowance per
   network address, and Claude's servers send many users' calls from the
-  same addresses. Connect your account; free tools then run without the
-  shared allowance.
+  same addresses. Connect your account; it has its own monthly
+  allowance, and each call after that costs the tool's price.
 - **Spending limit reached.** The **Claude connector** key's hourly limit
   was hit. Raise it with your primary key
   (`PATCH /v1/api-keys/{id}`), or wait for the hour to pass.

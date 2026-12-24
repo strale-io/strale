@@ -21,6 +21,7 @@
  * added here only with its own reviewed server.json.
  */
 
+import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
   buildInputSchema,
@@ -108,6 +109,13 @@ export function findEntryPoint(id: string): EntryPoint | undefined {
   return ENTRY_POINTS.find((e) => e.id === id);
 }
 
+const FREE_TOOL_MAX_PRICE_INPUT = z
+  .number()
+  .optional()
+  .describe(
+    "Only with an API key, and only once this month's free calls are used up: the most this call may cost, in EUR cents. Without it, such a call is refused uncharged.",
+  );
+
 function formatPrice(cents: number): string {
   return `€${(cents / 100).toFixed(2)}`;
 }
@@ -132,7 +140,7 @@ export function registerEntryPointTools(
     if (!cap) continue;
 
     const description = cap.is_free_tier
-      ? `${cap.description} Free: no wallet debit with an API key, and no key or payment needed within the monthly per-IP allowance (see GET /v1/platform/facts).`
+      ? `${cap.description} Free without an API key, within a monthly per-IP allowance (see GET /v1/platform/facts). With an API key the allowance is per account; each call after it costs ${formatPrice(cap.price_cents)} and needs max_price_cents.`
       : `${cap.description} Paid: ${formatPrice(cap.price_cents)} per call, debited from the wallet of the API key sent in the Authorization header. Without a key it returns the x402 pay-per-call endpoint for this capability instead of a result.`;
 
     server.registerTool(
@@ -140,22 +148,29 @@ export function registerEntryPointTools(
       {
         title: cap.name,
         // Same hints as strale_execute for paid tools: a call spends wallet
-        // money and is not repeatable for free. A free-tier tool spends
-        // nothing and only reads.
-        annotations: cap.is_free_tier
+        // money and is not repeatable for free. A free tool spends nothing
+        // and only reads without an API key; with one it can cost its price
+        // once the account's monthly allowance is used up.
+        annotations: cap.is_free_tier && !entryOpts.apiKey
           ? { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }
           : { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
         description,
         // A tool also takes the key of an earlier call, for a retry. A free one
         // too: it may have a price by the time it is called.
-        inputSchema: buildInputSchema(cap).extend({ idempotency_key: IDEMPOTENCY_KEY_INPUT }),
+        inputSchema: buildInputSchema(cap).extend({
+          idempotency_key: IDEMPOTENCY_KEY_INPUT,
+          ...(cap.is_free_tier ? { max_price_cents: FREE_TOOL_MAX_PRICE_INPUT } : {}),
+        }),
       },
       async (args) => {
-        const { idempotency_key: idempotencyKey, ...inputs } = args as Record<string, unknown>;
+        const { idempotency_key: idempotencyKey, ...rest } = args as Record<string, unknown>;
+        const { max_price_cents: maxPriceCents, ...freeInputs } = rest;
+        const inputs = cap.is_free_tier ? freeInputs : rest;
         return executeCapability(slug, inputs, entryOpts, capabilities, {
           tool: slug,
           nextSteps: [],
           idempotencyKey: idempotencyKey as string | undefined,
+          maxPriceCents: cap.is_free_tier ? (maxPriceCents as number | undefined) : undefined,
         });
       },
     );

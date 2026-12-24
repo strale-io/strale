@@ -127,6 +127,7 @@ describeMaybe("balance and dry_run show spendable money", () => {
       available_cents: BALANCE - HELD,
       held_cents: HELD,
       currency: "EUR",
+      free_calls: expect.objectContaining({ used: 0 }),
     });
     expect(res.headers.get("X-Credits-Remaining")).toBe(String(BALANCE - HELD));
   });

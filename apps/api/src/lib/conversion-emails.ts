@@ -90,7 +90,7 @@ Your agent has ${balanceStr} remaining on Strale.${pace}
 
 ${formatUsageSummary(usage)}
 
-Free-tier capabilities (url-to-markdown, email-validate, etc.) still work at no cost. Paid capabilities need a top-up.
+Free-tier capabilities (url-to-markdown, email-validate, etc.) are free within your account's monthly free calls, then cost their normal price. Paid capabilities need a top-up.
 
 Add credits at https://strale.io/topup
 
@@ -102,7 +102,7 @@ Founder, Strale`;
     `<p>Hey,</p>`,
     `<p>Your agent has <strong>${balanceStr}</strong> remaining on Strale.${pace}</p>`,
     formatUsageSummaryHtml(usage),
-    `<p>Free-tier capabilities still work at no cost. Paid capabilities need a top-up.</p>`,
+    `<p>Free-tier capabilities are free within your account's monthly free calls, then cost their normal price. Paid capabilities need a top-up.</p>`,
     topUpButtons(""),
     '<p>— Petter<br>Founder, Strale</p>',
     "</div>",
@@ -143,7 +143,7 @@ Your agent can't make paid calls on Strale anymore — the wallet is empty.
 
 ${formatUsageSummary(usage)}
 
-Free-tier capabilities (url-to-markdown, email-validate, dns-lookup, iban-validate, json-repair) still work.
+Free-tier capabilities (url-to-markdown, email-validate, dns-lookup, iban-validate, json-repair) still work until your account's free calls this month are used up.
 
 Add credits at https://strale.io/topup — takes 30 seconds.
 
@@ -155,7 +155,7 @@ Founder, Strale`;
     `<p>Hey,</p>`,
     `<p>Your agent can't make paid calls on Strale anymore — the wallet is empty.</p>`,
     formatUsageSummaryHtml(usage),
-    `<p>Free-tier capabilities still work. Paid capabilities need a top-up.</p>`,
+    `<p>Free-tier capabilities still work until your account's free calls this month are used up. Paid capabilities need a top-up.</p>`,
     topUpButtons(""),
     '<p>— Petter<br>Founder, Strale</p>',
     "</div>",

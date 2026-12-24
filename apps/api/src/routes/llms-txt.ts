@@ -71,6 +71,7 @@ Pay with USDC on Base
 
 ${facts.capability_counts.free_tier_slugs.length} free tools: ${facts.capability_counts.free_tier_slugs.join(", ") || "none currently listed"}.
 Use POST /v1/do without an API key for eligible free tools, with ${facts.static.free_tier_monthly_limit} calls per calendar month (UTC) per IP and an hourly anti-abuse guard.
+With an API key the same number of calls a month is free per account, shared by all free tools. After that each call costs the tool's list price, only if max_price_cents covers it. Answers show what is left in free_calls.
 
 ## Discovery
 

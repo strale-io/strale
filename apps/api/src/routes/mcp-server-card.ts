@@ -62,7 +62,7 @@ async function buildCard(): Promise<object> {
     authentication: {
       type: "bearer",
       description:
-        `Strale API key (sk_live_...). strale_search works without authentication, and so does strale_execute on free-tier tools, within ${freeLimit} calls per calendar month (UTC) per IP; the current free list is at ${FACTS_URL}. Paid tools take an API key from https://strale.io?src=mcp-card&utm_source=mcp-card&utm_medium=listing&utm_campaign=distribution-d0-d1, or an x402 payment per call.`,
+        `Strale API key (sk_live_...). strale_search works without authentication, and so does strale_execute on free-tier tools, within ${freeLimit} calls per calendar month (UTC) per IP; the current free list is at ${FACTS_URL}. With an API key the allowance is per account, and each call after it costs the tool's price. Paid tools take an API key from https://strale.io?src=mcp-card&utm_source=mcp-card&utm_medium=listing&utm_campaign=distribution-d0-d1, or an x402 payment per call.`,
     },
     // The narrow hosted servers (strale-mcp/entry-points), each one job.
     scoped_servers: scopedMcpServers("mcp-card"),
@@ -99,6 +99,7 @@ async function buildCard(): Promise<object> {
       free_tier: {
         slugs: facts.capability_counts.free_tier_slugs,
         monthly_limit_per_ip: freeLimit,
+        monthly_limit_per_account: freeLimit,
         facts_url: FACTS_URL,
       },
       trust_model:

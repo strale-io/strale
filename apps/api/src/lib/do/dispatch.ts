@@ -1,8 +1,9 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { type Context } from "hono";
 import { getDb } from "../../db/index.js";
 import { LOW_BALANCE_CEILING_CENTS, daysLeftAtRecentRate, shouldSendLowBalance } from "../low-balance.js";
 import { transactions, users, wallets } from "../../db/schema.js";
+import { freeCalls, reclaimInterruptedFreeCalls, reserveAccountFreeCall, returnAccountFreeCalls } from "../account-free-calls.js";
 import { keyCapError } from "../api-keys.js";
 import { getShareableUrl } from "../audit-token.js";
 import { noteUnknownCost, setCostDeadline } from "../call-cost.js";
@@ -638,40 +639,90 @@ type ExecuteFreeTierAuthenticatedOptions = {
   idempotencyFingerprint: string;
   outputSchema: Record<string, unknown>;
   freshness: FreshnessInfo | null;
+  /** Counts towards the account's free calls (isMeteredFreeTool). */
+  metered: boolean;
+  /** Decides which month the free call is taken from; the caller's refusal names the same month. */
+  now: Date;
 };
 
-export async function executeFreeTierAuthenticated({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness }: ExecuteFreeTierAuthenticatedOptions) {
+/** Rolls back the slot of a call whose Idempotency-Key already has a row. */
+class KeyAlreadyUsed extends Error {
+  constructor(readonly row: typeof transactions.$inferSelect) {
+    super("Idempotency-Key already used");
+  }
+}
+
+/**
+ * A free tool called with an account. When `metered`, the call takes one of
+ * the account's free calls this month; returns null, having run and recorded
+ * nothing, when none is left, and the caller goes on to the paid path.
+ */
+export async function executeFreeTierAuthenticated({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, metered, now }: ExecuteFreeTierAuthenticatedOptions): Promise<Response | null> {
   const startTime = Date.now();
   const marker = getTransparencyMarker(capability.transparencyTag);
 
-  // Create transaction record (for usage history), but no wallet lock/debit
-  const [txnRecord] = await db
-    .insert(transactions)
-    .values({
-      // Captured at INSERT because neither is recoverable later:
-      // the rail is not a property of the row, and the deploy commit
-      // drifts the moment anything redeploys (block 0110).
-      receiptRail: "v1_do",
-      receiptDeployCommit: deployCommitOrNull(),
-      userId: user.id,
-      capabilityId: capability.id,
-      idempotencyKey,
-      // Review finding, and the sharpest kind: the parameter was threaded into
-      // this function and then never written, so it READ as done. Every
-      // authenticated free-tier call carrying a key produced a row with a NULL
-      // fingerprint — and a NULL fingerprint is replayable by design, so the
-      // guard was permanently off for this path rather than off for a draining
-      // legacy set. tsc cannot catch an unused parameter, and the integration
-      // tests all seed paid capabilities, so nothing exercised it.
-      idempotencyFingerprint,
-      status: "executing",
-      clientMeta: c.get("clientMeta") ?? null,
-      input: inputForPersistence(capability.slug, executionInput),
-      priceCents: 0,
-      transparencyMarker: marker,
-      dataJurisdiction: getProcessingJurisdictions(capability.capabilityType, capability.transparencyTag).join(","),
-    })
-    .returning({ id: transactions.id });
+  // One transaction: take a free call, then record the call (for usage history;
+  // no wallet lock or debit). Whatever stops the insert gives the slot back.
+  let started: { id: string; slot: { used: number; month: Date } | null } | null;
+  try {
+    started = await db.transaction(async (tx) => {
+      let slot = metered ? await reserveAccountFreeCall(tx, user.id, now) : null;
+      if (metered && !slot && (await reclaimInterruptedFreeCalls(tx, user.id, now)) > 0) {
+        slot = await reserveAccountFreeCall(tx, user.id, now);
+      }
+      // The preflight lookup can race: the same key may have been used while
+      // this call waited for the counter. A retry uses no slot and never moves
+      // on to the paid path.
+      if (idempotencyKey) {
+        const [existing] = await tx.select().from(transactions).where(and(
+          eq(transactions.userId, user.id), eq(transactions.idempotencyKey, idempotencyKey),
+        )).limit(1);
+        if (existing) throw new KeyAlreadyUsed(existing);
+      }
+      if (metered && !slot) return null;
+      const [row] = await tx
+        .insert(transactions)
+        .values({
+          // Captured at INSERT because neither is recoverable later:
+          // the rail is not a property of the row, and the deploy commit
+          // drifts the moment anything redeploys (block 0110).
+          receiptRail: "v1_do",
+          receiptDeployCommit: deployCommitOrNull(),
+          userId: user.id,
+          capabilityId: capability.id,
+          idempotencyKey,
+          // Review finding, and the sharpest kind: the parameter was threaded into
+          // this function and then never written, so it READ as done. Every
+          // authenticated free-tier call carrying a key produced a row with a NULL
+          // fingerprint — and a NULL fingerprint is replayable by design, so the
+          // guard was permanently off for this path rather than off for a draining
+          // legacy set. tsc cannot catch an unused parameter, and the integration
+          // tests all seed paid capabilities, so nothing exercised it.
+          idempotencyFingerprint,
+          status: "executing",
+          clientMeta: c.get("clientMeta") ?? null,
+          input: inputForPersistence(capability.slug, executionInput),
+          priceCents: 0,
+          transparencyMarker: marker,
+          dataJurisdiction: getProcessingJurisdictions(capability.capabilityType, capability.transparencyTag).join(","),
+        })
+        .returning({ id: transactions.id });
+      return { id: row.id, slot };
+    });
+  } catch (err) {
+    let existing = err instanceof KeyAlreadyUsed ? err.row : null;
+    if (!existing && idempotencyKey && pgErrorCode(err) === "23505") {
+      [existing] = await db.select().from(transactions).where(and(
+        eq(transactions.userId, user.id), eq(transactions.idempotencyKey, idempotencyKey),
+      )).limit(1);
+    }
+    const replay = existing && await replaySyncRequest(c, db, existing, idempotencyFingerprint, capability.slug, user.id);
+    if (replay) return replay;
+    throw err;
+  }
+  if (!started) return null;
+  const { slot } = started;
+  const txnRecord = { id: started.id };
 
   try {
     const capResult = await executeWithRetry(executor, executionInput, capability, { kind: "account", userId: user.id });
@@ -749,6 +800,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
       meta: {
         audit,
       },
+      ...(slot ? { free_calls: freeCalls(slot.used, slot.month) } : {}),
     });
   } catch (err) {
     const latencyMs = Date.now() - startTime;
@@ -762,17 +814,23 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
       capability.dataSource, capability.capabilityType, capability.transparencyTag, "execution_error",
     );
 
-    await db
-      .update(transactions)
-      .set({
-        status: "failed",
-        error: errorMessage,
-        latencyMs,
-        completedAt: new Date(),
-        auditTrail: failAudit,
-        provenance: failProvenance,
-      })
-      .where(eq(transactions.id, txnRecord.id));
+    // The slot goes back with the update that ends the call, and only if this
+    // is that update (see reclaimInterruptedFreeCalls for the other one).
+    const usedNow = await db.transaction(async (tx) => {
+      const ended = await tx
+        .update(transactions)
+        .set({
+          status: "failed",
+          error: errorMessage,
+          latencyMs,
+          completedAt: new Date(),
+          auditTrail: failAudit,
+          provenance: failProvenance,
+        })
+        .where(and(eq(transactions.id, txnRecord.id), ne(transactions.status, "failed")))
+        .returning({ id: transactions.id });
+      return slot && ended.length > 0 ? returnAccountFreeCalls(tx, user.id, slot.month) : slot?.used;
+    });
     await settleReceiptFor(txnRecord.id);
 
     // F-0-009 Stage 2: the row lands with compliance_hash_state = 'pending'
@@ -807,6 +865,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
           error: sanitizeFailureReason(errorMessage, { input: executionInput, inputSchema: capability.inputSchema }),
           ...refusalDetails(err),
           wallet_balance_cents: wallet?.balanceCents ?? 0,
+          ...(slot ? { free_calls: freeCalls(usedNow ?? slot.used, slot.month) } : {}),
         },
       ),
       500,

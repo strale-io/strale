@@ -44,6 +44,19 @@ const errorSchema = {
   required: ["error_code", "message"],
 };
 
+/** An account's free calls this month (lib/account-free-calls.ts FreeCalls). */
+const freeCallsSchema = (description: string) => ({
+  type: "object" as const,
+  description,
+  required: ["monthly_limit", "used", "remaining", "resets_at"],
+  properties: {
+    monthly_limit: { type: "integer" as const, example: STATIC_FACTS.free_tier_monthly_limit },
+    used: { type: "integer" as const },
+    remaining: { type: "integer" as const },
+    resets_at: { type: "string" as const, format: "date-time", description: "Start of the next calendar month (UTC)." },
+  },
+});
+
 const errorResponse = (code: string, message: string) => ({
   description: message,
   content: { "application/json": { schema: errorSchema, example: { error_code: code, message } } },
@@ -200,7 +213,7 @@ export const openApiSpec = {
           name: { type: "string" as const, example: "IBAN Validation" },
           description: { type: "string" as const },
           category: { type: "string" as const, example: "validation" },
-          price_cents: { type: "integer" as const, description: "Price in EUR cents (0 = free tier)", example: 0 },
+          price_cents: { type: "integer" as const, description: "List price in EUR cents. A tool with `is_free_tier: true` costs it only when an account's free calls this month are used up.", example: 5 },
           input_schema: { type: "object" as const },
           output_schema: { type: "object" as const },
           transparency_tag: { type: "string" as const, nullable: true, enum: ["algorithmic", "ai_generated", "mixed"] },
@@ -250,12 +263,12 @@ export const openApiSpec = {
           task: { type: "string" as const, description: "Natural language task description. The system finds the best matching capability.", example: "Validate this IBAN: DE89370400440532013000" },
           capability_slug: { type: "string" as const, description: "Direct capability slug to execute.", example: "iban-validate" },
           inputs: { type: "object" as const, description: "Capability-specific input fields.", example: { iban: "DE89370400440532013000" } },
-          max_price_cents: { type: "integer" as const, minimum: 1, maximum: 2000, description: "Maximum price willing to pay (EUR cents). Required on every request that carries an API key, free-tier capabilities included (HTTP 400 invalid_request when missing or not positive); at most 2000 (EUR 20). Optional for anonymous free-tier calls." },
+          max_price_cents: { type: "integer" as const, minimum: 1, maximum: 2000, description: "Maximum price willing to pay (EUR cents). Required on every request that carries an API key, free-tier capabilities included (HTTP 400 invalid_request when missing or not positive). A free-tier capability is charged its list price only when the account's free calls this month are used up and this covers it; at most 2000 (EUR 20). Optional for anonymous free-tier calls." },
           category: { type: "string" as const, description: "With task: restrict matching to capabilities in this category." },
           require_fresh: { type: "boolean" as const, default: false, description: "If true, a reference-data capability whose data is stale is refused with HTTP 422 freshness_check_failed before any charge." },
           max_latency_ms: { type: "integer" as const, minimum: 1, description: "Refuse with HTTP 422 latency_threshold_exceeded, before any charge, when the capability's p95 latency is above this many milliseconds." },
           timeout_seconds: { type: "number" as const, exclusiveMinimum: 0, description: "Execution budget for synchronous paid calls, in seconds (default 30, unless a tool needs longer: page-speed-test defaults to 50, and us-company-data-cobalt defaults to 60 and refuses a budget under 40 before its lookup, without charge; effective minimum 5 and maximum 60). A value you send always wins over the default. Positive values below 5, including fractional values from existing clients, are clamped to 5; values above 60 are clamped to 60. Starts immediately before execution, including retries, and also bounds Anthropic SDK calls. On a wallet call, expiry returns HTTP 503 timeout_exceeded, with no wallet charge and the reservation released, and late executor completion cannot charge. On a call paid by x402 through this endpoint, the budget bounds the tool's own waits (Anthropic SDK calls, us-company-data-cobalt's lookup) but is not enforced as a 503. Does not change free-tier, async or solution execution. An executing Idempotency-Key returns HTTP 409 request_in_progress with details.retryable=true and details.retry_after_seconds=2; a completed key replays HTTP 200 with meta.idempotency_replay=true; use a new key to attempt execution again." },
-          dry_run: { type: "boolean" as const, description: "If true, returns matched capability without executing.", default: false },
+          dry_run: { type: "boolean" as const, description: "If true, returns matched capability without executing or charging. For a free-tier capability called with an API key, `price_cents` is 0 while the account has free calls left and the list price after that, with `would_be_charged`, `list_price_cents` and `free_calls` beside it. It takes no free call.", default: false },
           callback_url: { type: "string" as const, format: "uri", description: "Optional public https URL that receives one signed POST when an async execution (HTTP 202) reaches a terminal state. Body: {event: job.completed|job.failed, transaction_id, status, capability_slug, completed_at, poll_url}; no output is sent, read it from poll_url. Headers: Strale-Signature (t=<unix seconds>,v1=<hex HMAC-SHA256 of '<t>.<raw body>'> keyed by the secret from GET /v1/jobs/webhook-secret) and Strale-Event-Id (the transaction id, stable across retries). Up to 6 attempts over about 7 hours on a non-2xx answer; redirects are not followed. Ignored when the capability executes synchronously, since the result is in the response. An invalid or non-public URL is HTTP 400 before any charge." },
         },
       },
@@ -276,6 +289,7 @@ export const openApiSpec = {
               poll_url: { type: "string" as const, example: "/v1/transactions/{transaction_id}" },
             },
           },
+          free_calls: freeCallsSchema("On a free-tier capability whose free calls are used up: the account's free calls this month."),
           meta: {
             type: "object" as const,
             required: ["audit"],
@@ -334,7 +348,8 @@ export const openApiSpec = {
               audit: { type: "object" as const, description: "EU AI Act compliant audit trail." },
             },
           },
-          free_tier: { type: "boolean" as const, description: `True for unauthenticated free-tier calls. Anonymous allowance: ${STATIC_FACTS.free_tier_monthly_limit} calls per calendar month (UTC) per IP, with an hourly anti-abuse guard. Authenticated free tools have no wallet debit and retain normal rate limits. Monthly usage is returned as calls_this_month, monthly_limit and resets_at; X-RateLimit-Limit/Remaining/Reset describe the allowance (Reset is Unix seconds).` },
+          free_tier: { type: "boolean" as const, description: `True for unauthenticated free-tier calls. Anonymous allowance: ${STATIC_FACTS.free_tier_monthly_limit} calls per calendar month (UTC) per IP, with an hourly anti-abuse guard. Calls with an API key carry \`free_calls\` instead. Monthly usage is returned as calls_this_month, monthly_limit and resets_at; X-RateLimit-Limit/Remaining/Reset describe the allowance (Reset is Unix seconds).` },
+          free_calls: freeCallsSchema("With an API key, on a free-tier capability: the account's free calls this month, shared by all free-tier capabilities. Absent on an idempotent replay, which returns the recorded answer."),
           usage: { type: "object" as const, description: "Free-tier usage counter (unauthenticated only)." },
           upgrade: { type: "object" as const, description: "Upgrade prompt with paid capability examples (free-tier only)." },
         },
@@ -463,7 +478,7 @@ export const openApiSpec = {
           "2. **Semantic matching**: Provide `task` as a natural language description — the system finds and executes the best matching capability.\n\n" +
           // No slug list here: it drifted (it named 5 when 11 were free).
           // GET /v1/platform/facts is the canonical list.
-          `Free-tier capabilities work without authentication, within ${STATIC_FACTS.free_tier_monthly_limit} calls per calendar month (UTC) per IP. The current list is \`capability_counts.free_tier_slugs\` in GET /v1/platform/facts; GET /v1/capabilities marks them \`is_free_tier: true\`.\n\n` +
+          `Free-tier capabilities work without authentication, within ${STATIC_FACTS.free_tier_monthly_limit} calls per calendar month (UTC) per IP. The current list is \`capability_counts.free_tier_slugs\` in GET /v1/platform/facts; GET /v1/capabilities marks them \`is_free_tier: true\`. With an API key the allowance is ${STATIC_FACTS.free_tier_monthly_limit} calls per calendar month (UTC) per account, shared by all of them; a failed call does not count. After that a call costs the capability's list price if \`max_price_cents\` covers it, and is refused uncharged if not. \`free_calls\` shows what is left.\n\n` +
           "For long-running capabilities (>10s), the answer is HTTP 202 with `result.status: \"executing\"`, `result.transaction_id` and `result.poll_url`; `meta.audit` carries the audit link. Poll `GET /v1/transactions/{id}` until `status` is `completed` or `failed`.\n\n" +
           "Supports `Idempotency-Key` header for safe retries.",
         security: [{ BearerAuth: [] }, {}],
@@ -492,7 +507,7 @@ export const openApiSpec = {
           },
           "400": errorResponse("invalid_request", "Missing task or capability_slug."),
           "401": errorResponse("unauthorized", "Authentication required for paid capabilities."),
-          "402": errorResponse("insufficient_balance", "Insufficient wallet balance. Top up at the included checkout URL."),
+          "402": errorResponse("insufficient_balance", "Not charged. The wallet balance is too low (insufficient_balance), or the price is above max_price_cents (budget_exceeded). On a free-tier capability whose free calls are used up, `details.free_calls` says when they reset and `details.actual_price_cents` or the message gives the price."),
           "404": errorResponse("no_matching_capability", "No capability matches the task within budget. A capability_slug that names no available capability returns error_code not_found, with the closest slugs in details.did_you_mean."),
           "409": {
             description: "The original request is still running, or the key identifies different work.",
@@ -881,6 +896,7 @@ export const openApiSpec = {
                     available_cents: { type: "integer" as const, description: "Spendable now: the balance minus money held for calls still running", example: 1850 },
                     held_cents: { type: "integer" as const, description: "Money held for calls still running; returned when they finish or fail", example: 0 },
                     currency: { type: "string" as const, example: "EUR" },
+                    free_calls: freeCallsSchema("The account's free calls this month, shared by all free-tier capabilities."),
                   },
                 },
               },

@@ -78,7 +78,8 @@ describe("narrow MCP entry points", () => {
     expect(paid.description).toContain("€0.02 per call");
     const free = list.tools.find((t: { name: string }) => t.name === "iban-validate");
     expect(free.annotations.readOnlyHint).toBe(true);
-    expect(free.description).toContain("no wallet debit");
+    expect(free.description).toContain("With an API key the allowance is per account; each call after it costs €0.05");
+    expect(free.inputSchema.properties.max_price_cents).toBeDefined();
   });
 
   it("labels funnel rows with the entry point and keeps the venue src on them", async () => {

@@ -46,7 +46,7 @@ describe("the card itself, built against a stubbed catalogue", () => {
         category: "web", priceCents: 5, isFreeTier: false,
         x402Enabled: true, lifecycleState: "active" },
       { slug: "email-validate", name: "Email Validation", description: "Validate email.",
-        category: "validation", priceCents: 0, isFreeTier: true,
+        category: "validation", priceCents: 3, isFreeTier: true,
         x402Enabled: false, lifecycleState: "active" },
       { slug: "rare-lookup", name: "Rare Lookup", description: "Rarely bought.",
         category: "data", priceCents: 10, isFreeTier: false,
@@ -117,11 +117,13 @@ describe("the card itself, built against a stubbed catalogue", () => {
     }
   });
 
-  it("marks the free tier as free rather than pricing it at €0.00", async () => {
+  it("marks a free tool as free, and gives the price an account pays after its free calls", async () => {
     const card = await buildStubbed();
     const free = card.skills.find((s) => s.id === "email-validate")!;
     expect(free.description).toContain("FREE");
-    expect(free.price_cents).toBe(0);
+    expect(free.is_free_tier).toBe(true);
+    expect(free.price_cents).toBe(3);
+    expect(free.description).toContain("With an API key the allowance is per account");
     expect(free.x402_endpoint).toBeUndefined();
   });
 

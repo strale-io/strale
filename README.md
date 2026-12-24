@@ -37,7 +37,9 @@ curl -X POST https://api.strale.io/v1/do \
 
 Other free tools are listed in `free_tier_slugs` at
 [`/v1/platform/facts`](https://api.strale.io/v1/platform/facts). Paid tools
-need an API key (`Authorization: Bearer sk_live_...`) or an x402 payment.
+need an API key (`Authorization: Bearer sk_live_...`) or an x402 payment. With
+a key, the free tools have a monthly allowance per account instead; each call
+after it costs the tool's price.
 
 ### MCP server (recommended: no install)
 

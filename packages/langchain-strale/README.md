@@ -28,7 +28,7 @@ result = agent.invoke({"messages": [{"role": "user", "content": "Is SE5567037485
 
 `create_agent` comes from the `langchain` package (1.x). `"openai:gpt-4o"` needs `langchain-openai` installed; any chat model with tool calling works, with its own provider package. The tools are ordinary LangChain tools, so `model.bind_tools(toolkit.get_meta_tools())` works too.
 
-`strale_execute` returns JSON with `ok`, `output`, `price_cents`, `provenance` and `transaction_id`. With an API key, each call is charged to your wallet and capped by `max_price_cents` (default 200, i.e. €2.00; set it on the toolkit, from 1 to 2000).
+`strale_execute` returns JSON with `ok`, `output`, `price_cents`, `provenance` and `transaction_id`. With an API key, each call is charged to your wallet and capped by `max_price_cents` (default 200, i.e. €2.00; set it on the toolkit, from 1 to 2000). Free tools are free within your account's monthly free calls; after that they are charged too, under the same cap, or under the tool's own price from a per-capability tool.
 
 ## One tool per capability
 

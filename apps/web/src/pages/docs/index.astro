@@ -75,7 +75,7 @@ const toc = [
 
   <section id="first-call" aria-labelledby="first-call-title">
     <h2 id="first-call-title" class="t-section">Make your first call</h2>
-    <p class="t-body">The first call runs <a class="link" href={`/tools/${tool.slug}`}>{tool.name}</a>, a free tool. The API and MCP calls need no key. Without a key you get {FREE_TIER_MONTHLY_LIMIT} free calls a month per IP address, across all free tools. The SDK calls take an API key, and a free tool costs nothing with one.</p>
+    <p class="t-body">The first call runs <a class="link" href={`/tools/${tool.slug}`}>{tool.name}</a>, a free tool. The API and MCP calls need no key. Without a key you get {FREE_TIER_MONTHLY_LIMIT} free calls a month per IP address, across all free tools. The SDK calls take an API key. With one, your account gets {FREE_TIER_MONTHLY_LIMIT} free calls a month, then each call costs the tool’s normal price.</p>
     <CodeBlock id="first-call-code" title="First call" panels={snippets} />
     {output && <CodeBlock id="first-call-out" title={`${tool.name} output`} wrap panels={[{ label: "Output", lang: "json", code: json(output) }]} />}
     <p class="t-compact muted">The output above is the tool’s published example. A live call returns the same fields for your input. More free tools: <a class="link" href="/tools?free=1">free tools</a>. For a key, <a class="link" href="/signup">sign up</a>.</p>
@@ -101,7 +101,7 @@ const toc = [
     <p class="t-body">A success is HTTP 200 with a <code>result</code> and a <code>meta</code> block. Types are shown as words; <code>output</code> is the tool’s own example.</p>
     <CodeBlock id="success-shape" title="Success response" wrap panels={[{ label: "Response", lang: "json", code: json(successShape) }]} />
     <ul class="doc-list t-body">
-      <li><code>price_cents</code> is what this call cost, in euro cents. It is <code>0</code> for free tools.</li>
+      <li><code>price_cents</code> is what this call cost, in euro cents. It is <code>0</code> for a free call.</li>
       <li><code>wallet_balance_cents</code> is your balance after the call. Calls without a key do not carry it; they carry <code>free_tier: true</code> and a <code>usage</code> block with the calls used this month, the monthly limit and when it resets.</li>
       <li><code>provenance</code> names the source that answered and when it was fetched.</li>
       <li><code>meta.audit</code> is the audit record for the call.</li>

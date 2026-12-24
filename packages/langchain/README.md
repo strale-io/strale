@@ -35,7 +35,7 @@ The agent describes what it needs in plain language, for example `validate VAT n
 | `capabilitySlug` | Always use this tool instead of matching the task. The input text is sent as its `task` input. |
 | `baseUrl` | Override the API address. |
 
-Calls are paid per call from your Strale balance. Tool inputs, output fields and prices are listed at [strale.io/tools](https://strale.io/tools?src=npm-readme&utm_source=npm-readme&utm_medium=listing&utm_campaign=distribution-d0-d1).
+Calls are paid per call from your Strale balance. Free tools are free within your account's monthly free calls; after that they are charged too, under the same `maxPrice`. Tool inputs, output fields and prices are listed at [strale.io/tools](https://strale.io/tools?src=npm-readme&utm_source=npm-readme&utm_medium=listing&utm_campaign=distribution-d0-d1).
 
 The requests carry the header `X-Strale-Client: straleio-langchain/<version>`, so Strale can tell which integration a call came from.
 
