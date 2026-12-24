@@ -72,6 +72,10 @@ test_fixtures:
         operator: type
         reliability: guaranteed
         value: string
+      - field: text
+        operator: contains
+        reliability: guaranteed
+        value: Strale
       - field: title
         operator: not_null
         reliability: guaranteed
@@ -79,6 +83,10 @@ test_fixtures:
         operator: type
         reliability: guaranteed
         value: string
+      - field: title
+        operator: contains
+        reliability: guaranteed
+        value: Strale
       - field: language
         operator: not_null
         reliability: common

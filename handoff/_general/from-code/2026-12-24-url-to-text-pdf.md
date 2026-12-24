@@ -46,3 +46,5 @@ Open:
   number only after watching memory in production.
 - `packages/strale-capabilities/capabilities.json` gets the new description at its next release.
 - After the deploy: one lookup of a text PDF and one of a scan, and check memory.
+
+The known answer for the web page also asks for the word "Strale" in the text and the title. Without that, once `language` and `meta_description` were no longer guaranteed, it passed on an emptied page (`upstream-replay-contract.test.ts` caught it; receipt `archive/receipts/2026-12-24-test-run-url-to-text-pdf-round-2-replay.json`).
