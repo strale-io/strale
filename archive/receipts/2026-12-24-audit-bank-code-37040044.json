@@ -1,0 +1,386 @@
+{
+  "kind": "audit",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "bc5b76a4d06a1d1c4fac6348d3711883dc3820cf"
+  },
+  "at": "2026-12-24T08:20:55.426Z",
+  "inputs": {
+    "tables": [
+      "apps/api/src/capabilities/iban-to-bank.ts BANK_CODES"
+    ],
+    "against": [
+      "GLEIF BIC-to-LEI file 2026-11-27",
+      "four account holders own pages, read 2026-12-24"
+    ],
+    "answers_before": "origin/main 1467fd83"
+  },
+  "summary": {
+    "ok": true,
+    "iban_bank_code_rows": 18,
+    "account_holder_pages_for_37040044": 4,
+    "commerzbank_pages_for_37040044": 0,
+    "default_test_iban_answer_changed": false
+  },
+  "topic": "bank-code-37040044",
+  "raw": {
+    "ok": true,
+    "gleif_file": "lei-bic-20261127T000000.csv",
+    "bic_rows": 52,
+    "bic_rows_one_legal_entity": 49,
+    "bic_rows_not_in_gleif": [
+      "BFSWDE33",
+      "PBNKDEFF"
+    ],
+    "bic_rows_several_legal_entities": {
+      "HANDSESS": 2
+    },
+    "iban_bank_code_rows": 18,
+    "iban_rows_bic_not_in_gleif": [
+      "BFSWDE33XXX",
+      "PBNKDEFFXXX"
+    ],
+    "bank_code_positions": 87,
+    "registry_countries_without_position": [
+      "SI",
+      "XK"
+    ],
+    "positions_differ_from_schwifty_2026_11_4": [],
+    "positions_not_on_a_field_edge_in_stdnum_2_2": [
+      {
+        "country": "AL",
+        "ours": [
+          0,
+          3
+        ],
+        "copy": "8!n16!c"
+      },
+      {
+        "country": "IS",
+        "ours": [
+          0,
+          2
+        ],
+        "copy": "4!n2!n6!n10!n"
+      }
+    ],
+    "positions_differ_from_wikipedia": [
+      {
+        "country": "BI",
+        "ours": [
+          0,
+          5
+        ],
+        "copy": [
+          -1,
+          0
+        ]
+      },
+      {
+        "country": "CR",
+        "ours": [
+          0,
+          4
+        ],
+        "copy": [
+          1,
+          3
+        ]
+      },
+      {
+        "country": "FI",
+        "ours": [
+          0,
+          3
+        ],
+        "copy": [
+          0,
+          6
+        ]
+      },
+      {
+        "country": "GB",
+        "ours": [
+          0,
+          4
+        ],
+        "copy": [
+          -1,
+          0
+        ]
+      },
+      {
+        "country": "IE",
+        "ours": [
+          0,
+          4
+        ],
+        "copy": [
+          -1,
+          0
+        ]
+      },
+      {
+        "country": "NI",
+        "ours": [
+          0,
+          4
+        ],
+        "copy": [
+          -1,
+          0
+        ]
+      }
+    ],
+    "bank_code_37040044": {
+      "claim": "Commerzbank, main BIC COBADEFFXXX",
+      "commerzbank_own_pages": "none of about ten pages and PDFs read on commerzbank.de and commerzbank.com state it",
+      "account_holder_pages": [
+        {
+          "page": "lifta.de/impressum",
+          "names_commerzbank": true,
+          "iban_with_code_and_correct_check_digits": true,
+          "bic": "COBADEFFXXX"
+        },
+        {
+          "page": "lieferlokal.de/bankverbindung",
+          "names_commerzbank": true,
+          "iban_with_code_and_correct_check_digits": true,
+          "bic": "COBADEFFXXX"
+        },
+        {
+          "page": "sc-janus.de/spenden/",
+          "names_commerzbank": true,
+          "iban_with_code_and_correct_check_digits": true,
+          "bic": "COBADEFF370"
+        },
+        {
+          "page": "traveltrex.com, agency contract PDF",
+          "names_commerzbank": true,
+          "iban_with_code_and_correct_check_digits": true,
+          "bic": "COBADEFF370"
+        }
+      ],
+      "read": "2026-12-24, robots.txt respected"
+    },
+    "answers_to_inputs_in_seeds_and_test_generators": {
+      "iban-to-bank {\"iban\":\"DE89 3704... (example IBAN)\"}": "same",
+      "iban-validate {\"iban\":\"DE89 3704... (example IBAN)\"}": "same",
+      "iban-to-bank {\"iban\":\"GB29 NWBK... (example IBAN)\"}": "same",
+      "iban-validate {\"iban\":\"GB29 NWBK... (example IBAN)\"}": "same",
+      "iban-to-bank {\"iban\":\"SE45 5000... (example IBAN)\"}": {
+        "before": {
+          "valid_iban": true,
+          "iban": "SE45 5000... (example IBAN)",
+          "country_code": "SE",
+          "country_name": "Sweden",
+          "bank_code": "500",
+          "bank_name": "Nordea",
+          "bic": "NDEASESSXXX",
+          "branch": null
+        },
+        "after": {
+          "valid_iban": true,
+          "iban": "SE45 5000... (example IBAN)",
+          "country_code": "SE",
+          "country_name": "Sweden",
+          "bank_code": "500",
+          "bank_name": "SEB",
+          "bic": "ESSESESSXXX",
+          "branch": null
+        }
+      },
+      "iban-validate {\"iban\":\"SE45 5000... (example IBAN)\"}": "same",
+      "iban-to-bank {\"iban\":\"SE35 5000... (example IBAN)\"}": {
+        "before": {
+          "valid_iban": true,
+          "iban": "SE35 5000... (example IBAN)",
+          "country_code": "SE",
+          "country_name": "Sweden",
+          "bank_code": "500",
+          "bank_name": "Nordea",
+          "bic": "NDEASESSXXX",
+          "branch": null
+        },
+        "after": {
+          "valid_iban": true,
+          "iban": "SE35 5000... (example IBAN)",
+          "country_code": "SE",
+          "country_name": "Sweden",
+          "bank_code": "500",
+          "bank_name": "SEB",
+          "bic": "ESSESESSXXX",
+          "branch": null
+        }
+      },
+      "iban-validate {\"iban\":\"SE35 5000... (example IBAN)\"}": "same",
+      "iban-to-bank {\"iban\":\"GB82 WEST... (example IBAN)\"}": {
+        "before": {
+          "valid_iban": true,
+          "iban": "GB82 WEST... (example IBAN)",
+          "country_code": "GB",
+          "country_name": "United Kingdom",
+          "bank_code": "WEST",
+          "bank_name": null,
+          "bic": null,
+          "branch": null
+        },
+        "after": "ERROR Bank not found in our list for this IBAN. The IBAN itself is"
+      },
+      "iban-validate {\"iban\":\"GB82 WEST... (example IBAN)\"}": "same",
+      "iban-to-bank {\"iban\":\"DK50 0040... (example IBAN)\"}": {
+        "before": {
+          "valid_iban": true,
+          "iban": "DK50 0040... (example IBAN)",
+          "country_code": "DK",
+          "country_name": "Denmark",
+          "bank_code": "0040",
+          "bank_name": null,
+          "bic": null,
+          "branch": null
+        },
+        "after": "ERROR Bank not found in our list for this IBAN. The IBAN itself is"
+      },
+      "iban-validate {\"iban\":\"DK50 0040... (example IBAN)\"}": "same",
+      "iban-to-bank {\"iban\":\"SE00 0000... (example IBAN)\"}": {
+        "before": {
+          "valid_iban": false,
+          "iban": "SE00 0000... (example IBAN)",
+          "country_code": "SE",
+          "country_name": "Sweden",
+          "bank_code": "000",
+          "bank_name": null,
+          "bic": null,
+          "branch": null
+        },
+        "after": {
+          "valid_iban": false,
+          "iban": "SE00 0000... (example IBAN)",
+          "country_code": "SE",
+          "country_name": "Sweden",
+          "bank_code": "000",
+          "bank_name": null,
+          "bic": null,
+          "branch": null,
+          "error": "IBAN check digits are invalid (mod-97 check failed)."
+        }
+      },
+      "iban-validate {\"iban\":\"SE00 0000... (example IBAN)\"}": "same",
+      "bank-bic-lookup {\"bic\":\"COBADEFFXXX\"}": {
+        "before": {
+          "bic": "COBADEFFXXX",
+          "valid": true,
+          "bank_code": "COBA",
+          "country_code": "DE",
+          "location_code": "FF",
+          "branch_code": "XXX",
+          "bank_name": "Commerzbank Frankfurt",
+          "country": "Germany",
+          "is_head_office": true
+        },
+        "after": {
+          "bic": "COBADEFFXXX",
+          "valid": true,
+          "bank_code": "COBA",
+          "country_code": "DE",
+          "location_code": "FF",
+          "branch_code": "XXX",
+          "bank_name": "Commerzbank",
+          "country": "Germany",
+          "is_head_office": true
+        }
+      },
+      "bank-bic-lookup {\"bic\":\"NWBKGB2LXXX\"}": "same",
+      "bank-bic-lookup {\"bic\":\"ESSESESS\"}": {
+        "before": {
+          "bic": "ESSESESS",
+          "valid": true,
+          "bank_code": "ESSE",
+          "country_code": "SE",
+          "location_code": "SS",
+          "branch_code": "XXX",
+          "bank_name": "SEB Stockholm",
+          "country": "Sweden",
+          "is_head_office": true
+        },
+        "after": {
+          "bic": "ESSESESS",
+          "valid": true,
+          "bank_code": "ESSE",
+          "country_code": "SE",
+          "location_code": "SS",
+          "branch_code": "XXX",
+          "bank_name": "SEB",
+          "country": "Sweden",
+          "is_head_office": true
+        }
+      },
+      "bank-bic-lookup {\"bic\":\"NDEASESS\"}": {
+        "before": {
+          "bic": "NDEASESS",
+          "valid": true,
+          "bank_code": "NDEA",
+          "country_code": "SE",
+          "location_code": "SS",
+          "branch_code": "XXX",
+          "bank_name": "Nordea Stockholm",
+          "country": "Sweden",
+          "is_head_office": true
+        },
+        "after": {
+          "bic": "NDEASESS",
+          "valid": true,
+          "bank_code": "NDEA",
+          "country_code": "SE",
+          "location_code": "SS",
+          "branch_code": "XXX",
+          "bank_name": "Nordea",
+          "country": "Sweden",
+          "is_head_office": true
+        }
+      },
+      "bank-bic-lookup {\"bic\":\"DABADKKK\"}": {
+        "before": {
+          "bic": "DABADKKK",
+          "valid": true,
+          "bank_code": "DABA",
+          "country_code": "DK",
+          "location_code": "KK",
+          "branch_code": "XXX",
+          "bank_name": "Danske Bank Copenhagen",
+          "country": "Denmark",
+          "is_head_office": true
+        },
+        "after": {
+          "bic": "DABADKKK",
+          "valid": true,
+          "bank_code": "DABA",
+          "country_code": "DK",
+          "location_code": "KK",
+          "branch_code": "XXX",
+          "bank_name": "Danske Bank",
+          "country": "Denmark",
+          "is_head_office": true
+        }
+      },
+      "bank-bic-lookup {\"bic\":\"XXXXXX\"}": {
+        "before": {
+          "bic": "XXXXXX",
+          "valid": false,
+          "error": "Invalid BIC format. Must be 8 or 11 alphanumeric characters: 4 bank + 2 country + 2 location + optional 3 branch."
+        },
+        "after": {
+          "bic": "XXXXXX",
+          "valid": false,
+          "error": "Invalid BIC format. Must be 8 or 11 alphanumeric characters: 4 bank + 2 country + 2 location + optional 3 branch.",
+          "bank_name": null,
+          "country": null,
+          "is_head_office": null
+        }
+      },
+      "iban-to-bank {}": "same",
+      "iban-validate {}": "same",
+      "bank-bic-lookup {}": "same"
+    }
+  }
+}
