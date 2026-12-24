@@ -12,11 +12,11 @@
  * A copy that is incomplete, garbled or too old is never searched: the call
  * fails uncharged. The register changes about weekly.
  */
-import { logWarn } from "../../lib/log.js";
+import { log, logWarn } from "../../lib/log.js";
 import { readJsonWithLimit, ResourceLimitError } from "../../lib/resource-limits.js";
 import { UpstreamUnavailableError } from "../../lib/upstream-result.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../../lib/user-agent.js";
-import { isDescriptive, plainText, readCompany, titleCompanies, type CompanyName } from "./cpsc-names.js";
+import { isDescriptive, otherNames, plainText, readCompany, titleCompanies, type CompanyName } from "./cpsc-names.js";
 
 const API = "https://www.saferproducts.gov/RestWebServices/Recall";
 const SOURCE = "CPSC Recalls API";
@@ -38,7 +38,15 @@ const FEWEST = 10_000;
 const NEWEST_WITHIN_DAYS = 45;
 
 export type Role = "manufacturer" | "importer" | "distributor" | "seller";
-export interface Party { role: Role; name: string; company: CompanyName; text: string }
+export interface Party {
+  role: Role;
+  name: string;
+  company: CompanyName;
+  /** The company's names in plain words. */
+  text: string;
+  /** The other companies the entry names, in plain words: its owner, or a name in brackets. */
+  others: string;
+}
 export interface Recall {
   id: number;
   number: string | null;
@@ -81,7 +89,8 @@ export function readRecall(raw: Record<string, unknown>): Recall {
   const sellers = names(raw.Retailers);
   const party = (role: Role) => (name: string): Party => {
     const read = readCompany(name);
-    return { role, name, company: { full: read.full, shorter: read.shorter }, text: [...read.shown.values()].map(plainText).join("|") };
+    const text = [...read.shown.values()].map(plainText).join("|");
+    return { role, name, company: { full: read.full, shorter: read.shorter }, text, others: otherNames(name).filter((o) => !text.includes(o)).join("|") };
   };
   const date = str(raw.RecallDate);
   const description = str(raw.Description);
@@ -150,6 +159,8 @@ export function checkRegister(recalls: Recall[], newest: string, now: number, pr
 let register: Register | null = null;
 let loading: Promise<Register> | null = null;
 let triedAt = 0;
+/** The last reading failed, so a caller who has to wait is no longer waiting for a first one. */
+let failed = false;
 
 async function load(): Promise<Register> {
   const deadline = AbortSignal.timeout(LOAD_MS);
@@ -159,6 +170,7 @@ async function load(): Promise<Register> {
     const newest = parts.map((p) => p.published).sort()[parts.length - 1];
     const now = Date.now();
     checkRegister(recalls, newest, now, register?.recalls.length ?? 0);
+    log.info({ label: "cpsc-register-read", recalls: recalls.length, newest_entry: newest, first: !register }, "The CPSC register was read");
     return { recalls, readAt: now, newest };
   } catch (err) {
     if (err instanceof UpstreamUnavailableError) throw err;
@@ -171,10 +183,13 @@ async function load(): Promise<Register> {
 /** One reading at a time, shared by every call that needs it. A failure is logged here, because the callers may have stopped waiting. */
 function reload(): Promise<Register> {
   if (!loading) {
-    loading = load().then((fresh) => (register = fresh)).finally(() => { loading = null; });
-    loading.catch((err) => logWarn("cpsc-register-read-failed", "The CPSC register could not be read; a copy in use stays until it is 48 hours old", {
-      err: err instanceof Error ? err.message : String(err), copy_in_use: register && new Date(register.readAt).toISOString(),
-    }));
+    loading = load().then((fresh) => { failed = false; return (register = fresh); }).finally(() => { loading = null; });
+    loading.catch((err) => {
+      failed = true;
+      logWarn("cpsc-register-read-failed", "The CPSC register could not be read; a copy in use stays until it is 48 hours old", {
+        err: err instanceof Error ? err.message : String(err), copy_in_use: register && new Date(register.readAt).toISOString(),
+      });
+    });
   }
   return loading;
 }
@@ -190,8 +205,10 @@ export async function getRegister(): Promise<Register> {
   }
   let timer: NodeJS.Timeout | undefined;
   const patience = new Promise<never>((_, reject) => {
-    // Not retried within the call: a second wait would not fit in its time.
-    timer = setTimeout(() => reject(new UpstreamUnavailableError(SOURCE, "its register is still being read; send the call again in a minute", { retryable: false })), WAIT_MS);
+    // Not retried within the call: a second wait would not fit in its time. The first wording does not count against the
+    // tool (PLATFORM_REFUSAL_PATTERNS in lib/circuit-breaker.ts), the second does: then the source may be down.
+    const wait = failed ? "could not be read in time" : "is still being read";
+    timer = setTimeout(() => reject(new UpstreamUnavailableError(SOURCE, `its register ${wait}; send the call again in a minute`, { retryable: false })), WAIT_MS);
   });
   return Promise.race([reload(), patience]).finally(() => clearTimeout(timer));
 }
@@ -201,4 +218,5 @@ export function resetRegister(): void {
   register = null;
   loading = null;
   triedAt = 0;
+  failed = false;
 }

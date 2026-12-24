@@ -94,8 +94,8 @@ output_schema:
       type: object
       description: >-
         Company search only. company: names a company with exactly this name. similar_name: names one with a longer or shorter
-        name, the same group or another company. title_only: the name is only words in the title. sales_information: only in the
-        text on where it was sold
+        name, or has the name beside another company, such as its owner; the same group or another company. title_only: the
+        name is only words in the title. sales_information: only in the text on where it was sold
     truncated:
       type: boolean
     recalls:

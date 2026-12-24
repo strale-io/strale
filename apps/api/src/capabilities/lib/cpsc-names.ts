@@ -33,7 +33,7 @@ const DESCRIPTIVE = new Set([
   "worldwide", "global", "technologies", "technology", "systems", "solutions", "trading", "imports", "distribution", "distributors",
   "sales", "marketing", "consumer", "household", "sporting", "goods", "club", "sports", "furniture", "childrens", "son", "sons", "brothers", "bros",
   "partners", "associates", "spa", "ventures", "equipment", "supply", "commerce", "ecommerce", "division", "of", "for",
-  "usa", "us", "america", "canada", "uk", "europe", "sweden", "germany", "deutschland", "france", "italia", "italy", "japan", "china", "australia", "mexico", "asia",
+  "usa", "us", "america", "americas", "canada", "uk", "europe", "sweden", "germany", "deutschland", "france", "italia", "italy", "japan", "china", "australia", "mexico", "asia",
   "north", "south", "east", "west", "latin",
 ]);
 
@@ -75,14 +75,66 @@ function nameOnly(text: string): string {
     // "Polaris Industries Inc., Medina, Minn.", without the usual "of"
     new RegExp(`(?<=${LEGAL_WORD}),\\s*[^,]+,\\s*[\\p{L}. ]+$`, "iu"),
     /[,;]\s*(?:of|located in|based in)\s+\S.*$/i,
-    /[,;(-]\s*an?\s+\p{L}.*$/iu,
+    /[,;(-]\s*(?:an?\s+\p{L}|(?:division|subsidiary|brand|unit|part)\s+of\s).*$/iu,
+    // "Kroger Co., The"
+    /,\s*the$/i,
     /\s+an?\s+(?:[\p{L}-]+\s+){0,3}(?:division|subsidiary|brand|unit)\b.*$/iu,
-    new RegExp(`(?<=${LEGAL_WORD})\\s+(?:of\\s|located\\s|\\d).*$`, "i"),
+    // Not "Hospital Corporation of America"
+    new RegExp(`(?<=${LEGAL_WORD})\\s+(?:of\\s(?!(?:the\\s+)?(?:north\\s+)?(?:americas?|canada)$)|located\\s|\\d).*$`, "i"),
     /,\s*(?:\d|p\.?\s?o\.?\s+box).*$/i,
     /\s+of\s+[^,]+,\s*(?!(?:inc|llc|ltd|corp|co|n\.?a)\b)[^,]+$/i,
   ].reduce((rest, tail) => (bare(rest.replace(tail, "")) ? rest.replace(tail, "") : rest), text.replace(/\s+of\s+\p{Lu}[^,]*,\s*\p{Lu}{2}\b/gu, ""));
   const open = cut.replace(/\([^)]*\)?/g, " ");
   return bare(open) ? open : cut;
+}
+
+/** In brackets behind a name, a place and not a company: "Bestway (Hong Kong) International". */
+const PLACES = new Set([
+  "hk", "hong", "kong", "sz", "shenzhen", "suzhou", "dongguan", "guangzhou", "xiamen", "foshan", "zhejiang", "zheijiang", "zhuhai", "zhongshan",
+  "zhangzhou", "tianjin", "jiaxing", "shanghai", "ningbo", "taiwan", "thailand", "vietnam", "korea", "india", "puerto", "rico", "united", "states",
+  "alabama", "arizona", "california", "colorado", "connecticut", "delaware", "florida", "georgia", "illinois", "indiana", "kentucky", "maryland",
+  "massachusetts", "michigan", "minnesota", "missouri", "nevada", "new", "jersey", "york", "carolina", "ohio", "oregon", "pennsylvania",
+  "tennessee", "texas", "utah", "virginia", "washington", "wisconsin",
+]);
+const isPlace = (text: string) => words(text.replace(/\./g, "")).every((w) => PLACES.has(w) || DESCRIPTIVE.has(w));
+
+/** What ties a company to another one: "a division of X", "owner of the X brand", "an X company", "(formerly X)". Not "a Delaware corporation". */
+const TIE = /\b(?:divisions?|subsidiar(?:y|ies)|affiliates?|brands?|units?|members?|part of|business of|own(?:s|ed|ers?)|licen[sc]\w*|trademarks?|successor|formerly|previously|now|by)\b|^an?\s(?!.*\b(?:corporation|partnership|liability company)$)/i;
+const TOWN = /^(?:both\s+|formerly\s+|now\s+)?(?:of|in|at|located|based)\s/i;
+const WITH_FORM = new RegExp(String.raw`\b(?:${[...CERTAIN].join("|")})\b`, "i");
+
+/**
+ * The other companies an entry names, which `nameOnly` leaves out: the owner in
+ * "Flushmate, of New Hudson, Mich., a division of Sloan Valve Company", and what
+ * is in brackets. As texts, so that a name is found in them, not compared with
+ * them. Towns are left out here too.
+ */
+function alsoNamed(entry: string): string[] {
+  const out: string[] = [];
+  const read = (text: string, inBrackets: boolean) => {
+    let keep = inBrackets;
+    for (const [i, piece] of text.split(/\s*[,;]\s*|\s+-\s+/).entries()) {
+      const tied = TIE.test(piece.replace(TOWN, "")) || (TOWN.test(piece) && WITH_FORM.test(piece));
+      // "Steven Madden, Ltd."
+      const form = i > 0 && isLegal(piece.split(/\s+/)[0]);
+      keep = tied || (keep && (form || (inBrackets && !TOWN.test(piece))));
+      // "(control valve)" is what the company made.
+      if (!keep || !(tied || form || /\p{Lu}/u.test(piece))) continue;
+      const named = piece
+        .replace(TOWN, "").replace(/\s*\bformerly\s+of\s.*$/i, "")
+        .replace(new RegExp(`(?<=${LEGAL_WORD})(?<!\\b(?:sister|predecessor|parent)\\s+company)\\s+of\\s.*$`, "i"), "");
+      if (form && out.length) out[out.length - 1] += ` ${named}`;
+      else if (!(inBrackets && isPlace(named)) && !named.split(/\s+/).every(isLegal)) out.push(named);
+    }
+  };
+  const text = entry.replace(/\s+of\s+\p{Lu}[^,()]*,\s*\p{Lu}{2}\b/gu, "");
+  for (const [, inside] of text.matchAll(/\(([^()]*)/g)) {
+    // "(Long Beach, California)"
+    const [, state] = /^[^,]+,([^,]+)$/.exec(inside) ?? [];
+    if (!isPlace(inside) && !(state && isPlace(state) && !isLegal(state.trim()))) read(inside, true);
+  }
+  read(text.replace(/\([^)]*\)?/g, " , "), false);
+  return out;
 }
 
 export interface CompanyName {
@@ -92,9 +144,23 @@ export interface CompanyName {
   shorter: string[];
 }
 
+const tidy = (raw: string) => raw.normalize("NFC").replace(/[\u0000-\u001f"“”„«»]/g, " ").replace(/\s+/g, " ").trim();
+
+/** Owners and bracketed names in an entry of the register, as plain texts for `finder`. */
+export const otherNames = (raw: string): string[] => alsoNamed(tidy(raw)).map(plainText);
+
+/** The other companies in a name a caller sent: in brackets, "GE (General Electric)", and the owner, "Toy Division of Hasbro, Inc.". */
+export function alsoSent(raw: string): { inBrackets: string[]; owner: string } {
+  const text = tidy(raw);
+  return {
+    inBrackets: [...text.matchAll(/\(([^()]*\p{Lu}[^()]*)\)/gu)].map((m) => m[1]).filter((name) => !isPlace(name)),
+    owner: /\b(?:division|subsidiary|brand|unit|part)\s+of\s+([^()]+)/i.exec(text)?.[1] ?? "",
+  };
+}
+
 /** Also gives how each name is written, for the answer. */
 export function readCompany(raw: string): CompanyName & { shown: Map<string, string> } {
-  const text = raw.normalize("NFC").replace(/[\u0000-\u001f"“”„«»]/g, " ").replace(/\s+/g, " ").trim();
+  const text = tidy(raw);
   const full: string[] = [], shorter: string[] = [], shown = new Map<string, string>();
   const add = (to: string[], list: string[]) => {
     const written = list.join(" ").replace(/^[\s,.;:&+-]+|[\s,;:&+-]+$/g, "");
@@ -125,9 +191,10 @@ export function readCompany(raw: string): CompanyName & { shown: Map<string, str
     // "Airwell of France", which can also be all of a name: "Creative Education of Canada"
     const of = list.findIndex((w, i) => i > 0 && /^of$/i.test(w) && /^\p{Lu}/u.test(list[i + 1] ?? ""));
     if (of > 0) short.push(list.slice(0, of));
-    // What stands before a legal form is the legal name: "Robert Bosch GmbH Power Tools", "Example Motor Corporation, U.S.A."
+    // What stands before a legal form is the legal name: "Robert Bosch GmbH Power Tools", "Example Motor Corporation, U.S.A.",
+    // "Honda Motor Company of America". One word before "of" can be too little: "Hospital Corporation of America".
     if (inside > 0 && inside < list.length) {
-      if (CERTAIN.has(bare(list[inside]))) add(full, list.slice(0, inside));
+      if (bare(list[inside + 1]) === "of" ? inside > 1 : CERTAIN.has(bare(list[inside]))) add(full, list.slice(0, inside));
       else short.push(list.slice(0, inside));
     }
     // "Example, New York, NY 10001"
@@ -135,7 +202,7 @@ export function readCompany(raw: string): CompanyName & { shown: Map<string, str
   }
   // "Recreational Equipment Inc. (REI)"
   for (const [, initials] of text.matchAll(/\((\p{Lu}[\p{Lu}&]{1,6})\)/gu)) {
-    if (!DESCRIPTIVE.has(bare(initials)) && !isLegal(initials)) add(full, [initials]);
+    if (!isPlace(initials) && !isLegal(initials)) add(full, [initials]);
   }
   for (const list of short) add(shorter, list);
   return { full, shorter, shown };
@@ -152,6 +219,10 @@ export const plainText = (text: string): string => ` ${words(text).join(" ")} `;
 
 /** Finds a name as whole words in a plain text, whatever the spacing, and with or without a final s ("IKEA's"). */
 export const finder = (name: string): RegExp => new RegExp(` ${[...name].join(" ?")}s? `);
+
+/** Finds it as all of an owner's name: "a division of Xylem Inc.", "a Hillenbrand Industry", and not "a division of National Service Industries" for "National". */
+export const ownerFinder = (name: string): RegExp =>
+  new RegExp(` (?:of|by|formerly|an?)(?: the)?${finder(name).source}(?:(?:${[...LEGAL].join("|")}|industry|subsidiary|division) )*(?:\\||$)`);
 
 /** The companies a title names: "X Recalls ...", "... Recalled by X Due to ...", and as shops "... Sold Exclusively at X". */
 export function titleCompanies(title: string): { by: string[]; soldBy: string[] } {

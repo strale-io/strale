@@ -206,7 +206,7 @@ const USER_INPUT_ERROR_PATTERNS = [
 /**
  * Refusals the PLATFORM issued, as distinct from bad caller input.
  *
- * These are the three `guarded-executor.ts` error classes — the dispatcher gate
+ * The first three are the `guarded-executor.ts` error classes — the dispatcher gate
  * declining to spend vendor credits from a non-customer context, an
  * unclassified capability failing closed, and an exhausted test budget. Every
  * one of them means the gate worked. None is evidence the capability or its
@@ -230,6 +230,9 @@ const PLATFORM_REFUSAL_PATTERNS = [
   "refuses invocation from context kind", // CapabilityInvocationRefusedError
   "Non-customer invocations are refused", // CapabilityNotClassifiedError
   "test budget", // BudgetExhaustedError ("has exhausted its <window> test budget")
+  // capabilities/lib/cpsc-register.ts: our own copy is not read yet just after a
+  // deploy. Worded otherwise once a reading has failed, which does count.
+  "is still being read; send the call again",
 ];
 
 /** Exported so tests can assert the pattern list stays in sync with its producers. */

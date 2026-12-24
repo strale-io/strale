@@ -7,10 +7,11 @@ import "./us-product-recall-search.js";
 import { KINDS, searchCompany } from "./lib/cpsc-match.js";
 import { readCompany, titleCompanies } from "./lib/cpsc-names.js";
 import { getRegister, resetRegister, type Recall } from "./lib/cpsc-register.js";
+import { isPlatformRefusal } from "../lib/circuit-breaker.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
 
-const logWarn = vi.hoisted(() => vi.fn());
-vi.mock("../lib/log.js", async (original) => ({ ...(await original<typeof import("../lib/log.js")>()), logWarn }));
+const { logWarn, logInfo } = vi.hoisted(() => ({ logWarn: vi.fn(), logInfo: vi.fn() }));
+vi.mock("../lib/log.js", async (original) => ({ ...(await original<typeof import("../lib/log.js")>()), logWarn, log: { info: logInfo } }));
 
 type Row = Record<string, any>;
 /**
@@ -36,7 +37,7 @@ const run = async (input: Row) => (await getExecutor("us-product-recall-search")
 const until = async (check: () => boolean | Promise<boolean>) => { while (!(await check())) await new Promise((r) => setImmediate(r)); };
 const ids = (out: Row) => out.recalls.map((r: Row) => r.recall_id);
 
-beforeEach(() => { calls.length = 0; logWarn.mockClear(); vi.useFakeTimers({ toFake: ["Date"], now: NOW }); });
+beforeEach(() => { calls.length = 0; logWarn.mockClear(); logInfo.mockClear(); vi.useFakeTimers({ toFake: ["Date"], now: NOW }); });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("searching the real register", () => {
@@ -70,6 +71,53 @@ describe("searching the real register", () => {
     expect(missed).toEqual(["Limited"]);
   }, 60_000);
 
+  // Read out of the entries with patterns of this test's own, not the tool's.
+  const FORM = String.raw`(?:Inc|LLC|L\.L\.C|Ltd|Corp|Corporation|Co|Company|L\.?P|GmbH|AB|AG)\b\.?`;
+  const NAME = String.raw`(\p{Lu}[^,;()]*?(?:,? ${FORM})*)(?=,? of \p{Lu}|[,;()]|$)`;
+  const OWNERS = [
+    String.raw`\b(?:[Dd]ivisions?|[Ss]ubsidiary|[Aa]ffiliate|[Uu]nit|[Mm]ember|[Pp]art|brand(?: name)?|company) of (?:[Tt]he )?${NAME}`,
+    String.raw`\b(?:owned|operated|acquired) by (?:[Tt]he )?${NAME}`,
+    String.raw`\b(?:owner of|owns)(?: the| subsidiary)* (\p{Lu}[^,;()]*?)(?: (?:brands?|trademark))?(?=[,;()]|$)`,
+    String.raw`\ban? (\p{Lu}[^;()]*?),? (?:division|subsidiary|company|Company|brand)\b(?! of)`,
+  ].map((p) => new RegExp(p, "gu"));
+  const unfound = (patterns: RegExp[]) => {
+    const names = new Set<string>(), missed = new Set<string>();
+    for (const recall of recalls) for (const { name: entry } of recall.parties) for (const pattern of patterns) for (const [, name] of entry.matchAll(pattern)) {
+      if (names.has(`${name}|${entry}`)) continue;
+      names.add(`${name}|${entry}`);
+      let kind: string | undefined;
+      try { kind = searchCompany(name, [recall])?.matches.get(recall)?.match; } catch { /* refused */ }
+      if (kind !== "company" && kind !== "similar_name") missed.add(`${name} <= ${entry}`);
+    }
+    return { names: names.size, missed: [...missed] };
+  };
+
+  it("finds every owner that an entry names", () => {
+    expect(unfound(OWNERS)).toEqual({ names: 218, missed: [] });
+  }, 60_000);
+
+  it("finds every name in brackets", () => {
+    const { names, missed } = unfound([/\(([^()]*[^()\s])\s*(?:\)|$)/gu]);
+    expect(names).toBe(474);
+    const texts = [...new Set(missed.map((m) => m.split(" <= ")[0]))].sort();
+    // "(control valve)", "(out of business)": what it made or what became of it, never with a capital.
+    expect(texts.filter((t) => !/\p{Lu}/u.test(t))).toHaveLength(50);
+    expect(texts.filter((t) => /\p{Lu}/u.test(t))).toEqual([
+      // Two brands in one bracket, each found alone, and a sentence whose companies are.
+      "Arcoaire, Comfortmaker", "Note: The original importer, Sevylor Inc., was recently acquired by Stearns Inc.",
+      // Dates, and a name that is a legal form.
+      "1985 - May 2009", "May 2009 - present", "LP",
+      // Places.
+      "America", "Canada", "China", "Dongguan", "El Paso, Texas", "Foshan", "Guangzhou", "H.K.", "HK", "Hong Kong", "Japan", "Jiaxing",
+      "Long Beach, California", "North America", "Puerto Rico", "SZ", "ShenZhen", "Shenzhen", "Suzhou", "Thailand", "Tianjin", "U.S.", "U.S.A.",
+      "UK", "US", "USA", "United States", "Xiamen", "Zhangzhou", "Zheijiang", "Zhejiang", "Zhongshan", "Zhuhai",
+    ].sort());
+    for (const [name, id] of [["Arcoaire", "Arcoaire, C"], ["Comfortmaker", "Arcoaire, C"], ["Sevylor Inc.", "Note: The original importer"]]) {
+      const recall = recalls.find((r) => r.parties.some((p) => p.name.includes(id)))!;
+      expect(searchCompany(name, [recall])!.matches.get(recall)?.match, name).toBe("similar_name");
+    }
+  }, 60_000);
+
   // [name, company, similar_name, title_only, sales_information]
   it.each<[string, number, number, number, number]>([
     // Capitals, "and" for "&", apostrophes and hyphens left out.
@@ -92,8 +140,8 @@ describe("searching the real register", () => {
     ["Fisher-Price, Inc.", 57, 0, 0, 0],
     ["A&S", 1, 0, 0, 0],
     // Legal forms before the name or inside it, and group words after it.
-    ["AB Electrolux", 7, 13, 0, 0],
-    ["Koninklijke Philips N.V.", 5, 12, 1, 0],
+    ["AB Electrolux", 7, 15, 0, 0],
+    ["Koninklijke Philips N.V.", 5, 13, 1, 0],
     ["ANDREAS STIHL AG & Co. KG", 1, 22, 0, 0],
     ["Kawasaki Motors Corp., U.S.A.", 47, 13, 1, 0],
     ["Robert Bosch", 0, 13, 0, 0],
@@ -102,11 +150,11 @@ describe("searching the real register", () => {
     ["Andreas Bosch Holdings", 0, 2, 0, 0],
     ["Whirlpool Corporation Kitchen Care", 18, 0, 5, 0],
     ["General Electric USA", 0, 23, 3, 0],
-    ["American Standard Holdings", 0, 5, 3, 3],
+    ["American Standard Holdings", 0, 7, 3, 3],
     ["IKEA North America Services, LLC", 20, 39, 0, 0],
     ["LG Electronics USA, Inc.", 4, 37, 0, 0],
-    ["Husqvarna Group", 0, 24, 5, 7],
-    ["Polaris Industries Inc.", 120, 12, 3, 3],
+    ["Husqvarna Group", 0, 25, 5, 7],
+    ["Polaris Industries Inc.", 120, 15, 2, 1],
     // Both sides of a dba, addresses, "a Delaware corporation", brackets.
     ["Shanxi Yugao E-Commerce Co., Ltd., dba BAYUE-AC, of China", 1, 0, 0, 0],
     ["Yitahome", 1, 0, 0, 0],
@@ -115,22 +163,50 @@ describe("searching the real register", () => {
     ["Peloton Interactive, Inc., 441 Ninth Avenue, New York, NY 10001", 5, 0, 0, 0],
     ["Recreational Equipment Inc. (REI)", 13, 0, 0, 70],
     ["Black and Decker (U.S.) Inc.", 35, 2, 11, 3],
+    // Named only as the owner, or in brackets behind another name.
+    ["Sloan Valve Company", 0, 4, 0, 0],
+    ["VF Outdoor, LLC", 0, 1, 0, 0],
+    ["Xylem Inc.", 0, 1, 0, 0],
+    ["Xylem Water Solutions", 0, 1, 0, 0],
+    ["Sloan Valve Holdings", 0, 4, 0, 0],
+    ["Guangzhou Yupin Technology Co., Ltd", 0, 1, 0, 0],
+    ["Select Comfort Corporation", 2, 0, 0, 0],
+    ["Hillenbrand Industries", 0, 1, 0, 0],
+    // Cut only where a company is left: the register has none called "Hospital" or "Toy".
+    ["Hospital Corporation of America", 0, 0, 0, 0],
+    ["Toy Corporation of America", 0, 0, 0, 0],
+    ["Whirlpool Corporation of America", 0, 18, 5, 0],
+    ["Honda Motor Company of America", 0, 51, 0, 0],
+    ["Kroger Co., The", 6, 0, 0, 22],
+    ["Black & Decker, Division of Stanley", 35, 2, 11, 3],
+    // The owner in the name sent is searched too where the name itself is no company, and what is in brackets always.
+    ["Flushmate, a unit of Sloan Valve Company", 4, 0, 0, 0],
+    ["Toy Division of Hasbro, Inc.", 0, 18, 0, 0],
+    ["GE", 15, 24, 6, 0],
+    ["GE (General Electric)", 15, 34, 6, 0],
+    // A place in brackets is none of its names; the register has companies that begin with "China".
+    ["Bosch (China)", 2, 19, 1, 0],
+    // Nothing found: each name is tried without its first word, the last one too.
+    ["Qwzx Alpha dba Qwzx Beta dba Qwzx Gamma dba Qwzx Whirlpool", 0, 18, 5, 0],
+    // "Americas" behind a name is no more part of it than "America".
+    ["Bugaboo Americas, Inc.", 4, 3, 0, 0],
+    ["Peloton Americas, Inc.", 0, 5, 0, 0],
     // Names that are also a word: what is not the company is counted apart.
-    ["Carrier Corporation", 11, 4, 58, 4],
+    ["Carrier Corporation", 11, 5, 57, 4],
     ["Block, Inc.", 0, 0, 21, 3],
     ["Ring", 1, 0, 34, 0],
     ["Black", 0, 60, 20, 8],
     ["Best", 1, 24, 2, 128],
     ["REI", 12, 0, 0, 71],
     ["Tractor Supply", 6, 0, 0, 22],
-    ["York International", 3, 2, 1, 0],
+    ["York International", 3, 3, 0, 0],
     ["Walmart Inc.", 104, 23, 31, 563],
     // A town is not a company. Lakewood is one, too: Lakewood Engineering, fans and heaters.
     ["Medina", 0, 0, 0, 1],
     ["Lakewood", 4, 1, 0, 1],
     ["Freeport Company", 0, 0, 0, 2],
     // Part of a word is not the name, and a shorter name only counts where the register shows it is one.
-    ["Hasbro, Inc.", 13, 1, 0, 0],
+    ["Hasbro, Inc.", 13, 4, 0, 0],
     ["General Motors LLC", 0, 0, 0, 0],
     ["National Products Inc.", 0, 1, 0, 0],
     ["Universal Industries", 0, 2, 0, 0],
@@ -139,14 +215,43 @@ describe("searching the real register", () => {
     expect(counts(name)).toEqual(expected);
   });
 
+  it("says where an owner is named, and does not call it the company", async () => {
+    const out = await run({ manufacturer: "Sloan Valve Company" });
+    expect(out.recalls[0].company_match).toMatchObject({ match: "similar_name", name: "Sloan Valve", as_listed: expect.stringMatching(/^Flushmate.*a division of Sloan Valve Company/) });
+    expect(out.notes[1]).toBe('4 recalls name a company with a longer or shorter name, or the name beside another company, such as its owner (match "similar_name"). It can be the same group or another company.');
+  });
+
+  // Each name weighed is a pass over the register, in which the process answers nobody else.
+  it.each([
+    ["many group words", `Qwzx ${"home usa club tool ".repeat(15)}`],
+    ["many places", `Qwzx ${"of us ".repeat(40)}`],
+    ["many companies", Array.from({ length: 60 }, (_, i) => `q${i}`).join(";")],
+    ["many brands", `Qwzx dba ${Array.from({ length: 60 }, (_, i) => `q${i}`).join(",")}`],
+    ["an unknown name that is only too much with its second look", `Qwzx ${"Home Usa Club Tool ".repeat(3)}`],
+  ])("refuses a text of %s, uncharged, and leaves no name out unsaid", async (_label, manufacturer) => {
+    let passes = 0;
+    const counted = Object.assign([...recalls], { [Symbol.iterator]: () => { passes++; return recalls.values(); } });
+    expect(() => searchCompany(manufacturer, counted)).toThrow(/^'manufacturer' must be one company's name\./);
+    expect(passes).toBeLessThanOrEqual(18 + 2);
+    const error = await run({ manufacturer }).catch((e) => e);
+    expect(outcomeFromError(error).fault).toBe("caller");
+  });
+
+  it("weighs few names for a name of ordinary length", () => {
+    let passes = 0;
+    const counted = Object.assign([...recalls], { [Symbol.iterator]: () => { passes++; return recalls.values(); } });
+    expect(searchCompany("IKEA North America Services, LLC", counted)!.matches.size).toBe(59);
+    expect(passes).toBeLessThanOrEqual(6);
+  });
+
   it("lists the company's own recalls first and never mixes in baby carriers", async () => {
     const out = await run({ manufacturer: "Carrier Corporation" });
-    expect(out).toMatchObject({ result_count: 25, total_matches: 77, truncated: true, matches_by_kind: { company: 11, similar_name: 4, title_only: 58, sales_information: 4 } });
+    expect(out).toMatchObject({ result_count: 25, total_matches: 77, truncated: true, matches_by_kind: { company: 11, similar_name: 5, title_only: 57, sales_information: 4 } });
     expect(out.recalls.slice(0, 11).every((r: Row) => /\bCarrier\b/.test(r.company_match.as_listed ?? r.title) && !/bab|infant|child/i.test(r.title))).toBe(true);
-    expect(out.recalls.map((r: Row) => r.company_match.match)).toEqual([...Array(11).fill("company"), ...Array(4).fill("similar_name"), ...Array(10).fill("title_only")]);
+    expect(out.recalls.map((r: Row) => r.company_match.match)).toEqual([...Array(11).fill("company"), ...Array(5).fill("similar_name"), ...Array(9).fill("title_only")]);
     const dates = out.recalls.slice(0, 11).map((r: Row) => r.recall_date);
     expect(dates).toEqual([...dates].sort().reverse());
-    expect(out.notes.join("\n")).toMatch(/^11 recalls name a company with exactly a name you sent.*\n4 recalls name a company with a longer or shorter name.*\n58 recalls have the name only as words in the title.*\n4 recalls have the name only in the text on where the product was sold/);
+    expect(out.notes.join("\n")).toMatch(/^11 recalls name a company with exactly a name you sent.*\n5 recalls name a company with a longer or shorter name.*\n57 recalls have the name only as words in the title.*\n4 recalls have the name only in the text on where the product was sold/);
   });
 
   it("puts the nearer of two similar names first", async () => {
@@ -295,7 +400,9 @@ describe("the copy of the register", () => {
     expect(await Promise.race([waiting, Promise.resolve("still waiting")])).toBe("still waiting");
     await vi.advanceTimersByTimeAsync(200);
     const error = await waiting;
-    expect(error.message).toContain("send the call again in a minute");
+    expect(error.message).toContain("is still being read; send the call again in a minute");
+    // A wait after a deploy is no failure of the tool, so it must not suspend it.
+    expect(isPlatformRefusal(error.message)).toBe(true);
     expect(error.retryable).toBe(false);
     expect(outcomeFromError(error).fault).toBe("provider");
     open();
@@ -316,6 +423,12 @@ describe("the copy of the register", () => {
     fail();
     await until(() => logWarn.mock.calls.length > 0);
     expect(logWarn.mock.calls).toEqual([["cpsc-register-read-failed", expect.any(String), { err: expect.stringContaining("could not be read"), copy_in_use: null }]]);
+    // After a failed reading the source may be down, so a wait counts against the tool.
+    serve(() => new Promise(() => {}));
+    const next = run({ manufacturer: "Acme" }).catch((e) => e);
+    await vi.advanceTimersByTimeAsync(11_100);
+    expect((await next).message).toContain("could not be read in time; send the call again in a minute");
+    expect(isPlatformRefusal((await next).message)).toBe(false);
   });
 
   it("leaves a recall without a date out of every date range, and says when its copy was read", async () => {
@@ -337,6 +450,10 @@ describe("the copy of the register", () => {
     at(12.1 * HOUR);
     expect((await run({ query: "item" })).register).toMatchObject({ recalls: 10_000, read_at: "2026-12-24T08:00:00.000Z" });
     await until(async () => (await run({ query: "item" })).register.recalls === 10_001);
+    expect(logInfo.mock.calls.map(([fields]) => fields)).toEqual([
+      { label: "cpsc-register-read", recalls: 10_000, newest_entry: "2026-12-20", first: true },
+      { label: "cpsc-register-read", recalls: 10_001, newest_entry: "2026-12-20", first: false },
+    ]);
     expect((await run({ query: "item" })).register.read_at).toBe("2026-12-24T20:06:00.000Z");
     expect(calls).toHaveLength(8);
   });
