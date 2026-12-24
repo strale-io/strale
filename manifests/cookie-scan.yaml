@@ -112,6 +112,12 @@ test_fixtures:
       - field: cookies
         operator: not_null
         reliability: guaranteed
+      # Null when the page analysis failed. This check is what notices that:
+      # the analysis fields are "common", so the null-ratio gate skips them.
+      - field: consent_banner_detected
+        operator: in
+        reliability: common
+        values: [true, false]
   health_check_input:
     url: https://example.com
 output_field_reliability:

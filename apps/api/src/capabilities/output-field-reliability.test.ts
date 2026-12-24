@@ -17,6 +17,9 @@ vi.mock("../lib/anthropic-client.js", () => ({ createAnthropicClient: () => ({ m
 vi.mock("./lib/browserless-extract.js", async (original) => ({ ...(await original<object>()), fetchRenderedHtml }));
 vi.mock("./lib/llm-extract.js", () => ({ extractJsonWithLlm }));
 
+import { expectedFieldsToChecks } from "../lib/known-answer-checks.js";
+import { validateResult } from "../lib/test-runner.js";
+import { loadManifest } from "../test-helpers/known-answer-contract.js";
 import { getExecutor } from "./index.js";
 import "./providers/norwegian-company-data.js";
 import "./cookie-scan.js";
@@ -88,8 +91,8 @@ const CASES: Array<[string, string, () => Promise<Output>, Output]> = [
   ["uk-company-data", "no officers", () => british(), { total_legal_representatives: 0 }],
   ["norwegian-company-data", "a numbered company", () => norwegian({ organisasjonsnummer: "923609016", navn: "EKSEMPEL AS" }), { vat_number: "NO923609016MVA" }],
   ["norwegian-company-data", "no number in the record", () => norwegian({ navn: "EKSEMPEL AS" }), { vat_number: null }],
-  ["polish-company-data", "a tax number", () => polish({ danePodmiotu: { identyfikatory: [{ identyfikatory: { nip: "7740001454" } }] } }), { vat_number: "PL7740001454" }],
-  ["polish-company-data", "no tax number", () => polish({}), { vat_number: null }],
+  ["polish-company-data", "a tax number", () => polish({ danePodmiotu: { identyfikatory: [{ identyfikatory: { nip: "7740001454" } }] } }), { nip: "7740001454", vat_number: "PL7740001454" }],
+  ["polish-company-data", "no tax number", () => polish({}), { nip: null, vat_number: null }],
   ["cookie-scan", "an analysed page", () => cookies(JSON.stringify(PAGE)), { consent_banner_text: "We use cookies", third_party_domains: ["ads.test"], potential_issues: ["No reject button"] }],
   ["cookie-scan", "a page the analysis failed on", () => cookies("I cannot tell."), { consent_banner_text: null, third_party_domains: null, potential_issues: null }],
   ["github-repo-analyze", "a listed team", () => github(() => Response.json([{ login: "ada", contributions: 40 }])), { bus_factor_estimate: 2 }],
@@ -115,5 +118,25 @@ describe("the published level holds for what the tool returns", () => {
       const [slug, field] = name.split(".");
       expect(levelsOf(slug)[field], name).toBe(nullable.has(name) ? "common" : "guaranteed");
     }
+  });
+});
+
+describe("the scheduled test of cookie-scan", () => {
+  const manifest = loadManifest("cookie-scan") as ReturnType<typeof loadManifest> & { output_schema: Record<string, unknown> };
+  const verdict = (output: Output) => validateResult(
+    {
+      testType: "known_answer", capabilitySlug: "cookie-scan",
+      validationRules: { checks: expectedFieldsToChecks(manifest.test_fixtures!.known_answer!.expected_fields!) },
+    } as unknown as Parameters<typeof validateResult>[0],
+    { output, provenance: { source: "shop.test", fetched_at: "2026-12-24T00:00:00Z" } },
+    null, manifest.output_field_reliability, manifest.output_schema,
+  );
+
+  it.each([true, false])("passes when the page analysis says banner: %s", async (banner) => {
+    expect(verdict(await cookies(JSON.stringify({ ...PAGE, consent_banner_detected: banner })))).toEqual({ passed: true, failureReason: null });
+  });
+
+  it("fails when the page analysis is dead", async () => {
+    expect(verdict(await cookies("I cannot tell."))).toMatchObject({ passed: false, failureReason: expect.stringContaining("consent_banner_detected") });
   });
 });
