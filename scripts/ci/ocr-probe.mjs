@@ -28,7 +28,15 @@ assert.ok(result.pages[0].mean_confidence >= 80, `page 1 confidence ${result.pag
 assert.equal(result.pdf_parts.length, 1, "expected one searchable PDF part");
 assert.equal(result.pdf_parts[0].data.subarray(0, 5).toString(), "%PDF-", "no searchable PDF");
 
+// url-to-text reads a PDF's own text layer in a child of the same user, with
+// Node's permission model on (lib/pdf-text.ts). This scan carries one.
+const { readPdfText } = await import("/app/apps/api/dist/capabilities/lib/pdf-text.js");
+const layer = await readPdfText(data);
+assert.equal(layer.pagesRead, 2);
+assert.ok(layer.text.includes("arbetarskyddslagen"), "the PDF text layer was not read");
+
 console.log(JSON.stringify({
+  pdf_text_layer_chars: layer.text.length,
   engine: await engine.tesseractVersion(),
   languages: installed,
   child_uid: identity.uid,
