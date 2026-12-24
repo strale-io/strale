@@ -2,7 +2,9 @@
  * Which search results search-and-read does not open, decided from the address
  * alone (DEC-20261023-A, never lane): news and magazines, because their
  * articles are not ours to sell as content; social networks and people search,
- * because they hold data about people; company databases.
+ * because they hold data about people; known company databases; archives and
+ * other services that hand out copies of pages, because a copy would get
+ * around the original site's own rules.
  *
  * Sites that forbid automated access are in lib/tos-blocklist.ts and are
  * refused there. The lists here cannot be complete. lib/page-text.ts also
@@ -69,6 +71,7 @@ const SOCIAL_AND_PEOPLE_HOSTS = hosts(`
   vk.com ok.ru weibo.com weibo.cn xiaohongshu.com douyin.com xing.com viadeo.com quora.com youtube.com youtu.be twitch.tv discord.com
   discord.gg t.me telegram.me whatsapp.com line.me nextdoor.com meetup.com myspace.com flickr.com onlyfans.com tinder.com badoo.com okcupid.com
   about.me linktr.ee gravatar.com
+  fb.com fb.me fb.watch instagr.am lnkd.in t.co pin.it
   spokeo.com whitepages.com beenverified.com truepeoplesearch.com fastpeoplesearch.com intelius.com mylife.com peoplefinders.com
   peoplefinder.com radaris.com peekyou.com pipl.com thatsthem.com nuwber.com clustrmaps.com familytreenow.com instantcheckmate.com
   truthfinder.com ussearch.com zabasearch.com usphonebook.com searchpeoplefree.com cyberbackgroundchecks.com publicrecords.com
@@ -79,8 +82,19 @@ const SOCIAL_AND_PEOPLE_HOSTS = hosts(`
 `);
 
 const COMPANY_DATABASE_HOSTS = hosts(`
+  opencorporates.com endole.co.uk companycheck.co.uk hoovers.com cbinsights.com tracxn.com bolagsfakta.se
+  largestcompanies.com largestcompanies.se largestcompanies.no largestcompanies.dk largestcompanies.fi
   dnb.com crunchbase.com pitchbook.com kompany.com creditsafe.com bisnode.com proff.se proff.no proff.dk proff.fi bizapedia.com
   corporationwiki.com kompass.com owler.com societe.com pappers.fr infogreffe.fr firmenwissen.de implisense.com empresite.eleconomista.es einforma.com
+`);
+/** North Data under any country's domain; .com and .de are in the blocklist as well. */
+const NORTH_DATA = /(?:^|\.)northdata\.[a-z]{2,4}(?:\.[a-z]{2})?$/;
+
+/** Archives, paywall removers and caches: they hold copies of pages, also of the news and closed pages that are not read. */
+const COPY_HOSTS = hosts(`
+  archive.is archive.ph archive.today archive.fo archive.li archive.md archive.vn web.archive.org ghostarchive.org megalodon.jp
+  12ft.io 1ft.io removepaywall.com removepaywalls.com freedium.cfd scribe.rip
+  webcache.googleusercontent.com cc.bingj.com cdn.ampproject.org translate.goog
 `);
 
 /** Files that are not web pages; the content type is checked as well. */
@@ -92,7 +106,7 @@ const listed = (host: string, list: Set<string>) => {
   return false;
 };
 
-/** Why an address is not opened, or null when it may be. Used again on the address a page redirected to. */
+/** Why an address is not opened, or null when it may be. Asked again for every address a page redirects to. */
 export function skipReason(address: string): SkipReason | null {
   if (!URL.canParse(address)) return "not_a_web_page";
   const url = new URL(address);
@@ -100,7 +114,7 @@ export function skipReason(address: string): SkipReason | null {
   const host = url.hostname.toLowerCase().replace(/\.$/, "");
   const path = url.pathname.toLowerCase();
   if (listed(host, SOCIAL_AND_PEOPLE_HOSTS)) return "social_or_people_page";
-  if (findProhibitedTarget(address) || listed(host, COMPANY_DATABASE_HOSTS)) return "site_not_allowed";
+  if (findProhibitedTarget(address) || listed(host, COMPANY_DATABASE_HOSTS) || NORTH_DATA.test(host) || listed(host, COPY_HOSTS)) return "site_not_allowed";
   // The last label is the country or domain type; "co" and "com" before it never match.
   if (listed(host, NEWS_HOSTS) || host.endsWith(".news") || host.split(".").slice(0, -1).some(label => NEWS_NAME.test(label)) || NEWS_PATH.test(path)) return "news_or_magazine";
   if (LOGIN_PATH.test(path) || url.username || url.password) return "login_or_paywall";

@@ -29,6 +29,19 @@ describe("readPageText", () => {
     expect(text('<div><div hidden>secret</div>kept</div>')).toBe("kept");
   });
 
+  it("drops hidden text on any element, but not a page that is hidden until its script has run", () => {
+    expect(text('<p>a <b hidden>secret</b><a style="display:none">secret</a><custom-box hidden><b>secret</b></custom-box></p><article style="visibility: hidden">secret</article><table><tr><td hidden>secret</td><td>b</td></tr></table>').replace(/\s+/g, " ")).toBe("a b");
+    expect(text('<body style="visibility:hidden"><p>Text</p></body>')).toBe("Text");
+  });
+
+  it.each([
+    '<script type="application/ld+json">{"isAccessibleForFree":"http://schema.org/False"}</script>', '<script type="application/ld+json">{"isAccessibleForFree": "https:\\/\\/schema.org\\/False"}</script>',
+    '<meta itemprop="isAccessibleForFree" content="false">', '<link itemprop="isAccessibleForFree" href="http://schema.org/False">',
+  ])("sees the paywall mark in %s", (mark) => {
+    expect(readPageText(mark).paywall).toBe(true);
+    expect(readPageText(mark.replace(/false/i, "True")).paywall).toBe(false);
+  });
+
   it("starts at the heading when what comes before it is mostly links", () => {
     expect(text("<ul><li><a>One</a><li><a>Two</a></ul>x<h1>Title</h1><p>Text <a>link</a></p>")).toBe("Title\nText link");
     expect(text("<p>An introduction with a <a>link</a>.</p><h1>Title</h1>")).toBe("An introduction with a link.\nTitle");
@@ -60,7 +73,7 @@ describe("readPageText", () => {
 
   it.each([
     ["unclosed scripts", "<script "], ["unclosed navigation", "<nav>"], ["closed dropped parts", "<nav></nav></footer>"], ["bare <", "<"], ["comments", "<!--"],
-    ["one tag with many attributes", " a=1"], ["quotes", '<a b="'], ["references", "&am"], ["spaces", "  "], ["lines", "\n<br>"], ["cells", "<td>"], ["hidden parts", "<div hidden>"], ["hidden parts, closed", "<p hidden>a</p>"], ["title ends", "<title></titl"],
+    ["one tag with many attributes", " a=1"], ["quotes", '<a b="'], ["references", "&am"], ["spaces", "  "], ["lines", "\n<br>"], ["cells", "<td>"], ["hidden parts", "<div hidden>"], ["hidden parts, closed", "<p hidden>a</p>"], ["open inline parts", "<b>"], ["hidden inline parts", "<b hidden>a"], ["title ends", "<title></titl"],
     ["structured data", '<script type="application/ld+json">"isAccessibleForFree"  </script>'],
   ])("reads 2 MB of %s in one pass", (_name, unit) => {
     const started = performance.now();
@@ -74,13 +87,16 @@ describe("skipReason", () => {
   it.each([
     "https://en.wikipedia.org/wiki/HTTP", "https://www.rfc-editor.org/rfc/rfc9110.html", "https://www.iana.org/help/example-domains",
     "https://docs.python.org/3/library/time.html", "https://newsletter.example.com/archive", "https://www.example.com/blog/2026/12/post",
-    "https://time.is/", "https://docs.aws.amazon.com/x", "https://notcnn.com.example/x", "https://example.com/newsroom-software", "https://example.com/blog/log-in-with-a-key",
+    "https://time.is/", "https://archive.org/details/x", "https://notnorthdata.com/x", "https://find-and-update.company-information.service.gov.uk/company/1", "https://docs.aws.amazon.com/x", "https://notcnn.com.example/x", "https://example.com/newsroom-software", "https://example.com/blog/log-in-with-a-key",
   ])("opens %s", (url) => { expect(skipReason(url)).toBeNull(); });
 
   it.each([
     ["https://www.bbc.co.uk/x", "news_or_magazine"], ["https://amp.theguardian.com/x", "news_or_magazine"], ["https://x.news/a", "news_or_magazine"],
     ["https://www.irishtimes.example/a", "news_or_magazine"], ["https://WWW.CNN.COM./a", "news_or_magazine"], ["https://example.com/en/News/item", "news_or_magazine"], ["https://example.com/news", "news_or_magazine"],
     ["https://m.youtube.com/watch", "social_or_people_page"], ["https://www.google.com/search?q=x", "site_not_allowed"], ["https://x.com/a", "site_not_allowed"],
+    ...["opencorporates.com/companies/gb/1", "www.endole.co.uk/x", "companycheck.co.uk/x", "www.northdata.de/x", "www.northdata.fr/x", "northdata.co.uk/x", "www.hoovers.com/x", "www.largestcompanies.com/x",
+      "archive.is/x", "archive.ph/x", "archive.today/x", "12ft.io/https://www.nytimes.com/x", "web.archive.org/web/2020/https://www.nytimes.com/x"].map(a => [`https://${a}`, "site_not_allowed"]),
+    ["https://lnkd.in/x", "social_or_people_page"], ["https://fb.com/x", "social_or_people_page"],
     ["https://example.com/wp-login.php", "login_or_paywall"], ["https://user:pw@example.com/", "login_or_paywall"], ["mailto:a@example.com", "not_a_web_page"], ["not an address", "not_a_web_page"],
   ])("does not open %s", (url, reason) => { expect(skipReason(url)).toBe(reason); });
 });

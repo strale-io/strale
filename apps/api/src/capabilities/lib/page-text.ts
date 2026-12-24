@@ -30,8 +30,10 @@ export interface PageText {
 const RAW_TEXT = new Set(["script", "style", "xmp", "iframe", "noembed", "noframes", "title", "textarea"]);
 /** Elements whose content is not the page's own text. Dropped only when they are closed, so a missing end tag cannot swallow the page. */
 const DROPPED = new Set(["nav", "footer", "noscript", "template", "svg", "math", "button", "select", "dialog"]);
-/** Containers dropped the same way when the page marks them as hidden or as navigation. */
+/** Elements whose role is looked at: they are dropped the same way when the page marks them as navigation. */
 const CONTAINERS = new Set(["div", "ul", "ol", "section", "aside", "header", "form", "span", "p"]);
+/** Elements that hold no text, and the page itself, which some sites hide until their script has run. */
+const NEVER_HIDDEN = new Set(["html", "body", "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
 const DROPPED_ROLE = /^(?:navigation|banner|contentinfo|search|menu|menubar|dialog|alertdialog)$/i;
 /** Elements that start a new line. */
 const BLOCKS = new Set([
@@ -48,7 +50,8 @@ const TYPE_PREFIX = "(?:https?://schema\\.org/|schema:)?";
 const NEWS_IN_JSON = new RegExp(`"${TYPE_PREFIX}${NEWS_TYPES}"`);
 const NEWS_IN_ITEMTYPE = new RegExp(`schema\\.org/${NEWS_TYPES}\\b`);
 const PROFILE_IN_JSON = new RegExp(`"${TYPE_PREFIX}ProfilePage"`);
-const PAYWALL_IN_JSON = /"isAccessibleForFree"\s*:\s*"?false/i;
+const PAYWALL_IN_JSON = /"isAccessibleForFree"\s*:\s*"?(?:https?:\/\/schema\.org\/|schema:)?false/i;
+const FALSE_VALUE = /^(?:https?:\/\/schema\.org\/|schema:)?false$/i;
 const NEWS_METAS = new Set(["news_keywords", "syndication-source", "original-source"]);
 /** Values of a robots rule by which an owner keeps a page's text out of other services. */
 const OPT_OUT_RULE = /(?:^|[\s,:])(?:noai|nosnippet|noarchive|none|max-snippet:\s*0)(?=$|[\s,])/i;
@@ -59,7 +62,7 @@ export const asksNotToBeCopied = (rule: string | null) => rule !== null && OPT_O
 const isSpace = (c: number) => c === 0x20 || c === 0x0a || c === 0x09 || c === 0x0d || c === 0x0c;
 const isLetter = (c: number) => (c >= 0x41 && c <= 0x5a) || (c >= 0x61 && c <= 0x7a);
 const GT = 0x3e, SLASH = 0x2f, EQUALS = 0x3d;
-const WANTED = new Set(["type", "name", "property", "content", "itemtype", "role", "hidden", "style"]);
+const WANTED = new Set(["type", "name", "property", "content", "itemtype", "itemprop", "href", "role", "hidden", "style"]);
 const MAX_VALUE_CHARS = 500;
 
 interface Tag { name: string; attrs: Map<string, string>; selfClosing: boolean; end: number }
@@ -221,11 +224,12 @@ export function readPageText(html: string): PageText {
     }
     if (BLOCKS.has(tag.name)) newLine();
     else if (tag.name === "td" || tag.name === "th") { if (!atSpace()) push(" "); }
-    if (CONTAINERS.has(tag.name)) {
+    if (!NEVER_HIDDEN.has(tag.name) && !RAW_TEXT.has(tag.name)) {
       if (closing) leave(tag.name);
       else {
         const { attrs } = tag;
-        const drop = (attrs.has("hidden") && attrs.get("hidden") !== "until-found") || DROPPED_ROLE.test(attrs.get("role")?.trim() ?? "")
+        const drop = (attrs.has("hidden") && attrs.get("hidden") !== "until-found")
+          || (CONTAINERS.has(tag.name) && DROPPED_ROLE.test(attrs.get("role")?.trim() ?? ""))
           || /display\s*:\s*none|visibility\s*:\s*hidden/i.test(attrs.get("style") ?? "");
         enter(tag.name, drop ? pieces.length : -1);
       }
@@ -236,6 +240,9 @@ export function readPageText(html: string): PageText {
     if (itemtype) {
       page.news ||= NEWS_IN_ITEMTYPE.test(itemtype);
       page.profile ||= /schema\.org\/ProfilePage\b/.test(itemtype);
+    }
+    if (tag.attrs.get("itemprop")?.trim() === "isAccessibleForFree") {
+      page.paywall ||= FALSE_VALUE.test((tag.attrs.get("content") ?? tag.attrs.get("href") ?? "").trim());
     }
     if (tag.name === "input" && tag.attrs.get("type")?.trim().toLowerCase() === "password") page.password = true;
     if (tag.name === "meta") {

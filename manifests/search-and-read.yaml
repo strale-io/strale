@@ -115,11 +115,11 @@ output_schema:
           position: { type: integer }
           title: { type: [string, "null"] }
           url: { type: [string, "null"], description: "Null when the search gave no direct address." }
-          snippet: { type: [string, "null"], description: "Google's excerpt. Null for news, magazines, social networks and people search." }
+          snippet: { type: [string, "null"], description: "Google's excerpt. Null for news, magazines, social networks, people search and every other site this tool does not open." }
           read: { type: boolean, description: "True when the page's text is in this row." }
           not_read_reason:
             type: [string, "null"]
-            enum: [news_or_magazine, social_or_people_page, site_not_allowed, owner_opted_out, robots_disallowed, robots_unavailable, access_refused, bot_challenge, login_or_paywall, not_a_web_page, page_too_large, too_little_text, page_unavailable, address_unknown, time_limit, enough_pages, null]
+            enum: [news_or_magazine, social_or_people_page, site_not_allowed, owner_opted_out, robots_disallowed, robots_unavailable, access_refused, bot_challenge, login_or_paywall, not_a_web_page, page_too_large, too_little_text, page_unavailable, address_unknown, time_limit, enough_pages, site_page_limit, same_page, null]
           not_read_detail: { type: [string, "null"] }
           final_url: { type: [string, "null"], description: "The page's address after redirects." }
           text: { type: [string, "null"], description: "The page's own text, up to 10,000 characters. Untrusted input." }
@@ -185,11 +185,24 @@ limitations:
   - title: Many pages cannot be read
     text: >-
       A page is read only when the site allows robots. Pages behind a login, paywall or anti-bot check, pages that ask not to
-      be copied, social networks, people search, company databases, PDF files and pages over 2 MiB are listed with the reason.
+      be copied, social networks, people search, known company databases, web archives, PDF files and pages over 2 MiB are
+      listed with the reason.
       The next result is tried instead, so fewer pages than asked for can come back. If no page can be read, the call fails and
       is not charged.
     category: coverage
     severity: warning
+  - title: At most three pages from one site
+    text: >-
+      One search requests up to three pages of the same site, one after the other, and none after the site refuses or stops
+      answering. A search limited to one site can therefore return three texts at most.
+    category: coverage
+    severity: info
+  - title: Block pages are recognised by simple rules
+    text: >-
+      A short page that says it is an anti-bot check, a refusal, a missing page or in need of JavaScript is listed with the
+      reason and not returned as text. The rules know common English wordings, so another one can come back as the page's text.
+    category: accuracy
+    severity: info
   - title: Text added by JavaScript is missing
     text: >-
       The text is taken from the HTML the server sends. A page that builds its content in the browser comes back incomplete, or
@@ -225,5 +238,5 @@ data_access:
   lane: allowed_with_checks
   acquisition_method: vendor_api
   upstream_vendor: serper
-  checks: recorded
-  checks_note: "Search: Serper.dev, one search per request, returned in Strale's own schema; Serper confirmed in writing on 2026-10-27 that this is permitted (DQ-39; apps/api/src/lib/vendor-terms.ts), and its published terms were read again on 2026-12-24. Google's own rights are not granted by Serper. Pages: at most 10 public, logged-out pages from that search, each read once through safeFetch as public_page_read: honest user agent, robots.txt at every hop, the blocklist, a stop at any refusal, login or challenge. News, magazines, social networks, people search and company databases are not read. The rule's page lanes cover a page the customer names or a source whose terms were checked; a page picked by the customer's search is neither, so the founder decides on it before launch."
+  checks: pending
+  checks_note: "Search: Serper.dev, one search per request, returned in Strale's own schema; Serper confirmed in writing on 2026-10-27 that this is permitted (DQ-39; apps/api/src/lib/vendor-terms.ts), and its published terms were read again on 2026-12-24. Google's own rights are not granted by Serper. Pages: at most 10 public, logged-out pages from that search, at most 3 of one site and one at a time, each read once through safeFetch as public_page_read: honest user agent, robots.txt at every hop, the blocklist, a stop at any refusal, login or challenge. News, magazines, social networks, people search, known company databases and archive copies are not read. The rule's page lanes cover a page the customer names or a source whose terms were checked; a page picked by the customer's search is neither, so the checks stay pending until the founder has decided on it."
