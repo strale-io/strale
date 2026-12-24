@@ -1,4 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { withTimeLimit } from "../lib/time-limit.js";
 import { extractJsonObject } from "./lib/llm-json.js";
 
 registerCapability("llm-output-validate", async (input: CapabilityInput) => {
@@ -37,9 +39,10 @@ registerCapability("llm-output-validate", async (input: CapabilityInput) => {
       parseError = null;
     } catch {
       // Try extracting JSON object/array from text
-      const jsonMatch = llmOutput.match(/[\[{][\s\S]*[\]}]/);
-      if (jsonMatch) {
-        let extracted = jsonMatch[0];
+      const from = llmOutput.search(/[\[{]/);
+      const to = Math.max(llmOutput.lastIndexOf("]"), llmOutput.lastIndexOf("}"));
+      if (from !== -1 && to > from) {
+        let extracted = llmOutput.slice(from, to + 1);
         extracted = extracted.replace(/,\s*([}\]])/g, "$1");
         try {
           parsed = JSON.parse(extracted);
@@ -71,7 +74,10 @@ registerCapability("llm-output-validate", async (input: CapabilityInput) => {
 
   // Step 2: Schema validation if schema provided
   if (parsed !== null && schema) {
-    validateSchema(parsed, schema as Record<string, unknown>, "#", errors, strictMode);
+    withTimeLimit(
+      () => validateSchema(parsed, schema as Record<string, unknown>, "#", errors, strictMode),
+      () => inputRefusal("'expected_schema' must be a schema that can be checked in one call.", "expected_schema", "Send 'expected_schema' with simpler 'pattern' values, without repeats inside repeats, or check less data at a time."),
+    );
   }
 
   const valid = parsed !== null && errors.length === 0 && parseError === null;

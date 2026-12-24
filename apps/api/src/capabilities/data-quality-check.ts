@@ -1,5 +1,7 @@
+import { withTimeLimit } from "../lib/time-limit.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { readArray } from "../lib/capability-input.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
 
 registerCapability("data-quality-check", async (input: CapabilityInput) => {
   const data = readArray(input.data, "data") as Array<Record<string, unknown>>;
@@ -17,6 +19,16 @@ registerCapability("data-quality-check", async (input: CapabilityInput) => {
 
   const issues: Array<{ row_index: number; field: string; issue_type: string; value: unknown; expected: string }> = [];
 
+  return withTimeLimit(
+    () => checkRows(data, rules, issues),
+    () => inputRefusal("'data' must be rows and 'rules' that can be checked in one call.", "data", "Send 'data' in smaller batches, and keep each 'pattern' in 'rules' simple, without repeats inside repeats."),
+  );
+});
+
+interface Rule { field: string; check: string; min?: number; max?: number; pattern?: string }
+interface Issue { row_index: number; field: string; issue_type: string; value: unknown; expected: string }
+
+function checkRows(data: Array<Record<string, unknown>>, rules: Rule[], issues: Issue[]) {
   // Built-in checks
   const builtinChecks: Record<string, (value: unknown) => boolean> = {
     email_format: (v) => typeof v === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
@@ -105,4 +117,4 @@ registerCapability("data-quality-check", async (input: CapabilityInput) => {
     },
     provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
   };
-});
+}

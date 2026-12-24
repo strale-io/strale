@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
 
 registerCapability("xml-to-json", async (input: CapabilityInput) => {
   const xmlString = ((input.xml_string as string) ?? (input.xml as string) ?? (input.task as string) ?? "").trim();
@@ -10,6 +11,15 @@ registerCapability("xml-to-json", async (input: CapabilityInput) => {
   function parseXml(xml: string): unknown {
     let pos = 0;
 
+    /** The position just after the next `marker`, or a refusal when the document ends first. */
+    function after(marker: string, what: string): number {
+      const at = xml.indexOf(marker, pos);
+      if (at === -1) {
+        throw inputRefusal(`'xml_string' must be complete XML: ${what} is never closed.`, "xml_string", "Send 'xml_string' as the whole document, with every tag, comment and CDATA section closed.");
+      }
+      return at + marker.length;
+    }
+
     function skipWhitespace() {
       while (pos < xml.length && /\s/.test(xml[pos])) pos++;
     }
@@ -19,21 +29,21 @@ registerCapability("xml-to-json", async (input: CapabilityInput) => {
 
       // CDATA
       if (xml.startsWith("<![CDATA[", pos)) {
-        const end = xml.indexOf("]]>", pos);
-        const text = xml.slice(pos + 9, end);
-        pos = end + 3;
+        const end = after("]]>", "a CDATA section");
+        const text = xml.slice(pos + 9, end - 3);
+        pos = end;
         return text;
       }
 
       // Comment
       if (xml.startsWith("<!--", pos)) {
-        pos = xml.indexOf("-->", pos) + 3;
+        pos = after("-->", "a comment");
         return null;
       }
 
       // Processing instruction / declaration
       if (xml.startsWith("<?", pos)) {
-        pos = xml.indexOf("?>", pos) + 2;
+        pos = after("?>", "a declaration or processing instruction");
         return null;
       }
 
@@ -90,7 +100,7 @@ registerCapability("xml-to-json", async (input: CapabilityInput) => {
         while (pos < xml.length) {
           skipWhitespace();
           if (xml.startsWith(`</${tagName}`, pos)) {
-            pos = xml.indexOf(">", pos) + 1;
+            pos = after(">", "a closing tag");
             break;
           }
           if (xml[pos] === "<") {

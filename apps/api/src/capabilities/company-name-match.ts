@@ -1,4 +1,9 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { editDistance } from "../lib/edit-distance.js";
+
+/** Far longer than any registered company name; every character of one name is compared with the other. */
+const MAX_NAME_LENGTH = 1_000;
 
 // Company suffixes to strip for matching
 const SUFFIXES: Array<[RegExp, string]> = [
@@ -44,22 +49,6 @@ function normalize(name: string): { normalized: string; suffixes: string[] } {
   result = result.replace(/[.,&\-\/\\'"()]/g, " ").replace(/\s+/g, " ").trim();
 
   return { normalized: result, suffixes: removed };
-}
-
-function levenshtein(a: string, b: string): number {
-  const m = a.length;
-  const n = b.length;
-  const dp: number[][] = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
-  for (let i = 0; i <= m; i++) dp[i][0] = i;
-  for (let j = 0; j <= n; j++) dp[0][j] = j;
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      dp[i][j] = a[i - 1] === b[j - 1]
-        ? dp[i - 1][j - 1]
-        : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
-    }
-  }
-  return dp[m][n];
 }
 
 function jaroWinkler(s1: string, s2: string): number {
@@ -117,6 +106,12 @@ registerCapability("company-name-match", async (input: CapabilityInput) => {
 
   if (!nameA || !nameB) throw new Error("Both 'name_a' and 'name_b' are required.");
 
+  for (const [field, name] of [["name_a", nameA], ["name_b", nameB]] as const) {
+    if (name.length > MAX_NAME_LENGTH) {
+      throw inputRefusal(`'${field}' must be ${MAX_NAME_LENGTH} characters or fewer.`, field, `Send '${field}' as one company name, not a document.`);
+    }
+  }
+
   const normA = normalize(nameA);
   const normB = normalize(nameB);
 
@@ -134,7 +129,7 @@ registerCapability("company-name-match", async (input: CapabilityInput) => {
   }
 
   const maxLen = Math.max(normA.normalized.length, normB.normalized.length);
-  const levDist = levenshtein(normA.normalized, normB.normalized);
+  const levDist = editDistance(normA.normalized, normB.normalized);
   const levSim = maxLen > 0 ? 1 - levDist / maxLen : 1;
   const jwSim = jaroWinkler(normA.normalized, normB.normalized);
   const tokenSim = tokenOverlap(normA.normalized, normB.normalized);

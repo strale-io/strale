@@ -1,4 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { withTimeLimit } from "../lib/time-limit.js";
 
 registerCapability("json-schema-validate", async (input: CapabilityInput) => {
   const data = input.data;
@@ -7,7 +9,10 @@ registerCapability("json-schema-validate", async (input: CapabilityInput) => {
   if (data === undefined) throw new Error("'data' is required.");
   if (!schema || typeof schema !== "object") throw new Error("'schema' is required. Provide a JSON Schema object.");
 
-  const errors = validateNode(data, schema as SchemaNode, "#");
+  const errors = withTimeLimit(
+    () => validateNode(data, schema as SchemaNode, "#"),
+    () => inputRefusal("'schema' must be a schema that can be checked in one call.", "schema", "Send 'schema' with simpler 'pattern' values, without repeats inside repeats, or check less data at a time."),
+  );
 
   return {
     output: {
