@@ -1,0 +1,267 @@
+/**
+ * The values meta-extract has always returned (title, description, canonical,
+ * language, favicon, Open Graph, Twitter Card, feeds, robots), read in time
+ * proportional to the page.
+ *
+ * The answers are meant to be exactly those of the regular expressions this
+ * replaced, quirks included, because bundles and callers rely on them. Those
+ * expressions rescanned the page from every tag, so a large malformed page
+ * could hold the process for minutes. head-values.test.ts keeps the old
+ * expressions and compares the two on generated pages.
+ *
+ * Quirks kept on purpose: a value ends at either quote character, attributes
+ * must be quoted, tags inside comments are read, and a tag's region ends at
+ * its first ">" even inside a quoted value.
+ */
+import { asciiLowerCase } from "../../../lib/company-enrich/structured-metadata.js";
+
+/** Longest single text value returned. */
+export const VALUE_LIMIT = 100_000;
+/** Most feeds returned. */
+export const FEED_LIMIT = 500;
+
+const META_FIELDS = new Map<string, string>([
+  ...["description", "robots", "twitter:card", "twitter:title", "twitter:description", "twitter:image", "twitter:site", "twitter:creator"]
+    .map((name): [string, string] => [`name|${name}`, name]),
+  ...["og:title", "og:description", "og:image", "og:url", "og:type", "og:site_name"]
+    .map((name): [string, string] => [`property|${name}`, name]),
+]);
+const LINK_FIELDS = new Map<string, string>([
+  ["rel|canonical", "canonical"],
+  ["rel|icon", "icon"],
+  ["rel|shortcut icon", "icon"],
+]);
+
+export interface HeadValues {
+  title: string | null;
+  description: string | null;
+  canonical_url: string | null;
+  language: string | null;
+  favicon: string | null;
+  og: Record<"title" | "description" | "image" | "url" | "type" | "site_name", string | null>;
+  twitter: Record<"card" | "title" | "description" | "image" | "site" | "creator", string | null>;
+  feeds: Array<{ type: string; url: string; title: string | null }>;
+  robots: string | null;
+}
+
+/** A page with its lowercased copy, positions aligned. */
+export interface PageText { html: string; lower: string }
+
+export function pageText(html: string): PageText {
+  return { html, lower: asciiLowerCase(html) };
+}
+
+export function decodeEntities(s: string): string {
+  return s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&nbsp;/g, " ").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+}
+
+export function resolveUrl(href: string, base: string): string {
+  try {
+    return new URL(href, base).href;
+  } catch {
+    return href;
+  }
+}
+
+/** Position of the next quote of either kind, or -1. Stops at the first one. */
+function nextQuote(text: string, from: number): number {
+  const quote = /["']/g;
+  quote.lastIndex = from;
+  return quote.exec(text)?.index ?? -1;
+}
+
+/** The value starting at `from`, up to either quote or the end of the page. */
+function valueAt(html: string, from: number): string {
+  const end = nextQuote(html, from);
+  return html.slice(from, end < 0 ? html.length : end);
+}
+
+/** Calls `visit` for each run from an opening `tag` to the next ">". */
+function eachRegion(
+  lower: string,
+  tag: string,
+  visit: (start: number, end: number, closed: boolean) => boolean | void,
+): void {
+  let cursor = 0;
+  for (;;) {
+    const start = lower.indexOf(tag, cursor);
+    if (start < 0) return;
+    const close = lower.indexOf(">", start);
+    const end = close < 0 ? lower.length : close;
+    if (visit(start, end, close >= 0) === true || close < 0) return;
+    cursor = end + 1;
+  }
+}
+
+interface ValuesByOrder { keyFirst: Map<string, string>; valueFirst: Map<string, string> }
+
+/**
+ * For each field, the value of `valueAttribute` in the first tag that names the
+ * field before the value, and in the first tag that names it after the value.
+ */
+function readKeyedValues(
+  { html, lower }: PageText,
+  tag: string,
+  valueAttribute: string,
+  fields: Map<string, string>,
+  keyAttributes: string,
+): ValuesByOrder {
+  const keyFirst = new Map<string, string>();
+  const valueFirst = new Map<string, string>();
+  const wanted = new Set(fields.values());
+  const valueStart = new RegExp(`${valueAttribute}=["']`, "g");
+  // The lookahead leaves the value unread, so keys written inside one another are all seen.
+  const keyStart = new RegExp(`(${keyAttributes})=["'](?=([^"'>]{1,24})["'])`, "g");
+
+  /** First end and last start of every wanted key in a stretch of the page. */
+  const keysIn = (from: number, to: number) => {
+    const found = new Map<string, { firstEnd: number; lastStart: number }>();
+    for (const match of lower.slice(from, to).matchAll(keyStart)) {
+      const field = fields.get(`${match[1]}|${match[2]}`);
+      if (!field) continue;
+      const start = from + match.index;
+      const seen = found.get(field);
+      if (seen) seen.lastStart = start;
+      else found.set(field, { firstEnd: start + match[0].length + match[2]!.length + 1, lastStart: start });
+    }
+    return found;
+  };
+
+  eachRegion(lower, tag, (start, end) => {
+    const values: Array<{ at: number; from: number }> = [];
+    for (const match of lower.slice(start, end).matchAll(valueStart)) {
+      const at = start + match.index;
+      const from = at + match[0].length;
+      const first = html[from];
+      if (first !== undefined && first !== '"' && first !== "'") values.push({ at, from });
+    }
+    const last = values.at(-1);
+    if (!last) return;
+    const keys = keysIn(start, end);
+    for (const [field, key] of keys) {
+      if (!keyFirst.has(field) && key.firstEnd <= last.at) keyFirst.set(field, valueAt(html, last.from));
+    }
+
+    // The value came first. The last one may run past this tag's first ">".
+    const lastEnd = nextQuote(html, last.from);
+    if (lastEnd >= end) {
+      const close = lower.indexOf(">", lastEnd + 1);
+      for (const field of keysIn(lastEnd + 1, close < 0 ? lower.length : close).keys()) {
+        if (!valueFirst.has(field)) valueFirst.set(field, html.slice(last.from, lastEnd));
+      }
+    }
+    for (const [field, key] of keys) {
+      if (valueFirst.has(field)) continue;
+      for (let i = values.length - 1; i >= 0; i--) {
+        const valueEnd = nextQuote(html, values[i]!.from);
+        if (valueEnd >= 0 && valueEnd < key.lastStart) {
+          valueFirst.set(field, html.slice(values[i]!.from, valueEnd));
+          break;
+        }
+      }
+    }
+    return keyFirst.size === wanted.size;
+  });
+  return { keyFirst, valueFirst };
+}
+
+function readTitle({ html, lower }: PageText): string | null {
+  const start = lower.indexOf("<title");
+  const open = start < 0 ? -1 : lower.indexOf(">", start);
+  const close = open < 0 ? -1 : lower.indexOf("</title>", open + 1);
+  return close < 0 ? null : html.slice(open + 1, close);
+}
+
+function readLanguage({ html, lower }: PageText): string | null {
+  let language: string | null = null;
+  eachRegion(lower, "<html", (start, end) => {
+    let from = -1;
+    for (const match of lower.slice(start, end).matchAll(/lang=["']/g)) {
+      const at = start + match.index + match[0].length;
+      if (html[at] !== undefined && html[at] !== '"' && html[at] !== "'") from = at;
+    }
+    if (from < 0) return;
+    language = valueAt(html, from);
+    return true;
+  });
+  return language;
+}
+
+function readFeeds({ html, lower }: PageText, base: string, limitsReached: string[]): HeadValues["feeds"] {
+  const feeds: HeadValues["feeds"] = [];
+  eachRegion(lower, "<link", (start, end, closed) => {
+    if (!closed) return;
+    const type = [...lower.slice(start, end).matchAll(/type=["']application\/(?:rss|atom)\+xml["']/g)].at(-1);
+    if (!type) return;
+    const tag = html.slice(start, end + 1);
+    const href = tag.match(/href=["']([^"']+)/i);
+    if (!href) return;
+    if (feeds.length === FEED_LIMIT) {
+      limitsReached.push(`feeds: only the first ${FEED_LIMIT} are returned.`);
+      return true;
+    }
+    const title = tag.match(/title=["']([^"']+)/i);
+    feeds.push({
+      type: tag.slice(type.index, type.index + type[0].length).includes("atom") ? "atom" : "rss",
+      url: resolveUrl(href[1]!, base).slice(0, VALUE_LIMIT),
+      title: title ? decodeEntities(title[1]!.slice(0, VALUE_LIMIT)) : null,
+    });
+  });
+  return feeds;
+}
+
+/** Reads every long-standing field. Anything cut short is named in `limitsReached`. */
+export function readHeadValues(page: PageText, base: string, limitsReached: string[]): HeadValues {
+  const bounded = (name: string, value: string | null | undefined): string | null => {
+    if (value === null || value === undefined) return null;
+    if (value.length <= VALUE_LIMIT) return value;
+    limitsReached.push(`${name}: cut to ${VALUE_LIMIT.toLocaleString("en-US")} characters.`);
+    return value.slice(0, VALUE_LIMIT);
+  };
+  const metas = readKeyedValues(page, "<meta", "content", META_FIELDS, "name|property");
+  const links = readKeyedValues(page, "<link", "href", LINK_FIELDS, "rel");
+  const meta = (key: string, label = key) => {
+    const raw = bounded(label, metas.keyFirst.get(key) ?? metas.valueFirst.get(key));
+    return raw === null ? null : decodeEntities(raw);
+  };
+  const og = (key: string) => meta(`og:${key}`, `og.${key}`);
+  const twitter = (key: string) => meta(`twitter:${key}`, `twitter.${key}`);
+
+  const title = readTitle(page);
+  const icon = links.keyFirst.get("icon") ?? links.valueFirst.get("icon");
+  return {
+    title: title === null ? null : decodeEntities(bounded("title", title.trim())!),
+    description: meta("description"),
+    canonical_url: bounded("canonical_url", links.keyFirst.get("canonical")),
+    language: bounded("language", readLanguage(page)),
+    favicon: icon === undefined ? null : bounded("favicon", resolveUrl(icon, base)),
+    og: {
+      title: og("title"), description: og("description"), image: og("image"),
+      url: og("url"), type: og("type"), site_name: og("site_name"),
+    },
+    twitter: {
+      card: twitter("card"), title: twitter("title"), description: twitter("description"),
+      image: twitter("image"), site: twitter("site"), creator: twitter("creator"),
+    },
+    feeds: readFeeds(page, base, limitsReached),
+    robots: meta("robots"),
+  };
+}
+
+/** Text of each JSON-LD script, as the `json_ld` field has always found them. */
+export function* jsonLdTexts({ html, lower }: PageText): Generator<string> {
+  let cursor = 0;
+  for (;;) {
+    const start = lower.indexOf("<script", cursor);
+    if (start < 0) return;
+    const open = lower.indexOf(">", start);
+    if (open < 0) return;
+    cursor = open + 1;
+    if (!/type=["']application\/ld\+json["']/.test(lower.slice(start, open))) continue;
+    const close = lower.indexOf("</script>", open + 1);
+    if (close < 0) return;
+    yield html.slice(open + 1, close);
+    cursor = close + "</script>".length;
+  }
+}
