@@ -3,8 +3,9 @@
 # account-notice, the script refuses to go on if no approval was recorded, and
 # "send" needs a code that only the test email to Petter contains.
 # Steps: docs/operations/account-notice.md.
-# Everything this prints is public, inputs included: no number of recipients,
-# no address and no text. Those go to Petter by email.
+# Everything a step prints is public, and GitHub prints each step's env and run
+# lines. So they hold no number of recipients, no address, no text and no code:
+# the script reads the code from the run's event file and never prints it.
 name: Account notice
 run-name: "Account notice: ${{ inputs.action }}"
 on:
@@ -53,5 +54,4 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           INPUT_ACTION: ${{ inputs.action }}
           INPUT_CUTOFF: ${{ inputs.cutoff }}
-          INPUT_CODE: ${{ inputs.code }}
         run: node .github/scripts/account-notice.mjs

@@ -16,6 +16,8 @@
  *   answer unknown". It is tried again only while Resend still remembers the
  *   key (24 hours) and only with the same text; Resend then answers with the
  *   first message instead of sending another. Later it is left for a person.
+ * - An unclear one stays unclear until Resend confirms it, also when a retry is
+ *   refused: the refusal is about the retry, and the first email may have arrived.
  * - It stops at the first quota error, after three faults in a row, before a
  *   restart, and while there is still room for welcome and recovery emails.
  * - Nobody can block the others: unclear ones go first and never count towards
@@ -47,10 +49,11 @@ const RATE_LIMIT_PAUSE_MS = 5000;
 const SEND_TIMEOUT_MS = 30_000;
 /** Resend keeps a key for 24 hours; one hour of margin. */
 const KEY_VALID_MS = 23 * 3_600_000;
+const DAY_MS = 24 * 3_600_000;
 /** Long enough for a run that takes several days on the free plan. */
-const CODE_VALID_MS = 7 * 24 * 3_600_000;
+const CODE_VALID_MS = 7 * DAY_MS;
 
-/** Resend's free plan. Only that plan answers with a daily count. */
+/** Resend's free plan. Its limits hold unless an answer shows a paid plan. */
 const FREE_PLAN = { daily: 100, monthly: 3000 };
 /** Left for welcome, recovery and alert emails. Resend drops what is over the quota; it does not queue it. */
 export const RESERVE = { daily: 30, monthly: 300 };
@@ -197,12 +200,14 @@ export async function checkCode(deps: Pick<Deps, "db" | "now">, given: unknown, 
  * The key holds the time of the first try whose answer is unknown, so a retry
  * of that one reuses it. After a clear refusal the time, and so the key, is new:
  * Resend may answer an old key with the old refusal.
+ * `firstUse`: no earlier try with this key, so a refusal means that nothing went out.
  */
-async function claim(deps: Deps, cutoff: string, textSha: string, userId: string): Promise<{ to: string; key: string } | null> {
+async function claim(deps: Deps, cutoff: string, textSha: string, userId: string): Promise<{ to: string; key: string; firstUse: boolean } | null> {
+  const now = deps.now();
   const rows = (await deps.db.execute(sql`
     WITH claimed AS (
       INSERT INTO account_notices (notice, user_id, text_sha256, attempted_at)
-      SELECT ${NOTICE}, users.id, ${textSha}, ${at(deps.now())} FROM users
+      SELECT ${NOTICE}, users.id, ${textSha}, ${at(now)} FROM users
        WHERE users.id = ${userId}::uuid AND ${eligible(cutoff)}
       ON CONFLICT (notice, user_id) DO UPDATE SET
         text_sha256 = excluded.text_sha256,
@@ -210,11 +215,11 @@ async function claim(deps: Deps, cutoff: string, textSha: string, userId: string
         refusal = NULL
       WHERE account_notices.sent_at IS NULL AND (
         account_notices.refusal IS NOT NULL
-        OR (account_notices.attempted_at > ${at(deps.now() - KEY_VALID_MS)} AND account_notices.text_sha256 = excluded.text_sha256))
+        OR (account_notices.attempted_at > ${at(now - KEY_VALID_MS)} AND account_notices.text_sha256 = excluded.text_sha256))
       RETURNING user_id, attempted_at)
     SELECT users.email, floor(extract(epoch FROM claimed.attempted_at) * 1000)::bigint::text AS tried
       FROM users JOIN claimed ON claimed.user_id = users.id`)) as Array<{ email: string; tried: string }>;
-  return rows[0] ? { to: rows[0].email, key: `${NOTICE}:${userId}:${rows[0].tried}` } : null;
+  return rows[0] ? { to: rows[0].email, key: `${NOTICE}:${userId}:${rows[0].tried}`, firstUse: rows[0].tried === String(now) } : null;
 }
 
 function used(answer: MailAnswer, header: string): number | null {
@@ -222,13 +227,31 @@ function used(answer: MailAnswer, header: string): number | null {
   return Number.isInteger(n) ? n : null;
 }
 const usedToday = (a: MailAnswer) => used(a, "x-resend-daily-quota");
+const usedThisMonth = (a: MailAnswer) => used(a, "x-resend-monthly-quota");
 
-/** Null when the plan has no daily limit, or there is room. */
-function roomGone(answer: MailAnswer): "daily_room" | "monthly_room" | null {
-  const today = usedToday(answer);
-  if (today === null) return null;
-  if (today >= FREE_PLAN.daily - RESERVE.daily) return "daily_room";
-  return (used(answer, "x-resend-monthly-quota") ?? 0) >= FREE_PLAN.monthly - RESERVE.monthly ? "monthly_room" : null;
+/**
+ * How much of the free plan is used, or null on a paid plan. Resend gives the
+ * monthly count to everyone and the daily count to the free plan only, so a
+ * monthly count alone means a paid plan. With neither we cannot tell, and the
+ * free plan's limits hold. Our own count is then the only one: every notice that
+ * went out or may have, today (UTC) and in the last 31 days. The few emails to
+ * Petter are not in it; the reserve covers them.
+ */
+async function freePlanUse(deps: Pick<Deps, "db" | "now">, answer: MailAnswer): Promise<{ today: number; month: number } | null> {
+  if (usedToday(answer) === null && usedThisMonth(answer) !== null) return null;
+  const midnight = Math.floor(deps.now() / DAY_MS) * DAY_MS;
+  const [own] = (await deps.db.execute(sql`
+    SELECT count(*) FILTER (WHERE coalesce(sent_at, attempted_at) >= ${at(midnight)})::int AS today, count(*)::int AS month
+      FROM account_notices WHERE refusal IS NULL AND coalesce(sent_at, attempted_at) > ${at(deps.now() - 31 * DAY_MS)}`)) as Array<{ today: number; month: number }>;
+  return { today: Math.max(own!.today, usedToday(answer) ?? 0), month: Math.max(own!.month, usedThisMonth(answer) ?? 0) };
+}
+
+/** Null when there is room. */
+async function roomGone(deps: Deps, answer: MailAnswer): Promise<"daily_room" | "monthly_room" | null> {
+  const use = await freePlanUse(deps, answer);
+  if (!use) return null;
+  if (use.today >= FREE_PLAN.daily - RESERVE.daily) return "daily_room";
+  return use.month >= FREE_PLAN.monthly - RESERVE.monthly ? "monthly_room" : null;
 }
 
 const took = (a: MailAnswer) => Boolean(a.id) && !a.error;
@@ -262,21 +285,23 @@ async function sendToAll(deps: Deps, cutoff: string, text: NoticeText, first: Ma
     for (const { id, unclear, untried } of people) {
       if (deps.stopping()) return end("restart");
       // An unclear one may use the reserve: there are few, and Resend forgets its key after a day.
-      const full = unclear ? null : roomGone(quota);
+      const full = unclear ? null : await roomGone(deps, quota);
       if (full) return end(full);
       const startedAt = deps.now();
       const claimed = await claim(deps, cutoff, text.sha256, id);
       if (!claimed) continue;
       const mine = sql`notice = ${NOTICE} AND user_id = ${id}::uuid`;
       const last = await deps.mail({ to: claimed.to, subject: text.subject, text: text.body }, claimed.key);
-      if (usedToday(last) !== null) quota = last;
+      // Once a daily count has shown the free plan, only another daily count replaces it.
+      if (usedToday(last) !== null || (usedToday(quota) === null && usedThisMonth(last) !== null)) quota = last;
       if (took(last)) {
         await deps.db.execute(sql`UPDATE account_notices SET sent_at = ${at(deps.now())}, provider_message_id = ${last.id!} WHERE ${mine}`);
         result.sentNow++;
         faults = badAddresses = 0;
       } else {
         log.warn({ label: "account-notice-not-sent", error: last.error?.name ?? "no_id", status: last.error?.status ?? null }, "account-notice-not-sent");
-        if (isRefusal(last)) {
+        // Refused on a retry: the try before it may have gone out, so it stays unclear and keeps its key.
+        if (isRefusal(last) && claimed.firstUse) {
           result.refusedNow++;
           await deps.db.execute(sql`UPDATE account_notices SET refusal = ${last.error!.name.slice(0, 64)} WHERE ${mine}`);
         } else result.unknownNow++;
@@ -310,12 +335,15 @@ const figureLines = (f: Figures, lookUp: string[]) => [
   ...(lookUp.length ? ["", `No clear answer, and too late to try again: ${lookUp.length}. Look each one up at https://resend.com/emails. If the notice is there, it was sent. If not, forward the notice to them yourself:`, ...lookUp, ""] : []),
 ];
 
-function planLines(answer: MailAnswer, left: number): string[] {
-  const today = usedToday(answer);
-  if (today === null) return ["Resend reports no daily count, which means a paid plan without a daily limit."];
-  const room = Math.max(0, FREE_PLAN.daily - RESERVE.daily - today);
+async function planLines(deps: Deps, answer: MailAnswer, left: number): Promise<string[]> {
+  const use = await freePlanUse(deps, answer);
+  if (!use) return ["Resend's answer shows a paid plan, which has no daily limit."];
+  const room = Math.max(0, FREE_PLAN.daily - RESERVE.daily - use.today);
   return [
-    `Resend has counted ${today} of ${FREE_PLAN.daily} emails today (free plan). ${RESERVE.daily} are kept for welcome and recovery emails, so about ${room} can go out today.`,
+    usedToday(answer) === null
+      ? `Resend does not say which plan we have, so the free plan's limit of ${FREE_PLAN.daily} emails a day is used. We count ${use.today} of these notices today.`
+      : `Resend has counted ${use.today} of ${FREE_PLAN.daily} emails today (free plan).`,
+    `${RESERVE.daily} are kept for welcome and recovery emails, so about ${room} can go out today.`,
     ...(left > room ? ["That is not enough for everyone. The sending stops when the room is used. Start it again after 01:00 Swedish time the next day, with the same code."] : []),
   ];
 }
@@ -343,7 +371,7 @@ export async function sendTest(deps: Deps, cutoff: string, text: NoticeText): Pr
     `Accounts created before: ${cutoff.slice(0, 10)} (midnight UTC)`,
     ...(Date.parse(cutoff) > deps.now() ? ["That date is still ahead. Anyone who signs up before it is not in the figures yet, and the code stops working when they do."] : []),
     `Time to send: about ${minutes(f.left)} min`,
-    ...planLines(copy, f.left),
+    ...(await planLines(deps, copy, f.left)),
     "",
     `Code: ${code}`,
     `It works until ${swedish(deps.now() + CODE_VALID_MS)} Swedish time, for this text, date and number of accounts only.`,

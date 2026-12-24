@@ -1,9 +1,10 @@
 /** The account-notice workflow and its client: who can start it, and what may reach a public Actions log. */
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain Node workflow script; the transports are injected here
-import { runNotice, wasApproved } from "../../../../.github/scripts/account-notice.mjs";
+import { codeFromEvent, runNotice, wasApproved } from "../../../../.github/scripts/account-notice.mjs";
 
 const TEXT = "Subject: A change\n\nThe secret draft.";
 const APPROVED = [{ state: "approved", environments: [{ name: "account-notice" }] }];
@@ -61,8 +62,31 @@ describe("account-notice client", () => {
   });
 });
 
+describe("the code Petter types in", () => {
+  const CODE = "0123abcd-4567cdef";
+  it("is read from the run's event file, and a missing or broken file gives an empty one", () => {
+    const dir = mkdtempSync(join(tmpdir(), "account-notice-"));
+    try {
+      const file = (content: string) => { const p = join(dir, "event.json"); writeFileSync(p, content); return p; };
+      expect(codeFromEvent(file(JSON.stringify({ inputs: { action: "send", code: CODE } })))).toBe(CODE);
+      for (const none of ["{}", '{"inputs":null}', '{"inputs":{"action":"check"}}', "null", `{"inputs": ${CODE}`]) expect(codeFromEvent(file(none))).toBe("");
+      expect(codeFromEvent(join(dir, "none.json"))).toBe("");
+      expect(codeFromEvent(undefined)).toBe("");
+    } finally { rmSync(dir, { recursive: true }); }
+  });
+
+  it("is never printed, whatever the outcome", async () => {
+    for (const answer of [{ http: 202, body: { state: "started" } }, { http: 409, body: { error: { code: "code_unknown", message: CODE } } }, { http: 500, body: CODE }]) {
+      const r = await run({ action: "send", code: CODE }, answer);
+      expect(JSON.stringify(r.sent)).toContain(CODE);
+      expect(r.text).not.toMatch(/0123abcd|4567cdef/);
+    }
+  });
+});
+
 describe("account-notice workflow", () => {
   const yml = readFileSync(resolve(import.meta.dirname, "../../../../.github/workflows/account-notice.yml"), "utf8");
+  const client = readFileSync(resolve(import.meta.dirname, "../../../../.github/scripts/account-notice.mjs"), "utf8");
   it("starts only by hand, from main, after the approval, and defaults to the action that sends nothing", () => {
     expect(yml).not.toMatch(/schedule:|push:|pull_request|upload-artifact|workflow_call/);
     // Petter sees the action when approving, and a waiting run holds up no other.
@@ -72,6 +96,13 @@ describe("account-notice workflow", () => {
     expect(yml.match(/if: github\.ref == 'refs\/heads\/main'/g)).toHaveLength(2);
     expect(yml).toMatch(/approve:\n[^]*environment: account-notice\n[^]*notice:\n {4}needs: approve\n[^]*environment: production-onboarding\n/);
     expect(yml).toMatch(/permissions:\n {2}contents: read\n {2}actions: read\n/);
+    // GitHub prints every step's env and run lines in the public log, so the code is in neither.
+    expect([...yml.matchAll(/\$\{\{(.*?)\}\}/g)].map((m) => m[1]!.trim())).toEqual([
+      "inputs.action", "secrets.ONBOARDING_RUN_SECRET", "secrets.ACCOUNT_NOTICE_TEXT", "vars.STRALE_API_URL || 'https://api.strale.io'", "github.token", "inputs.action", "inputs.cutoff",
+    ]);
+    expect(yml).not.toMatch(/INPUT_CODE|GITHUB_EVENT_PATH/);
+    expect(client).toContain("code: codeFromEvent(process.env.GITHUB_EVENT_PATH),");
+    expect(client).not.toContain("INPUT_CODE");
     // Inputs and the text reach the script as data, never as shell text.
     expect(yml.split("run: ").slice(1).map((s) => s.split("\n")[0])).toEqual(['echo "This step waits for approval."', "node .github/scripts/account-notice.mjs"]);
   });

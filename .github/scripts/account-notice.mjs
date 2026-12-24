@@ -1,7 +1,7 @@
 // The client of .github/workflows/account-notice.yml. Its output is public, so
 // it prints only this file's own sentences: never the server's words, a
-// number, the text or an address.
-import { appendFileSync } from "node:fs";
+// number, the text, the code or an address.
+import { appendFileSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { curlRequest } from "./onboard-capability.mjs";
 
@@ -80,6 +80,15 @@ export async function runNotice(config, { approvals, request }, print = console.
   }
 }
 
+/** The code Petter typed in. Not from the environment: GitHub prints a step's env in the public log. */
+export function codeFromEvent(path) {
+  try {
+    return JSON.parse(readFileSync(path, "utf8")).inputs?.code ?? "";
+  } catch {
+    return ""; // The error could quote the file. An empty code is refused.
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const secret = process.env.ONBOARDING_RUN_SECRET ?? "";
   const transport = { ONBOARDING_RUN_SECRET: secret, STRALE_API_URL: process.env.STRALE_API_URL };
@@ -89,7 +98,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     {
       action: process.env.INPUT_ACTION,
       cutoff: process.env.INPUT_CUTOFF,
-      code: process.env.INPUT_CODE,
+      code: codeFromEvent(process.env.GITHUB_EVENT_PATH),
       text: process.env.ACCOUNT_NOTICE_TEXT,
       secretLength: secret.length,
       attempt: process.env.GITHUB_RUN_ATTEMPT,

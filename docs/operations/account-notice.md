@@ -5,11 +5,13 @@ from GitHub, on a phone if you like. No key is moved or copied: the server
 already has the mail key and the accounts.
 
 Nothing is sent to account holders until you have approved the text, approved
-the run and entered a code that only you receive.
+the run and entered a code that is sent only to you.
 
 GitHub's pages for this repository are public. The number of accounts, the
-addresses and the text are therefore never shown there. You get the number by
-email, at petter@strale.io.
+addresses, the text and the code are therefore never shown there. You get the
+number and the code by email, at petter@strale.io. GitHub does not show what you
+type into **Code** on the run's page (checked 24 December 2026), and we do not
+print it.
 
 ## When
 
@@ -46,7 +48,8 @@ email, at petter@strale.io.
 2. Choose the action, enter the date `2026-12-29`, and click the green
    **Run workflow**.
 3. Open the run, click **Review deployments**, tick `account-notice`, and click
-   **Approve and deploy**.
+   **Approve and deploy**. GitHub may then ask for a second approval, for
+   `production-onboarding`: approve it the same way.
 
 | Action | What it does |
 |---|---|
@@ -81,6 +84,8 @@ It sends one email a second, so 100 accounts take a little under two minutes.
 - On the free plan the run therefore stops when 70 of the day's 100 are used, or
   2,700 of the month's 3,000. Run `send` again the next day with the same code.
   The test email says how many fit today.
+- If Resend's answer does not show which plan we have, the same stops apply, and
+  we count the notices ourselves.
 
 ## The email you get when it stops
 

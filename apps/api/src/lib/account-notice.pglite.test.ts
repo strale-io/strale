@@ -24,8 +24,15 @@ let db: PGlite;
 /** Every bound parameter of every test (DEC-20260504-A). */
 const params: unknown[] = [];
 
-/** Resend never takes an address that starts with "bad". `answers` scripts the replies to account holders, in order; undefined means accepted. */
-async function setup(emails: string[], answers: Array<MailAnswer | "accepted, then the answer is lost" | undefined> = [], quota?: { daily: number; monthly?: number }) {
+/** Resend counts the day for the free plan only, and the month for everyone. Without a `quota` it says nothing about either. */
+interface Quota { daily?: number; monthly?: number }
+const PAID: Quota = { monthly: 10 };
+
+/**
+ * Resend never takes an address that starts with "bad". `answers` scripts the replies to account holders, in order; undefined means accepted.
+ * `refuseAll` refuses every account holder before the key is looked at, as a used-up quota does.
+ */
+async function setup(emails: string[], answers: Array<MailAnswer | "accepted, then the answer is lost" | undefined> = [], quota?: Quota) {
   await db.exec("TRUNCATE users, account_notice_codes CASCADE");
   await db.query(
     `INSERT INTO users (email, api_key_hash, key_prefix, created_at)
@@ -37,11 +44,16 @@ async function setup(emails: string[], answers: Array<MailAnswer | "accepted, th
   let clock = Date.parse("2026-12-30T09:00:00Z");
   let daily = quota?.daily ?? 0;
   let down = false;
+  let refuseAll: MailAnswer | null = null;
   const deps: Deps = {
     db: { execute: async (q) => { const n = exec.params.length; const r = await exec.tx.execute(q); params.push(...exec.params.slice(n)); return r; } },
     mail: async (message, key) => {
       clock += 200;
-      const headers: Record<string, string> = quota ? { "x-resend-daily-quota": String(++daily), "x-resend-monthly-quota": String(quota.monthly ?? daily) } : {};
+      const headers: Record<string, string> = {};
+      if (quota) daily++;
+      if (quota?.daily !== undefined) headers["x-resend-daily-quota"] = String(daily);
+      if (quota) headers["x-resend-monthly-quota"] = String(quota.monthly ?? daily);
+      if (refuseAll && message.to !== PETTER) return refuseAll;
       if (down && message.to !== PETTER) return { error: { name: "application_error", status: null } };
       if (message.to.startsWith("bad")) return { error: { name: "validation_error", status: 422 } };
       const before = remembered.get(key);
@@ -60,7 +72,7 @@ async function setup(emails: string[], answers: Array<MailAnswer | "accepted, th
   const holders = () => inbox.filter((m) => m.to !== PETTER).map((m) => m.to);
   const petter = () => inbox.filter((m) => m.to === PETTER);
   return { deps, inbox, holders, petter, later: (ms: number) => { clock += ms; }, now: () => clock,
-    nextDay: () => { clock += 24 * HOUR; daily = 0; }, down: (v: boolean) => { down = v; } };
+    nextDay: () => { clock += 24 * HOUR; daily = 0; }, down: (v: boolean) => { down = v; }, refuseAll: (v: MailAnswer | null) => { refuseAll = v; } };
 }
 async function addUser(email: string, createdAt: string, deletedAt: string | null = null) {
   await db.query("INSERT INTO users (email, api_key_hash, key_prefix, created_at, deleted_at) VALUES ($1, $2, 'sk', $3, $4)", [email, `h-${email}`, createdAt, deletedAt]);
@@ -256,6 +268,56 @@ describe("the run", () => {
     expect(await sendNotice(m.deps, CUTOFF, TEXT)).toMatchObject({ ending: "monthly_room", sentNow: 0 });
   });
 
+  describe("which plan", () => {
+    it("a monthly count without a daily one is a paid plan: no daily stop", async () => {
+      const t = await setup(people(90), [], PAID);
+      expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "done", sentNow: 90 });
+      await sendTest(t.deps, CUTOFF, TEXT);
+      expect(t.petter().at(-1)!.text).toContain("shows a paid plan");
+    }, 60_000);
+
+    it("no count at all: our own count stops it at 70 a day, unclear ones included", async () => {
+      quiet();
+      const t = await setup(people(90), ["accepted, then the answer is lost"]);
+      expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "daily_room", sentNow: 69, unknownNow: 1 });
+      // Another run the same day settles the unclear one and adds nobody.
+      expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "daily_room", sentNow: 1 });
+      expect(t.holders()).toHaveLength(70);
+      await sendTest(t.deps, CUTOFF, TEXT);
+      expect(t.petter().at(-1)!.text).toContain("does not say which plan we have, so the free plan's limit of 100 emails a day is used. We count 70 of these notices today.");
+      expect(t.petter().at(-1)!.text).toContain("about 0 can go out today");
+      // The day starts at midnight UTC.
+      t.later(Date.parse("2026-12-30T23:59:00Z") - t.now());
+      expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "daily_room", sentNow: 0 });
+      t.later(HOUR);
+      expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "done", sentNow: 20 });
+      expect(t.holders().sort()).toEqual(people(90).sort());
+    }, 60_000);
+
+    it("no count at all: our own count stops it at 2,700 in 31 days", async () => {
+      const t = await setup(people(3));
+      const earlier = (n: number, days: number) => db.query(
+        `WITH u AS (INSERT INTO users (email, api_key_hash, key_prefix, created_at, deleted_at)
+           SELECT 'old' || $2 || '-' || g || '@deleted.local', 'old' || $2 || '-' || g, 'sk', '2026-01-01', '2026-12-01' FROM generate_series(1, $1::int) g RETURNING id)
+         INSERT INTO account_notices (notice, user_id, text_sha256, attempted_at, sent_at)
+           SELECT 'another-notice', id, 'x', $3::timestamptz, $3::timestamptz FROM u`, [n, String(days), new Date(t.now() - days * 24 * HOUR).toISOString()]);
+      await earlier(500, 32);
+      await earlier(2698, 5);
+      expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "monthly_room", sentNow: 2 });
+    }, 60_000);
+
+    it("a free plan seen once is not forgotten when later answers leave the daily count out", async () => {
+      const t = await setup(people(90), [], { daily: 60 });
+      const mail = t.deps.mail;
+      t.deps.mail = async (m, k) => {
+        const answer = await mail(m, k);
+        if (m.to !== PETTER) delete answer.headers!["x-resend-daily-quota"];
+        return answer;
+      };
+      expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "daily_room", sentNow: 70 });
+    }, 60_000);
+  });
+
   it("stops after three failures in a row, and tries refused people again next time", async () => {
     const no = refusal("restricted_api_key", 403);
     const t = await setup(people(6), [no, undefined, no, no, no]);
@@ -295,7 +357,7 @@ describe("the run", () => {
     it("paid plan, with a restart halfway", async () => {
       quiet();
       const all = mixed(60, [0, 1, 2, 9, 15, 31]);
-      const t = await setup(all);
+      const t = await setup(all, [], PAID);
       t.deps.stopping = () => t.holders().length >= 30;
       expect((await sendNotice(t.deps, CUTOFF, TEXT)).ending).toBe("restart");
       t.deps.stopping = () => false;
@@ -386,6 +448,60 @@ describe("a crash between the send and the record", () => {
     await sendNotice(t.deps, CUTOFF, TEXT);
     expect(t.holders().sort()).toEqual(["new@customer.test", ...people(2)]);
     expect(t.petter().at(-1)!.subject).toBe("The account notice: finished");
+  });
+
+  describe("the answer is lost, then the retry is refused", () => {
+    it.each([["daily_quota_exceeded", 429], ["monthly_quota_exceeded", 429], ["rate_limit_exceeded", 429], ["restricted_api_key", 403], ["validation_error", 422]] as const)("%s (%i): still unclear, same key, delivered once", async (name, status) => {
+      quiet();
+      const t = await setup(people(1), ["accepted, then the answer is lost"]);
+      const keys: string[] = [];
+      const mail = t.deps.mail;
+      t.deps.mail = async (m, k) => { if (m.to !== PETTER) keys.push(k); return mail(m, k); };
+      await sendNotice(t.deps, CUTOFF, TEXT);
+      const open = "The account notice: 1 unclear, run send again before 31 December at 09:00";
+      expect(t.petter().at(-1)!.subject).toBe(open);
+      t.later(HOUR);
+      t.refuseAll(refusal(name, status));
+      expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ sentNow: 0, refusedNow: 0, unknownNow: 1 });
+      expect(t.petter().at(-1)!.subject).toBe(open);
+      expect(await rows()).toMatchObject([{ sent_at: null, refusal: null }]);
+      t.later(HOUR);
+      t.refuseAll(null);
+      expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "done", sentNow: 1 });
+      expect(t.holders()).toEqual(people(1));
+      expect(keys).toHaveLength(3);
+      expect(new Set(keys).size).toBe(1);
+      expect(t.petter().at(-1)!.subject).toBe("The account notice: finished");
+    });
+
+    it("refused until the key runs out: left for a person to look up, never sent again", async () => {
+      quiet();
+      const t = await setup(people(1), ["accepted, then the answer is lost"]);
+      await sendNotice(t.deps, CUTOFF, TEXT);
+      t.refuseAll(refusal("restricted_api_key", 403));
+      t.later(22 * HOUR);
+      await sendNotice(t.deps, CUTOFF, TEXT);
+      t.refuseAll(null);
+      t.later(HOUR);
+      expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "done", sentNow: 0 });
+      expect(t.holders()).toEqual(people(1));
+      expect(t.petter().at(-1)!.subject).toBe("The account notice: 1 unclear, look them up in Resend");
+      expect(t.petter().at(-1)!.text).toContain("\nperson0@customer.test\n");
+    });
+
+    it("a refusal of the first try is still a refusal, and gets a new key", async () => {
+      quiet();
+      const t = await setup(people(1), [refusal("restricted_api_key", 403), "accepted, then the answer is lost"]);
+      expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ refusedNow: 1 });
+      t.later(HOUR);
+      // The new key is now the unclear one.
+      expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ unknownNow: 1 });
+      t.refuseAll(refusal("validation_error", 422));
+      expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ refusedNow: 0, unknownNow: 1 });
+      t.refuseAll(null);
+      await sendNotice(t.deps, CUTOFF, TEXT);
+      expect(t.holders()).toEqual(people(1));
+    });
   });
 
   it("a conflict about the key is unknown, never a refusal to try again later", async () => {
