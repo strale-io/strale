@@ -145,6 +145,10 @@ const NARROWED_AFTER_0124 = new Map([
   ["backlink-check", "Find possible backlinks to a domain from Google search results. Returns linking pages and available link details."],
   // PR #1018: country-trade-data's totals fall back to embedded 2023 estimates, and its product and partner breakdown is always those estimates (review round 4, T2).
   ["country-trade-data", "Get a country's trade figures: World Bank totals where available, else 2023 estimates, plus 2023 product and partner estimates."],
+  // 2026-12-24: credit-score-band gives a percentile for FICO only.
+  ["credit-score-band", "Map a supplied credit score to a risk band using supported scoring systems. Returns the band, next band and interpretation, plus a percentile for FICO."],
+  // 2026-12-24: shipping-track says that it recognises the carrier and does not track the parcel.
+  ["shipping-track", "Recognise possible carriers from a tracking number's format and return their tracking links. Does not track the parcel. Covers UPS, FedEx, USPS, DHL and more."],
   // PR #1205: polish-company-data never searched by company name; the claim went.
   ["polish-company-data", "Look up a Polish company in KRS, the National Court Register, by its 10-digit KRS number. Returns name, legal form, address and registration date."],
   // 2026-12-21: sec-edgar-filings gained company_name and since_date (the SEC EDGAR rebuild of us-sec-filings-extended).
