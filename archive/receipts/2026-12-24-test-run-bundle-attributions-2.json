@@ -2,21 +2,21 @@
   "kind": "test-run",
   "produced_by": {
     "script": "scripts/write-receipt.mjs",
-    "commit": "dd9022915f871e47e2f550b70a83ff7b2b31e82a"
+    "commit": "d606e280d7a4ab078a8af24a619ea10532b16e74"
   },
-  "at": "2026-12-24T11:55:33.094Z",
+  "at": "2026-12-24T12:45:53.881Z",
   "inputs": {
     "runner": "vitest",
     "note": "the code of this commit"
   },
   "summary": {
-    "numTotalTests": 1139,
-    "numPassedTests": 1135,
+    "numTotalTests": 1143,
+    "numPassedTests": 1139,
     "numFailedTests": 0,
     "numPendingTests": 4,
     "success": true
   },
-  "topic": "bundle-attributions",
+  "topic": "bundle-attributions-2",
   "raw": {
     "files": [
       {
@@ -46,7 +46,7 @@
       },
       {
         "file": "apps/api/src/lib/source-notices.test.ts",
-        "passed": 8,
+        "passed": 10,
         "failed": 0
       },
       {
@@ -86,7 +86,7 @@
       },
       {
         "file": "apps/api/src/routes/bundle-attributions.pglite.test.ts",
-        "passed": 11,
+        "passed": 13,
         "failed": 0
       },
       {
