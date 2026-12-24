@@ -36,11 +36,11 @@ describe("IBAN registry lengths", () => {
     expect(output.expected_length).toBe(24);
   });
 
+  // iban-to-bank holds no bank in either country, so since 2026-12-24 it
+  // refuses (uncharged) and says the IBAN is valid, instead of returning
+  // valid_iban with a null bank name.
   it("iban-to-bank accepts a valid Andorran IBAN", async () => {
-    const { output } = await ibanToBank({ iban: ANDORRA });
-    expect(output.valid_iban).toBe(true);
-    expect(output.country_code).toBe("AD");
-    expect(output.error).toBeUndefined();
+    await expect(ibanToBank({ iban: ANDORRA })).rejects.toThrow(/IBAN itself is valid: country AD, bank code 0001/);
   });
 
   it("iban-validate checks the length of a registry country it used to skip", async () => {
@@ -50,9 +50,7 @@ describe("IBAN registry lengths", () => {
   });
 
   it("iban-to-bank recognises a registry country it used to call unknown", async () => {
-    const { output } = await ibanToBank({ iban: RUSSIA });
-    expect(output.valid_iban).toBe(true);
-    expect(output.error).toBeUndefined();
+    await expect(ibanToBank({ iban: RUSSIA })).rejects.toThrow(/IBAN itself is valid: country RU, bank code 044525225/);
   });
 
   it("holds the 89 registry countries with a dated source", () => {

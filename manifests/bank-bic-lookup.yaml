@@ -3,7 +3,7 @@
 
 slug: bank-bic-lookup
 name: "Bank BIC Lookup"
-description: "Check a BIC/SWIFT code and identify the bank: name, country and branch."
+description: "Check the format of a BIC/SWIFT code and name the bank, for a limited list of large banks. Also returns the country and whether it is a head-office code."
 category: validation
 cost_class: free_unlimited
 quota_window: none
@@ -24,7 +24,7 @@ output_schema:
     valid: true
     country: Sweden
     bank_code: ESSE
-    bank_name: SEB Stockholm
+    bank_name: SEB
     branch_code: XXX
     country_code: SE
     location_code: SS
@@ -34,12 +34,37 @@ output_schema:
       type: string
     valid:
       type: boolean
+      description: Whether the format and country code are correct. Not proof that the BIC is registered
+    bank_code:
+      type: string
+      description: First four letters of the BIC. Absent when the BIC is not valid
+    country_code:
+      type: string
+      description: Absent when the BIC is not valid
+    location_code:
+      type: string
+      description: Absent when the BIC is not valid
+    branch_code:
+      type: string
+      description: XXX for the head office. Absent when the BIC is not valid
     country:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the BIC is not valid
     bank_name:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the BIC is not valid
     is_head_office:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: Null when the BIC is not valid
+    error:
+      type: string
+      description: Why the BIC is not valid. Absent when it is valid
 data_source: "Built-in table of major-bank BIC prefixes and ISO 3166 country codes (not the SWIFT BIC directory)"
 data_source_type: computed
 transparency_tag: algorithmic
@@ -54,7 +79,8 @@ test_fixtures:
       bic: ESSESESS
     expected_fields:
       - field: bank_name
-        operator: not_null
+        operator: equals
+        value: "SEB"
         reliability: guaranteed
   health_check_input:
     bic: COBADEFFXXX
@@ -64,19 +90,34 @@ output_field_reliability:
   country: guaranteed
   bank_name: guaranteed
   is_head_office: guaranteed
+  bank_code: common
+  country_code: common
+  location_code: common
+  branch_code: common
+  error: rare
 limitations:
-  - title: Bank names come from a built-in table, not the SWIFT directory
-    text: Bank names come from a small built-in table of bank-code prefixes, not the SWIFT BIC directory, and are not updated on a schedule. Merged or renamed banks may show an outdated name.
+  - title: Only a limited list of large banks
+    text: >-
+      The list holds about 50 large banks, mostly European, matched on the first 8 characters of the BIC or on bank and
+      country together. A bank's BICs in other countries are mostly not covered. For any other bank, a BIC in the right
+      format gets a "not found" error, which is not charged.
+    category: coverage
+    severity: warning
+    workaround: Look the BIC up in SWIFT's online BIC search or the national central bank's list of payment participants
+  - title: valid is a format check
+    text: "`valid` checks the format and the ISO country code. It does not prove that the BIC is registered or active."
+    category: accuracy
+    severity: info
+    workaround: To confirm a BIC exists, look it up with SWIFT or the national central bank
+  - title: The list is checked by hand, not on a schedule
+    text: >-
+      Bank names come from a built-in table, not the SWIFT BIC directory. It was last checked on 24 December 2026
+      against GLEIF's BIC-to-LEI file. A bank that has merged or changed its name since then may show its old name.
     category: freshness
     severity: info
-    workaround: Cross-check the returned BIC against SWIFT's online BIC search (swift.com)
-  - title: valid is a syntax check; most banks are not in the table
-    text: Only a limited set of major banks is in the table. `valid` is a syntax check (format and ISO country code), not proof that the BIC exists or is active; bank_name is null when the bank code is not in the table.
-    category: coverage
-    severity: info
-    workaround: To confirm a BIC exists, look it up via SWIFT or the national central bank's payment system participant list
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
-  lane: not_applicable
-  acquisition_method: computed
+  lane: preferred
+  acquisition_method: licensed_bulk
+  upstream_vendor: gleif

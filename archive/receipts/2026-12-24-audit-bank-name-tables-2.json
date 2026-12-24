@@ -1,0 +1,149 @@
+{
+  "kind": "audit",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "c507802b7284bfec4589fead3b99bb480fac15e8"
+  },
+  "at": "2026-12-24T10:41:42.338Z",
+  "inputs": {
+    "tables": [
+      "apps/api/src/capabilities/bank-bic-lookup.ts KNOWN_BICS",
+      "apps/api/src/capabilities/iban-to-bank.ts BANK_CODES",
+      "apps/api/src/lib/iban-registry.ts IBAN_BANK_CODE_POSITIONS"
+    ],
+    "against": [
+      "GLEIF BIC-to-LEI file 2026-11-27",
+      "four account holders own published pages, read 2026-12-24",
+      "schwifty 2026.11.4",
+      "python-stdnum 2.2",
+      "Wikipedia IBAN article"
+    ]
+  },
+  "summary": {
+    "ok": true,
+    "bic_rows": 52,
+    "iban_bank_code_rows": 18,
+    "bank_code_positions": 87,
+    "default_example_iban_answer_same_as_on_main": true
+  },
+  "topic": "bank-name-tables-2",
+  "raw": {
+    "ok": true,
+    "gleif_file": "lei-bic-20261127T000000.csv",
+    "bic_rows": 52,
+    "bic_rows_one_legal_entity": 49,
+    "bic_rows_not_in_gleif": [
+      "BFSWDE33",
+      "PBNKDEFF"
+    ],
+    "bic_rows_several_legal_entities": {
+      "HANDSESS": 2
+    },
+    "iban_bank_code_rows": 18,
+    "iban_rows_bic_not_in_gleif": [
+      "BFSWDE33XXX",
+      "PBNKDEFFXXX"
+    ],
+    "bank_code_positions": 87,
+    "registry_countries_without_position": [
+      "SI",
+      "XK"
+    ],
+    "positions_differ_from_schwifty_2026_11_4": [],
+    "positions_not_on_a_field_edge_in_stdnum_2_2": [
+      {
+        "country": "AL",
+        "ours": [
+          0,
+          3
+        ],
+        "copy": "8!n16!c"
+      },
+      {
+        "country": "IS",
+        "ours": [
+          0,
+          2
+        ],
+        "copy": "4!n2!n6!n10!n"
+      }
+    ],
+    "positions_differ_from_wikipedia": [
+      {
+        "country": "BI",
+        "ours": [
+          0,
+          5
+        ],
+        "copy": [
+          -1,
+          0
+        ]
+      },
+      {
+        "country": "CR",
+        "ours": [
+          0,
+          4
+        ],
+        "copy": [
+          1,
+          3
+        ]
+      },
+      {
+        "country": "FI",
+        "ours": [
+          0,
+          3
+        ],
+        "copy": [
+          0,
+          6
+        ]
+      },
+      {
+        "country": "GB",
+        "ours": [
+          0,
+          4
+        ],
+        "copy": [
+          -1,
+          0
+        ]
+      },
+      {
+        "country": "IE",
+        "ours": [
+          0,
+          4
+        ],
+        "copy": [
+          -1,
+          0
+        ]
+      },
+      {
+        "country": "NI",
+        "ours": [
+          0,
+          4
+        ],
+        "copy": [
+          -1,
+          0
+        ]
+      }
+    ],
+    "bank_code_37040044": {
+      "bank": "Commerzbank",
+      "bank_own_pages": "none of about ten pages and PDFs read state it",
+      "account_holder_pages": 4,
+      "account_holder_pages_note": "holders' own published pages; each names Commerzbank and shows an IBAN with this code and correct check digits; not named here",
+      "read": "2026-12-24"
+    },
+    "default_example_iban_answer_same_as_on_main": true,
+    "iban_validate_answers_changed": 0
+  }
+}

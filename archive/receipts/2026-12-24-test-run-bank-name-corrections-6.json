@@ -1,0 +1,130 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "538855f6de7afd238bc4684f6e00927072c80cf9"
+  },
+  "at": "2026-12-24T12:13:55.144Z",
+  "inputs": {
+    "runner": "vitest",
+    "note": "the code of this commit"
+  },
+  "summary": {
+    "numTotalTests": 2185,
+    "numPassedTests": 2185,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "success": true
+  },
+  "topic": "bank-name-corrections-6",
+  "raw": {
+    "files": [
+      {
+        "file": "apps/api/src/capabilities/bank-names.test.ts",
+        "passed": 214,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/capabilities/capability-answers-a2.test.ts",
+        "passed": 18,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/capabilities/offline-contract.test.ts",
+        "passed": 82,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/capabilities/reference-data-validation.test.ts",
+        "passed": 8,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/db/solution-catalogue.integrity.test.ts",
+        "passed": 12,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/actionable-errors-round2.test.ts",
+        "passed": 182,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/capability-manifest.test.ts",
+        "passed": 34,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/data-access-manifests.test.ts",
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/data-access.test.ts",
+        "passed": 46,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/manifest-completeness.test.ts",
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/onboarding-workflow.test.ts",
+        "passed": 21,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/platform-facts.test.ts",
+        "passed": 24,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/provenance-builder-validation.test.ts",
+        "passed": 11,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/startup-migration-0167.test.ts",
+        "passed": 15,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/startup-migrations.test.ts",
+        "passed": 222,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/tool-contracts-round2.test.ts",
+        "passed": 29,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/tos-blocklist.test.ts",
+        "passed": 29,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/transaction-failure-taxonomy.test.ts",
+        "passed": 87,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/x402-example-inputs.test.ts",
+        "passed": 379,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/x402-resource-tags.test.ts",
+        "passed": 9,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/x402-gateway-v2.catalog.test.ts",
+        "passed": 754,
+        "failed": 0
+      }
+    ],
+    "failed_tests": []
+  }
+}

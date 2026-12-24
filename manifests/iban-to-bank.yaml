@@ -1,6 +1,6 @@
 slug: iban-to-bank
 name: "IBAN to Bank"
-description: "Identify the bank behind an IBAN: bank name, BIC/SWIFT code, branch and country."
+description: "Name the bank and BIC behind an IBAN, for a small list of banks in Germany, Sweden, the UK and the Netherlands. Also checks length and check digits."
 category: data-extraction
 cost_class: free_unlimited
 quota_window: none
@@ -16,20 +16,51 @@ input_schema:
       description: IBAN number to look up
 output_schema:
   type: object
+  example:
+    valid_iban: true
+    iban: SE4550000000058398257466
+    country_code: SE
+    country_name: Sweden
+    bank_code: "500"
+    bank_name: SEB
+    bic: ESSESESSXXX
+    branch: null
   properties:
     valid_iban:
       type: boolean
+      description: Whether the IBAN has the right length and format for its country and correct check digits
+    iban:
+      type: string
+      description: The IBAN that was checked
     country_code:
       type: string
     country_name:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the country is not in the IBAN registry
     bank_code:
-      type: string
+      type:
+        - string
+        - "null"
+      description: The national bank code inside the IBAN. Null when the IBAN has the wrong length or the country's code length is not confirmed
     bank_name:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the check digits or the format are wrong, because the bank code may be mistyped too; absent when the length or country is wrong
     bic:
+      type:
+        - string
+        - "null"
+      description: The bank's main BIC; a branch can have its own. Null or absent with bank_name
+    branch:
+      type: "null"
+      description: Always null. The branch is not looked up
+    error:
       type: string
-data_source: Strale IBAN bank registry (major EU banks)
+      description: Why the IBAN is not valid. Absent when it is valid
+data_source: "Built-in table of a few banks in Germany, Sweden, the UK and the Netherlands, checked against the banks' own websites, one code against customers' published bank details, and GLEIF's BIC-to-LEI file (not a national bank-code list)"
 data_source_type: reference
 transparency_tag: algorithmic
 freshness_category: reference-data
@@ -41,8 +72,9 @@ personal_data_categories:
 geography: global
 test_fixtures:
   known_answer:
+    # The widely published example IBAN for Sweden; not a real account.
     input:
-      iban: "DE89370400440532013000"
+      iban: "SE4550000000058398257466"
     expected_fields:
       - field: valid_iban
         operator: equals
@@ -50,13 +82,22 @@ test_fixtures:
         reliability: guaranteed
       - field: country_code
         operator: equals
-        value: "DE"
+        value: "SE"
         reliability: guaranteed
       - field: bank_code
-        operator: not_null
+        operator: equals
+        value: "500"
         reliability: guaranteed
+      - field: bank_name
+        operator: equals
+        value: "SEB"
+        reliability: common
+      - field: bic
+        operator: equals
+        value: "ESSESESSXXX"
+        reliability: common
   health_check_input:
-    iban: "DE89370400440532013000"
+    iban: "SE4550000000058398257466"
 output_field_reliability:
   valid_iban: guaranteed
   iban: guaranteed
@@ -66,17 +107,26 @@ output_field_reliability:
   bank_name: common
   bic: common
   branch: rare
+  error: rare
 limitations:
-  - title: Bank name coverage
-    text: Bank name lookup covers major EU banks — smaller or regional banks may return bank code only without name
+  - title: Only a small list of banks in four countries
+    text: >-
+      The list holds Commerzbank, ING, Postbank and SozialBank (some of their bank codes) in Germany; Handelsbanken,
+      Nordea, SEB and Swedbank in Sweden; Barclays, HSBC, Lloyds and NatWest in the UK; and ABN AMRO, ING and Rabobank
+      in the Netherlands. For any other bank, a valid IBAN gets a "not found" error, which is not charged.
     category: coverage
-    severity: info
-  - title: Reference data
-    text: Bank registry is periodically updated — newly created banks may not be listed
+    severity: warning
+    workaround: Use iban-validate to check the IBAN and read its bank code, then look the code up with the country's central bank
+  - title: The list is checked by hand, not on a schedule
+    text: >-
+      The list was last checked on 24 December 2026 against the banks' own websites, customers' published bank
+      details (one Commerzbank code) and GLEIF's BIC-to-LEI file. A bank that has merged or changed its name since then
+      may show its old name.
     category: freshness
     severity: info
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
-  lane: not_applicable
-  acquisition_method: computed
+  lane: preferred
+  acquisition_method: licensed_bulk
+  upstream_vendor: gleif

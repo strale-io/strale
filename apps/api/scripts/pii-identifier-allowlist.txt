@@ -18,10 +18,9 @@
 # bank-API tutorial and IBAN-validator test suite worldwide. Checksum-valid
 # by design (it has to validate to be useful as a worked example) but not
 # any real account. Used across manifests/iban-validate.yaml,
-# manifests/iban-to-bank.yaml, seed-kyb-solutions.ts, and several docs/
+# seed-kyb-solutions.ts, and several docs/
 # and archive/ writeups that quote the same worked example.
 manifests/iban-validate.yaml|DE89370400440532013000
-manifests/iban-to-bank.yaml|DE89370400440532013000
 docs/claude-connector.md|DE89370400440532013000
 docs/claude-connector-listing.md|DE89370400440532013000
 apps/api/scripts/seed-kyb-solutions.ts|DE89370400440532013000
@@ -69,3 +68,7 @@ docs/company/drafts/distribution/06-third-party-fixes/activepieces/packages/piec
 docs/company/drafts/distribution/06-third-party-fixes/activepieces/packages/pieces/community/strale/src/i18n/zh-TW.json|DE89370400440532013000
 docs/company/drafts/distribution/06-third-party-fixes/activepieces/packages/pieces/community/strale/src/i18n/zh.json|DE89370400440532013000
 docs/company/drafts/distribution/06-third-party-fixes/activepieces/packages/pieces/community/strale/src/lib/actions/execute.ts|DE89370400440532013000
+
+# The widely published example IBAN for Sweden (IBAN calculators and format
+# guides show it as the country's sample). Not a real account.
+manifests/iban-to-bank.yaml|SE4550000000058398257466

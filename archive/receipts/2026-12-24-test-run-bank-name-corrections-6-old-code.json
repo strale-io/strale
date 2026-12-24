@@ -1,0 +1,39 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "538855f6de7afd238bc4684f6e00927072c80cf9"
+  },
+  "at": "2026-12-24T12:13:54.955Z",
+  "inputs": {
+    "runner": "vitest",
+    "note": "bank-names.test.ts with iban-to-bank.ts, iban-validate.ts and transaction-failure-taxonomy.ts from fc4ed51e"
+  },
+  "summary": {
+    "numTotalTests": 214,
+    "numPassedTests": 206,
+    "numFailedTests": 8,
+    "numPendingTests": 0,
+    "success": false
+  },
+  "topic": "bank-name-corrections-6-old-code",
+  "raw": {
+    "files": [
+      {
+        "file": "apps/api/src/capabilities/bank-names.test.ts",
+        "passed": 206,
+        "failed": 8
+      }
+    ],
+    "failed_tests": [
+      "an IBAN in a format no bank issues is invalid in both tools a letter in the check digits",
+      "an IBAN in a format no bank issues is invalid in both tools a letter in a German bank code",
+      "an IBAN in a format no bank issues is invalid in both tools a letter in a listed bank's German account number",
+      "an IBAN in a format no bank issues is invalid in both tools a letter in a Swedish account number",
+      "an IBAN in a format no bank issues is invalid in both tools digits in a British bank code",
+      "charging a BIC with branch 429 is still the caller's refusal, not a source's error",
+      "charging a BIC that starts with QUOTA is still the caller's refusal, not a source's error",
+      "charging an IBAN with bank code 429 is still the caller's refusal, not a source's error"
+    ]
+  }
+}

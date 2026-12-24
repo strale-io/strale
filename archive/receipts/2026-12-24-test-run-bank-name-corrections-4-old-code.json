@@ -1,0 +1,1673 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "c507802b7284bfec4589fead3b99bb480fac15e8"
+  },
+  "at": "2026-12-24T10:41:42.127Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/fish/r4old.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 5,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 5,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 117,
+    "numPassedTests": 15,
+    "numFailedTests": 102,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798108899766,
+    "success": false
+  },
+  "topic": "bank-name-corrections-4-old-code",
+  "raw": {
+    "numTotalTestSuites": 5,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 5,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 117,
+    "numPassedTests": 15,
+    "numFailedTests": 102,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798108899766,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank SE 300 is Nordea",
+            "status": "failed",
+            "title": "SE 300 is Nordea",
+            "duration": 22.448075000000017,
+            "failureMessages": [
+              "AssertionError: expected { valid_iban: true, …(7) } to match object { valid_iban: true, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:67:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank SE 500 is SEB",
+            "status": "failed",
+            "title": "SE 500 is SEB",
+            "duration": 2.129933999999821,
+            "failureMessages": [
+              "AssertionError: expected { valid_iban: true, …(7) } to match object { valid_iban: true, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:67:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank SE 600 is Handelsbanken",
+            "status": "failed",
+            "title": "SE 600 is Handelsbanken",
+            "duration": 1.7306439999999839,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:70:36\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank SE 800 is Swedbank and savings banks",
+            "status": "failed",
+            "title": "SE 800 is Swedbank and savings banks",
+            "duration": 1.0817850000000817,
+            "failureMessages": [
+              "AssertionError: expected { valid_iban: true, …(7) } to match object { valid_iban: true, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:67:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank DE 37040044 is Commerzbank",
+            "status": "failed",
+            "title": "DE 37040044 is Commerzbank",
+            "duration": 0.885819999999967,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:70:36\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank DE 50040000 is Commerzbank",
+            "status": "failed",
+            "title": "DE 50040000 is Commerzbank",
+            "duration": 0.8625079999999343,
+            "failureMessages": [
+              "AssertionError: expected { valid_iban: true, …(7) } to match object { valid_iban: true, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:67:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank DE 50044444 is Commerzbank",
+            "status": "failed",
+            "title": "DE 50044444 is Commerzbank",
+            "duration": 0.8627490000001217,
+            "failureMessages": [
+              "AssertionError: expected { valid_iban: true, …(7) } to match object { valid_iban: true, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:67:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank DE 37010050 is Postbank",
+            "status": "failed",
+            "title": "DE 37010050 is Postbank",
+            "duration": 0.8404049999999188,
+            "failureMessages": [
+              "AssertionError: expected { valid_iban: true, …(7) } to match object { valid_iban: true, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:67:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank DE 37020500 is SozialBank",
+            "status": "failed",
+            "title": "DE 37020500 is SozialBank",
+            "duration": 1.1560409999999592,
+            "failureMessages": [
+              "AssertionError: expected { valid_iban: true, …(7) } to match object { valid_iban: true, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:67:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank DE 50010517 is ING",
+            "status": "failed",
+            "title": "DE 50010517 is ING",
+            "duration": 0.890969000000041,
+            "failureMessages": [
+              "AssertionError: expected { valid_iban: true, …(7) } to match object { valid_iban: true, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:67:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank GB NWBK is NatWest",
+            "status": "passed",
+            "title": "GB NWBK is NatWest",
+            "duration": 0.5988589999999476,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank GB LOYD is Lloyds Bank",
+            "status": "failed",
+            "title": "GB LOYD is Lloyds Bank",
+            "duration": 0.6312089999998989,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:70:36\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank GB BARC is Barclays",
+            "status": "passed",
+            "title": "GB BARC is Barclays",
+            "duration": 0.18645199999991746,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank GB MIDL is HSBC Bank",
+            "status": "failed",
+            "title": "GB MIDL is HSBC Bank",
+            "duration": 0.7238230000000385,
+            "failureMessages": [
+              "AssertionError: expected { valid_iban: true, …(7) } to match object { valid_iban: true, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:67:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank GB HBUK is HSBC UK",
+            "status": "passed",
+            "title": "GB HBUK is HSBC UK",
+            "duration": 0.2488549999998213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank NL INGB is ING",
+            "status": "failed",
+            "title": "NL INGB is ING",
+            "duration": 0.40892200000007506,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:70:36\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank NL ABNA is ABN AMRO",
+            "status": "passed",
+            "title": "NL ABNA is ABN AMRO",
+            "duration": 0.20372999999995045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank NL RABO is Rabobank",
+            "status": "passed",
+            "title": "NL RABO is Rabobank",
+            "duration": 0.23463900000001559,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank no longer names a bank for SE 900",
+            "status": "failed",
+            "title": "no longer names a bank for SE 900",
+            "duration": 1.9893059999999423,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:79:63\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank no longer names a bank for DE 70010080",
+            "status": "failed",
+            "title": "no longer names a bank for DE 70010080",
+            "duration": 2.3880289999999604,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:79:63\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank no longer names a bank for DE 10020500",
+            "status": "failed",
+            "title": "no longer names a bank for DE 10020500",
+            "duration": 0.7918790000001081,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:79:63\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank no longer names a bank for DE 10010010",
+            "status": "failed",
+            "title": "no longer names a bank for DE 10010010",
+            "duration": 0.754320000000007,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:79:63\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank still answers the test generators' default DE input",
+            "status": "passed",
+            "title": "still answers the test generators' default DE input",
+            "duration": 0.3774100000000544,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank still answers the test generators' default GB input",
+            "status": "passed",
+            "title": "still answers the test generators' default GB input",
+            "duration": 0.2430580000000191,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank names no bank when the check digits are wrong: British, wrong check digits",
+            "status": "failed",
+            "title": "names no bank when the check digits are wrong: British, wrong check digits",
+            "duration": 0.9854269999998451,
+            "failureMessages": [
+              "AssertionError: expected { valid_iban: false, …(7) } to match object { valid_iban: false, …(4) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:96:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank names no bank when the check digits are wrong: Swedish, 500 typed as 300",
+            "status": "failed",
+            "title": "names no bank when the check digits are wrong: Swedish, 500 typed as 300",
+            "duration": 0.677265000000034,
+            "failureMessages": [
+              "AssertionError: expected { valid_iban: false, …(7) } to match object { valid_iban: false, …(4) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:96:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "iban-to-bank names the right bank"
+            ],
+            "fullName": "iban-to-bank names the right bank answers the known-answer case in its manifest",
+            "status": "failed",
+            "title": "answers the known-answer case in its manifest",
+            "duration": 20.854225999999926,
+            "failureMessages": [
+              "AssertionError: expected 'Nordea' to be 'SEB' // Object.is equality\n    at expectKnownAnswer (/home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:286:74)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:101:5\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length PL",
+            "status": "failed",
+            "title": "PL",
+            "duration": 0.7051420000000235,
+            "failureMessages": [
+              "AssertionError: expected '1090' to be '10901014' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:120:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length PT",
+            "status": "passed",
+            "title": "PT",
+            "duration": 0.26245399999993424,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length BE",
+            "status": "failed",
+            "title": "BE",
+            "duration": 0.35250600000017585,
+            "failureMessages": [
+              "AssertionError: expected '5390' to be '539' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:120:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length IE",
+            "status": "passed",
+            "title": "IE",
+            "duration": 0.12818700000002536,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length LU",
+            "status": "failed",
+            "title": "LU",
+            "duration": 0.3588030000000799,
+            "failureMessages": [
+              "AssertionError: expected '0010' to be '001' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:120:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length LT",
+            "status": "failed",
+            "title": "LT",
+            "duration": 0.2913570000000618,
+            "failureMessages": [
+              "AssertionError: expected '1000' to be '10000' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:120:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length HR",
+            "status": "failed",
+            "title": "HR",
+            "duration": 0.2187739999999394,
+            "failureMessages": [
+              "AssertionError: expected '1001' to be '1001005' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:120:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length IT",
+            "status": "passed",
+            "title": "IT",
+            "duration": 0.0964089999999942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length AT",
+            "status": "passed",
+            "title": "AT",
+            "duration": 0.11834299999986797,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length DE",
+            "status": "passed",
+            "title": "DE",
+            "duration": 0.07115700000008474,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length lists 42 countries",
+            "status": "passed",
+            "title": "lists 42 countries",
+            "duration": 0.14203700000007302,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length EE reads 12 from an account that starts 123456789",
+            "status": "failed",
+            "title": "EE reads 12 from an account that starts 123456789",
+            "duration": 0.5529240000000755,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '12' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length FK reads 12 from an account that starts 123456789",
+            "status": "failed",
+            "title": "FK reads 12 from an account that starts 123456789",
+            "duration": 0.37764500000002954,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '12' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length GE reads 12 from an account that starts 123456789",
+            "status": "failed",
+            "title": "GE reads 12 from an account that starts 123456789",
+            "duration": 0.47559400000000096,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '12' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length IS reads 12 from an account that starts 123456789",
+            "status": "failed",
+            "title": "IS reads 12 from an account that starts 123456789",
+            "duration": 0.4603819999999814,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '12' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length MD reads 12 from an account that starts 123456789",
+            "status": "failed",
+            "title": "MD reads 12 from an account that starts 123456789",
+            "duration": 0.41764899999998306,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '12' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length SA reads 12 from an account that starts 123456789",
+            "status": "failed",
+            "title": "SA reads 12 from an account that starts 123456789",
+            "duration": 0.3234899999999925,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '12' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length SD reads 12 from an account that starts 123456789",
+            "status": "failed",
+            "title": "SD reads 12 from an account that starts 123456789",
+            "duration": 0.4462639999999283,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '12' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length TN reads 12 from an account that starts 123456789",
+            "status": "failed",
+            "title": "TN reads 12 from an account that starts 123456789",
+            "duration": 0.3475470000000769,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '12' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length AE reads 123 from an account that starts 123456789",
+            "status": "failed",
+            "title": "AE reads 123 from an account that starts 123456789",
+            "duration": 0.3721699999998691,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length AL reads 123 from an account that starts 123456789",
+            "status": "failed",
+            "title": "AL reads 123 from an account that starts 123456789",
+            "duration": 0.5696909999999207,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length BA reads 123 from an account that starts 123456789",
+            "status": "failed",
+            "title": "BA reads 123 from an account that starts 123456789",
+            "duration": 0.43166000000019267,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length BE reads 123 from an account that starts 123456789",
+            "status": "failed",
+            "title": "BE reads 123 from an account that starts 123456789",
+            "duration": 0.4112169999998514,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length CY reads 123 from an account that starts 123456789",
+            "status": "failed",
+            "title": "CY reads 123 from an account that starts 123456789",
+            "duration": 0.4256380000001627,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length GR reads 123 from an account that starts 123456789",
+            "status": "failed",
+            "title": "GR reads 123 from an account that starts 123456789",
+            "duration": 0.4095470000002024,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length HU reads 123 from an account that starts 123456789",
+            "status": "failed",
+            "title": "HU reads 123 from an account that starts 123456789",
+            "duration": 0.44401399999992464,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length IL reads 123 from an account that starts 123456789",
+            "status": "failed",
+            "title": "IL reads 123 from an account that starts 123456789",
+            "duration": 0.33605499999998756,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length KZ reads 123 from an account that starts 123456789",
+            "status": "failed",
+            "title": "KZ reads 123 from an account that starts 123456789",
+            "duration": 0.38675499999999374,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length LU reads 123 from an account that starts 123456789",
+            "status": "failed",
+            "title": "LU reads 123 from an account that starts 123456789",
+            "duration": 0.2968319999999949,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length LY reads 123 from an account that starts 123456789",
+            "status": "failed",
+            "title": "LY reads 123 from an account that starts 123456789",
+            "duration": 0.2638970000000427,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length ME reads 123 from an account that starts 123456789",
+            "status": "failed",
+            "title": "ME reads 123 from an account that starts 123456789",
+            "duration": 0.40234399999985726,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length MK reads 123 from an account that starts 123456789",
+            "status": "failed",
+            "title": "MK reads 123 from an account that starts 123456789",
+            "duration": 0.3800340000000233,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length OM reads 123 from an account that starts 123456789",
+            "status": "failed",
+            "title": "OM reads 123 from an account that starts 123456789",
+            "duration": 0.32151500000009037,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length RS reads 123 from an account that starts 123456789",
+            "status": "failed",
+            "title": "RS reads 123 from an account that starts 123456789",
+            "duration": 0.29204200000003766,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length TL reads 123 from an account that starts 123456789",
+            "status": "failed",
+            "title": "TL reads 123 from an account that starts 123456789",
+            "duration": 0.37915399999997135,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length VA reads 123 from an account that starts 123456789",
+            "status": "failed",
+            "title": "VA reads 123 from an account that starts 123456789",
+            "duration": 0.37819999999987886,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length BI reads 12345 from an account that starts 123456789",
+            "status": "failed",
+            "title": "BI reads 12345 from an account that starts 123456789",
+            "duration": 0.322559000000183,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '12345' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length DJ reads 12345 from an account that starts 123456789",
+            "status": "failed",
+            "title": "DJ reads 12345 from an account that starts 123456789",
+            "duration": 0.28829499999983454,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '12345' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length LI reads 12345 from an account that starts 123456789",
+            "status": "failed",
+            "title": "LI reads 12345 from an account that starts 123456789",
+            "duration": 0.25848199999995813,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '12345' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length LT reads 12345 from an account that starts 123456789",
+            "status": "failed",
+            "title": "LT reads 12345 from an account that starts 123456789",
+            "duration": 0.32192399999985355,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '12345' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length MC reads 12345 from an account that starts 123456789",
+            "status": "failed",
+            "title": "MC reads 12345 from an account that starts 123456789",
+            "duration": 0.29334800000015093,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '12345' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length MR reads 12345 from an account that starts 123456789",
+            "status": "failed",
+            "title": "MR reads 12345 from an account that starts 123456789",
+            "duration": 0.2736370000000079,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '12345' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length TR reads 12345 from an account that starts 123456789",
+            "status": "failed",
+            "title": "TR reads 12345 from an account that starts 123456789",
+            "duration": 0.31189100000005965,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '12345' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length SM reads 12345 from an account that starts 123456789",
+            "status": "failed",
+            "title": "SM reads 12345 from an account that starts 123456789",
+            "duration": 0.26043699999991077,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '12345' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length MU reads 123456 from an account that starts 123456789",
+            "status": "failed",
+            "title": "MU reads 123456 from an account that starts 123456789",
+            "duration": 0.2722670000000562,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123456' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length SC reads 123456 from an account that starts 123456789",
+            "status": "failed",
+            "title": "SC reads 123456 from an account that starts 123456789",
+            "duration": 0.286344999999983,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123456' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length UA reads 123456 from an account that starts 123456789",
+            "status": "failed",
+            "title": "UA reads 123456 from an account that starts 123456789",
+            "duration": 0.3260810000001584,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123456' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length HR reads 1234567 from an account that starts 123456789",
+            "status": "failed",
+            "title": "HR reads 1234567 from an account that starts 123456789",
+            "duration": 0.3444590000001426,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '1234567' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length BR reads 12345678 from an account that starts 123456789",
+            "status": "failed",
+            "title": "BR reads 12345678 from an account that starts 123456789",
+            "duration": 0.3121000000001004,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '12345678' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length PL reads 12345678 from an account that starts 123456789",
+            "status": "failed",
+            "title": "PL reads 12345678 from an account that starts 123456789",
+            "duration": 0.2817819999997937,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '12345678' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length RU reads 123456789 from an account that starts 123456789",
+            "status": "failed",
+            "title": "RU reads 123456789 from an account that starts 123456789",
+            "duration": 0.2616019999998116,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: '123456789' }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length SI reads null from an account that starts 123456789",
+            "status": "failed",
+            "title": "SI reads null from an account that starts 123456789",
+            "duration": 0.33445099999994454,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: null }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length XK reads null from an account that starts 123456789",
+            "status": "failed",
+            "title": "XK reads null from an account that starts 123456789",
+            "duration": 0.33776800000009644,
+            "failureMessages": [
+              "AssertionError: expected { valid: true, …(6) } to match object { valid: true, bank_code: null }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:144:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length SI returns null, because the length is not confirmed",
+            "status": "failed",
+            "title": "SI returns null, because the length is not confirmed",
+            "duration": 0.3603520000001481,
+            "failureMessages": [
+              "AssertionError: expected '1234' to be null\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:150:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length XK returns null, because the length is not confirmed",
+            "status": "failed",
+            "title": "XK returns null, because the length is not confirmed",
+            "duration": 0.18668800000000374,
+            "failureMessages": [
+              "AssertionError: expected '1234' to be null\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:150:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length covers every registry country except Slovenia and Kosovo, and nothing else",
+            "status": "passed",
+            "title": "covers every registry country except Slovenia and Kosovo, and nothing else",
+            "duration": 0.3522140000000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length is the same code in both IBAN tools",
+            "status": "failed",
+            "title": "is the same code in both IBAN tools",
+            "duration": 0.39465999999993073,
+            "failureMessages": [
+              "Error: expected the call to fail\n    at failure (/home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:42:9)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:161:19\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank codes have the official length"
+            ],
+            "fullName": "bank codes have the official length keeps the branch codes it returned before",
+            "status": "passed",
+            "title": "keeps the branch codes it returned before",
+            "duration": 0.2554139999999734,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country SHBKKRSE is Shinhan Bank",
+            "status": "failed",
+            "title": "SHBKKRSE is Shinhan Bank",
+            "duration": 0.5826210000000174,
+            "failureMessages": [
+              "AssertionError: expected { bic: 'SHBKKRSE', valid: true, …(7) } to match object { valid: true, …(1) }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:189:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country POLUPLPR is Bank Polskiej Spółdzielczości",
+            "status": "failed",
+            "title": "POLUPLPR is Bank Polskiej Spółdzielczości",
+            "duration": 0.5040030000000115,
+            "failureMessages": [
+              "AssertionError: expected { bic: 'POLUPLPR', valid: true, …(7) } to match object { valid: true, …(1) }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:189:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country HELSFIHH is Aktia Bank",
+            "status": "failed",
+            "title": "HELSFIHH is Aktia Bank",
+            "duration": 0.35373699999991004,
+            "failureMessages": [
+              "AssertionError: expected { bic: 'HELSFIHH', valid: true, …(7) } to match object { Object (valid, bank_name) }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:189:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country SPKRDE33 is Sparkasse Krefeld",
+            "status": "failed",
+            "title": "SPKRDE33 is Sparkasse Krefeld",
+            "duration": 0.311668999999938,
+            "failureMessages": [
+              "AssertionError: expected { bic: 'SPKRDE33', valid: true, …(7) } to match object { valid: true, …(1) }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:189:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country ESSESESS is SEB",
+            "status": "failed",
+            "title": "ESSESESS is SEB",
+            "duration": 0.3160619999998744,
+            "failureMessages": [
+              "AssertionError: expected { bic: 'ESSESESS', valid: true, …(7) } to match object { valid: true, bank_name: 'SEB' }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:189:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country ESSESESSXXX is SEB",
+            "status": "failed",
+            "title": "ESSESESSXXX is SEB",
+            "duration": 0.30411499999991065,
+            "failureMessages": [
+              "AssertionError: expected { bic: 'ESSESESSXXX', …(8) } to match object { valid: true, bank_name: 'SEB' }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:189:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country NDEASESS is Nordea",
+            "status": "failed",
+            "title": "NDEASESS is Nordea",
+            "duration": 0.2725080000000162,
+            "failureMessages": [
+              "AssertionError: expected { bic: 'NDEASESS', valid: true, …(7) } to match object { valid: true, bank_name: 'Nordea' }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:189:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country DABADKKK is Danske Bank",
+            "status": "failed",
+            "title": "DABADKKK is Danske Bank",
+            "duration": 0.29395399999998517,
+            "failureMessages": [
+              "AssertionError: expected { bic: 'DABADKKK', valid: true, …(7) } to match object { valid: true, …(1) }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:189:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country COBADEFFXXX is Commerzbank",
+            "status": "failed",
+            "title": "COBADEFFXXX is Commerzbank",
+            "duration": 0.3422530000000279,
+            "failureMessages": [
+              "AssertionError: expected { bic: 'COBADEFFXXX', …(8) } to match object { valid: true, …(1) }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:189:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country DEUTDEFF500 is Deutsche Bank",
+            "status": "failed",
+            "title": "DEUTDEFF500 is Deutsche Bank",
+            "duration": 0.3918659999999363,
+            "failureMessages": [
+              "AssertionError: expected { bic: 'DEUTDEFF500', …(8) } to match object { valid: true, …(1) }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:189:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country no longer names the wrong bank for ABNAINBB",
+            "status": "failed",
+            "title": "no longer names the wrong bank for ABNAINBB",
+            "duration": 0.7170290000001387,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:201:37\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country no longer names the wrong bank for ABNASGF1",
+            "status": "failed",
+            "title": "no longer names the wrong bank for ABNASGF1",
+            "duration": 0.8283329999999296,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:201:37\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country no longer names the wrong bank for RABOTRIS",
+            "status": "failed",
+            "title": "no longer names the wrong bank for RABOTRIS",
+            "duration": 0.5326580000000831,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:201:37\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country no longer names the wrong bank for MIDLPAPA",
+            "status": "failed",
+            "title": "no longer names the wrong bank for MIDLPAPA",
+            "duration": 0.5201890000000731,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:201:37\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country no longer names the wrong bank for DABAGB2B",
+            "status": "failed",
+            "title": "no longer names the wrong bank for DABAGB2B",
+            "duration": 0.5031480000000101,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:201:37\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country no longer names the wrong bank for ICRAITRR",
+            "status": "failed",
+            "title": "no longer names the wrong bank for ICRAITRR",
+            "duration": 1.9682849999999235,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:201:37\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country no longer names the wrong bank for DEUTDE5D",
+            "status": "failed",
+            "title": "no longer names the wrong bank for DEUTDE5D",
+            "duration": 0.6601809999999659,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:201:37\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country carries the notice the GLEIF file asks for",
+            "status": "failed",
+            "title": "carries the notice the GLEIF file asks for",
+            "duration": 0.8672489999999016,
+            "failureMessages": [
+              "AssertionError: expected { source: 'algorithmic', …(1) } to match object { attribution: StringMatching{…} }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:206:63\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country knows every ISO country, not only the larger ones",
+            "status": "failed",
+            "title": "knows every ISO country, not only the larger ones",
+            "duration": 0.29480499999999665,
+            "failureMessages": [
+              "Error: expected the call to fail\n    at failure (/home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:42:9)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:214:19\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bank-bic-lookup matches the bank in its own country"
+            ],
+            "fullName": "bank-bic-lookup matches the bank in its own country answers the known-answer case in its manifest",
+            "status": "failed",
+            "title": "answers the known-answer case in its manifest",
+            "duration": 1.4442140000001018,
+            "failureMessages": [
+              "AssertionError: expected 'SEB Stockholm' to be 'SEB' // Object.is equality\n    at expectKnownAnswer (/home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:286:74)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:220:5\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging iban-to-bank does not charge for a valid code with an unknown bank",
+            "status": "failed",
+            "title": "iban-to-bank does not charge for a valid code with an unknown bank",
+            "duration": 0.5244889999999032,
+            "failureMessages": [
+              "Error: expected the call to fail\n    at failure (/home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:42:9)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:231:19\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging bank-bic-lookup does not charge for a valid code with an unknown bank",
+            "status": "failed",
+            "title": "bank-bic-lookup does not charge for a valid code with an unknown bank",
+            "duration": 0.16249500000003536,
+            "failureMessages": [
+              "Error: expected the call to fail\n    at failure (/home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:42:9)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:231:19\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging a BIC with branch 429 is still the caller's refusal, not a source's error",
+            "status": "failed",
+            "title": "a BIC with branch 429 is still the caller's refusal, not a source's error",
+            "duration": 0.2026459999999588,
+            "failureMessages": [
+              "Error: expected the call to fail\n    at failure (/home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:42:9)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:249:25\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging a BIC that starts with QUOTA is still the caller's refusal, not a source's error",
+            "status": "failed",
+            "title": "a BIC that starts with QUOTA is still the caller's refusal, not a source's error",
+            "duration": 0.1320980000000418,
+            "failureMessages": [
+              "Error: expected the call to fail\n    at failure (/home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:42:9)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:249:25\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging an IBAN with bank code 429 is still the caller's refusal, not a source's error",
+            "status": "failed",
+            "title": "an IBAN with bank code 429 is still the caller's refusal, not a source's error",
+            "duration": 0.11799500000006446,
+            "failureMessages": [
+              "Error: expected the call to fail\n    at failure (/home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:42:9)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:249:25\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging does not repeat the caller's IBAN in the error",
+            "status": "failed",
+            "title": "does not repeat the caller's IBAN in the error",
+            "duration": 0.12274400000001151,
+            "failureMessages": [
+              "Error: expected the call to fail\n    at failure (/home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:42:9)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:259:13\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging iban-to-bank still answers and charges for an invalid code (0)",
+            "status": "failed",
+            "title": "iban-to-bank still answers and charges for an invalid code (0)",
+            "duration": 1.5113569999998617,
+            "failureMessages": [
+              "AssertionError: expected { valid_iban: false, …(3) } to match object { valid_iban: false, …(3) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:272:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging iban-to-bank still answers and charges for an invalid code (1)",
+            "status": "failed",
+            "title": "iban-to-bank still answers and charges for an invalid code (1)",
+            "duration": 0.5099079999999958,
+            "failureMessages": [
+              "AssertionError: expected { valid_iban: false, …(3) } to match object { valid_iban: false, …(3) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:272:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging iban-to-bank still answers and charges for an invalid code (2)",
+            "status": "failed",
+            "title": "iban-to-bank still answers and charges for an invalid code (2)",
+            "duration": 0.47161800000003495,
+            "failureMessages": [
+              "AssertionError: expected { valid_iban: false, …(7) } to match object { valid_iban: false, …(4) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:272:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging iban-to-bank still answers and charges for an invalid code (3)",
+            "status": "failed",
+            "title": "iban-to-bank still answers and charges for an invalid code (3)",
+            "duration": 0.4737719999998262,
+            "failureMessages": [
+              "AssertionError: expected { valid_iban: false, …(7) } to match object { valid_iban: false, …(3) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:272:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging bank-bic-lookup still answers and charges for an invalid code (4)",
+            "status": "failed",
+            "title": "bank-bic-lookup still answers and charges for an invalid code (4)",
+            "duration": 0.49052000000006046,
+            "failureMessages": [
+              "AssertionError: expected { bic: '123', valid: false, …(1) } to match object { valid: false, bank_name: null, …(3) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:272:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charging"
+            ],
+            "fullName": "charging bank-bic-lookup still answers and charges for an invalid code (5)",
+            "status": "failed",
+            "title": "bank-bic-lookup still answers and charges for an invalid code (5)",
+            "duration": 0.4787940000001072,
+            "failureMessages": [
+              "AssertionError: expected { bic: 'ABCDZZ22', valid: false, …(1) } to match object { valid: false, bank_name: null, …(3) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts:272:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a75115288ad38229a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798108901306,
+        "endTime": 1798108901409.4788,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a75115288ad38229a/apps/api/src/capabilities/bank-names.test.ts"
+      }
+    ]
+  }
+}

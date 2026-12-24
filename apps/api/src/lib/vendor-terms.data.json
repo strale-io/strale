@@ -266,6 +266,33 @@
     "basis": "published_terms"
   },
   {
+    "vendor": "GLEIF BIC-to-LEI file (Mapping Table by SWIFT)",
+    "hosts": [
+      "www.gleif.org"
+    ],
+    "url_prefixes": [
+      "https://www.gleif.org/lei-data/lei-mapping/"
+    ],
+    "capabilities": [
+      "bank-bic-lookup",
+      "iban-to-bank"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://www.gleif.org/lei-data/lei-mapping/download-bic-to-lei-relationship-files/2017-12-21_annex-2_bic-to-lei-mapping-table-license-agreement_final.pdf",
+    "accessed": "2026-12-24",
+    "how_read": "Read the whole BIC/LEI Mapping Table License Agreement, version 1.0, on 2026-12-24. The PDF is linked from https://www.gleif.org/en/lei-data/lei-mapping/download-bic-to-lei-relationship-files, where the monthly file is a free download without an account. No tool calls the host: the rows were checked against the file of 27 November 2026 and are kept in the code.",
+    "deciding_quote": "for any purpose whatsoever, including without limitation commercial, advertising or promotional purposes provided always that any copy of the Mapping Table, in whole or in part, includes the following notice",
+    "findings": [
+      "Section 2 grants 'each member of the public at large a non-exclusive, transferable, sub-licensable and royalty-free license to use the Mapping Table', worldwide, in any medium and for any number of copies. SWIFT grants it, and GLEIF for the LEIs.",
+      "The notice is required on every copy, whole or in part, with the month and year of the version. It is GLEIF_BIC_LEI_NOTICE in apps/api/src/lib/gleif-bic-lei.ts and goes out in the provenance of each single call whose answer rests on the file. The invoice bundles that run bank-bic-lookup carry it only through the bundle's own provenance.attributions (pull request 1359), so that has to be live first.",
+      "Section 3(a): no trademark or patent rights are licensed. Section 3(b): the table is offered 'as-is', without warranties of title, non-infringement, accuracy or completeness.",
+      "Section 3(c): SWIFT and GLEIF disclaim 'responsibility for clearing rights of other persons that may apply to the Mapping Table or any use thereof', so nobody warrants that third-party rights are cleared.",
+      "This records what the licence says. Whether Strale accepts the licence is Petter's decision and is still open."
+    ],
+    "decision_ref": "DEC-20261023-A (licensed data whose terms permit resale); acceptance of the licence is open for Petter",
+    "basis": "published_terms"
+  },
+  {
     "vendor": "Serper.dev",
     "hosts": [
       "google.serper.dev"

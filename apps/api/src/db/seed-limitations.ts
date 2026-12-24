@@ -88,18 +88,18 @@ export const LIMITATIONS: LimitationDef[] = [
     limitationText: "Validates structure and checksum only — does not confirm the account is open or active",
     workaround: "Use a SEPA test transaction (€0.01) or bank account verification API to confirm the account is live before large transfers" },
   { capabilitySlug: "iban-validate", category: "coverage", severity: "info",
-    title: "Non-SEPA country IBANs are validated structurally but bank details may be incomplete",
-    limitationText: "Covers all SEPA-zone IBANs. Non-SEPA country IBANs validated structurally but bank lookup may be incomplete",
-    workaround: "For non-SEPA IBANs, cross-reference the bank code portion against SWIFT's IBAN Plus directory" },
+    title: "Returns the bank code, not the bank's name",
+    limitationText: "The bank code is read from its position in the IBAN and is not looked up. It is null for Slovenia, Kosovo and countries outside the IBAN registry. The branch code is returned for the UK, France, Spain and Italy only.",
+    workaround: "Look the bank code up with the country's central bank or payments association" },
 
   // ── bank-bic-lookup ──
   { capabilitySlug: "bank-bic-lookup", category: "coverage", severity: "info",
-    title: "Small regional banks and credit unions may not be found in the BIC directory",
-    limitationText: "Database covers major banks globally. Small regional banks or credit unions may not be found",
-    workaround: "If no result is returned, look up the BIC via the national central bank's payment system participant list" },
+    title: "Only a limited list of large banks",
+    limitationText: "The list holds about 50 large banks, mostly European, matched on the first 8 characters of the BIC or on bank and country together. A BIC in the right format for any other bank gets a \"not found\" error.",
+    workaround: "Look the BIC up in SWIFT's online BIC search or the national central bank's list of payment participants" },
   { capabilitySlug: "bank-bic-lookup", category: "freshness", severity: "info",
-    title: "BIC directory updates monthly, so recently merged or renamed banks may lag up to 30 days",
-    limitationText: "BIC directory updated monthly — newly merged or renamed banks may show outdated information for up to 30 days",
+    title: "The list is checked by hand, not on a schedule",
+    limitationText: "Bank names come from a built-in table, not the SWIFT BIC directory. A bank that has merged or changed its name may show its old name.",
     workaround: "Cross-check the returned BIC against SWIFT's online BIC search (swift.com) for recently merged institutions" },
 
   // ── vat-validate ──

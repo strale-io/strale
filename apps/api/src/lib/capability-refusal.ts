@@ -83,6 +83,9 @@ export class CapabilityRefusalError extends Error {
   }
 }
 
+/** Opens the refusal of iban-to-bank and bank-bic-lookup for a valid code whose bank we do not list. */
+export const BANK_NOT_LISTED_PREFIX = "Bank not found in our list";
+
 /**
  * Message fragments that identify a refusal when only a string survives.
  *
@@ -147,6 +150,10 @@ export const REFUSAL_MESSAGE_PATTERNS = [
   // circuit breaker. The literal mirrors AI_SPEND_REFUSAL_PREFIX there (kept
   // as a literal to avoid a lib-to-lib import cycle; a test pins the match).
   "AI usage is paused for today",
+  // iban-to-bank / bank-bic-lookup: the IBAN or BIC is valid, but its bank is
+  // not in our list. The message repeats the caller's code: without this entry
+  // a BIC such as ZZZZDEFF429 was filed as a rate limit.
+  BANK_NOT_LISTED_PREFIX,
 ] as const;
 
 /**

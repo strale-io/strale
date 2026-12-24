@@ -24,6 +24,7 @@
  */
 import { isAccessPolicyRefusal, SITE_BLOCK_MARKER } from "./tos-blocklist.js";
 import {
+  BANK_NOT_LISTED_PREFIX,
   CALLER_FIELD_REFUSAL_SOURCE,
   isRefusalMessage,
 } from "./capability-refusal.js";
@@ -387,6 +388,9 @@ const CALLER_INPUT_RE = new RegExp(
   "i",
 );
 
+/** The slug a bundle puts before the error of its bank-name step. */
+const BANK_STEP_RE = /^(?:bank-bic-lookup|iban-to-bank): /;
+
 export function classifyTransactionFailure(error: string | null | undefined): TransactionFailureClass {
   const msg = (error ?? "").trim();
   // No error text at all. This used to return `internal` — a failed call with
@@ -402,6 +406,10 @@ export function classifyTransactionFailure(error: string | null | undefined): Tr
   // embeds suite metadata and timestamps that must never be pattern-matched
   // as though they were a capability's error text.
   if (FIXTURE_STALE_RE.test(msg)) return "config";
+  // iban-to-bank / bank-bic-lookup refusals repeat the caller's bank code or
+  // BIC. "bank code 429" is a bank, not a rate limit. A bundle puts the step's
+  // slug in front.
+  if (msg.replace(BANK_STEP_RE, "").startsWith(BANK_NOT_LISTED_PREFIX)) return "caller_input";
   if (OWN_AI_ACCOUNT_RE.test(msg)) return "own_account";
   if (CONFIG_ENV_RE.test(msg) || CONFIG_PHRASE_RE.test(msg)) return "config";
   // Before timeout/upstream/caller: these messages quote raw third-party text
