@@ -48,6 +48,7 @@ import { categorizeFailureReason, isRetryableFailure } from "../lib/trust-helper
 import "./domain-contact-extract.js";
 import "./og-image-check.js";
 import "./meta-extract.js";
+import "./broken-link-check.js";
 import "./link-extract.js";
 import "./gdpr-website-check.js";
 import "./website-carbon-estimate.js";
@@ -132,6 +133,7 @@ const targets: Array<[string, string, Record<string, unknown>]> = [
   // status with the caller's URL and let network errors and timeouts out raw.
   ["meta-extract's page", "meta-extract", { url: `https://${HOST}/page` }],
   ["link-extract's page", "link-extract", { url: `https://${HOST}/page` }],
+  ["broken-link-check's page", "broken-link-check", { url: `https://${HOST}/page` }],
   ["gdpr-website-check's page", "gdpr-website-check", { url: `https://${HOST}/page` }],
   ["website-carbon-estimate's page", "website-carbon-estimate", { url: `https://${HOST}/page` }],
 ];

@@ -1,0 +1,412 @@
+/**
+ * broken-link-check against a real HTTP server on this machine, through the
+ * real safeFetch, robots.txt reader, redirect walk and challenge check. Only
+ * two things are replaced: name lookup (every *.test name is this machine) and
+ * the private-address guard, which would refuse it; the guard's own refusal is
+ * played back for private.test.
+ */
+import { readFileSync } from "node:fs";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import type { AddressInfo } from "node:net";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("node:dns", async (importOriginal) => {
+  const real = await importOriginal<typeof import("node:dns")>();
+  const lookup = (hostname: string, options: { all?: boolean }, callback: (...args: unknown[]) => void) => {
+    const code = /^(?:[^.]+\.)?gone\.test$/.test(hostname) ? "ENOTFOUND" : hostname === "resolver-down.test" ? "EAI_AGAIN" : null;
+    if (code) return callback(Object.assign(new Error(`getaddrinfo ${code} ${hostname}`), { code, hostname, syscall: "getaddrinfo" }));
+    return options.all ? callback(null, [{ address: "127.0.0.1", family: 4 }]) : callback(null, "127.0.0.1", 4);
+  };
+  return { ...real, lookup, default: { ...real, lookup } };
+});
+vi.mock("../lib/url-validator.js", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../lib/url-validator.js")>();
+  return {
+    ...real,
+    isBlockedIp: () => false,
+    validateUrl: async (url: string) => {
+      if (new URL(url).hostname === "private.test") throw new real.UrlValidationError("This URL resolves to a restricted address.");
+    },
+  };
+});
+
+import { isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { __resetRobotsCacheForTests } from "../lib/robots-txt.js";
+import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
+import { STRALE_USER_AGENT } from "../lib/user-agent.js";
+import { judgeKnownAnswer, loadManifest } from "../test-helpers/known-answer-contract.js";
+import { createReplayFetch, type UpstreamRecording } from "../test-helpers/upstream-replay.js";
+import { getDirectExecutor } from "./index.js";
+import { __resetSiteLimitsForTests, CALL_REQUEST_LIMIT, OTHER_SITE_REQUEST_LIMIT, SITE_CONCURRENCY, SITE_REQUESTS_PER_MINUTE } from "./lib/link-probe.js";
+import "./broken-link-check.js";
+
+type Handler = (req: IncomingMessage, res: ServerResponse) => void;
+let server: Server;
+let port: number;
+let routes: Map<string, Handler>;
+let log: Array<{ method: string; host: string; path: string; ua: string | undefined }>;
+let inFlight: Map<string, number>;
+let mostInFlight: Map<string, number>;
+
+const answer = (status: number, headers: Record<string, string> = {}, body = ""): Handler => (_req, res) => { res.writeHead(status, headers); res.end(body); };
+const html = (body: string): Handler => answer(200, { "content-type": "text/html" }, `<html><body>${body}</body></html>`);
+const to = (location: string, extra: Record<string, string> = {}): Handler => answer(302, { location, ...extra });
+/** Different answers for HEAD and GET. */
+const split = (head: Handler, get: Handler): Handler => (req, res) => (req.method === "HEAD" ? head : get)(req, res);
+/** The nth request gets the nth answer; the last one repeats. */
+const inTurn = (...handlers: Handler[]): Handler => { let n = 0; return (req, res) => handlers[Math.min(n++, handlers.length - 1)]!(req, res); };
+const drop: Handler = (req) => { req.socket.destroy(); };
+
+const u = (address: string) => `http://${address.replace(/^([^/]+)/, `$1:${port}`)}`;
+const on = (address: string, handler: Handler) => routes.set(address, handler);
+const requests = (address: string) => log.filter(r => `${r.host}${r.path}` === address).map(r => r.method);
+
+beforeAll(async () => {
+  server = createServer((req, res) => {
+    const host = String(req.headers.host).split(":")[0]!;
+    const path = req.url ?? "/";
+    log.push({ method: req.method!, host, path, ua: req.headers["user-agent"] });
+    const now = (inFlight.get(host) ?? 0) + 1;
+    inFlight.set(host, now);
+    mostInFlight.set(host, Math.max(now, mostInFlight.get(host) ?? 0));
+    res.on("close", () => inFlight.set(host, inFlight.get(host)! - 1));
+    (routes.get(`${host}${path}`) ?? routes.get(`${host}*`) ?? answer(404))(req, res);
+  });
+  await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+  port = (server.address() as AddressInfo).port;
+});
+afterAll(() => { server.closeAllConnections(); return new Promise(resolve => server.close(resolve)); });
+beforeEach(() => {
+  routes = new Map(); log = []; inFlight = new Map(); mostInFlight = new Map();
+  __resetRobotsCacheForTests();
+  __resetSiteLimitsForTests();
+});
+
+const execute = (input: Record<string, unknown>) => getDirectExecutor("broken-link-check")!(input);
+interface Row { url: string; cause?: string; reason?: string; status_code: number | null; redirects_to?: string | null; redirect_count?: number; anchor_text: string | null; occurrences: number; is_external: boolean }
+interface Out { [key: string]: unknown; broken_links: Row[]; not_checked_links: Row[]; not_checked_reasons: Array<{ reason: string; count: number; detail: string }>; link_count: number; checked_count: number; ok_count: number; broken_count: number; not_checked_count: number; complete: boolean; summary: string }
+/** Put the links on site.test's page, run the tool, and check what must hold for every answer. */
+async function check(links: string[], input: Record<string, unknown> = {}): Promise<Out> {
+  on("site.test/page", html(links.map((l, n) => `<a href="${l}">link ${n}</a>`).join("\n")));
+  return run({ url: u("site.test/page"), ...input });
+}
+async function run(input: Record<string, unknown>): Promise<Out> {
+  const { output } = await execute(input);
+  const out = output as Out;
+  expect(out.link_count).toBe(out.ok_count + out.broken_count + out.not_checked_count);
+  expect(out.checked_count).toBe(out.ok_count + out.broken_count);
+  expect(out.broken_links).toHaveLength(out.broken_count);
+  expect(out.not_checked_reasons.reduce((n, r) => n + r.count, 0)).toBe(out.not_checked_count);
+  expect(out.complete).toBe(out.not_checked_count === 0 && !out.page_links_truncated);
+  return out;
+}
+const failure = async (input: Record<string, unknown>): Promise<Error> => execute(input).then(() => { throw new Error("expected a failure"); }, (e: Error) => e);
+
+/** A working link, so a page with one unclear link still has an answer. */
+const OK = "ok.test/fine";
+const only = async (link: string) => {
+  on(OK, answer(200));
+  const out = await check([u(OK), link]);
+  expect(out.link_count).toBe(2);
+  return { out, broken: out.broken_links[0], open: out.not_checked_links[0] };
+};
+
+describe("[success] what is broken", () => {
+  it("returns the broken links with text, status, cause and place", async () => {
+    on("site.test/about", answer(200));
+    on("other.test/fine", answer(200));
+    on("site.test/removed", answer(410));
+    const out = await check(["/about", "/missing", u("other.test/fine"), u("other.test/missing"), "/removed", "/missing#again", "mailto:a@b.test", "#top"]);
+    expect(out).toMatchObject({ link_count: 5, ok_count: 2, broken_count: 3, not_checked_count: 0, complete: true, ignored_link_count: 2, page_url: u("site.test/page") });
+    expect(out.summary).toBe("5 of 5 links checked: 3 broken, 2 working.");
+    expect(out.broken_links).toEqual([
+      { url: u("site.test/missing"), anchor_text: "link 1", occurrences: 2, is_external: false, status_code: 404, cause: "not_found", detail: expect.any(String), redirects_to: null, redirect_count: 0 },
+      { url: u("other.test/missing"), anchor_text: "link 3", occurrences: 1, is_external: true, status_code: 404, cause: "not_found", detail: expect.any(String), redirects_to: null, redirect_count: 0 },
+      { url: u("site.test/removed"), anchor_text: "link 4", occurrences: 1, is_external: false, status_code: 410, cause: "gone", detail: expect.any(String), redirects_to: null, redirect_count: 0 },
+    ]);
+  });
+
+  it("a host name that does not exist, asked twice", async () => {
+    const { broken } = await only("http://www.gone.test/x");
+    expect(broken).toMatchObject({ cause: "host_not_found", status_code: null });
+  });
+
+  it("follows redirects and says where a broken one ended", async () => {
+    on("site.test/old", to("/older"));
+    on("site.test/older", to(u("other.test/missing")));
+    const { broken } = await only("/old");
+    expect(broken).toMatchObject({ url: u("site.test/old"), cause: "not_found", status_code: 404, redirects_to: u("other.test/missing"), redirect_count: 2 });
+  });
+
+  it("a redirect loop, also one to itself", async () => {
+    on("site.test/a", to("/b")); on("site.test/b", to("/a")); on("site.test/self", to("/self")); on(OK, answer(200));
+    const out = await check([u(OK), "/a", "/self"]);
+    expect(out.broken_links).toMatchObject([
+      { cause: "redirect_loop", status_code: 302, redirects_to: u("site.test/a"), redirect_count: 2 },
+      { cause: "redirect_loop", status_code: 302, redirects_to: u("site.test/self"), redirect_count: 1 },
+    ]);
+  });
+
+  it("an address no browser can open", async () => {
+    const { broken } = await only("http://exa mple.test/x");
+    expect(broken).toMatchObject({ cause: "invalid_address", url: "http://exa mple.test/x" });
+  });
+
+  it("reads addresses against the redirected page and its <base>", async () => {
+    on("site.test/start", to("/docs/page"));
+    on("site.test/docs/page", html(`<a href="ok">x</a>`));
+    on("site.test/docs/ok", answer(200));
+    expect(await run({ url: u("site.test/start") })).toMatchObject({ ok_count: 1, broken_count: 0, final_url: u("site.test/docs/page") });
+    on("site.test/based", html(`<base href="/assets/"><a href="x?a=1&amp;b=2">x</a>`));
+    on("site.test/assets/x?a=1&b=2", answer(200));
+    expect(await run({ url: u("site.test/based") })).toMatchObject({ ok_count: 1, broken_count: 0 });
+  });
+
+  it("checks only the links the filter names", async () => {
+    on("site.test/in", answer(200)); on("other.test/out", answer(200));
+    expect(await check(["/in", u("other.test/out")], { filter: "internal" })).toMatchObject({ link_count: 1, filter: "internal" });
+    expect(requests("other.test/out")).toEqual([]);
+    expect(await check(["/in", u("other.test/out")], { filter: "External" })).toMatchObject({ link_count: 1, filter: "external" });
+  });
+});
+
+describe("a working link is never called broken", () => {
+  it.each([
+    ["404 to HEAD", answer(404)], ["405 to HEAD", answer(405)], ["500 to HEAD", answer(500)], ["no answer to HEAD", drop],
+  ])("a server that gives %s and serves the page to GET", async (_name, head) => {
+    on("odd.test/x", split(head, html("fine")));
+    const { out } = await only(u("odd.test/x"));
+    expect(out).toMatchObject({ ok_count: 2, broken_count: 0 });
+    expect(requests("odd.test/x")).toEqual(["HEAD", "GET"]);
+  });
+
+  it("a connection that drops once is tried again, a site that is always down is not checked", async () => {
+    on("blip.test/x", split(answer(405), inTurn(drop, html("fine"))));
+    expect((await only(u("blip.test/x"))).out.ok_count).toBe(2);
+    expect(requests("blip.test/x")).toEqual(["HEAD", "GET", "GET"]);
+    on("down.test/x", drop);
+    expect((await only(u("down.test/x"))).open).toMatchObject({ reason: "no_answer" });
+    expect(requests("down.test/x")).toEqual(["HEAD", "GET"]);
+  });
+
+  it.each([
+    [401, "access_refused"], [403, "access_refused"], [429, "rate_limited"], [500, "server_error"], [503, "server_error"],
+    [400, "unclear_answer"], [406, "unclear_answer"], [451, "unclear_answer"], [999, "unclear_answer"],
+  ])("HTTP %i is not checked: %s", async (status, reason) => {
+    on("wall.test/x", answer(status));
+    const { out, open } = await only(u("wall.test/x"));
+    expect(out.broken_count).toBe(0);
+    expect(open).toMatchObject({ reason, status_code: status });
+  });
+
+  it("a refusal to HEAD ends it: the block is not tried again with GET", async () => {
+    on("wall.test/x", split(answer(403), answer(404)));
+    expect((await only(u("wall.test/x"))).open).toMatchObject({ reason: "access_refused" });
+    expect(requests("wall.test/x")).toEqual(["HEAD"]);
+  });
+
+  it("a challenge page is not checked, even with status 404", async () => {
+    on("shield.test/x", answer(404, { "content-type": "text/html" }, "<html>Checking your browser before accessing the site</html>"));
+    expect((await only(u("shield.test/x"))).open).toMatchObject({ reason: "bot_challenge" });
+    on("shield2.test/x", answer(404, { "cf-mitigated": "challenge" }));
+    expect((await only(u("shield2.test/x"))).open).toMatchObject({ reason: "bot_challenge" });
+  });
+
+  it("robots.txt: a disallowed address is never requested, an unreadable file stops the host", async () => {
+    on("rules.test/robots.txt", answer(200, { "content-type": "text/plain" }, "User-agent: *\nDisallow: /no"));
+    expect((await only(u("rules.test/no"))).open).toMatchObject({ reason: "robots_disallowed" });
+    expect(requests("rules.test/no")).toEqual([]);
+    on("broke.test/robots.txt", answer(503));
+    on(OK, answer(200));
+    const out = await check([u(OK), u("broke.test/1"), u("broke.test/2")]);
+    expect(out.not_checked_reasons).toMatchObject([{ reason: "robots_unavailable", count: 2 }]);
+    expect(log.filter(r => r.host === "broke.test").map(r => r.path)).toEqual(["/robots.txt", "/robots.txt"]);
+  });
+
+  it("robots.txt is read for the host a redirect leads to as well", async () => {
+    on("site.test/go", to(u("rules.test/no")));
+    on("rules.test/robots.txt", answer(200, { "content-type": "text/plain" }, "User-agent: StraleBot\nDisallow: /"));
+    expect((await only("/go")).open).toMatchObject({ reason: "robots_disallowed" });
+    expect(requests("rules.test/no")).toEqual([]);
+  });
+
+  it("a blocklisted host is never contacted, directly or through a redirect", async () => {
+    on("site.test/profile", to("https://www.linkedin.com/company/x"));
+    on(OK, answer(200));
+    const out = await check([u(OK), "https://www.linkedin.com/company/y", "/profile"]);
+    expect(out.not_checked_reasons).toMatchObject([{ reason: "site_not_allowed", count: 2 }]);
+    expect(out.broken_count).toBe(0);
+  });
+
+  it("a private address is not requested", async () => {
+    expect((await only("http://private.test/admin")).open).toMatchObject({ reason: "restricted_address" });
+    expect(log.some(r => r.host === "private.test")).toBe(false);
+  });
+
+  it("a resolver that fails for now is not a missing host", async () => {
+    expect((await only("http://resolver-down.test/")).open).toMatchObject({ reason: "no_answer" });
+  });
+
+  it("a loop that a cookie would end, a long chain, and a redirect into an app", async () => {
+    on("cookie.test/x", to("/x", { "set-cookie": "seen=1" }));
+    for (let n = 0; n < 9; n++) on(`chain.test/${n}`, to(`/${n + 1}`));
+    on("app.test/x", to("itms-apps://store/1"));
+    on(OK, answer(200));
+    const out = await check([u(OK), u("cookie.test/x"), u("chain.test/0"), u("app.test/x")]);
+    expect(out.broken_count).toBe(0);
+    expect(out.not_checked_links.map(l => l.reason)).toEqual(["needs_cookies", "too_many_redirects", "unclear_answer"]);
+    expect(log.filter(r => r.host === "chain.test" && r.path !== "/robots.txt")).toHaveLength(6);
+  });
+
+  it("an unfilled template and an address with a login in it are not requested, and the login is not repeated", async () => {
+    on(OK, answer(200));
+    const out = await check([u(OK), "/item/{{id}}", "https://{host}/x", "http://user:secret@site.test/x", `/${"a".repeat(5000)}`]);
+    expect(out.not_checked_reasons).toMatchObject([{ reason: "unsupported_address", count: 4 }]);
+    expect(JSON.stringify(out)).not.toContain("secret");
+  });
+
+  it("one members-only page does not stop the rest of a site that answers; repeated refusals do", async () => {
+    on("site.test*", answer(200)); on("site.test/robots.txt", answer(404));
+    on("site.test/login", answer(401));
+    const out = await check(["/1", "/2", "/3", "/login", "/4", "/5"]);
+    expect(out).toMatchObject({ ok_count: 5, not_checked_count: 1 });
+    on("wall.test*", answer(403)); on("wall.test/robots.txt", answer(404));
+    on(OK, answer(200));
+    await check([u(OK), ...Array.from({ length: 12 }, (_, n) => u(`wall.test/${n}`))]);
+    expect(log.filter(r => r.host === "wall.test" && r.path !== "/robots.txt").length).toBeLessThanOrEqual(SITE_CONCURRENCY);
+  });
+});
+
+describe("limits", () => {
+  const many = (host: string, count: number) => Array.from({ length: count }, (_, n) => u(`${host}/${n}`));
+
+  it("asks one other site for at most 15 links, a few at a time, whatever its subdomains", async () => {
+    const slow: Handler = (_req, res) => { setTimeout(() => { res.writeHead(200); res.end(); }, 20); };
+    for (const h of ["a", "b", "c", "d"]) on(`${h}.victim.test*`, slow);
+    on(OK, answer(200));
+    const out = await check([u(OK), ...["a", "b", "c", "d"].flatMap(h => many(`${h}.victim.test`, 10))]);
+    expect(out).toMatchObject({ link_count: 41, ok_count: 16, not_checked_count: 25, complete: false });
+    expect(out.not_checked_reasons).toMatchObject([{ reason: "link_limit", count: 25 }]);
+    expect(out.summary).toContain("25 could not be checked and may or may not work.");
+    const victim = [...mostInFlight].filter(([h]) => h.endsWith("victim.test"));
+    // robots.txt requests are inside the same places, so this holds for them too.
+    expect(victim.reduce((n, [, most]) => Math.max(n, most), 0)).toBeLessThanOrEqual(SITE_CONCURRENCY);
+  });
+
+  it("a redirector on the caller's own site does not get around the other site's limit", async () => {
+    for (let n = 0; n < 60; n++) on(`site.test/r${n}`, to(u(`victim.test/${n}`)));
+    on("victim.test*", answer(200)); on("victim.test/robots.txt", answer(404));
+    const out = await check(Array.from({ length: 60 }, (_, n) => `/r${n}`));
+    expect(log.filter(r => r.host === "victim.test" && r.path !== "/robots.txt")).toHaveLength(OTHER_SITE_REQUEST_LIMIT);
+    expect(out).toMatchObject({ ok_count: 40, not_checked_count: 20, broken_count: 0 });
+  });
+
+  it("checks at most 100 links and never sends more than the call's limit", async () => {
+    const links = Array.from({ length: 12 }, (_, s) => many(`s${s}-x.test`, 12)).flat();
+    const out = await check(links); // every one is a 404: a HEAD and a GET each
+    expect(out).toMatchObject({ link_count: 144, broken_count: 100, not_checked_count: 44 });
+    expect(out.not_checked_links).toHaveLength(44);
+    expect(log.filter(r => r.path !== "/robots.txt").length).toBeLessThanOrEqual(CALL_REQUEST_LIMIT);
+  });
+
+  it("one site gets a bounded number of requests a minute over all calls", async () => {
+    on("site.test*", answer(405)); on("site.test/robots.txt", answer(404)); // the dearest link: HEAD and GET
+    on("ok1.test/1", answer(200));
+    for (let call = 0; call < 4; call++) await check([u("ok1.test/1"), ...many("site.test", 60)]);
+    const sent = log.filter(r => r.host === "site.test" && /^\/\d+$/.test(r.path)).length;
+    expect(sent).toBe(SITE_REQUESTS_PER_MINUTE);
+  });
+
+  it("answers within the time limit when linked sites hang, and says so", async () => {
+    on("slow.test*", () => {}); on("slow.test/robots.txt", answer(404));
+    on(OK, answer(200));
+    const start = Date.now();
+    const out = await check([u(OK), ...many("slow.test", 15)]);
+    expect(Date.now() - start).toBeLessThan(13_000);
+    expect(out).toMatchObject({ ok_count: 1, broken_count: 0, not_checked_count: 15 });
+    expect(out.not_checked_reasons.map(r => r.reason)).toContain("time_limit");
+  }, 20_000);
+
+  it("sends our honest user agent and nothing of the caller's", async () => {
+    await check(["/x"], { headers: { "User-Agent": "Mozilla/5.0 Chrome", Cookie: "a=b" }, user_agent: "x" });
+    expect(new Set(log.map(r => r.ua))).toEqual(new Set([STRALE_USER_AGENT]));
+  });
+});
+
+describe("a call that gives nothing is not charged", () => {
+  it("[not-found] a page that does not exist is the caller's address", async () => {
+    const err = await failure({ url: u("site.test/none") });
+    expect(err).toMatchObject({ targetFault: true, message: expect.stringContaining("URL returned HTTP 404") });
+  });
+
+  it("[upstream-failure] a page's site that is down, refuses or hangs is not our fault", async () => {
+    on("site.test/500", answer(500)); on("down.test*", drop); on("site.test/403", answer(403));
+    expect(await failure({ url: u("site.test/500") })).toMatchObject({ targetFault: true });
+    // A site that is down does not serve its robots.txt either, so it is not read: a refusal.
+    for (const page of ["down.test/x", "site.test/403"]) expect(isCapabilityRefusal(await failure({ url: u(page) })), page).toBe(true);
+    on("site.test/hang", () => {});
+    const start = Date.now();
+    const err = await failure({ url: u("site.test/hang") });
+    expect(Date.now() - start).toBeLessThan(9000);
+    expect(err).toMatchObject({ targetFault: true });
+  }, 15_000);
+
+  it("a page its robots.txt closes is not read", async () => {
+    on("site.test/robots.txt", answer(200, { "content-type": "text/plain" }, "User-agent: *\nDisallow: /page"));
+    on("site.test/page", html(`<a href="/x">x</a>`));
+    expect(isCapabilityRefusal(await failure({ url: u("site.test/page") }))).toBe(true);
+    expect(requests("site.test/page")).toEqual([]);
+  });
+
+  it.each([
+    ["no url", {}, "url"], ["an unknown filter", { url: "https://example.com", filter: "all" }, "filter"], ["an address that is none", { url: "https://" }, "url"],
+  ])("%s is refused before any request", async (_name, input, field) => {
+    const err = await failure(input);
+    expect(err).toMatchObject({ message: expect.stringMatching(new RegExp(`^'${field}' must be `)), details: { field } });
+    expect(classifyTransactionFailure(err.message)).toBe("caller_input");
+    expect(log).toEqual([]);
+  });
+
+  it("a page without links, a file that is no page, and a page none of whose links could be checked", async () => {
+    on("site.test/empty", html("<p>Nothing here</p>"));
+    on("site.test/data", answer(200, { "content-type": "application/json" }, "{}"));
+    on("site.test/walled", html(`<a href="https://www.linkedin.com/x">x</a>`));
+    for (const [path, words] of [["empty", "none were found"], ["data", "HTML page"], ["walled", "1 site_not_allowed"]] as const) {
+      const err = await failure({ url: u(`site.test/${path}`) });
+      expect(err.message).toContain(words);
+      expect(classifyTransactionFailure(err.message)).toBe("caller_input");
+    }
+  });
+});
+
+describe("[success] answers recorded live from rfc-editor.org", () => {
+  // Kept here, not in __fixtures__/upstream: the recorder and its weekly live
+  // check take only tools the public catalogue lists, and this one is not on sale yet.
+  const recording = JSON.parse(readFileSync(new URL("./__fixtures__/broken-link-check.live.json", import.meta.url), "utf8")) as UpstreamRecording;
+  const manifest = loadManifest("broken-link-check");
+  const replay = async (change: (r: UpstreamRecording) => void = () => {}) => {
+    const copy = structuredClone(recording);
+    change(copy);
+    vi.stubGlobal("fetch", createReplayFetch(copy.exchanges).fetch);
+    try { return (await execute(copy.input)).output as Out; } finally { vi.unstubAllGlobals(); }
+  };
+
+  it("meets the manifest's known answer and its declared fields", async () => {
+    expect(recording.input).toEqual(manifest.test_fixtures!.known_answer!.input);
+    const out = await replay();
+    expect(judgeKnownAnswer(manifest, out)).toEqual([]);
+    expect(out).toMatchObject({ link_count: 4, ok_count: 4, ignored_link_count: 18 });
+    const declared = Object.keys((manifest as unknown as { output_field_reliability: Record<string, string> }).output_field_reliability).sort();
+    expect(Object.keys(out).sort()).toEqual(declared);
+  });
+
+  it("the known answer fails when a linked page is gone", async () => {
+    const out = await replay(r => {
+      const page = r.exchanges.find(e => e.request.url.endsWith("/info/rfc1034/"))!;
+      page.response.status = 404;
+      r.exchanges.push(...r.exchanges.filter(e => e.request.method === "HEAD").map(e => ({ ...e, request: { ...e.request, method: "GET" } })));
+    });
+    expect(out.broken_links).toMatchObject([{ anchor_text: "RFC 1034", status_code: 404, redirect_count: 1 }]);
+    expect(judgeKnownAnswer(manifest, out)).not.toEqual([]);
+  });
+});

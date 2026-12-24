@@ -1,0 +1,222 @@
+slug: broken-link-check
+name: "Broken Link Check"
+description: "Check the links on one web page and get the broken ones with anchor text, status and cause. Links it could not check are listed apart."
+search_tags:
+  - broken link checker
+  - dead link check
+  - find broken links on a page
+  - 404 link checker
+  - link rot
+  - check links on a website
+category: monitoring
+# Plain web requests to the caller's page and the addresses it links to; no vendor.
+cost_class: free_unlimited
+quota_window: none
+price_cents: 5
+external_cost_cents: 0
+is_free_tier: false
+avg_latency_ms: 5000
+input_schema:
+  type: object
+  required: [url]
+  properties:
+    url:
+      type: string
+      description: "Address of one public web page (e.g. https://example.com/blog). Only the links on this page are checked, not the rest of the site."
+    filter:
+      type: string
+      enum: [both, internal, external]
+      default: both
+      description: "internal: only links to the page's own host. external: only links to other hosts. Default both."
+output_schema:
+  type: object
+  example:
+    page_url: https://example.com/resources
+    final_url: https://example.com/resources
+    filter: both
+    summary: "23 of 24 links checked: 2 broken, 21 working. 1 could not be checked and may or may not work."
+    complete: false
+    link_count: 24
+    checked_count: 23
+    ok_count: 21
+    broken_count: 2
+    not_checked_count: 1
+    broken_links:
+      - url: https://example.com/old-guide
+        anchor_text: Setup guide
+        occurrences: 2
+        is_external: false
+        status_code: 404
+        cause: not_found
+        detail: The page does not exist (HTTP 404).
+        redirects_to: null
+        redirect_count: 0
+      - url: https://docs.example.net/
+        anchor_text: Partner documentation
+        occurrences: 1
+        is_external: true
+        status_code: null
+        cause: host_not_found
+        detail: The host name does not exist.
+        redirects_to: null
+        redirect_count: 0
+    not_checked_reasons:
+      - reason: access_refused
+        count: 1
+        detail: The site refused the request or asks for a login (HTTP 401, 403 or 407).
+    not_checked_links:
+      - url: https://members.example.org/
+        anchor_text: Members
+        occurrences: 1
+        is_external: true
+        status_code: 403
+        reason: access_refused
+    not_checked_links_truncated: false
+    ignored_link_count: 3
+    page_links_truncated: false
+    checked_at: "2026-12-24T09:00:00.000Z"
+  properties:
+    page_url: { type: string, description: "The address that was read." }
+    final_url: { type: string, description: "The page's address after redirects; relative links are read against it." }
+    filter: { type: string, enum: [both, internal, external] }
+    summary: { type: string, description: "The answer in one to three sentences." }
+    complete: { type: boolean, description: "True when every link got a clear answer. False means some links are unknown, never that they work." }
+    link_count: { type: integer, description: "Different web addresses linked on the page. Always ok_count + broken_count + not_checked_count." }
+    checked_count: { type: integer, description: "Links with a clear answer: ok_count + broken_count." }
+    ok_count: { type: integer }
+    broken_count: { type: integer }
+    not_checked_count: { type: integer }
+    broken_links:
+      type: array
+      description: "Every broken link found, in page order."
+      items:
+        type: object
+        properties:
+          url: { type: string }
+          anchor_text: { type: [string, "null"], description: "The link's visible text, up to 200 characters; null for a link without text, such as an image." }
+          occurrences: { type: integer, description: "How often the page links to this address." }
+          is_external: { type: boolean, description: "True when the link goes to another host than the page's; www is not counted as another host." }
+          status_code: { type: [integer, "null"], description: "The last HTTP status; null when there was no answer." }
+          cause:
+            type: string
+            enum: [not_found, gone, host_not_found, redirect_loop, invalid_address]
+          detail: { type: string }
+          redirects_to: { type: [string, "null"], description: "Where the redirects led; null when the link does not redirect." }
+          redirect_count: { type: integer }
+    not_checked_reasons:
+      type: array
+      description: "How many links could not be checked, by reason."
+      items:
+        type: object
+        properties:
+          reason:
+            type: string
+            enum: [robots_disallowed, robots_unavailable, site_not_allowed, access_refused, rate_limited, bot_challenge, server_error, no_answer, unclear_answer, needs_cookies, too_many_redirects, restricted_address, unsupported_address, link_limit, time_limit]
+          count: { type: integer }
+          detail: { type: string }
+    not_checked_links:
+      type: array
+      description: "The first 50 links that could not be checked, each with its reason."
+      items: { type: object }
+    not_checked_links_truncated: { type: boolean, description: "True when more than 50 links could not be checked." }
+    ignored_link_count: { type: integer, description: "Links that are not web addresses to check: mail, phone and script links, and links within the page itself." }
+    page_links_truncated: { type: boolean, description: "True when the page has more than 5,000 link tags; the rest were not read." }
+    checked_at: { type: string, description: "ISO 8601 time of the check." }
+data_source: "HTTP requests to the page and the addresses it links to"
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: live-fetch
+maintenance_class: free-stable-api
+# Proposed, the same as link-extract; awaiting the founder. The answer holds only
+# addresses and link labels from the page, never its text. A label or an address
+# can name a person, for example in a link to a staff page.
+processes_personal_data: false
+geography: global
+gdpr_art_22_classification: data_lookup
+test_fixtures:
+  known_answer:
+    # A small, stable page: an RFC from 1999 whose links go to four other RFC pages.
+    input:
+      url: https://www.rfc-editor.org/rfc/rfc2606.html
+    expected_fields:
+      - { field: page_url, operator: equals, value: "https://www.rfc-editor.org/rfc/rfc2606.html", reliability: guaranteed }
+      - { field: link_count, operator: gt, value: 2, reliability: guaranteed }
+      - { field: ok_count, operator: gt, value: 0, reliability: guaranteed }
+      - { field: broken_count, operator: equals, value: 0, reliability: guaranteed }
+      - { field: broken_links, operator: type, value: array, reliability: guaranteed }
+      - { field: summary, operator: contains, value: "0 broken", reliability: guaranteed }
+      - { field: not_checked_links, operator: type, value: array, reliability: guaranteed }
+      - { field: checked_at, operator: not_null, reliability: guaranteed }
+  health_check_input:
+    url: https://www.rfc-editor.org/rfc/rfc2606.html
+output_field_reliability:
+  page_url: guaranteed
+  final_url: guaranteed
+  filter: guaranteed
+  summary: guaranteed
+  complete: guaranteed
+  link_count: guaranteed
+  checked_count: guaranteed
+  ok_count: guaranteed
+  broken_count: guaranteed
+  not_checked_count: guaranteed
+  broken_links: guaranteed
+  not_checked_reasons: guaranteed
+  not_checked_links: guaranteed
+  not_checked_links_truncated: guaranteed
+  ignored_link_count: guaranteed
+  page_links_truncated: guaranteed
+  checked_at: guaranteed
+limitations:
+  - title: A link that could not be checked is not reported as broken
+    text: >-
+      Broken means HTTP 404 or 410, a host name that does not exist, a redirect loop, or an address no browser can open.
+      A site that refuses the request, asks for a login, limits requests, shows an anti-bot page, answers with a server
+      error or does not answer is listed as not checked with the reason. Such a link may or may not work.
+    category: accuracy
+    severity: warning
+    workaround: Open the links in not_checked_links in a browser.
+  - title: Sites that do not allow robots are not opened
+    text: >-
+      The robots.txt of every linked host is followed, and sites whose terms forbid automated access, such as large social
+      networks, are never opened. Links to them are listed as not checked. If the page itself refuses the request, the call
+      fails and is not charged.
+    category: coverage
+    severity: info
+  - title: One page, up to 100 links
+    text: >-
+      At most 100 different addresses are requested per call, up to 60 on the page's own site and 15 on any other site, in
+      about 12 seconds. The rest is listed as not checked with the reason link_limit or time_limit. Other pages of the site
+      are not visited.
+    category: coverage
+    severity: warning
+    workaround: Send each page as its own call, or use the filter to check internal and external links separately.
+  - title: Links added by JavaScript are not seen
+    text: >-
+      Links are read from the HTML the server sends, so links a page adds with JavaScript are missing. Images, scripts and
+      stylesheets are not checked. A page without links in its HTML is refused, uncharged. Pages over 16 MiB of HTML are
+      refused.
+    category: coverage
+    severity: info
+  - title: An error page that says OK counts as working
+    text: >-
+      Some sites show "page not found" with the status 200, or send missing pages to the home page. Such links count as
+      working, because the status is all that is read. A link to a missing section of a page is not detected either.
+    category: accuracy
+    severity: warning
+  - title: The answer is from one place at one moment
+    text: >-
+      Requests come from Strale's servers with Strale's own user agent. A site that answers 404 to visitors from another
+      country or to robots shows as broken here although it opens elsewhere.
+    category: accuracy
+    severity: info
+
+# For the reviewer (scripts/check-new-tools.mjs): requests to addresses that are not in the code.
+upstream_note: "The page the caller names and the addresses that page links to. A tool that fetches a caller's page is outside the standing approval; the founder said yes to building it on 2026-12-24 and still has to approve its launch."
+
+# Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
+data_access:
+  lane: allowed_with_checks
+  acquisition_method: customer_directed_fetch
+  checks: recorded
+  checks_note: "Reads one public page the caller names and requests the addresses it links to, for their status only: no text of a linked page is read or returned. Every request goes through safeFetch: Strale's honest user agent, robots.txt of each host before the first request and at each redirect, the blocklist, and private addresses refused. A refusal, login, rate limit or challenge page ends the attempt and is reported as not checked. At most 300 requests per call, 40 to one other site, three at a time and 240 a minute to one site over all calls in a server process."

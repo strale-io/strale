@@ -10,6 +10,9 @@
 #   - slug: example-tool
 #     needs: [strale-capabilities]
 tools:
+  # Not on sale until the founder approves its launch and answers on its personal data.
+  - slug: broken-link-check
+    needs: [strale-capabilities]
   - slug: citation-graph
     needs: [strale-capabilities]
   # Held until the founder answers its personal-data classification.

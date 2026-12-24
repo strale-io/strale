@@ -1,0 +1,229 @@
+{
+  "slug": "broken-link-check",
+  "recorded_at": "2026-12-24T01:11:26.627Z",
+  "input": {
+    "url": "https://www.rfc-editor.org/rfc/rfc2606.html"
+  },
+  "redactions": [
+    "the page's body reduced to its link tags"
+  ],
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.rfc-editor.org/robots.txt"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cf-r2-served": "1",
+          "cf-ray": "a6ebbb689cd4e8d0-ORD",
+          "content-type": "text/plain;charset=utf-8",
+          "date": "Thu, 24 Dec 2026 01:11:26 GMT",
+          "etag": "\"b6f9795a5c7fe8ad892ea465a92dcbf6\"",
+          "server": "cloudflare",
+          "set-cookie": "__cf_bm=redacted; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=rfc-editor.org; Expires=Thu, 24 Dec 2026 01:41:26 GMT"
+        },
+        "body": "User-agent: *\nDisallow: /rfc/authors/\nDisallow: /rfc/rerendered/\nDisallow: /rfc/v3test/\nSitemap: https://www.rfc-editor.org/sitemap.xml",
+        "body_encoding": "utf8"
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.rfc-editor.org/rfc/rfc2606.html"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cf-r2-served": "1",
+          "cf-ray": "a6ebbb697f02e8d0-ORD",
+          "content-type": "text/html",
+          "date": "Thu, 24 Dec 2026 01:11:27 GMT",
+          "etag": "\"05351c069d22dd2b8eabfb580235255d\"",
+          "link": "<https://www.rfc-editor.org/info/rfc2606/>; rel=\"canonical\"",
+          "server": "cloudflare",
+          "set-cookie": "__cf_bm=redacted; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=rfc-editor.org; Expires=Thu, 24 Dec 2026 01:41:27 GMT"
+        },
+        "body": "<!DOCTYPE html><html><body><a href=\"#section-1\">1</a>\n<a href=\"#page-1\">1</a>\n<a href=\"#section-2\">2</a>\n<a href=\"#page-2\">2</a>\n<a href=\"#section-3\">3</a>\n<a href=\"#page-2\">2</a>\n<a href=\"#section-4\">4</a>\n<a href=\"#page-3\">3</a>\n<a href=\"#section-5\">5</a>\n<a href=\"#page-3\">3</a>\n<a href=\"#page-3\">3</a>\n<a href=\"#page-4\">4</a>\n<a href=\"#page-5\">5</a>\n<a class=\"selflink\" id=\"section-1\" href=\"#section-1\">1</a>\n<a href=\"./rfc2606\">RFC 2606</a>\n<a class=\"selflink\" id=\"section-2\" href=\"#section-2\">2</a>\n<a class=\"selflink\" id=\"section-3\" href=\"#section-3\">3</a>\n<a href=\"./rfc2606\">RFC 2606</a>\n<a class=\"selflink\" id=\"section-4\" href=\"#section-4\">4</a>\n<a class=\"selflink\" id=\"section-5\" href=\"#section-5\">5</a>\n<a id=\"ref-RFC 1034\">RFC 1034</a>\n<a href=\"./rfc1034\">RFC 1034</a>\n<a id=\"ref-RFC 1035\">RFC 1035</a>\n<a href=\"./rfc1035\">RFC 1035</a>\n<a id=\"ref-RFC 1591\">RFC 1591</a>\n<a href=\"./rfc1591\">RFC 1591</a>\n<a href=\"./rfc2606\">RFC 2606</a>\n<a href=\"./rfc2606\">RFC 2606</a></body></html>",
+        "body_encoding": "utf8"
+      }
+    },
+    {
+      "request": {
+        "method": "HEAD",
+        "url": "https://www.rfc-editor.org/rfc/rfc2606"
+      },
+      "response": {
+        "status": 301,
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cf-ray": "a6ebbb6a492be8d0-ORD",
+          "date": "Thu, 24 Dec 2026 01:11:27 GMT",
+          "location": "https://www.rfc-editor.org/info/rfc2606/",
+          "server": "cloudflare",
+          "set-cookie": "__cf_bm=redacted; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=rfc-editor.org; Expires=Thu, 24 Dec 2026 01:41:27 GMT"
+        },
+        "body": "",
+        "body_encoding": "utf8"
+      }
+    },
+    {
+      "request": {
+        "method": "HEAD",
+        "url": "https://www.rfc-editor.org/rfc/rfc1035"
+      },
+      "response": {
+        "status": 301,
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cf-ray": "a6ebbb6abf1bcc0e-ORD",
+          "date": "Thu, 24 Dec 2026 01:11:27 GMT",
+          "location": "https://www.rfc-editor.org/info/rfc1035/",
+          "server": "cloudflare",
+          "set-cookie": "__cf_bm=redacted; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=rfc-editor.org; Expires=Thu, 24 Dec 2026 01:41:27 GMT"
+        },
+        "body": "",
+        "body_encoding": "utf8"
+      }
+    },
+    {
+      "request": {
+        "method": "HEAD",
+        "url": "https://www.rfc-editor.org/rfc/rfc1034"
+      },
+      "response": {
+        "status": 301,
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cf-ray": "a6ebbb6a9fc990b3-ORD",
+          "date": "Thu, 24 Dec 2026 01:11:27 GMT",
+          "location": "https://www.rfc-editor.org/info/rfc1034/",
+          "server": "cloudflare",
+          "set-cookie": "__cf_bm=redacted; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=rfc-editor.org; Expires=Thu, 24 Dec 2026 01:41:27 GMT"
+        },
+        "body": "",
+        "body_encoding": "utf8"
+      }
+    },
+    {
+      "request": {
+        "method": "HEAD",
+        "url": "https://www.rfc-editor.org/rfc/rfc1591"
+      },
+      "response": {
+        "status": 301,
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cf-ray": "a6ebbb6afec77e38-ORD",
+          "date": "Thu, 24 Dec 2026 01:11:27 GMT",
+          "location": "https://www.rfc-editor.org/info/rfc1591/",
+          "server": "cloudflare",
+          "set-cookie": "__cf_bm=redacted; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=rfc-editor.org; Expires=Thu, 24 Dec 2026 01:41:27 GMT"
+        },
+        "body": "",
+        "body_encoding": "utf8"
+      }
+    },
+    {
+      "request": {
+        "method": "HEAD",
+        "url": "https://www.rfc-editor.org/info/rfc2606/"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "age": "203",
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cache-control": "public, max-age=600, stale-while-revalidate=600",
+          "cf-cache-status": "HIT",
+          "cf-ray": "a6ebbb6b5842aef5-ORD",
+          "content-type": "text/html;charset=utf-8",
+          "date": "Thu, 24 Dec 2026 01:11:27 GMT",
+          "expires": "Thu, 24 Dec 2026 05:11:27 GMT",
+          "last-modified": "Thu, 24 Dec 2026 01:08:03 GMT",
+          "server": "cloudflare",
+          "set-cookie": "__cf_bm=redacted; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=rfc-editor.org; Expires=Thu, 24 Dec 2026 01:41:27 GMT"
+        },
+        "body": "",
+        "body_encoding": "utf8"
+      }
+    },
+    {
+      "request": {
+        "method": "HEAD",
+        "url": "https://www.rfc-editor.org/info/rfc1035/"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "age": "204",
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cache-control": "public, max-age=600, stale-while-revalidate=600",
+          "cf-cache-status": "HIT",
+          "cf-ray": "a6ebbb6b7f75f97d-ORD",
+          "content-type": "text/html;charset=utf-8",
+          "date": "Thu, 24 Dec 2026 01:11:27 GMT",
+          "expires": "Thu, 24 Dec 2026 05:11:27 GMT",
+          "last-modified": "Thu, 24 Dec 2026 01:08:02 GMT",
+          "server": "cloudflare",
+          "set-cookie": "__cf_bm=redacted; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=rfc-editor.org; Expires=Thu, 24 Dec 2026 01:41:27 GMT"
+        },
+        "body": "",
+        "body_encoding": "utf8"
+      }
+    },
+    {
+      "request": {
+        "method": "HEAD",
+        "url": "https://www.rfc-editor.org/info/rfc1034/"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "age": "292",
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cache-control": "public, max-age=600, stale-while-revalidate=600",
+          "cf-cache-status": "HIT",
+          "cf-ray": "a6ebbb6b9e18a468-ORD",
+          "content-type": "text/html;charset=utf-8",
+          "date": "Thu, 24 Dec 2026 01:11:27 GMT",
+          "expires": "Thu, 24 Dec 2026 05:11:27 GMT",
+          "last-modified": "Thu, 24 Dec 2026 01:06:34 GMT",
+          "server": "cloudflare",
+          "set-cookie": "__cf_bm=redacted; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=rfc-editor.org; Expires=Thu, 24 Dec 2026 01:41:27 GMT"
+        },
+        "body": "",
+        "body_encoding": "utf8"
+      }
+    },
+    {
+      "request": {
+        "method": "HEAD",
+        "url": "https://www.rfc-editor.org/info/rfc1591/"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "age": "104",
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cache-control": "public, max-age=600, stale-while-revalidate=600",
+          "cf-cache-status": "HIT",
+          "cf-ray": "a6ebbb6c0bedbd06-ORD",
+          "content-type": "text/html;charset=utf-8",
+          "date": "Thu, 24 Dec 2026 01:11:27 GMT",
+          "expires": "Thu, 24 Dec 2026 05:11:27 GMT",
+          "last-modified": "Thu, 24 Dec 2026 01:09:42 GMT",
+          "server": "cloudflare",
+          "set-cookie": "__cf_bm=redacted; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=rfc-editor.org; Expires=Thu, 24 Dec 2026 01:41:27 GMT"
+        },
+        "body": "",
+        "body_encoding": "utf8"
+      }
+    }
+  ]
+}
