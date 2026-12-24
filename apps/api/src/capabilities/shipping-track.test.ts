@@ -112,8 +112,14 @@ describe("shipping-track", () => {
 
   it("points at one carrier with medium confidence when only its published format fits", async () => {
     expect((await track("1234567890")).best_match).toMatchObject({ code: "dhl", confidence: "medium" });
-    expect((await track("1234567890123")).best_match).toMatchObject({ code: "postnord", confidence: "medium" });
     expect((await track("TBA123456789012")).best_match).toMatchObject({ code: "amazon", confidence: "medium" });
+  });
+
+  it("picks no carrier for 13 plain digits, which have no published check digit", async () => {
+    const out = await track("1234567890123");
+    expect(summary(out)).toEqual({ postnord: "low", "dhl-paket": "low" });
+    expect(out.best_match).toBeNull();
+    expect(out.ambiguous).toBe(true);
   });
 
   it("does not read a TNT number as a confirmed postal number", async () => {

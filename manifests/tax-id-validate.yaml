@@ -22,6 +22,9 @@ output_schema:
   properties:
     valid:
       type: boolean
+    tax_id:
+      type: string
+      description: The number as it was sent, without spaces around it
     country_code:
       type: string
     format_name:
@@ -33,6 +36,11 @@ output_schema:
       description: Null for every format today, because check digits are not checked.
     normalized:
       type: string
+    suggestions:
+      type: array
+      items:
+        type: string
+      description: Only present when the number fits after its country prefix is added
 data_source: Strale tax ID validator (EU VAT format rules + national TIN standards)
 data_source_type: computed
 transparency_tag: algorithmic
@@ -64,6 +72,7 @@ test_fixtures:
     country_code: "SE"
 output_field_reliability:
   valid: guaranteed
+  tax_id: guaranteed
   country_code: guaranteed
   format_name: guaranteed
   checksum_valid: common

@@ -23,7 +23,7 @@ output_schema:
       type:
         - string
         - "null"
-      description: IANA time zone. Null when the country keeps more than one time; use timezones
+      description: IANA time zone. The zone in general use for China and Ukraine. Null for other countries that keep more than one time; use timezones
     utc_offset:
       type:
         - string
@@ -120,12 +120,12 @@ output_field_reliability:
   note: common
 limitations:
   - title: City lookup limited to major cities
-    text: City names cover about 60 major world cities, alone or with their own state, region or country. Other places are refused without charge
+    text: City names cover about 60 major world cities, alone or with their own state, region, country, postcode or street address. Other places are refused without charge
     category: coverage
     severity: info
     workaround: Send coordinates for any other place
   - title: Countries with more than one time
-    text: A country that keeps several times (US, Russia, Australia) returns every zone in timezones, and timezone and the other single-zone fields are null
+    text: A country that keeps several times (US, Russia, Australia) returns every zone in timezones, and timezone and the other single-zone fields are null. For China and Ukraine they show the zone in general use
     category: coverage
     severity: info
     workaround: Send a city or coordinates to get one zone

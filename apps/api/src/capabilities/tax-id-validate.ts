@@ -5,6 +5,10 @@ import { NORTHERN_IRELAND_VAT, TAX_FORMATS, withVatPrefix } from "../lib/tax-id-
 
 const FORMATS: typeof TAX_FORMATS = { ...TAX_FORMATS, XI: NORTHERN_IRELAND_VAT };
 
+// Where the hyphens stand tells these numbers from others of the same length:
+// 12-3456789 is an EIN, 123-45-6789 is grouped like a social security number.
+const GROUPING_MATTERS = new Set(["US", "CA", "KR"]);
+
 registerCapability("tax-id-validate", async (input: CapabilityInput) => {
   const taxId = ((input.tax_id as string) ?? (input.task as string) ?? "").trim();
   if (!taxId) throw inputRefusal("'tax_id' is required.", "tax_id", "Send 'tax_id' as the number is written, with or without its country prefix.");
@@ -40,7 +44,7 @@ registerCapability("tax-id-validate", async (input: CapabilityInput) => {
 
   // As written, then without the dots and hyphens some countries print, then
   // with the country prefix a national number leaves out.
-  const bare = compact.replace(/[.\-/]/g, "");
+  const bare = GROUPING_MATTERS.has(countryCode) ? compact : compact.replace(/[.\-/]/g, "");
   const prefixed = withVatPrefix(countryCode, bare);
   const fits = [compact, bare, prefixed].find((c) => c !== null && format.pattern.test(c));
   const normalized = fits ?? compact;

@@ -52,29 +52,29 @@ const LEADING_ZONE: Record<string, string> = {
 // legal time in all of China, and Kyiv time in Ukraine.
 const GENERAL_ZONE: Record<string, string> = { CN: "Asia/Shanghai", UA: "Europe/Kyiv" };
 
-// Major city → IANA zone, country, and the state or region people write after it.
+// Major city → IANA zone, country, and the state, region, district or airport people write next to it.
 const CITIES: Record<string, [zone: string, country: string, ...regions: string[]]> = {
-  "new york": ["America/New_York", "US", "ny", "new york"],
+  "new york": ["America/New_York", "US", "ny", "new york", "manhattan", "brooklyn", "queens", "bronx", "the bronx", "staten island", "jfk", "state"],
   "new york city": ["America/New_York", "US", "ny", "new york"],
-  "los angeles": ["America/Los_Angeles", "US", "ca", "california"],
-  "chicago": ["America/Chicago", "US", "il", "illinois"],
+  "los angeles": ["America/Los_Angeles", "US", "ca", "california", "hollywood", "lax"],
+  "chicago": ["America/Chicago", "US", "il", "illinois", "ohare", "o'hare", "midway"],
   "denver": ["America/Denver", "US", "co", "colorado"],
   "san francisco": ["America/Los_Angeles", "US", "ca", "california"],
   "seattle": ["America/Los_Angeles", "US", "wa", "washington"],
-  "miami": ["America/New_York", "US", "fl", "florida"],
+  "miami": ["America/New_York", "US", "fl", "florida", "beach"],
   "houston": ["America/Chicago", "US", "tx", "texas"],
-  "london": ["Europe/London", "GB", "england", "greater london", "heathrow"],
-  "paris": ["Europe/Paris", "FR", "ile de france"],
-  "berlin": ["Europe/Berlin", "DE"],
-  "madrid": ["Europe/Madrid", "ES", "comunidad de madrid", "community of madrid"],
-  "rome": ["Europe/Rome", "IT", "lazio"],
-  "amsterdam": ["Europe/Amsterdam", "NL", "north holland", "noord holland", "holland"],
+  "london": ["Europe/London", "GB", "england", "greater london", "heathrow", "gatwick", "stansted", "luton", "westminster"],
+  "paris": ["Europe/Paris", "FR", "ile de france", "charles de gaulle", "cdg", "orly", "la defense"],
+  "berlin": ["Europe/Berlin", "DE", "mitte", "brandenburg", "kreuzberg"],
+  "madrid": ["Europe/Madrid", "ES", "comunidad de madrid", "community of madrid", "barajas"],
+  "rome": ["Europe/Rome", "IT", "lazio", "fiumicino", "ciampino"],
+  "amsterdam": ["Europe/Amsterdam", "NL", "north holland", "noord holland", "holland", "schiphol"],
   "brussels": ["Europe/Brussels", "BE"],
   "vienna": ["Europe/Vienna", "AT"],
   "zurich": ["Europe/Zurich", "CH", "zh"],
-  "stockholm": ["Europe/Stockholm", "SE"],
+  "stockholm": ["Europe/Stockholm", "SE", "arlanda", "bromma"],
   "oslo": ["Europe/Oslo", "NO"],
-  "copenhagen": ["Europe/Copenhagen", "DK"],
+  "copenhagen": ["Europe/Copenhagen", "DK", "kastrup"],
   "helsinki": ["Europe/Helsinki", "FI"],
   "dublin": ["Europe/Dublin", "IE", "county dublin", "co dublin", "leinster"],
   "lisbon": ["Europe/Lisbon", "PT"],
@@ -86,21 +86,22 @@ const CITIES: Record<string, [zone: string, country: string, ...regions: string[
   "istanbul": ["Europe/Istanbul", "TR"],
   "moscow": ["Europe/Moscow", "RU"],
   "kyiv": ["Europe/Kyiv", "UA"],
-  "tokyo": ["Asia/Tokyo", "JP"],
+  "tokyo": ["Asia/Tokyo", "JP", "shibuya", "shinjuku", "haneda", "narita"],
   "seoul": ["Asia/Seoul", "KR", "korea"],
   "beijing": ["Asia/Shanghai", "CN"],
-  "shanghai": ["Asia/Shanghai", "CN"],
-  "hong kong": ["Asia/Hong_Kong", "HK", "sar", "china"],
-  "singapore": ["Asia/Singapore", "SG"],
+  "shanghai": ["Asia/Shanghai", "CN", "pudong"],
+  "hong kong": ["Asia/Hong_Kong", "HK", "sar", "china", "kowloon", "island"],
+  "singapore": ["Asia/Singapore", "SG", "changi"],
   "mumbai": ["Asia/Kolkata", "IN", "mh", "maharashtra"],
-  "delhi": ["Asia/Kolkata", "IN"],
-  "new delhi": ["Asia/Kolkata", "IN"],
+  "delhi": ["Asia/Kolkata", "IN", "ncr"],
+  "new delhi": ["Asia/Kolkata", "IN", "ncr"],
+  "old delhi": ["Asia/Kolkata", "IN"],
   "bangalore": ["Asia/Kolkata", "IN", "ka", "karnataka"],
-  "dubai": ["Asia/Dubai", "AE"],
+  "dubai": ["Asia/Dubai", "AE", "marina"],
   "sydney": ["Australia/Sydney", "AU", "nsw", "new south wales"],
   "melbourne": ["Australia/Melbourne", "AU", "vic", "victoria"],
   "auckland": ["Pacific/Auckland", "NZ"],
-  "toronto": ["America/Toronto", "CA", "on", "ontario"],
+  "toronto": ["America/Toronto", "CA", "on", "ontario", "gta", "pearson"],
   "vancouver": ["America/Vancouver", "CA", "bc", "british columbia"],
   "sao paulo": ["America/Sao_Paulo", "BR", "sp", "sao paulo"],
   "mexico city": ["America/Mexico_City", "MX", "cdmx"],
@@ -117,11 +118,49 @@ const CITIES: Record<string, [zone: string, country: string, ...regions: string[
 };
 const CITY_NAMES = Object.keys(CITIES).sort((x, y) => y.length - x.length);
 
+// How the postcodes of the listed cities start. They only confirm a city already
+// named: another code, as in "Paris 75460" (Texas), is refused, so a gap here
+// costs an answer and never gives a wrong one. Hyphens are read as spaces.
+const US_POSTCODES: Record<string, string> = {
+  "new york": "1[01]", "new york city": "1[01]", "los angeles": "9[01]", "chicago": "60", "denver": "80",
+  "san francisco": "94", "seattle": "98", "miami": "33", "houston": "77",
+};
+const POSTCODES: Record<string, RegExp> = {
+  ...Object.fromEntries(Object.entries(US_POSTCODES).map(([city, start]) => [city, new RegExp(`^${start}\\d{3}( \\d{4})?$`)])),
+  // A British code ends in a digit and two letters; London, Ontario has N6A 3K7.
+  "london": /^(e|ec|n|nw|se|sw|w|wc)\d[a-z\d]? ?\d[a-z]{2}$|^(e|ec|n|nw|se|sw|w|wc)\d{1,2}$|^(sw1|w1|ec[1-4]|wc[12])[a-z]$/,
+  // Berlin, New York has 12022.
+  "paris": /^75[01]\d{2}$/, "berlin": /^(?!12022)1[0-4]\d{3}$/, "madrid": /^28\d{3}$/, "rome": /^00\d{3}$/,
+  "amsterdam": /^1[01]\d{2}( ?[a-z]{2})?$/, "brussels": /^1\d{3}$/, "vienna": /^1\d{3}$/, "zurich": /^80\d{2}$/,
+  "stockholm": /^1[0-2]\d ?\d{2}$/, "oslo": /^[01]\d{3}$/, "copenhagen": /^[12]\d{3}$/, "helsinki": /^00\d{3}$/,
+  "dublin": /^(\d|1\d|2[0-4]|6w)$|^d(0\d|1\d|2[0-4]|6w)( ?[a-z\d]{4})?$/, "lisbon": /^1\d{3}( ?\d{3})?$/,
+  "prague": /^1\d{2} ?\d{2}$/, "warsaw": /^0\d ?\d{3}$/, "budapest": /^1\d{3}$/, "bucharest": /^0\d{5}$/,
+  "athens": /^1[01]\d ?\d{2}$/, "istanbul": /^34\d{3}$/, "moscow": /^1\d{5}$/, "kyiv": /^0\d{4}$/,
+  "tokyo": /^1\d{2} ?\d{4}$/, "seoul": /^0\d{4}$/, "beijing": /^10\d{4}$/, "shanghai": /^20\d{4}$/, "singapore": /^\d{6}$/,
+  "mumbai": /^400 ?\d{3}$/, "delhi": /^110 ?\d{3}$/, "new delhi": /^110 ?\d{3}$/, "old delhi": /^110 ?\d{3}$/, "bangalore": /^560 ?\d{3}$/,
+  "bangkok": /^10\d{3}$/, "kuala lumpur": /^5\d{4}$/, "jakarta": /^1\d{4}$/, "taipei": /^1\d{2}(\d{2,3})?$/, "manila": /^1\d{3}$/,
+  "sydney": /^2\d{3}$/, "melbourne": /^3\d{3}$/, "auckland": /^[012]\d{3}$/,
+  "toronto": /^m\d[a-z]( ?\d[a-z]\d)?$/, "vancouver": /^v[56][a-z]( ?\d[a-z]\d)?$/,
+  "sao paulo": /^0[1-8]\d{3} ?\d{3}$/, "mexico city": /^(0\d|1[0-6])\d{3}$/,
+  "cairo": /^11\d{3}$/, "nairobi": /^00\d{3}$/, "cape town": /^[78]\d{3}$/, "johannesburg": /^2\d{3}$/,
+};
+
+// States and provinces that hold a namesake of a listed city: "Texas, Paris" is not the Paris in the table.
+const NAMESAKE_STATES = new Set((
+  "alabama,alaska,arizona,arkansas,california,colorado,connecticut,delaware,florida,georgia,hawaii,idaho,illinois,indiana,iowa,kansas,"
+  + "kentucky,louisiana,maine,maryland,massachusetts,michigan,minnesota,mississippi,missouri,montana,nebraska,nevada,new hampshire,"
+  + "new jersey,new mexico,north carolina,north dakota,ohio,oklahoma,oregon,pennsylvania,rhode island,south carolina,south dakota,"
+  + "tennessee,texas,utah,vermont,virginia,washington,west virginia,wisconsin,wyoming,"
+  + "alberta,british columbia,manitoba,new brunswick,newfoundland,nova scotia,ontario,quebec,saskatchewan"
+).split(","));
+
 // Words around a place in a question: "What is the current time in Greater London right now?"
-const WORDS_BEFORE = new Set("what what's whats is it the a current currently local time timezone zone now in at of for to greater central downtown metro city".split(" "));
-const WORDS_AFTER = new Set("now right today tomorrow tonight please currently time timezone zone local area airport station is it".split(" "));
+const WORDS_BEFORE = new Set("what what's whats which is it the a current currently local time timezone zone now in at of for to greater central downtown metro city".split(" "));
+const WORDS_AFTER = new Set("now right today tomorrow tonight please currently time timezone zone local area airport station is it centre center cbd international".split(" "));
 // English words that are also country codes: "what time is it for me" does not ask about Montenegro.
 const NOT_A_CODE = new Set("am as at be by do in is it me my no so to".split(" "));
+// Country codes that are also US states, or Los Angeles. On its own "LA" is the code of Laos, but "time in LA" is not about Laos.
+const ALSO_US_STATE = new Set("al ar az ca co de ga id il in ky la ma md me mn mo ms mt nc ne pa sc sd tn va".split(" "));
 
 // Long names people write that neither the ISO table nor Node.js lists.
 const LONG_NAMES: Record<string, string> = {
@@ -159,6 +198,8 @@ let countryByEnglishName: Map<string, string> | undefined;
 
 function countryCode(text: string): string | null {
   const name = fold(text);
+  // Estonia's three-letter code is also Eastern Standard Time, so it names neither.
+  if (name === "est") return null;
   const extra = Object.entries(EXTRA_COUNTRIES).find(([code, country]) => name === code.toLowerCase() || name === fold(country.name));
   // The names Node.js itself uses, for spellings ISO does not list ("St. Lucia").
   countryByEnglishName ??= new Map(ALL_ISO_IDENTIFIERS.map(({ alpha_2 }) => [fold(englishNames.of(alpha_2) ?? alpha_2), alpha_2]));
@@ -169,27 +210,42 @@ const COORDINATES = /^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/;
 
 interface Resolved { zones: string[]; country: string | null }
 
-/** Whether the words after a city name its own country, once or twice ("Great Britain, UK"). */
-function isCountry(text: string, country: string): boolean {
-  const words = text.replace(/^the /, "").split(" ");
-  return words.some((_, i) => {
-    const rest = words.slice(i + 1).join(" ");
-    return countryCode(words.slice(0, i + 1).join(" ")) === country && (!rest || isCountry(rest, country));
-  });
+/** A listed city with nothing but its own region, postcode or country around it. */
+function cityIn(text: string): { name: string; zone: string; country: string } | null {
+  for (const name of CITY_NAMES) {
+    const at = ` ${text} `.indexOf(` ${name} `);
+    if (at < 0) continue;
+    const [zone, country, ...regions] = CITIES[name];
+    const belongs = (rest: string): boolean => {
+      const words = rest.split(" ");
+      return !rest || words.some((_, i) => {
+        const part = words.slice(0, i + 1).join(" ").replace(/^the /, "");
+        const known = part === "city" || regions.includes(part) || POSTCODES[name]?.test(part) || countryCode(part) === country;
+        return known && belongs(words.slice(i + 1).join(" "));
+      });
+    };
+    // "London, Ontario" is not the London in the table.
+    if (belongs(text.slice(0, at).trim()) && belongs(text.slice(at + name.length).trim())) return { name, zone, country };
+  }
+  return null;
 }
 
-/** A listed city, alone or with its own state, region or country after it. */
+/** Whether a part of an address before the city names another place: "Tokyo, London", "Texas, Paris". */
+function namesAnotherPlace(part: string, city: { zone: string; country: string }): boolean {
+  const country = countryCode(part);
+  if (country ? country !== city.country : NAMESAKE_STATES.has(part) && !["US", "CA"].includes(city.country)) return true;
+  return CITY_NAMES.some((name) => ` ${part}`.endsWith(` ${name}`) && CITIES[name][0] !== city.zone);
+}
+
+/** A listed city, alone, with its own surroundings, or last in an address ("10 Downing Street, London"). */
 function resolveCity(query: string): Resolved | null {
-  const text = fold(query.replace(/\./g, "").replace(/[-,;()]/g, " "));
-  const city = CITY_NAMES.find((name) => text === name || text.startsWith(`${name} `));
-  if (!city) return null;
-  const [zone, country, ...regions] = CITIES[city];
-  let rest = text.slice(city.length).replace(/^ city\b/, "").trim();
-  const region = regions.find((name) => rest === name || rest.startsWith(`${name} `));
-  if (region) rest = rest.slice(region.length).trim();
-  if (region && country === "US") rest = rest.replace(/^\d{5}\b/, "").trim();
-  // "London, Ontario" is not the London in the table.
-  return !rest || isCountry(rest, country) ? { zones: [zone], country } : null;
+  if (query.length > 200) return null;
+  const parts = query.replace(/\./g, "").split(",").map((part) => fold(part.replace(/[-;()]/g, " ")));
+  for (let i = 0; i < parts.length; i++) {
+    const city = cityIn(parts.slice(i).join(" ").trim());
+    if (city) return parts.slice(0, i).some((part) => namesAnotherPlace(part, city)) ? null : { zones: [city.zone], country: city.country };
+  }
+  return null;
 }
 
 function resolve(query: string): Resolved | null {
@@ -220,10 +276,13 @@ function resolve(query: string): Resolved | null {
 /** The place inside a question or a longer phrase: "time in Tokyo right now?" gives "Tokyo". */
 function placeIn(query: string): string {
   const words = query.replace(/[?!.\s]+$/, "").split(/\s+/);
-  while (words.length > 1 && WORDS_BEFORE.has(words[0].toLowerCase())) words.shift();
+  const before: string[] = [];
+  while (words.length > 1 && WORDS_BEFORE.has(words[0].toLowerCase().replace(/:$/, ""))) before.push(words.shift()!.toLowerCase());
+  // "What timezone is Sydney in?", but not "Vienna, IN" or "time in Vienna in".
+  if (words.length > 1 && words.at(-1) === "in" && before.includes("is") && !before.includes("in") && !words.at(-2)!.endsWith(",")) words.pop();
   while (words.length > 1 && WORDS_AFTER.has(words.at(-1)!.toLowerCase())) words.pop();
   const place = words.join(" ").replace(/,$/, "");
-  return NOT_A_CODE.has(place) ? "" : place;
+  return NOT_A_CODE.has(place) || ALSO_US_STATE.has(place.toLowerCase()) ? "" : place;
 }
 
 /** Minutes ahead of UTC in a zone at each of the given moments. */
@@ -300,9 +359,9 @@ registerCapability("timezone-lookup", async (input: CapabilityInput) => {
   const timezones = described.map((d) => d.zone);
   const sameTime = new Set(described.map((d) => d.clock)).size === 1;
   const general = found.country ? GENERAL_ZONE[found.country] : undefined;
-  const single = sameTime
-    ? timezones[0]
-    : { timezone: null, utc_offset: null, utc_offset_hours: null, is_dst: null, current_local_time: null, abbreviation: null };
+  // The single fields hold the one time a country keeps, or the one in general use.
+  const single = (sameTime ? timezones[0] : timezones.find((z) => z.timezone === general))
+    ?? { timezone: null, utc_offset: null, utc_offset_hours: null, is_dst: null, current_local_time: null, abbreviation: null };
 
   return {
     output: {
@@ -313,7 +372,7 @@ registerCapability("timezone-lookup", async (input: CapabilityInput) => {
       timezones,
       note: sameTime
         ? null
-        : `This country has more than one time. Every zone is in timezones; send a city or coordinates to get one.${general ? ` The one in general use is ${general}.` : ""}`,
+        : `This country has more than one time. Every zone is in timezones; send a city or coordinates to get one.${general ? ` The one in general use is ${general}, and the single fields show it.` : ""}`,
     },
     provenance: { source: "iana-tz-database", fetched_at: now.toISOString() },
   };

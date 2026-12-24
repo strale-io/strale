@@ -1,5 +1,7 @@
 /** Reference tables behind the small format tools, checked against their published source. */
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import yaml from "js-yaml";
 import { getExecutor } from "./index.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { ALL_ISO_IDENTIFIERS } from "./lib/iso-3166.js";
@@ -12,9 +14,43 @@ import "./tax-id-validate.js";
 import "./sec-filing-events.js";
 import "./credit-score-band.js";
 import "./vat-format-validate.js";
+import "./shipping-track.js";
+import "./timezone-lookup.js";
+import "./company-id-detect.js";
 
 const run = async (slug: string, input: Record<string, unknown>) =>
   (await getExecutor(slug)!(input)).output as Record<string, any>;
+
+describe("manifests", () => {
+  const mt = "{1:F01BCITITMMAXXX0012000123}{2:I103VBOEATWWXXXXN}{4:\n:20:1\n:32A:010605GBP45000,\n-}";
+  it.each<[string, Record<string, unknown>[]]>([
+    ["shipping-track", [{ tracking_number: "RR473124829SE" }, { tracking_number: "123456789" }]],
+    ["timezone-lookup", [{ query: "SE" }, { query: "US" }, { query: "CN" }]],
+    ["company-id-detect", [{ id: "559395-7979" }, { id: "24256790" }]],
+    ["swift-message-parse", [{ message: mt }, { message: "{4:\n:20:1\n-}" }]],
+    ["swift-validate", [{ swift: "DEUTDEFF500" }, { swift: "BANKZZ22" }, { swift: "X" }]],
+    ["tax-id-validate", [{ tax_id: "SE556703748501" }, { tax_id: "556703748501", country_code: "SE" }, { tax_id: "SE1" }]],
+    ["credit-score-band", [{ score: 720 }, { score: 700, system: "experian" }]],
+    ["vat-format-validate", [{ vat_number: "SE556703748501" }, { vat_number: "SE1" }, { vat_number: "123" }]],
+  ])("declares every field %s returns, with a level and the right type", async (slug, inputs) => {
+    const manifest = yaml.load(readFileSync(new URL(`../../../../manifests/${slug}.yaml`, import.meta.url), "utf8")) as {
+      output_schema: { properties: Record<string, { type: string | string[] }> }; output_field_reliability: Record<string, string>;
+    };
+    const { properties } = manifest.output_schema;
+    const levels = manifest.output_field_reliability;
+    expect(Object.keys(levels).sort()).toEqual(Object.keys(properties).sort());
+    for (const input of inputs) {
+      const out = Object.entries(await run(slug, input)).filter(([, value]) => value !== undefined);
+      for (const [field, value] of out) {
+        const kind = value === null ? "null" : Array.isArray(value) ? "array" : typeof value;
+        const types = [properties[field]?.type ?? []].flat().map((type) => (type === "integer" ? "number" : type));
+        expect(types, `${field} for ${JSON.stringify(input)}`).toContain(kind);
+      }
+      const missing = Object.keys(levels).filter((field) => levels[field] === "guaranteed" && !out.some(([name]) => name === field));
+      expect(missing, JSON.stringify(input)).toEqual([]);
+    }
+  });
+});
 
 describe("swift-validate", () => {
   it("accepts a BIC from every ISO country, and from Kosovo", async () => {
@@ -70,6 +106,15 @@ describe("tax-id-validate", () => {
   });
   it.each([["12.ABC.345/01DE-3A", "BR"], ["XI12345", "XI"], ["T08GB001A", "SG"]])("rejects %s (%s)", async (tax_id, country_code) => {
     expect((await run("tax-id-validate", { tax_id, country_code })).valid).toBe(false);
+  });
+  it.each([
+    // Grouped like a social security number, by month and day, or in places no register uses.
+    ["123-45-6789", "US"], ["12/34/56789", "US"], ["12.3456789", "US"], ["12-34-567890", "KR"], ["123/45/67890", "KR"], ["123-456-789", "CA"],
+  ])("does not regroup %s (%s) into a valid number", async (tax_id, country_code) => {
+    expect((await run("tax-id-validate", { tax_id, country_code })).valid).toBe(false);
+  });
+  it.each([["12-3456789", "US"], ["123456789", "US"], ["123-45-67890", "KR"], ["1234567890", "KR"], ["123456789 RT 0001", "CA"]])("still accepts %s (%s)", async (tax_id, country_code) => {
+    expect((await run("tax-id-validate", { tax_id, country_code })).valid).toBe(true);
   });
   // The shortest form each country has, without its VAT prefix.
   const SHORTEST: Record<string, string> = {

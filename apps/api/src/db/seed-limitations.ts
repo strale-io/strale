@@ -1523,7 +1523,7 @@ export const LIMITATIONS: LimitationDef[] = [
   { capabilitySlug: "company-id-detect", category: "accuracy", severity: "info",
     title: "Ambiguous IDs matching multiple country formats may return multiple candidates requiring manual disambiguation",
     limitationText: "Detection goes by format alone and does not check that the number exists. Many countries use plain numbers of the same length, so every covered country that fits is returned and best_match is null when several fit equally well",
-    workaround: "Provide the expected country or ID type to disambiguate when the input matches multiple format patterns" },
+    workaround: "When several countries fit, use the country you know the company is registered in to pick from all_matches" },
 
   // ── cron-explain ──
   { capabilitySlug: "cron-explain", category: "coverage", severity: "info",

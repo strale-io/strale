@@ -30,6 +30,13 @@ output_schema:
       type: string
     universal_risk_level:
       type: string
+    typical_characteristics:
+      type: string
+    next_band_name:
+      type:
+        - string
+        - "null"
+      description: Null in the top band.
     percentile_estimate:
       type:
         - string

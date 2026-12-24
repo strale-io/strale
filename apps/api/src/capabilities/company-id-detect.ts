@@ -12,7 +12,9 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 //   URI Customer Guide, page 7, plus RS (registered societies) and OE (overseas
 //   entities), which came later.
 // - LEI: the last two characters are ISO 7064 MOD 97-10 check digits (ISO 17442).
-// The other rows were not checked again on that date.
+// The other rows were not checked again on that date. Ten digits starting with
+// 0 read as a Polish KRS number, which counts up from 1 and is padded with
+// zeros; ten starting with another digit read as a Swedish one.
 export const COMPANY_ID_PATTERNS_CHECKED_ON = "2026-12-24";
 
 interface IdPattern {
@@ -38,7 +40,7 @@ function leiCheckDigitsValid(lei: string): boolean {
 const PATTERNS: IdPattern[] = [
   // Nordic
   { country: "Sweden", countryCode: "SE", type: "org_number", regex: /^\d{6}-\d{4}$/, description: "Swedish organization number", example: "556703-7485", confidence: "high" },
-  { country: "Sweden", countryCode: "SE", type: "org_number", regex: /^\d{10}$/, description: "Swedish organization number", example: "556703-7485", confidence: "medium" },
+  { country: "Sweden", countryCode: "SE", type: "org_number", regex: /^[1-9]\d{9}$/, description: "Swedish organization number", example: "556703-7485", confidence: "medium" },
   { country: "Norway", countryCode: "NO", type: "org_number", regex: /^\d{9}$/, description: "Norwegian organization number", example: "923609016", confidence: "medium" },
   { country: "Denmark", countryCode: "DK", type: "cvr_number", regex: /^\d{8}$/, description: "Danish CVR number", example: "24256790", confidence: "medium" },
   { country: "Finland", countryCode: "FI", type: "business_id", regex: /^\d{7}-\d$/, description: "Finnish Business ID (Y-tunnus)", example: "0112038-9", confidence: "high" },
@@ -64,7 +66,7 @@ const PATTERNS: IdPattern[] = [
   { country: "Portugal", countryCode: "PT", type: "nipc", regex: /^\d{9}$/, description: "Portuguese NIPC", example: "500299698", confidence: "medium" },
 
   // Eastern Europe
-  { country: "Poland", countryCode: "PL", type: "krs", regex: /^\d{10}$/, description: "Polish KRS number", example: "0000019193", confidence: "medium" },
+  { country: "Poland", countryCode: "PL", type: "krs", regex: /^0\d{9}$/, description: "Polish KRS number", example: "0000019193", confidence: "medium" },
   { country: "Poland", countryCode: "PL", type: "nip", regex: /^\d{10}$/, description: "Polish NIP (tax ID)", example: "5260250995", confidence: "low" },
   { country: "Estonia", countryCode: "EE", type: "registry_code", regex: /^\d{8}$/, description: "Estonian registry code", example: "10421629", confidence: "medium" },
   { country: "Latvia", countryCode: "LV", type: "reg_number", regex: /^\d{11}$/, description: "Latvian registration number", example: "40003000642", confidence: "medium" },
@@ -100,7 +102,7 @@ registerCapability("company-id-detect", async (input: CapabilityInput) => {
     throw inputRefusal(
       "'id' must be in one of the company number formats this tool knows. No country or number type was found for this one.",
       "id",
-      "Send 'id' as it is written in the company register, without a country prefix. Formats for about 20 countries, LEI and D-U-N-S are covered.",
+      "Send 'id' as it is written in the company register, without a country prefix. Formats for 19 countries, LEI and D-U-N-S are covered.",
     );
   }
 

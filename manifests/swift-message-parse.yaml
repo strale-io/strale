@@ -42,6 +42,11 @@ output_schema:
     message_type:
       type: string
       description: MT number, or "unknown" when the message has no block 2
+    message_description:
+      type:
+        - string
+        - "null"
+      description: Null for a message type without a name in this tool
     direction:
       type:
         - string
@@ -74,8 +79,53 @@ output_schema:
       type:
         - string
         - "null"
+    reference:
+      type:
+        - string
+        - "null"
+      description: Field 20
+    beneficiary:
+      type:
+        - string
+        - "null"
+      description: Field 59, 59A or 59F
+    ordering_customer:
+      type:
+        - string
+        - "null"
+      description: Field 50K, 50A or 50F
+    remittance_info:
+      type:
+        - string
+        - "null"
+      description: Field 70
+    charges:
+      type:
+        - string
+        - "null"
+      description: Field 71A
     fields:
       type: array
+    raw_blocks:
+      type: object
+      description: The text of blocks 1 to 4 as sent. A block that is missing is null
+      properties:
+        block1:
+          type:
+            - string
+            - "null"
+        block2:
+          type:
+            - string
+            - "null"
+        block3:
+          type:
+            - string
+            - "null"
+        block4:
+          type:
+            - string
+            - "null"
 data_source: Algorithmic (SWIFT MT message parsing, ISO 15022)
 data_source_type: computed
 transparency_tag: algorithmic
@@ -132,6 +182,8 @@ test_fixtures:
 output_field_reliability:
   message_type: guaranteed
   fields: guaranteed
+  raw_blocks: guaranteed
+  message_description: common
   direction: common
   sender_bic: common
   receiver_bic: common
@@ -139,6 +191,11 @@ output_field_reliability:
   amount: common
   currency: common
   value_date: common
+  reference: common
+  beneficiary: common
+  ordering_customer: common
+  remittance_info: common
+  charges: common
 limitations:
   - title: MX and ISO 20022 messages are not supported
     text: Parses MT message formats (MT103, MT202, etc.) — MX/ISO 20022 XML messages are not supported

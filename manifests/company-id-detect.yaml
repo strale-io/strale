@@ -60,7 +60,7 @@ output_schema:
         - "null"
     all_matches:
       type: array
-data_source: Algorithmic (pattern matching for org number formats across 20+ countries)
+data_source: Algorithmic (pattern matching for org number formats across 19 countries, LEI and D-U-N-S)
 data_source_type: computed
 transparency_tag: algorithmic
 freshness_category: computed
@@ -108,7 +108,7 @@ limitations:
       same length, so every covered country that fits is returned and best_match is null when several fit equally well
     category: accuracy
     severity: info
-    workaround: Provide the expected country or ID type to disambiguate when the input matches multiple format patterns
+    workaround: When several countries fit, use the country you know the company is registered in to pick from all_matches
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

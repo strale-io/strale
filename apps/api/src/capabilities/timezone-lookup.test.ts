@@ -104,6 +104,43 @@ describe("timezone-lookup", () => {
     }
   });
 
+  it("accepts a listed city with its postcode, district or street address", async () => {
+    const same: Record<string, string[]> = {
+      "Europe/London": ["London EC1A 1BB", "10 Downing Street, London", "10 Downing Street, London SW1A 2AA, UK", "Heathrow, London", "Heathrow London", "What time is it in Heathrow, London?"],
+      "Europe/Paris": ["Paris 75001", "75001 Paris", "5 Rue de Rivoli, 75001 Paris, France"],
+      "Europe/Berlin": ["Berlin Mitte", "10115 Berlin", "Berlin 10115, Germany"],
+      "Europe/Stockholm": ["Stockholm Arlanda", "Stockholm Arlanda Airport", "111 20 Stockholm"],
+      "Europe/Dublin": ["Dublin 4", "Dublin D02 X285"],
+      "America/New_York": ["Manhattan, New York", "Brooklyn, New York", "New York 10001", "350 5th Ave, New York, NY 10118, USA", "what time zone is New York in?", "Time zone: New York", "New York State"],
+      "America/Chicago": ["Which time zone is Chicago in?", "Chicago O'Hare International Airport"],
+      "America/Los_Angeles": ["Los Angeles, CA 90210"],
+      "Australia/Sydney": ["Sydney NSW 2000", "What timezone is Sydney, Australia in?"],
+      "Asia/Kolkata": ["Old Delhi", "Delhi NCR", "New Delhi 110001"],
+    };
+    for (const [zone, queries] of Object.entries(same)) {
+      for (const query of queries) expect((await lookup(query).catch(() => null))?.timezone, query).toBe(zone);
+    }
+  });
+
+  it("refuses a city whose postcode or address points elsewhere", async () => {
+    for (const query of [
+      "Paris 75460", "Dublin 43017", "London N6A 3K7", "Berlin 12022", "Vancouver WA 98660", "Main Street, Paris, Kentucky", "Heathrow, London, Ontario",
+      "Texas, Paris", "Ontario, London", "Georgia, London", "Tokyo, London", "9am Paris, London", "London, England, Ontario",
+      "Rome, IN", "what time is it in Vienna, IN", "what timezone is Rome, IN", "what timezone is Rome, in", "what time is it in vienna in",
+    ]) await expect(lookup(query), query).rejects.toSatisfy(isCapabilityRefusal);
+    await expect(lookup("London, ".repeat(5000)), "very long").rejects.toSatisfy(isCapabilityRefusal);
+  });
+
+  it("does not take a US state or a time zone for the country with the same code", async () => {
+    // Alone, a two-letter code is a country. In a phrase, LA is hardly Laos and GA hardly Gabon.
+    expect((await lookup("LA")).country_code).toBe("LA");
+    for (const query of ["Downtown LA", "What time is it in LA?", "time in GA", "current time in CA", "EST", "time in EST"]) {
+      await expect(lookup(query), query).rejects.toSatisfy(isCapabilityRefusal);
+    }
+    expect((await lookup("What time is it in SE?")).country_code).toBe("SE");
+    expect((await lookup("Estonia")).country_code).toBe("EE");
+  });
+
   it("does not call a clock summer time when it will not go back", async () => {
     at("2026-12-24T12:00:00Z");
     // tzdata 2026e: these zones keep their 2026 summer clock for good.
@@ -118,10 +155,13 @@ describe("timezone-lookup", () => {
     expect(await lookup("New York")).toMatchObject({ is_dst: true, abbreviation: "EDT" });
   });
 
-  it("names the zone in general use in China and Ukraine, and keeps the others", async () => {
-    for (const [code, zone] of [["CN", "Asia/Shanghai"], ["UA", "Europe/Kyiv"]]) {
+  it("gives the zone in general use for China and Ukraine, and keeps the others", async () => {
+    at("2026-12-24T12:00:00Z");
+    for (const [code, zone, utc_offset_hours] of [["CN", "Asia/Shanghai", 8], ["UA", "Europe/Kyiv", 2]] as const) {
       const out = await lookup(code);
-      expect(out.note).toContain(`The one in general use is ${zone}.`);
+      expect(out, code).toMatchObject({ timezone: zone, utc_offset: `UTC+${utc_offset_hours}`, utc_offset_hours, is_dst: false, country_code: code });
+      expect(out.current_local_time, code).toContain("12/24/2026");
+      expect(out.note).toContain(`The one in general use is ${zone}`);
       expect(out.timezones.length).toBeGreaterThan(1);
     }
   });

@@ -22,9 +22,24 @@ describe("company-id-detect", () => {
     }
   });
 
-  it("returns every country for ten plain digits and picks none", async () => {
+  it("reads ten plain digits as Swedish, unless they start with the zeros of a Polish KRS number", async () => {
+    for (const id of ["5567037485", "5593957979", "9696000000"]) {
+      const out = await detect(id);
+      expect(out.best_match, id).toMatchObject({ country_code: "SE", id_type: "org_number", confidence: "medium" });
+      expect(out.ambiguous, id).toBe(false);
+      // The Polish tax number has ten digits too, so it stays in the list.
+      expect(out.all_matches.map((m) => m.id_type), id).toEqual(["org_number", "nip"]);
+    }
+    const krs = await detect("0000019193");
+    expect(krs.all_matches.find((m) => m.id_type === "krs")).toMatchObject({ country_code: "PL", confidence: "medium" });
+    expect(countries(krs)).not.toContain("SE");
+  });
+
+  it("returns every country that fits ten plain digits and picks none of two", async () => {
     const out = await detect("0404616494");
-    expect(countries(out)).toEqual(["BE", "PL", "SE"]);
+    expect(countries(out)).toEqual(["BE", "PL"]);
+    expect(countries(await detect("1000123456"))).toEqual(["BE", "PL", "SE"]);
+    expect((await detect("1000123456")).best_match).toBeNull();
     expect(out.best_match).toBeNull();
     expect(out.ambiguous).toBe(true);
   });
