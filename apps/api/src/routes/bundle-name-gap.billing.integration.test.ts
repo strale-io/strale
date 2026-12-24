@@ -7,7 +7,7 @@
  * Real routes, the production steps and a real database. Every tool is a stub
  * that fails unless a test gives it an answer, and so is the facilitator.
  */
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -39,12 +39,20 @@ vi.mock("../lib/x402-gateway.js", async (importOriginal) => ({
   settleX402Payment: settleSpy,
 }));
 
+const modelReply = vi.hoisted(() => vi.fn());
+vi.mock("@anthropic-ai/sdk", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@anthropic-ai/sdk")>()),
+  default: class { messages = { create: modelReply }; },
+}));
+
 const START = 1000;
 const NO_NAME = "No name was found for the number that was sent, so nothing was screened or looked up";
 const SKIPPED = { skipped: true, reason: NO_NAME, no_name: true };
 const NARRATIVE = "risk-narrative-generate";
 const NAME_CHECKS = ["lei-lookup", "gleif-l2-ubo-lookup", "sanctions-check", "adverse-media-check"];
 const CLEAN = { is_sanctioned: false };
+/** Runs the real summary tool, with a stubbed model. */
+const REAL = {};
 const TYPES = ["kyb-essentials", "kyb-complete", "invoice-verify"] as const;
 
 /** The registers that take a name or a number in one field, with a number as customers write it. */
@@ -52,6 +60,10 @@ const REGISTERS: Record<string, string> = {
   de: "HRB 12345 B", at: "FN 93363 z", ie: "249885", es: "A15075062", ch: "CHE-123.456.789",
   us: "12-3456789", ca: "123456789RC0001", sg: "197200078R",
 };
+
+/** What a register answers when it finds the company. Singapore's tool names it in other fields until PR 1319 is in. */
+const FOUND: Record<string, Record<string, unknown>> = { sg: { uen: "197200078R", entity_name: "Example Trading Ltd", legal_name: "Example Trading Ltd" } };
+const recordOf = (country: string) => FOUND[country] ?? { company_name: "Example Trading Ltd" };
 
 const BUILT = buildAllKybSolutions();
 type Product = Pick<(typeof SOLUTIONS)[number], keyof (typeof BUILT)[number] & keyof (typeof SOLUTIONS)[number]>;
@@ -88,11 +100,14 @@ describeMaybe("a bundle whose register gives no name", () => {
   beforeAll(async () => {
     client = postgres(DATABASE_URL_TEST!, { max: 4 });
     db = drizzle(client);
-    const { registerCapability } = await import("../capabilities/index.js");
+    const { getDirectExecutor, registerCapability } = await import("../capabilities/index.js");
+    await import("../capabilities/risk-narrative-generate.js");
+    const realNarrative = getDirectExecutor(NARRATIVE)!;
     const slugs = TYPES.flatMap((type) => Object.keys(REGISTERS).flatMap((country) => productOf(type, country).steps.map((step) => step.capabilitySlug)));
     for (const slug of new Set([...slugs, ...HIRING.steps.map((step) => step.capabilitySlug)])) {
       registerCapability(slug, async (input) => {
         (calls[slug] ??= []).push({ ...input });
+        if (answers[slug] === REAL) return realNarrative(input);
         if (!answers[slug]) throw new Error(failure);
         return { output: answers[slug], provenance: { source: "test", fetched_at: new Date().toISOString() } };
       });
@@ -216,9 +231,15 @@ describeMaybe("a bundle whose register gives no name", () => {
       expect(settleSpy).toHaveBeenCalledTimes(1);
     }, 60_000);
 
-    it("the register's name is screened as before, without a remark", async () => {
+    if (country === "sg") it("a name in other fields of the register's answer is not found yet, so the number is not screened", async () => {
       const product = productOf("kyb-essentials", country);
-      await seed(product, { [registerOf(product)]: { company_name: "Example Trading Ltd" }, "sanctions-check": CLEAN, "lei-lookup": CLEAN });
+      await seed(product, { [registerOf(product)]: recordOf(country), "sanctions-check": CLEAN, "lei-lookup": CLEAN });
+      nothingScreened(product, (await byWallet({ company_name: number })).result.steps);
+    }, 60_000);
+
+    else it("the register's name is screened as before, without a remark", async () => {
+      const product = productOf("kyb-essentials", country);
+      await seed(product, { [registerOf(product)]: recordOf(country), "sanctions-check": CLEAN, "lei-lookup": CLEAN });
       const { result } = await byWallet({ company_name: number });
       expect(calls["sanctions-check"]).toEqual([expect.objectContaining({ name: "Example Trading Ltd" })]);
       expect(result.steps["sanctions-check"]).toEqual(CLEAN);
@@ -278,4 +299,85 @@ describeMaybe("a bundle whose register gives no name", () => {
     for (const slug of nameChecksOf(product)) expect(given!.check_results[slug], slug).toEqual(SKIPPED);
     expect(result).toMatchObject({ status: "partial", price_cents: price });
   }, 60_000);
+
+  const AS_SENT = "The register did not confirm this name. The check used the text as it was sent.";
+  const WITHOUT_NUMBER = "The register did not confirm this name. The check used the name in the text that was sent, without the register number.";
+  it.each<[string, string, string]>([
+    ["HRB 6684 Siemens AG", "Siemens AG", WITHOUT_NUMBER],
+    ["Siemens AG HRB 6684", "Siemens AG", WITHOUT_NUMBER],
+    ["HRB 12345 Deutsche Bank AG", "Deutsche Bank AG", WITHOUT_NUMBER],
+    ["HRB 12345 Acme Holding", "Acme Holding", WITHOUT_NUMBER],
+    ["HRB 12345 Max Mustermann", "Max Mustermann", WITHOUT_NUMBER],
+    ["HRB 12345 Müller GmbH", "Müller GmbH", WITHOUT_NUMBER],
+    ["HRA 1234 Schmidt", "Schmidt", WITHOUT_NUMBER],
+    ["AG Weser HRB 1234", "AG Weser", WITHOUT_NUMBER],
+    ["Acme GmbH HRB 1234", "Acme GmbH", WITHOUT_NUMBER],
+    ["HRB 12345 GmbH", "HRB 12345 GmbH", AS_SENT],
+    ["HRB 12345 Amtsgericht München Siemens AG", "HRB 12345 Amtsgericht München Siemens AG", AS_SENT],
+  ])("a name beside a register number is screened, on both rails: %s", async (typed, name, note) => {
+    const price = await seed(productOf("kyb-essentials", "de"), { "sanctions-check": CLEAN });
+    const { result } = await byWallet({ company_name: typed });
+    const { status, body } = await byX402({ company_name: typed });
+    expect(calls["sanctions-check"]).toEqual([{ name }, { name }]);
+    for (const steps of [result.steps, body.steps]) {
+      expect(steps["sanctions-check"]).toEqual({ ...CLEAN, checked_name: { value: name, confirmed_by_register: false, note } });
+    }
+    expect([result.price_cents, status, settleSpy.mock.calls.length]).toEqual([price, 200, 1]);
+  }, 60_000);
+
+  it.each([
+    ["de", "SC123456"], ["de", "FN 93363 z, Handelsgericht Wien"], ["de", "HRB Nr. 12345"], ["de", "München HRB 12345"], ["at", "HRB 12345"],
+    ["us", "UEN197200078R"], ["ie", "Reg. No. 249885"],
+  ])("another written form, or another country's number, is not screened: %s, %s", async (country, typed) => {
+    const product = productOf("kyb-essentials", country);
+    await seed(product, { "sanctions-check": CLEAN });
+    const { result } = await byWallet({ company_name: typed });
+    nothingScreened(product, result.steps);
+    expect(result.price_cents).toBe(0);
+  }, 60_000);
+
+  describe("the risk summary of kyb-complete-de, from the real tool", () => {
+    const REGISTERED = { "german-company-data": { company_name: "Example Trading GmbH", status: "active", directors: [{ name: "Alex Example" }] } };
+    const ALL_CLEAN = {
+      "lei-lookup": { found: true }, "gleif-l2-ubo-lookup": { found: true }, "sanctions-check": CLEAN, "adverse-media-check": { risk_level: "low" },
+      "domain-reputation": { risk_level: "low" }, "whois-lookup": { registrar: "Example" }, "ssl-check": { valid: true }, "dns-lookup": { a: ["192.0.2.1"] },
+      "officer-pep-screen": { any_pep: false, all_people_screened: true }, [NARRATIVE]: REAL,
+    };
+    const answer = (passed_checks: string[]) => modelReply.mockResolvedValueOnce({
+      stop_reason: "end_turn", model: "resolved-model", usage: { input_tokens: 1, output_tokens: 1 },
+      content: [{ type: "text", text: JSON.stringify({
+        risk_level: "none", risk_score: 0, summary: "No risk indicators found in the sources consulted.", flags: [], passed_checks, checks_performed: 10, data_sources_consulted: [],
+      }) }],
+    });
+    beforeEach(() => { modelReply.mockReset(); vi.stubEnv("ANTHROPIC_API_KEY", "test-key"); });
+    afterEach(() => { vi.unstubAllEnvs(); });
+
+    it("a clean run without contact details keeps its clean answer when the model names a check in its own words", async () => {
+      await seed(productOf("kyb-complete", "de"), { ...REGISTERED, ...ALL_CLEAN });
+      answer(["sanctions-check", "Officer PEP check", "officer-pep-screen"]);
+      const { result } = await byWallet({ company_name: "Example Trading GmbH", domain: "example.com" });
+      expect(result.steps["pep-check"]).toMatchObject({ skipped: true });
+      expect(result.steps[NARRATIVE]).toMatchObject({
+        risk_level: "none", risk_score: 0, flags: [], passed_checks: ["sanctions-check", "officer-pep-screen"],
+        summary: "No risk indicators found in the sources consulted. These checks did not run: vat validate, pep check, email validate.",
+      });
+    }, 60_000);
+
+    it("a number the register does not know is medium, not critical, when the domain is clean", async () => {
+      await seed(productOf("kyb-complete", "de"), ALL_CLEAN);
+      const { result } = await byWallet({ company_name: "HRB 12345 B", domain: "example.com" });
+      expect(modelReply).not.toHaveBeenCalled();
+      expect(result.steps[NARRATIVE]).toMatchObject({ risk_level: "medium", risk_score: 50 });
+      expect(result.steps[NARRATIVE].summary).toMatch(/^Each of the \d+ answered checks passed for entity verification\./);
+      expect(result.steps[NARRATIVE].summary).toContain("so these checks did not run: lei lookup, gleif l2 ubo lookup, sanctions check, adverse media check.");
+    }, 60_000);
+
+    it("a sanctions match is still critical, with the same checks not run", async () => {
+      await seed(productOf("kyb-complete", "de"), { ...REGISTERED, ...ALL_CLEAN, "sanctions-check": { is_sanctioned: true } });
+      vi.stubEnv("ANTHROPIC_API_KEY", "");
+      const { result } = await byWallet({ company_name: "Example Trading GmbH", domain: "example.com" });
+      expect(result.steps[NARRATIVE]).toMatchObject({ risk_level: "critical", risk_score: 90 });
+      expect(result.steps[NARRATIVE].summary).toMatch(/^1 of the \d+ answered checks flagged issues/);
+    }, 60_000);
+  });
 });

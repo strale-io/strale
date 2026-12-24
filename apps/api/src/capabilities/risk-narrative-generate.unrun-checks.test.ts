@@ -37,9 +37,9 @@ describe("a name check that had no name", () => {
     reply(CLEAN);
     const { output, provenance } = await run({ ...DOMAIN, "german-company-data": { status: "active" }, "sanctions-check": NO_NAME });
     expect(messagesCreate).not.toHaveBeenCalled();
-    expect(provenance).toMatchObject({ source: "algorithmic-fallback", fallback_reason: "name_checks_not_run" });
+    expect(provenance).toMatchObject({ source: "algorithmic-fallback", fallback_reason: "name_checks_not_completed" });
     expect(output).toMatchObject({ risk_level: "medium", risk_score: 50, checks_performed: 2 });
-    expect(output.summary).toContain("No name was found for the company, so the checks that need its name did not run.");
+    expect(output.summary).toContain("No name was found for the company, so these checks did not run: sanctions check.");
     expect(output.passed_checks).not.toContain("sanctions check");
     expect(output.data_sources_consulted).toEqual(["domain-reputation", "german-company-data"]);
     expect(output.flags).toEqual([{
@@ -48,9 +48,10 @@ describe("a name check that had no name", () => {
     }]);
   });
 
-  it("does not lower a level that is already higher", async () => {
-    const { output } = await run({ "german-company-data": REGISTER_DOWN, "sanctions-check": NO_NAME, "adverse-media-check": NO_NAME, "lei-lookup": NO_NAME });
-    expect(output).toMatchObject({ risk_level: "critical", risk_score: 90 });
+  it("does not lower a level that a finding set", async () => {
+    const { output } = await run({ "german-company-data": REGISTER_DOWN, "sanctions-check": NO_NAME, "adverse-media-check": NO_NAME, "ssl-check": { valid: false } });
+    expect(output).toMatchObject({ risk_level: "high", risk_score: 75 });
+    expect(output.summary).toMatch(/^1 of the 1 answered checks flagged issues/);
   });
 });
 
@@ -65,7 +66,7 @@ describe("a name the register did not confirm", () => {
     reply(CLEAN);
     const { output, provenance } = await run(results);
     expect(provenance.source).toBe("claude-sonnet");
-    expect(output.summary).toBe(`${CLEAN.summary} The register did not confirm the name that was checked.`);
+    expect(output.summary).toBe(`${CLEAN.summary} These checks could not be completed: german company data. The register did not confirm the name that was checked.`);
     expect(output.flags).toEqual([flag]);
     expect(output).toMatchObject({ risk_level: "low", risk_score: 25 });
   });
@@ -85,25 +86,80 @@ describe("a name the register did not confirm", () => {
   });
 });
 
-describe("a model that lists a check without an answer as passed", () => {
-  it.each<[string, Record<string, unknown>, string[]]>([
-    ["failed", { ...DOMAIN, "sanctions-check": { error: "The source is closed." } }, ["Sanctions screening"]],
-    ["was withheld", { ...DOMAIN, "adverse-media-check": { unavailable: true, reason: "withheld" } }, ["adverse_media"]],
-    ["was skipped", { ...DOMAIN, "vat-validate": { skipped: true, reason: "All required inputs were not provided" } }, ["VAT validate"]],
-  ])("is not used when the check %s", async (_label, results, passed_checks) => {
-    reply({ ...CLEAN, passed_checks });
-    const { output, provenance } = await run(results);
-    expect(provenance.fallback_reason).toBe("llm_unrun_check_passed");
-    expect(output.passed_checks).toEqual(["domain reputation"]);
+/** A check that was skipped because the caller did not send what it needs. */
+const NOT_ASKED = { skipped: true, reason: "All required inputs were not provided" };
+const OPEN_CHECKS = { "vat-validate": NOT_ASKED, "ssl-check": NOT_ASKED };
+const NOT_RUN = "These checks did not run: vat validate, ssl check.";
+
+describe("a check that did not run for lack of input", () => {
+  it.each(["with the model", "without it"])("is named apart and changes neither level nor score, %s", async (how) => {
+    if (how === "with the model") reply({ ...CLEAN, passed_checks: ["domain-reputation"] });
+    else delete process.env.ANTHROPIC_API_KEY;
+    const { output } = await run({ ...DOMAIN, "sanctions-check": { is_sanctioned: false }, ...OPEN_CHECKS });
+    expect(output).toMatchObject({ risk_level: "none", risk_score: 0, flags: [], checks_performed: 2 });
+    expect(output.summary).toContain(NOT_RUN);
+    expect(output.summary).not.toMatch(/flagged|All \d/);
   });
 
-  it("is used when the words can mean a check that did answer", async () => {
-    reply({ ...CLEAN, passed_checks: ["PEP screening"] });
-    const { provenance } = await run({ "pep-check": { is_pep: false }, "officer-pep-screen": { skipped: true, reason: "All required inputs were not provided" } });
+  it("does not hide a finding, and is not counted in the sentence about it", async () => {
+    delete process.env.ANTHROPIC_API_KEY;
+    const { output } = await run({ ...DOMAIN, "sanctions-check": { is_sanctioned: true }, ...OPEN_CHECKS });
+    expect(output).toMatchObject({ risk_level: "critical", risk_score: 90 });
+    expect(output.summary).toMatch(/^1 of the 2 answered checks flagged issues/);
+    expect(output.summary).toContain(NOT_RUN);
+  });
+});
+
+describe("a check that failed", () => {
+  it.each<[string, Record<string, unknown>, string]>([
+    ["sanctions, failed", { "sanctions-check": { error: "The source is closed." } }, "sanctions check"],
+    ["PEP, failed", { "officer-pep-screen": { error: "The source is closed." } }, "officer pep screen"],
+    ["adverse media, withheld", { "adverse-media-check": { unavailable: true, reason: "withheld" } }, "adverse media check"],
+  ])("a name check is described by the fixed rules, at least medium: %s", async (_label, results, name) => {
+    reply({ ...CLEAN, summary: "The company was screened against all lists with no matches." });
+    const { output, provenance } = await run({ ...DOMAIN, ...results });
+    expect(messagesCreate).not.toHaveBeenCalled();
+    expect(provenance.fallback_reason).toBe("name_checks_not_completed");
+    expect(output).toMatchObject({ risk_level: "medium", risk_score: 50, passed_checks: ["domain reputation"] });
+    expect(output.summary).toBe("Each of the 1 answered checks passed for entity verification. No risk indicators found in the sources consulted. " +
+      `These checks could not be completed: ${name}.`);
+  });
+
+  it("another check is no finding, but the level is not none", async () => {
+    reply(CLEAN);
+    const { output, provenance } = await run({ ...DOMAIN, "ssl-check": { error: "timeout" } });
     expect(provenance.source).toBe("claude-sonnet");
+    expect(output).toMatchObject({ risk_level: "low", risk_score: 25 });
+    expect(output.summary).toBe(`${CLEAN.summary} These checks could not be completed: ssl check.`);
   });
 
-  it("counts and lists only checks that were started", async () => {
+  it("says so when no check answered", async () => {
+    delete process.env.ANTHROPIC_API_KEY;
+    const { output } = await run({ "ssl-check": { error: "timeout" }, "vat-validate": NOT_ASKED });
+    expect(output).toMatchObject({ risk_level: "medium", risk_score: 50, passed_checks: [] });
+    expect(output.summary).toMatch(/^No check gave an answer during entity verification\./);
+  });
+});
+
+describe("the checks a model lists as passed", () => {
+  it.each<[string, string[], string[]]>([
+    ["exact keys", ["domain-reputation", "sanctions-check", "vat-validate"], ["domain-reputation", "sanctions-check"]],
+    ["keys in words", ["Sanctions check", "SSL check"], ["Sanctions check"]],
+    ["words that name no check", ["VAT validation", "SSL certificate check", "sanctions-check"], ["sanctions-check"]],
+  ])("loses only the wrong entries, the answer is kept: %s", async (_label, passed_checks, kept) => {
+    reply({ ...CLEAN, passed_checks });
+    const { output, provenance } = await run({ ...DOMAIN, "sanctions-check": { is_sanctioned: false }, ...OPEN_CHECKS });
+    expect(provenance.source).toBe("claude-sonnet");
+    expect(output.passed_checks).toEqual(kept);
+  });
+
+  it("stay as written when every check answered", async () => {
+    reply({ ...CLEAN, passed_checks: ["Sanctions screening", "The domain has a good reputation"] });
+    const { output } = await run({ ...DOMAIN, "sanctions-check": { is_sanctioned: false } });
+    expect(output.passed_checks).toEqual(["Sanctions screening", "The domain has a good reputation"]);
+  });
+
+  it("the counts and sources hold only checks that were started", async () => {
     reply({ ...CLEAN, data_sources_consulted: ["domain-reputation", "vat-validate", "lei-lookup"] });
     const { output } = await run({ ...DOMAIN, "vat-validate": { skipped: true, reason: "x" }, "lei-lookup": { error: "x" } });
     expect(output).toMatchObject({ checks_performed: 2, data_sources_consulted: ["domain-reputation", "lei-lookup"] });

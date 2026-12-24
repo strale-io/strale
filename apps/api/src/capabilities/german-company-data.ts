@@ -1,7 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { classifyNameMatch, nameCandidateRefusal } from "../lib/company-name-match.js";
 import { CapabilityRefusalError } from "../lib/capability-refusal.js";
-import { DE_COMPANY_ID_RE, DE_REGISTER_NUMBER_RE } from "./lib/register-identifiers.js";
+import { DE_COMPANY_ID_RE, DE_REGISTER_NUMBER_RE, germanNumberIn } from "./lib/register-identifiers.js";
 import { meteredVendorFetch } from "../lib/metered-vendor-fetch.js";
 
 // German company data via OpenRegister (https://api.openregister.de).
@@ -169,7 +169,20 @@ async function autocomplete(query: string): Promise<AutocompleteResult[]> {
  * FI/NO/EE/CH — this brings DE in line). Score every candidate and refuse
  * when nothing genuinely matches.
  */
-export function pickByName(query: string, results: AutocompleteResult[]): AutocompleteResult {
+export function pickByName(typed: string, results: AutocompleteResult[]): AutocompleteResult {
+  // "HRB 6684 Siemens AG": the name decides, and the number has to agree.
+  const beside = germanNumberIn(typed);
+  const query = beside?.name ?? typed;
+  if (beside?.name) {
+    results = results.filter((c) =>
+      (c.register_type ?? "").trim().toUpperCase() === beside.kind && (c.register_number ?? "").replace(/\D/g, "") === beside.digits);
+    if (results.length === 0) {
+      throw new CapabilityRefusalError(
+        `No confident German registry match for "${typed}": none of the companies found by that name has the number ` +
+          `${beside.kind} ${beside.digits}. Check the number, or send the registered name alone in 'company_name'.`,
+      );
+    }
+  }
   const exact: AutocompleteResult[] = [];
   const high: AutocompleteResult[] = [];
   for (const cand of results) {
@@ -388,7 +401,7 @@ registerCapability("german-company-data", async (input: CapabilityInput) => {
         "'company_id', 'hrb_number' (with 'court'), or 'company_name' is required.",
       );
     }
-    const results = await autocomplete(query);
+    const results = await autocomplete(germanNumberIn(query)?.name ?? query);
     resolvedId = pickByName(query, results).company_id;
   }
 

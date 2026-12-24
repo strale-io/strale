@@ -37,7 +37,7 @@ import {
 import { recordPaidInvocation } from "./invocation-facts.js";
 import { enrichCompanyOutput } from "../capabilities/lib/enrich-company-output.js";
 import { executeWithTransientRetry } from "./retry.js";
-import { isRegisterOrTaxNumber } from "../capabilities/lib/register-identifiers.js";
+import { germanNumberIn, isRegisterOrTaxNumber } from "../capabilities/lib/register-identifiers.js";
 import { assertNoFilesOffAsyncPath, FileOutputError } from "./jobs/files.js";
 import { logWarn } from "./log.js";
 
@@ -79,6 +79,9 @@ export const NO_NAME = "No name was found, so nothing was screened or looked up"
 /** Beside the answer of a check that used the caller's own text as the name. */
 export const UNCONFIRMED_NAME =
   "The register did not confirm this name. The check used the text as it was sent.";
+/** The same, when a register number stood beside the name. */
+export const UNCONFIRMED_NAME_PART =
+  "The register did not confirm this name. The check used the name in the text that was sent, without the register number.";
 
 // ─── Input reference resolution ─────────────────────────────────────────────
 
@@ -329,6 +332,8 @@ const NAME_FIELDS: ReadonlySet<string> = new Set(["company_name", "entity_name",
 interface NameGap {
   /** The earlier step, by index. */
   step: number;
+  /** The input of this step that takes the name. */
+  field: string;
   /** The caller's own text that stands in for the name; undefined when there is none. */
   typed?: unknown;
 }
@@ -348,7 +353,7 @@ export function missingName(
     const [, step, path] = STEP_REF.exec(ref) ?? [];
     if (step === undefined || !NAME_FIELDS.has(path!)) continue;
     if (!isAbsentStepInput(resolveInputRef(ref, {}, completedSteps, {}))) continue;
-    return { step: Number(step), ...(!isAbsentStepInput(stepInput[field]) && { typed: stepInput[field] }) };
+    return { step: Number(step), field, ...(!isAbsentStepInput(stepInput[field]) && { typed: stepInput[field] }) };
   }
   return null;
 }
@@ -775,6 +780,9 @@ export async function executeSolution(
         const nameGap = missingName(inputMap, stepInput, completedSteps);
         const typedNumber = nameGap?.typed !== undefined &&
           isRegisterOrTaxNumber(steps[nameGap.step]!.capabilitySlug, String(nameGap.typed));
+        // "HRB 6684 Siemens AG": a list is searched for the name, not for the number beside it.
+        const namePart = nameGap?.typed === undefined || typedNumber ? null : germanNumberIn(String(nameGap.typed))?.name ?? null;
+        if (namePart !== null) stepInput[nameGap!.field] = namePart;
         const missingInput = missingInputReason(inputMap, stepInput);
         if (missingInput || typedNumber) {
           const withoutName = nameGap !== null && (typedNumber || nameGap.typed === undefined);
@@ -844,7 +852,7 @@ export async function executeSolution(
         // A name nobody confirmed was checked. The answer has to say so, or a
         // clean result reads as one about the registered company.
         const output = nameGap && outcomeFromOutput(step.capabilitySlug, enriched).success
-          ? { ...enriched, checked_name: { value: nameGap.typed, confirmed_by_register: false, note: UNCONFIRMED_NAME } }
+          ? { ...enriched, checked_name: { value: namePart ?? nameGap.typed, confirmed_by_register: false, note: namePart === null ? UNCONFIRMED_NAME : UNCONFIRMED_NAME_PART } }
           : enriched;
         // WP9 — the defect this package exists to close. A bundle writes ONE
         // transaction with `capability_id = NULL`, so before this line a

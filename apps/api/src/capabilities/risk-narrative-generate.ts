@@ -114,6 +114,7 @@ CONTEXT-AWARE OUTPUT:
 - If context is "invoice_fraud": explain fraud risk signals, focus on payment safety and sender legitimacy
 
 Always list passed checks too — this builds trust and provides full context.
+Write each entry of passed_checks as the exact check_results key, nothing else.
 A check with "error", "skipped" or "unavailable" gave no answer: never list it as passed, and never describe what it would have found.
 
 DATA HANDLING:
@@ -125,7 +126,7 @@ Respond ONLY with valid JSON matching this schema:
   "risk_score": 0-100,
   "summary": "2-3 sentence overview",
   "flags": [{ "severity": "...", "finding": "...", "recommendation": "...", "source_check": "name of the check_results key that produced this finding" }],
-  "passed_checks": ["list of checks that passed"],
+  "passed_checks": ["check_results keys of the checks that passed"],
   "checks_performed": number,
   "data_sources_consulted": ["list of data sources"]
 }`;
@@ -313,41 +314,59 @@ const didNotRun = (result: any): boolean => Boolean(result?.error || notStarted(
 /** A name check the bundle skipped because it had no name (lib/solution-executor.ts). */
 const hadNoName = (result: any): boolean => result?.skipped === true && result?.no_name === true;
 
+/** A check that should have answered: it failed, was withheld, or had no name. One skipped for other input should not. */
+const notCompleted = (result: any): boolean => didNotRun(result) && (!result.skipped || hadNoName(result));
+
+/** Sanctions, PEP and adverse media: the checks of a name against a list or the press. */
+const isNameCheck = (checkName: string): boolean => /(?:^|-)(?:sanctions|pep|adverse-media)(?:-|$)/.test(checkName);
+
+const label = (checkName: string): string => checkName.replace(/-/g, " ");
+
+const LEVELS: readonly string[] = ["none", "low", "medium", "high", "critical"];
+
 /**
- * What the summary must say about the names behind the checks, and the lowest
- * risk level that fits it. Empty when each name was confirmed.
+ * What the summary must say whatever the model wrote, and the lowest risk
+ * level that fits it: which checks gave no answer, and which name was not
+ * confirmed. A check without an answer is no finding about the company, so it
+ * is named here and never counted as an issue.
  */
-function nameCaveats(checkResults: Record<string, any>) {
-  const missing = Object.values(checkResults).some(hadNoName);
-  const unconfirmed = Object.entries(checkResults)
-    .filter(([, result]) => result?.checked_name?.confirmed_by_register === false).map(([name]) => name);
+function caveatsOf(checkResults: Record<string, any>) {
+  const checks = Object.entries(checkResults);
+  const named = (which: (result: any) => boolean) => checks.filter(([, result]) => which(result)).map(([name]) => label(name)).join(", ");
+  const noName = named(hadNoName);
+  const failed = named((result) => notCompleted(result) && !hadNoName(result));
+  const notRun = named((result) => didNotRun(result) && !notCompleted(result));
+  const unconfirmed = checks.filter(([, result]) => result?.checked_name?.confirmed_by_register === false).map(([name]) => name);
   const sentence = [
-    ...(missing ? ["No name was found for the company, so the checks that need its name did not run."] : []),
+    ...(noName ? [`No name was found for the company, so these checks did not run: ${noName}.`] : []),
+    ...(failed ? [`These checks could not be completed: ${failed}.`] : []),
+    ...(notRun ? [`These checks did not run: ${notRun}.`] : []),
     ...(unconfirmed.length > 0 ? ["The register did not confirm the name that was checked."] : []),
   ].join(" ");
   const flags = unconfirmed.length === 0 ? [] : [{
     source_check: unconfirmed[0]!,
     severity: "medium" as const,
-    finding: `The register did not confirm the name used for: ${unconfirmed.map((name) => name.replace(/-/g, " ")).join(", ")}`,
+    finding: `The register did not confirm the name used for: ${unconfirmed.map(label).join(", ")}`,
     recommendation: "Compare the name with the official register before relying on these results.",
   }];
-  const atLeast = missing ? { risk_level: "medium", risk_score: 50 } : { risk_level: "low", risk_score: 25 };
-  return { sentence, flags, atLeast: sentence ? atLeast : { risk_level: "none", risk_score: 0 } };
+  const nameCheckMissing = noName !== "" || checks.some(([name, result]) => isNameCheck(name) && notCompleted(result));
+  const atLeast = nameCheckMissing || checks.every(([, result]) => didNotRun(result)) ? { risk_level: "medium", risk_score: 50 }
+    : failed || unconfirmed.length > 0 ? { risk_level: "low", risk_score: 25 }
+    : { risk_level: "none", risk_score: 0 };
+  return { sentence, flags, atLeast, nameCheckMissing };
 }
 
-/** Does the model list a check as passed that never answered? */
-function passesUnrunCheck(passed: string[], checkResults: Record<string, any>): boolean {
-  const words = (text: string) => ` ${text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
-  const listed = passed.map(words);
-  const names = Object.keys(checkResults);
-  const ran = names.filter((name) => !didNotRun(checkResults[name]));
-  return names.filter((name) => !ran.includes(name)).some((name) => {
-    // "Sanctions screening" can only mean this check when no other one that
-    // answered is about sanctions.
-    const topic = /sanctions|pep|adverse-media/.exec(name)?.[0];
-    const about = topic && !ran.some((other) => other.includes(topic)) ? topic : name;
-    return listed.some((entry) => entry.includes(words(about)));
-  });
+/**
+ * The checks the model lists as passed, without those that gave no answer. An
+ * entry counts as a check only by its exact key or that key in words. When some
+ * check gave no answer, an entry that names no check is left out too: "VAT
+ * validation" could be the one that never ran.
+ */
+function passedChecksThatRan(passed: string[], checkResults: Record<string, any>): string[] {
+  const key = (text: string) => text.trim().toLowerCase().replace(/[\s_-]+/g, "-");
+  const ran = new Map(Object.entries(checkResults).map(([name, result]) => [key(name), !didNotRun(result)]));
+  const allRan = [...ran.values()].every(Boolean);
+  return passed.filter((entry) => ran.get(key(entry)) ?? allRan);
 }
 
 /** Algorithmic fallback when Sonnet is unavailable */
@@ -359,41 +378,43 @@ function algorithmicAssessment(
   const checks = Object.entries(checkResults);
   const passed: string[] = [];
   const failed: string[] = [];
-  const flags: Array<{ severity: string; finding: string; recommendation: string; source_check?: string }> = [];
+  type Flag = { severity: string; finding: string; recommendation: string; source_check?: string };
+  const flags: Flag[] = [];
+  /** What was not checked. The reader has to know it, but it is no finding about the company. */
+  const gaps: Flag[] = [];
 
   for (const [checkName, result] of checks) {
+    if (didNotRun(result)) {
+      if (notCompleted(result)) {
+        gaps.push({
+          source_check: checkName,
+          severity: isNameCheck(checkName) || hadNoName(result) ? "medium" : "low",
+          finding: `${label(checkName)} could not be completed`,
+          recommendation: hadNoName(result)
+            ? `${result.reason}. Send the registered name of the company.`
+            : "Review the error and retry. Manual verification may be needed.",
+        });
+      }
+      continue;
+    }
     // Determine pass/fail from the step result shape:
-    // - Explicit error, skipped or withheld → failed
     // - is_sanctioned: true → failed (sanctions hit)
     // - is_pep: true → flagged (PEP match)
     // - valid: false → failed (validation failure)
     // - risk_level: "high" or "critical" → flagged
     // - Has real data (company_name, etc.) → passed
     // - Empty/null result → failed
-    const isError = didNotRun(result);
     const isSanctioned = result?.is_sanctioned === true;
     // officer-pep-screen reports any_pep over the company's officers.
     const isPep = result?.is_pep === true || result?.any_pep === true;
     const isInvalid = result?.valid === false;
     const isHighRisk = result?.risk_level === "high" || result?.risk_level === "critical";
-    const hasData = result && typeof result === "object" && !isError && Object.keys(result).length > 0;
-    const unsettled = isError ? null : unsettledRegisterFinding(checkName, result);
+    const hasData = result && typeof result === "object" && Object.keys(result).length > 0;
+    const unsettled = unsettledRegisterFinding(checkName, result);
 
     if (unsettled) {
       failed.push(checkName.replace(/-/g, " "));
       flags.push({ source_check: checkName, ...unsettled });
-    } else if (isError) {
-      failed.push(checkName.replace(/-/g, " "));
-      flags.push({
-        source_check: checkName,
-        severity: "medium",
-        finding: `${checkName.replace(/-/g, " ")} could not be completed`,
-        recommendation: hadNoName(result)
-          ? `${result.reason}. Send the registered name of the company.`
-          : result?.skipped
-          ? "This check was skipped because required inputs were not available. Provide additional data to enable this check."
-          : "Review the error and retry. Manual verification may be needed.",
-      });
     } else if (registryNeedsReview(checkName, result)) {
       const legalSituation = belgianLegalSituationFinding(checkName, result);
       failed.push(checkName.replace(/-/g, " "));
@@ -450,8 +471,8 @@ function algorithmicAssessment(
       });
     }
     // officer-pep-screen screens at most a few officers; say when some were not.
-    if (!isError && result?.all_people_screened === false) {
-      flags.push({
+    if (result?.all_people_screened === false) {
+      gaps.push({
         source_check: checkName,
         severity: "low",
         finding: "Not every officer the registry lists was screened for PEP status",
@@ -479,31 +500,36 @@ function algorithmicAssessment(
     riskScore = 90;
   }
 
-  if (preserveRegistryStatus) {
-    // A populated dead-company record is an answer, not a passed KYB check.
-    if (flags.some(flag => flag.severity === "critical")) {
-      riskLevel = "critical";
-      riskScore = Math.max(90, riskScore);
-    } else if (riskScore < 75 && flags.some(flag => flag.severity === "high")) {
-      riskLevel = "high"; riskScore = 75;
-    } else if (riskScore < 50) { riskLevel = "medium"; riskScore = 50; }
+  // One serious finding is enough: a sanctions match is not low because the
+  // other checks passed, and a dead-company record is not a passed KYB check.
+  const answered = checks.filter(([, result]) => !didNotRun(result));
+  if (flags.some(flag => flag.severity === "critical")) {
+    riskLevel = "critical";
+    riskScore = Math.max(90, riskScore);
+  } else if (riskScore < 75 && flags.some(flag => flag.severity === "high")) {
+    riskLevel = "high"; riskScore = 75;
+  } else if (riskScore < 50 && (preserveRegistryStatus || flags.some(flag => flag.severity === "medium"))) {
+    riskLevel = "medium"; riskScore = 50;
   }
 
-  const caveats = nameCaveats(checkResults);
-  flags.push(...caveats.flags);
+  const caveats = caveatsOf(checkResults);
   if (riskScore < caveats.atLeast.risk_score) ({ risk_level: riskLevel, risk_score: riskScore } = caveats.atLeast);
 
   const contextLabel = context === "kyb" ? "entity verification" : "invoice fraud detection";
-  const summary =
-    failed.length === 0
-      ? `All ${checks.length} automated checks passed for ${contextLabel}. No risk indicators found in the sources consulted.`
-      : `${failed.length} of ${checks.length} checks flagged issues during ${contextLabel}. Manual review is recommended before proceeding.`;
+  const flagged = new Set(flags.map((flag) => flag.source_check)).size;
+  const summary = answered.length === 0
+    ? `No check gave an answer during ${contextLabel}. Manual review is recommended before proceeding.`
+    : flagged > 0
+    ? `${flagged} of the ${answered.length} answered checks flagged issues during ${contextLabel}. Manual review is recommended before proceeding.`
+    : answered.length === checks.length
+    ? `All ${checks.length} automated checks passed for ${contextLabel}. No risk indicators found in the sources consulted.`
+    : `Each of the ${answered.length} answered checks passed for ${contextLabel}. No risk indicators found in the sources consulted.`;
 
   return {
     risk_level: riskLevel,
     risk_score: riskScore,
     summary: [summary, caveats.sentence].filter(Boolean).join(" "),
-    flags,
+    flags: [...flags, ...gaps, ...caveats.flags],
     passed_checks: passed,
     checks_performed: checks.filter(([, result]) => !notStarted(result)).length,
     data_sources_consulted: checks.filter(([, result]) => !notStarted(result)).map(([name]) => name),
@@ -541,11 +567,11 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
   const preserveRegistryStatus = Object.entries(checkResults).some(([name, result]) => registryNeedsReview(name, result));
-  // Without a name nothing was screened. The model is not asked to describe
-  // that: a clean-sounding sentence about a check that never ran is the worst
-  // answer this tool could give.
-  const nothingScreened = Object.values(checkResults).some(hadNoName);
-  if (!apiKey || preserveRegistryStatus || nothingScreened) {
+  // The model is not asked to describe a run without its sanctions, PEP or
+  // adverse media check: a clean-sounding sentence about a check that never
+  // answered is the worst answer this tool could give.
+  const { nameCheckMissing } = caveatsOf(checkResults);
+  if (!apiKey || preserveRegistryStatus || nameCheckMissing) {
     // Preserve registry lifecycle findings deterministically, including when
     // AI synthesis is available; do not let a model turn them into a pass.
     const output = algorithmicAssessment(checkResults, context, preserveRegistryStatus);
@@ -553,13 +579,13 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
       output: {
         ...output,
         ...(preserveRegistryStatus ? { note: "Registry lifecycle findings preserved by deterministic assessment" }
-          : nothingScreened ? { note: "Assessed without AI, because the checks that need a name did not run" } : {}),
+          : nameCheckMissing ? { note: "Assessed without AI, because a check of the company's name was not completed" } : {}),
         raw_checks: checkResults,
       },
       provenance: {
         source: "algorithmic-fallback",
         fallback_reason: preserveRegistryStatus ? "registry_status_preservation"
-          : nothingScreened ? "name_checks_not_run" : "missing_ai_credential",
+          : nameCheckMissing ? "name_checks_not_completed" : "missing_ai_credential",
         fetched_at: new Date().toISOString(),
       },
     };
@@ -669,21 +695,16 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
       return algorithmicFallback(checkResults, context, "llm_uncited_flag");
     }
 
-    if (passesUnrunCheck(answer.passed_checks, checkResults)) {
-      logWarn("risk-narrative-unrun-check-passed", "LLM listed a check that gave no answer as passed; falling back to algorithmic assessment", {
-        model: r.model,
-      });
-      return algorithmicFallback(checkResults, context, "llm_unrun_check_passed");
-    }
-    const caveats = nameCaveats(checkResults);
+    const caveats = caveatsOf(checkResults);
+    const passedChecks = passedChecksThatRan(answer.passed_checks, checkResults);
 
     return {
       output: {
-        risk_level: answer.risk_level === "none" ? caveats.atLeast.risk_level : answer.risk_level,
+        risk_level: LEVELS[Math.max(LEVELS.indexOf(answer.risk_level), LEVELS.indexOf(caveats.atLeast.risk_level))],
         risk_score: Math.max(Math.round(answer.risk_score), caveats.atLeast.risk_score),
         summary: [answer.summary, caveats.sentence].filter(Boolean).join(" "),
         flags: [...answer.flags, ...caveats.flags],
-        passed_checks: answer.passed_checks,
+        passed_checks: passedChecks,
         // Counted from the input, not taken from the model.
         checks_performed: [...knownChecks].filter((n) => !notStarted(checkResults[n])).length,
         // Only sources that were actually in the input can have been consulted.
