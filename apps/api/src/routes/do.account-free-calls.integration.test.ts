@@ -294,6 +294,23 @@ describeMaybe("an account's monthly free calls", () => {
     expect(closed.map((r) => r.status)).toEqual(["failed", "failed"]);
   });
 
+  it("a call that fails after its free call was reclaimed does not give back a second one", async () => {
+    const old = new Date(Date.now() - 20 * 60_000);
+    if (old < monthStart()) return;
+    await setUsed(LIMIT - 1);
+    let open!: () => void;
+    gate = new Promise((r) => { open = r; });
+    const late = call({ inputs: { fail: true } });
+    await expect.poll(() => runs, { timeout: 10_000 }).toBe(1);
+    await db.update(transactions).set({ createdAt: old }).where(eq(transactions.userId, userId));
+    gate = null;
+    expect((await call({ max_price_cents: 1 })).body.result.price_cents).toBe(0);
+    expect(await used()).toBe(LIMIT);
+    open();
+    expect((await late).status).toBeGreaterThanOrEqual(400);
+    expect(await used()).toBe(LIMIT);
+  });
+
   it("does not reclaim a call that is still running", async () => {
     await setUsed(LIMIT);
     await db.insert(transactions).values({ userId, capabilityId: capIds[free], status: "executing", input: {}, priceCents: 0 });
@@ -399,6 +416,34 @@ describeMaybe("an account's monthly free calls", () => {
       expect(res.filter((r) => r.status === 200 && !r.body.meta?.idempotency_replay)).toHaveLength(1);
       expect([runs, await used(), await balance()]).toEqual([1, LIMIT, START]);
       expect(await rows()).toHaveLength(1);
+    });
+
+    it("that waited for the last free call is answered from the record, not refused for its price", async () => {
+      await setUsed(LIMIT - 1);
+      // Hold the counter so both calls are past the first look for the key.
+      let release!: () => void;
+      const held = new Promise<void>((r) => { release = r; });
+      let locked!: () => void;
+      const isLocked = new Promise<void>((r) => { locked = r; });
+      const holding = db.transaction(async (tx) => {
+        await tx.select().from(rateLimitCounters).where(eq(rateLimitCounters.bucketKey, counterKey())).for("update");
+        locked();
+        await held;
+      });
+      await isLocked;
+      const both = [1, 2].map(() => call({ max_price_cents: 1 }, key("k5")));
+      await expect.poll(async () => {
+        const [row] = await client`SELECT count(*)::int AS n FROM pg_stat_activity
+          WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%rate_limit_counters%'`;
+        return row!.n;
+      }, { timeout: 10_000 }).toBe(2);
+      release();
+      await holding;
+      const statuses = (await Promise.all(both)).map((r) => r.status);
+      expect(statuses).toContain(200);
+      // The other is the recorded answer, or "still running" if it came first.
+      expect(statuses.filter((s) => s !== 200 && s !== 409)).toEqual([]);
+      expect([runs, await used(), await balance()]).toEqual([1, LIMIT, START]);
     });
   });
 
