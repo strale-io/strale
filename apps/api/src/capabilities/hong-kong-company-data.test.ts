@@ -240,6 +240,11 @@ describe("hong-kong-company-data when the register fails", () => {
     expect(await failure({ business_registration_number: "99999998" })).toBeInstanceOf(UpstreamUnavailableError);
   });
 
+  it.each(both)("does not read another 400 page as an answer, though known searches work: %j", async (input) => {
+    vi.mocked(fetch).mockImplementationOnce(async () => page(400, "<html>Request blocked</html>"));
+    expect(await failure(input)).toBeInstanceOf(UpstreamUnavailableError);
+  });
+
   it.each([
     ["another 400 page", () => page(400, "<html>Request blocked</html>")], ["a 500", () => page(500)], ["a 429", () => page(429, "")],
     ["a web page with status 200", () => page(200)], ["an object", () => json({ message: "ok" })], ["records without a number", () => json([{ English_Company_Name: "X" }])],
