@@ -139,8 +139,8 @@ function parseDate(input: string, preferred: Order | null): Record<string, unkno
 const besideDate = (text: string, name: string): boolean =>
   new RegExp(String.raw`(?<![a-z])${name}[ .,()]*(?:\d|${MONTH})|(?:\d|${MONTH})[ .,()]*${name}(?![a-z])`).test(text);
 
-/** "44 BC", "500 BCE", "44 f.Kr.", "44 v. Chr.", "44 av. J.-C.", "-0043-03-15". */
-const BEFORE_YEAR_ONE = /\d ?(?:bce?|b\. ?c\.(?: ?e\.)?|f\.? ?kr|v\.? ?chr|av\.? ?j|a\. ?c\.)(?![a-z])|^-\d{4}-\d{2}/;
+/** "44 BC", "500 BCE", "44 f.Kr.", "44 v. Chr.", "44 av. J.-C.", "-0043-03-15"; not "2025 BC Hydro" or "2025 av J. Svensson". */
+const BEFORE_YEAR_ONE = /(?<!(?:19|20)\d)\d ?(?:bce?|b\. ?c\.(?: ?e\.)?|f\.? ?kr|v\.? ?chr|av\.? ?j|a\. ?c\.)(?![a-z])|^-\d{4}-\d{2}/;
 const beforeYearOne = () =>
   inputRefusal("'date_string' holds a date before year 1, which is not supported.", "date_string", "Send 'date_string' with a date from year 1 on, such as 2026-10-27.");
 
@@ -172,7 +172,7 @@ function withoutTimes(text: string): string {
 }
 
 /** Quotes, brackets and punctuation around the whole text. An apostrophe in front can belong to a year. */
-const OUTER = /^[^\p{L}\d'@+-]+|[^\p{L}\d°]+$/gu;
+const OUTER = /^[^\p{L}\d'@+-]+|(?<![^\p{L}\d°])[^\p{L}\d°]+$/gu;
 
 /** A text that is nothing but digits, or an ISO week. */
 function readWhole(text: string): Found | null {
@@ -217,26 +217,31 @@ const NOWHERE = { index: 0, end: 0, also: [] };
 const MONTH = `(${[...MONTH_OF.keys()].sort((a, b) => b.length - a.length).join("|")})(?![a-z])`;
 const DAY = String.raw`(\d{1,2})(?!\d)(?:(?:°| ?:?(?:st|nd|rd|th)|er|ste|de|:?[ea]|o)(?![a-z]))?`;
 /** What can stand between a day and a month: "3rd day of the month of April". */
-const GAP = String.raw`[ .,/'-]*(?:(?:of|day|month|de|del|di|den|the|gada|g)(?![a-z])[ .,]*)*`;
+const GAP = String.raw`[ .,/'_-]*(?:(?:of|day|month|de|del|di|den|the|gada|g)(?![a-z])[ .,]*)*`;
 /** And beside a year, also: "3 April (2025)", "3 April, in 2025", "den 3 april år 2025". */
-const YEAR_GAP = String.raw`[ .,/'()-]*(?:(?:of|day|month|de|del|di|den|the|gada|g|in|year|ar|ano|anno|roku|l|an|ad|des|jahre?s?)(?![a-z])[ .,()']*)*`;
+const YEAR_GAP = String.raw`[ .,/'()_-]*(?:(?:of|day|month|de|del|di|den|the|gada|g|in|year|ar|ano|anno|roku|l|an|ad|des|jahre?s?)(?![a-z])[ .,()']*)*`;
+/** Behind a year of two digits: not "12th", "10h", "50%" or another number. */
+const NO_MORE = String.raw`(?![a-z]| ?[%°]| ?[,./-]? ?\d)`;
 const NAMED: [RegExp, string][] = [
   [String.raw`(?<!\d)${DAY}${GAP}${MONTH}${YEAR_GAP}(\d{4})(?!\d)`, "DMY"],
   [String.raw`(?<![a-z])${MONTH}${GAP}${DAY}${YEAR_GAP}(\d{4})(?!\d)`, "MDY"],
   [String.raw`(?<!\d)(\d{4})${YEAR_GAP}${MONTH}${GAP}${DAY}(?!\d)`, "YMD"],
   [String.raw`(?<!\d)(\d{4})${YEAR_GAP}${DAY}${GAP}${MONTH}`, "YDM"],
   [String.raw`^${MONTH}${YEAR_GAP}(\d{4})${YEAR_GAP}${DAY}$`, "MYD"],
-  [String.raw`(?<!\d)${DAY}${GAP}${MONTH}${GAP}(\d{2})(?! ?,? ?\d)`, "DMY"],
-  [String.raw`(?<![a-z])${MONTH}${GAP}${DAY}${GAP}(\d{2})(?! ?,? ?\d)`, "MDY"],
+  [String.raw`(?<!\d)${DAY}${GAP}${MONTH}${GAP}(\d{2})${NO_MORE}`, "DMY"],
+  [String.raw`(?<![a-z]|\d[ .]{1,2}(?=[a-z.]+ ?\d+[./-]\d))${MONTH}${GAP}${DAY}${GAP}(\d{2})${NO_MORE}`, "MDY"],
 ].map(([source, order]) => [new RegExp(source, "g"), order]);
 const DAY_AND_MONTH = new RegExp(String.raw`(?<!\d)${DAY}${GAP}${MONTH}|(?<![a-z])${MONTH}${GAP}${DAY}(?!\d)`);
 
 /** A number that can be a day, and does not belong to a longer number, a name ("A4") or a label ("no. 4"). */
 const LABEL = String.raw`(?:#|(?<![a-z])(?:no|nr|number|invoice|order|item|room|page|chapter|section|article|part|version|ref|id|at|um|kl|week|vecka|v)\.? ?)`;
-const LOOSE = String.raw`(?<![a-z\d|]|\d[.,:/-]|${LABEL})(0?[1-9]|[12]\d|3[01])(?![\d:]|[./,-]\d)(?: ?(?:st|nd|rd|th)(?![a-z])|°|:?[a-z]{1,2}(?![a-z]))?`;
-/** Signs and words that join two days: "4-8 March", "4 and 8 March". */
+const LOOSE = String.raw`(?<![a-z\d|]|\d[.,:/-]|${LABEL})(0?[1-9]|[12]\d|3[01])(?!\d|:(?![ea](?![a-z]))|[./,-]\d)(?: ?(?:st|nd|rd|th)(?![a-z])|°|:?[a-z]{1,2}(?![a-z]))?`;
+/** Signs and words that join two days: "4-8 March", "4 and 8 March"; UNTIL adds "24 -> 31", "24 t.o.m. 31" and "den 24 - den 31". */
 const JOIN = String.raw` ?(?:[-/&+~]|\.{2,}|(?<![a-z])(?:to|and|or|till|bis|und|och|au|et)(?![a-z])) ?`;
-const RANGE = new RegExp(`${LOOSE}\\.?${JOIN}$`);
+const UNTIL = String.raw`(?:${JOIN}| ?(?:->?|t\.o\.m\.) ?(?:(?:den|the|le|el) )?)`;
+const RANGE = new RegExp(String.raw`${LOOSE}\.?${UNTIL}$`);
+/** The same for a day and a month in digits: "03.03. bis 25.03.2025", "3/3 al 25/3/2025". */
+const SHORT_RANGE = new RegExp(String.raw`(?<![\d./-]|${LABEL})(?:(?:0?[1-9]|[12]\d|3[01]) ?[./-] ?(?:0?[1-9]|1[0-2])|(?:0?[1-9]|1[0-2]) ?[./-] ?(?:0?[1-9]|[12]\d|3[01]))\.?(?:${UNTIL}| (?:al?|tot|til|do|ate|t/m) )(?:(?:zum|den|the|le|el|il) )?$`);
 /** Or any one word that does not begin a date: "3 tot 5 april" and "del 3 al 5 de abril", not "2 days before" or "12 due". */
 const BEFORE = new RegExp(String.raw`${LOOSE}[ .,;*=→>]*(?:(?<![a-z])(?!(?:on|due|by|am|den|le|from|dated|before|after|since|h|hours?|days?|weeks?|months?|years?)(?![a-z]))[a-z/]{1,10}[ .,]+(?:(?:el|the|le|den|de|il|zum)[ .]+)?)?$`);
 const AFTER = new RegExp(String.raw`^(?:-(?=\d)| - |[ ,]+| ?/ ?|${JOIN.replace("[-/&+~]", "[/&~]")})${LOOSE.replace("[a-z\\d|]", "[a-z\\d]")}(?! ?[a-z%])`);
@@ -295,7 +300,7 @@ function findDates(text: string, folded: string, preferred: Order | null): Found
   const over = left.match(DAY_AND_MONTH);
   if (found.length > 0) {
     const repeats = over && found.some((f) => f.readings.some((r) => r.day === Number(over[1] ?? over[4]) && r.month === MONTH_OF.get(over[2] ?? over[3])));
-    if ((over && !repeats) || found.some((f) => RANGE.test(left.slice(Math.max(0, f.index - 60), f.index)))) throw severalDays();
+    if ((over && !repeats) || found.some((f) => [RANGE, SHORT_RANGE].some((range) => range.test(left.slice(Math.max(0, f.index - 60), f.index))))) throw severalDays();
     for (const f of found) addNeighbours(f, left);
     return found.sort((a, b) => a.index - b.index);
   }
@@ -346,8 +351,8 @@ const noDate = (text: string) => /^\d{1,2} ?[/.-] ?\d{1,2}$/.test(text.replace(A
 const YEAR_AND_MONTH = new RegExp(String.raw`(?<![a-z])${MONTH}${YEAR_GAP}(\d{4})(?!\d)|(?<!\d)(\d{4})${YEAR_GAP}${MONTH}`, "g");
 /** Without an apostrophe, only a number that cannot be a day is a year: "Mar 99", not "Feb 30". */
 const SHORT_YEAR_MONTH = new RegExp(String.raw`^${MONTH}[ ./-]*('\d{2}|3[2-9]|[4-9]\d)$`);
-/** Inside other text only with a sign between them and a year of our time. */
-const MONTH_IN_DIGITS = /^(\d{4})[ ./-](\d{1,2})$|^(\d{1,2})[ ./-](\d{4})$|(?<![\d./-])((?:19|20)\d{2})[./-](\d{1,2})(?![./-]?\d)|(?<![\d./-])(\d{1,2})[./-]((?:19|20)\d{2})(?![./-]?\d)/;
+/** Inside other text only with a sign between them and a year of our time, and not "Q3/2025" or "week 10/2025". */
+const MONTH_IN_DIGITS = /^(\d{4})[ ./-](\d{1,2})$|^(\d{1,2})[ ./-](\d{4})$|(?<![a-z\d./-]|(?<![a-z])(?:weeks?|wk|vecka|uke|uge|woche|semaine|semana|kw|v|w|q|quarter)[.:]? )(?:((?:19|20)\d{2})[./-](\d{1,2})|(\d{1,2})[./-]((?:19|20)\d{2}))(?![./-]?\d)/;
 
 /** "March 2025", "2025-03": the first of the month, with a note that says so. */
 function monthOnly(text: string): Found | null {

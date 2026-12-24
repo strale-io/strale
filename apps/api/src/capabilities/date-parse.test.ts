@@ -55,6 +55,12 @@ describe("date-parse: one date, all of it in the text", () => {
     ["2025-03-04T23:30:00-08:00", "2025-03-04"], ["12/31/2025 23:30 -0800", "2025-12-31"], ["2025/03/04 23:30:00 -0800", "2025-03-04"], ["2025/03/04 00:30 +0200", "2025-03-04"], ["March 4 2025 11:30 PM PST", "2025-03-04"],
     // A weekday, or the same day written twice, settles the order.
     ["Tue 03/04/2025", "2025-03-04"], ["Thu 03/04/2025", "2025-04-03"], ["torsdag 03/04/2025", "2025-04-03"], ["lørdag 03/05/2025", "2025-05-03"], ["03/04/2025 (3 April 2025)", "2025-04-03"],
+    // An underscore stands for a space.
+    ["05_April_2025", "2025-04-05"], ["2025_Apr_05", "2025-04-05"], ["minutes_5_April_2025.docx", "2025-04-05"],
+    // Letters behind the year or a number are not "before year 1".
+    ["4 mars 2025 av J. Svensson", "2025-03-04"], ["4 March 2025 BC Hydro", "2025-03-04"], ["3 April 2025, gate 7 BCN", "2025-04-03"],
+    // A part, a week or a chapter in front is not another day.
+    ["Page 1/2 - 3 April 2025", "2025-04-03"], ["Pages 3-5, 5 April 2025", "2025-04-05"], ["Week 10, 3 March 2025", "2025-03-03"], ["vecka 10, 3 mars 2025", "2025-03-03"], ["Chapter 4, 3 March 2025", "2025-03-03"],
     ["02/02/2002", "2002-02-02"], ["0025-03-04", "0025-03-04"], ["0001-01-01", "0001-01-01"],
     // The day written out, with a sign or with a space in it.
     ["this 3rd day of April, 2025", "2025-04-03"], ["3rd day of the month of April 2025", "2025-04-03"], ["3° aprile 2025", "2025-04-03"], ["3 rd April 2025", "2025-04-03"], ["3:rd april 2025", "2025-04-03"],
@@ -169,7 +175,7 @@ describe("date-parse: what had to be assumed", () => {
     ["2025-W14", "2025-03-31", "The text gives a week and no day; its Monday is given."],
     ["March 2025", "2025-03-01", FIRST_OF_MONTH], ["2025-03", "2025-03-01", FIRST_OF_MONTH], ["12/2025", "2025-12-01", FIRST_OF_MONTH],
     ["Mar '25", "2025-03-01", `${FIRST_OF_MONTH} ${TWO_DIGITS}`],
-    ["04-Mar-25", "2025-03-04", TWO_DIGITS], ["99/12/31", "1999-12-31", TWO_DIGITS], ["28 Feb 51", "1951-02-28", TWO_DIGITS],
+    ["04-Mar-25", "2025-03-04", TWO_DIGITS], ["Invoice 12 March 4 25", "2025-03-04", TWO_DIGITS], ["99/12/31", "1999-12-31", TWO_DIGITS], ["28 Feb 51", "1951-02-28", TWO_DIGITS],
     ["Monday 4 March 2025", "2025-03-04", "The text says Monday, which does not fit the date."],
     ["Mon 3 April 2025", "2025-04-03", "The text says Monday, which does not fit the date."], ["3 April 2025 (Mon)", "2025-04-03", "The text says Monday, which does not fit the date."],
     ["28 Feb 50", "2050-02-28", TWO_DIGITS], ["00/01/01", "2000-01-01", TWO_DIGITS], ["00-12-25", "2000-12-25", TWO_DIGITS], ["12-JAN-25 09.15.30.000000 PM", "2025-01-12", TWO_DIGITS], ["12-JAN-25 09.15.30 PM", "2025-01-12", TWO_DIGITS],
@@ -182,12 +188,16 @@ describe("date-parse: what had to be assumed", () => {
 });
 
 describe("date-parse: refused, not billed", () => {
-  it.each(["12/25", "3/4", "Monday 3/4", "March 4th", "Feb 28", "Feb 30", "Mar 31", "4 mars", "Mar 25"])("%s has no year", async (date_string) =>
+  it.each(["12/25", "3/4", "Monday 3/4", "March 4th", "Feb 28", "Feb 30", "Mar 31", "4 mars", "Mar 25",
+    // Behind the day comes a time, a part or an amount, not a year.
+    "4 mars 10h", "4 mars 18.30", "4 March 25/26", "April 10th-12th", "March 4 50% off", "4 March 50 % off", "April 5 12kg"])("%s has no year", async (date_string) =>
     expect(await refusal({ date_string })).toMatch(/^'date_string' gives no year\./));
 
   it.each([
     "hello 5", "hello", "5 out of 10", "maybe 5 2025", "version 2.10.15", "1.2.3", "3/4/5", "192.168.1.10", "555-12-3456", "12 34 56", "2025", "99", "7", "250304", "45720", "999999999", "4102444800",
     "0701234567", "Tuesday", "10:00", "today", "constructor", "v3.4.25", "release 2.10.15", "+010000-01-01",
+    // A quarter, a half-year or a week is not a month.
+    "Q3/2025", "Q3-2025", "H1/2025", "Quarter 3/2025", "KW 10/2025", "KW10/2025", "KW 2025/10", "week 10/2025", "week: 10/2025", "vecka 10/2025", "v. 10/2025", "W10-2025",
   ])("%s holds no date", async (date_string) =>
     expect(await refusal({ date_string })).toMatch(/^'date_string' holds no date that can be read\./));
 
@@ -196,7 +206,7 @@ describe("date-parse: refused, not billed", () => {
 
   it("an invoice number is not the first day of a year", async () => expect(await refusal({ date_string: "2026-001" })).toMatch(/ holds no date that can be read\./));
 
-  it.each(["15 March 44 BC", "March 15, 44 B.C.", "3 April 500 BCE", "15 mars 44 f.Kr.", "15. März 44 v. Chr.", "-0001-01-01", "0000-01-01", "0000-00-00 00:00:00"])("%s is before year 1", async (date_string) =>
+  it.each(["15 March 44 BC", "March 15, 44 B.C.", "3 April 500 BCE", "15 mars 44 f.Kr.", "15. März 44 v. Chr.", "15 mars 44 av. J.-C.", "15 marzo 44 a.C.", "-0001-01-01", "0000-01-01", "0000-00-00 00:00:00"])("%s is before year 1", async (date_string) =>
     expect(await refusal({ date_string })).toBe("'date_string' holds a date before year 1, which is not supported."));
 
   it.each(["April-May 2025", "April/May 2025", "April to May 2025", "April 2025 - May 2025"])("%s is several months", async (date_string) =>
@@ -208,11 +218,24 @@ describe("date-parse: refused, not billed", () => {
   it.each(["march 5 miles in 2025", "Apr 3 10:00:00 host app[2025]: started"])("%s has a year that may be another number", async (date_string) =>
     expect(await refusal({ date_string })).toBe("'date_string' has other text between the day and the year."));
 
-  it.each(["3 or 4 April 2025", "3 & 4 April 2025", "3/4 April 2025", "3+4 April 2025", "3~5 April 2025", "3 ... 5 April 2025", "April 3 & 4, 2025", "April 3 through 5, 2025", "4-8 March 2025", "March 4-8, 2025", "March 14-18, 2025", "4 March to 8 March 2025", "Mar 4 - Apr 6, 2025", "between 1 and 4 March 2025"])("%s is a range with one year", async (date_string) =>
+  it.each(["3 or 4 April 2025", "3 & 4 April 2025", "3/4 April 2025", "3+4 April 2025", "3~5 April 2025", "3 ... 5 April 2025", "April 3 & 4, 2025", "April 3 through 5, 2025", "4-8 March 2025", "March 4-8, 2025", "March 14-18, 2025", "4 March to 8 March 2025", "Mar 4 - Apr 6, 2025", "between 1 and 4 March 2025",
+    "3 till 5 april 2025", "3 och 5 april 2025", "3 au 5 avril 2025", "3 et 5 avril 2025", "3. bis 5. April 2025",
+    "24 t.o.m. 31 december 2025", "den 24 - den 31 december 2025", "24:e och 31:a december 2025", "24 -> 31 december 2025", "the 24th - the 31st of December 2025",
+    // The first day with its month, in digits.
+    "03.03. bis 25.03.2025", "03.03.-25.03.2025", "03/03 - 25/03/2025", "03/03 to 25/03/2025", "du 03/03 au 25/03/2025", "dal 3/3 al 25/3/2025", "vom 03.03. bis zum 25.03.2025", "3/3 t.o.m. 25/3 2025", "3/3 to 25 March 2025", "3/13 - 3/25/2025", "03.04.-05.04.2025",
+    // The second day is not a year of two digits.
+    "December 10th - 12th, 2025", "April 10-12th, 2025", "April 10th, 12th and 14th, 2025", "4 mars 18-20 2025"])("%s is a range with one year", async (date_string) =>
     expect(await refusal({ date_string })).toMatch(/^'date_string' holds more than one day, /));
 
-  it("reads the date under its other name", async () =>
-    expect((await getExecutor("date-parse")!({ date: "2025-03-04" })).output).toMatchObject({ iso_date: "2025-03-04" }));
+  it.each(["date", "task"])("reads the date under its other name, %s", async (name) =>
+    expect((await getExecutor("date-parse")!({ [name]: "2025-03-04" })).output).toMatchObject({ iso_date: "2025-03-04" }));
+
+  // These take some milliseconds; the limit is wide so that a busy machine does not fail the test.
+  it.each(["★", "。", "_", ".", "3/3 "])("long input is bounded: %s", async (filler) => {
+    const started = performance.now();
+    await getExecutor("date-parse")!({ date_string: `3 ${filler.repeat(Math.floor(9900 / filler.length))} April 2025` }).catch((error: unknown) => expect(isCapabilityRefusal(error)).toBe(true));
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
 
   it("a long list of dates in reasonable time", async () => {
     const started = performance.now();
@@ -223,7 +246,8 @@ describe("date-parse: refused, not billed", () => {
   it("a number, and a document", async () => {
     expect(await refusal({})).toBe("'date_string' is required.");
     expect(await refusal({ date_string: 20250304 })).toMatch(/^'date_string' must be text\./);
-    expect(await refusal({ date_string: "2025-03-04 ".repeat(1000) })).toMatch(/^'date_string' must be at most 10,000 characters\./);
+    expect(await parse("2025-03-04".padEnd(10_000, "."))).toMatchObject({ iso_date: "2025-03-04" });
+    expect(await refusal({ date_string: "2025-03-04".padEnd(10_001, ".") })).toMatch(/^'date_string' must be at most 10,000 characters\./);
   });
 });
 
