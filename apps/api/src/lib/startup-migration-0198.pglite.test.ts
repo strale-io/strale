@@ -10,8 +10,7 @@ import {
 } from "../startup-migrations/blocks/0198-company-record-gate.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { BLOCKS } from "./startup-migrations.js";
-import { BUNDLES_WITHOUT_RECORD_GATE } from "../db/company-record-gate.js";
-import { SOLUTIONS } from "../db/solution-catalogue.js";
+import { BUNDLES_WITHOUT_RECORD_GATE, SOLUTIONS } from "../db/solution-catalogue.js";
 import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
 import { realSchemaDb, realSchemaDdl, recordingExecutor } from "../test-helpers/real-schema-pglite.js";
 

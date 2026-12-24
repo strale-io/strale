@@ -16,7 +16,7 @@
  * in this module imports dotenv, the database, or anything that reaches them.
  */
 
-import { companyRecordGate } from "./company-record-gate.js";
+// apps/web reads this file as source (src/lib/off-sale.ts), so it must import nothing.
 
 // ─── Solution definitions ───────────────────────────────────────────────────
 
@@ -84,6 +84,29 @@ export const DELISTED_SOLUTIONS: Readonly<Record<string, string>> = {
     "withheld 2026-12-23 (block 0189, Petter): its three core steps, protocol-tvl-lookup, protocol-fees-lookup and stablecoin-flow-check, are paused because the terms of their source do not cover this use. Only the domain and certificate checks remain, which is not the protocol report it describes. Relist after a rebuild on tools that are switched on, or once the three are relisted on another source.",
 };
 
+/** Bundles whose first step is a register and that carry no gate, with the reason. */
+export const BUNDLES_WITHOUT_RECORD_GATE: ReadonlyMap<string, string> = new Map([
+  [
+    "enhanced-due-diligence",
+    "its UK company number is optional and the only thing its register reads, so a gate would refuse every company without one",
+  ],
+  [
+    "prospect-profile",
+    "a sales profile of a website; its register runs at the same time as the other steps, so a gate could not stop them",
+  ],
+]);
+
+/**
+ * The gate on a register step: no company record, no charge. The field is the
+ * register's own in COMPANY_RECORD_FIELD (kyb-solution-builders.ts), and
+ * `company-record-gate.test.ts` holds field and text to what stands there.
+ */
+const recordGate = (field: string) => ({
+  field,
+  equals: null,
+  reason: "The company register gave us no company record, so the other checks were not run. You were not charged.",
+});
+
 /**
  * Exported so the definitions can be validated without running the seed.
  *
@@ -143,7 +166,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { org_number: "$input.org_number" },
-        gateCondition: companyRecordGate("swedish-company-data"),
+        gateCondition: recordGate("org_number"),
       },
       {
         capabilitySlug: "vat-validate",
@@ -216,7 +239,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { org_number: "$input.org_number" },
-        gateCondition: companyRecordGate("norwegian-company-data"),
+        gateCondition: recordGate("org_number"),
       },
       {
         capabilitySlug: "vat-validate",
@@ -286,7 +309,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { cvr_number: "$input.cvr_number" },
-        gateCondition: companyRecordGate("danish-company-data"),
+        gateCondition: recordGate("cvr_number"),
       },
       {
         capabilitySlug: "vat-validate",
@@ -359,7 +382,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { business_id: "$input.business_id" },
-        gateCondition: companyRecordGate("finnish-company-data"),
+        gateCondition: recordGate("business_id"),
       },
       {
         capabilitySlug: "vat-validate",
@@ -619,7 +642,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { company: "$input.company" },
-        gateCondition: companyRecordGate("us-company-data"),
+        gateCondition: recordGate("cik"),
       },
       {
         capabilitySlug: "sanctions-check",
@@ -1143,7 +1166,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { company: "$input.company" },
-        gateCondition: companyRecordGate("us-company-data"),
+        gateCondition: recordGate("cik"),
       },
       {
         capabilitySlug: "sanctions-check",
@@ -1914,7 +1937,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { org_number: "$input.org_number" },
-        gateCondition: companyRecordGate("swedish-company-data"),
+        gateCondition: recordGate("org_number"),
       },
       {
         capabilitySlug: "vat-validate",

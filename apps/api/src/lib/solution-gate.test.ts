@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseGateCondition, gateTrips, evaluateGates, markSkippedByGate } from "./solution-executor.js";
-import { COMPANY_RECORD_FIELD } from "../db/company-record-gate.js";
+import { COMPANY_RECORD_FIELD } from "../db/kyb-solution-builders.js";
 import { SOLUTIONS } from "../db/solution-catalogue.js";
 import { runMigration0088_solutionGateCondition } from "./startup-migrations.js";
 import { sql, type SQL } from "drizzle-orm";

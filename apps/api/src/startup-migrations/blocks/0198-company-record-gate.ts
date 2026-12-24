@@ -15,7 +15,7 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  * bundles named below and nowhere else. The gate trips when the identifier that
  * the register puts in every record is missing; the executor then runs no other
  * step and both rails take no payment. New rows get the same gate from the
- * bundle definitions (db/company-record-gate.ts); the values are frozen here so
+ * bundle definitions (db/kyb-solution-builders.ts); the values are frozen here so
  * a later edit there does not change what this block wrote.
  *
  * Guards: only a step that has no gate yet, runs alone and runs first, so a

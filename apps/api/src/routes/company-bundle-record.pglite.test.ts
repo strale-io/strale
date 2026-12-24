@@ -17,9 +17,8 @@ import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
 import { requestContext } from "../middleware/request-context.js";
 import type { AppEnv } from "../types.js";
 import { realSchemaDb } from "../test-helpers/real-schema-pglite.js";
-import { BUNDLES_WITHOUT_RECORD_GATE, COMPANY_RECORD_FIELD, NO_COMPANY_RECORD } from "../db/company-record-gate.js";
-import { SOLUTIONS } from "../db/solution-catalogue.js";
-import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
+import { BUNDLES_WITHOUT_RECORD_GATE, SOLUTIONS } from "../db/solution-catalogue.js";
+import { COMPANY_RECORD_FIELD, NO_COMPANY_RECORD, buildAllKybSolutions } from "../db/kyb-solution-builders.js";
 
 const held = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("../db/index.js", () => ({ getDb: () => held.db }));

@@ -7,9 +7,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { parseGateCondition } from "../lib/solution-executor.js";
-import { BUNDLES_WITHOUT_RECORD_GATE, COMPANY_RECORD_FIELD, NO_COMPANY_RECORD, companyRecordGate } from "./company-record-gate.js";
-import { buildAllKybSolutions } from "./kyb-solution-builders.js";
-import { SOLUTIONS } from "./solution-catalogue.js";
+import { COMPANY_RECORD_FIELD, NO_COMPANY_RECORD, buildAllKybSolutions, companyRecordGate } from "./kyb-solution-builders.js";
+import { BUNDLES_WITHOUT_RECORD_GATE, SOLUTIONS } from "./solution-catalogue.js";
 
 const manifest = (slug: string) =>
   parse(readFileSync(new URL(`../../../../manifests/${slug}.yaml`, import.meta.url), "utf8")) as {
