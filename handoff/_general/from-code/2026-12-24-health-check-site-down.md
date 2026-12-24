@@ -1,3 +1,9 @@
 Intent: api-health-check says "unhealthy", with the cause, when the site itself is down, instead of "robots.txt could not be read".
 
 `api-health-check` runs as `customer_directed_fetch`, so robots.txt is read before the endpoint, and a site that is down failed there. Now, when robots.txt gave no answer at all, the tool asks whether the endpoint answers, the way `uptime-check` does (`purpose: "availability_probe"`, nothing of the customer's headers or body, no content used). No answer there either: `is_healthy: false` with the cause. An answer: the robots.txt refusal stands, unbilled. A robots.txt that answers with a rule or a server error is still a refusal, and the endpoint is not asked.
+
+Second fault, same tool: the caller's `timeout` started before robots.txt was read. A robots.txt slower than the timeout used it up, and the answer was a billed `is_healthy: false`, "timeout", without the endpoint having been asked. `safeFetch` now has `siteTimeoutMs`: the clock stands still while robots.txt is read, on every hop, and covers all hops and the reading of the answer. Reading robots.txt keeps its own limit (5 seconds, tried twice). Only `api-health-check` uses the option. `uptime-check` and `url-health-check` do not read robots.txt, so they did not have the fault.
+
+- For the reviewer: asking a site whose robots.txt gave no answer follows the same reading of DEC-20261023-A as `uptime-check`. No page content is read or returned.
+- A call can now take longer than before: up to about 10 seconds for robots.txt per host, plus the caller's `timeout`.
+- Evidence: `archive/receipts/2026-12-24-test-run-health-check-site-down-before.json` (source as in #1321, 16 of 191 fail) and `archive/receipts/2026-12-24-test-run-health-check-site-down.json` (0 of 273 fail). Five mutants, all caught. Sources are stubbed; nothing was called live.
