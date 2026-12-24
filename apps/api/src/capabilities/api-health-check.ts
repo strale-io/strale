@@ -38,7 +38,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
   let networkMs = 0;
   const sentBody = body && method !== "GET" && method !== "HEAD" ? (typeof body === "string" ? body : JSON.stringify(body)) : undefined;
   const callerHeaders = { ...headers };
-  if (sentBody !== undefined && !headers["Content-Type"] && !headers["content-type"]) callerHeaders["Content-Type"] = "application/json";
+  if (sentBody !== undefined && !Object.keys(headers).some((name) => name.toLowerCase() === "content-type")) callerHeaders["Content-Type"] = "application/json";
 
   // safeFetch times each network hop after robots; add body-reading time below.
   let bodyStart: number | undefined;

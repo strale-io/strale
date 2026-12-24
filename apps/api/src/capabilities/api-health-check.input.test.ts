@@ -58,7 +58,9 @@ describe("api-health-check request", () => {
   });
   it("labels a body as JSON unless the caller says otherwise", async () => {
     expect(await sent({ method: "post", body: { a: 1 } })).toMatchObject({ method: "POST", body: '{"a":1}', headers: { "content-type": "application/json" } });
-    expect((await sent({ method: "POST", body: "a=1", headers: { "content-type": "text/plain" } })).headers).toMatchObject({ "content-type": "text/plain" });
+    for (const name of ["content-type", "Content-Type", "CONTENT-TYPE", "Content-type"]) {
+      expect((await sent({ method: "POST", body: "a=1", headers: { [name]: "text/plain" } })).headers, name).toMatchObject({ "content-type": "text/plain" });
+    }
     expect(await sent({ method: "GET", body: { a: 1 } })).toMatchObject({ body: undefined, headers: expect.not.objectContaining({ "content-type": expect.anything() }) });
   });
 });
@@ -69,6 +71,24 @@ describe("api-health-check never calls an endpoint unhealthy for something else"
     const err = await thrown({ url: URL_WITH_TOKEN });
     expect(isCapabilityRefusal(err)).toBe(true);
     expect(err!.message).toMatch(/^'url' must be a public http or https address/);
+  });
+
+  // The site's robots.txt is read first, so a site that is down fails there.
+  it("fails, unbilled, when robots.txt cannot be read because the site refuses connections", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed", { cause: Object.assign(new Error("connect ECONNREFUSED"), { code: "ECONNREFUSED" }) })));
+    const err = await thrown({ url: URL_WITH_TOKEN });
+    expect(err).toMatchObject({ block: { kind: "robots_unavailable" } });
+    expect(outcomeFromError(err, call)).toMatchObject({ billable: false });
+  });
+
+  it("reports a name that does not exist as unhealthy, although robots.txt cannot be read either", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed", { cause: Object.assign(new Error("getaddrinfo ENOTFOUND site.test"), { code: "ENOTFOUND" }) })));
+    expect((await run({ url: URL_WITH_TOKEN })).output).toMatchObject({ is_healthy: false, status_code: null, error: "getaddrinfo ENOTFOUND site.test" });
+  });
+
+  it("reports an endpoint that drops the connection as unhealthy when robots.txt can be read", async () => {
+    fail(new TypeError("fetch failed", { cause: Object.assign(new Error("other side closed"), { code: "UND_ERR_SOCKET" }) }));
+    expect((await run({ url: URL_WITH_TOKEN })).output).toMatchObject({ is_healthy: false, status_code: null, error: "fetch failed" });
   });
 
   it.each([

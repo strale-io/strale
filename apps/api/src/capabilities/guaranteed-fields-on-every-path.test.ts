@@ -82,7 +82,11 @@ describe("scan of every executor's answers", () => {
 
   it("finds a missing guaranteed field only where already listed", () => {
     const found = Object.fromEntries([...scans].filter(([, scan]) => scan.missing.length).map(([slug, scan]) => [slug, scan.missing]));
-    expect(found).toEqual(KNOWN);
+    expect(
+      found,
+      "KNOWN no longer matches. A field only in KNOWN is fixed: take it off the list. A field only in the scan is a new fault: " +
+        "return it in every answer of that tool (null, with null allowed in the manifest's output_schema, for what the answer does not know). Never add to KNOWN.",
+    ).toEqual(KNOWN);
   });
 
   // Without this a tool could slip from "read and complete" to "not read" and

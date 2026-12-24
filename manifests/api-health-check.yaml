@@ -125,12 +125,21 @@ limitations:
     workaround: Check endpoints behind bot protection from an allowlisted monitor of your own.
   - title: No complete answer is reported as unhealthy
     text: >-
-      An endpoint that does not answer in time, whose name does not exist, whose TLS certificate is rejected, or that
-      redirects more than 3 times gets is_healthy false with the cause in error and status_code null. When the answer
-      breaks off after the status code, status_code holds that code.
+      is_healthy is false and status_code null when the host name does not exist, when the endpoint redirects more than
+      3 times, and when the site's robots.txt can be read but the endpoint itself fails or does not answer in time. The
+      error field is short and can be just "fetch failed" for a failed connection. When the answer breaks off after the
+      status code, status_code holds that code.
     category: accuracy
     severity: info
-    workaround: Read error for the cause, and raise timeout for endpoints known to be slow
+    workaround: Raise timeout for endpoints known to be slow
+  - title: A site that is down usually gives an error instead of a health result
+    text: >-
+      The site's robots.txt is read before the endpoint is called. When it cannot be read because the site refuses the
+      connection, has an invalid certificate, does not answer or returns a server error, the call fails saying so and is
+      not billed. It does not report is_healthy false.
+    category: coverage
+    severity: warning
+    workaround: Use uptime-check to find out whether the site answers
   - title: Some addresses give an error instead of a health result
     text: >-
       The call fails with an explanation, and is not billed, when the URL contains a user name or password or uses a
