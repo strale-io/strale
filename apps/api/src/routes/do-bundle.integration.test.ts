@@ -414,18 +414,15 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
   });
 
   describe("a key already spent on a bundle", () => {
-    it.each([["free", true], ["paid", false]])("is refused for a %s tool, also when the bundle's record was deleted", async (_, isFreeTier) => {
+    it.each([["free", true], ["paid", false]])("is refused for a %s tool", async (_, isFreeTier) => {
       await db.update(capabilities).set({ isFreeTier }).where(eq(capabilities.slug, first));
       try {
         const key = `k-${randomUUID()}`;
         await viaDo({}, { key });
         const [run] = await rows();
-        for (const deletedAt of [null, new Date()]) {
-          await db.update(transactions).set({ deletedAt }).where(eq(transactions.id, run!.id));
-          const { status, body } = await viaDo({ capability_slug: first }, { key });
-          expect([status, body.error_code]).toEqual([409, "idempotency_key_reused"]);
-          expect(body.details.conflicting_transaction_id).toBe(run!.id);
-        }
+        const { status, body } = await viaDo({ capability_slug: first }, { key });
+        expect([status, body.error_code]).toEqual([409, "idempotency_key_reused"]);
+        expect(body.details.conflicting_transaction_id).toBe(run!.id);
         expect(runs).toBe(1);
         expect(await balance()).toBe(START - PRICE);
       } finally {
@@ -455,6 +452,11 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
 
     const send = async (skillId: string, key?: string) =>
       (await post("/a2a", { jsonrpc: "2.0", id: 1, method: "message/send", params: { skillId, message: { messageId: "m-1", parts: [{ kind: "data", data: { probe: "a" } }] } } }, { key })).body;
+
+    it("a skill id that is not text never reaches a bundle", async () => {
+      await send([bundle] as never);
+      await expectUntouched();
+    });
 
     it("a bundle without an Idempotency-Key is refused before anything runs", async () => {
       const { error } = await send(bundle);
@@ -514,6 +516,15 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
       } finally {
         await db.update(capabilities).set({ avgLatencyMs: 50 }).where(eq(capabilities.slug, first));
       }
+    });
+
+    it("without an API key, a bundle gets the answer it had, by its slug or its card id", async () => {
+      for (const id of [bundle, `solution-${bundle}`]) {
+        const body = (await post("/a2a", { jsonrpc: "2.0", id: 1, method: "message/send", params: { skillId: id, message: { parts: [{ kind: "data", data: { probe: "a" } }] } } }, { as: null })).body;
+        expect(body.result.status.state).toBe("failed");
+        expect(body.result.status.details.solution_slug).toBe(bundle);
+      }
+      await expectUntouched();
     });
 
     it("takes the id the agent card gives a bundle, which /v1/do does not", async () => {

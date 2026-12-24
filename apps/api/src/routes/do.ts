@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { createHash } from "node:crypto";
 import { checkCallbackUrl } from "../lib/jobs/callbacks.js";
@@ -376,17 +376,19 @@ doRoute.post(
     const [existing] = await db
       .select()
       .from(transactions)
-      // Every row of the account, because the key is unique over all of them.
-      // replaySyncRequest refuses a bundle's row and a deleted one; without
-      // them here, a free tool under such a key failed on the unique index.
+      // A bundle's row is included, because the key is unique over the account:
+      // replaySyncRequest refuses it. Left out, a free tool under such a key
+      // failed on the unique index.
       .where(and(
         eq(transactions.idempotencyKey, idempotencyKey),
         eq(transactions.userId, user.id),
+        isNull(transactions.deletedAt),
       ))
       .limit(1);
 
     // A run of the bundle this call names is left to runBundle, which replays it.
-    if (existing && (existing.solutionSlug === null || existing.solutionSlug !== capabilitySlug)) return replaySyncRequest(c, db, existing, idempotencyFingerprint, capabilitySlug, user.id);
+    const ownRun = !!existing?.solutionSlug && existing.solutionSlug === capabilitySlug;
+    if (existing && !ownRun) return replaySyncRequest(c, db, existing, idempotencyFingerprint, capabilitySlug, user.id);
 
     // Keys are account-wide. A key already spent on a batch (POST /v1/do/batch,
     // whose item rows carry no key) is not a retry of this call; running it

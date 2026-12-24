@@ -632,6 +632,27 @@ async function handleMessageSend(
   if (bearer !== null) {
     headers.Authorization = `Bearer ${bearer}`;
   }
+
+  // Without a key, /v1/do refuses a bundle, so only the card's id is looked up.
+  const bundle = typeof explicitSkillId === "string" && (bearer !== null || explicitSkillId.startsWith(CARD_BUNDLE_PREFIX))
+    ? await bundleNamed(explicitSkillId) : null;
+  if (bundle) skillId = bundle;
+  // A bundle can outlast the wait below and is then still charged, so it only
+  // runs under a key that makes a repeat of the message safe. The message id
+  // is not used for that: a client that sends the same id every time would
+  // get an old answer to a new question.
+  if (bundle && bearer !== null && !c.req.header("Idempotency-Key")) {
+    return c.json({
+      jsonrpc: "2.0",
+      error: {
+        data: { details: { fix: "Send an Idempotency-Key header with a new value for each run, and the same value when you repeat a message." } },
+        code: -32602,
+        message: `'${bundle}' is a bundled check, which can take longer than this endpoint waits. It needs an Idempotency-Key header, so that repeating the message never buys it twice. Nothing ran and you were not charged.`,
+      },
+      id,
+    });
+  }
+
   // WP6: forward the caller's idempotency key. This rail proxies to /v1/do,
   // which supports idempotency — but only Content-Type and Authorization were
   // passed through, so an A2A client had no way to make a retry safe no matter
@@ -650,26 +671,6 @@ async function handleMessageSend(
     headers["Idempotency-Key"] = idempotencyHeader.slice(0, 255);
   }
 
-  let sent = false;
-  try {
-    const bundle = explicitSkillId ? await bundleNamed(explicitSkillId) : null;
-    if (bundle) skillId = bundle;
-    // A bundle can outlast the wait below and is then still charged, so it only
-    // runs under a key that makes a repeat of the message safe. The message id
-    // is not used for that: a client that sends the same id every time would
-    // get an old answer to a new question.
-    if (bundle && bearer !== null && !headers["Idempotency-Key"]) {
-      return c.json({
-        jsonrpc: "2.0",
-        error: {
-          data: { details: { fix: "Send an Idempotency-Key header with a new value for each run, and the same value when you repeat a message." } },
-          code: -32602,
-          message: `'${bundle}' is a bundled check, which can take longer than this endpoint waits. It needs an Idempotency-Key header, so that repeating the message never buys it twice. Nothing ran and you were not charged.`,
-        },
-        id,
-      });
-    }
-
   // Build the /v1/do request body
   const doBody: Record<string, unknown> = {
     capability_slug: skillId,
@@ -685,13 +686,13 @@ async function handleMessageSend(
     }
   }
 
+  try {
     // Cert-audit C6: bound the inner /v1/do call. A2A is meant for slow
     // capabilities, so 90s gives async-friendly room without leaving
     // a request stuck if the inner handler hangs.
     const executionUrl = new URL(`${BASE_URL}/v1/do`);
     const src = c.req.query("src");
     if (src) executionUrl.searchParams.set("src", src);
-    sent = true;
     const resp = await fetch(executionUrl.toString(), {
       method: "POST",
       headers,
@@ -806,7 +807,7 @@ async function handleMessageSend(
     );
     // The call went out for an account and no answer came back: it may be
     // running, and it is charged if it succeeds. "Retry" would buy it again.
-    if (sent && bearer !== null) {
+    if (bearer !== null) {
       const keyed = headers["Idempotency-Key"] !== undefined;
       return c.json({
         jsonrpc: "2.0",
