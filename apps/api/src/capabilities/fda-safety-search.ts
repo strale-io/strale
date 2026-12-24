@@ -13,8 +13,10 @@ import { cleanPhrase, companyPhrases, onlyLegalForm, shorterName, spellings, str
 // The one `query` can be a product, an ingredient, a reason or a firm, and
 // openFDA matches exact phrases: "Radiometer A/S" finds 0 device recalls and
 // "Radiometer" 51 (2026-12-24). So the words are searched as given in all three
-// text fields, and a firm's name without its legal form in the firm field only:
-// "apple" is in 451 food descriptions, which are not the recalls of Apple Inc.
+// text fields, and so is a firm's name without its legal form ("DePuy Synthes"
+// is in 70 device reports, never as the firm). A name of one word is then
+// searched in the firm field only: "apple" is in 451 food descriptions, which
+// are not the recalls of Apple Inc.
 const API = "https://api.fda.gov";
 const SOURCE = "openFDA enforcement reports";
 const USER_AGENT = "Strale/1.0 (support@strale.io)";
@@ -89,7 +91,7 @@ const LEADING = /^(?:the|koninklijke|kabushiki kaisha|ooo|oao|zao|tov|pt|sarl|s\
 /** One of these alone would match firms that have nothing else in common. */
 const EVERYDAY = /^(?:the|foods?|drugs?|drinks?|beverages?|medicines?|pharma|pharmac(?:y|ies|euticals?)|nutrition|supplements?|vitamins?|farms?|baker(?:y|ies)|kitchens?|markets?|stores?|brands?|natural|organics?|wellness|laborator(?:y|ies)|labs?|devices?|healthcare)$/i;
 
-/** The phrases for the firm field: the name without its legal form, what stands before it, or what follows. */
+/** The forms of a firm's name to look for: the name without its legal form, what stands before it, or what follows. */
 export function firmPhrases(query: string): string[] {
   const names = query.split(ALSO_KNOWN_AS).flatMap((n) => {
     const own = n.replace(OWNER, "").replace(IN_BRACKETS, "").trim();
@@ -123,11 +125,15 @@ const allSpellings = (phrases: string[], withPossessives = true) =>
 const MAX_EXPRESSION = 4000;
 
 export interface Searched {
-  /** Searched in the product description, the recall reason and the firm name. */
-  words: string;
-  /** Searched in the firm name only. */
+  /** Searched in the product description, the recall reason and the firm name: the words as given first. */
+  words: string[];
+  /** Searched in the firm name only: a firm's name of one word, which can be an everyday word. */
   firm_names: string[];
 }
+
+/** The words of a text, spaced, so that a phrase is found only at whole words. */
+const asWords = (text: string) =>
+  ` ${text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
 
 export function readSearch(raw: unknown): Searched {
   const words = searchText(raw);
@@ -138,7 +144,9 @@ export function readSearch(raw: unknown): Searched {
   if (onlyLegalForm(words)) {
     throw new Error("'query' must be more than a legal form such as Inc. or GmbH: give the firm's name, a product, an ingredient or a recall reason.");
   }
-  return { words, firm_names: firmPhrases(words).filter((n) => n.toLowerCase() !== words.toLowerCase()) };
+  const names = firmPhrases(words).filter((n) => n.toLowerCase() !== words.toLowerCase());
+  const oneWord = (n: string) => asWords(n).trim().split(" ").length === 1;
+  return { words: [words, ...names.filter((n) => !oneWord(n))], firm_names: names.filter(oneWord) };
 }
 
 const TEXT_FIELDS = ["product_description", "reason_for_recall", "recalling_firm"] as const;
@@ -149,7 +157,7 @@ const TEXT_FIELDS = ["product_description", "reason_for_recall", "recalling_firm
  * joined by hand — URLSearchParams would encode the operators too.
  */
 export function buildSearch(searched: Searched, classification: string | null, withPossessives = true): string {
-  const everywhere = allSpellings([searched.words], withPossessives);
+  const everywhere = allSpellings(searched.words, withPossessives);
   const firmOnly = allSpellings(searched.firm_names, withPossessives).filter((s) => !everywhere.includes(s));
   const clauses = [
     ...TEXT_FIELDS.flatMap((f) => everywhere.map((s) => `${f}:"${s}"`)),
@@ -163,13 +171,9 @@ export function buildSearch(searched: Searched, classification: string | null, w
   return `${base}+AND+${encodeURIComponent(`classification:"${classification}"`)}`;
 }
 
-/** The words of a text, spaced, so that a phrase is found only at whole words. */
-const asWords = (text: string) =>
-  ` ${text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
-
 /** Which fields hold the words, so a firm's own recalls can be told from recalls that only mention it. */
 export function matchedIn(r: Enforcement, searched: Searched): string[] {
-  const everywhere = allSpellings([searched.words]).map(asWords);
+  const everywhere = allSpellings(searched.words).map(asWords);
   const firm = [...everywhere, ...allSpellings(searched.firm_names).map(asWords)];
   return TEXT_FIELDS.filter((f) => {
     const text = asWords(r[f] ?? "");
@@ -179,12 +183,13 @@ export function matchedIn(r: Enforcement, searched: Searched): string[] {
 
 /** What was searched and what the count does and does not say. */
 function summarise(searched: Searched, domain: string, classification: string | null, total: number, returned: number): string {
+  const quoted = (names: string[]) => names.map((n) => `"${n}"`).join(" or ");
   const others = [...DOMAINS].filter((d) => d !== domain).join(" or ");
   const parts = [
     `${total} FDA ${domain} enforcement report${total === 1 ? "" : "s"}${classification ? ` in ${classification}` : ""} ` +
       `${total === 1 ? "matches" : "match"}${total > returned ? ` (showing the newest ${returned})` : ""}.`,
-    `Searched for "${searched.words}" in product descriptions, recall reasons and firm names` +
-      (searched.firm_names.length > 0 ? `, and for ${searched.firm_names.map((n) => `"${n}"`).join(" or ")} in firm names only.` : "."),
+    `Searched for ${quoted(searched.words)} in product descriptions, recall reasons and firm names` +
+      (searched.firm_names.length > 0 ? `, and for ${quoted(searched.firm_names)} in firm names only.` : "."),
     `Only ${domain} reports were searched, not ${others}.`,
   ];
   if (total > 0) {
@@ -193,7 +198,7 @@ function summarise(searched: Searched, domain: string, classification: string | 
         "and leaves out reports that use another name. matched_in shows where the words are.",
     );
   } else {
-    const shorter = shorterName(searched.firm_names.at(-1) ?? searched.words);
+    const shorter = searched.firm_names.at(-1) ?? shorterName(searched.words.at(-1)!);
     parts.push(
       "This does not show that there has been no recall: the FDA may use another name or spelling, and a recent recall may " +
         "not be in these reports yet." + (shorter ? ` Fewer words can find more, such as "${shorter}".` : ""),

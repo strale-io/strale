@@ -165,7 +165,13 @@ describe("fda-safety-search", () => {
     expect(await phrases(typed, "recalling_firm")).toContain(onFile);
   });
 
-  it("looks for a shortened firm name among firms only, never in product text or reasons", async () => {
+  // "DePuy Synthes" is in 70 device reports, in the product or the reason and never as the firm (2026-12-24).
+  it.each(["product_description", "reason_for_recall"])("looks for a firm's name of several words in %s too", async (field) => {
+    expect(await phrases("DePuy Synthes, Inc.", field)).toContain("depuy synthes");
+    expect(await phrases("DePuy Synthes, a division of Johnson & Johnson", field)).toContain("depuy synthes");
+  });
+
+  it("looks for a firm's name of one word among firms only, never in product text or reasons", async () => {
     expect(await phrases("Apple Inc.", "recalling_firm")).toContain("apple");
     expect(await phrases("Apple Inc.", "product_description")).toEqual(["apple inc."]);
     expect(await phrases("Apple Inc.", "reason_for_recall")).toEqual(["apple inc."]);
@@ -232,7 +238,7 @@ describe("fda-safety-search", () => {
       results: [{ recalling_firm: "Radiometer Medical ApS", product_description: "ABL90 FLEX analyzer" }],
     }));
     const { output } = await exec({ query: "Radiometer A/S", domain: "device", limit: 1 });
-    expect(output.searched).toEqual({ words: "Radiometer A/S", firm_names: ["Radiometer"] });
+    expect(output.searched).toEqual({ words: ["Radiometer A/S"], firm_names: ["Radiometer"] });
     expect((output.recalls as Array<Record<string, unknown>>)[0].matched_in).toEqual(["recalling_firm"]);
     expect(output.summary).toBe(
       '51 FDA device enforcement reports match (showing the newest 1). Searched for "Radiometer A/S" in product descriptions, recall ' +
@@ -252,5 +258,11 @@ describe("fda-safety-search", () => {
         'another name or spelling, and a recent recall may not be in these reports yet. Fewer words can find more, such as "Storz".',
     );
     expect(String(output.summary)).not.toMatch(/\bsafe\b|no recalls/i);
+  });
+
+  it("[not-found] sends a caller with a one-word firm name to a search of the product text", async () => {
+    fetchMock.mockImplementation(async () => none());
+    const { output } = await exec({ query: "Radiometer A/S" });
+    expect(output.summary).toMatch(/Fewer words can find more, such as "Radiometer"\.$/);
   });
 });

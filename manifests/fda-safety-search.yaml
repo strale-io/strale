@@ -28,7 +28,7 @@ input_schema:
       maxLength: 120
       description: >-
         Product name, ingredient, firm or recall reason, matched as a phrase, not by similarity. A firm is also
-        looked up without its legal form (Radiometer A/S as Radiometer), in firm names only
+        looked up without its legal form (Radiometer A/S as Radiometer)
     domain:
       type: string
       description: "drug, device or food. One is searched per call. Default: drug, so name device or food for a firm that makes those"
@@ -47,7 +47,7 @@ output_schema:
     domain: device
     classification: null
     searched:
-      words: Radiometer A/S
+      words: [Radiometer A/S]
       firm_names: [Radiometer]
     summary: >-
       51 FDA device enforcement reports match (showing the newest 1). Searched for "Radiometer A/S" in product descriptions,
@@ -82,7 +82,7 @@ output_schema:
       type: [string, "null"]
     searched:
       type: object
-      description: "The words looked for in product descriptions, recall reasons and firm names, and the forms of a firm's name looked for in firm names only."
+      description: "words: the phrases looked for in product descriptions, recall reasons and firm names. firm_names: a firm's name of one word, looked for in firm names only."
     summary:
       type: string
       description: "The count in words, what was searched, and what the count or an empty list does not say. Pass it on with the result."
@@ -166,8 +166,8 @@ limitations:
     severity: warning
   - title: Firm names are matched by words, not by company
     text: >-
-      A firm's name is searched as given and, in firm names only, without its legal form or a word such
-      as Holding or Group. "&" and "and", initials, apostrophes and accents are tried in several
+      A firm's name is searched as given and without its legal form, an owner after it, or a word such as
+      Holding or Group. If one word is left (Apple Inc.), that word is searched in firm names only. "&" and "and", initials, apostrophes and accents are tried in several
       spellings. Recalls filed under another name of the firm or its group are not found, a name written
       as one word (BioRad) does not find it as two (Bio-Rad), and an unrelated firm that shares the
       words is counted.
