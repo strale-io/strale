@@ -1,0 +1,1191 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "9aa090e842152175a2e98274d5261dacb0a7995e"
+  },
+  "at": "2026-12-24T15:58:40.652Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 5,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 83,
+    "numPassedTests": 18,
+    "numFailedTests": 65,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798127893709,
+    "success": false
+  },
+  "topic": "uk-people-lookups-exact-before",
+  "raw": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 5,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 83,
+    "numPassedTests": 18,
+    "numFailedTests": 65,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798127893709,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company answers the name \"Sample Trading Limited\" with the register's name and number",
+            "status": "passed",
+            "title": "answers the name \"Sample Trading Limited\" with the register's name and number",
+            "duration": 24.626571000000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company answers the name \"sample trading ltd\" with the register's name and number",
+            "status": "passed",
+            "title": "answers the name \"sample trading ltd\" with the register's name and number",
+            "duration": 1.2169129999999768,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company answers the name \"SAMPLE TRADING LTD.\" with the register's name and number",
+            "status": "passed",
+            "title": "answers the name \"SAMPLE TRADING LTD.\" with the register's name and number",
+            "duration": 1.4204280000000153,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company answers the name \"Sample Trading\" with the register's name and number",
+            "status": "passed",
+            "title": "answers the name \"Sample Trading\" with the register's name and number",
+            "duration": 0.8703880000000481,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company refuses a company with another name, and names it with its number",
+            "status": "failed",
+            "title": "refuses a company with another name, and names it with its number",
+            "duration": 4.8024350000000595,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING NORTH LIMITED\",\"company_number\":\"00000102\",\"jurisdiction\":\"gb\",\"company_status\":\"active\",\"beneficial_owners\":[{\"name\":\"Example Holdings Limited\",\"type\":\"corporate\",\"nationality\":null,\"country_of_residence\":null,\"date_of_birth\":null,\"ownership_level\":\"75-100%\",\"natures\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:114:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company does not take \"Sample Trading Group\" for the company without that word",
+            "status": "failed",
+            "title": "does not take \"Sample Trading Group\" for the company without that word",
+            "duration": 1.3569009999999935,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LIMITED\",\"company_number\":\"00000101\",\"jurisdiction\":\"gb\",\"company_status\":\"active\",\"beneficial_owners\":[{\"name\":\"Example Holdings Limited\",\"type\":\"corporate\",\"nationality\":null,\"country_of_residence\":null,\"date_of_birth\":null,\"ownership_level\":\"75-100%\",\"natures_of_co\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:121:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company does not take \"Sample Trading Holdings\" for the company without that word",
+            "status": "failed",
+            "title": "does not take \"Sample Trading Holdings\" for the company without that word",
+            "duration": 0.8628910000001042,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LIMITED\",\"company_number\":\"00000101\",\"jurisdiction\":\"gb\",\"company_status\":\"active\",\"beneficial_owners\":[{\"name\":\"Example Holdings Limited\",\"type\":\"corporate\",\"nationality\":null,\"country_of_residence\":null,\"date_of_birth\":null,\"ownership_level\":\"75-100%\",\"natures_of_co\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:121:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company does not take \"The Sample Trading\" for the company without that word",
+            "status": "failed",
+            "title": "does not take \"The Sample Trading\" for the company without that word",
+            "duration": 0.6076600000000099,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LIMITED\",\"company_number\":\"00000101\",\"jurisdiction\":\"gb\",\"company_status\":\"active\",\"beneficial_owners\":[{\"name\":\"Example Holdings Limited\",\"type\":\"corporate\",\"nationality\":null,\"country_of_residence\":null,\"date_of_birth\":null,\"ownership_level\":\"75-100%\",\"natures_of_co\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:121:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company answers for a dissolved company with the name asked for, not an active one with another name",
+            "status": "failed",
+            "title": "answers for a dissolved company with the name asked for, not an active one with another name",
+            "duration": 5.4768060000000105,
+            "failureMessages": [
+              "AssertionError: expected { …(8) } to match object { company_number: '00000104', …(1) }\n(6 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:130:73\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company finds the company beyond the first five hits",
+            "status": "failed",
+            "title": "finds the company beyond the first five hits",
+            "duration": 1.6340710000000627,
+            "failureMessages": [
+              "AssertionError: expected { …(9) } to match object { company_number: '00000101' }\n(8 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:136:73\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company asks when a dissolved and an active company have the same name",
+            "status": "failed",
+            "title": "asks when a dissolved and an active company have the same name",
+            "duration": 0.8004069999999501,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LIMITED\",\"company_number\":\"00000101\",\"jurisdiction\":\"gb\",\"company_status\":\"active\",\"beneficial_owners\":[{\"name\":\"Example Holdings Limited\",\"type\":\"corporate\",\"nationality\":null,\"country_of_residence\":null,\"date_of_birth\":null,\"ownership_level\":\"75-100%\",\"natures_of_co\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:141:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company asks when X LTD and X PLC both exist and no form was sent; a form decides",
+            "status": "failed",
+            "title": "asks when X LTD and X PLC both exist and no form was sent; a form decides",
+            "duration": 0.7056279999999333,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LIMITED\",\"company_number\":\"00000101\",\"jurisdiction\":\"gb\",\"company_status\":\"active\",\"beneficial_owners\":[{\"name\":\"Example Holdings Limited\",\"type\":\"corporate\",\"nationality\":null,\"country_of_residence\":null,\"date_of_birth\":null,\"ownership_level\":\"75-100%\",\"natures_of_co\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:148:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company asks when X LTD and X LLP both exist and no form was sent; a form decides",
+            "status": "failed",
+            "title": "asks when X LTD and X LLP both exist and no form was sent; a form decides",
+            "duration": 0.5243689999999788,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LIMITED\",\"company_number\":\"00000101\",\"jurisdiction\":\"gb\",\"company_status\":\"active\",\"beneficial_owners\":[{\"name\":\"Example Holdings Limited\",\"type\":\"corporate\",\"nationality\":null,\"country_of_residence\":null,\"date_of_birth\":null,\"ownership_level\":\"75-100%\",\"natures_of_co\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:148:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company does not answer for X LTD when X PLC was asked for",
+            "status": "failed",
+            "title": "does not answer for X LTD when X PLC was asked for",
+            "duration": 0.659844000000021,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LIMITED\",\"company_number\":\"00000101\",\"jurisdiction\":\"gb\",\"company_status\":\"active\",\"beneficial_owners\":[{\"name\":\"Example Holdings Limited\",\"type\":\"corporate\",\"nationality\":null,\"country_of_residence\":null,\"date_of_birth\":null,\"ownership_level\":\"75-100%\",\"natures_of_co\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:154:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company names five candidates at most, and none as data when no name is close",
+            "status": "failed",
+            "title": "names five candidates at most, and none as data when no name is close",
+            "duration": 0.7322179999999889,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING AX LIMITED\",\"company_number\":\"00000300\",\"jurisdiction\":\"gb\",\"company_status\":\"active\",\"beneficial_owners\":[],\"total_beneficial_owners\":0,\"has_psc_data\":false,\"note\":\"No PSC data filed for this company. It may be exempt (e.g. listed on a regulated market) or filings ma\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:160:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company reads the number \"00000101\" as uk-company-data does, and never searches",
+            "status": "passed",
+            "title": "reads the number \"00000101\" as uk-company-data does, and never searches",
+            "duration": 0.783773999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company reads the number \" 0000101 \" as uk-company-data does, and never searches",
+            "status": "failed",
+            "title": "reads the number \" 0000101 \" as uk-company-data does, and never searches",
+            "duration": 1.1057270000000017,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(8) } to match object { …(2) }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:169:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company reads the number \"0000 0101\" as uk-company-data does, and never searches",
+            "status": "failed",
+            "title": "reads the number \"0000 0101\" as uk-company-data does, and never searches",
+            "duration": 0.7996610000000146,
+            "failureMessages": [
+              "AssertionError: expected { company_name: '', …(8) } to match object { …(2) }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:169:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company reads a lower-case prefix, and lets the number decide when a name is sent too",
+            "status": "failed",
+            "title": "reads a lower-case prefix, and lets the number decide when a name is sent too",
+            "duration": 1.1498330000000578,
+            "failureMessages": [
+              "AssertionError: expected { …(9) } to match object { …(2) }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:175:101\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company does not take digits in a name for a company number",
+            "status": "failed",
+            "title": "does not take digits in a name for a company number",
+            "duration": 0.7243670000000293,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LIMITED\",\"company_number\":\"00000101\",\"jurisdiction\":\"gb\",\"company_status\":\"active\",\"beneficial_owners\":[{\"name\":\"Example Holdings Limited\",\"type\":\"corporate\",\"nationality\":null,\"country_of_residence\":null,\"date_of_birth\":null,\"ownership_level\":\"75-100%\",\"natures_of_co\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:180:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes the name when the number is empty",
+            "status": "passed",
+            "title": "takes the name when the number is empty",
+            "duration": 3.392770999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company refuses a number that is not on the register, as the caller's input",
+            "status": "failed",
+            "title": "refuses a number that is not on the register, as the caller's input",
+            "duration": 0.45445299999994404,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"\",\"company_number\":\"00000999\",\"jurisdiction\":\"gb\",\"company_status\":\"unknown\",\"beneficial_owners\":[],\"total_beneficial_owners\":0,\"has_psc_data\":false,\"note\":\"No PSC data filed for this company. It may be exempt (e.g. listed on a regulated market) or filings may be outstanding.\",\"data\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:189:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company says that the register did not answer on HTTP 500 from the profile",
+            "status": "failed",
+            "title": "says that the register did not answer on HTTP 500 from the profile",
+            "duration": 0.4617600000000266,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"\",\"company_number\":\"00000101\",\"jurisdiction\":\"gb\",\"company_status\":\"unknown\",\"beneficial_owners\":[{\"name\":\"Example Holdings Limited\",\"type\":\"corporate\",\"nationality\":null,\"country_of_residence\":null,\"date_of_birth\":null,\"ownership_level\":\"75-100%\",\"natures_of_control\":[\"ownership-of\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:196:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company says that the register did not answer on HTTP 429 from the profile",
+            "status": "failed",
+            "title": "says that the register did not answer on HTTP 429 from the profile",
+            "duration": 0.322467999999958,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"\",\"company_number\":\"00000101\",\"jurisdiction\":\"gb\",\"company_status\":\"unknown\",\"beneficial_owners\":[{\"name\":\"Example Holdings Limited\",\"type\":\"corporate\",\"nationality\":null,\"country_of_residence\":null,\"date_of_birth\":null,\"ownership_level\":\"75-100%\",\"natures_of_control\":[\"ownership-of\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:196:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company says that the register did not answer on HTTP 401 from the profile",
+            "status": "failed",
+            "title": "says that the register did not answer on HTTP 401 from the profile",
+            "duration": 0.38881499999990865,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"\",\"company_number\":\"00000101\",\"jurisdiction\":\"gb\",\"company_status\":\"unknown\",\"beneficial_owners\":[{\"name\":\"Example Holdings Limited\",\"type\":\"corporate\",\"nationality\":null,\"country_of_residence\":null,\"date_of_birth\":null,\"ownership_level\":\"75-100%\",\"natures_of_control\":[\"ownership-of\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:196:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company says so when the search, the people list or the network fails",
+            "status": "failed",
+            "title": "says so when the search, the people list or the network fails",
+            "duration": 6.281747999999993,
+            "failureMessages": [
+              "AssertionError: expected Error: Companies House PSC lookup failed:… to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:203:65\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company does not take a list without a total for an empty one",
+            "status": "failed",
+            "title": "does not take a list without a total for an empty one",
+            "duration": 0.6730769999999211,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LIMITED\",\"company_number\":\"00000101\",\"jurisdiction\":\"gb\",\"company_status\":\"active\",\"beneficial_owners\":[],\"total_beneficial_owners\":0,\"has_psc_data\":true,\"data_source\":\"UK Companies House PSC Register\"}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:213:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company returns only declared fields, each with a reliability level",
+            "status": "failed",
+            "title": "returns only declared fields, each with a reliability level",
+            "duration": 6.86980200000005,
+            "failureMessages": [
+              "TypeError: Cannot convert undefined or null to object\n    at Function.keys (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:224:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company answers the name \"Sample Trading Limited\" with the register's name and number",
+            "status": "failed",
+            "title": "answers the name \"Sample Trading Limited\" with the register's name and number",
+            "duration": 1.3298429999999826,
+            "failureMessages": [
+              "AssertionError: expected { company_number: '00000101', …(5) } to match object { …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:109:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company answers the name \"sample trading ltd\" with the register's name and number",
+            "status": "failed",
+            "title": "answers the name \"sample trading ltd\" with the register's name and number",
+            "duration": 0.9350449999999455,
+            "failureMessages": [
+              "AssertionError: expected { company_number: '00000101', …(5) } to match object { …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:109:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company answers the name \"SAMPLE TRADING LTD.\" with the register's name and number",
+            "status": "failed",
+            "title": "answers the name \"SAMPLE TRADING LTD.\" with the register's name and number",
+            "duration": 1.6831449999999677,
+            "failureMessages": [
+              "AssertionError: expected { company_number: '00000101', …(5) } to match object { …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:109:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company answers the name \"Sample Trading\" with the register's name and number",
+            "status": "failed",
+            "title": "answers the name \"Sample Trading\" with the register's name and number",
+            "duration": 1.2997310000000653,
+            "failureMessages": [
+              "AssertionError: expected { company_number: '00000101', …(5) } to match object { …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:109:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company refuses a company with another name, and names it with its number",
+            "status": "failed",
+            "title": "refuses a company with another name, and names it with its number",
+            "duration": 0.6521360000000413,
+            "failureMessages": [
+              "Error: answered: {\"company_number\":\"00000102\",\"total_officers\":1,\"active_count\":1,\"resigned_count\":0,\"active_officers\":[{\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"appointed_on\":\"2020-01-01\",\"resigned_on\":null,\"nationality\":null,\"country_of_residence\":null,\"occupation\":null,\"date_of_birth\":null,\"address\":null}],\"resig\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:114:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company does not take \"Sample Trading Group\" for the company without that word",
+            "status": "failed",
+            "title": "does not take \"Sample Trading Group\" for the company without that word",
+            "duration": 0.4644079999999349,
+            "failureMessages": [
+              "Error: answered: {\"company_number\":\"00000101\",\"total_officers\":1,\"active_count\":1,\"resigned_count\":0,\"active_officers\":[{\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"appointed_on\":\"2020-01-01\",\"resigned_on\":null,\"nationality\":null,\"country_of_residence\":null,\"occupation\":null,\"date_of_birth\":null,\"address\":null}],\"resig\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:121:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company does not take \"Sample Trading Holdings\" for the company without that word",
+            "status": "failed",
+            "title": "does not take \"Sample Trading Holdings\" for the company without that word",
+            "duration": 0.4763429999999289,
+            "failureMessages": [
+              "Error: answered: {\"company_number\":\"00000101\",\"total_officers\":1,\"active_count\":1,\"resigned_count\":0,\"active_officers\":[{\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"appointed_on\":\"2020-01-01\",\"resigned_on\":null,\"nationality\":null,\"country_of_residence\":null,\"occupation\":null,\"date_of_birth\":null,\"address\":null}],\"resig\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:121:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company does not take \"The Sample Trading\" for the company without that word",
+            "status": "failed",
+            "title": "does not take \"The Sample Trading\" for the company without that word",
+            "duration": 0.39554599999996753,
+            "failureMessages": [
+              "Error: answered: {\"company_number\":\"00000101\",\"total_officers\":1,\"active_count\":1,\"resigned_count\":0,\"active_officers\":[{\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"appointed_on\":\"2020-01-01\",\"resigned_on\":null,\"nationality\":null,\"country_of_residence\":null,\"occupation\":null,\"date_of_birth\":null,\"address\":null}],\"resig\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:121:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company answers for a dissolved company with the name asked for, not an active one with another name",
+            "status": "failed",
+            "title": "answers for a dissolved company with the name asked for, not an active one with another name",
+            "duration": 1.1511910000000398,
+            "failureMessages": [
+              "AssertionError: expected { company_number: '00000103', …(5) } to match object { company_number: '00000104', …(1) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:130:73\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company finds the company beyond the first five hits",
+            "status": "failed",
+            "title": "finds the company beyond the first five hits",
+            "duration": 0.8496870000000172,
+            "failureMessages": [
+              "Error: Company 00000210 not found.\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-companies-house-officers.ts:46:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:13\n    at run (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:96:51)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:136:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company asks when a dissolved and an active company have the same name",
+            "status": "failed",
+            "title": "asks when a dissolved and an active company have the same name",
+            "duration": 0.5547319999999445,
+            "failureMessages": [
+              "Error: answered: {\"company_number\":\"00000101\",\"total_officers\":1,\"active_count\":1,\"resigned_count\":0,\"active_officers\":[{\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"appointed_on\":\"2020-01-01\",\"resigned_on\":null,\"nationality\":null,\"country_of_residence\":null,\"occupation\":null,\"date_of_birth\":null,\"address\":null}],\"resig\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:141:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company asks when X LTD and X PLC both exist and no form was sent; a form decides",
+            "status": "failed",
+            "title": "asks when X LTD and X PLC both exist and no form was sent; a form decides",
+            "duration": 0.41663899999991827,
+            "failureMessages": [
+              "Error: answered: {\"company_number\":\"00000101\",\"total_officers\":1,\"active_count\":1,\"resigned_count\":0,\"active_officers\":[{\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"appointed_on\":\"2020-01-01\",\"resigned_on\":null,\"nationality\":null,\"country_of_residence\":null,\"occupation\":null,\"date_of_birth\":null,\"address\":null}],\"resig\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:148:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company asks when X LTD and X LLP both exist and no form was sent; a form decides",
+            "status": "failed",
+            "title": "asks when X LTD and X LLP both exist and no form was sent; a form decides",
+            "duration": 0.4424870000000283,
+            "failureMessages": [
+              "Error: answered: {\"company_number\":\"00000101\",\"total_officers\":1,\"active_count\":1,\"resigned_count\":0,\"active_officers\":[{\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"appointed_on\":\"2020-01-01\",\"resigned_on\":null,\"nationality\":null,\"country_of_residence\":null,\"occupation\":null,\"date_of_birth\":null,\"address\":null}],\"resig\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:148:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company does not answer for X LTD when X PLC was asked for",
+            "status": "failed",
+            "title": "does not answer for X LTD when X PLC was asked for",
+            "duration": 0.4169529999999213,
+            "failureMessages": [
+              "Error: answered: {\"company_number\":\"00000101\",\"total_officers\":1,\"active_count\":1,\"resigned_count\":0,\"active_officers\":[{\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"appointed_on\":\"2020-01-01\",\"resigned_on\":null,\"nationality\":null,\"country_of_residence\":null,\"occupation\":null,\"date_of_birth\":null,\"address\":null}],\"resig\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:154:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company names five candidates at most, and none as data when no name is close",
+            "status": "failed",
+            "title": "names five candidates at most, and none as data when no name is close",
+            "duration": 1.148875999999973,
+            "failureMessages": [
+              "AssertionError: Company 00000300 not found.: expected false to be true // Object.is equality\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:102:53)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:160:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company reads the number \"00000101\" as uk-company-data does, and never searches",
+            "status": "failed",
+            "title": "reads the number \"00000101\" as uk-company-data does, and never searches",
+            "duration": 0.7500530000000936,
+            "failureMessages": [
+              "AssertionError: expected { company_number: '00000101', …(5) } to match object { …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:169:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company reads the number \" 0000101 \" as uk-company-data does, and never searches",
+            "status": "failed",
+            "title": "reads the number \" 0000101 \" as uk-company-data does, and never searches",
+            "duration": 0.7119040000000041,
+            "failureMessages": [
+              "AssertionError: expected { company_number: '00000101', …(5) } to match object { …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:169:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company reads the number \"0000 0101\" as uk-company-data does, and never searches",
+            "status": "failed",
+            "title": "reads the number \"0000 0101\" as uk-company-data does, and never searches",
+            "duration": 0.6455019999999649,
+            "failureMessages": [
+              "AssertionError: expected { company_number: '00000101', …(5) } to match object { …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:169:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company reads a lower-case prefix, and lets the number decide when a name is sent too",
+            "status": "failed",
+            "title": "reads a lower-case prefix, and lets the number decide when a name is sent too",
+            "duration": 0.7260390000000143,
+            "failureMessages": [
+              "AssertionError: expected { company_number: 'SC000107', …(5) } to match object { …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:175:101\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company does not take digits in a name for a company number",
+            "status": "failed",
+            "title": "does not take digits in a name for a company number",
+            "duration": 0.5750219999999899,
+            "failureMessages": [
+              "Error: answered: {\"company_number\":\"00000101\",\"total_officers\":1,\"active_count\":1,\"resigned_count\":0,\"active_officers\":[{\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"appointed_on\":\"2020-01-01\",\"resigned_on\":null,\"nationality\":null,\"country_of_residence\":null,\"occupation\":null,\"date_of_birth\":null,\"address\":null}],\"resig\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:180:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes the name when the number is empty",
+            "status": "failed",
+            "title": "takes the name when the number is empty",
+            "duration": 0.5942049999999881,
+            "failureMessages": [
+              "Error: 'company_number' or 'company_name' is required.\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-companies-house-officers.ts:19:19\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at run (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:96:74)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:185:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company refuses a number that is not on the register, as the caller's input",
+            "status": "failed",
+            "title": "refuses a number that is not on the register, as the caller's input",
+            "duration": 4.899866999999972,
+            "failureMessages": [
+              "AssertionError: Company 00000999 not found.: expected false to be true // Object.is equality\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:102:53)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:189:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company says that the register did not answer on HTTP 500 from the profile",
+            "status": "failed",
+            "title": "says that the register did not answer on HTTP 500 from the profile",
+            "duration": 0.49078799999995226,
+            "failureMessages": [
+              "Error: answered: {\"company_number\":\"00000101\",\"total_officers\":1,\"active_count\":1,\"resigned_count\":0,\"active_officers\":[{\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"appointed_on\":\"2020-01-01\",\"resigned_on\":null,\"nationality\":null,\"country_of_residence\":null,\"occupation\":null,\"date_of_birth\":null,\"address\":null}],\"resig\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:196:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company says that the register did not answer on HTTP 429 from the profile",
+            "status": "failed",
+            "title": "says that the register did not answer on HTTP 429 from the profile",
+            "duration": 0.35090500000001157,
+            "failureMessages": [
+              "Error: answered: {\"company_number\":\"00000101\",\"total_officers\":1,\"active_count\":1,\"resigned_count\":0,\"active_officers\":[{\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"appointed_on\":\"2020-01-01\",\"resigned_on\":null,\"nationality\":null,\"country_of_residence\":null,\"occupation\":null,\"date_of_birth\":null,\"address\":null}],\"resig\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:196:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company says that the register did not answer on HTTP 401 from the profile",
+            "status": "failed",
+            "title": "says that the register did not answer on HTTP 401 from the profile",
+            "duration": 0.2933419999999387,
+            "failureMessages": [
+              "Error: answered: {\"company_number\":\"00000101\",\"total_officers\":1,\"active_count\":1,\"resigned_count\":0,\"active_officers\":[{\"name\":\"SAMPLE, Alex\",\"role\":\"director\",\"appointed_on\":\"2020-01-01\",\"resigned_on\":null,\"nationality\":null,\"country_of_residence\":null,\"occupation\":null,\"date_of_birth\":null,\"address\":null}],\"resig\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:196:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company says so when the search, the people list or the network fails",
+            "status": "failed",
+            "title": "says so when the search, the people list or the network fails",
+            "duration": 0.41322700000000623,
+            "failureMessages": [
+              "AssertionError: expected Error: Companies House returned HTTP 502 to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:203:65\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company does not take a list without a total for an empty one",
+            "status": "failed",
+            "title": "does not take a list without a total for an empty one",
+            "duration": 0.3099859999999808,
+            "failureMessages": [
+              "Error: answered: {\"company_number\":\"00000101\",\"total_officers\":0,\"active_count\":0,\"resigned_count\":0,\"active_officers\":[],\"resigned_officers\":[]}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:213:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company returns only declared fields, each with a reliability level",
+            "status": "failed",
+            "title": "returns only declared fields, each with a reliability level",
+            "duration": 2.0057930000000397,
+            "failureMessages": [
+              "AssertionError: expected { …(4) } to have property \"total_officers\"\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:224:88\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Smith & Jones Limited\" and \"SMITH AND JONES LTD\" are one name",
+            "status": "passed",
+            "title": "\"Smith & Jones Limited\" and \"SMITH AND JONES LTD\" are one name",
+            "duration": 2.8004419999999755,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"J.D. Sample P.L.C.\" and \"JD SAMPLE PLC\" are one name",
+            "status": "passed",
+            "title": "\"J.D. Sample P.L.C.\" and \"JD SAMPLE PLC\" are one name",
+            "duration": 0.20059599999990496,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Café Sample Ltd\" and \"CAFE SAMPLE LIMITED\" are one name",
+            "status": "passed",
+            "title": "\"Café Sample Ltd\" and \"CAFE SAMPLE LIMITED\" are one name",
+            "duration": 0.32117299999993065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Sample's Ltd.\" and \"SAMPLES LIMITED\" are one name",
+            "status": "passed",
+            "title": "\"Sample's Ltd.\" and \"SAMPLES LIMITED\" are one name",
+            "duration": 0.24756000000002132,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Sampl Cyf\" and \"SAMPL LIMITED\" are one name",
+            "status": "passed",
+            "title": "\"Sampl Cyf\" and \"SAMPL LIMITED\" are one name",
+            "duration": 0.12510299999996732,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Sample (UK) Limited\" and \"SAMPLE UK LTD\" are one name",
+            "status": "passed",
+            "title": "\"Sample (UK) Limited\" and \"SAMPLE UK LTD\" are one name",
+            "duration": 0.10381199999994806,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Sample Group Limited\" and \"Sample Limited\" are two names",
+            "status": "passed",
+            "title": "\"Sample Group Limited\" and \"Sample Limited\" are two names",
+            "duration": 0.12883399999998346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Sample UK Limited\" and \"Sample Limited\" are two names",
+            "status": "passed",
+            "title": "\"Sample UK Limited\" and \"Sample Limited\" are two names",
+            "duration": 0.08079699999996137,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"The Sample Limited\" and \"Sample Limited\" are two names",
+            "status": "passed",
+            "title": "\"The Sample Limited\" and \"Sample Limited\" are two names",
+            "duration": 0.07317299999999705,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Sample 1 Limited\" and \"Sample 2 Limited\" are two names",
+            "status": "passed",
+            "title": "\"Sample 1 Limited\" and \"Sample 2 Limited\" are two names",
+            "duration": 2.3146919999999227,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names does not take a name that is only a legal form apart",
+            "status": "passed",
+            "title": "does not take a name that is only a legal form apart",
+            "duration": 0.31046600000001945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners lists current owners only, and asks nothing about exemptions then",
+            "status": "failed",
+            "title": "lists current owners only, and asks nothing about exemptions then",
+            "duration": 1.1775460000000066,
+            "failureMessages": [
+              "AssertionError: expected { …(8) } to match object { total_beneficial_owners: 1, …(2) }\n(6 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:256:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners reads all pages of a long list",
+            "status": "failed",
+            "title": "reads all pages of a long list",
+            "duration": 1.1452239999999847,
+            "failureMessages": [
+              "AssertionError: expected { …(8) } to match object { total_beneficial_owners: 230, …(1) }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:264:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners says that a very long list was cut, with and without a current owner in it",
+            "status": "failed",
+            "title": "says that a very long list was cut, with and without a current owner in it",
+            "duration": 1.3512090000000399,
+            "failureMessages": [
+              "AssertionError: expected { …(8) } to match object { total_beneficial_owners: 500, …(1) }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:270:18\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners gives the exemption the register holds, in the register's words",
+            "status": "failed",
+            "title": "gives the exemption the register holds, in the register's words",
+            "duration": 2.1312330000000657,
+            "failureMessages": [
+              "AssertionError: expected { …(8) } to match object { beneficial_owners: [], …(3) }\n(6 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:285:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners gives the statement filed, and not one that was withdrawn",
+            "status": "failed",
+            "title": "gives the statement filed, and not one that was withdrawn",
+            "duration": 1.3601579999999558,
+            "failureMessages": [
+              "AssertionError: expected { …(9) } to match object { …(2) }\n(9 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:300:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners keeps a code it has no text for, without a text of its own",
+            "status": "failed",
+            "title": "keeps a code it has no text for, without a text of its own",
+            "duration": 0.8176829999999882,
+            "failureMessages": [
+              "AssertionError: expected undefined to deeply equal [ { type: 'a-new-code', …(2) } ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:306:37\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners tells former owners only from nothing filed, and never says that nobody owns the company",
+            "status": "failed",
+            "title": "tells former owners only from nothing filed, and never says that nobody owns the company",
+            "duration": 0.8067140000000563,
+            "failureMessages": [
+              "AssertionError: expected { …(8) } to match object { …(2) }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:311:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners does not guess the reason when exemptions cannot be read",
+            "status": "failed",
+            "title": "does not guess the reason when exemptions cannot be read",
+            "duration": 0.6992309999999407,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LIMITED\",\"company_number\":\"00000101\",\"jurisdiction\":\"gb\",\"company_status\":\"active\",\"beneficial_owners\":[],\"total_beneficial_owners\":0,\"has_psc_data\":true,\"data_source\":\"UK Companies House PSC Register\"}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:322:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners does not guess the reason when persons-with-significant-control-statements cannot be read",
+            "status": "failed",
+            "title": "does not guess the reason when persons-with-significant-control-statements cannot be read",
+            "duration": 0.5555759999999736,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"SAMPLE TRADING LIMITED\",\"company_number\":\"00000101\",\"jurisdiction\":\"gb\",\"company_status\":\"active\",\"beneficial_owners\":[],\"total_beneficial_owners\":0,\"has_psc_data\":true,\"data_source\":\"UK Companies House PSC Register\"}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:322:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners does not make up a name or a kind, and prefers the shares held to the votes",
+            "status": "failed",
+            "title": "does not make up a name or a kind, and prefers the shares held to the votes",
+            "duration": 4.309086000000093,
+            "failureMessages": [
+              "AssertionError: expected [ { name: undefined, …(7) }, …(2) ] to deeply equal [ ObjectContaining{…}, …(2) ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:331:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners answers another country as before, without asking the register",
+            "status": "passed",
+            "title": "answers another country as before, without asking the register",
+            "duration": 0.33360399999992296,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: the list"
+            ],
+            "fullName": "uk-companies-house-officers: the list reads beyond the first hundred",
+            "status": "failed",
+            "title": "reads beyond the first hundred",
+            "duration": 1.1209079999999858,
+            "failureMessages": [
+              "AssertionError: expected { company_number: '00000101', …(5) } to match object { total_officers: 131, …(5) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:357:61\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: the list"
+            ],
+            "fullName": "uk-companies-house-officers: the list counts by the register, and says so, when a very long list was cut",
+            "status": "failed",
+            "title": "counts by the register, and says so, when a very long list was cut",
+            "duration": 1.0511200000000827,
+            "failureMessages": [
+              "AssertionError: expected { company_number: '00000101', …(5) } to match object { total_officers: 563, …(4) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:365:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: the list"
+            ],
+            "fullName": "uk-companies-house-officers: the list says that a short list is complete",
+            "status": "failed",
+            "title": "says that a short list is complete",
+            "duration": 0.7527519999999868,
+            "failureMessages": [
+              "AssertionError: expected { company_number: '00000101', …(5) } to match object { active_count: 1, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:369:46\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: the list"
+            ],
+            "fullName": "uk-companies-house-officers: the list refuses a company without officers on the register (undefined)",
+            "status": "failed",
+            "title": "refuses a company without officers on the register (undefined)",
+            "duration": 0.5494619999999486,
+            "failureMessages": [
+              "AssertionError: Company 00000101 not found.: expected false to be true // Object.is equality\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:102:53)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:374:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: the list"
+            ],
+            "fullName": "uk-companies-house-officers: the list refuses a company without officers on the register (undefined)",
+            "status": "failed",
+            "title": "refuses a company without officers on the register (undefined)",
+            "duration": 0.41708999999991647,
+            "failureMessages": [
+              "Error: answered: {\"company_number\":\"00000101\",\"total_officers\":0,\"active_count\":0,\"resigned_count\":0,\"active_officers\":[],\"resigned_officers\":[]}\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:98:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refused (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:101:17)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts:374:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798127894391,
+        "endTime": 1798127894512.417,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts"
+      }
+    ]
+  }
+}
