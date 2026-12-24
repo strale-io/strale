@@ -3,7 +3,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import {
   parsePhoneNumberFromString,
   type CountryCode,
-} from "libphonenumber-js";
+} from "libphonenumber-js/max";
 
 const RESERVED_NUMBER_RANGES = [
   {

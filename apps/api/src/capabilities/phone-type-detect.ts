@@ -1,3 +1,4 @@
+import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js/max";
 
@@ -12,21 +13,11 @@ registerCapability("phone-type-detect", async (input: CapabilityInput) => {
   const phone = parsePhoneNumberFromString(phoneNumber, countryHint as CountryCode | undefined);
 
   if (!phone) {
-    return {
-      output: {
-        input: phoneNumber,
-        phone_type: "unknown",
-        is_mobile: null,
-        is_landline: null,
-        is_voip: null,
-        sms_capable: null,
-        is_toll_free: null,
-        is_premium: null,
-        country_code: null,
-        error: "Could not parse phone number.",
-      },
-      provenance: { source: "libphonenumber-js", fetched_at: new Date().toISOString() },
-    };
+    throw inputRefusal(
+      "'phone_number' must be a phone number that can be read.",
+      "phone_number",
+      "Send 'phone_number' with its country calling code, such as +46701234567, or add 'country_code' as a two-letter code such as SE.",
+    );
   }
 
   // No type means the numbering plan does not say, so "not a mobile" would be a

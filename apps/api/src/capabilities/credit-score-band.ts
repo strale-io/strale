@@ -73,6 +73,9 @@ registerCapability("credit-score-band", async (input: CapabilityInput) => {
   }
   const scoring = SCORING_SYSTEMS[system]!;
 
+  if (!Number.isInteger(score)) {
+    throw inputRefusal("'score' must be a whole number.", "score", "Send 'score' without decimals, as the credit bureau gives it.");
+  }
   if (score < scoring.min || score > scoring.max) {
     throw inputRefusal(
       `'score' must be between ${scoring.min} and ${scoring.max} for ${scoring.name}.`,

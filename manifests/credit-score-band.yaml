@@ -13,7 +13,7 @@ input_schema:
   properties:
     score:
       type: number
-      description: Credit score value
+      description: Credit score, a whole number
     system:
       type: string
       description: "Scoring system: fico, vantagescore, experian, equifax (default: fico)"

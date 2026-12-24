@@ -938,13 +938,14 @@ datasets:
       - phone-normalize
       - phone-type-detect
     active: true
-    holds: Numbering-plan ranges via package ^1.12.38
+    holds: Numbering-plan ranges via package ^1.13.19
     source: libphonenumber-js (stated in provenance)
-    recheck_against: ITU-T E.164 national plans via Google libphonenumber
-    trigger: Monthly dependency bump
-    as_of: null
-    review_days: 365
-    first_review_by: 2027-03-31
+    recheck_against: "Latest libphonenumber-js release, which follows Google libphonenumber: raise the package, package-lock.json and holds"
+    trigger: Quarterly; a new release comes about every two weeks
+    as_of: 2026-12-17
+    checked_on: 2026-12-24
+    evidence: "1.13.19 published on npm 2026-12-17, the latest on 2026-12-24; handoff/_general/from-code/2026-12-24-guaranteed-fields.md"
+    review_days: 90
   - id: eurostat-data-eurostat-allowed-countries
     harm: C
     file: apps/api/src/capabilities/eurostat-data.ts

@@ -26,6 +26,7 @@ import "./flight-status.js";
 import "./incoterms-explain.js";
 import "./phone-normalize.js";
 import "./phone-type-detect.js";
+import "./phone-validate.js";
 import "./vat-format-validate.js";
 
 interface Published {
@@ -76,7 +77,6 @@ describe("an answer about input that is not valid", () => {
     ["eori-validate", "no country letters", { eori: "123" }, { valid: false, country_code: null, trader_name: null }],
     ["phone-normalize", "not a number", { phone_string: "garbage" },
       { valid: false, e164: null, national_format: null, international_format: null, country_code: null, calling_code: null, type: null, is_possible: null }],
-    ["phone-type-detect", "not a number", { phone_number: "garbage" }, { ...noFlags, country_code: null }],
     ["phone-type-detect", "a number the plan gives no type for", { phone_number: "+4612345" }, { ...noFlags, country_code: "SE" }],
     ["vat-format-validate", "no country code", { vat_number: "123456789" }, { valid: false, format_valid: false, country_code: null, country_name: null }],
   ])("%s: %s", async (slug, _name, input, expected) => {
@@ -107,14 +107,33 @@ describe("a valid answer still fits the schema", () => {
     expect(await answer("phone-normalize", { phone_string: "+46701234567" })).toMatchObject({ valid: true, type: "MOBILE" });
     expect(await answer("phone-normalize", { phone_string: "+46999999999" })).toMatchObject({ valid: false, type: null, is_possible: true });
   });
+
+  // Ranges that package 1.12.38 did not know, or knew as another type.
+  it.each([
+    ["+46787908686", "MOBILE"], ["+905567143443", "MOBILE"], ["+923968424572", "MOBILE"], ["+4768419845", "FIXED_LINE"],
+    ["+221791838839", "MOBILE"], ["+5925103007", "FIXED_LINE"],
+  ])("the phone tools know the range of %s, and agree that it is %s", async (number, type) => {
+    expect(await answer("phone-normalize", { phone_string: number })).toMatchObject({ valid: true, type });
+    expect(await answer("phone-validate", { phone_number: number })).toMatchObject({ valid: true, phone_type: type });
+    expect(await answer("phone-type-detect", { phone_number: number })).toMatchObject({ phone_type: type.toLowerCase() });
+  });
+
+  it.each(["+46999999999", "+46701234567", "+18005551234", "+4612345"])("phone-validate and phone-normalize agree on %s", async (number) => {
+    const { valid, type } = await answer("phone-normalize", { phone_string: number });
+    expect(await answer("phone-validate", { phone_number: number })).toMatchObject({ valid, phone_type: type ?? "unknown" });
+  });
 });
 
 describe("input without a verdict is refused, unbilled", () => {
   it.each<[string, Record<string, unknown>, string, RegExp]>([
     ["credit-score-band", { score: 700, system: "schufa" }, "system", /^'system' must be one of the scoring systems /],
     ["credit-score-band", { score: 700, system: "constructor" }, "system", /^'system' must be one of the scoring systems /],
+    ["credit-score-band", { score: 739.5 }, "score", /^'score' must be a whole number\.$/],
+    ["credit-score-band", { score: 720.5 }, "score", /^'score' must be a whole number\.$/],
     ["credit-score-band", { score: 900 }, "score", /^'score' must be between 300 and 850 for /],
     ["incoterms-explain", { incoterm: "XYZ" }, "incoterm", /^'incoterm' must be one of the 11 Incoterms 2020 rules\.$/],
+    ["phone-type-detect", { phone_number: "garbage" }, "phone_number", /^'phone_number' must be a phone number that can be read\.$/],
+    ["phone-type-detect", { phone_number: "0701234567" }, "phone_number", /^'phone_number' must be a phone number that can be read\.$/],
     ["vat-format-validate", { vat_number: "XI123456789" }, "vat_number", /^'vat_number' must be from a country /],
   ])("%s %j", async (slug, input, field, message) => {
     const err = await run(slug, input).then(() => undefined, (e: unknown) => e);

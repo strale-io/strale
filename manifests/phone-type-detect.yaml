@@ -46,7 +46,7 @@ output_schema:
       type:
         - string
         - "null"
-      description: Null when the number cannot be parsed or belongs to no single country.
+      description: Null when the number belongs to no single country.
     is_toll_free:
       type:
         - boolean
