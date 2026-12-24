@@ -851,5 +851,117 @@
       "Paused 2026-12-23: the three tools are in DEACTIVATED and block 0189 records the reasons and withholds every solution with one of them as a step (web3-protocol-health). Petter approved it in session on 2026-12-23 (\"Pause the three crypto-data tools? - yes, see if we can find replacements\"), the founder gate for deactivating a revenue earner (DEC-20260812-A); recorded in docs/strategy/2026-12-23-founder-approvals.md. Route back: a source whose terms permit commercial use, or the source's written permission."
     ],
     "decision_ref": "DEC-20261023-A never lane (use not covered by the source's terms); Petter 2026-12-23 'Pause the three crypto-data tools? - yes, see if we can find replacements' (docs/strategy/2026-12-23-founder-approvals.md)"
+  },
+  {
+    "vendor": "Verisign (RDAP: .com, .net)",
+    "hosts": [
+      "rdap.verisign.com"
+    ],
+    "capabilities": [
+      "whois-lookup"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://www.verisign.com/domain-names/registration-data-access-protocol/terms-service/index.xhtml",
+    "accessed": "2026-12-24",
+    "how_read": "Read the RDAP terms page that each .com answer links to.",
+    "findings": [
+      "'you agree to use the data in Verisign's RDAP database only for lawful purposes', and not to '(1) allow, enable, or otherwise support the transmission of mass unsolicited, commercial advertising or solicitations'; or '(2) enable high volume, automated, electronic processes that send queries or data to the systems of Verisign or an ICANN-accredited registrar'.",
+      "Verisign's WHOIS notice on the same data is stricter: it bars 'compilation, repackaging, dissemination or other use' without written consent. The RDAP terms have no such line, one reason RDAP is asked first.",
+      "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-55"
+  },
+  {
+    "vendor": "Public Interest Registry (RDAP: .org)",
+    "hosts": [
+      "rdap.publicinterestregistry.org"
+    ],
+    "capabilities": [
+      "whois-lookup"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://thenew.org/org-people/about-pir/policies/",
+    "accessed": "2026-12-24",
+    "how_read": "Read the 'Terms of Service' notice inside a live .org RDAP answer (iana.org), which links to this page.",
+    "findings": [
+      "'agree to use the data only for lawful purposes', and not to '(a) allow, enable, or otherwise support the transmission by e-mail, telephone, or facsimile of mass unsolicited, commercial advertising or solicitations'; '(b) enable high volume, automated, electronic processes that send queries or data to the systems of' the registry or a registrar.",
+      "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-55"
+  },
+  {
+    "vendor": "Identity Digital (RDAP: .info, .ai)",
+    "hosts": [
+      "rdap.identitydigital.services"
+    ],
+    "capabilities": [
+      "whois-lookup"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://www.identity.digital/policies/rdds-access-policy",
+    "accessed": "2026-12-24",
+    "how_read": "Read the RDDS Access Policy page, and the 'Terms of Service' notice inside live answers for .ai, .live, .digital, .email, .agency, .today and .media.",
+    "findings": [
+      "'This service is intended only for query-based access'; 'only for lawful purposes', and not to '(a) allow, enable, or otherwise support the transmission by e-mail, telephone, or facsimile of mass unsolicited, commercial advertising or solicitations'; '(b) enable high volume, automated, electronic processes that send queries or data to the systems of' the registry or a registrar.",
+      "The notice covers 'a TLD not operated by Identity Digital' that it runs the service for.",
+      "'Queries to the RDAP services are throttled': some of the checking session's own queries were answered HTTP 429.",
+      "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-55"
+  },
+  {
+    "vendor": "Google Registry (RDAP: .dev, .app)",
+    "hosts": [
+      "pubapi.registry.google"
+    ],
+    "capabilities": [
+      "whois-lookup"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://www.registry.google/policies/rdap-terms/",
+    "accessed": "2026-12-24",
+    "how_read": "Read the RDAP terms page and the same text inside live .dev and .app answers.",
+    "findings": [
+      "'intended solely for query-based access on an experimental basis'; 'only ... for lawful purposes'; no mass solicitation and no 'high volume, automated electronic processes'.",
+      "'Do not compile, repackage, disseminate, or otherwise use the information contained in the RDAP Domain Database in its entirety, or in any substantial portion, without our prior written permission.' One record per call is not a substantial portion; collecting records would be.",
+      "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-55"
+  },
+  {
+    "vendor": "NIXI (RDAP: .in)",
+    "hosts": [
+      "rdap.nixiregistry.in"
+    ],
+    "capabilities": [
+      "whois-lookup"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://rdap.nixiregistry.in/",
+    "accessed": "2026-12-24",
+    "how_read": "Read the terms page and the notice inside a live .in answer (nixi.in).",
+    "findings": [
+      "'This service is intended only for query-based access'; data 'only for lawful purposes', no mass solicitation, no 'high volume, automated, electronic processes that send queries or data to the systems of any Registrar or any Registry'.",
+      "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-55"
+  },
+  {
+    "vendor": "SGNIC (RDAP: .sg)",
+    "hosts": [
+      "rdap.sgnic.sg"
+    ],
+    "capabilities": [
+      "whois-lookup"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://www.sgnic.sg/docs/default-source/policies-and-agreements/whois-policy.pdf",
+    "accessed": "2026-12-24",
+    "how_read": "Read the WHOIS/RDAP Policy PDF that .sg answers link to.",
+    "findings": [
+      "The service 'enables the public to check the existence and status of .sg Domain Names'. Bulk access, harmful high-volume querying and marketing use are barred.",
+      "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-55"
   }
 ]

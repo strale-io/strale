@@ -30,6 +30,25 @@ fill the expanded panel.
 
 *Consequence:* until you answer, the tool keeps checking SpamCop and the record stays "unverified". Saying no costs the tool its only blocklist answer; everything else in it is unaffected.
 
+**DQ-55** · `your_call` · owner Petter · raised 2026-12-24 · no deadline — **our domain lookup now asks the official web service of six domain registries; their terms allow single lookups for lawful purposes but never mention passing the answer on in a paid tool. Accept that, and may we add more endings on the same terms? A few other registries we already ask do limit commercial use**
+
+*What is established (2026-12-24):*
+- `whois-lookup` (€0.05) reads .com, .net, .org, .info, .ai, .dev, .app, .in and .sg from the registries' RDAP services, the official successor to WHOIS. It sold all nine endings before, over WHOIS, but .dev, .app and .in had stopped working. The terms of all six registries were read. They bar mass marketing, bulk copying and high-volume automated queries. None forbids passing one answer on, and none grants it. The quotes are in the vendor-terms record (`apps/api/src/lib/vendor-terms.data.json`).
+- The same registries, and Radix, run about 530 more endings on the same terms (.online, .store, .tech, .live, .agency and others). They are not added: that waits for you.
+- Five endings we have long read over WHOIS have terms that limit commercial use or reproduction: .uk (Nominet), .no (Norid), .fr (Afnic), .br (Nic.br) and .biz (GoDaddy Registry). Nothing about them changed.
+- .co, .cl and .za are refused because their terms bar our use; .il and .id because their terms could not be read.
+
+*Options:*
+1. **Accept the nine and allow the other endings on the same terms.**
+2. **Accept the nine only.**
+3. **Go back to WHOIS** for the six of the nine that still have a working WHOIS server; .dev and .app are then refused, and .in goes to its new WHOIS server.
+
+Separately, for .uk, .no, .fr, .br and .biz: keep them, ask the registries in writing, or stop them. Stopping would switch off something that earns money, so it is yours.
+
+*My recommendation:* option 1, and ask the five registries in writing before changing anything there.
+
+*Consequence:* until you answer, the nine endings use the official services, no ending is added, the five stay as they are, and the records stay "unverified".
+
 **DQ-50** · `answered` · owner Petter · raised 2026-12-21 · answered 2026-12-22 · closed 2026-12-22 (key set; Cobalt's permission accepted) — **you approved selling Cobalt's US company lookups at €2.50 with a $50 monthly cap (DEC-20261221-C); it switches on when you set the key. Cobalt's 2026-04-21 email permitting resale is archived, and setting the key is also your acceptance of it**
 
 *What is established (2026-12-21):*

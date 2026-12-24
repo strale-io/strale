@@ -144,17 +144,17 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── whois-lookup ──
   { capabilitySlug: "whois-lookup", category: "coverage", severity: "warning",
-    title: "EU domain registrations are commonly GDPR-redacted, showing limited registrant information",
-    limitationText: "GDPR-redacted registrations (common for EU domains) show limited registrant information",
-    workaround: "Use the abuse contact email from the WHOIS response to request registrant details through the registrar's disclosure process" },
+    title: "Redacted registrations have limited owner information",
+    limitationText: "This is not a way to find a domain's owner. RDAP answers leave out all contact details, and in WHOIS answers registrant information is limited or redacted (common for EU domains).",
+    workaround: "Ask the registrar named in the answer through its disclosure process" },
   { capabilitySlug: "whois-lookup", category: "availability", severity: "info",
     title: "Rate-limited or failed lookups are not billed",
-    limitationText: "Registries rate-limit WHOIS queries. When the registry's reply is a rate-limit or refusal notice, or its WHOIS server does not answer, the call fails with an error and is not billed. Any other reply is billed, including one this parser cannot split into fields: some registries answer in their own format, so such a reply is returned in raw_whois with no parsed fields.",
-    workaround: "Batch lookups with 1-2 second delays between requests, or use the RDAP protocol endpoint when available" },
+    limitationText: "Registries rate-limit lookups. When the registry answers with a rate limit or a refusal, or does not answer, the call fails with an error and is not billed. \"Not registered\" is an answer and is billed, as is any other reply, including one this parser cannot split into fields: some registries answer in their own format, so such a reply is returned in raw_whois with no parsed fields.",
+    workaround: "Batch lookups with 1-2 second delays between requests" },
   { capabilitySlug: "whois-lookup", category: "coverage", severity: "info",
     title: "Only TLDs with a known registry server",
-    limitationText: "Each lookup asks the TLD's own registry WHOIS server, for about 38 TLDs, including .com, .net, .org, .io, .se, .de, .uk and .eu. A domain under any other TLD is refused and not billed.",
-    workaround: "For other TLDs, query the registry's RDAP service, or use domain-age-check for the creation date." },
+    limitationText: "Only the domain's own registry is asked: its RDAP service for .com, .net, .org, .info, .ai, .dev, .app, .in and .sg, and its WHOIS server for .io, .us, .biz, .ca, .br, .au, .jp, .hk and many European country endings, including .se, .de, .uk and .eu. A domain under any other ending, such as .co, is refused and not billed.",
+    workaround: "For other endings, use domain-age-check for the creation date, or query the registry's own lookup page." },
 
   // ── ssl-check ──
   { capabilitySlug: "ssl-check", category: "coverage", severity: "info",

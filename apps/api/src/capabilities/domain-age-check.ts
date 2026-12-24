@@ -8,19 +8,16 @@ import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { MAX_RETRY_AFTER_MS } from "../lib/retry.js";
 import { remainingCallMs } from "../lib/call-cost.js";
 import { WHOIS_NOT_REGISTERED, WHOIS_RATE_LIMITED } from "./lib/whois-replies.js";
+import { WHOIS_SERVERS } from "./lib/whois-servers.js";
 
 // F-0-006 Bucket D: opens a WHOIS TCP connection to a HARDCODED server
-// below (TLD_SERVERS map). The user domain is the query payload only.
+// (lib/whois-servers.ts). The user domain is the query payload only.
 // No SSRF surface — the connection target is never user-controlled.
-const TLD_SERVERS: Record<string, string> = {
-  com: "whois.verisign-grs.com", net: "whois.verisign-grs.com",
-  org: "whois.pir.org", io: "whois.nic.io", dev: "whois.nic.google",
-  se: "whois.iis.se", no: "whois.norid.no", dk: "whois.dk-hostmaster.dk",
-  fi: "whois.fi", de: "whois.denic.de", fr: "whois.nic.fr",
-  nl: "whois.domain-registry.nl", uk: "whois.nic.uk", eu: "whois.eu",
-  ch: "whois.nic.ch", at: "whois.nic.at", be: "whois.dns.be",
-  co: "whois.nic.co", app: "whois.nic.google", ai: "whois.nic.ai",
-};
+
+/** Endings whose WHOIS reply this parser reads a date from (or that publish none, see below). */
+const WHOIS_FALLBACK_TLDS = new Set([
+  "com", "net", "org", "io", "se", "no", "dk", "fi", "de", "fr", "nl", "uk", "eu", "ch", "at", "be", "ai",
+]);
 
 function transportFailure(error: unknown): string {
   const directCode = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
@@ -222,7 +219,7 @@ registerCapability("domain-age-check", async (input: CapabilityInput) => {
   if (!domain) throw inputRefusal("'domain' is required: a hostname such as example.com.", "domain", "Send 'domain' as a DNS hostname such as example.com.");
 
   const tld = domain.split(".").pop() ?? "";
-  const server = TLD_SERVERS[tld];
+  const server = WHOIS_FALLBACK_TLDS.has(tld) ? WHOIS_SERVERS[tld] : undefined;
   let rdapBase: string | null = null;
   let rdapFailure: string | null = null;
   let rdapRetryAfter: number | null = null;

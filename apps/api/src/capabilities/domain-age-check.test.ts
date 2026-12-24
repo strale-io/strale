@@ -493,3 +493,21 @@ describe("domain-age-check input forms (failed-calls review, 2026-12-21)", () =>
     expect(result.provenance).toMatchObject({ source: "rdap" });
   });
 });
+
+describe("domain-age-check asks no WHOIS server that no longer exists", () => {
+  // Its own copy of the server map still named dead hosts for .co, .dev and .app.
+  it(".co, with no RDAP service, is refused, unbilled, without a connection", async () => {
+    state.fetch.mockResolvedValueOnce(bootstrap(COM_SERVICE));
+    const error = await execute({ domain: "example.co" }).catch((e: unknown) => e);
+    expect(isCapabilityRefusal(error)).toBe(true);
+    expect(state.whoisConnections).toBe(0);
+  });
+
+  it(".dev names the RDAP failure instead of trying a dead WHOIS host", async () => {
+    state.fetch
+      .mockResolvedValueOnce(bootstrap([[["dev"], ["https://rdap.registry.example/"]]]))
+      .mockResolvedValueOnce(rdap({}, 503));
+    await expect(execute({ domain: "google.dev" })).rejects.toThrow("RDAP registry rdap.registry.example failed: HTTP 503");
+    expect(state.whoisConnections).toBe(0);
+  });
+});

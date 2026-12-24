@@ -600,20 +600,37 @@ datasets:
     as_of: null
     review_days: 365
     first_review_by: 2027-03-31
-  - id: whois-lookup-tld-servers
+  - id: whois-servers
     harm: C
-    file: apps/api/src/capabilities/whois-lookup.ts
-    symbol: TLD_SERVERS
+    file: apps/api/src/capabilities/lib/whois-servers.ts
+    symbol: WHOIS_SERVERS
+    tools:
+      - whois-lookup
+      - domain-age-check
+    active: true
+    holds: WHOIS server per ending (all of whois-lookup's; the fallback for some of domain-age-check's)
+    source: IANA root zone database
+    recheck_against: "IANA root zone database: the WHOIS Server line of each ending's page; and that the name exists in DNS"
+    trigger: Quarterly
+    as_of: 2026-12-24
+    as_of_symbol: WHOIS_SERVERS_AS_OF
+    evidence: "IANA's page for every ending in the map read 2026-12-24; every server name resolved. Port 43 not checked."
+    review_days: 90
+  - id: whois-lookup-rdap-registries
+    harm: C
+    file: apps/api/src/lib/rdap/registries.ts
+    symbol: REVIEWED_RDAP
     tools:
       - whois-lookup
     active: true
-    holds: WHOIS server per TLD
-    source: null
-    recheck_against: IANA root zone database
-    trigger: Quarterly
-    as_of: null
-    review_days: 365
-    first_review_by: 2027-03-31
+    holds: Official RDAP base and terms page per ending, for registries whose terms were read
+    source: IANA RDAP bootstrap file and each registry's terms
+    recheck_against: "https://data.iana.org/rdap/dns.json, and each registry's terms page"
+    trigger: Quarterly, or when a registry changes its terms
+    as_of: 2026-12-24
+    as_of_symbol: REVIEWED_RDAP_AS_OF
+    evidence: "IANA list published 2026-12-02 and six registries' terms read 2026-12-24 (apps/api/src/lib/vendor-terms.data.json)"
+    review_days: 90
   - id: bank-bic-lookup-known-bics
     harm: C
     file: apps/api/src/capabilities/bank-bic-lookup.ts
@@ -768,20 +785,6 @@ datasets:
     source: null
     recheck_against: disposable-email-domains community list
     trigger: Monthly
-    as_of: null
-    review_days: 365
-    first_review_by: 2027-03-31
-  - id: domain-age-check-tld-servers
-    harm: C
-    file: apps/api/src/capabilities/domain-age-check.ts
-    symbol: TLD_SERVERS
-    tools:
-      - domain-age-check
-    active: true
-    holds: WHOIS fallback server per TLD; RDAP bases come from the live IANA bootstrap
-    source: null
-    recheck_against: IANA root zone database
-    trigger: Quarterly
     as_of: null
     review_days: 365
     first_review_by: 2027-03-31
