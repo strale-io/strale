@@ -3,7 +3,7 @@
 
 slug: website-carbon-estimate
 name: "Website Carbon Estimate"
-description: "Estimate the CO2 per page view of a website using the Website Carbon method, with an A to F rating and a yearly figure."
+description: "Estimate the CO2 of loading a page's HTML document (images and scripts not counted), with an A+ to F rating and a yearly figure."
 category: data-extraction
 cost_class: free_unlimited
 quota_window: none
@@ -22,25 +22,56 @@ output_schema:
     url: https://strale.io
     page_size_bytes: 60397
     page_size_kb: 59
-    co2_grams_per_view: 0.0152
-    cleaner_than_percent: 99
+    transferred_bytes: 12950
+    measured: html_document
+    co2_grams_per_view: 0.0019
+    cleaner_than_percent: null
     green_hosting: unknown
-    annual_co2_kg: 1.82
+    annual_co2_kg: 0.23
+    annual_views_assumed: 120000
     annual_co2_kg_custom: null
-    rating: A
+    rating: A+
     transfer_encoding: gzip
-    methodology: Website Carbon / Sustainable Web Design model
+    methodology: Sustainable Web Design Model v4
+    notes:
+      - >-
+        Only the HTML document was measured. Images, scripts, styles and fonts are not counted, so the whole page emits
+        more and can have a lower rating.
+      - The yearly figure assumes 120,000 views, each without a browser cache.
     recommendations:
-    - This page is already lightweight. Maintain current optimization practices.
+      - The HTML document is small and compressed. Check the size of images and scripts next.
   properties:
     rating:
       type: string
+      description: A+, A, B, C, D, E or F on the Sustainable Web Design scale, for the HTML document alone
     page_size_kb:
       type: number
+      description: Size of the HTML document, unpacked
+    transferred_bytes:
+      type:
+        - number
+        - "null"
+      description: Size of the HTML document as sent. Null when it was compressed and the server gave no length
+    measured:
+      type: string
+      description: Always html_document
     annual_co2_kg:
+      type: number
+      description: For the number of views in annual_views_assumed
+    annual_views_assumed:
       type: number
     co2_grams_per_view:
       type: number
+      description: For loading the HTML document once
+    cleaner_than_percent:
+      type:
+        - number
+        - "null"
+      description: Always null. There is no source for a comparison based on the HTML document alone
+    notes:
+      type: array
+      items:
+        type: string
 data_source: HTTP fetch + algorithmic estimation (page weight analysis)
 data_source_type: api
 transparency_tag: algorithmic
@@ -93,7 +124,19 @@ output_field_reliability:
   page_size_kb: guaranteed
   annual_co2_kg: guaranteed
   co2_grams_per_view: guaranteed
+  transferred_bytes: guaranteed
+  measured: guaranteed
+  annual_views_assumed: guaranteed
+  cleaner_than_percent: guaranteed
+  notes: guaranteed
 limitations:
+  - title: Only the HTML document is measured
+    text: >-
+      Images, scripts, styles and fonts are not counted. Most of a page's weight is in them, so the whole page emits
+      more and can have a lower rating
+    category: coverage
+    severity: warning
+    workaround: Use a tool that loads the page in a browser to measure all of it.
   - title: Emissions depend on more than page weight
     text: >-
       Carbon estimates based on page weight and transfer size — actual emissions depend on server location, CDN, and

@@ -955,9 +955,9 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── website-carbon-estimate ──
   { capabilitySlug: "website-carbon-estimate", category: "accuracy", severity: "info",
-    title: "Carbon estimates based on page weight only — actual emissions depend on server location and energy grid mix",
-    limitationText: "Carbon estimates based on page weight and transfer size — actual emissions depend on server location, CDN, and energy grid mix",
-    workaround: "Use as a relative benchmark for comparing pages; for certified carbon reporting, use tools like Green Web Foundation or Ecograder" },
+    title: "Only the HTML document is measured",
+    limitationText: "Images, scripts, styles and fonts are not counted. Most of a page's weight is in them, so the whole page emits more and can have a lower rating",
+    workaround: "Use a tool that loads the page in a browser to measure all of it." },
 
   // ── work-permit-requirements ──
   { capabilitySlug: "work-permit-requirements", category: "accuracy", severity: "warning",

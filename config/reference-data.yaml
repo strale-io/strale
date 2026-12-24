@@ -1266,12 +1266,13 @@ datasets:
       - website-carbon-estimate
     active: true
     holds: Energy and grid-intensity factors for CO2 estimate
-    source: null
-    recheck_against: Sustainable Web Design model (SWDM v4); Ember global grid intensity; HTTP Archive
-    trigger: Annually
-    as_of: null
+    source: Sustainable Web Design Model v4 (energy, grid intensity and rating scale)
+    recheck_against: "sustainablewebdesign.org/estimating-digital-emissions/ and /digital-carbon-ratings/"
+    trigger: Annually; when the model gets a new version
+    as_of: 2026-12-24
+    as_of_symbol: SWDM_CHECKED_ON
+    evidence: "Both pages read 2026-12-24"
     review_days: 365
-    first_review_by: 2027-06-30
   - id: lithuanian-classifiers-forma-snapshot
     harm: D
     file: apps/api/src/capabilities/lib/lithuanian-classifiers.ts
