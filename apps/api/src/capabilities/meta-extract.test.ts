@@ -54,22 +54,27 @@ describe("meta-extract", () => {
     expect((await run()).hreflang.self_reference.found).toBe(true);
   });
 
-  it("states no wrong absence on ordinary pages", async () => {
-    // A hall described once, after 25 events that only name it, on a WordPress page whose address has a query.
-    const hall = { "@type": "Place", "@id": "https://example.com/?p=1&lang=en#hall" };
+  it("lists no property as missing when the page has it, after 25 events that only name their hall", async () => {
+    const hall = { "@type": "Place", "@id": "https://example.com/#hall" };
     const graph = [
       ...Array.from({ length: 25 }, (_, i) => ({ "@type": "Event", name: `E${i}`, startDate: "2027-01-01", location: hall })),
-      { ...hall, "@id": "#hall", address: "Street 1" },
+      { ...hall, address: "Street 1" },
     ];
-    page(`<head><link href="https://example.com/?p=1&#038;lang=en" rel="canonical">
-      <link rel="alternate" hreflang="en" href="https://example.com/?p=1&#038;lang=en">
-      <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph })}</script></head>`, "https://example.com/?p=1&lang=en");
+    page(`<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph })}</script>`);
     const output = await run();
     expect(output.structured_data.items).toHaveLength(25);
     expect(output.structured_data.items.flatMap((i: any) => i.compared_with[0].missing)).toEqual([]);
-    expect(output.hreflang.self_reference).toEqual({ found: true, matches: "page_address" });
     expect(output.limits_reached).toEqual([]);
-    // The long-standing field is as it was: it needs rel before href.
+  });
+
+  it("finds the page's own address as WordPress writes it, and leaves canonical_url as it was", async () => {
+    const own = "https://example.com/?p=1&#038;lang=en";
+    page(`<head><link rel="alternate" hreflang="en" href="${own}"></head>`, "https://example.com/?p=1&lang=en");
+    expect((await run()).hreflang.self_reference).toEqual({ found: true, matches: "page_address" });
+    page(`<head><link href="${own}" rel="canonical"><link rel="alternate" hreflang="en" href="${own}"></head>`, "https://example.com/other");
+    const output = await run();
+    expect(output.hreflang.self_reference).toEqual({ found: true, matches: "canonical_url" });
+    // The long-standing field needs rel before href.
     expect(output.canonical_url).toBeNull();
   });
 
