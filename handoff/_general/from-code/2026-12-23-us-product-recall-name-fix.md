@@ -30,10 +30,19 @@ in the title. A shorter name ("Polaris") is searched only where the register its
 word list. A town ("Medina") is not a company, and a bare legal form ("Inc.") is refused, unbilled.
 
 **Owners and brackets.** An entry can name two companies: "Flushmate, of New Hudson, Mich., a division of Sloan Valve
-Company", "... Trading Co. (Guangzhou Yupin Technology Co., Ltd)". The second one is now found too, as a "longer or shorter
+Company", "... Trading Co. (Example Technology Co., Ltd)". The second one is now found too, as a "longer or shorter
 name" match, because the recall is about the first. In a name a caller sends, names in brackets are searched too ("GE
 (General Electric)"), and an owner ("Toy Division of Hasbro, Inc.") where the name itself is no company in the register.
 "Hospital Corporation of America" is no longer cut to "Hospital". The answer lists every name searched for.
+
+**Towns and states.** After "dba" several brands can follow, so that text is cut at its commas. A town and state behind it are
+now dropped first, in entries and in the name sent: "Example LLC d/b/a Widgetco, Franklin, TN" no longer shows Franklin
+Corporation's recall as the buyer's own, and 17 entries no longer list "Utah", "Md." or "Hyde Park" as a company. A state code
+in brackets ("(MD)") is no longer read as initials, and "formerly of" a town is no former name. Sent as a name, "Franklin" or
+"Utah" is still searched.
+
+**Three spellings that found too little.** "KROGER CO/THE" and "Kroger Co The" are read as "Kroger Co., The" (0 before);
+"Chick-fil-A" matches its own entry; and a name sent without any capitals, "ge (general electric)", has its brackets read.
 
 **A limit on names.** Each name searched is a pass over the register in which the server answers nobody else. A text that
 reads as more than 18 names is refused, unbilled, and never answered in part. The register's fullest entry reads as 18, and
@@ -47,14 +56,17 @@ all but two of the 10,298 as 7 or fewer. The worst crafted texts now take about 
   wait does not suspend the tool (circuit breaker); a wait after a failed reading does count against it.
 - A copy is refused if it is short (under 10,000 recalls, or 50 fewer than before), over 45 days without a new entry, or
   lacks names or dates, or holds one of the CPSC's error records. No check hangs on one recall number.
+- If the CPSC really removes more than 50 recalls, the shorter register is taken over once every reading for 24 hours has
+  been that short, which is logged (`cpsc-register-shorter`). Every other check still applies, and so does the floor of 10,000.
 - Every answer states when the copy was read, and each reading logs its record count (`cpsc-register-read`).
 - Measured against the live source on 24 December: first call 1.6 to 3.4 seconds; about 6 when the CPSC had not answered
   lately. It adds about 35 MB of memory (up to 190 MB more while reading), and the longest pause for other calls
   was 183 ms on a quiet machine; a loaded one takes longer.
 
 **What it still misses.** Of 218 owner names in the register, none. Of 474 names in brackets, these: 50 lower-case
-descriptions ("control valve", "out of business"), places, two date ranges, "LP" (a legal form), and "Arcoaire, Comfortmaker"
-and one whole sentence, whose companies are each found alone. A name of one everyday word ("The Toy Company") is searched as
+descriptions ("control valve", "out of business"), places, two date ranges, "LP" (a legal form), "formerly of Fairfield" (a town), and "Arcoaire, Comfortmaker"
+and one whole sentence, whose companies are each found alone. A town without its state after a dba ("dba Widgetco, Franklin")
+cannot be told from a second brand, so it is still searched, and the answer says so. A name of one everyday word ("The Toy Company") is searched as
 "Toy" and brings in every company with that word, labelled as a longer name. Also: a brand or parent the recall does not name (TJX for T.J. Maxx), a renamed company, and a company sent as `query`,
 which searches titles only. The answer says so each time.
 
@@ -62,8 +74,9 @@ which searches titles only. The answer says so each time.
 `matches_by_kind`, `notes`, `register`, `query.company_searched`, and per recall `importers`, `distributors`,
 `company_match`. Price, listing and public description are unchanged.
 
-**Proof.** 482 of 482 tests pass in the seven files concerned (archive/receipts/2026-12-24-test-run-us-product-recall-owner-names.json).
-Without the owner, limit and breaker changes 35 of the 155 in two of them fail
+**Proof.** 526 of 526 tests pass in the seven files concerned (archive/receipts/2026-12-24-test-run-us-product-recall-places.json).
+Without this round's changes 28 of the 192 in the tool's own file fail (archive/receipts/2026-12-24-test-run-us-product-recall-places-before.json);
+without the owner, limit and breaker changes of the round before, 35 of the 155 in two of them fail
 (archive/receipts/2026-12-24-test-run-us-product-recall-owner-names-before.json). They run on the whole real register: each of its
 10,298 listed company names finds its own recall, except "Limited", which is refused. The first version of the tests
 failed on the old code (archive/receipts/2026-12-23-test-run-us-product-recall-name-fix-before.json).
