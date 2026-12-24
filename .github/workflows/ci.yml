@@ -894,6 +894,9 @@ jobs:
         working-directory: apps/web
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The live-review scope below compares against the base commit.
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -909,8 +912,25 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Browser tests (/topup, preview build)
         run: npm run test:browser
+      # The live review renders the deployed API's data, so a change outside the
+      # site cannot alter what it shows, and the blocking preview build above
+      # already covers manifests. It takes five of this job's seven minutes.
+      - name: Decide whether the site itself changed
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          changed=$(git diff --name-only "$(git merge-base "$BASE_SHA" HEAD)" HEAD)
+          if grep -Eq '^(apps/web/|design/|\.github/workflows/ci\.yml$)' <<< "$changed"; then
+            echo "review=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No site change; skipping the live review."
+            echo "review=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Live build and review (non-blocking; reads the production API)
         id: live
+        if: steps.scope.outputs.review == 'true'
         continue-on-error: true
         env:
           STRALE_SITE_DATA: live
