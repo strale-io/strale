@@ -34,6 +34,7 @@ import {
   outcomeFromPlatformFault,
   type StepBasis,
 } from "./execution-outcome.js";
+import { registerGap } from "./register-gap.js";
 import { recordPaidInvocation } from "./invocation-facts.js";
 import { enrichCompanyOutput } from "../capabilities/lib/enrich-company-output.js";
 import { executeWithTransientRetry } from "./retry.js";
@@ -242,8 +243,8 @@ export function resolveInputRef(
     if (stepOutput !== null) {
       try {
         const value = walkPath(stepOutput, segments, sourceExpr);
-        // If step output resolved to a non-null value, use it
-        if (value !== null && value !== undefined) return value;
+        // A blank text is no value: a register that answers with an empty name gave none.
+        if (value !== null && value !== undefined && !(typeof value === "string" && value.trim() === "")) return value;
       } catch {
         // walkPath threw — step output was null/undefined at some segment
       }
@@ -392,8 +393,9 @@ export function missingInputReason(inputMap: Record<string, string>, stepInput: 
  * The earlier steps (by index) that gave no value for an input of a step that
  * has other values. Run without it, the tool would answer from its own defaults or
  * fail, so skipping the step must not hide the gap. A step with no value at all
- * (the VAT check when neither the register nor the caller gives a number, the
- * officer screen when nobody is listed) is skipped without being reported.
+ * (the VAT check when neither the register nor the caller gives a number) is
+ * skipped without being reported, unless only the register could have given it
+ * (`registerGap`).
  */
 export function stepsWithoutValue(inputMap: Record<string, string>, stepInput: Record<string, unknown>): number[] {
   if (hasNoValue(stepInput)) return [];
@@ -807,9 +809,13 @@ export async function executeSolution(
           // Name the input when the tool requires one: "all required inputs" would
           // be wrong for a step that did get its use case, but no licenses.
           const notSent = requiredInputNotSent(fresh?.inputSchema, inputMap, stepInput);
-          const reason = notSent ? `The input '${notSent}' was not provided` : missingInput;
+          const gap = registerGap({
+            slug: step.capabilitySlug, inputMap, stepInput, bundleSchema: bundle?.inputSchema,
+            steps: steps.map((s) => s.capabilitySlug), answered: (n) => basisOfSteps[n] !== undefined && isSuccessfulStepOutput(completedSteps[n]),
+          });
+          const reason = notSent ? `The input '${notSent}' was not provided` : gap?.reason ?? missingInput;
           stepResults[step.capabilitySlug] = { skipped: true, reason };
-          starved[stepIndex.get(step)!] = { reason, by: stepsWithoutValue(inputMap, stepInput) };
+          starved[stepIndex.get(step)!] = { reason, by: gap ? [gap.step] : stepsWithoutValue(inputMap, stepInput) };
           // F-B-016: index by step position, not append order.
           completedSteps[stepIndex.get(step)!] = {};
           stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: 0 });
@@ -982,11 +988,12 @@ export async function executeSolution(
     }
   }
 
-  // A step that had values of its own and was skipped because an earlier one
-  // gave no value is a gap in what was bought, so it is listed and the run
-  // reads as partial. Not when every such earlier step is listed itself: its
-  // own entry says why. Read here and not at the skip: the steps of one
-  // parallel group have not all answered by then.
+  // A step that was skipped because an earlier one gave no value, while it had
+  // values of its own or could get this one from the register only, is a gap in
+  // what was bought, so it is listed and the run reads as partial. Not when
+  // every such earlier step is listed itself: its own entry says why. Read here
+  // and not at the skip: the steps of one parallel group have not all answered
+  // by then.
   starved.forEach((gap, index) => {
     if (!gap || gap.by.every((n) => stepFailures.some((f) => f.capability_slug === steps[n]?.capabilitySlug))) return;
     const { capabilitySlug } = steps[index]!;
