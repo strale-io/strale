@@ -502,14 +502,14 @@ datasets:
     tools:
       - country-trade-data
     active: true
-    holds: Exports, imports, partners, top products per country (year 2023)
+    holds: Main traded products per country (year 2023), and totals used only where the World Bank has none
     source: null
     recheck_against: UN Comtrade / WTO / World Bank WITS
     trigger: Annually when the next year's data is final
     as_of: null
     review_days: 90
     first_review_by: 2026-12-31
-    note: Year disclosed (2023); 2024 data now final
+    note: The answer calls these rough estimates without a recorded source. Trading partners were removed on 2026-12-24
   - id: llm-cost-calculate-pricing
     harm: B
     file: apps/api/src/capabilities/llm-cost-calculate.ts
