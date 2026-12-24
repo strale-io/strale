@@ -2,7 +2,7 @@ Intent: a register lookup by number answers with the company itself, also when t
 
 Stacked on PR 1343 (branch `claude/company-bundle-needs-record`, head d5a155c5).
 
-**The fault.** `slovak-company-data` took the first entry the register returned for an IČO. The register also lists branches and closed predecessors under the same number, in no useful order. An ended entry then came back without a name, with status `inactive`, and was charged.
+**Why.** The Slovak register lists a company's branches and closed predecessors under the same IČO, in no fixed order. The tool read the first entry only.
 
 **The rule now** (`pickEntry` in `slovak-company-data.ts`):
 - The one open entry that is not a branch.
@@ -12,7 +12,7 @@ Stacked on PR 1343 (branch `claude/company-bundle-needs-record`, head d5a155c5).
 
 The search answer gives no legal form, so a branch is known by its name (pobočka, odštepný závod, organizačná zložka, o.z.) or its register section "Po/". No extra request is made.
 
-**`greek-company-data` had the same fault**, by tax number (AFM). It asked for one result, sorted by GEMI number. The register's own API description (https://opendata-api.businessportal.gr/api-docs) has an `isBranch` field that tells branch from parent. The same rule applies now, and the refusal lists the GEMI numbers to send instead. Tested with stubs only: the register needs a key.
+**`greek-company-data` read one entry too**, by tax number (AFM). It asked for one result, sorted by GEMI number. The register's own API description (https://opendata-api.businessportal.gr/api-docs) has an `isBranch` field that tells branch from parent. The same rule applies now, and the refusal lists the GEMI numbers to send instead. Tested with stubs only: the register needs a key.
 
 **`gateTrips`** (`lib/solution-executor.ts`): a gate on null now also trips when the step returned null or a list. Gates on another value behave as before.
 
