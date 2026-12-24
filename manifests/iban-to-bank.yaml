@@ -28,7 +28,7 @@ output_schema:
   properties:
     valid_iban:
       type: boolean
-      description: Whether the IBAN has the right length for its country and correct check digits
+      description: Whether the IBAN has the right length and format for its country and correct check digits
     iban:
       type: string
       description: The IBAN that was checked
@@ -48,7 +48,7 @@ output_schema:
       type:
         - string
         - "null"
-      description: Null when the check digits are wrong, because the bank code may be mistyped too; absent when the length or country is wrong
+      description: Null when the check digits or the format are wrong, because the bank code may be mistyped too; absent when the length or country is wrong
     bic:
       type:
         - string

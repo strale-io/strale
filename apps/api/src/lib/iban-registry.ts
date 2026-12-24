@@ -69,6 +69,42 @@ export const IBAN_BANK_CODE_POSITIONS: Readonly<Record<string, readonly [start: 
   VA: [0, 3], VG: [0, 4], YE: [0, 4],
 };
 
+// Which characters the BBAN takes, in the registry's own notation: 8n is eight
+// digits, 4a four capital letters, 12c twelve letters or digits. An IBAN that
+// breaks it can pass the length and check-digit tests, but no bank issues it.
+//
+// Same two copies as the bank codes above (schwifty "bban_spec", python-stdnum
+// iban.dat), same date. They agree on 88 of the 89 countries. For Brazil they
+// differ on the last two characters only, so those two take either kind.
+export const IBAN_BBAN_FORMATS: Readonly<Record<string, string>> = {
+  AD: "8n12c", AE: "19n", AL: "8n16c", AT: "16n", AZ: "4a20c", BA: "16n",
+  BE: "12n", BG: "4a6n8c", BH: "4a14c", BI: "23n", BR: "23n2c", BY: "4c4n16c",
+  CH: "5n12c", CR: "18n", CY: "8n16c", CZ: "20n", DE: "18n", DJ: "23n",
+  DK: "14n", DO: "4c20n", EE: "16n", EG: "25n", ES: "20n", FI: "14n",
+  FK: "2a12n", FO: "14n", FR: "10n11c2n", GB: "4a14n", GE: "2a16n", GI: "4a15c",
+  GL: "14n", GR: "7n16c", GT: "24c", HN: "4a20n", HR: "17n", HU: "24n",
+  IE: "4a14n", IL: "19n", IQ: "4a15n", IS: "22n", IT: "1a10n12c", JO: "4a4n18c",
+  KW: "4a22c", KZ: "3n13c", LB: "4n20c", LC: "4a24c", LI: "5n12c", LT: "16n",
+  LU: "3n13c", LV: "4a13c", LY: "21n", MC: "10n11c2n", MD: "20c", ME: "18n",
+  MK: "3n10c2n", MN: "16n", MR: "23n", MT: "4a5n18c", MU: "4a19n3a", NI: "4a20n",
+  NL: "4a10n", NO: "11n", OM: "3n16c", PK: "4a16c", PL: "24n", PS: "4a21c",
+  PT: "21n", QA: "4a21c", RO: "4a16c", RS: "18n", RU: "14n15c", SA: "2n18c",
+  SC: "4a20n3a", SD: "14n", SE: "20n", SI: "15n", SK: "20n", SM: "1a10n12c",
+  SO: "19n", ST: "21n", SV: "4a20n", TL: "19n", TN: "20n", TR: "6n16c",
+  UA: "6n19c", VA: "18n", VG: "4a16n", XK: "16n", YE: "4a4n18c",
+};
+
+/** Whether the BBAN has digits and letters where the country's registry format wants them. True for a country outside the registry. */
+export function bbanMatchesFormat(countryCode: string, bban: string): boolean {
+  if (!Object.hasOwn(IBAN_BBAN_FORMATS, countryCode)) return true;
+  const classes: Record<string, string> = { n: "[0-9]", a: "[A-Z]", c: "[A-Z0-9]" };
+  const pattern = IBAN_BBAN_FORMATS[countryCode].replace(/(\d+)([nac])/g, (_, count, kind) => `${classes[kind]}{${count}}`);
+  return new RegExp(`^${pattern}$`).test(bban);
+}
+
+/** The error both IBAN tools give for a letter or digit in the wrong place. */
+export const BBAN_FORMAT_ERROR = "Invalid account format for this country: a letter stands where the IBAN registry has a digit, or the reverse.";
+
 /** The national bank code in a BBAN, or null when its length is not confirmed for that country. */
 export function ibanBankCode(countryCode: string, bban: string): string | null {
   const position = Object.hasOwn(IBAN_BANK_CODE_POSITIONS, countryCode) ? IBAN_BANK_CODE_POSITIONS[countryCode] : null;

@@ -1,5 +1,5 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
-import { IBAN_LENGTHS, ibanBankCode } from "../lib/iban-registry.js";
+import { BBAN_FORMAT_ERROR, bbanMatchesFormat, IBAN_LENGTHS, ibanBankCode } from "../lib/iban-registry.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
 // ─── IBAN validation — pure algorithmic, no external API ──────────────────────
@@ -75,7 +75,8 @@ function validateIban(iban: string): {
 
   // BigInt mod 97 (IBAN can be up to 34 chars, too large for regular numbers)
   const remainder = BigInt(numeric) % 97n;
-  const valid = remainder === 1n;
+  const checksumOk = remainder === 1n;
+  const valid = checksumOk && bbanMatchesFormat(countryCode, bban);
 
   const bankInfo = extractBankInfo(countryCode, bban);
 
@@ -87,7 +88,7 @@ function validateIban(iban: string): {
     bank_code: bankInfo.bank_code,
     branch_code: bankInfo.branch_code,
     expected_length: expectedLength,
-    ...(valid ? {} : { error: "IBAN check digits are invalid (mod-97 check failed)." }),
+    ...(valid ? {} : { error: checksumOk ? BBAN_FORMAT_ERROR : "IBAN check digits are invalid (mod-97 check failed)." }),
   };
 }
 

@@ -284,7 +284,7 @@
     "deciding_quote": "for any purpose whatsoever, including without limitation commercial, advertising or promotional purposes provided always that any copy of the Mapping Table, in whole or in part, includes the following notice",
     "findings": [
       "Section 2 grants 'each member of the public at large a non-exclusive, transferable, sub-licensable and royalty-free license to use the Mapping Table', worldwide, in any medium and for any number of copies. SWIFT grants it, and GLEIF for the LEIs.",
-      "The notice is required on every copy, whole or in part, with the month and year of the version. It is GLEIF_BIC_LEI_NOTICE in apps/api/src/lib/gleif-bic-lei.ts and goes out in the provenance of each answer that rests on the file.",
+      "The notice is required on every copy, whole or in part, with the month and year of the version. It is GLEIF_BIC_LEI_NOTICE in apps/api/src/lib/gleif-bic-lei.ts and goes out in the provenance of each single call whose answer rests on the file. The invoice bundles that run bank-bic-lookup carry it only through the bundle's own provenance.attributions (pull request 1359), so that has to be live first.",
       "Section 3(a): no trademark or patent rights are licensed. Section 3(b): the table is offered 'as-is', without warranties of title, non-infringement, accuracy or completeness.",
       "Section 3(c): SWIFT and GLEIF disclaim 'responsibility for clearing rights of other persons that may apply to the Mapping Table or any use thereof', so nobody warrants that third-party rights are cleared.",
       "This records what the licence says. Whether Strale accepts the licence is Petter's decision and is still open."
