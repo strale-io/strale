@@ -272,6 +272,9 @@ describe("a real negative keeps today's output, and is still billed", () => {
       dkim_found: [],
       dkim_note: "DKIM probed via common selectors only — a miss does not prove the domain has no DKIM; pass dkim_selector for an exact check",
       auth_summary: "incomplete",
+      bimi: { status: "not_published", record: null, logo_url: null, certificate_url: null, inherited_from: null, reason: null },
+      mta_sts: { status: "not_published", record: null, policy_id: null, policy_url: null, mode: null, mx_patterns: [], max_age_seconds: null, reason: null },
+      tls_rpt: { status: "not_published", record: null, report_to: [], reason: null },
     });
   });
 

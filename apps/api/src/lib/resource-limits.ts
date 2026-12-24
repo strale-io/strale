@@ -344,6 +344,9 @@ export const MAX_WHOIS_RESPONSE_BYTES = 256 * 1024;
  */
 export const MAX_REPO_FILE_BYTES = 256 * 1024;
 
+/** An MTA-STS policy file: the maximum RFC 8461 section 3.3 suggests. Real ones are a few lines. */
+export const MAX_MTA_STS_POLICY_BYTES = 64 * 1024;
+
 
 /** The output encodings this capability actually produces. */
 export const IMAGE_FORMATS = ["png", "jpeg", "webp"] as const;

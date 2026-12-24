@@ -2,15 +2,16 @@ import { inputRefusal } from "../lib/capability-refusal.js";
 import dns from "node:dns/promises";
 import { dnsOrEmpty } from "../lib/upstream-result.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { checkBimi, checkMtaSts, checkTlsRpt } from "./lib/mail-domain-records.js";
 
-// F-0-006 Bucket C: pure DNS resolution (TXT/MX) on a user-supplied
-// domain. No HTTP fetch; no socket open to any resolved IP. `node:dns`
-// does not follow URLs, so there is no private-IP exfiltration surface
-// beyond the resolver's own traffic (outside our threat model).
-// validateHost is unnecessary here — same class as dns-lookup/mx-lookup.
+// F-0-006: DNS resolution (TXT/MX) on a user-supplied domain, which opens no
+// socket to any resolved IP, plus one HTTPS GET: a domain with an MTA-STS
+// record has its policy file read from mta-sts.<domain>. That fetch goes
+// through safeFetch (lib/mail-domain-records.ts), which validates the host and
+// refuses private addresses at connection time, and follows no redirect.
 
-// Email authentication posture for a domain: SPF, DMARC, MX, and optional
-// DKIM selector probing — pure DNS, no vendor, no cost. Complements
+// Email authentication posture for a domain: SPF, DMARC, MX, optional DKIM
+// selector probing, BIMI, MTA-STS and TLS-RPT. No vendor, no cost. Complements
 // email-validate (mailbox syntax/deliverability) with the domain-side
 // story: "can this domain's mail be trusted / will mail from it land".
 //
@@ -125,10 +126,13 @@ registerCapability("email-auth-check", async (input: CapabilityInput) => {
 
   const dkimSelector = ((input.dkim_selector as string) ?? "").trim();
 
-  const [rootTxt, dmarc, mx] = await Promise.all([
+  const [rootTxt, dmarc, mx, bimi, mtaSts, tlsRpt] = await Promise.all([
     txtRecords(domain),
     resolveDmarc(domain),
     dnsOrEmpty(() => dns.resolveMx(domain), "DNS MX query"),
+    checkBimi(domain),
+    checkMtaSts(domain),
+    checkTlsRpt(domain),
   ]);
 
   const spfRecords = rootTxt.filter((r) => /^v=spf1(\s|$)/i.test(r));
@@ -181,6 +185,10 @@ registerCapability("email-auth-check", async (input: CapabilityInput) => {
         ? null
         : "DKIM probed via common selectors only — a miss does not prove the domain has no DKIM; pass dkim_selector for an exact check",
       auth_summary: authSummary,
+      // Three separate facts. None of them changes auth_summary.
+      bimi,
+      mta_sts: mtaSts,
+      tls_rpt: tlsRpt,
     },
     provenance: {
       source: "dns",

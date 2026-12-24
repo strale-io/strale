@@ -1,0 +1,829 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "c4689f45925b27703438af6a676687769897d193"
+  },
+  "at": "2026-12-24T07:36:11.441Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/lookup-pdf/em-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 56,
+    "numPassedTests": 9,
+    "numFailedTests": 47,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798097694492,
+    "success": false
+  },
+  "topic": "email-auth-bimi-mta-sts-before",
+  "raw": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 56,
+    "numPassedTests": 9,
+    "numFailedTests": 47,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798097694492,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "known answers"
+            ],
+            "fullName": "known answers [success] google.com: MTA-STS enforced, TLS-RPT published, BIMI declined",
+            "status": "failed",
+            "title": "[success] google.com: MTA-STS enforced, TLS-RPT published, BIMI declined",
+            "duration": 33.12669400000004,
+            "failureMessages": [
+              "AssertionError: expected undefined to deeply equal { status: 'present', …(7) }\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:83:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "known answers"
+            ],
+            "fullName": "known answers [success] a domain with a logo and a certificate",
+            "status": "failed",
+            "title": "[success] a domain with a logo and a certificate",
+            "duration": 1.4933230000001458,
+            "failureMessages": [
+              "AssertionError: expected undefined to deeply equal { status: 'present', …(5) }\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:102:47\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "known answers"
+            ],
+            "fullName": "known answers [not-found] example.com publishes none of the three, and no file is asked for",
+            "status": "failed",
+            "title": "[not-found] example.com publishes none of the three, and no file is asked for",
+            "duration": 0.9325790000000325,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'status')\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:114:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "known answers"
+            ],
+            "fullName": "known answers [not-found] a wildcard TXT record of another kind is not a BIMI record (fastmail.com)",
+            "status": "failed",
+            "title": "[not-found] a wildcard TXT record of another kind is not a BIMI record (fastmail.com)",
+            "duration": 1.7661749999999756,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'not_published', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:121:47\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' DNS ETIMEOUT on the three lookups leaves the rest of the answer standing",
+            "status": "failed",
+            "title": "DNS ETIMEOUT on the three lookups leaves the rest of the answer standing",
+            "duration": 0.7968739999998888,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'status')\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:137:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' DNS ESERVFAIL on the three lookups leaves the rest of the answer standing",
+            "status": "failed",
+            "title": "DNS ESERVFAIL on the three lookups leaves the rest of the answer standing",
+            "duration": 0.6330159999999978,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'status')\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:137:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' DNS EREFUSED on the three lookups leaves the rest of the answer standing",
+            "status": "failed",
+            "title": "DNS EREFUSED on the three lookups leaves the rest of the answer standing",
+            "duration": 0.49995000000012624,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'status')\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:137:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' a silent name is cancelled, and reads could_not_check",
+            "status": "failed",
+            "title": "a silent name is cancelled, and reads could_not_check",
+            "duration": 2.936813000000029,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'could_not_check', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:151:37\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' a subdomain whose own BIMI lookup failed does not borrow the parent's",
+            "status": "failed",
+            "title": "a subdomain whose own BIMI lookup failed does not borrow the parent's",
+            "duration": 1.1247200000000248,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'could_not_check', …(2) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:156:52\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' a defect in our own code is not reported as a DNS failure",
+            "status": "failed",
+            "title": "a defect in our own code is not reported as a DNS failure",
+            "duration": 5.294100999999955,
+            "failureMessages": [
+              "Error: promise resolved \"{ domain: 'example.com', …(16) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:161:39\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, HTTP 503",
+            "status": "failed",
+            "title": "MTA-STS policy file, HTTP 503",
+            "duration": 0.812411000000111,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'could_not_check', …(5) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:185:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, HTTP 403",
+            "status": "failed",
+            "title": "MTA-STS policy file, HTTP 403",
+            "duration": 0.5263760000000275,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'could_not_check', …(5) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:185:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, HTTP 429",
+            "status": "failed",
+            "title": "MTA-STS policy file, HTTP 429",
+            "duration": 0.6588329999999587,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'could_not_check', …(5) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:185:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, a timeout",
+            "status": "failed",
+            "title": "MTA-STS policy file, a timeout",
+            "duration": 0.5905040000000099,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'could_not_check', …(5) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:185:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, a reset connection",
+            "status": "failed",
+            "title": "MTA-STS policy file, a reset connection",
+            "duration": 0.480551000000105,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'could_not_check', …(5) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:185:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, a bad certificate",
+            "status": "failed",
+            "title": "MTA-STS policy file, a bad certificate",
+            "duration": 1.2020769999999175,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'could_not_check', …(5) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:185:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, our resolver failing",
+            "status": "failed",
+            "title": "MTA-STS policy file, our resolver failing",
+            "duration": 0.7402739999999994,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'could_not_check', …(5) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:185:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, no connection for robots.txt",
+            "status": "failed",
+            "title": "MTA-STS policy file, no connection for robots.txt",
+            "duration": 0.5703459999999723,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'could_not_check', …(5) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:185:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, a broken robots.txt",
+            "status": "failed",
+            "title": "MTA-STS policy file, a broken robots.txt",
+            "duration": 0.5060020000000804,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'could_not_check', …(5) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:185:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, a robots.txt that says no",
+            "status": "failed",
+            "title": "MTA-STS policy file, a robots.txt that says no",
+            "duration": 0.505341000000044,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'could_not_check', …(5) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:185:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, a challenge page",
+            "status": "failed",
+            "title": "MTA-STS policy file, a challenge page",
+            "duration": 0.40215699999998833,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'could_not_check', …(5) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:185:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, a private address",
+            "status": "failed",
+            "title": "MTA-STS policy file, a private address",
+            "duration": 0.4940120000001116,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'could_not_check', …(5) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:185:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, a private address at connection time",
+            "status": "failed",
+            "title": "MTA-STS policy file, a private address at connection time",
+            "duration": 0.38960199999996803,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'could_not_check', …(5) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:185:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, a site Strale does not read",
+            "status": "failed",
+            "title": "MTA-STS policy file, a site Strale does not read",
+            "duration": 0.38930600000003324,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'could_not_check', …(5) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:185:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, a file over 64 KB",
+            "status": "failed",
+            "title": "MTA-STS policy file, a file over 64 KB",
+            "duration": 3.189595000000054,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'could_not_check', …(5) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:185:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' a policy host that never answers is given up on, and the request aborted",
+            "status": "failed",
+            "title": "a policy host that never answers is given up on, and the request aborted",
+            "duration": 7.419538999999986,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'could_not_check', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:195:37\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file is asked for once, on the fixed URL, as a page read with no redirects",
+            "status": "failed",
+            "title": "is asked for once, on the fixed URL, as a page read with no redirects",
+            "duration": 0.9816830000002028,
+            "failureMessages": [
+              "AssertionError: expected \"vi.fn()\" to be called 1 times, but got 0 times\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:205:27\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file missing is invalid, and says why",
+            "status": "failed",
+            "title": "missing is invalid, and says why",
+            "duration": 0.8960050000000592,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'invalid', mode: null }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:221:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file a redirect is invalid, and says why",
+            "status": "failed",
+            "title": "a redirect is invalid, and says why",
+            "duration": 1.565065999999888,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'invalid', mode: null }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:221:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file a web page is invalid, and says why",
+            "status": "failed",
+            "title": "a web page is invalid, and says why",
+            "duration": 0.5569970000001376,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'invalid', mode: null }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:221:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file served without a type is invalid, and says why",
+            "status": "failed",
+            "title": "served without a type is invalid, and says why",
+            "duration": 0.47991000000001804,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'invalid', mode: null }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:221:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file on a host that does not exist is invalid, and says why",
+            "status": "failed",
+            "title": "on a host that does not exist is invalid, and says why",
+            "duration": 0.6230729999999767,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'invalid', mode: null }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:221:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file no version is invalid",
+            "status": "passed",
+            "title": "no version is invalid",
+            "duration": 0.6737969999999223,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file an unknown mode is invalid",
+            "status": "passed",
+            "title": "an unknown mode is invalid",
+            "duration": 0.13786399999980858,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file no max_age is invalid",
+            "status": "passed",
+            "title": "no max_age is invalid",
+            "duration": 0.11921500000016749,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file a max_age over a year is invalid",
+            "status": "passed",
+            "title": "a max_age over a year is invalid",
+            "duration": 0.332014000000072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file no mx is invalid",
+            "status": "passed",
+            "title": "no mx is invalid",
+            "duration": 0.15614099999993414,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file an mx that is not a host is invalid",
+            "status": "passed",
+            "title": "an mx that is not a host is invalid",
+            "duration": 0.18366599999990285,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file a line that is not a pair is invalid",
+            "status": "passed",
+            "title": "a line that is not a pair is invalid",
+            "duration": 0.06936700000005658,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file reads LF files, ignores unknown fields and repeats, and needs no mx when the mode is none",
+            "status": "passed",
+            "title": "reads LF files, ignores unknown fields and repeats, and needs no mx when the mode is none",
+            "duration": 0.11692200000015873,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent mta_sts at _mta-sts: [\"v=STSv1; id=1\",\"v=STSv1; id=2\"]",
+            "status": "failed",
+            "title": "mta_sts at _mta-sts: [\"v=STSv1; id=1\",\"v=STSv1; id=2\"]",
+            "duration": 0.5730929999999717,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'invalid', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:260:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent mta_sts at _mta-sts: [\"v=STSv1\"]",
+            "status": "failed",
+            "title": "mta_sts at _mta-sts: [\"v=STSv1\"]",
+            "duration": 0.4363869999999679,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { Object (status, record) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:260:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent mta_sts at _mta-sts: [\"v=STSv1; id=2026-12-24\"]",
+            "status": "failed",
+            "title": "mta_sts at _mta-sts: [\"v=STSv1; id=2026-12-24\"]",
+            "duration": 0.48108400000000984,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'invalid', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:260:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent tls_rpt at _smtp._tls: [\"v=TLSRPTv1; rua=mailto:a@example.com\",\"v=TLSRPTv1; rua=mailto:b@example.com\"]",
+            "status": "failed",
+            "title": "tls_rpt at _smtp._tls: [\"v=TLSRPTv1; rua=mailto:a@example.com\",\"v=TLSRPTv1; rua=mailto:b@example.com\"]",
+            "duration": 0.3647240000000238,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'invalid', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:260:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent tls_rpt at _smtp._tls: [\"v=TLSRPTv1;\"]",
+            "status": "failed",
+            "title": "tls_rpt at _smtp._tls: [\"v=TLSRPTv1;\"]",
+            "duration": 0.45111500000007254,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'invalid', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:260:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent tls_rpt at _smtp._tls: [\"v=TLSRPTv1; rua=ftp://example.com/\"]",
+            "status": "failed",
+            "title": "tls_rpt at _smtp._tls: [\"v=TLSRPTv1; rua=ftp://example.com/\"]",
+            "duration": 0.3545240000000831,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'invalid', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:260:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent bimi at default._bimi: [\"v=BIMI1; l=https://example.com/a.svg\",\"v=BIMI1; l=https://example.com/b.svg\"]",
+            "status": "failed",
+            "title": "bimi at default._bimi: [\"v=BIMI1; l=https://example.com/a.svg\",\"v=BIMI1; l=https://example.com/b.svg\"]",
+            "duration": 0.3903889999999137,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'invalid', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:260:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent bimi at default._bimi: [\"v=bimi1; l=https://example.com/a.svg\"]",
+            "status": "failed",
+            "title": "bimi at default._bimi: [\"v=bimi1; l=https://example.com/a.svg\"]",
+            "duration": 0.41174900000009984,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'invalid', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:260:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent bimi at default._bimi: [\"v=BIMI1; a=https://example.com/a.pem\"]",
+            "status": "failed",
+            "title": "bimi at default._bimi: [\"v=BIMI1; a=https://example.com/a.pem\"]",
+            "duration": 0.36661800000001676,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'invalid', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:260:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent bimi at default._bimi: [\"v=BIMI1; l=http://example.com/a.svg\"]",
+            "status": "failed",
+            "title": "bimi at default._bimi: [\"v=BIMI1; l=http://example.com/a.svg\"]",
+            "duration": 0.4152959999998984,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'invalid', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:260:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent bimi at default._bimi: [\"v=BIMI1; l=https://example.com/a.svg; a=http://example.com/a.pem\"]",
+            "status": "failed",
+            "title": "bimi at default._bimi: [\"v=BIMI1; l=https://example.com/a.svg; a=http://example.com/a.pem\"]",
+            "duration": 0.3564379999997982,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'invalid', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:260:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent an unrelated record beside the right one does no harm",
+            "status": "failed",
+            "title": "an unrelated record beside the right one does no harm",
+            "duration": 0.7014070000000174,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'present', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:267:50\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "subdomains"
+            ],
+            "fullName": "subdomains take the organizational domain's BIMI record, and only that",
+            "status": "failed",
+            "title": "take the organizational domain's BIMI record, and only that",
+            "duration": 0.511417000000165,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'present', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:281:22\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "subdomains"
+            ],
+            "fullName": "subdomains can decline on their own",
+            "status": "failed",
+            "title": "can decline on their own",
+            "duration": 0.6658939999999802,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { status: 'declined', …(2) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:287:54\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "subdomains"
+            ],
+            "fullName": "subdomains on a shared hosting domain do not take the host's record",
+            "status": "failed",
+            "title": "on a shared hosting domain do not take the host's record",
+            "duration": 0.40338900000006106,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'status')\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:292:52\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "auth_summary is the same whatever the three facts say",
+            "status": "passed",
+            "title": "auth_summary is the same whatever the three facts say",
+            "duration": 0.7093110000000706,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798097695804,
+        "endTime": 1798097695887.7092,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts"
+      }
+    ]
+  }
+}

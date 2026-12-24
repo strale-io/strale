@@ -133,7 +133,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   // DNS, WHOIS and mail checks.
   "dns-lookup": "DNS",
   "domain-age-check": "WHOIS/RDAP",
-  "email-auth-check": "DNS",
+  "email-auth-check": "DNS and the domain's own MTA-STS policy file",
   "email-reputation-score": "DNS",
   "email-validate": "DNS",
   "email-validate-bulk": "DNS",
