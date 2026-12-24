@@ -1,0 +1,1274 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "cb643de4b564dda2fa61003d3545a4a9f72a4a6b"
+  },
+  "at": "2026-12-24T06:49:48.492Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/r4/rec.json"
+  },
+  "summary": {
+    "before_passed": 2410,
+    "before_failed": 341,
+    "after_passed": 2751,
+    "after_failed": 0,
+    "wide_files": 160,
+    "wide_passed": 9024,
+    "wide_failed": 0,
+    "wide_skipped": 4,
+    "ok": true
+  },
+  "topic": "unconfirmed-screening-name-review-3",
+  "raw": {
+    "summary": {
+      "before": [
+        2410,
+        341
+      ],
+      "after": [
+        2751,
+        0
+      ],
+      "wide_files": 160,
+      "wide": [
+        9024,
+        0,
+        4
+      ]
+    },
+    "inputs": {
+      "before_code": "a49bbd10",
+      "columns": "passed, failed, skipped"
+    },
+    "raw": {
+      "before": {
+        "src/capabilities/risk-narrative-generate.registry-status.test.ts": [
+          220,
+          8,
+          0
+        ],
+        "src/routes/bundle-name-gap.billing.integration.test.ts": [
+          94,
+          25,
+          0
+        ],
+        "src/capabilities/german-company-data.test.ts": [
+          20,
+          0,
+          0
+        ],
+        "src/capabilities/risk-narrative-generate.hardening.test.ts": [
+          11,
+          0,
+          0
+        ],
+        "src/capabilities/risk-narrative-generate.officer-pep.test.ts": [
+          4,
+          0,
+          0
+        ],
+        "src/capabilities/risk-narrative-generate.unrun-checks.test.ts": [
+          35,
+          33,
+          0
+        ],
+        "src/capabilities/lib/register-identifiers.test.ts": [
+          2026,
+          275,
+          0
+        ]
+      },
+      "after": {
+        "src/capabilities/risk-narrative-generate.registry-status.test.ts": [
+          228,
+          0,
+          0
+        ],
+        "src/capabilities/german-company-data.test.ts": [
+          20,
+          0,
+          0
+        ],
+        "src/capabilities/risk-narrative-generate.hardening.test.ts": [
+          11,
+          0,
+          0
+        ],
+        "src/capabilities/risk-narrative-generate.officer-pep.test.ts": [
+          4,
+          0,
+          0
+        ],
+        "src/capabilities/risk-narrative-generate.unrun-checks.test.ts": [
+          68,
+          0,
+          0
+        ],
+        "src/routes/bundle-name-gap.billing.integration.test.ts": [
+          119,
+          0,
+          0
+        ],
+        "src/capabilities/lib/register-identifiers.test.ts": [
+          2301,
+          0,
+          0
+        ]
+      },
+      "wide": {
+        "src/capabilities/risk-narrative-generate.registry-status.test.ts": [
+          228,
+          0,
+          0
+        ],
+        "src/lib/vendor-terms.test.ts": [
+          181,
+          0,
+          0
+        ],
+        "src/lib/wallet-service.guard.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/app.classify-error.test.ts": [
+          10,
+          0,
+          0
+        ],
+        "src/openapi-routes.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/capabilities/austrian-company-data.test.ts": [
+          16,
+          0,
+          0
+        ],
+        "src/capabilities/bare-domain-inputs.test.ts": [
+          316,
+          0,
+          0
+        ],
+        "src/capabilities/belgian-company-data.legal-situation.test.ts": [
+          39,
+          0,
+          0
+        ],
+        "src/capabilities/german-company-data.test.ts": [
+          20,
+          0,
+          0
+        ],
+        "src/capabilities/japanese-company-data.test.ts": [
+          92,
+          0,
+          0
+        ],
+        "src/capabilities/keyword-rank-batch.test.ts": [
+          60,
+          0,
+          0
+        ],
+        "src/capabilities/llm-json-adoption.test.ts": [
+          13,
+          0,
+          0
+        ],
+        "src/capabilities/offline-contract.test.ts": [
+          82,
+          0,
+          0
+        ],
+        "src/capabilities/registry-legal-situation.test.ts": [
+          617,
+          0,
+          0
+        ],
+        "src/capabilities/registry-status.consumers.test.ts": [
+          28,
+          0,
+          0
+        ],
+        "src/capabilities/risk-narrative-generate.hardening.test.ts": [
+          11,
+          0,
+          0
+        ],
+        "src/capabilities/risk-narrative-generate.officer-pep.test.ts": [
+          4,
+          0,
+          0
+        ],
+        "src/capabilities/risk-narrative-generate.unrun-checks.test.ts": [
+          68,
+          0,
+          0
+        ],
+        "src/capabilities/secure-random.test.ts": [
+          79,
+          0,
+          0
+        ],
+        "src/capabilities/site-access-executors.test.ts": [
+          48,
+          0,
+          0
+        ],
+        "src/capabilities/upstream-failure-replay-unrecorded.test.ts": [
+          1239,
+          0,
+          0
+        ],
+        "src/capabilities/upstream-replay-contract.test.ts": [
+          61,
+          0,
+          0
+        ],
+        "src/capabilities/workflow-security-audit.merge-bomb.test.ts": [
+          10,
+          0,
+          0
+        ],
+        "src/db/seed-limitations.test.ts": [
+          4,
+          0,
+          0
+        ],
+        "src/db/seed-solutions-reactivation.test.ts": [
+          5,
+          0,
+          0
+        ],
+        "src/db/solution-catalogue.integrity.test.ts": [
+          12,
+          0,
+          0
+        ],
+        "src/db/website-launch-check.test.ts": [
+          6,
+          0,
+          0
+        ],
+        "src/jobs/invariant-checker.broken-solutions-page.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/jobs/invariant-checker.correctness.test.ts": [
+          18,
+          0,
+          0
+        ],
+        "src/jobs/invariant-checker.env-only-dedup.test.ts": [
+          10,
+          0,
+          0
+        ],
+        "src/jobs/invariant-checker.fixture-drift.test.ts": [
+          4,
+          0,
+          0
+        ],
+        "src/jobs/invariant-checker.test.ts": [
+          7,
+          0,
+          0
+        ],
+        "src/jobs/known-answer-streak.pglite.test.ts": [
+          8,
+          0,
+          0
+        ],
+        "src/jobs/no-boot-relative-timers.test.ts": [
+          18,
+          0,
+          0
+        ],
+        "src/jobs/quality-floor.test.ts": [
+          26,
+          0,
+          0
+        ],
+        "src/lib/actionable-errors-round2.test.ts": [
+          182,
+          0,
+          0
+        ],
+        "src/lib/actionable-errors.test.ts": [
+          234,
+          0,
+          0
+        ],
+        "src/lib/anthropic-dependency-drift.test.ts": [
+          1,
+          0,
+          0
+        ],
+        "src/lib/api-cors.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/lib/audit-regulation-claims.test.ts": [
+          13,
+          0,
+          0
+        ],
+        "src/lib/audit-serve-coverage.test.ts": [
+          9,
+          0,
+          0
+        ],
+        "src/lib/body-reader-ratchet.test.ts": [
+          38,
+          0,
+          0
+        ],
+        "src/lib/browserless-dependency-drift.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/lib/call-cost-settlement.test.ts": [
+          7,
+          0,
+          0
+        ],
+        "src/lib/capability-input.guard.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/lib/capability-manifest.test.ts": [
+          34,
+          0,
+          0
+        ],
+        "src/lib/capability-onboarding-budget.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/lib/capability-persistence.test.ts": [
+          12,
+          0,
+          0
+        ],
+        "src/lib/capability-refusal.test.ts": [
+          19,
+          0,
+          0
+        ],
+        "src/lib/client-ip.test.ts": [
+          33,
+          0,
+          0
+        ],
+        "src/lib/data-access-manifests.test.ts": [
+          6,
+          0,
+          0
+        ],
+        "src/lib/email-templates.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/lib/execution-outcome.guard.test.ts": [
+          14,
+          0,
+          0
+        ],
+        "src/lib/fixture-staleness-attribution.test.ts": [
+          9,
+          0,
+          0
+        ],
+        "src/lib/invocation-facts.test.ts": [
+          20,
+          0,
+          0
+        ],
+        "src/lib/limitations-diff.test.ts": [
+          17,
+          0,
+          0
+        ],
+        "src/lib/limitations-sync.test.ts": [
+          13,
+          0,
+          0
+        ],
+        "src/lib/llm-response.test.ts": [
+          7,
+          0,
+          0
+        ],
+        "src/lib/manifest-completeness.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/lib/manifest-drift.test.ts": [
+          4,
+          0,
+          0
+        ],
+        "src/lib/manifest-text-sync.test.ts": [
+          15,
+          0,
+          0
+        ],
+        "src/lib/no-drizzle-any-array.test.ts": [
+          4,
+          0,
+          0
+        ],
+        "src/lib/onboarding-cli.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/lib/onboarding-gates-enums.test.ts": [
+          8,
+          0,
+          0
+        ],
+        "src/lib/onboarding-gates-orchestrator.test.ts": [
+          17,
+          0,
+          0
+        ],
+        "src/lib/onboarding-limitations.test.ts": [
+          1,
+          0,
+          0
+        ],
+        "src/lib/onboarding-pipeline.test.ts": [
+          28,
+          0,
+          0
+        ],
+        "src/lib/onboarding-workflow.test.ts": [
+          21,
+          0,
+          0
+        ],
+        "src/lib/platform-facts.test.ts": [
+          24,
+          0,
+          0
+        ],
+        "src/lib/public-descriptions.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/lib/quality-floor.test.ts": [
+          23,
+          0,
+          0
+        ],
+        "src/lib/refusal-consistency.test.ts": [
+          29,
+          0,
+          0
+        ],
+        "src/lib/solution-activation.test.ts": [
+          21,
+          0,
+          0
+        ],
+        "src/lib/solution-executor-retry.test.ts": [
+          20,
+          0,
+          0
+        ],
+        "src/lib/solution-executor.test.ts": [
+          28,
+          0,
+          4
+        ],
+        "src/lib/solution-gate.test.ts": [
+          34,
+          0,
+          0
+        ],
+        "src/lib/solution-step-basis.test.ts": [
+          37,
+          0,
+          0
+        ],
+        "src/lib/source-block-advice.test.ts": [
+          13,
+          0,
+          0
+        ],
+        "src/lib/startup-migration-0146.test.ts": [
+          6,
+          0,
+          0
+        ],
+        "src/lib/startup-migration-0155.test.ts": [
+          13,
+          0,
+          0
+        ],
+        "src/lib/startup-migration-0156.test.ts": [
+          7,
+          0,
+          0
+        ],
+        "src/lib/startup-migration-0160.test.ts": [
+          9,
+          0,
+          0
+        ],
+        "src/lib/startup-migration-0163.test.ts": [
+          11,
+          0,
+          0
+        ],
+        "src/lib/startup-migration-0169.test.ts": [
+          27,
+          0,
+          0
+        ],
+        "src/lib/startup-migration-0177.pglite.test.ts": [
+          20,
+          0,
+          0
+        ],
+        "src/lib/target-status-accept.test.ts": [
+          25,
+          0,
+          0
+        ],
+        "src/lib/tos-blocklist.test.ts": [
+          29,
+          0,
+          0
+        ],
+        "src/lib/unbounded-body-reads.test.ts": [
+          6,
+          0,
+          0
+        ],
+        "src/lib/upstream-result.test.ts": [
+          106,
+          0,
+          0
+        ],
+        "src/lib/user-agent.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/lib/validate-manifest-known-rate-limit.test.ts": [
+          11,
+          0,
+          0
+        ],
+        "src/lib/x402-cors.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/lib/x402-eligibility.guard.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/lib/x402-example-inputs.test.ts": [
+          379,
+          0,
+          0
+        ],
+        "src/lib/x402-resource-tags.test.ts": [
+          9,
+          0,
+          0
+        ],
+        "src/lib/x402-v2-challenge.test.ts": [
+          16,
+          0,
+          0
+        ],
+        "src/routes/admin-apply-migrations.test.ts": [
+          6,
+          0,
+          0
+        ],
+        "src/routes/admin-close-account.test.ts": [
+          25,
+          0,
+          0
+        ],
+        "src/routes/admin-shared-auth.test.ts": [
+          51,
+          0,
+          0
+        ],
+        "src/routes/admin-wallet-credit.test.ts": [
+          23,
+          0,
+          0
+        ],
+        "src/routes/api-keys.registration.test.ts": [
+          4,
+          0,
+          0
+        ],
+        "src/routes/distribution-attribution.test.ts": [
+          19,
+          0,
+          0
+        ],
+        "src/routes/health-deep.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/routes/health-ready.test.ts": [
+          4,
+          0,
+          0
+        ],
+        "src/routes/internal-auth.test.ts": [
+          13,
+          0,
+          0
+        ],
+        "src/routes/internal-onboarding-run.test.ts": [
+          43,
+          0,
+          0
+        ],
+        "src/routes/ops-read.test.ts": [
+          12,
+          0,
+          0
+        ],
+        "src/routes/pep-check-price.pglite.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/routes/public-trust.test.ts": [
+          6,
+          0,
+          0
+        ],
+        "src/routes/screening-retry-cost.pglite.test.ts": [
+          12,
+          0,
+          0
+        ],
+        "src/routes/solution-execute.validation.test.ts": [
+          10,
+          0,
+          0
+        ],
+        "src/routes/transactions.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/routes/verify.test.ts": [
+          19,
+          0,
+          0
+        ],
+        "src/routes/wallet.test.ts": [
+          14,
+          0,
+          0
+        ],
+        "src/routes/webhook.body-limit.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/routes/x402-body-limit.test.ts": [
+          21,
+          0,
+          0
+        ],
+        "src/routes/x402-free-tier-note.test.ts": [
+          1,
+          0,
+          0
+        ],
+        "src/routes/x402-gateway-v2.answer-health.test.ts": [
+          30,
+          0,
+          0
+        ],
+        "src/routes/x402-gateway-v2.call-deadline.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/routes/x402-gateway-v2.catalog.test.ts": [
+          754,
+          0,
+          0
+        ],
+        "src/routes/x402-gateway-v2.never-persist.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/routes/x402-money-path.test.ts": [
+          16,
+          0,
+          0
+        ],
+        "src/routes/x402-settlement-characterization.test.ts": [
+          64,
+          0,
+          0
+        ],
+        "src/routes/x402-solution-discovery.test.ts": [
+          27,
+          0,
+          0
+        ],
+        "src/test-support/integration-lane.test.ts": [
+          6,
+          0,
+          0
+        ],
+        "src/capabilities/lib/llm-structured.ratchet.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/capabilities/lib/register-identifiers.test.ts": [
+          2301,
+          0,
+          0
+        ],
+        "src/lib/receipt/rail-coverage.test.ts": [
+          8,
+          0,
+          0
+        ],
+        "src/startup-migrations/data/llm-capability-costs.test.ts": [
+          5,
+          0,
+          0
+        ],
+        "src/jobs/onboarding-retry.integration.test.ts": [
+          10,
+          0,
+          0
+        ],
+        "src/jobs/partial-quarantine.integration.test.ts": [
+          8,
+          0,
+          0
+        ],
+        "src/jobs/quality-floor.integration.test.ts": [
+          10,
+          0,
+          0
+        ],
+        "src/lib/manifest-text-sync.integration.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/routes/a2a-error-leak.integration.test.ts": [
+          4,
+          0,
+          0
+        ],
+        "src/routes/account-lifecycle.integration.test.ts": [
+          33,
+          0,
+          0
+        ],
+        "src/routes/api-keys.integration.test.ts": [
+          24,
+          0,
+          0
+        ],
+        "src/routes/async-jobs.integration.test.ts": [
+          9,
+          0,
+          0
+        ],
+        "src/routes/billing-parity.integration.test.ts": [
+          6,
+          0,
+          0
+        ],
+        "src/routes/bundle-name-gap.billing.integration.test.ts": [
+          119,
+          0,
+          0
+        ],
+        "src/routes/bundle-subject.billing.integration.test.ts": [
+          22,
+          0,
+          0
+        ],
+        "src/routes/bundle-summary.billing.integration.test.ts": [
+          22,
+          0,
+          0
+        ],
+        "src/routes/caller-host-in-errors.integration.test.ts": [
+          8,
+          0,
+          0
+        ],
+        "src/routes/dns-lookup.billing.integration.test.ts": [
+          26,
+          0,
+          0
+        ],
+        "src/routes/do.batch.integration.test.ts": [
+          18,
+          0,
+          0
+        ],
+        "src/routes/do.free-tier-cap.integration.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/routes/do.idempotency.integration.test.ts": [
+          6,
+          0,
+          0
+        ],
+        "src/routes/do.receipt.integration.test.ts": [
+          8,
+          0,
+          0
+        ],
+        "src/routes/do.usage-summary.integration.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/routes/do.wallet-concurrency.integration.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/routes/oauth.integration.test.ts": [
+          19,
+          0,
+          0
+        ],
+        "src/routes/solution-idempotency.integration.test.ts": [
+          7,
+          0,
+          0
+        ],
+        "src/routes/solution-receipt.integration.test.ts": [
+          2,
+          0,
+          0
+        ],
+        "src/routes/solution-reservations.integration.test.ts": [
+          9,
+          0,
+          0
+        ],
+        "src/routes/solution-spend-cap.integration.test.ts": [
+          3,
+          0,
+          0
+        ],
+        "src/routes/transactions.audit-leak.integration.test.ts": [
+          8,
+          0,
+          0
+        ],
+        "src/routes/transactions.verify-redacted.integration.test.ts": [
+          5,
+          0,
+          0
+        ],
+        "src/routes/wallet-available-balance.integration.test.ts": [
+          4,
+          0,
+          0
+        ],
+        "src/routes/webhook.integration.test.ts": [
+          12,
+          0,
+          0
+        ],
+        "src/lib/monitors/monitors.integration.test.ts": [
+          42,
+          0,
+          0
+        ],
+        "src/lib/monitors/trial.integration.test.ts": [
+          16,
+          0,
+          0
+        ]
+      },
+      "fails_before": {
+        "src/capabilities/risk-narrative-generate.registry-status.test.ts": [
+          "registry lifecycle consumers in KYB and invoice narratives 'australian-company-data' living fixture status 'unknown' retains both narrative routes",
+          "registry lifecycle consumers in KYB and invoice narratives greek-company-data with a status that settles nothing (unrecognised registry description) is neither passed nor called ended",
+          "registry lifecycle consumers in KYB and invoice narratives finnish-company-data with a status that settles nothing (pending) is neither passed nor called ended",
+          "registry lifecycle consumers in KYB and invoice narratives finnish-company-data with a status that settles nothing (unknown) is neither passed nor called ended",
+          "registry lifecycle consumers in KYB and invoice narratives norwegian-company-data with a status that settles nothing (unfamiliar) is neither passed nor called ended",
+          "registry lifecycle consumers in KYB and invoice narratives irish-company-data with a status that settles nothing (null) is neither passed nor called ended",
+          "registry lifecycle consumers in KYB and invoice narratives irish-company-data with a status that settles nothing () is neither passed nor called ended",
+          "registry lifecycle consumers in KYB and invoice narratives a model safety decline falls back to the algorithmic assessment, recorded as llm_refusal"
+        ],
+        "src/routes/bundle-name-gap.billing.integration.test.ts": [
+          "a bundle whose register gives no name kyb-complete-no, when the register names no people says that nobody was screened, and is at least medium: an empty list",
+          "a bundle whose register gives no name kyb-complete-no, when the register names no people says that nobody was screened, and is at least medium: no list",
+          "a bundle whose register gives no name kyb-complete-uk, when the register names no people says that nobody was screened, and is at least medium: an empty list",
+          "a bundle whose register gives no name kyb-complete-uk, when the register names no people says that nobody was screened, and is at least medium: no list",
+          "a bundle whose register gives no name kyb-complete-de, when the register names no people says that nobody was screened, and is at least medium: an empty list",
+          "a bundle whose register gives no name kyb-complete-de, when the register names no people says that nobody was screened, and is at least medium: no list",
+          "a bundle whose register gives no name kyb-complete-fr, when the register names no people says that nobody was screened, and is at least medium: an empty list",
+          "a bundle whose register gives no name kyb-complete-fr, when the register names no people says that nobody was screened, and is at least medium: no list",
+          "a bundle whose register gives no name kyb-complete-at, when the register names no people says that nobody was screened, and is at least medium: an empty list",
+          "a bundle whose register gives no name kyb-complete-at, when the register names no people says that nobody was screened, and is at least medium: no list",
+          "a bundle whose register gives no name kyb-complete-es, when the register names no people says that nobody was screened, and is at least medium: an empty list",
+          "a bundle whose register gives no name kyb-complete-es, when the register names no people says that nobody was screened, and is at least medium: no list",
+          "a bundle whose register gives no name kyb-complete-gr, when the register names no people says that nobody was screened, and is at least medium: an empty list",
+          "a bundle whose register gives no name kyb-complete-gr, when the register names no people says that nobody was screened, and is at least medium: no list",
+          "a bundle whose register gives no name a word that stands for no name is not screened: N/A",
+          "a bundle whose register gives no name a word that stands for no name is not screened: Unknown",
+          "a bundle whose register gives no name a word that stands for no name is not screened: -",
+          "a bundle whose register gives no name a name beside a register number is screened, on both rails: GSR 2000 Beteiligungs GmbH",
+          "a bundle whose register gives no name another written form, or another country's number, is not screened: de, HRB 12345, USt-IdNr. DE129273398",
+          "a bundle whose register gives no name another written form, or another country's number, is not screened: de, DE129273398 HRB 12345",
+          "a bundle whose register gives no name another written form, or another country's number, is not screened: de, HRB 12345 / HRA 54321",
+          "a bundle whose register gives no name another written form, or another country's number, is not screened: ie, Company No. 5",
+          "a bundle whose register gives no name another written form, or another country's number, is not screened: us, CIK 1750",
+          "a bundle whose register gives no name the risk summary of kyb-complete-de, from the real tool a clean run without contact details stays clean, and the checks that did not run are named",
+          "a bundle whose register gives no name the risk summary of kyb-complete-de, from the real tool a finding that mentions the check that did not run is kept, with its level"
+        ],
+        "src/capabilities/risk-narrative-generate.unrun-checks.test.ts": [
+          "a name check that had no name is never passed and never no risk, with the model",
+          "a model's answer when a name check gave no answer keeps a finding that cites a check that answered: the advice names the missing check",
+          "a model's answer when a name check gave no answer keeps a finding that cites a check that answered: the finding uses its words",
+          "a model's answer when a name check gave no answer keeps a finding that cites a check that answered: another name check's own hit",
+          "a model's answer when a name check gave no answer writes the summary and the passed checks from the results, not from the model: No matches on sanctions or PEP lists.",
+          "a model's answer when a name check gave no answer writes the summary and the passed checks from the results, not from the model: The contact person raises no concern.",
+          "a model's answer when a name check gave no answer writes the summary and the passed checks from the results, not from the model: The screening found nothing.",
+          "a model's answer when a name check gave no answer writes the summary and the passed checks from the results, not from the model: Nobody holds public office.",
+          "a model's answer when a name check gave no answer drops a flag that cites the check without an answer, but keeps the level the model gave: medium",
+          "a model's answer when a name check gave no answer drops a flag that cites the check without an answer, but keeps the level the model gave: critical",
+          "a model's answer when a name check gave no answer adds what the fixed rules find and the model left out, once",
+          "a model's answer when a name check gave no answer a milder remark of the model does not take the place of the finding",
+          "a model's answer when a name check gave no answer level and score fit each other and are never below the model's: low with 10",
+          "a model's answer when a name check gave no answer level and score fit each other and are never below the model's: medium with 40",
+          "a model's answer when a name check gave no answer level and score fit each other and are never below the model's: none with 60",
+          "a model's answer when a name check gave no answer level and score fit each other and are never below the model's: critical with 70",
+          "a model's answer when a name check gave no answer a failed name check sets a floor, not a level: above it",
+          "a check with hits, or an answer that settles nothing, is not a passed one in the fixed rules adverse media, medium",
+          "a check with hits, or an answer that settles nothing, is not a passed one in the fixed rules adverse media, low",
+          "a check with hits, or an answer that settles nothing, is not a passed one in the fixed rules adverse media, high",
+          "a check with hits, or an answer that settles nothing, is not a passed one in the fixed rules adverse media, hits without a level",
+          "a check with hits, or an answer that settles nothing, is not a passed one in the fixed rules sanctions, results but no match",
+          "a check with hits, or an answer that settles nothing, is not a passed one in the fixed rules PEP, results but no match",
+          "a check with hits, or an answer that settles nothing, is not a passed one in the fixed rules PEP, match",
+          "a check with hits, or an answer that settles nothing, is not a passed one in the fixed rules officers, match",
+          "a check with hits, or an answer that settles nothing, is not a passed one in the fixed rules officers, some not screened",
+          "a check with hits, or an answer that settles nothing, is not a passed one in the fixed rules insolvency, proceedings",
+          "a check with hits, or an answer that settles nothing, is not a passed one in the fixed rules insolvency, company not found",
+          "a check with hits, or an answer that settles nothing, is not a passed one in the fixed rules insolvency, country not covered",
+          "a check with hits, or an answer that settles nothing, is not a passed one in the fixed rules French insolvency notices",
+          "a check with hits, or an answer that settles nothing, is not a passed one in the fixed rules Norwegian register remark",
+          "a check with hits, or an answer that settles nothing, is not a passed one in the fixed rules registry, unknown status",
+          "a check with hits, or an answer that settles nothing, is not a passed one in the fixed rules several mild findings do not add up to a serious level"
+        ],
+        "src/capabilities/lib/register-identifiers.test.ts": [
+          "isRegisterOrTaxNumber german register reads \"Company No. 5\" as a number",
+          "isRegisterOrTaxNumber german register reads \"Company no. 123\" as a number",
+          "isRegisterOrTaxNumber german register reads \"CRO 3049\" as a number",
+          "isRegisterOrTaxNumber german register reads \"CIK 1750\" as a number",
+          "isRegisterOrTaxNumber german register reads \"UEN 123\" as a number",
+          "isRegisterOrTaxNumber german register reads \"File number 1234\" as a number",
+          "isRegisterOrTaxNumber german register reads \"State file number 1234567\" as a number",
+          "isRegisterOrTaxNumber german register reads \"IRS EIN 1234\" as a number",
+          "isRegisterOrTaxNumber german register reads \"Incorporation number 1234567\" as a number",
+          "isRegisterOrTaxNumber german register reads \"HRB-Nr. 12345\" as a number",
+          "isRegisterOrTaxNumber german register reads \"Handelsregister B 12345\" as a number",
+          "isRegisterOrTaxNumber german register reads \"Handelsregister B 77\" as a number",
+          "isRegisterOrTaxNumber german register reads \"Handelsregister Abteilung B 12345\" as a number",
+          "isRegisterOrTaxNumber german register reads \"Companies House 123\" as a number",
+          "isRegisterOrTaxNumber german register reads \"Companies House 01234567\" as a number",
+          "isRegisterOrTaxNumber german register reads \"Registered in Ireland 3049\" as a number",
+          "isRegisterOrTaxNumber german register reads \"Registered in Ireland No. 3049\" as a number",
+          "isRegisterOrTaxNumber german register reads \"Registered in England and Wales 1234\" as a number",
+          "isRegisterOrTaxNumber german register reads \"N° 1234567\" as a number",
+          "isRegisterOrTaxNumber german register reads \"St.-Nr. 143/123/12345\" as a number",
+          "isRegisterOrTaxNumber german register reads \"\\\"197200078R\\\"\" as a number",
+          "isRegisterOrTaxNumber german register reads \"'197200078R'\" as a number",
+          "isRegisterOrTaxNumber german register reads \"“HRB 12345”\" as a number",
+          "isRegisterOrTaxNumber german register reads \"«HRB 12345»\" as a number",
+          "isRegisterOrTaxNumber german register reads \"UEN=197200078R\" as a number",
+          "isRegisterOrTaxNumber german register reads \"UEN|197200078R\" as a number",
+          "isRegisterOrTaxNumber german register reads \"UEN_197200078R\" as a number",
+          "isRegisterOrTaxNumber german register reads \"1972​00078R\" as a number",
+          "isRegisterOrTaxNumber german register reads \"Kulturhauptstadt 2025\" as a name",
+          "isRegisterOrTaxNumber german register reads \"5493001KJTIIGC8Y1R13\" as a name",
+          "isRegisterOrTaxNumber austrian register reads \"Company No. 5\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"Company no. 123\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"CRO 3049\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"CIK 1750\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"UEN 123\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"File number 1234\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"State file number 1234567\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"IRS EIN 1234\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"Incorporation number 1234567\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"HRB-Nr. 12345\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"Handelsregister B 12345\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"Handelsregister B 77\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"Handelsregister Abteilung B 12345\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"Companies House 123\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"Companies House 01234567\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"Registered in Ireland 3049\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"Registered in Ireland No. 3049\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"Registered in England and Wales 1234\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"N° 1234567\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"St.-Nr. 143/123/12345\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"\\\"197200078R\\\"\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"'197200078R'\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"“HRB 12345”\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"«HRB 12345»\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"UEN=197200078R\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"UEN|197200078R\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"UEN_197200078R\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"1972​00078R\" as a number",
+          "isRegisterOrTaxNumber austrian register reads \"Kulturhauptstadt 2025\" as a name",
+          "isRegisterOrTaxNumber austrian register reads \"5493001KJTIIGC8Y1R13\" as a name",
+          "isRegisterOrTaxNumber irish register reads \"Company No. 5\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"Company no. 123\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"CRO 3049\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"CIK 1750\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"UEN 123\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"File number 1234\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"State file number 1234567\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"IRS EIN 1234\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"Incorporation number 1234567\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"HRB-Nr. 12345\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"Handelsregister B 12345\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"Handelsregister B 77\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"Handelsregister Abteilung B 12345\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"Companies House 123\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"Companies House 01234567\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"Registered in Ireland 3049\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"Registered in Ireland No. 3049\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"Registered in England and Wales 1234\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"N° 1234567\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"St.-Nr. 143/123/12345\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"\\\"197200078R\\\"\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"'197200078R'\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"“HRB 12345”\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"«HRB 12345»\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"UEN=197200078R\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"UEN|197200078R\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"UEN_197200078R\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"1972​00078R\" as a number",
+          "isRegisterOrTaxNumber irish register reads \"Kulturhauptstadt 2025\" as a name",
+          "isRegisterOrTaxNumber irish register reads \"5493001KJTIIGC8Y1R13\" as a name",
+          "isRegisterOrTaxNumber spanish register reads \"Company No. 5\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"Company no. 123\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"CRO 3049\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"CIK 1750\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"UEN 123\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"File number 1234\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"State file number 1234567\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"IRS EIN 1234\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"Incorporation number 1234567\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"HRB-Nr. 12345\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"Handelsregister B 12345\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"Handelsregister B 77\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"Handelsregister Abteilung B 12345\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"Companies House 123\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"Companies House 01234567\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"Registered in Ireland 3049\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"Registered in Ireland No. 3049\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"Registered in England and Wales 1234\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"N° 1234567\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"St.-Nr. 143/123/12345\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"\\\"197200078R\\\"\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"'197200078R'\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"“HRB 12345”\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"«HRB 12345»\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"UEN=197200078R\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"UEN|197200078R\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"UEN_197200078R\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"1972​00078R\" as a number",
+          "isRegisterOrTaxNumber spanish register reads \"Kulturhauptstadt 2025\" as a name",
+          "isRegisterOrTaxNumber spanish register reads \"5493001KJTIIGC8Y1R13\" as a name",
+          "isRegisterOrTaxNumber swiss register reads \"Company No. 5\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"Company no. 123\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"CRO 3049\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"CIK 1750\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"UEN 123\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"File number 1234\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"State file number 1234567\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"IRS EIN 1234\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"Incorporation number 1234567\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"HRB-Nr. 12345\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"Handelsregister B 12345\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"Handelsregister B 77\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"Handelsregister Abteilung B 12345\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"Companies House 123\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"Companies House 01234567\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"Registered in Ireland 3049\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"Registered in Ireland No. 3049\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"Registered in England and Wales 1234\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"N° 1234567\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"St.-Nr. 143/123/12345\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"\\\"197200078R\\\"\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"'197200078R'\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"“HRB 12345”\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"«HRB 12345»\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"UEN=197200078R\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"UEN|197200078R\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"UEN_197200078R\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"1972​00078R\" as a number",
+          "isRegisterOrTaxNumber swiss register reads \"Kulturhauptstadt 2025\" as a name",
+          "isRegisterOrTaxNumber swiss register reads \"5493001KJTIIGC8Y1R13\" as a name",
+          "isRegisterOrTaxNumber us register reads \"Company No. 5\" as a number",
+          "isRegisterOrTaxNumber us register reads \"Company no. 123\" as a number",
+          "isRegisterOrTaxNumber us register reads \"CRO 3049\" as a number",
+          "isRegisterOrTaxNumber us register reads \"CIK 1750\" as a number",
+          "isRegisterOrTaxNumber us register reads \"UEN 123\" as a number",
+          "isRegisterOrTaxNumber us register reads \"File number 1234\" as a number",
+          "isRegisterOrTaxNumber us register reads \"State file number 1234567\" as a number",
+          "isRegisterOrTaxNumber us register reads \"IRS EIN 1234\" as a number",
+          "isRegisterOrTaxNumber us register reads \"Incorporation number 1234567\" as a number",
+          "isRegisterOrTaxNumber us register reads \"HRB-Nr. 12345\" as a number",
+          "isRegisterOrTaxNumber us register reads \"Handelsregister B 12345\" as a number",
+          "isRegisterOrTaxNumber us register reads \"Handelsregister B 77\" as a number",
+          "isRegisterOrTaxNumber us register reads \"Handelsregister Abteilung B 12345\" as a number",
+          "isRegisterOrTaxNumber us register reads \"Companies House 123\" as a number",
+          "isRegisterOrTaxNumber us register reads \"Companies House 01234567\" as a number",
+          "isRegisterOrTaxNumber us register reads \"Registered in Ireland 3049\" as a number",
+          "isRegisterOrTaxNumber us register reads \"Registered in Ireland No. 3049\" as a number",
+          "isRegisterOrTaxNumber us register reads \"Registered in England and Wales 1234\" as a number",
+          "isRegisterOrTaxNumber us register reads \"N° 1234567\" as a number",
+          "isRegisterOrTaxNumber us register reads \"St.-Nr. 143/123/12345\" as a number",
+          "isRegisterOrTaxNumber us register reads \"\\\"197200078R\\\"\" as a number",
+          "isRegisterOrTaxNumber us register reads \"'197200078R'\" as a number",
+          "isRegisterOrTaxNumber us register reads \"“HRB 12345”\" as a number",
+          "isRegisterOrTaxNumber us register reads \"«HRB 12345»\" as a number",
+          "isRegisterOrTaxNumber us register reads \"UEN=197200078R\" as a number",
+          "isRegisterOrTaxNumber us register reads \"UEN|197200078R\" as a number",
+          "isRegisterOrTaxNumber us register reads \"UEN_197200078R\" as a number",
+          "isRegisterOrTaxNumber us register reads \"1972​00078R\" as a number",
+          "isRegisterOrTaxNumber us register reads \"Kulturhauptstadt 2025\" as a name",
+          "isRegisterOrTaxNumber us register reads \"5493001KJTIIGC8Y1R13\" as a name",
+          "isRegisterOrTaxNumber canadian register reads \"Company No. 5\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"Company no. 123\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"CRO 3049\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"CIK 1750\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"UEN 123\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"File number 1234\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"State file number 1234567\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"IRS EIN 1234\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"Incorporation number 1234567\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"HRB-Nr. 12345\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"Handelsregister B 12345\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"Handelsregister B 77\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"Handelsregister Abteilung B 12345\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"Companies House 123\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"Companies House 01234567\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"Registered in Ireland 3049\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"Registered in Ireland No. 3049\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"Registered in England and Wales 1234\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"N° 1234567\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"St.-Nr. 143/123/12345\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"\\\"197200078R\\\"\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"'197200078R'\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"“HRB 12345”\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"«HRB 12345»\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"UEN=197200078R\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"UEN|197200078R\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"UEN_197200078R\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"1972​00078R\" as a number",
+          "isRegisterOrTaxNumber canadian register reads \"Kulturhauptstadt 2025\" as a name",
+          "isRegisterOrTaxNumber canadian register reads \"5493001KJTIIGC8Y1R13\" as a name",
+          "isRegisterOrTaxNumber singapore register reads \"Company No. 5\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"Company no. 123\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"CRO 3049\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"CIK 1750\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"UEN 123\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"File number 1234\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"State file number 1234567\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"IRS EIN 1234\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"Incorporation number 1234567\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"HRB-Nr. 12345\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"Handelsregister B 12345\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"Handelsregister B 77\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"Handelsregister Abteilung B 12345\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"Companies House 123\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"Companies House 01234567\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"Registered in Ireland 3049\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"Registered in Ireland No. 3049\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"Registered in England and Wales 1234\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"N° 1234567\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"St.-Nr. 143/123/12345\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"\\\"197200078R\\\"\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"'197200078R'\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"“HRB 12345”\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"«HRB 12345»\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"UEN=197200078R\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"UEN|197200078R\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"UEN_197200078R\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"1972​00078R\" as a number",
+          "isRegisterOrTaxNumber singapore register reads \"Kulturhauptstadt 2025\" as a name",
+          "isRegisterOrTaxNumber singapore register reads \"5493001KJTIIGC8Y1R13\" as a name",
+          "the name beside a German register number is not cut out when it is not clear, or not there: GSR 2000 Beteiligungs GmbH",
+          "the name beside a German register number is not cut out when it is not clear, or not there: GnR 1200 Wohnen eG",
+          "the text a name check may use is none when there are only numbers: HRB 12345, USt-IdNr. DE129273398",
+          "the text a name check may use is none when there are only numbers: DE129273398 HRB 12345",
+          "the text a name check may use is none when there are only numbers: HRB 12345 / HRA 54321",
+          "the text a name check may use is none when there are only numbers: HRB 12345, HRA 54321",
+          "the text a name check may use is none when there are only numbers: HRB 12345 und DE129273398",
+          "the text a name check may use is none when there are only numbers: HRB 12345",
+          "the text a name check may use is the name without the number: HRB 6684 Siemens AG",
+          "the text a name check may use is the name without the number: GsR 123, Example & Partner",
+          "the text a name check may use is the name without the number: GSR 2000 Beteiligungs GmbH",
+          "the text a name check may use is the name without the number: Siemens AG",
+          "the text a name check may use is the name without the number: 3M",
+          "the text a name check may use is the name without the number: HRB 12345 B Braun SE",
+          "isPlaceholderName \"N/A\" is no name",
+          "isPlaceholderName \"n/a\" is no name",
+          "isPlaceholderName \"N.A.\" is no name",
+          "isPlaceholderName \"Unknown\" is no name",
+          "isPlaceholderName \"UNKNOWN\" is no name",
+          "isPlaceholderName \"null\" is no name",
+          "isPlaceholderName \"undefined\" is no name",
+          "isPlaceholderName \"none\" is no name",
+          "isPlaceholderName \"not available\" is no name",
+          "isPlaceholderName \"-\" is no name",
+          "isPlaceholderName \"?\" is no name",
+          "isPlaceholderName \"...\" is no name",
+          "isPlaceholderName \"​\" is no name",
+          "isPlaceholderName \"\" is no name",
+          "isPlaceholderName \"NA\" can be one",
+          "isPlaceholderName \"Unknown Pleasures Ltd\" can be one",
+          "isPlaceholderName \"None Such GmbH\" can be one",
+          "isPlaceholderName \"Null Kommunikation GmbH\" can be one",
+          "isPlaceholderName \"3M\" can be one",
+          "isPlaceholderName \"三井物産\" can be one",
+          "isPlaceholderName \"1&1\" can be one"
+        ]
+      }
+    }
+  }
+}
