@@ -11,6 +11,7 @@
  *      It fetches at least every record step 2 would accept, except for a name
  *      of only initials or two-letter words (US Bank, M&T Bank): there the whole
  *      name must stand in a row, or "US" would fetch half the register.
+ *      `shortWordFilter` finds the rest among the open banks alone.
  *   2. `matchName` compares spelling variants: "&" and "and", N.A. and National
  *      Association, St./Saint, 1st/First, dots, apostrophes, accents, spacing
  *      ("Sun Trust", "SunTrust") and a leading "The".
@@ -32,6 +33,8 @@ const SAME_WORD: Record<string, string> = {
 };
 const LEGAL_ENDINGS = new Set(["NA", "FSB", "SSB", "SLA", "FA", "FSA", "INC", "CO", "CORP", "LTD", "PLC", "LLC"]);
 const LINKING = new Set(["AND", "OF", "THE"]);
+/** Words that do not tell one bank from another: "United Banking Company" and "United Bank". */
+const UNTELLING = new Set([...LINKING, "BANK", "BANKING"]);
 /** Words so common in bank names that they say little on their own. */
 const COMMON = new Set([
   "BANK", "BANKING", "TRUST", "SAVINGS", "STATE", "FEDERAL", "NATIONAL", "ASSOCIATION", "LOAN",
@@ -45,7 +48,7 @@ export interface BankName {
   core: string;
   /** The legal ending, "" when there is none: "NA" for N.A. and National Association. */
   ending: string;
-  /** The core without bank/and/of/the, so that "Chase Bank" and "Chase" compare equal. */
+  /** The core without bank/banking/and/of/the, so that "Chase Bank", "Chase" and "Chase Banking" compare equal. */
   loose: string;
   /** Every word, the legal ending included. */
   all: string[];
@@ -91,7 +94,7 @@ export function readBankName(raw: string): BankName {
     words: core,
     core: core.join(""),
     ending: endings.join(" "),
-    loose: core.filter((w) => !LINKING.has(w) && w !== "BANK").join("") || core.join(""),
+    loose: core.filter((w) => !UNTELLING.has(w)).join("") || core.join(""),
     all,
   };
 }
@@ -126,7 +129,7 @@ export function compareNames(wanted: BankName, held: BankName): Closeness | null
   if (held.all.length === 0) return null;
   if (wanted.core === held.core) return wanted.ending === "" || wanted.ending === held.ending ? "exact" : "close";
   if (wanted.loose === held.loose) return "close";
-  const telling = wanted.words.filter((w) => !LINKING.has(w) && w !== "BANK");
+  const telling = wanted.words.filter((w) => !UNTELLING.has(w));
   if (
     telling.length > 0 &&
     telling.every((w) => held.all.some((h) => h === w || (w.length >= 4 && h.startsWith(w))))
@@ -155,11 +158,13 @@ const letters = (w: string, gap: string) => [...w].map((c) => (/[A-Z]/.test(c) ?
 const ORDINAL = /^(FIRST|SECOND|THIRD|FOURTH|FIFTH)(.+)$/;
 const word = (w: string, gap: string): string => (ORDINAL.test(w) ? w.replace(ORDINAL, (_, n, rest) => `${word(n, gap)}${gap}${letters(rest, gap)}`) : EITHER[w] ? `(${letters(w, "")}|${letters(EITHER[w], "")})` : letters(w, gap));
 
+/** Spelled in several ways by the FDIC, so left out of the search and only compared. */
+const UNSEARCHABLE = new Set([...UNTELLING, ...LEGAL_ENDINGS, "ASSOCIATION", "ST", "MT", "FT", "COOP"]);
+const searchable = (name: BankName) => name.words.filter((w) => !UNSEARCHABLE.has(w) && !COMMON.has(w) && w.length >= 3);
+
 function patterns(name: BankName): string[] | null {
-  // Spelled in several ways by the FDIC, so left out of the search and only compared.
-  const unsearchable = new Set([...LINKING, ...LEGAL_ENDINGS, "BANK", "BANKING", "ASSOCIATION", "ST", "MT", "FT", "COOP"]);
-  const telling = name.words.filter((w) => !unsearchable.has(w) && !COMMON.has(w) && w.length >= 3);
-  const common = name.words.filter((w) => !unsearchable.has(w) && COMMON.has(w));
+  const telling = searchable(name);
+  const common = name.words.filter((w) => !UNSEARCHABLE.has(w) && COMMON.has(w));
   const short = name.words.some((w) => !LINKING.has(w) && !COMMON.has(w));
 
   if (telling.length === 0 && short) {
@@ -168,7 +173,7 @@ function patterns(name: BankName): string[] | null {
     const run: string[] = [];
     for (const w of name.words) {
       if (used + w.length > MAX_LETTERS - 1 && run.length > 0) break;
-      run.push(w === "AND" ? `(${letters("AND", "")})?` : word(w, GAP));
+      run.push(w === "AND" ? `(${letters("AND", "")})?` : word(w === "BANKING" ? "BANK" : w, GAP));
       used += w.length;
     }
     const whole = run.length === name.words.length && name.words.at(-1)!.length < 3;
@@ -191,9 +196,20 @@ function patterns(name: BankName): string[] | null {
   return out.length > 0 ? out : null;
 }
 
+const inOneField = (parts: string[]) => NAME_FIELDS.map((f) => `(${parts.map((p) => `${f}:${p}`).join(" AND ")})`).join(" OR ");
+
 /** Every record where one name field holds all the words; null when the name has nothing to search on. */
 export function searchFilter(name: BankName): string | null {
   const parts = patterns(name);
-  if (!parts) return null;
-  return NAME_FIELDS.map((f) => `(${parts.map((p) => `${f}:${p}`).join(" AND ")})`).join(" OR ");
+  return parts && inOneField(parts);
+}
+
+/**
+ * For a name of only initials or short words: every record with those words anywhere in one name,
+ * so that "U.S. National Bank" also brings U.S. Bank National Association. Null for any other name.
+ */
+export function shortWordFilter(name: BankName): string | null {
+  const words = [...new Set(name.words.filter((w) => !LINKING.has(w) && !COMMON.has(w) && !UNTELLING.has(w)))];
+  if (searchable(name).length > 0 || words.length === 0) return null;
+  return inOneField(words.slice(0, 3).map((w) => `/(.*[^0-z])?${word(w, GAP)}([^0-z].*)?/`));
 }

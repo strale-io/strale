@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "./us-bank-check.js";
 import { getExecutor } from "./index.js";
 import { ATTRIBUTION, CREDIT_UNION_NOTE, isoDate, onlyMatch, readQuery, readStanding } from "./us-bank-check.js";
-import { NAME_FIELDS, compareNames, readBankName, searchFilter, tradeName } from "./lib/fdic-names.js";
+import { NAME_FIELDS, compareNames, readBankName, searchFilter, shortWordFilter, tradeName } from "./lib/fdic-names.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
 
 type Row = Record<string, any>;
@@ -27,6 +27,7 @@ const cert = (n: number): Row => ({ ...recorded.institutions.find((r) => r.CERT 
 
 /** The part of BankFind's filter language the tool uses. */
 function matches(filter: string, row: Row): boolean {
+  if (filter.endsWith(" AND ACTIVE:1")) return row.ACTIVE === 1 && matches(filter.slice(1, -" AND ACTIVE:1".length - 1), row);
   const state = / AND \(STALP:([A-Z]{2}) OR ACTIVE:1\)$/.exec(filter);
   if (state) return (row.STALP === state[1] || row.ACTIVE === 1) && matches(filter.slice(1, state.index - 1), row);
   const certs = /^CERT:\(([\d OR]+)\)$/.exec(filter);
@@ -172,7 +173,7 @@ describe("us-bank-check by name", () => {
     expect(output).toMatchObject({ result: "candidates", fdic_insured: null, bank: null });
     expect(output.candidates[0]).toMatchObject({ certificate_number: 11063, status: "insured", matched_on: "trade_name" });
     expect(output.candidates[1]).toMatchObject({ certificate_number: 24735, status: "closed", how_it_ended: "failed", matched_on: "legal_name", match: "exact" });
-    expect(output.summary).toMatch(/One insured bank uses the trade name Silicon Valley Bank.*First-Citizens Bank & Trust Company, certificate 11063, head office in NC/);
+    expect(output.summary).toMatch(/One insured bank has this name or nearly so: First-Citizens Bank & Trust Company \(trade name Silicon Valley Bank\), certificate 11063, head office in NC\./);
   });
 
   it("never picks between banks of the same name, open or closed", async () => {
@@ -219,7 +220,7 @@ describe("us-bank-check by name", () => {
     banks = recorded.institutions.filter((r) => r.CERT !== 34978);
     const { output } = await run({ bank_name: "Synergy Bank", state: "NJ" });
     expect(output).toMatchObject({ result: "bank", fdic_insured: false, bank: { certificate_number: 34851 } });
-    expect(output.notes[0]).toBe("This is the only institution with its head office in NJ with exactly this name. One other institution has the same or nearly the same name (0 insured now). Compare the city and state.");
+    expect(output.notes[0]).toBe("This is the only institution with its head office in NJ with exactly this name. One other institution has the same or nearly the same name (0 insured now). Its successor Flagstar Bank, National Association (certificate 32541, head office in NY) is insured. Compare the city and state.");
   });
 
   it("names the successor that carries a closed bank's name", async () => {
@@ -227,7 +228,69 @@ describe("us-bank-check by name", () => {
     expect(output.fdic_insured).toBe(false);
     expect(output.summary).toMatch(/closed on 1996-09-06.*Its successor PNC Bank, National Association \(certificate 6384, head office in DE\) goes by the same or nearly the same name and is insured\.$/);
     expect((await run({ certificate_number: 24735 })).output.summary).toMatch(/Its successor First-Citizens Bank & Trust Company \(certificate 11063/);
-    expect((await run({ certificate_number: 32633 })).output.summary).not.toMatch(/Its successor/);
+    expect((await run({ certificate_number: 32633 })).output.summary).toMatch(/Its successor JPMorgan Chase Bank, National Association \(certificate 628, head office in OH\) is insured\.$/);
+  });
+
+  it("names no successor as insured that has closed too", async () => {
+    banks = recorded.institutions.map((r) => (r.CERT === 6384 ? { ...r, ACTIVE: 0, INACTIVE: 1, INSDIF: 0, INSAGNT1: "NONE", ENDEFYMD: "01/02/2026", CHANGEC1: 223 } : r));
+    const { output } = await run({ certificate_number: 7944 });
+    expect(output.bank.ended.latest_successor).toEqual({ certificate_number: 6384, name: "PNC Bank, National Association", fdic_insured: false });
+    expect(output.summary).not.toMatch(/Its successor|is insured/);
+  });
+
+  it.each([
+    // An old closed charter has exactly the short name; the insured bank has a longer one, or uses it as a trade name.
+    ["Stockman Bank", undefined, 349, 16191, /No insured bank has exactly this name, but one insured bank has a longer or related name: Stockman Bank of Montana, certificate 16191, head office in MT\./],
+    ["Stockman Bank", "MT", 349, 16191, /Stockman Bank of Montana, certificate 16191/],
+    ["Beacon Bank", undefined, 10581, 17798, /Beacon Bank and Trust, certificate 17798, head office in MA/],
+    ["Beacon Bank", "MN", 10581, 17798, /1 with a head office in MN\. No insured bank has exactly this name, but one insured bank has a longer or related name: Beacon Bank and Trust, certificate 17798/],
+    ["Amegy Bank", undefined, 24107, 2270, /Zions Bancorporation, N\.A\. \(trade name Amegy Bank of Texas\), certificate 2270, head office in UT/],
+    ["United Banking Company", "GA", 20701, 172, /United Bank, certificate 172, head office in GA/],
+  ])("does not say no about %s (%s): a closed charter has the name, an insured bank a longer one", async (bank_name, state, closed, insured, said) => {
+    const { output } = await run({ bank_name, state });
+    expect(output).toMatchObject({ result: "candidates", fdic_insured: null, bank: null });
+    expect(output.candidates[0]).toMatchObject({ certificate_number: insured, status: "insured" });
+    expect(certs(output)).toContain(closed);
+    expect(output.summary).toMatch(said);
+  });
+
+  it("finds a bank of initials by its short name with Banking in it", async () => {
+    expect(certs((await run({ bank_name: "M&T Banking Company" })).output)).toContain(588);
+    // A closed bank is only found by the first search, which must take the two words for one.
+    banks = [cert(628), { ...cert(349), NAME: "PB&T Bank" }];
+    expect(certs((await run({ bank_name: "PB&T Banking Company" })).output)).toEqual([349]);
+  });
+
+  it("looks for the initials in every open bank before it says no about a closed one", async () => {
+    // Certificate 34605, U.S. National Bank, closed; U.S. Bank National Association is the insured one.
+    banks = [...recorded.institutions, { ...cert(349), CERT: 34605, NAME: "U.S. National Bank", STALP: "OK" }];
+    const { output } = await run({ bank_name: "U.S. National Bank" });
+    expect(output).toMatchObject({ result: "candidates", fdic_insured: null });
+    expect(certs(output)).toEqual(expect.arrayContaining([6548, 34605]));
+    expect(certs(output)[0]).toBe(6548);
+    expect(calls).toHaveLength(2);
+    calls.length = 0;
+    banks = banks.filter((r) => r.CERT !== 6548);
+    expect((await run({ bank_name: "U.S. National Bank" })).output).toMatchObject({ result: "bank", fdic_insured: false, bank: { certificate_number: 34605 } });
+    expect(calls).toHaveLength(3);
+  });
+
+  it("names the insured successor next to a count of closed namesakes", async () => {
+    const { output } = await run({ bank_name: "Eastern Bank and Trust Company" });
+    expect(output).toMatchObject({ result: "bank", fdic_insured: false, bank: { certificate_number: 28 } });
+    expect(output.summary).toMatch(/Its successor Eastern Bank \(certificate 32773, head office in MA\) is insured\./);
+    banks = [...recorded.institutions, { ...cert(28), CERT: 70001, NAME: "Eastern Bank and Trust Company of Lynn" }];
+    const { notes } = (await run({ bank_name: "Eastern Bank and Trust Company" })).output;
+    expect(notes[0]).toMatch(/\(0 insured now\)\. Its successor Eastern Bank \(certificate 32773, head office in MA\) is insured\./);
+  });
+
+  it("keeps the closed bank with exactly the name in a list cut at 25 insured ones", async () => {
+    banks = [cert(628), cert(349), ...Array.from({ length: 40 }, (_, i) => ({ ...cert(16191), CERT: 70000 + i, NAME: `Stockman Bank of Town ${i}` }))];
+    const { output } = await run({ bank_name: "Stockman Bank" });
+    expect(output).toMatchObject({ candidates_total: 41, candidates_truncated: true });
+    expect(output.candidates.map((c: Row) => c.status)).toEqual([...Array(24).fill("insured"), "closed"]);
+    expect(certs(output)[24]).toBe(349);
+    expect(output.summary).toMatch(/\(25 are listed, insured ones first\)\. No insured bank has exactly this name, but 40 insured banks have a longer or related name, such as Stockman Bank of Town/);
   });
 
   it("picks an insured bank by state, and says how many share the name elsewhere", async () => {
@@ -240,7 +303,7 @@ describe("us-bank-check by name", () => {
     const { output } = await run({ bank_name: "JPMorgan Chase Bank", state: "MI" });
     expect(output).toMatchObject({ result: "candidates", fdic_insured: null });
     expect(certs(output)).toEqual([628, 21761]);
-    expect(output.summary).toMatch(/2 institutions are possible.*, 1 with a head office in MI\. One insured bank has this name: JPMorgan Chase Bank, National Association, certificate 628, head office in OH\./);
+    expect(output.summary).toMatch(/2 institutions are possible.*, 1 with a head office in MI\. One insured bank has this name or nearly so: JPMorgan Chase Bank, National Association, certificate 628, head office in OH\./);
   });
 
   it("caps the list and says how many there were", async () => {
@@ -435,6 +498,15 @@ describe("bank names", () => {
     expect(same("Capital One, F.S.B.", "Capital One, National Association")).toBe("close");
   });
 
+  it.each([
+    ["Stockman", "Stockman Bank"],
+    ["Stockman Bank", "Stockman"],
+    ["Bank of Stockman", "Stockman"],
+    ["United Banking Company", "United Bank"],
+    ["United Bank", "United Banking Company"],
+    ["Peoples Banking Company", "Peoples Bank"],
+  ])("takes %s and %s for nearly the same: Bank and Banking tell no bank from another", (a, b) => expect(same(a, b)).toBe("close"));
+
   it("does not take a similar name for the same", () => {
     expect(same("JPMorgan Chase Bank", "JPMorgan Chase Bank, Dearborn")).toBe("contains");
     expect(same("Citizens Bank", "Citizens State Bank")).toBe("contains");
@@ -451,6 +523,9 @@ describe("bank names", () => {
   it("keeps the filter short enough for the source, whatever the name", () => {
     for (const n of ["Manufacturers Traders Pennsylvania Community Savings Association of Philadelphia", "First National Trust Savings Bank", "A B C D E F G H I J K L M N O P Q R S T U V W X Y Z"]) {
       expect(encodeURIComponent(searchFilter(readBankName(n))!).length, n).toBeLessThan(7_500);
+    }
+    for (const n of ["A B C D E F G H I J K L M N O P Q R S T U V W X Y Z", "AB CD EF GH IJ KL MN Bank"]) {
+      expect(encodeURIComponent(shortWordFilter(readBankName(n)) ?? "").length, n).toBeLessThan(7_500);
     }
   });
 
