@@ -393,6 +393,16 @@ export function requiredPlanStatements(planText) {
   return out;
 }
 
+/** Asks once per distinct argument list; later calls get the first answer. */
+function once(ask) {
+  const answers = new Map();
+  return (...args) => {
+    const key = JSON.stringify(args);
+    if (!answers.has(key)) answers.set(key, ask(...args));
+    return answers.get(key);
+  };
+}
+
 /**
  * Gather every external fact the register must agree with. Tests pass a
  * hand-built context to exercise each check without touching disk.
@@ -412,15 +422,18 @@ export function buildContext(root, { baseRef = "origin/main" } = {}) {
     archiveRepository: archiveStatus.repository ?? null,
     archiveExportPath: archiveStatus.export_path ?? null,
     base: readBaseRegister(root, baseRef),
-    isAncestor: (sha) => isAncestorOfHead(root, sha),
+    // Like the fields around them, the three once() lookups describe the
+    // commit checked out when the context was built. The working tree can
+    // change without a commit, so workingTreeDirty is asked every time.
+    isAncestor: once((sha) => isAncestorOfHead(root, sha)),
     public: publicIdentities(root, baseRef),
     gitNativeClaims: gitNativeClaims(root),
     gapCitations: gapReportCitations(root),
     tracks: existsSync(resolve(root, TRACKS_PATH)) ? YAML.parse(readFileSync(resolve(root, TRACKS_PATH), "utf8")) : null,
     codexBacklog: existsSync(resolve(root, CODEX_BACKLOG_PATH)) ? YAML.parse(readFileSync(resolve(root, CODEX_BACKLOG_PATH), "utf8")) : null,
-    changedPathsBetween: (fromRef, toRef, pathspecs) => changedPathsBetween(root, fromRef, toRef, pathspecs),
+    changedPathsBetween: once((fromRef, toRef, pathspecs) => changedPathsBetween(root, fromRef, toRef, pathspecs)),
     workingTreeDirty: (pathspecs) => workingTreeDirtyPaths(root, pathspecs),
-    registerAtCommit: (sha) => readRegisterAtCommit(root, sha),
+    registerAtCommit: once((sha) => readRegisterAtCommit(root, sha)),
   };
 }
 
@@ -480,6 +493,22 @@ function countsMatch(expected, actual, allowedKeys) {
 
 const normalizeWs = (s) => s.replace(/\s+/g, " ").trim();
 
+// Compiling the register schema takes much longer than validating with it, and
+// the test suite validates the same schema object hundreds of times.
+const validatorsBySchema = new WeakMap();
+function compiledValidators(schema) {
+  let validators = validatorsBySchema.get(schema);
+  if (!validators) {
+    const compile = (s) => new Ajv2020({ allErrors: true, strict: false }).compile(s);
+    validators = {
+      register: compile(schema),
+      row: compile({ ...schema.$defs.decisionRow, $defs: schema.$defs }),
+    };
+    validatorsBySchema.set(schema, validators);
+  }
+  return validators;
+}
+
 /**
  * Returns findings ({code, path, detail}); empty means valid.
  */
@@ -487,8 +516,7 @@ export function validateClosureRegister(register, context, { schema, relativePat
   const findings = [];
   const finding = (code, detail) => findings.push({ code, path: relativePath, detail });
 
-  const ajv = new Ajv2020({ allErrors: true, strict: false });
-  const validate = ajv.compile(schema);
+  const validate = compiledValidators(schema).register;
   if (!validate(register)) {
     for (const err of validate.errors ?? []) finding("SCHEMA", `${err.instancePath || "/"} ${err.message}`);
     return findings;
@@ -1168,8 +1196,7 @@ export function validatePrivateProjection(register, privateRows, { schema, colli
   const rows = Array.isArray(privateRows) ? privateRows : [];
 
   if (schema) {
-    const ajv = new Ajv2020({ allErrors: true, strict: false });
-    const validateRow = ajv.compile({ ...schema.$defs.decisionRow, $defs: schema.$defs });
+    const validateRow = compiledValidators(schema).row;
     rows.forEach((r, i) => {
       if (!validateRow(r)) finding("PRIVATE_ROW_SCHEMA", `row ${i} (${r?.page_id}): ${(validateRow.errors ?? []).map((e) => `${e.instancePath || "/"} ${e.message}`).join("; ")}`);
     });
