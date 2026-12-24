@@ -37,7 +37,7 @@ import {
 import { recordPaidInvocation } from "./invocation-facts.js";
 import { enrichCompanyOutput } from "../capabilities/lib/enrich-company-output.js";
 import { executeWithTransientRetry } from "./retry.js";
-import { germanNumberIn, isRegisterOrTaxNumber } from "../capabilities/lib/register-identifiers.js";
+import { isPlaceholderName, nameWithoutNumbers } from "../capabilities/lib/register-identifiers.js";
 import { assertNoFilesOffAsyncPath, FileOutputError } from "./jobs/files.js";
 import { logWarn } from "./log.js";
 
@@ -786,14 +786,16 @@ export async function executeSolution(
         }
 
         const nameGap = missingName(inputMap, stepInput, completedSteps);
-        const typedNumber = nameGap?.typed !== undefined &&
-          isRegisterOrTaxNumber(steps[nameGap.step]!.capabilitySlug, String(nameGap.typed));
+        const typed = nameGap?.typed === undefined ? null : String(nameGap.typed);
         // "HRB 6684 Siemens AG": a list is searched for the name, not for the number beside it.
-        const namePart = nameGap?.typed === undefined || typedNumber ? null : germanNumberIn(String(nameGap.typed))?.name ?? null;
+        const typedName = typed === null ? null : nameWithoutNumbers(steps[nameGap!.step]!.capabilitySlug, typed);
+        const typedNumber = typed !== null && typedName === null;
+        const namePart = typedName === typed ? null : typedName;
         if (namePart !== null) stepInput[nameGap!.field] = namePart;
+        const noName = typedNumber || (typed !== null && isPlaceholderName(typed));
         const missingInput = missingInputReason(inputMap, stepInput);
-        if (missingInput || typedNumber) {
-          const withoutName = nameGap !== null && (typedNumber || nameGap.typed === undefined);
+        if (missingInput || noName) {
+          const withoutName = nameGap !== null && (noName || nameGap.typed === undefined);
           const reason = typedNumber ? NO_NAME_FOR_NUMBER : !withoutName ? missingInput! : nameGap.people ? NO_PEOPLE : NO_NAME;
           stepResults[step.capabilitySlug] = { skipped: true, reason, ...(withoutName && { no_name: true }) };
           starved[stepIndex.get(step)!] = {

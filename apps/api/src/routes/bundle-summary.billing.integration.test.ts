@@ -193,9 +193,9 @@ describeMaybe.each(["kyb-complete-no", "invoice-verify-no"])("%s", (productSlug)
   it("a summary beside a domain lookup without an address costs nothing either, and says so", async () => {
     await seed({ "dns-lookup": MAIL_ONLY });
     const result = await byWallet(ALL_INPUTS);
-    // The register gave no name, so the summary is made without the model.
+    // The register gave no name, so the summary text comes from the fixed rules and not from the model.
     expect(result.steps[SUMMARY].summary).toContain("No name was found to check, so these checks did not run: ");
-    expect(model).not.toHaveBeenCalled();
+    expect(result.steps[SUMMARY].summary).not.toContain(NARRATIVE.summary);
     expect(result).toMatchObject({ price_cents: 0, details: { charged: false } });
     expect(result.details.reason).toContain("the domain has no A or AAAA address");
     expect(await balance()).toBe(START);
@@ -223,8 +223,9 @@ describeMaybe.each(["kyb-complete-no", "invoice-verify-no"])("%s", (productSlug)
   it("both rails charge the full price as before when one check returned a result", async () => {
     await seed({ "norwegian-company-data": { company_name: "Example AS", status: "active" } });
     const result = await byWallet(REQUIRED);
-    // The sanctions check failed, so the summary is made without the model.
+    // The sanctions check failed, so the summary text comes from the fixed rules and not from the model.
     expect(result.steps[SUMMARY].summary).toMatch(/These checks could not be completed: .*sanctions check/);
+    expect(result.steps[SUMMARY].summary).not.toContain(NARRATIVE.summary);
     expect(result).toMatchObject({ status: "partial", price_cents: PRICE });
     expect(result.details).not.toHaveProperty("charged");
     expect(await balance()).toBe(START - PRICE);
@@ -232,6 +233,6 @@ describeMaybe.each(["kyb-complete-no", "invoice-verify-no"])("%s", (productSlug)
     const { status, body } = await byX402(REQUIRED);
     expect(status, JSON.stringify(body)).toBe(200);
     expect(settleSpy).toHaveBeenCalledTimes(1);
-    expect(model).not.toHaveBeenCalled();
+    expect(model).toHaveBeenCalledTimes(2);
   }, 60_000);
 });

@@ -181,9 +181,12 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     const checkResults = { [slug]: { company_name: "Synthetic company", status } };
     vi.stubEnv("ANTHROPIC_API_KEY", "");
     const fallback = await getDirectExecutor("risk-narrative-generate")!({ check_results: checkResults, context: "kyb" });
-    expect(fallback.output.risk_level).toBe("none");
-    expect(fallback.output.flags).toEqual([]);
-    expect(fallback.output.passed_checks).toEqual([slug.replace(/-/g, " ")]);
+    // The only evidence for the older Australian tool is a manifest example whose
+    // status is "unknown", which is no living status. The American register has none to give.
+    const settled = slug !== "australian-company-data";
+    expect(fallback.output.risk_level).toBe(settled ? "none" : "low");
+    expect(fallback.output.flags).toHaveLength(settled ? 0 : 1);
+    expect(fallback.output.passed_checks).toEqual(settled ? [slug.replace(/-/g, " ")] : []);
     vi.stubEnv("ANTHROPIC_API_KEY", "synthetic-no-network-key");
     messageCreate.mockResolvedValueOnce({ content: [{ type: "text", text: JSON.stringify({ risk_level: "none", risk_score: 0, summary: "No risk indicators found in the sources consulted.", flags: [], passed_checks: [] }) }], model: "synthetic" } as never);
     const ai = await getDirectExecutor("risk-narrative-generate")!({ check_results: checkResults, context: "kyb" });
@@ -191,16 +194,26 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     expect(ai.provenance.source).toBe("claude-sonnet");
   });
   it.each([
-    ["greek-company-data", "unrecognised registry description"],
-    ["finnish-company-data", "pending"], ["finnish-company-data", "unknown"],
     ["singapore-company-data", "Live Company"], ["singapore-company-data", "Registered"], ["austrian-company-data", "aufrecht"],
-    ["estonian-company-data", "R"], ["norwegian-company-data", "unfamiliar"],
+    ["estonian-company-data", "R"], ["us-company-data", "unknown"],
     ["unknown-company-data", "deleted"], ["dns-lookup", "deleted"], ["toString", "deleted"],
-  ])("%s unfamiliar/non-distress %s does not trigger registry review", async (slug, status) => {
+  ])("%s living or unrelated %s does not trigger registry review", async (slug, status) => {
     vi.stubEnv("ANTHROPIC_API_KEY", "");
     const { output } = await getDirectExecutor("risk-narrative-generate")!({ check_results: { [slug]: { status } }, context: "kyb" });
     expect(output.flags).toEqual([]);
     expect(output.risk_level).toBe("none");
+  });
+  it.each<[string, string | null]>([
+    ["greek-company-data", "unrecognised registry description"], ["finnish-company-data", "pending"], ["finnish-company-data", "unknown"],
+    ["norwegian-company-data", "unfamiliar"], ["irish-company-data", null], ["irish-company-data", ""],
+  ])("%s with a status that settles nothing (%s) is neither passed nor called ended", async (slug, status) => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    const { output } = await getDirectExecutor("risk-narrative-generate")!({ check_results: { [slug]: { company_name: "Synthetic company", status } }, context: "kyb" });
+    expect(output).toMatchObject({ risk_level: "low", risk_score: 25, passed_checks: [] });
+    expect(output.flags).toEqual([expect.objectContaining({
+      source_check: slug, severity: "low", finding: "The status in the company registry does not settle whether this company is active",
+    })]);
+    expect(output.summary).not.toContain("No risk indicators");
   });
   it("a pending end of registration in Canada is reviewed at high, not reported as ended", async () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "");
@@ -217,7 +230,7 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     });
     expect(messageCreate).toHaveBeenCalledOnce();
     expect(provenance).toMatchObject({ source: "algorithmic-fallback", fallback_reason: "llm_refusal" });
-    expect(output.risk_level).toBe("none");
+    expect(output.risk_level).toBe("low");
   });
   it("unrecognised registry statuses still reach AI synthesis when a key is available", async () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "synthetic-no-network-key");
