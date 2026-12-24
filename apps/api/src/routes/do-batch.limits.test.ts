@@ -75,6 +75,7 @@ it("page-speed-test: a batch that fits runs, a longer one is refused before anyt
   const short = await post("page-speed-test", 1, { timeout_seconds: 20 });
   expect(short.status).toBe(400);
   expect(short.body.message).toMatch(/at least 40 seconds/);
+  expect(short.body.details.fix).toBe("Send 'timeout_seconds' 50 to 60, or leave it out.");
   expect(reserveMock).toHaveBeenCalledTimes(1);
   expect(unitsMock).toHaveBeenCalledTimes(1);
   expect((await post("vat-validate", 100)).status).toBe(200);

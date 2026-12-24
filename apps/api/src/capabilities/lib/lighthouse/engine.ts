@@ -18,15 +18,16 @@
  *  - the child's heap is capped at WORKER_HEAP_MB, apart from the API's own;
  *  - the child gets a fixed minimal environment (none of the API's secrets)
  *    and, when the API runs as root, the unprivileged user document-ocr uses;
- *  - every address the page asks for is judged here, by the same checks the
- *    other fetch tools use, before the browser sends the request.
+ *  - requests made by the page, its frames and its web workers are judged
+ *    here, by the same checks the other fetch tools use, before the browser
+ *    sends them. WebSocket connections and service workers are not.
  */
 import { fork } from "node:child_process";
 import { constants, setPriority } from "node:os";
 import { fileURLToPath } from "node:url";
 import { stripToken } from "../../../lib/browserless-launch.js";
 import { currentCallerKey } from "../../../lib/caller-scope.js";
-import { PAGE_SPEED_RUNS_PER_CALLER } from "../../../lib/do/timeout.js";
+import { PAGE_SPEED_RUNS_PER_CALLER, PAGE_SPEED_TIMEOUT_ADVICE } from "../../../lib/do/timeout.js";
 import { logWarn } from "../../../lib/log.js";
 import { UpstreamUnavailableError } from "../../../lib/upstream-result.js";
 import { childIdentity } from "../ocr/engine.js";
@@ -114,7 +115,7 @@ function stoppedByUs(code: string, detail: string): UpstreamUnavailableError {
 function tooLittleTime(): UpstreamUnavailableError {
   return new UpstreamUnavailableError(
     NAME,
-    "timeout: too little of this call's time was left for a whole measurement, so none was started. You were not charged. Try again.",
+    `timeout: too little of this call's time was left for a whole measurement, so none was started. You were not charged. ${PAGE_SPEED_TIMEOUT_ADVICE}`,
     { code: "timeout", retryable: false, ownBudget: true },
   );
 }

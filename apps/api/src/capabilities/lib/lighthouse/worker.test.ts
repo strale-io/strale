@@ -29,6 +29,7 @@ const site = http.createServer((req, res) => {
   if (pathname === "/start") return void res.writeHead(302, { location: "/" }).end();
   if (pathname === "/app.js") return res.end("window.app = 1;\n//# sourceMappingURL=/app.js.map");
   if (pathname === "/shared.js") return res.end(`fetch("${privateBase}/shared"); setTimeout(() => fetch("/shared-stayed"), 2000);`);
+  if (pathname === "/worker.js") return res.end(`fetch("/worker-ran"); fetch("http://refused.test:${(site.address() as AddressInfo).port}/worker-part", { mode: "no-cors" });`);
   if (["/late.js", "/late-ad.js", "/late.png"].includes(pathname)) return void setTimeout(() => res.end("window.late = 1;"), 6_000);
   res.setHeader("content-type", "text/html");
   if (pathname === "/again") return res.end(`<meta http-equiv="refresh" content="0.2">again`);
@@ -48,6 +49,7 @@ const site = http.createServer((req, res) => {
       quiet(() => window.open("${privateBase}/window"));
       quiet(() => window.open("/window", "own") && fetch("/opened")); // it may be closed before it asks for its page
       quiet(() => new SharedWorker("/shared.js"));
+      quiet(() => new Worker("/worker.js"));
       setInterval(() => fetch("/poll"), 200);
     </script>`);
 });
@@ -139,7 +141,7 @@ async function measure(path: string, loadWaitMs: number, commands: string[] = []
 it("measures a page as ourselves and keeps it to the addresses it may reach", async () => {
   const report = await measure("/start", 6_000);
   expect(report.score).toBeGreaterThan(0);
-  expect(asked.map((r) => r.url)).toEqual(expect.arrayContaining(["/start", "/", "/app.js", "/poll", "/opened", "/shared.js"]));
+  expect(asked.map((r) => r.url)).toEqual(expect.arrayContaining(["/start", "/", "/app.js", "/poll", "/opened", "/shared.js", "/worker-ran"]));
   // It never goes quiet, so Lighthouse warns; but the page itself had loaded.
   expect(report.warnings.join()).toMatch(/too slowly/);
   expect(report.loadCut).toBe(false);

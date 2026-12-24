@@ -17,6 +17,7 @@ input_schema:
   properties:
     url:
       type: string
+      description: "The web page to test. A test can take most of a minute. On POST /v1/do send timeout_seconds 50 to 60, or leave it out."
     strategy:
       type: string
       description: "mobile or desktop (default: mobile)"
@@ -137,7 +138,7 @@ limitations:
       above 50.
     category: performance
     severity: info
-    workaround: On POST /v1/do send timeout_seconds 60, or try again in a minute when the slots are busy
+    workaround: On POST /v1/do send timeout_seconds 50 to 60, or leave it out. When the slots are busy, try again in a minute
   - title: The score can be missing
     text: >-
       When Lighthouse cannot measure every metric it scores, performance_score and grade are null and
@@ -164,4 +165,4 @@ data_access:
   lane: allowed_with_checks
   acquisition_method: customer_directed_fetch
   checks: pending
-  checks_note: "Pending: the page and its redirects go through the address, robots.txt and block checks, and every host it loads from through the address check (2026-12-23), but a per-tool review of every fetch (challenge pages on rendered routes, parts of the page loaded from other hosts) is not yet recorded."
+  checks_note: "Pending: the page and its redirects go through the address, robots.txt and block checks, and requests made by the page, its frames and its web workers through the address check (2026-12-23). WebSocket connections and service workers do not, and a per-tool review of every fetch (challenge pages on rendered routes, parts of the page loaded from other hosts) is not yet recorded."

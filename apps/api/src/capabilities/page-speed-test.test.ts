@@ -5,6 +5,7 @@
  * was not measured, and an unbilled failure for everything that measured
  * nothing.
  */
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { measureMock, validateMock, robotsMock, preflightMock } = vi.hoisted(() => ({
@@ -35,7 +36,7 @@ import type { AuditSummary, LighthouseReport } from "./lib/lighthouse/shared.js"
 import { currentCallCost, withCallCost } from "../lib/call-cost.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { isUserInputError } from "../lib/circuit-breaker.js";
-import { x402CallBudgetMs } from "../lib/do/timeout.js";
+import { PAGE_SPEED_TIMEOUT_ADVICE, x402CallBudgetMs } from "../lib/do/timeout.js";
 import { outcomeFromError, shouldCountAgainstCapability } from "../lib/execution-outcome.js";
 import { classifyTransactionFailure, countsAgainstCapability } from "../lib/transaction-failure-taxonomy.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
@@ -186,7 +187,7 @@ describe("no browser is opened for", () => {
   });
   it("a call with too little time, naming the setting to change", async () => {
     const err = await withCallDeadline(Date.now() + 9_000, () => failure());
-    expect(err.message).toMatch(/needs at least 40 seconds/);
+    expect(err.message).toMatch(/needs at least 40 seconds.* On POST \/v1\/do send timeout_seconds 50 to 60, or leave it out\.$/);
     expect(outcomeFromError(err)).toMatchObject({ billable: false, counts_against_capability: false });
   });
 });
@@ -209,6 +210,11 @@ describe("the time it may take", () => {
     const before = Date.now();
     await withCallDeadline(before + 60_000, () => run());
     expect(sent().deadline - before).toBeGreaterThan(58_000);
+  });
+
+  it("the input description gives the same advice as the messages", () => {
+    const manifest = readFileSync(new URL("../../../../manifests/page-speed-test.yaml", import.meta.url), "utf8");
+    expect(manifest.slice(0, manifest.indexOf("output_schema:"))).toContain(PAGE_SPEED_TIMEOUT_ADVICE);
   });
 
   it("a shorter budget from the caller shortens the measurement", async () => {

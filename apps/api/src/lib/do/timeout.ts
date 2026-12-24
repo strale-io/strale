@@ -35,6 +35,9 @@ export const COBALT_MAX_BUDGET_SECONDS = 55;
 export const PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS = 50;
 /** The least time one page-speed-test runs with: a whole run, the first look at the page and the answer. */
 export const PAGE_SPEED_MIN_TIMEOUT_SECONDS = 40;
+/** What a caller with too little time should do; the same words stand in the manifest. */
+export const PAGE_SPEED_TIMEOUT_ADVICE =
+  `On POST /v1/do send timeout_seconds ${PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS} to ${DO_MAX_TIMEOUT_SECONDS}, or leave it out.`;
 /** How many page-speed-tests one caller may have running at once; the rest wait or are refused as busy. */
 export const PAGE_SPEED_RUNS_PER_CALLER = 3;
 

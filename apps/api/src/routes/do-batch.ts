@@ -161,7 +161,7 @@ doBatchRoute.post("/do/batch", authMiddleware, async (c) => {
   const { maxItems, minStartMs } = batchLimits(capability.slug, itemTimeoutMs);
   if (maxItems === 0) {
     return c.json(apiError("invalid_request", `One '${slug}' needs at least ${minStartMs / 1000} seconds; nothing was run or charged.`, {
-      fix: `Send 'timeout_seconds' between ${minStartMs / 1000} and ${DO_MAX_TIMEOUT_SECONDS}, or leave it out.`,
+      fix: `Send 'timeout_seconds' ${doTimeoutSeconds(undefined, slug)} to ${DO_MAX_TIMEOUT_SECONDS}, or leave it out.`,
     }), 400);
   }
   if (objectInputs.length > maxItems) {

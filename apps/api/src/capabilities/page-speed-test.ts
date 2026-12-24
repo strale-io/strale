@@ -6,7 +6,7 @@ import { LOAD_WAIT_MS, type DocumentSeen, type LighthouseReport, type Strategy }
 import { buildBrowserlessSocketUrl } from "../lib/browserless-launch.js";
 import { currentCallCost, remainingCallMs } from "../lib/call-cost.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
-import { DO_MAX_TIMEOUT_SECONDS, PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS, PAGE_SPEED_MIN_TIMEOUT_SECONDS } from "../lib/do/timeout.js";
+import { DO_MAX_TIMEOUT_SECONDS, PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS, PAGE_SPEED_MIN_TIMEOUT_SECONDS, PAGE_SPEED_TIMEOUT_ADVICE } from "../lib/do/timeout.js";
 import { browserlessFetch } from "../lib/metered-vendor-fetch.js";
 import { assertRobotsAllowed } from "../lib/robots-txt.js";
 import { isBlockStatus, looksLikeJsChallenge, siteAccessRefusal } from "../lib/site-access.js";
@@ -189,7 +189,7 @@ registerCapability("page-speed-test", async (input: CapabilityInput) => {
     // Not a refusal of the input: timeout_seconds belongs to the call, not to this tool's input.
     throw new UpstreamUnavailableError(
       "Lighthouse measurement",
-      `timeout: a page speed test needs at least ${PAGE_SPEED_MIN_TIMEOUT_SECONDS} seconds and this call had ${Math.floor(budgetMs / 1000)} left. Nothing was measured and you were not charged. On POST /v1/do send timeout_seconds between ${PAGE_SPEED_MIN_TIMEOUT_SECONDS} and ${DO_MAX_TIMEOUT_SECONDS}, or leave it out.`,
+      `timeout: a page speed test needs at least ${PAGE_SPEED_MIN_TIMEOUT_SECONDS} seconds and this call had ${Math.floor(budgetMs / 1000)} left. Nothing was measured and you were not charged. ${PAGE_SPEED_TIMEOUT_ADVICE}`,
       { code: "timeout", retryable: false, ownBudget: true },
     );
   }

@@ -319,7 +319,7 @@ only after success. `wallet_balance_cents` in the success response is the
 ledger balance after capture, including concurrent wallet changes.
 
 `timeout_seconds` is documented as an integer and defaults to 30, unless a tool
-needs longer (`page-speed-test` defaults to 50; `us-company-data-cobalt`
+needs longer (`page-speed-test` defaults to 50 and refuses a budget under 40, without charge; `us-company-data-cobalt`
 defaults to 60, and refuses a budget under 40 before its lookup, without charge); a value you send always
 wins. Your HTTP client's own timeout must exceed the server's budget (65 seconds
 covers the 60-second maximum): a call you stop waiting for still runs, and is

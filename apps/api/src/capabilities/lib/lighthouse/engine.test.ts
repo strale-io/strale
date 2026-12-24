@@ -88,7 +88,9 @@ describe("one measurement", () => {
 
   it("is not started without the time for a whole run, about 35 seconds", async () => {
     const started = Date.now();
-    expect(await failure(measure("/ok", { deadline: started + 35_000 }))).toMatchObject({ code: "timeout", ownBudget: true });
+    const err = await failure(measure("/ok", { deadline: started + 35_000 }));
+    expect(err).toMatchObject({ code: "timeout", ownBudget: true });
+    expect(err.message, "trying again with the same limit cannot help").toMatch(/not charged\. On POST \/v1\/do send timeout_seconds 50 to 60, or leave it out\.$/);
     expect(Date.now() - started).toBeLessThan(1_000);
   });
 
