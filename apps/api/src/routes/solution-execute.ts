@@ -657,7 +657,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
     // Stored too: the row says "completed" for a partial run, and a retry that
     // collects the answer must be able to say which it was.
     const responseStatus = allFailed ? "failed" : (errorCount > 0 ? "partial" : "completed");
-    const auditTrail = {
+    const auditTrail: Record<string, unknown> = {
       ...buildInlineAudit(slug, stepAuditEntries, stepsSucceeded, stepsFailed, latencyMs, refundRequired, c),
       answerStatus: responseStatus,
     };
@@ -774,7 +774,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
       (s) => (s as { platform_withheld?: unknown } | null)?.platform_withheld === true,
     );
 
-    const answer = {
+    const response = {
       result: {
         transaction_id: transactionId,
         solution_slug: sol.slug,
@@ -827,12 +827,12 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
         audit: auditTrail,
       },
     };
-    return viaDo ? answerAsDo(c, answer) : c.json(answer);
+    return viaDo ? answerAsDo(c, response) : c.json(response);
 }
 
 // ─── The same run, answered in the shape of POST /v1/do ───────────────────────
 
-interface BundleAnswer {
+interface BundleResponse {
   result: {
     transaction_id: string;
     solution_slug: string;
@@ -857,7 +857,7 @@ function bundleProvenance(slug: string, completedAt: Date | null) {
  * `output`: a caller that reads only `output` still sees which steps failed.
  * A run where no step answered is an error there, as a failed tool is.
  */
-function answerAsDo(c: Context<AppEnv>, { result, meta }: BundleAnswer) {
+function answerAsDo(c: Context<AppEnv>, { result, meta }: BundleResponse) {
   const { transaction_id, latency_ms, price_cents, wallet_balance_cents, ...output } = result;
   setCreditsHeaders(c, wallet_balance_cents, price_cents);
   if (output.status === "failed") {
