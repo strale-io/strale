@@ -165,11 +165,11 @@ describe("api-health-check when robots.txt gives no answer", () => {
   const socket = (code: string) => new TypeError("fetch failed", { cause: Object.assign(new Error(code), { code }) });
   const timedOut = () => new DOMException("The operation was aborted due to timeout", "TimeoutError");
   /** Every request made, and what the site does with it; an Error is thrown. */
-  const site = (answer: (url: string) => Response | Error) => {
+  const site = (answer: (url: string, init: RequestInit) => Response | Error) => {
     const seen: Array<{ url: string; init: RequestInit }> = [];
     vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit) => {
       seen.push({ url, init });
-      const a = answer(url);
+      const a = answer(url, init);
       if (a instanceof Error) throw a;
       return a;
     }));
@@ -221,6 +221,65 @@ describe("api-health-check when robots.txt gives no answer", () => {
     const asked = seen.filter((r) => !isRobots(r.url));
     expect(asked.map((r) => [r.url, r.init.method, r.init.body])).toEqual([[URL_WITH_TOKEN, "GET", undefined]]);
     expect([...new Headers(asked[0]!.init.headers).keys()]).toEqual(["user-agent"]);
+  });
+
+  it("does not judge an endpoint by where it sends a request without the customer's headers", async () => {
+    const login = (location: string) => (url: string, init: RequestInit) => isRobots(url) || url.startsWith("https://login.test") ? socket("ECONNREFUSED")
+      : new Headers(init.headers).has("authorization") ? new Response("{}") : new Response(null, { status: 302, headers: { location } });
+    for (const location of ["https://login.test/", "http://10.0.0.5/login"]) {
+      for (const method of ["GET", "HEAD"]) {
+        __resetRobotsCacheForTests();
+        const seen = site(login(location));
+        await refusedForRobots({ url: URL_WITH_TOKEN, method, headers: { Authorization: "Bearer x" } }, 0);
+        expect(seen.filter((r) => !isRobots(r.url)).map((r) => [r.url, r.init.method])).toEqual([[URL_WITH_TOKEN, method]]);
+      }
+    }
+  });
+
+  it("follows the redirect when the customer's own request has no headers either", async () => {
+    site((url) => isRobots(url) || url.startsWith("https://two.test") ? socket("ECONNREFUSED") : new Response(null, { status: 302, headers: { location: "https://two.test/" } }));
+    expect((await run({ url: URL_WITH_TOKEN, headers: {} })).output).toMatchObject({ is_healthy: false, error: "fetch failed (ECONNREFUSED)" });
+  });
+
+  it("asks with HEAD when the customer does", async () => {
+    const seen = site(() => socket("ECONNREFUSED"));
+    expect((await run({ url: URL_WITH_TOKEN, method: "head" })).output).toMatchObject({ is_healthy: false, method: "HEAD" });
+    expect(seen.filter((r) => !isRobots(r.url)).map((r) => r.init.method)).toEqual(["HEAD"]);
+  });
+
+  it("gives the endpoint no longer than the timeout to answer the question", async () => {
+    vi.stubGlobal("fetch", vi.fn((url: string, init: RequestInit) => isRobots(url) ? Promise.reject(socket("ECONNRESET"))
+      : new Promise((_resolve, reject) => { init.signal?.addEventListener("abort", () => reject(init.signal!.reason)); })));
+    expect((await run({ url: URL_WITH_TOKEN, timeout: 100 })).output).toMatchObject({ is_healthy: false, error: "timeout" });
+  });
+
+  describe("response_time_ms", () => {
+    beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); });
+    afterEach(() => { vi.useRealTimers(); });
+    const takes = (ms: number) => { vi.setSystemTime(Date.now() + ms); };
+
+    it("is the time the endpoint took, robots.txt left out", async () => {
+      site((url) => { takes(isRobots(url) ? 1_000 : 70); return socket("ECONNREFUSED"); });
+      expect((await run({ url: URL_WITH_TOKEN })).output.response_time_ms).toBe(70);
+    });
+
+    it("counts each step of a redirect once", async () => {
+      site((url) => {
+        if (isRobots(url)) return url.startsWith("https://two.test") ? socket("ECONNREFUSED") : new Response("");
+        const second = url.startsWith("https://two.test");
+        takes(second ? 5 : 300);
+        return second ? socket("ECONNREFUSED") : new Response(null, { status: 302, headers: { location: "https://two.test/" } });
+      });
+      expect((await run({ url: URL_WITH_TOKEN })).output.response_time_ms).toBe(305);
+    });
+  });
+
+  it.each(["EAI_FAIL", "ENETUNREACH", "EAFNOSUPPORT", "EADDRNOTAVAIL", "EMFILE", "ENFILE", "ENOBUFS"])("does not sell a connection that failed on Strale's side (%s)", async (code) => {
+    site(() => socket(code));
+    expect(outcomeFromError(await thrown({ url: URL_WITH_TOKEN }), call)).toMatchObject({ billable: false, retryable: true });
+    __resetRobotsCacheForTests();
+    site((url) => isRobots(url) ? new Response("") : socket(code));
+    expect(outcomeFromError(await thrown({ url: URL_WITH_TOKEN }), call)).toMatchObject({ billable: false, retryable: true });
   });
 
   it("does not judge a POST by where a GET is redirected", async () => {

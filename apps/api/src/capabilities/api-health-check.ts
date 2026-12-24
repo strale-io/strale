@@ -8,7 +8,7 @@ import {
   readTextWithLimit,
   ResourceLimitError,
 } from "../lib/resource-limits.js";
-import { assertSendable, downReason, LOOKUP_FAILED_FOR_NOW, lookupFailedForNow, refusalFor, robotsGaveNoAnswer } from "./lib/site-probe.js";
+import { assertSendable, couldNotAsk, downReason, refusalFor, robotsGaveNoAnswer } from "./lib/site-probe.js";
 
 registerCapability("api-health-check", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? "").trim();
@@ -93,19 +93,21 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
       responseBody = { note: err.message };
     }
   } catch (caught) {
-    // degraded-ok: the endpoint under test not answering (timeout, connection or TLS failure) is this check's finding, is_healthy false with the error; what says nothing about the endpoint (a refusal, an SSRF/URL rejection, a failed name lookup) is thrown, unbilled.
+    // degraded-ok: the endpoint under test not answering (timeout, connection or TLS failure) is this check's finding, is_healthy false with the error; what says nothing about the endpoint (a refusal, an SSRF/URL rejection, a failed name lookup, no connection from Strale's side) is thrown, unbilled.
     let err: unknown = caught;
     if (robotsGaveNoAnswer(caught)) {
       try {
         // Does the endpoint answer at all? As uptime-check asks it: nothing the
-        // customer sent goes along and nothing of the answer is used. Another
-        // method than GET or HEAD may redirect elsewhere, so then no redirect
-        // is followed.
+        // customer sent goes along and nothing of the answer is used. A redirect
+        // is followed only when this is the customer's own request: another
+        // method, or one without their headers (a login), may be sent elsewhere.
         const reads = method === "GET" || method === "HEAD";
+        const sameRequest = reads && Object.keys(headers).length === 0;
+        networkMs = 0; // The probe starts over at the first address.
         const probe = await safeFetch(fullUrl, {
           purpose: "availability_probe",
           method: reads ? method : "GET",
-          maxRedirects: reads ? 3 : 0,
+          maxRedirects: sameRequest ? 3 : 0,
           returnOnRedirectCap: true,
           onRequestTiming: ms => { networkMs += ms; },
           signal: AbortSignal.timeout(timeout),
@@ -118,8 +120,9 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
     }
     const refusal = refusalFor(err);
     if (refusal) throw refusal;
-    if (lookupFailedForNow(err)) {
-      throw new UpstreamUnavailableError("the requested site", LOOKUP_FAILED_FOR_NOW, { code: "EAI_AGAIN", targetFault: true });
+    const unasked = couldNotAsk(err);
+    if (unasked) {
+      throw new UpstreamUnavailableError("the requested site", unasked.detail, { code: unasked.code, targetFault: !unasked.ours });
     }
     const responseTimeMs = networkMs + (bodyStart === undefined ? 0 : Date.now() - bodyStart);
     return {

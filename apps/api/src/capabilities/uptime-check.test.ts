@@ -130,6 +130,22 @@ describe("uptime-check never calls a site down for something else", () => {
     expect(outcomeFromError(err, call)).toMatchObject({ billable: false, retryable: true, counts_against_capability: false });
   });
 
+  it.each(["EAI_FAIL", "ENETUNREACH", "EAFNOSUPPORT", "EADDRNOTAVAIL", "EMFILE", "ENFILE", "ENOBUFS"])("does not sell a connection that failed on Strale's side (%s)", async (code) => {
+    failWith(fetchFailed(code));
+    const err = await run().then(() => null, (e: Error) => e);
+    expect(err?.message).toMatch(/^Upstream unavailable: the requested site: .*retry shortly\.$/);
+    expect(outcomeFromError(err, call)).toMatchObject({ billable: false, retryable: true, counts_against_capability: /^E(M|N)FILE|ENOBUFS/.test(code) });
+  });
+
+  it.each([
+    [["ENETUNREACH", "ECONNREFUSED"], true],
+    [["ENETUNREACH", "EADDRNOTAVAIL"], false],
+  ])("judges a site with several addresses by all attempts: %j", async (codes, down) => {
+    failWith(new TypeError("fetch failed", { cause: Object.assign(new AggregateError(codes.map((code) => Object.assign(new Error(code), { code }))), { code: codes[0] }) }));
+    const answer = await run().then(({ output }) => output, (e: Error) => outcomeFromError(e, call));
+    expect(answer).toMatchObject(down ? { status: "down", error: "fetch failed (ECONNREFUSED)" } : { billable: false, retryable: true });
+  });
+
   it("reports a redirect loop as down, without repeating the address", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 302, headers: { location: "https://site.test/?token=abc" } })));
     const { output } = await run({ url: "https://site.test/?token=abc" });

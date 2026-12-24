@@ -130,7 +130,9 @@ limitations:
       says which. When the answer breaks off after the status code, status_code holds that code.
     category: accuracy
     severity: info
-    workaround: Raise timeout for endpoints known to be slow
+    workaround: >-
+      Raise timeout for endpoints known to be slow. Reading robots.txt first can take about 10 seconds more, so on
+      POST /v1/do send a timeout_seconds at least 11 seconds longer than timeout when timeout is above 19000.
   - title: A robots.txt that cannot be read stops the check while the site still answers
     text: >-
       The site's robots.txt is read before the endpoint is called. When it returns a server error, or gives no answer
@@ -142,7 +144,8 @@ limitations:
     text: >-
       The call fails with an explanation, and is not billed, when the URL contains a user name or password or uses a
       port that web requests may not use (such as 22 or 25), when the endpoint redirects to a private address, another
-      scheme or an address that cannot be requested, and when the host name temporarily cannot be looked up.
+      scheme or an address that cannot be requested, and when the host name temporarily cannot be looked up or Strale
+      cannot open a connection from its side.
     category: coverage
     severity: info
     workaround: Send credentials as an Authorization entry in headers, and retry when the error says the lookup failed for now

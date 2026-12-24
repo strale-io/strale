@@ -35,7 +35,7 @@ export function assertSendable(url: string, credentialsFix = "Send 'url' without
   }
 }
 
-/** The refusal to throw when a failed request says nothing about the site, or null. See also lookupFailedForNow. */
+/** The refusal to throw when a failed request says nothing about the site, or null. See also couldNotAsk. */
 export function refusalFor(err: unknown): Error | null {
   if (isCapabilityRefusal(err)) return err as Error;
   // Strale's refusal of a private address or another scheme, whether it came
@@ -61,22 +61,56 @@ export function refusalFor(err: unknown): Error | null {
   return null;
 }
 
+/** Name lookups that failed without saying whether the name exists. */
+const LOOKUP_CODES: ReadonlySet<string> = new Set(["EAI_AGAIN", "EAI_FAIL"]);
+/** No route from here to the site's address, such as an IPv6-only site from a network without IPv6. */
+const NO_ROUTE_CODES: ReadonlySet<string> = new Set(["ENETUNREACH", "EAFNOSUPPORT", "EADDRNOTAVAIL"]);
+/** Strale's own machine had no connection to give (sockets, memory, network down, not permitted), whatever the site. */
+const OWN_MACHINE_CODES: ReadonlySet<string> = new Set(["EMFILE", "ENFILE", "ENOBUFS", "ENOMEM", "ENETDOWN", "EPERM", "EACCES"]);
+const NOT_THE_SITE = (code: string) => LOOKUP_CODES.has(code) || NO_ROUTE_CODES.has(code) || OWN_MACHINE_CODES.has(code);
+
 /**
- * The name lookup gave no answer for now. That is not "down", so it is not
- * charged and can be retried. It does not count against the tool either: a
- * domain whose own name servers fail gives the same code as a failure of
- * Strale's resolver, and these tools are asked about broken sites all day, so
- * three calls about one such domain would suspend the tool for everyone.
+ * The failure codes in an error: its own or its cause's. A site with several
+ * addresses gives one code per address tried (an AggregateError, whose own
+ * code is only that of the first); "" for an attempt without a code.
+ */
+function failureCodes(err: unknown): string[] {
+  for (const e of [err, (err as { cause?: unknown } | null)?.cause]) {
+    const { code, errors } = (e ?? {}) as { code?: unknown; errors?: unknown };
+    if (Array.isArray(errors) && errors.length > 0) return errors.map((inner) => String((inner as { code?: unknown } | null)?.code ?? ""));
+    if (typeof code === "string") return [code];
+  }
+  return [];
+}
+
+export interface CouldNotAsk { detail: string; code: string; ours: boolean }
+
+/**
+ * What to throw when the failure happened before the site was asked, or null.
+ * That is not "down", so it is not charged and can be retried. With several
+ * addresses it holds only when every attempt failed that way: one that the
+ * site refused is the site's answer.
+ *
+ * `ours` is true only when the failure is certainly Strale's, such as a machine
+ * without sockets to give, and then it counts against the tool. Otherwise the
+ * code does not say whose it was: a domain whose own name servers fail, or one
+ * with only IPv6 addresses, gives the same code as a fault of Strale's, and
+ * these tools are asked about broken sites all day, so three calls about one
+ * such domain would suspend the tool for everyone.
  *
  * Each tool throws the error itself, beside its own fetch, so that
  * target-status-accept.test.ts checks the fetch of every file that files a
  * failure as the target's.
  */
-export function lookupFailedForNow(err: unknown): boolean {
-  const { code, cause } = (err ?? {}) as { code?: unknown; cause?: { code?: unknown } };
-  return code === "EAI_AGAIN" || cause?.code === "EAI_AGAIN";
+export function couldNotAsk(err: unknown): CouldNotAsk | null {
+  const codes = failureCodes(err);
+  if (codes.length === 0 || !codes.every(NOT_THE_SITE)) return null;
+  const own = codes.find((code) => OWN_MACHINE_CODES.has(code));
+  if (own) return { code: own, ours: true, detail: `Strale could not open a connection for now (${own}), so the site was not asked; retry shortly.` };
+  const code = codes[0]!;
+  if (LOOKUP_CODES.has(code)) return { code, ours: false, detail: "URL did not answer: its host name could not be looked up for now; retry shortly." };
+  return { code, ours: false, detail: `URL did not answer: Strale's network has no route to its address (${code}), so the site was not asked; retry shortly.` };
 }
-export const LOOKUP_FAILED_FOR_NOW = "URL did not answer: its host name could not be looked up for now; retry shortly.";
 
 /**
  * The site's robots.txt could not be fetched at all: no connection, or no
@@ -100,6 +134,8 @@ export function failureText(err: unknown): string {
 export function downReason(err: unknown): string {
   const message = failureText(err);
   if (message.includes("abort")) return "timeout";
-  const code = (err as { cause?: { code?: unknown } } | null)?.cause?.code;
-  return typeof code === "string" ? `${message} (${code})` : message;
+  // Of several addresses, name the one the site answered for, not one Strale could not try.
+  const cause = (err as { cause?: unknown } | null)?.cause;
+  const code = cause ? failureCodes(cause).find((c) => c !== "" && !NOT_THE_SITE(c)) : undefined;
+  return code ? `${message} (${code})` : message;
 }

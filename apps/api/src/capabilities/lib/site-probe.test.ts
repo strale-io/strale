@@ -3,7 +3,7 @@ import { isUserInputError } from "../../lib/circuit-breaker.js";
 import { isCapabilityRefusal } from "../../lib/capability-refusal.js";
 import { outcomeFromError } from "../../lib/execution-outcome.js";
 import { UrlValidationError } from "../../lib/url-validator.js";
-import { assertSendable, BLOCKED_PORTS, failureText, lookupFailedForNow, refusalFor } from "./site-probe.js";
+import { assertSendable, BLOCKED_PORTS, couldNotAsk, downReason, failureText, refusalFor } from "./site-probe.js";
 
 const call = {
   inputSchema: { type: "object", required: ["url"], properties: { url: { type: "string" } } },
@@ -48,7 +48,7 @@ describe("assertSendable", () => {
   });
 });
 
-describe("refusalFor and lookupFailedForNow", () => {
+describe("refusalFor and couldNotAsk", () => {
   it.each([
     ["the URL check", new UrlValidationError("This URL targets a restricted address.")],
     ["the connection", caused("ESSRFBLOCKED", "Resolved host targets a restricted address.")],
@@ -78,13 +78,41 @@ describe("refusalFor and lookupFailedForNow", () => {
     ["wrapped by fetch", caused("EAI_AGAIN", "getaddrinfo EAI_AGAIN site.test")],
     ["as the lookup throws it", Object.assign(new Error("getaddrinfo EAI_AGAIN site.test"), { code: "EAI_AGAIN" })],
   ])("recognises a temporary name lookup failure: %s", (_name, err) => {
-    expect(lookupFailedForNow(err)).toBe(true);
+    expect(couldNotAsk(err)).toMatchObject({ code: "EAI_AGAIN", ours: false, detail: expect.stringContaining("could not be looked up for now") });
     expect(refusalFor(err)).toBeNull();
   });
 
   it.each(["ENOTFOUND", "ECONNREFUSED", "ECONNRESET", "CERT_HAS_EXPIRED", "UND_ERR_CONNECT_TIMEOUT"])("leaves %s as the answer about the site", (code) => {
     expect(refusalFor(caused(code))).toBeNull();
-    expect(lookupFailedForNow(caused(code))).toBe(false);
+    expect(couldNotAsk(caused(code))).toBeNull();
+  });
+
+  // The codes that do not say whose failure it was must not suspend the tool for everyone; the others are Strale's.
+  it.each([
+    ["EAI_FAIL", false], ["ENETUNREACH", false], ["EAFNOSUPPORT", false], ["EADDRNOTAVAIL", false],
+    ["EMFILE", true], ["ENFILE", true], ["ENOBUFS", true], ["ENOMEM", true], ["ENETDOWN", true], ["EPERM", true], ["EACCES", true],
+  ])("recognises %s as a site that was not asked", (code, ours) => {
+    for (const err of [caused(code), Object.assign(new Error(code), { code })]) {
+      const unasked = couldNotAsk(err)!;
+      expect(unasked).toMatchObject({ code, ours });
+      expect(isUserInputError(`Upstream unavailable: the requested site: ${unasked.detail}`)).toBe(!ours);
+      expect(refusalFor(err)).toBeNull();
+    }
+  });
+
+  // Node gives the whole error the code of the first address it tried.
+  const several = (...codes: Array<string | undefined>) => new TypeError("fetch failed", {
+    cause: Object.assign(new AggregateError(codes.map((code) => Object.assign(new Error("connect"), { code }))), { code: codes[0] }),
+  });
+  it("needs every address of a site to have failed on this side", () => {
+    expect(couldNotAsk(several("ENETUNREACH", "EADDRNOTAVAIL"))).toMatchObject({ code: "ENETUNREACH", ours: false });
+    expect(couldNotAsk(several("ENETUNREACH", "EMFILE"))).toMatchObject({ code: "EMFILE", ours: true });
+    for (const err of [several("ENETUNREACH", "ECONNREFUSED"), several("ECONNREFUSED", "ENETUNREACH")]) {
+      expect(couldNotAsk(err)).toBeNull();
+      expect(downReason(err)).toBe("fetch failed (ECONNREFUSED)");
+    }
+    expect(couldNotAsk(several("ENETUNREACH", undefined))).toBeNull();
+    expect(downReason(several("ENETUNREACH", undefined))).toBe("fetch failed");
   });
   it("leaves the time limit as the answer about the site", () => {
     expect(refusalFor(new DOMException("The operation was aborted due to timeout", "TimeoutError"))).toBeNull();
