@@ -1,14 +1,22 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { readJsonWithLimit } from "../lib/resource-limits.js";
 import { readBoundedInt } from "../lib/capability-input.js";
-import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { UpstreamUnavailableError, fetchUnavailable, httpUnavailable } from "../lib/upstream-result.js";
+import { cleanPhrase, companyPhrases, onlyLegalForm, shorterName, spellings, straight } from "./lib/openfda-phrase.js";
 
 // openFDA enforcement (recall) reports — free, keyless. Covers the three
 // product domains the FDA regulates; CPSC consumer goods are a different
 // authority and are served by us-product-recall-search.
 // Verified live 2026-09-05 (drug/device/food enforcement all answered; a
 // no-match query returns HTTP 404 NOT_FOUND, which is a result, not a fault).
+//
+// The one `query` can be a product, an ingredient, a reason or a firm, and
+// openFDA matches exact phrases: "Radiometer A/S" finds 0 device recalls and
+// "Radiometer" 51 (2026-12-24). So the words are searched as given in all three
+// text fields, and a firm's name without its legal form in the firm field only:
+// "apple" is in 451 food descriptions, which are not the recalls of Apple Inc.
 const API = "https://api.fda.gov";
+const SOURCE = "openFDA enforcement reports";
 const USER_AGENT = "Strale/1.0 (support@strale.io)";
 
 // F-0-006 Bucket D: the caller's search terms are embedded in the query string
@@ -53,31 +61,137 @@ export function formatFdaDate(v?: string): string | null {
   return `${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6, 8)}`;
 }
 
-/** The term as openFDA receives it: its own quotes and backslashes would end the phrase. */
-function searchTerm(term: string): string {
-  return term.replace(/["\\]/g, " ").trim();
+/**
+ * The words as openFDA receives them. Its own quotes and backslashes would end
+ * the phrase, and it answers any symbol outside ASCII with HTTP 400. The other
+ * punctuation stays: "10,000" is one word in its index and "10 000" two.
+ */
+function searchText(raw: unknown): string {
+  return straight(raw).replace(/["\\]/g, " ").replace(/[^\p{L}\p{N} -~]/gu, " ").replace(/\s+/g, " ").trim();
 }
+
+/** "Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy" names one firm twice. */
+const ALSO_KNOWN_AS = /[\s,(]+(?:d\.?\s?[/.]?b\.?[/.]?a\.?|doing business as|t\/a|trading as|[fa]\.?\/?k\.?\/?a\.?|formerly(?: known as)?)[\s:]+/i;
+/** A legal form with more behind it, such as an address: "Medtronic, Inc., Minneapolis, MN". */
+const FORM_THEN_MORE = /^(.*?[\s,]+(?:inc|incorporated|llc|l\.l\.c|ltd|limited|corp|corporation|gmbh|kgaa|plc|a\/s|s\.p\.a|s\.a)\.?)[\s,(]+[^\s,)].*$/i;
+
+/** What can stand before the name on file: "The Kroger Company", "Koninklijke Philips N.V.", "OOO ...". */
+const LEADING = /^(?:the|koninklijke|kabushiki kaisha|ooo|oao|zao|tov|pt|sarl|s\.a\.r\.l\.)\s+/i;
+/** One of these alone would match firms that have nothing else in common. */
+const EVERYDAY = /^(?:the|foods?|drugs?|drinks?|beverages?|medicines?|pharma|pharmac(?:y|ies|euticals?)|nutrition|supplements?|vitamins?|farms?|baker(?:y|ies)|kitchens?|markets?|stores?|brands?|natural|organics?|wellness|laborator(?:y|ies)|labs?|devices?|healthcare)$/i;
+
+/** The phrases for the firm field: the name without its legal form, what stands before it, or what follows. */
+export function firmPhrases(query: string): string[] {
+  const names = query.split(ALSO_KNOWN_AS).flatMap((n) => [n, FORM_THEN_MORE.exec(n)?.[1] ?? n]);
+  return [...new Set(
+    names
+      .filter((n) => !onlyLegalForm(n))
+      .flatMap(companyPhrases)
+      .flatMap((n) => [n, n.replace(LEADING, "")])
+      .map((n) => n.replace(/^[\s,.(]+|[\s,(]+$/g, ""))
+      .filter((n) => n.replace(/[^\p{L}\p{N}]/gu, "").length >= 2 && !EVERYDAY.test(n)),
+  )];
+}
+
+/** "Dr Reddys" is on file once and "Dr. Reddy's" 165 times, so each final s is also tried with an apostrophe, and without. */
+function possessives(phrase: string): string[] {
+  const words = phrase.split(" ");
+  const other = (w: string) => (/'s$/i.test(w) ? w.replace(/'(?=s$)/i, "") : /^\p{L}{3,}[^\W_s]s$/iu.test(w) ? `${w.slice(0, -1)}'s` : null);
+  return [phrase, ...words.flatMap((w, i) => {
+    const alt = other(w);
+    return alt === null ? [] : [[...words.slice(0, i), alt, ...words.slice(i + 1)].join(" ")];
+  }).slice(0, 3)];
+}
+
+/** Every way of writing the phrases that openFDA would treat as different words. */
+const allSpellings = (phrases: string[], withPossessives = true) =>
+  [...new Set((withPossessives ? phrases.flatMap(possessives) : phrases).flatMap(spellings))];
+/** Longest expression to send. A long query with initials, accents and "&" multiplies; the apostrophe forms go first. */
+const MAX_EXPRESSION = 4000;
+
+export interface Searched {
+  /** Searched in the product description, the recall reason and the firm name. */
+  words: string;
+  /** Searched in the firm name only. */
+  firm_names: string[];
+}
+
+export function readSearch(raw: unknown): Searched {
+  const words = searchText(raw);
+  if (words.replace(/[^\p{L}\p{N}]/gu, "").length < 2) {
+    throw new Error("'query' must be at least 2 characters besides quotes — a product name, ingredient, firm or recall reason.");
+  }
+  cleanPhrase(raw, "query"); // refuses what openFDA cannot search
+  if (onlyLegalForm(words)) {
+    throw new Error("'query' must be more than a legal form such as Inc. or GmbH: give the firm's name, a product, an ingredient or a recall reason.");
+  }
+  return { words, firm_names: firmPhrases(words).filter((n) => n.toLowerCase() !== words.toLowerCase()) };
+}
+
+const TEXT_FIELDS = ["product_description", "reason_for_recall", "recalling_firm"] as const;
 
 /**
  * Build the `search` expression. openFDA's operators (`+AND+`, `+OR+`) must
  * stay literal, so the term is percent-encoded per clause and the clauses are
  * joined by hand — URLSearchParams would encode the operators too.
  */
-export function buildSearch(term: string, classification: string | null): string {
-  const quoted = `"${searchTerm(term)}"`;
-  const clauses = ["product_description", "reason_for_recall", "recalling_firm"]
-    .map((f) => encodeURIComponent(`${f}:${quoted}`))
+export function buildSearch(searched: Searched, classification: string | null, withPossessives = true): string {
+  const everywhere = allSpellings([searched.words], withPossessives);
+  const firmOnly = allSpellings(searched.firm_names, withPossessives).filter((s) => !everywhere.includes(s));
+  const clauses = [
+    ...TEXT_FIELDS.flatMap((f) => everywhere.map((s) => `${f}:"${s}"`)),
+    ...firmOnly.map((s) => `recalling_firm:"${s}"`),
+  ]
+    .map((c) => encodeURIComponent(c))
     .join("+OR+");
+  if (withPossessives && clauses.length > MAX_EXPRESSION) return buildSearch(searched, classification, false);
   const base = `(${clauses})`;
   if (!classification) return base;
   return `${base}+AND+${encodeURIComponent(`classification:"${classification}"`)}`;
 }
 
+/** The words of a text, spaced, so that a phrase is found only at whole words. */
+const asWords = (text: string) =>
+  ` ${text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
+
+/** Which fields hold the words, so a firm's own recalls can be told from recalls that only mention it. */
+export function matchedIn(r: Enforcement, searched: Searched): string[] {
+  const everywhere = allSpellings([searched.words]).map(asWords);
+  const firm = [...everywhere, ...allSpellings(searched.firm_names).map(asWords)];
+  return TEXT_FIELDS.filter((f) => {
+    const text = asWords(r[f] ?? "");
+    return (f === "recalling_firm" ? firm : everywhere).some((p) => text.includes(p));
+  });
+}
+
+/** What was searched and what the count does and does not say. */
+function summarise(searched: Searched, domain: string, classification: string | null, total: number, returned: number): string {
+  const others = [...DOMAINS].filter((d) => d !== domain).join(" or ");
+  const parts = [
+    `${total} FDA ${domain} enforcement report${total === 1 ? "" : "s"}${classification ? ` in ${classification}` : ""} ` +
+      `${total === 1 ? "matches" : "match"}${total > returned ? ` (showing the newest ${returned})` : ""}.`,
+    `Searched for "${searched.words}" in product descriptions, recall reasons and firm names` +
+      (searched.firm_names.length > 0 ? `, and for ${searched.firm_names.map((n) => `"${n}"`).join(" or ")} in firm names only.` : "."),
+    `Only ${domain} reports were searched, not ${others}.`,
+  ];
+  if (total > 0) {
+    parts.push(
+      "The count is of reports with these words, so it can include other firms and products that share or mention them, " +
+        "and leaves out reports that use another name. matched_in shows where the words are.",
+    );
+  } else {
+    const shorter = shorterName(searched.firm_names.at(-1) ?? searched.words);
+    parts.push(
+      "This does not show that there has been no recall: the FDA may use another name or spelling, and a recent recall may " +
+        "not be in these reports yet." + (shorter ? ` Fewer words can find more, such as "${shorter}".` : ""),
+    );
+  }
+  return parts.join(" ");
+}
+
 registerCapability("fda-safety-search", async (input: CapabilityInput) => {
   const term = typeof input.query === "string" ? input.query.trim() : "";
-  if (searchTerm(term).length < 2) {
-    throw new Error("'query' must be at least 2 characters besides quotes — a product name, ingredient, firm or recall reason.");
-  }
+  const searched = readSearch(term);
 
   const domain = input.domain === undefined || input.domain === null || input.domain === ""
     ? "drug"
@@ -97,7 +211,7 @@ registerCapability("fda-safety-search", async (input: CapabilityInput) => {
   }
 
   const limit = readBoundedInt(input.limit, "limit", { min: 1, max: 50, fallback: 10 });
-  const url = `${API}/${domain}/enforcement.json?search=${buildSearch(term, classification)}&limit=${limit}`;
+  const url = `${API}/${domain}/enforcement.json?search=${buildSearch(searched, classification)}&sort=report_date:desc&limit=${limit}`;
 
   // The only caller-controlled path segment is `domain`, refused above unless it
   // is drug, device or food; the search expression is percent-encoded per clause.
@@ -105,40 +219,49 @@ registerCapability("fda-safety-search", async (input: CapabilityInput) => {
   const res = await fetch(url, {
     headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
     signal: AbortSignal.timeout(10_000),
+  }).catch((err: unknown) => { throw fetchUnavailable(SOURCE, err); });
+
+  const answer = (total: number, recalls: Array<Record<string, unknown>>) => ({
+    output: {
+      query: term,
+      domain,
+      classification,
+      searched,
+      summary: summarise(searched, domain, classification, total, recalls.length),
+      total_results: total,
+      returned: recalls.length,
+      recalls,
+    },
+    provenance: {
+      source: `openFDA ${domain} enforcement reports (U.S. Food and Drug Administration)`,
+      fetched_at: new Date().toISOString(),
+    },
   });
 
   // openFDA signals an empty result set with 404 NOT_FOUND. Anything else at
   // 404 would be a genuinely missing endpoint, which the body distinguishes.
   if (res.status === 404) {
-    const body = await readJsonWithLimit<FdaResponse>(res).catch(() => null);
+    const body = await readJsonWithLimit<FdaResponse>(res).catch(() => { throw httpUnavailable(SOURCE, 404); });
     if (body?.error?.code === "NOT_FOUND") {
-      return {
-        output: {
-          query: term,
-          domain,
-          classification,
-          total_results: 0,
-          returned: 0,
-          recalls: [],
-        },
-        provenance: {
-          source: `openFDA ${domain} enforcement reports (U.S. Food and Drug Administration)`,
-          fetched_at: new Date().toISOString(),
-        },
-      };
+      return answer(0, []);
     }
-    throw new Error(`openFDA returned 404 for the ${domain} enforcement endpoint.`);
+    throw httpUnavailable(SOURCE, 404);
   }
   if (res.status === 429) {
-    throw new Error("openFDA is rate-limiting requests right now (keyless allowance is 240/minute per IP). Retry shortly.");
+    throw new UpstreamUnavailableError(
+      SOURCE,
+      "HTTP 429: the shared keyless allowance (240 requests a minute, 1,000 a day) is used up; retry later.",
+      { code: "HTTP 429" },
+    );
   }
-  if (!res.ok) throw new Error(`openFDA returned HTTP ${res.status}.`);
+  if (!res.ok) throw httpUnavailable(SOURCE, res.status);
 
-  // An error object or a body without the list must never read as "0 recalls".
+  // An error object or a body without the list and its count must never read as "0 recalls".
   const unreadable = (cause?: unknown) =>
-    new UpstreamUnavailableError("openFDA enforcement reports", "the reply held no list of recalls; retry shortly.", { code: "unparseable", cause });
+    new UpstreamUnavailableError(SOURCE, "the reply held no list of recalls; retry shortly.", { code: "unparseable", cause });
   const data = await readJsonWithLimit<FdaResponse | null>(res).catch((cause: unknown) => { throw unreadable(cause); });
-  if (!data || data.error || !Array.isArray(data.results)) throw unreadable();
+  const total = data?.meta?.results?.total;
+  if (!data || data.error || !Array.isArray(data.results) || typeof total !== "number") throw unreadable();
   const recalls = data.results.map((r) => ({
     recall_number: r.recall_number ?? null,
     status: r.status ?? null,
@@ -146,6 +269,7 @@ registerCapability("fda-safety-search", async (input: CapabilityInput) => {
     product_description: r.product_description ?? null,
     reason_for_recall: r.reason_for_recall ?? null,
     recalling_firm: r.recalling_firm ?? null,
+    matched_in: matchedIn(r, searched),
     recall_initiation_date: formatFdaDate(r.recall_initiation_date),
     report_date: formatFdaDate(r.report_date),
     distribution_pattern: r.distribution_pattern ?? null,
@@ -157,18 +281,5 @@ registerCapability("fda-safety-search", async (input: CapabilityInput) => {
     firm_country: r.country ?? null,
   }));
 
-  return {
-    output: {
-      query: term,
-      domain,
-      classification,
-      total_results: typeof data.meta?.results?.total === "number" ? data.meta.results.total : recalls.length,
-      returned: recalls.length,
-      recalls,
-    },
-    provenance: {
-      source: `openFDA ${domain} enforcement reports (U.S. Food and Drug Administration)`,
-      fetched_at: new Date().toISOString(),
-    },
-  };
+  return answer(total, recalls);
 });

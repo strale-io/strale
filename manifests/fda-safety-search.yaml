@@ -25,10 +25,13 @@ input_schema:
     query:
       type: string
       minLength: 2
-      description: Product name, ingredient, firm or recall reason
+      maxLength: 120
+      description: >-
+        Product name, ingredient, firm or recall reason, matched as a phrase, not by similarity. A firm is also
+        looked up without its legal form (Radiometer A/S as Radiometer), in firm names only
     domain:
       type: string
-      description: "drug, device or food. Default: drug"
+      description: "drug, device or food. One is searched per call. Default: drug, so name device or food for a firm that makes those"
     classification:
       type: string
       description: >-
@@ -36,41 +39,61 @@ input_schema:
         reversible harm), 3 (unlikely to cause harm)
     limit:
       type: integer
-      description: "Recalls to return, 1-50. Default: 10"
+      description: "Recalls to return, 1-50, newest report first. Default: 10"
 output_schema:
   type: object
   example:
-    query: aspirin
-    domain: drug
+    query: Radiometer A/S
+    domain: device
     classification: null
-    total_results: 81
+    searched:
+      words: Radiometer A/S
+      firm_names: [Radiometer]
+    summary: >-
+      51 FDA device enforcement reports match (showing the newest 1). Searched for "Radiometer A/S" in product descriptions,
+      recall reasons and firm names, and for "Radiometer" in firm names only. Only device reports were searched, not drug or
+      food. The count is of reports with these words, so it can include other firms and products that share or mention them,
+      and leaves out reports that use another name. matched_in shows where the words are.
+    total_results: 51
     returned: 1
     recalls:
-      - recall_number: D-0508-2023
+      - recall_number: Z-0190-2027
         status: Ongoing
         classification: Class II
-        product_description: Alprazolam C-IV, 1 mg, packaged in 30 Tabs per bottle
-        reason_for_recall: "CGMP Deviations: potential product cross contamination"
-        recalling_firm: Direct Rx
-        recall_initiation_date: "2023-03-22"
-        report_date: "2023-04-12"
-        distribution_pattern: Nationwide in the USA
+        product_description: The ABL90 FLEX and ABL90 FLEX PLUS analyzers are intended for use by trained technologists, nurses, physicians and therapists.
+        reason_for_recall: In vitro diagnostic analyzer had a risk of potentially inaccurate results requiring changes to instructions for use
+        recalling_firm: Radiometer Medical ApS
+        matched_in: [recalling_firm]
+        recall_initiation_date: "2026-08-18"
+        report_date: "2026-10-21"
+        distribution_pattern: US Nationwide distribution
         voluntary_or_mandated: "Voluntary: Firm initiated"
-        product_quantity: 349 bottles
-        firm_city: Dawsonville
-        firm_state: GA
-        firm_country: United States
+        product_quantity: "5395"
+        code_info: "UDI-DI: 05700693930923, 05700693930909 Software versions 3.6 and lower."
+        firm_city: Bronshoj
+        firm_state: ""
+        firm_country: Denmark
   properties:
     query:
       type: string
     domain:
       type: string
+    classification:
+      type: [string, "null"]
+    searched:
+      type: object
+      description: "The words looked for in product descriptions, recall reasons and firm names, and the forms of a firm's name looked for in firm names only."
+    summary:
+      type: string
+      description: "The count in words, what was searched, and what the count or an empty list does not say. Pass it on with the result."
     total_results:
       type: number
+      description: "All reports that match, not only those returned. Not a count of one firm's recalls: see matched_in."
     returned:
       type: number
     recalls:
       type: array
+      description: "Newest report first. matched_in lists where the words are: recalling_firm, product_description or reason_for_recall."
 data_source: openFDA enforcement reports (U.S. Food and Drug Administration)
 data_source_type: api
 transparency_tag: algorithmic
@@ -122,6 +145,8 @@ output_field_reliability:
   query: guaranteed
   domain: guaranteed
   classification: guaranteed
+  searched: guaranteed
+  summary: guaranteed
   total_results: guaranteed
   returned: guaranteed
   recalls: guaranteed
@@ -139,6 +164,16 @@ limitations:
       FDA has classified it, which commonly takes weeks. A very recent recall will be missing.
     category: freshness
     severity: warning
+  - title: Firm names are matched by words, not by company
+    text: >-
+      A firm's name is searched as given and, in firm names only, without its legal form or a word such
+      as Holding or Group. "&" and "and", initials, apostrophes and accents are tried in several
+      spellings. Recalls filed under another name of the firm or its group are not found, a name written
+      as one word (BioRad) does not find it as two (Bio-Rad), and an unrelated firm that shares the
+      words is counted.
+    category: accuracy
+    severity: warning
+    workaround: Try the shortest telling part of the name, and check recalling_firm and matched_in on each recall.
   - title: Free-text matching, not an ingredient index
     text: >-
       Search matches product descriptions, recall reasons and firm names. Generic ingredient searches
@@ -155,7 +190,8 @@ limitations:
   - title: An empty result is returned as a result
     text: >-
       When openFDA answers that no recall matches, the result is total_results 0 with an empty
-      list, and the call is charged. If openFDA fails or sends a reply without a list of recalls,
+      list, and the call is charged. It means no report in that one domain has the words searched, not
+      that there has been no recall. If openFDA fails or sends a reply without a list of recalls,
       the call fails and is not charged; it never shows as 0 recalls.
     category: accuracy
     severity: info

@@ -191,6 +191,13 @@ export function companyPhrases(company: string): string[] {
   return unique([full, swapped, root]);
 }
 
+/** Whether the text is a legal form and nothing else ("Inc.", "GmbH & Co. KG"): it names no company. */
+export function onlyLegalForm(text: string): boolean {
+  let rest = ` ${flat(text).join("")}`;
+  for (let i = 0; i < 8 && LEGAL_FORM.test(rest); i++) rest = rest.replace(LEGAL_FORM, "").replace(DANGLING, "");
+  return rest.trim() === "";
+}
+
 /** Short and long ways of writing the same ending. */
 const PAIRS = [["corp", "corporation"], ["inc", "incorporated"], ["ltd", "limited"], ["co", "company"]];
 function otherLength(name: string): string {

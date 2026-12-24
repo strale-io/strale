@@ -1,11 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDirectExecutor } from "./index.js";
+import { outcomeFromError } from "../lib/execution-outcome.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
-import { formatFdaDate, buildSearch } from "./fda-safety-search.js";
+import { formatFdaDate, buildSearch, matchedIn, readSearch } from "./fda-safety-search.js";
 
 const exec = getDirectExecutor("fda-safety-search")!;
 
 const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
+const none = () => new Response(JSON.stringify({ error: { code: "NOT_FOUND", message: "No matches found!" } }), { status: 404 });
+/** The search expression openFDA would receive, as clauses. */
+const clauses = (query: string) => decodeURIComponent(buildSearch(readSearch(query), null)).replace(/^\(|\)$/g, "").split("+OR+");
+/** What is searched for in one field, lower-cased. */
+const phrases = (query: string, field: string) =>
+  clauses(query).filter((c) => c.startsWith(`${field}:`)).map((c) => c.slice(field.length + 2, -1).toLowerCase());
 
 describe("fda-safety-search", () => {
   let fetchMock: ReturnType<typeof vi.fn>;
@@ -21,11 +28,11 @@ describe("fda-safety-search", () => {
   // openFDA's boolean operators must survive encoding; percent-encoding the
   // whole expression would break +OR+ and return everything.
   it("encodes each clause but leaves the operators literal", () => {
-    const s = buildSearch("aspirin", null);
+    const s = buildSearch(readSearch("aspirin"), null);
     expect(s).toContain("+OR+");
     expect(s).toContain("product_description%3A%22aspirin%22");
     expect(s.startsWith("(")).toBe(true);
-    const withClass = buildSearch("aspirin", "Class I");
+    const withClass = buildSearch(readSearch("aspirin"), "Class I");
     expect(withClass).toContain("+AND+");
     expect(withClass).toContain("classification%3A%22Class%20I%22");
   });
@@ -87,23 +94,143 @@ describe("fda-safety-search", () => {
   });
 
   it.each([
-    [500, "{}", /openFDA returned HTTP 500/],
-    [429, "{}", /openFDA is rate-limiting requests/],
+    [500, "{}", /^Upstream unavailable: openFDA enforcement reports: HTTP 500/],
+    [429, "{}", /HTTP 429: the shared keyless allowance/],
     // A 404 without openFDA's own no-match code is a missing endpoint, not "no recalls".
-    [404, "<html>Not Found</html>", /openFDA returned 404 for the drug enforcement endpoint/],
+    [404, "<html>Not Found</html>", /^Upstream unavailable: openFDA enforcement reports: HTTP 404/],
   ])("[upstream-failure] fails instead of reporting no recalls on HTTP %s", async (status, body, message) => {
     fetchMock.mockImplementation(async () => new Response(body, { status }));
-    await expect(exec({ query: "aspirin" })).rejects.toThrow(message);
+    const err = await exec({ query: "aspirin" }).catch((e: Error) => e) as Error;
+    expect(err).toBeInstanceOf(UpstreamUnavailableError);
+    expect(err.message).toMatch(message);
+    expect(outcomeFromError(err).fault).toBe("provider");
+  });
+
+  it.each([
+    ["a timeout", new DOMException("The operation was aborted due to timeout", "TimeoutError")],
+    ["a network error", new TypeError("fetch failed")],
+  ])("[upstream-failure] %s is the source's failure", async (_label, failure) => {
+    fetchMock.mockRejectedValue(failure);
+    await expect(exec({ query: "aspirin" })).rejects.toBeInstanceOf(UpstreamUnavailableError);
   });
 
   // "0 recalls" after an error would be the worst answer this tool can give.
   it.each([
     ["an empty object", "{}"], ["an error object", JSON.stringify({ error: { code: "SERVER_ERROR" } })],
     ["an error beside an empty list", JSON.stringify({ error: { code: "SERVER_ERROR" }, results: [] })],
+    ["a list without its count", JSON.stringify({ results: [{ recall_number: "D-1" }] })],
     ["results that are not a list", JSON.stringify({ meta: { results: { total: 0 } }, results: null })],
     ["a page instead of JSON", "<html></html>"], ["null", "null"],
   ])("[upstream-failure] fails instead of reporting no recalls on HTTP 200 with %s", async (_label, body) => {
     fetchMock.mockImplementation(async () => new Response(body, { status: 200 }));
     await expect(exec({ query: "aspirin" })).rejects.toBeInstanceOf(UpstreamUnavailableError);
+  });
+
+  // Counts from openFDA device and drug recalls, 2026-12-24: as typed / by the name on file.
+  it.each([
+    ["Radiometer A/S", "radiometer"],                          // 0 / 51
+    ["Fresenius Medical Care AG & Co. KGaA", "fresenius medical care"], // 0 / 183
+    ["B. Braun SE", "b braun"],                                // 0 / 406
+    ["B. Braun SE", "b.braun"],
+    ["Dexcom, Incorporated", "dexcom"],                        // 0 / 29
+    ["DEXCOM INC", "dexcom"],
+    ["Coloplast A/S", "coloplast"],                            // 1 / 29
+    ["Karl Storz SE & Co. KG", "karl storz"],                  // 4 / 90
+    ["Smith and Nephew", "smith & nephew"],                    // 4 / 317
+    ["SMITH AND NEPHEW INC", "smith & nephew"],
+    ["Dräger", "draeger"],                                     // HTTP 400 / 115
+    ["Dr. Reddy\u2019s Laboratories Ltd.", "dr. reddy's laboratories"], // HTTP 400 / 167
+    ["Dr Reddys", "dr reddy's"],                               // 1 / 186
+    ["Children's Hospital", "childrens hospital"],
+    ["Koninklijke Philips N.V.", "philips"],
+    ["The Kroger Company", "kroger"],
+    ["OOO Medtronic", "medtronic"],
+    ["Philips Group", "philips"],
+    ["Medtronic, Inc., Minneapolis, MN", "medtronic"],
+    ["Merck KGaA, Darmstadt, Germany", "merck"],
+    ["Becton Dickinson & Co. (BD)", "becton dickinson"],
+    ["Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy", "kalman health & wellness"],
+    ["Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy", "essential wellness pharmacy"],
+  ])("finds the firm typed as %s under %s", (typed, onFile) => {
+    expect(phrases(typed, "recalling_firm")).toContain(onFile);
+  });
+
+  it("looks for a shortened firm name among firms only, never in product text or reasons", () => {
+    expect(phrases("Apple Inc.", "recalling_firm")).toContain("apple");
+    expect(phrases("Apple Inc.", "product_description")).toEqual(["apple inc."]);
+    expect(phrases("Apple Inc.", "reason_for_recall")).toEqual(["apple inc."]);
+  });
+
+  it("keeps a name whose rest would fit any firm", () => {
+    for (const [typed, tooWide] of [["food co", "food"], ["The Medicines Company", "medicines"], ["Medical Products Inc", "medical products"]]) {
+      expect(phrases(typed, "recalling_firm")).not.toContain(tooWide);
+    }
+  });
+
+  // "10,000" is one word in openFDA's index: "10 000" would be two.
+  it("leaves product words, numbers and package codes as typed", () => {
+    expect(phrases("Heparin 10,000 USP units", "product_description")).toContain("heparin 10,000 usp units");
+    expect(phrases("72189-213-30", "product_description")).toEqual(["72189-213-30"]);
+    expect(phrases("sodium chloride 0.9%", "product_description")).toEqual(["sodium chloride 0.9%"]);
+    expect(phrases("Tylenol®", "product_description")).toEqual(["tylenol"]);
+    expect(phrases('say "aspirin" \\', "product_description")).toEqual(["say aspirin"]);
+  });
+
+  it("sends openFDA plain ASCII and an expression it can take", () => {
+    const long = "Dr. Reddy's Laboratories, Inc. and B. Braun & Söhne Müller's Tablets Capsules Creams";
+    const sent = buildSearch(readSearch(long), "Class II");
+    expect(decodeURIComponent(sent)).toMatch(/^[ -~]+$/);
+    expect(sent.length).toBeLessThan(4500);
+    expect(phrases(long, "recalling_firm")).toContain("dr. reddy's laboratories");
+  });
+
+  it.each(["Inc.", "GmbH & Co. KG", "Company", "S.A."])("refuses %s, which names nothing, before any call", async (query) => {
+    const err = await exec({ query }).catch((e: Error) => e) as Error;
+    expect(err.message).toMatch(/^'query' must be more than a legal form/);
+    expect(outcomeFromError(err).fault).toBe("caller");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("refuses letters and lengths openFDA cannot search, before any call", async () => {
+    await expect(exec({ query: "日本製薬" })).rejects.toThrow(/^'query' must be written in plain Latin letters/);
+    await expect(exec({ query: "x".repeat(121) })).rejects.toThrow(/^'query' must be at most 120 characters/);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("shows which field holds the words, so a firm's own recalls can be told apart", () => {
+    const searched = readSearch("Apple Inc.");
+    expect(matchedIn({ recalling_firm: "Apple & Eve LLC", product_description: "Apple juice" }, searched)).toEqual(["recalling_firm"]);
+    expect(matchedIn({ recalling_firm: "Snapple Beverage", product_description: "Tea" }, searched)).toEqual([]);
+    expect(matchedIn({ recalling_firm: "Orchard Co", product_description: "Packed for APPLE, INC." }, searched)).toEqual(["product_description"]);
+    expect(matchedIn({ recalling_firm: "Dräger Medical", reason_for_recall: "Draeger notice" }, readSearch("Draeger"))).toEqual(["reason_for_recall"]);
+    expect(matchedIn({}, searched)).toEqual([]);
+  });
+
+  it("[success] names what was searched and what the count can include", async () => {
+    fetchMock.mockResolvedValue(ok({
+      meta: { results: { total: 51 } },
+      results: [{ recalling_firm: "Radiometer Medical ApS", product_description: "ABL90 FLEX analyzer" }],
+    }));
+    const { output } = await exec({ query: "Radiometer A/S", domain: "device", limit: 1 });
+    expect(output.searched).toEqual({ words: "Radiometer A/S", firm_names: ["Radiometer"] });
+    expect((output.recalls as Array<Record<string, unknown>>)[0].matched_in).toEqual(["recalling_firm"]);
+    expect(output.summary).toBe(
+      '51 FDA device enforcement reports match (showing the newest 1). Searched for "Radiometer A/S" in product descriptions, recall ' +
+        'reasons and firm names, and for "Radiometer" in firm names only. Only device reports were searched, not drug or food. The count ' +
+        "is of reports with these words, so it can include other firms and products that share or mention them, and leaves out reports " +
+        "that use another name. matched_in shows where the words are.",
+    );
+    expect(String(fetchMock.mock.calls[0][0])).toContain("&sort=report_date:desc&limit=1");
+  });
+
+  it("[not-found] an empty answer never reads as proof that there was no recall", async () => {
+    fetchMock.mockImplementation(async () => none());
+    const { output } = await exec({ query: "Karl Storz Endoskope", classification: "1" });
+    expect(output.summary).toBe(
+      '0 FDA drug enforcement reports in Class I match. Searched for "Karl Storz Endoskope" in product descriptions, recall reasons and ' +
+        "firm names. Only drug reports were searched, not device or food. This does not show that there has been no recall: the FDA may use " +
+        'another name or spelling, and a recent recall may not be in these reports yet. Fewer words can find more, such as "Storz".',
+    );
+    expect(String(output.summary)).not.toMatch(/\bsafe\b|no recalls/i);
   });
 });
