@@ -2,6 +2,8 @@ Intent: give each account 300 free calls a month, shared by all free tools, then
 
 **Now:** `apps/api/src/lib/account-free-calls.ts` holds the count and the texts. A call to a free tool with a key takes a free call in the same database transaction that records the call. A failed or unbillable call gives it back. When none is left, the call goes through the ordinary paid path if `max_price_cents` covers the price. The count starts when this is live.
 
+**Open question for Petter, before merging:** section 11 of the Terms says material changes, pricing included, are emailed at least 30 days before they take effect. This starts at the deploy. Whether that sentence covers it is a legal question; the pull request puts it to him.
+
 **Switch:** `STRALE_ACCOUNT_FREE_CALL_LIMIT=off` in Railway makes free tools free for every account again, without a release.
 
 **After the deploy, check:**
