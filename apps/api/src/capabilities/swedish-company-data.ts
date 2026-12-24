@@ -1,7 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatSE } from "../lib/vat-derivation.js";
 import { isActiveStatus, statusFromSituation, swedishLegalSituation, swedishProcedures, whenClosed } from "./lib/registry-legal-situation.js";
-import { fetchUnavailable } from "../lib/upstream-result.js";
+import { fetchUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
 
 // Swedish company data via Bolagsverket Värdefulla datamängder API (HVD).
 // OAuth2 client_credentials, scope `vardefulla-datamangder:read`.
@@ -37,15 +37,25 @@ let tokenCache: CachedToken | null = null;
 
 /**
  * Bolagsverket's firewall refuses a request with HTTP 200 and an HTML "Request
- * Rejected" page (seen 2026-12-22 to 2026-12-24 at the token step), so `r.ok`
- * does not mean the body is JSON. Say the source is unavailable instead of
- * showing the buyer a JSON parser message.
+ * Rejected" page (seen 2026-12-22 to 2026-12-24 at the token step), so neither
+ * `r.ok` nor a 400 means the body is JSON. Say the source is unavailable instead
+ * of showing the buyer a parser message or blaming their number. Nothing from
+ * the body goes into the error, not even as its cause: a parser error quotes it.
  */
 async function readAnswer<T>(r: Response, source: string): Promise<T> {
+  let text: string;
   try {
-    return (await r.json()) as T;
+    text = await r.text();
   } catch (err) {
     throw fetchUnavailable(source, err);
+  }
+  const refuse = (detail: string) =>
+    new UpstreamUnavailableError(source, detail, { code: "unparseable", retryable: false });
+  if (text.trimStart().startsWith("<")) throw refuse("answered with a web page instead of data.");
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw refuse("the response did not parse.");
   }
 }
 
@@ -224,9 +234,9 @@ async function fetchOrganisation(orgnr10: string): Promise<Organisation> {
     signal: AbortSignal.timeout(15_000),
   });
   if (r.status === 400) {
-    const body = (await r.json().catch(() => ({}))) as { detail?: string };
+    const body = await readAnswer<{ detail?: string } | null>(r, "Bolagsverket company register");
     throw new Error(
-      body.detail ?? `Bolagsverket rejected org number ${orgnr10} as invalid.`,
+      body?.detail ?? `Bolagsverket rejected org number ${orgnr10} as invalid.`,
     );
   }
   if (r.status === 404) {

@@ -32,9 +32,18 @@ const failure = async (): Promise<Error> => {
   throw new Error("expected the lookup to fail");
 };
 
-function expectUnbilledOutage(err: Error, source: string) {
+const WEB_PAGE = "answered with a web page instead of data.";
+const register = (answer: () => Response) =>
+  vi.stubGlobal("fetch", vi.fn(async (url: unknown) =>
+    String(url).includes("/token") ? Response.json({ access_token: "test", expires_in: 3600 }) : answer()));
+
+function expectUnbilledOutage(err: Error, source: string, detail = WEB_PAGE) {
   expect(err).toBeInstanceOf(UpstreamUnavailableError);
-  expect(err.message).toBe(`Upstream unavailable: ${source}: the response did not parse.`);
+  expect(err.message).toBe(`Upstream unavailable: ${source}: ${detail}`);
+  // These words would file the outage as the caller's fault.
+  expect(err.message).not.toMatch(/not found|invalid|missing|required/i);
+  // Nothing from the body reaches the error, its cause included.
+  expect(err.cause).toBeUndefined();
   // A refusal page will not change on an immediate second try.
   expect(outcomeFromError(err)).toMatchObject({ billable: false, retryable: false });
   // The correctness check reads the stored, sanitized reason.
@@ -55,9 +64,28 @@ describe("swedish-company-data when Bolagsverket answers 200 with a refusal page
   });
 
   it("reports the source unavailable at the register step", async () => {
-    vi.stubGlobal("fetch", vi.fn(async (url: unknown) =>
-      String(url).includes("/token") ? Response.json({ access_token: "test", expires_in: 3600 }) : rejected()));
+    register(rejected);
     expectUnbilledOutage(await failure(), "Bolagsverket company register");
+  });
+
+  it("does not call the number invalid when a refusal page comes with HTTP 400", async () => {
+    register(() => new Response(REJECTED, { status: 400, headers: { "content-type": "text/html" } }));
+    expectUnbilledOutage(await failure(), "Bolagsverket company register");
+  });
+
+  it.each([["cut-off JSON", '{"organisationer": [{'], ["an empty body", ""]])("says %s did not parse", async (_what, body) => {
+    register(() => new Response(body, { status: 200 }));
+    expectUnbilledOutage(await failure(), "Bolagsverket company register", "the response did not parse.");
+  });
+
+  it.each([
+    [{ detail: "Identitetsbeteckning har fel format." }, "Identitetsbeteckning har fel format."],
+    [{}, "Bolagsverket rejected org number 5567037485 as invalid."],
+  ])("still passes on the register's own HTTP 400 answer", async (body, message) => {
+    register(() => Response.json(body, { status: 400 }));
+    const err = await failure();
+    expect(err).not.toBeInstanceOf(UpstreamUnavailableError);
+    expect(err.message).toBe(message);
   });
 
   it("still says a company does not exist when the register says so", async () => {

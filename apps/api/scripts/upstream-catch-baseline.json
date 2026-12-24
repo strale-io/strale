@@ -662,12 +662,6 @@
       "line": 21
     },
     {
-      "file": "apps/api/src/capabilities/swedish-company-data.ts",
-      "fingerprint": "0754652176d685a019b6ab2d9fe421d169478d1379463b04d1db894e69bffc9f",
-      "count": 1,
-      "line": 207
-    },
-    {
       "file": "apps/api/src/capabilities/ted-procurement.ts",
       "fingerprint": "2e43d1426e2f4b75d5668b45138ce76ace7d019eac398e0b14a7b1ef12ddd5f8",
       "count": 1,
