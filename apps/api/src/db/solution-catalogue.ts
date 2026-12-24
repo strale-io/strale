@@ -1811,7 +1811,7 @@ export const SOLUTIONS: SolutionDef[] = [
       type: "object",
       properties: {
         url: { type: "string", description: "URL of the invoice image or PDF to extract" },
-        target_currency: { type: "string", description: "Convert amounts to this currency (optional)" },
+        target_currency: { type: "string", default: "EUR", description: "Convert the total to this currency (3-letter code). Optional; EUR when left out." },
       },
       required: ["url"],
     },
@@ -3093,6 +3093,413 @@ export const SOLUTIONS: SolutionDef[] = [
         parallelGroup: 1,
         inputMap: { url: "$input.url" },
       },
+    ],
+  },
+  // These seven bundles were sold for months from database rows alone and came into the
+  // repository on 2026-12-24 (block 0196), read from the public API, which does not show
+  // maintenance_level: that field is the usual value for the family, not a copy.
+  // Block 0196 repaired the first three and invoice-verify-sg; the others are as they were sold.
+  {
+    slug: "repo-health-check",
+    name: "Repo Health Check",
+    marketingName: "Repo Health Check",
+    description:
+      "Check a public GitHub repository: activity and maintenance analysis, known vulnerabilities in the dependencies its root package.json or requirements.txt declares, license compatibility with your use, and a scan of its README for leaked secrets.",
+    longDescription:
+      "Four checks on a public GitHub repository: (1) Repository analysis: stars, forks, open issues, recent commits, contributors and documentation, with an AI-written maintenance assessment. (2) Dependency audit: known vulnerabilities (OSV.dev), outdated and deprecated packages among the first 50 dependencies declared in the root package.json, or in the root requirements.txt when there is no package.json or it declares none; skipped when neither declares any. (3) License check: whether the license GitHub reports for the repository fits your use case. (4) Secret scan of the README text only; the rest of the code is not scanned.",
+    agentDescription:
+      "repo health check, GitHub repository audit, dependency scan, is this repo maintained, known vulnerabilities in a repo's dependencies, open source risk assessment",
+    category: "security",
+    priceCents: 22,
+    componentSumCents: 17,
+    valueTier: "data-lookup",
+    maintenanceLevel: "low",
+    geography: "global",
+    targetAudience:
+      "Developers evaluating open-source dependencies, security teams, coding agents assessing packages",
+    transparencyTag: null,
+    extendsWith: ["npm-package-info", "cve-lookup"],
+    inputSchema: {
+      type: "object",
+      required: ["repo"],
+      properties: {
+        repo: {
+          type: "string",
+          description: "Public GitHub repository, as owner/name (e.g. 'facebook/react') or its github.com URL",
+        },
+        use_case: {
+          enum: ["commercial", "open-source", "saas", "internal"],
+          type: "string",
+          description: "How you'll use this dependency (for license check)",
+        },
+      },
+    },
+    exampleInput: { repo: "expressjs/express", use_case: "commercial" },
+    exampleOutput: {
+      "github-repo-analyze": {
+        repo: "expressjs/express",
+        stars: 65000,
+        license: "MIT",
+        activity_level: "active",
+        maintenance_health_score: 85,
+        files: { readme: "read", package_json: "read", requirements_txt: "not_checked" },
+      },
+      "dependency-audit": {
+        ecosystem: "npm",
+        outdated_count: 3,
+        vulnerable_count: 0,
+        declared_dependencies: 44,
+        audited_dependencies: 44,
+      },
+      "license-compatibility-check": { compatible: true, use_case: "commercial", conflicts: [] },
+      "secret-scan": { clean: true, total_findings: 0 },
+    },
+    steps: [
+      { capabilitySlug: "github-repo-analyze", stepOrder: 1, canParallel: false, parallelGroup: null, inputMap: { url: "$input.repo", include_files: "true" } },
+      { capabilitySlug: "dependency-audit", stepOrder: 2, canParallel: true, parallelGroup: 1, inputMap: { package_json: "$steps[0].package_json", requirements_txt: "$steps[0].requirements_txt" } },
+      { capabilitySlug: "license-compatibility-check", stepOrder: 3, canParallel: true, parallelGroup: 1, inputMap: { licenses: "$steps[0].licenses", use_case: "$input.use_case" } },
+      { capabilitySlug: "secret-scan", stepOrder: 4, canParallel: true, parallelGroup: 1, inputMap: { text: "$steps[0].readme" } },
+    ],
+  },
+  {
+    slug: "pre-merge-check",
+    name: "Pre-Merge Check",
+    marketingName: "Pre-Merge Check",
+    description:
+      "Checks on a pull request before merge: an AI review of the diff for bugs and security issues and a secret scan of the diff. When you send the files, also a dependency vulnerability check, a license compatibility check and a GitHub Actions workflow security audit.",
+    longDescription:
+      "Up to five checks on a change before merge. Always, from the diff: (1) an AI review that flags bugs, security issues, missing error handling, test gaps and hardcoded values, with an approval recommendation; (2) a secret scan for leaked API keys, tokens and credentials. Only when you send the input it needs: (3) package_json or requirements_txt: known vulnerabilities, outdated and deprecated packages among the first 50 declared dependencies; (4) licenses: whether they are compatible with each other and with your use case; (5) workflow_yaml: unpinned actions, overly broad permissions, secret exposure and dangerous triggers like pull_request_target. A check whose input is missing is skipped, and the answer says so.",
+    agentDescription:
+      "pre-merge check, PR review, code review, CI/CD check, merge safety, diff analysis, secret scan, dependency audit, license check, automated code review",
+    category: "security",
+    priceCents: 32,
+    componentSumCents: 25,
+    valueTier: "data-lookup",
+    maintenanceLevel: "low",
+    geography: "global",
+    targetAudience: "Developers using coding agents, CI/CD pipelines, teams wanting automated merge gates",
+    transparencyTag: "ai_generated",
+    extendsWith: ["code-review", "test-case-generate"],
+    inputSchema: {
+      type: "object",
+      required: ["diff"],
+      properties: {
+        diff: { type: "string", description: "Unified diff text (output of `git diff`)" },
+        context: { type: "string", description: "Optional project context (e.g. 'TypeScript API, Hono framework')" },
+        package_json: { type: "string", description: "Optional contents of package.json, for the dependency audit" },
+        requirements_txt: {
+          type: "string",
+          description: "Optional contents of requirements.txt, for the dependency audit; not used when package_json is sent",
+        },
+        licenses: {
+          type: "array",
+          items: { type: "string" },
+          description: "Optional SPDX identifiers of the licenses to check (e.g. ['MIT', 'Apache-2.0'])",
+        },
+        use_case: {
+          type: "string",
+          enum: ["commercial", "open-source", "saas", "internal"],
+          description: "How the software will be used; read only together with licenses",
+        },
+        workflow_yaml: { type: "string", description: "Optional GitHub Actions workflow YAML for supply chain security audit" },
+      },
+    },
+    exampleInput: {
+      diff: "diff --git a/src/app.ts b/src/app.ts\n--- a/src/app.ts\n+++ b/src/app.ts\n@@ -10,6 +10,9 @@\n app.get(\"/health\", (c) => c.json({ ok: true }));\n+app.get(\"/admin/users\", (c) => {\n+  const users = db.query(\"SELECT * FROM users\");\n+  return c.json(users);\n+});",
+      package_json: "{\"name\":\"my-api\",\"dependencies\":{\"express\":\"4.18.2\"}}",
+      licenses: ["MIT", "Apache-2.0"],
+      use_case: "commercial",
+      workflow_yaml: "name: ci\non: pull_request\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm test\n",
+    },
+    exampleOutput: {
+      "diff-review": {
+        risk_level: "high",
+        issues: [{ category: "security", severity: "high", description: "Unauthenticated admin endpoint" }],
+        approval_recommendation: "request_changes",
+      },
+      "secret-scan": { clean: true, total_findings: 0 },
+      "dependency-audit": { ecosystem: "npm", total_dependencies: 1, vulnerable_count: 1, outdated_count: 1 },
+      "license-compatibility-check": { compatible: true, use_case: "commercial", conflicts: [] },
+      "workflow-security-audit": { risk_level: "medium", findings_count: 2 },
+    },
+    steps: [
+      { capabilitySlug: "diff-review", stepOrder: 1, canParallel: true, parallelGroup: 1, inputMap: { diff: "$input.diff", context: "$input.context" } },
+      { capabilitySlug: "secret-scan", stepOrder: 2, canParallel: true, parallelGroup: 1, inputMap: { text: "$input.diff" } },
+      { capabilitySlug: "dependency-audit", stepOrder: 3, canParallel: true, parallelGroup: 1, inputMap: { package_json: "$input.package_json", requirements_txt: "$input.requirements_txt" } },
+      { capabilitySlug: "license-compatibility-check", stepOrder: 4, canParallel: true, parallelGroup: 1, inputMap: { licenses: "$input.licenses", use_case: "$input.use_case" } },
+      { capabilitySlug: "workflow-security-audit", stepOrder: 5, canParallel: true, parallelGroup: 1, inputMap: { workflow: "$input.workflow_yaml" } },
+    ],
+  },
+  {
+    slug: "api-quality-check",
+    name: "API Quality Check",
+    marketingName: "API Quality Check",
+    description:
+      "Check an OpenAPI spec for missing required parts, write documentation for it with AI and, when you describe an endpoint, write test cases for that endpoint.",
+    longDescription:
+      "Up to three checks on an OpenAPI specification: (1) Validation: the version, info, title and paths fields must be there, with a warning for each operation without responses, operationId or summary and for a missing servers list. (2) Documentation written by AI from the first 10,000 characters of the spec. (3) Test cases written by AI for the endpoint you describe in endpoint_description (first 4,000 characters): the happy path, edge cases, boundaries and errors; skipped when you send no description.",
+    agentDescription:
+      "API quality check, OpenAPI validation, API documentation, API test cases for an endpoint, swagger validate, API spec review",
+    category: "security",
+    priceCents: 50,
+    componentSumCents: 40,
+    valueTier: "data-lookup",
+    maintenanceLevel: "low",
+    geography: "global",
+    targetAudience: "API developers, platform teams, developer experience engineers",
+    transparencyTag: "ai_generated",
+    extendsWith: ["api-mock-response"],
+    inputSchema: {
+      type: "object",
+      required: ["spec"],
+      properties: {
+        spec: { type: "string", description: "OpenAPI spec as a JSON string" },
+        endpoint_description: {
+          type: "string",
+          description: "Optional. One endpoint to write test cases for, in plain words or as its signature (e.g. 'GET /users?limit={1-100} returns a list of users, 400 when limit is out of range')",
+        },
+      },
+    },
+    exampleInput: {
+      spec: "{\"openapi\":\"3.0.0\",\"info\":{\"title\":\"My API\",\"version\":\"1.0\"},\"paths\":{\"/users\":{\"get\":{\"summary\":\"List users\"}}}}",
+      endpoint_description: "GET /users?limit={1-100} returns a list of users, 400 when limit is out of range",
+    },
+    exampleOutput: {
+      "openapi-validate": { valid: true, errors: [], warning_count: 3, endpoint_count: 1 },
+      "api-docs-generate": { markdown: "# My API ...", total_endpoints: 1 },
+      "test-case-generate": { total_cases: 4, test_cases: [{ name: "limit below the minimum", category: "boundary" }] },
+    },
+    steps: [
+      { capabilitySlug: "openapi-validate", stepOrder: 1, canParallel: true, parallelGroup: 1, inputMap: { spec: "$input.spec" } },
+      { capabilitySlug: "api-docs-generate", stepOrder: 2, canParallel: true, parallelGroup: 1, inputMap: { openapi_spec: "$input.spec" } },
+      { capabilitySlug: "test-case-generate", stepOrder: 3, canParallel: true, parallelGroup: 1, inputMap: { function_description: "$input.endpoint_description" } },
+    ],
+  },
+  {
+    slug: "domain-security-check",
+    name: "Domain Security Check",
+    marketingName: "Domain Security Check",
+    description:
+      "Full domain security assessment: WHOIS registration, DNS configuration, SSL certificate health, HTTP security headers, reputation scoring, and technology stack detection. One call answers 'is this domain trustworthy?'",
+    longDescription:
+      "Combines six independent checks into a single domain trust verdict. WHOIS reveals registration age and registrar. DNS lookup confirms proper resolution and mail server setup. SSL check validates certificate chain and expiry. HTTP security headers audit catches missing CSP, HSTS, and X-Frame-Options. Domain reputation aggregates blacklist and abuse signals. Tech stack detection identifies the server software and frameworks. Together they answer whether a domain is legitimate, well-maintained, and safe to interact with.",
+    agentDescription:
+      "domain security check, is this domain trustworthy, domain trust, domain reputation, SSL check, DNS check, WHOIS lookup, website security, domain verification",
+    category: "security-risk",
+    priceCents: 30,
+    componentSumCents: 24,
+    valueTier: "data-lookup",
+    maintenanceLevel: "low",
+    geography: "global",
+    targetAudience: "Security teams, anti-fraud agents, vendor assessment, phishing detection, brand protection",
+    transparencyTag: null,
+    extendsWith: ["company-enrich"],
+    inputSchema: {
+      type: "object",
+      required: ["domain"],
+      properties: { domain: { type: "string", description: "Domain name to check (e.g. example.com)" } },
+    },
+    exampleInput: { domain: "strale.dev" },
+    exampleOutput: {
+      dns: { has_mx: true, a_records: ["1.2.3.4"] },
+      ssl: { valid: true, issuer: "Let's Encrypt", days_remaining: 82 },
+      whois: { registrar: "Namecheap", created_date: "2026-01-15" },
+      headers: { has_csp: true, has_hsts: true },
+      reputation: { risk_score: "low" },
+      tech_stack: { server: "Cloudflare" },
+    },
+    steps: [
+      { capabilitySlug: "whois-lookup", stepOrder: 1, canParallel: true, parallelGroup: 1, inputMap: { domain: "$input.domain" } },
+      { capabilitySlug: "dns-lookup", stepOrder: 2, canParallel: true, parallelGroup: 1, inputMap: { domain: "$input.domain" } },
+      { capabilitySlug: "ssl-check", stepOrder: 3, canParallel: true, parallelGroup: 1, inputMap: { domain: "$input.domain" } },
+      { capabilitySlug: "header-security-check", stepOrder: 4, canParallel: true, parallelGroup: 1, inputMap: { url: "$input.domain" } },
+      { capabilitySlug: "domain-reputation", stepOrder: 5, canParallel: true, parallelGroup: 1, inputMap: { domain: "$input.domain" } },
+      { capabilitySlug: "tech-stack-detect", stepOrder: 6, canParallel: true, parallelGroup: 1, inputMap: { url: "$input.domain" } },
+    ],
+  },
+  // Singapore is written out here and not generated: COUNTRIES in kyb-solution-builders.ts
+  // dropped it on 2026-04-21 (DEC-20260421-I), but the three bundles are on sale.
+  {
+    slug: "invoice-verify-sg",
+    name: "Invoice Verify — Singapore",
+    marketingName: "Invoice Verify — Singapore",
+    description:
+      "Fraud detection for invoices from Singaporean companies. Verifies the invoicing company exists, validates payment details (IBAN, BIC), screens for sanctions and adverse media, analyzes sender domain trustworthiness, and produces a plain-language fraud assessment.",
+    longDescription:
+      "Performs 11 automated checks for invoices from Singaporean companies: company registry verification, IBAN and BIC validation, sanctions screening, adverse media search, invoice format validation, domain reputation, WHOIS, email validation, DNS check, and redirect tracing. Returns a dual-output response with structured checks and a human-readable fraud assessment.",
+    agentDescription:
+      "verify singapore invoice, invoice fraud check sg, is this singapore invoice legitimate, validate singapore payment, sg invoice verification",
+    category: "compliance-verification",
+    priceCents: 277,
+    componentSumCents: 158,
+    valueTier: "compliance",
+    maintenanceLevel: "low",
+    geography: "us-global",
+    targetAudience: "Finance teams, AP automation, and AI agents reviewing incoming invoices",
+    transparencyTag: "mixed",
+    extendsWith: [],
+    inputSchema: {
+      type: "object",
+      properties: {
+        bic: { type: "string", description: "BIC/SWIFT code from the invoice" },
+        iban: { type: "string", description: "IBAN from the invoice payment details" },
+        sender_url: { type: "string", description: "URL from the invoice for redirect tracing" },
+        vat_number: { type: "string", description: "VAT number from the invoice" },
+        company_name: { type: "string", description: "Singapore company name or UEN" },
+        invoice_data: { type: "object", description: "Structured invoice data for validation" },
+        sender_email: { type: "string", description: "Email address of the invoice sender" },
+        sender_domain: { type: "string", description: "Domain of the invoice sender" },
+        domain: { type: "string", description: "Company website domain (e.g., example.com)" },
+        contact_name: { type: "string", description: "Name of contact person for PEP screening" },
+        contact_email: { type: "string", description: "Contact email for validation" },
+        invoice_number: { type: "string", description: "Invoice number" },
+      },
+      required: ["company_name"],
+    },
+    exampleInput: {
+      bic: "ESSESESS",
+      iban: "SE4550000000058398257466",
+      company_name: "DBS Group",
+      sender_domain: "example.com",
+    },
+    exampleOutput: {
+      checks: { iban_valid: true, company_exists: true, sanctions_clear: true },
+      narrative: { summary: "All automated checks passed.", risk_level: "none" },
+      disclaimer: {
+        text: "This report is based on automated checks against public registries and screening databases. It does not constitute legal advice, compliance advice, or a risk decision.",
+        limitations: [
+          "OpenSanctions data may not include all global sanctions lists",
+          "AI-generated assessments may contain errors",
+          "Registry data may have filing lag of days to weeks",
+        ],
+        not_a_substitute_for: ["Legal advice from a qualified attorney", "Compliance officer review", "Direct registry verification", "Ongoing monitoring"],
+      },
+    },
+    steps: [
+      { capabilitySlug: "singapore-company-data", stepOrder: 1, canParallel: false, parallelGroup: null, inputMap: { company_name: "$input.company_name" } },
+      { capabilitySlug: "iban-validate", stepOrder: 2, canParallel: true, parallelGroup: 1, inputMap: { iban: "$input.iban" } },
+      { capabilitySlug: "bank-bic-lookup", stepOrder: 3, canParallel: true, parallelGroup: 1, inputMap: { bic: "$input.bic" } },
+      { capabilitySlug: "sanctions-check", stepOrder: 4, canParallel: true, parallelGroup: 2, inputMap: { name: "$steps[0].company_name" } },
+      { capabilitySlug: "adverse-media-check", stepOrder: 5, canParallel: true, parallelGroup: 2, inputMap: { entity_name: "$steps[0].company_name" } },
+      { capabilitySlug: "invoice-validate", stepOrder: 6, canParallel: true, parallelGroup: 2, inputMap: { invoice: "$input.invoice_data" } },
+      { capabilitySlug: "domain-reputation", stepOrder: 7, canParallel: true, parallelGroup: 3, inputMap: { domain: "$input.sender_domain" } },
+      { capabilitySlug: "whois-lookup", stepOrder: 8, canParallel: true, parallelGroup: 3, inputMap: { domain: "$input.sender_domain" } },
+      { capabilitySlug: "email-validate", stepOrder: 9, canParallel: true, parallelGroup: 3, inputMap: { email: "$input.sender_email" } },
+      { capabilitySlug: "dns-lookup", stepOrder: 10, canParallel: true, parallelGroup: 3, inputMap: { domain: "$input.sender_domain" } },
+      { capabilitySlug: "redirect-trace", stepOrder: 11, canParallel: true, parallelGroup: 3, inputMap: { url: "$input.sender_url" } },
+      { capabilitySlug: "risk-narrative-generate", stepOrder: 12, canParallel: false, parallelGroup: null, inputMap: { context: "invoice_fraud", check_results: "$all_results" } },
+    ],
+  },
+  {
+    slug: "kyb-essentials-sg",
+    name: "KYB Essentials — Singapore",
+    marketingName: "KYB Essentials — Singapore",
+    description:
+      "Quick verification of a Singaporean company. Confirms the company exists in the official registry, screens against international sanctions lists, and checks LEI status.",
+    longDescription:
+      "Performs 3 automated checks for Singaporean companies: official registry lookup via singapore-company-data, sanctions screening against OFAC/EU/UN lists, and LEI (Legal Entity Identifier) lookup. Returns structured check results with a disclaimer.",
+    agentDescription:
+      "verify singapore company, kyb sg, check singapore business, sg company verification, onboard singapore customer",
+    category: "compliance-verification",
+    priceCents: 147,
+    componentSumCents: 105,
+    valueTier: "verification",
+    maintenanceLevel: "very-low",
+    geography: "us-global",
+    targetAudience: "Developers building onboarding flows, KYB checks, or compliance automation",
+    transparencyTag: "mixed",
+    extendsWith: [],
+    inputSchema: {
+      type: "object",
+      properties: {
+        company_name: { type: "string", description: "Singapore company name or UEN" },
+        vat_number: { type: "string", description: "Not used: this bundle has no VAT check." },
+        domain: { type: "string", description: "Company website domain (e.g., example.com)" },
+        contact_name: { type: "string", description: "Name of contact person for PEP screening" },
+        contact_email: { type: "string", description: "Contact email for validation" },
+      },
+      required: ["company_name"],
+    },
+    exampleInput: { company_name: "DBS Group" },
+    exampleOutput: {
+      checks: { lei_found: false, company_exists: true, sanctions_clear: true },
+      disclaimer: {
+        text: "This report is based on automated checks against public registries and screening databases. It does not constitute legal advice, compliance advice, or a risk decision.",
+        limitations: [
+          "OpenSanctions data may not include all global sanctions lists",
+          "AI-generated assessments may contain errors",
+          "Registry data may have filing lag of days to weeks",
+        ],
+        not_a_substitute_for: ["Legal advice from a qualified attorney", "Compliance officer review", "Direct registry verification", "Ongoing monitoring"],
+      },
+    },
+    steps: [
+      { capabilitySlug: "singapore-company-data", stepOrder: 1, canParallel: false, parallelGroup: null, inputMap: { company_name: "$input.company_name" } },
+      { capabilitySlug: "sanctions-check", stepOrder: 2, canParallel: true, parallelGroup: 1, inputMap: { name: "$steps[0].company_name" } },
+      { capabilitySlug: "lei-lookup", stepOrder: 3, canParallel: true, parallelGroup: 1, inputMap: { company_name: "$steps[0].company_name" } },
+    ],
+  },
+  {
+    slug: "kyb-complete-sg",
+    name: "KYB Complete — Singapore",
+    marketingName: "KYB Complete — Singapore",
+    description:
+      "Comprehensive verification of a Singaporean company. Full compliance check including registry verification, sanctions screening, PEP screening of a contact person you name, adverse media search, digital presence analysis, and a plain-language risk narrative.",
+    longDescription:
+      "Performs 10 automated checks for Singaporean companies: official registry lookup, LEI check, sanctions screening, PEP screening of a contact person you name, adverse media search, domain reputation, WHOIS, SSL, DNS, and email validation. Produces a dual-output response with structured checks and a human-readable risk narrative.",
+    agentDescription:
+      "comprehensive singapore company check, full kyb sg, deep singapore verification, compliance check sg, due diligence singapore",
+    category: "compliance-verification",
+    priceCents: 270,
+    componentSumCents: 154,
+    valueTier: "compliance",
+    maintenanceLevel: "low",
+    geography: "us-global",
+    targetAudience: "Compliance teams, fintech platforms, and AI agents performing KYB due diligence",
+    transparencyTag: "mixed",
+    extendsWith: [],
+    inputSchema: {
+      type: "object",
+      properties: {
+        domain: { type: "string", description: "Company website domain (e.g., example.com)" },
+        company_name: { type: "string", description: "Singapore company name or UEN" },
+        contact_name: { type: "string", description: "Name of contact person for PEP screening" },
+        contact_email: { type: "string", description: "Contact email for validation" },
+        vat_number: { type: "string", description: "Not used: this bundle has no VAT check." },
+      },
+      required: ["company_name"],
+    },
+    exampleInput: {
+      domain: "example.com",
+      company_name: "DBS Group",
+      contact_name: "John Doe",
+      contact_email: "john@example.com",
+    },
+    exampleOutput: {
+      checks: { pep_clear: true, company_exists: true, sanctions_clear: true, adverse_media_clear: true },
+      narrative: { summary: "No risk indicators found in the sources consulted.", risk_level: "low" },
+      disclaimer: {
+        text: "This report is based on automated checks against public registries and screening databases. It does not constitute legal advice, compliance advice, or a risk decision.",
+        limitations: [
+          "OpenSanctions data may not include all global sanctions lists",
+          "AI-generated assessments may contain errors",
+          "Registry data may have filing lag of days to weeks",
+        ],
+        not_a_substitute_for: ["Legal advice from a qualified attorney", "Compliance officer review", "Direct registry verification", "Ongoing monitoring"],
+      },
+    },
+    steps: [
+      { capabilitySlug: "singapore-company-data", stepOrder: 1, canParallel: false, parallelGroup: null, inputMap: { company_name: "$input.company_name" } },
+      { capabilitySlug: "lei-lookup", stepOrder: 2, canParallel: true, parallelGroup: 1, inputMap: { company_name: "$steps[0].company_name" } },
+      { capabilitySlug: "sanctions-check", stepOrder: 3, canParallel: true, parallelGroup: 2, inputMap: { name: "$steps[0].company_name" } },
+      { capabilitySlug: "pep-check", stepOrder: 4, canParallel: true, parallelGroup: 2, inputMap: { name: "$input.contact_name" } },
+      { capabilitySlug: "adverse-media-check", stepOrder: 5, canParallel: true, parallelGroup: 2, inputMap: { entity_name: "$steps[0].company_name" } },
+      { capabilitySlug: "domain-reputation", stepOrder: 6, canParallel: true, parallelGroup: 3, inputMap: { domain: "$input.domain" } },
+      { capabilitySlug: "whois-lookup", stepOrder: 7, canParallel: true, parallelGroup: 3, inputMap: { domain: "$input.domain" } },
+      { capabilitySlug: "ssl-check", stepOrder: 8, canParallel: true, parallelGroup: 3, inputMap: { domain: "$input.domain" } },
+      { capabilitySlug: "dns-lookup", stepOrder: 9, canParallel: true, parallelGroup: 3, inputMap: { domain: "$input.domain" } },
+      { capabilitySlug: "email-validate", stepOrder: 10, canParallel: true, parallelGroup: 3, inputMap: { email: "$input.contact_email" } },
+      { capabilitySlug: "risk-narrative-generate", stepOrder: 11, canParallel: false, parallelGroup: null, inputMap: { context: "kyb", check_results: "$all_results" } },
     ],
   },
 ];

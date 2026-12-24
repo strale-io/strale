@@ -28,23 +28,14 @@ export const PAGES_DYNAMIC_LIMIT = 100;
  */
 const MAX_OFF_SALE_RULES = 1000;
 
-/**
- * Bundles that exist only as database rows, with no definition in the repository. The live build
- * prints a warning for any bundle on sale that is neither here nor defined in apps/api/src/db.
- */
-export const DATABASE_ONLY_BUNDLES = [
-  "pre-merge-check", "domain-security-check", "repo-health-check", "api-quality-check",
-  "kyb-essentials-sg", "kyb-complete-sg", "invoice-verify-sg",
-];
-
 /** Every tool with a page source: one manifest file per slug. */
 export function knownTools(root: string): string[] {
   return readdirSync(resolve(root, "manifests")).filter((f) => f.endsWith(".yaml")).map((f) => f.slice(0, -".yaml".length)).sort();
 }
 
-/** Every bundle the API defines, on sale or not. */
+/** Every bundle the API defines, on sale or not. The live build warns about one on sale without a definition. */
 export function knownBundles(): string[] {
-  return [...new Set([...SOLUTIONS, ...buildAllKybSolutions()].map((s) => s.slug).concat(DATABASE_ONLY_BUNDLES))].sort();
+  return [...new Set([...SOLUTIONS, ...buildAllKybSolutions()].map((s) => s.slug))].sort();
 }
 
 /** One 302 per known slug that is not on sale, skipping any address an existing rule already answers. */
