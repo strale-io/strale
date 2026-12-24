@@ -113,8 +113,9 @@ console.log(preview.price_cents);
 
 ### Solutions (multi-step bundles)
 
-The SDKs run single capabilities. Run a bundled solution over HTTP; its
-`GET /v1/solutions/{slug}` lists its price and inputs.
+The SDKs have no method of their own for bundled solutions. Run one over HTTP;
+its `GET /v1/solutions/{slug}` lists its price and inputs. With an API key,
+`POST /v1/do` runs one too when `capability_slug` is its exact slug.
 
 ```bash
 curl -X POST https://api.strale.io/v1/solutions/kyb-essentials-se/execute \

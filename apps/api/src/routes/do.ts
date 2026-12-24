@@ -37,6 +37,7 @@ import { doTimeoutSeconds, X402_VERIFY_TIMEOUT_MS } from "../lib/do/timeout.js";
 import { replaySyncRequest } from "../lib/do/idempotency.js";
 import { envelopeKeysIn } from "../lib/do/envelope-keys.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
+import { runBundle } from "./solution-execute.js";
 
 // F-0-009 Stage 2: integrity hashing moved to jobs/integrity-hash-retry.ts.
 
@@ -105,6 +106,18 @@ async function anonymousPaidRefusal(
   );
 }
 
+/** The answer when a bundle's slug comes from a caller this route does not run it for. */
+export function bundleSlugRefusal(slug: string) {
+  return apiError(
+    "invalid_request",
+    `'${slug}' is a solution (a bundle of checks), not a single capability. POST /v1/do runs capabilities only.`,
+    {
+      solution_slug: slug,
+      fix: `Run it with POST /v1/solutions/${slug}/execute. GET /v1/solutions/${slug} lists its price and inputs.`,
+    },
+  );
+}
+
 /**
  * The answer for a `capability_slug` that names no capability this route
  * serves, or null when the slug is a live capability and the caller's usual
@@ -117,12 +130,13 @@ async function anonymousPaidRefusal(
  * Inactive and hidden capabilities get the same 404 as a slug that never
  * existed, and suggestions come only from active, visible, servable slugs, so
  * nothing withdrawn or internal is revealed. A live solution slug is named as
- * one and pointed at the route that runs it.
+ * one and pointed at the route that runs it. A caller with an API key never
+ * gets that answer: the handler runs the bundle instead.
  */
 async function unknownSlugAnswer(
   db: ReturnType<typeof getDb>,
   slug: string,
-): Promise<{ status: 400 | 404; body: ReturnType<typeof apiError> } | null> {
+): Promise<{ status: 400 | 404; bundle?: true; body: ReturnType<typeof apiError> } | null> {
   const [cap] = await db
     .select({ isActive: capabilities.isActive, visible: capabilities.visible })
     .from(capabilities)
@@ -136,17 +150,7 @@ async function unknownSlugAnswer(
     .where(and(eq(solutions.slug, slug), eq(solutions.isActive, true)))
     .limit(1);
   if (solution) {
-    return {
-      status: 400,
-      body: apiError(
-        "invalid_request",
-        `'${slug}' is a solution (a bundle of checks), not a single capability. POST /v1/do runs capabilities only.`,
-        {
-          solution_slug: slug,
-          fix: `Run it with POST /v1/solutions/${slug}/execute. GET /v1/solutions/${slug} lists its price and inputs.`,
-        },
-      ),
-    };
+    return { status: 400, bundle: true, body: bundleSlugRefusal(slug) };
   }
 
   const live = await db
@@ -527,6 +531,14 @@ doRoute.post(
       );
     }
 
+    // A named slug that is no capability we serve. With an API key a bundle's
+    // exact slug runs that bundle, by the solutions route's own code. Only the
+    // slug decides: words in `task` never pick a bundle.
+    const unknown = capabilitySlug ? await unknownSlugAnswer(db, capabilitySlug) : null;
+    if (user && capabilitySlug && unknown?.bundle) {
+      return runBundle(c, capabilitySlug, { dryRun, requireFresh, maxLatencyMs });
+    }
+
     // Log the failed request for demand analysis (DEC-20260225-P-c5d6)
     // Now captures both authenticated and unauthenticated failures
     const clientIp = getClientIp(c);
@@ -544,13 +556,9 @@ doRoute.post(
       { label: "failed-request-log", context: { failureType: "no_match", userId: user?.id ?? null } },
     );
 
-    // A named slug that is no capability we serve: say so, with the nearest
-    // slugs, before any answer about keys or payment (which would tell the
-    // caller to pay for something that does not exist).
-    if (capabilitySlug) {
-      const unknown = await unknownSlugAnswer(db, capabilitySlug);
-      if (unknown) return c.json(unknown.body, unknown.status);
-    }
+    // Say so, with the nearest slugs, before any answer about keys or payment
+    // (which would tell the caller to pay for something that does not exist).
+    if (unknown) return c.json(unknown.body, unknown.status);
 
     // Unauthenticated task-based requests that found no free-tier match
     if (!user) {

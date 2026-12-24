@@ -30,6 +30,7 @@ import { computePlatformFacts } from "../lib/platform-facts.js";
 import { sellerRevenueBySlug, rankBySales } from "../lib/seller-rank.js";
 import type { AppEnv } from "../types.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
+import { bundleSlugRefusal } from "./do.js";
 
 // ─── Config ─────────────────────────────────────────────────────────────────
 
@@ -538,11 +539,13 @@ async function handleMessageSend(
   }
 
   // If no skillId provided, use the suggest engine to match natural language
+  let suggestedBundle = false;
   if (!skillId && task) {
     try {
       const suggestion = await suggest({ query: task, limit: 1, clientIp: getClientIp(c) });
       if (suggestion.recommendation) {
         skillId = suggestion.recommendation.slug;
+        suggestedBundle = suggestion.recommendation.type === "solution";
       }
     } catch {
       // Suggest engine failure is non-fatal — fall through to error
@@ -563,6 +566,29 @@ async function handleMessageSend(
               kind: "text",
               text: "Could not match your request to a Strale capability. Provide a skillId parameter, or try a more specific task description. Free capabilities: email-validate, dns-lookup, json-repair, url-to-markdown, iban-validate.",
             }],
+            kind: "message",
+          },
+        },
+      },
+      id,
+    });
+  }
+
+  // POST /v1/do runs a bundle for a caller with a key who names it. A bundle
+  // that words in a message happened to match was not named, so it is offered
+  // here and never bought.
+  if (suggestedBundle) {
+    const refusal = bundleSlugRefusal(skillId);
+    return c.json({
+      jsonrpc: "2.0",
+      result: {
+        id: `task-${Date.now()}`,
+        status: {
+          state: "failed",
+          details: refusal.details,
+          message: {
+            role: "agent",
+            parts: [{ kind: "text", text: `${refusal.message} ${refusal.details?.fix}` }],
             kind: "message",
           },
         },
