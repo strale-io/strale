@@ -190,7 +190,7 @@ describe("what a model writes about a name check that did not run", () => {
 
   it.each([
     "No matches on sanctions or PEP lists.", "The contact person is not politically exposed.", "All automated checks passed.",
-    "The company was screened against all lists.", "Nobody holds public office.",
+    "The company was screened against all lists.", "Nobody holds public office.", "The contact person raises no concern.",
   ])("a summary about it is replaced by one that counts: %s", async (summary) => {
     reply({ ...CLEAN, summary });
     const { output, provenance } = await run(RESULTS);

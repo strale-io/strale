@@ -303,6 +303,15 @@ describeMaybe("a bundle whose register gives no name", () => {
     expect(result).toMatchObject({ status: "partial", price_cents: price });
   }, 60_000);
 
+  it("a check that runs on another value than the missing name does not claim a name", async () => {
+    const product = BUILT.find(({ slug }) => slug === "kyb-essentials-no")!;
+    const steps = product.steps.map((step) => step.capabilitySlug === "lei-lookup" ? { ...step, inputMap: { ...step.inputMap, lei: "$input.lei" } } : step);
+    await seed({ ...product, steps }, { [registerOf(product)]: { status: "active" }, "lei-lookup": { found: true } });
+    const { result } = await byWallet({ org_number: "000000000", lei: "EXAMPLE" });
+    expect(calls["lei-lookup"]).toHaveLength(1);
+    expect(result.steps["lei-lookup"]).toEqual({ found: true });
+  }, 60_000);
+
   it("covers the seven countries whose register lists the people", () => {
     expect(OFFICER_BUNDLES.map(({ slug }) => slug).sort()).toEqual(["at", "de", "es", "fr", "gr", "no", "uk"].map((c) => `kyb-complete-${c}`));
   });

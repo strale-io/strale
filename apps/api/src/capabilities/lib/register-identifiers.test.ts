@@ -21,7 +21,7 @@ const NUMBERS: Record<string, string[]> = {
   austrian: [
     "FN 93363 z", "FN 93363z", "FN: 93363 z", "FN-93363z", "93363z", "093363Z", "fn 123 a", "Firmenbuchnummer 93363 z", "Firmenbuch FN 93363 z",
     "FN 93363 z, Handelsgericht Wien", "FN 93363 z HG Wien", "ATU12345678", "UID: ATU12345678",
-    "UID-Nr. ATU12345678", "FN-Nr. 93363z", "FN-Nr. 3363z", "FN 93363 z Landesgericht Linz",
+    "UID-Nr. ATU12345678", "FN-Nr. 93363z", "FN-Nr. 3363z", "FN 93363 z Landesgericht Linz", "ATU12345678 Handelsgericht Wien",
   ],
   irish: ["249885", "CRO 249885", "C.R.O. 249885", "Company number: 249885", "Reg. No. 249885", "Registered number 249885", "#249885", "IE249885", "IE 249885", "IE1234567T"],
   spanish: ["A15075062", "ES-A15075062", "a-15.075.062", "ESA15075062", "B1234567J", "CIF A15075062", "C.I.F. A15075062"],
@@ -71,7 +71,7 @@ describe("isRegisterOrTaxNumber", () => {
   });
 
   it("reads a form that is an ordinary word elsewhere only for its own country", () => {
-    for (const [own, texts] of Object.entries({ german: ["VR 12345", "PR 1000", "VR 2000"], austrian: ["FN 2000", "FN 93363"], irish: ["1234567WA"] })) {
+    for (const [own, texts] of Object.entries({ german: ["VR 12345", "PR 1000", "VR 2000"], austrian: ["FN 2000", "FN 93363", "FN-Nr. 93363"], irish: ["1234567WA"] })) {
       for (const text of texts) {
         for (const country of COUNTRIES) expect(isRegisterOrTaxNumber(`${country}-company-data`, text), `${text}, ${country}`).toBe(country === own);
       }
