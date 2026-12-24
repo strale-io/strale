@@ -24,7 +24,7 @@ function findSiren(input: string): string | null {
   // "RCS Paris B 999 999 998" is the older way to write a SIREN.
   const digits = registerNumberFrom(
     input,
-    { lengths: [9, 14], labels: ["SIREN", "SIRET", "FR", "B"], groups: ["3-3-3", "3-3-3-5", "9-5"], holder: VAT_WITH_SIREN_RE, valid: REGISTER_CHECKS.french },
+    { lengths: [9, 14], names: ["SIREN", "SIRET"], labels: ["FR", "B"], same: (d) => d.slice(0, 9), groups: ["3-3-3", "3-3-3-5", "9-5"], holder: VAT_WITH_SIREN_RE, valid: REGISTER_CHECKS.french },
     "siren",
     "a 9-digit SIREN or 14-digit SIRET",
   );

@@ -49,16 +49,20 @@ const NAME_SEARCH_URL = "https://ised-isde.canada.ca/cc/lgcy/fdrlCrpSrch.html?la
 // up to 9 digits goes to the API; embedded numbers only count at 7-9 digits
 // (shorter embedded digit runs inside free text are too ambiguous).
 // Corporations Canada prints the last digit after a hyphen: "1348064-0".
-const REGISTRY_NUMBER: RegisterNumberSpec = { lengths: [7, 8, 9], wholeLengths: [1, 2, 3, 4, 5, 6, 7, 8, 9], groups: ["6-1", "7-1"] };
+const REGISTRY_NUMBER: RegisterNumberSpec = { names: ["corp(?:oration|\\.)? ?(?:number|no|nr|n°)"], labels: ["BN", "business number"], lengths: [7, 8, 9], wholeLengths: [1, 2, 3, 4, 5, 6, 7, 8, 9], groups: ["6-1", "7-1"] };
 
-// "1234567 Ontario Inc." is a provincial company. Its number is not a federal
-// corporation number, so the value is read as a name.
-const PROVINCIAL_NUMBERED_NAME_RE =
-  /^\d[\d-]*\s+(?:Ontario|Alberta|Manitoba|Saskatchewan|Qu[eé]bec|B\.?C\.?|British Columbia|Nova Scotia|New Brunswick|Newfoundland|Nunavut|Yukon|N\.?W\.?T\.?|P\.?E\.?I\.?|Prince Edward Island)(?![\p{L}])/iu;
+// "1234567 Ontario Inc." is a provincial company. Its number is part of its name
+// and not a federal corporation number. Inside a text the legal form must follow
+// ("Example o/a 1234567 Ontario Inc."): "Example Inc. 9999999 Ontario" is an address.
+const PROVINCE =
+  "(?:Ontario|Alberta|Manitoba|Saskatchewan|Qu[eé]bec|B\\.?C\\.?|British Columbia|Nova Scotia|New Brunswick|Newfoundland|Nunavut|Yukon|N\\.?W\\.?T\\.?|P\\.?E\\.?I\\.?|Prince Edward Island)(?!\\p{L})";
+const PROVINCIAL_NUMBERED_NAME_RE = new RegExp(
+  `^\\d[\\d-]*\\s+${PROVINCE}|(?<![\\p{L}\\d-])\\d[\\d-]*\\s+${PROVINCE}[ ,]+(?:Inc|Ltd|Limited|Lt[ée]e|Corp|ULC)(?:orporated|oration)?(?!\\p{L})`, "giu",
+);
+const withoutProvincialNames = (text: string) => text.replace(PROVINCIAL_NUMBERED_NAME_RE, " ");
 
 export function findRegistryNumber(input: string): string | null {
-  if (PROVINCIAL_NUMBERED_NAME_RE.test(input.trim())) return null;
-  const reading = readRegisterNumber(input, REGISTRY_NUMBER);
+  const reading = readRegisterNumber(withoutProvincialNames(input.trim()), REGISTRY_NUMBER);
   return reading.kind === "number" ? reading.value : null;
 }
 
@@ -335,10 +339,8 @@ registerCapability("canadian-company-data", async (input: CapabilityInput) => {
   let registryNumber = findRegistryNumber(trimmed);
   let nameResolution: CaNameResolution | null = null;
   if (!registryNumber) {
-    if (!PROVINCIAL_NUMBERED_NAME_RE.test(trimmed)) {
-      // Refuses digits that are another number, before the paid name step.
-      registerNumberFrom(trimmed, REGISTRY_NUMBER, "corporation_number", "a federal corporation number (up to 9 digits)");
-    }
+    // Refuses digits that are another number, before the paid name step.
+    registerNumberFrom(withoutProvincialNames(trimmed), REGISTRY_NUMBER, "corporation_number", "a federal corporation number (up to 9 digits)");
     const isStructuredName = input.corporation_number == null && typeof input.company_name === "string";
     nameResolution = await resolveByName(trimmed, isStructuredName);
     registryNumber = nameResolution.corpId;

@@ -13,7 +13,7 @@ import {
 function findAbn(input: string): string | null {
   return registerNumberFrom(
     input,
-    { lengths: [9, 11], labels: ["ABN", "ACN", "AU"], groups: ["2-3-3-3", "3-3-3"], valid: REGISTER_CHECKS.australian },
+    { lengths: [9, 11], names: ["ABN", "ACN"], labels: ["AU"], same: (d) => d.slice(-9), groups: ["2-3-3-3", "3-3-3"], valid: REGISTER_CHECKS.australian },
     "abn",
     "an Australian ABN (11 digits) or ACN (9 digits)",
   );

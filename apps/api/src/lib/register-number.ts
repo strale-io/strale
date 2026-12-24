@@ -6,17 +6,33 @@
  * That turns another country's number, a VAT number or a number with a digit
  * too many into a different, real company's number. Here a number counts only
  * when it is the whole value, or stands on its own in a sentence.
+ *
+ * A text can hold more numbers: a phone number, a date, an order. The number
+ * after the register's own name ("CVR 99999993") is taken before all others.
+ * Without that name, two different numbers that could both be meant are refused.
  */
 import { inputRefusal } from "./capability-refusal.js";
 
 export type NumberReading =
   | { kind: "number"; value: string }
-  /** Digits were sent, but not as a number of this register. `mistyped`: the right length, but not a number the register gives out. */
-  | { kind: "not_ours"; found: string; mistyped?: boolean }
+  /**
+   * Digits were sent, but not as a number of this register. `mistyped`: the right length, but not a number the
+   * register gives out. `fits`: the digits could be one, but the words with them say otherwise or are too many.
+   */
+  | ({ kind: "not_ours" } & NotOurs)
+  /** Different numbers were sent that could each be the one. */
+  | { kind: "several"; found: string[] }
   /** No register number was sent: a company name, or free text. */
   | { kind: "none" };
 
+export interface NotOurs {
+  found: string;
+  mistyped?: boolean;
+  fits?: boolean;
+}
+
 export interface DigitCluster {
+  index: number;
   /** The digits and the separators between them, e.g. "556703-7485". */
   text: string;
   digits: string;
@@ -36,7 +52,7 @@ export interface DigitCluster {
 export function normaliseSeparators(value: string): string {
   return value
     .replace(/[\u2010-\u2015\u2212]/g, "-")
-    .replace(/[\u00a0\u2000-\u200a\u202f]/g, " ")
+    .replace(/[\t\u00a0\u2000-\u200a\u202f]/g, " ")
     .replace(/[ºª]/g, "°")
     .trim();
 }
@@ -51,7 +67,7 @@ export const MAX_NUMBER_TEXT = 500;
  */
 export function readingOfLongText(text: string, digits: number): NumberReading | null {
   if (text.length <= MAX_NUMBER_TEXT) return null;
-  return new RegExp(`\\d(?:[ .\\-/]?\\d){${digits - 1}}`).test(text) ? { kind: "not_ours", found: text } : { kind: "none" };
+  return new RegExp(`\\d(?:[ .\\-/]?\\d){${digits - 1}}`).test(text) ? { kind: "not_ours", found: text, fits: true } : { kind: "none" };
 }
 
 /** "0044 5790." at the end of a sentence is the number without the full stop. */
@@ -62,13 +78,23 @@ export function withoutClosingMark(text: string): string {
 /** How much of the text before a number can say what the number is. */
 const BEFORE_LENGTH = 40;
 
+/** The last characters before `index`, with runs of spaces, dots and the like as one. */
+export function textBefore(text: string, index: number): string {
+  return text.slice(0, index).replace(/\s+/g, " ").replace(/([.:#-])\1+/g, "$1").slice(-BEFORE_LENGTH);
+}
+
+const CURRENCY = "[£$€]|(?<!\\p{L})(?:GBP|EUR|USD|DKK|SEK|NOK|PLN|CAD|AUD|CHF|kr)(?!\\p{L})\\.?";
+const AMOUNT_BEFORE_RE = new RegExp(`(?:${CURRENCY})\\s?$`, "u");
+const AMOUNT_AFTER_RE = new RegExp(`^\\s?(?:%|${CURRENCY})`, "u");
+
 /** Digit runs, with runs joined by one space, dot, hyphen or slash kept together. */
 export function digitClusters(text: string): DigitCluster[] {
   return [...text.matchAll(/\d+(?:[ .\-/]\d+)*/g)].map((m) => {
-    const before = text.slice(0, m.index).replace(/\s+/g, " ").replace(/([.:#-])\1+/g, "$1").slice(-BEFORE_LENGTH);
+    const before = textBefore(text, m.index);
     const after = text.slice(m.index + m[0].length, m.index + m[0].length + BEFORE_LENGTH);
     const runs = m[0].split(/\D/);
     return {
+      index: m.index,
       text: m[0],
       digits: runs.join(""),
       shape: runs.map((r) => r.length).join("-"),
@@ -76,7 +102,7 @@ export function digitClusters(text: string): DigitCluster[] {
       before,
       gluedBefore: before.match(/[\p{L}_+]+$/u)?.[0] ?? "",
       gluedAfter: after.match(/^[\p{L}_]+/u)?.[0] ?? "",
-      isAmount: /[£$€]\s?$/.test(before) || /^\s?%/.test(after),
+      isAmount: AMOUNT_BEFORE_RE.test(before) || AMOUNT_AFTER_RE.test(after),
     };
   });
 }
@@ -93,9 +119,11 @@ const OTHER_NUMBER_SHAPES = new Set([
   "4-2-2", "2-2-4", "7-1", "6-4", "2-7", "2-3-4", "6-5", "3-4", "5-4", "4-3-3", "3-2-5", "3-3-2-2",
 ]);
 
-/** True for digits grouped like a date or another country's number. */
+/** True for digits grouped like a date or another country's number. A US postcode has a hyphen: "84787 1746" is none. */
 export function hasOtherNumberShape(value: string): boolean {
-  return OTHER_NUMBER_SHAPES.has(normaliseSeparators(value).split(/\D+/).map((r) => r.length).join("-"));
+  const text = normaliseSeparators(value);
+  const shape = text.split(/\D+/).map((r) => r.length).join("-");
+  return OTHER_NUMBER_SHAPES.has(shape) && !(shape === "5-4" && text.includes(" "));
 }
 
 /** "org nr", "org.nr" and "orgnr", as people in the Nordic countries write it for any of their registers. */
@@ -106,7 +134,10 @@ const OTHER_NUMBER_LABELS = [
   "HRB", "HRA", "GnR", "CVR", "KVK", "SIREN", "SIRET", "CRO", "CHE", "FN", "IČO", "ICO", "IČ", "KRS", "NIP", "REGON",
   "CIN", "UEN", "ACN", "ABN", "EIN", "CIK", "CNPJ", "OIB", "CUI", "PIB", "VAT", "DUNS", "EORI",
   "registrikood", "Y-tunnus", ORG_NR, "organisasjonsnummer", "organisationsnummer",
-  "tel", "telephone", "phone", "mobile", "fax",
+  "charity", "FCA", "FRN", "reference", "ref", "account", "acct", "konto", "IBAN", "P\\.? ?O\\.? ?Box", "Postboks",
+  "order", "ordre", "invoice", "faktura", "facture",
+  "tel", "tél", "telephone", "téléphone", "telefon", "telefonas", "tlf", "phone", "mobile", "mobil", "mobiil", "mobitel", "mob",
+  "gsm", "portable", "puh", "puhelin", "tālr", "tālrunis", "kom", "ring", "call", "fax",
 ];
 /**
  * Country codes, as in "DK 24256790", and the Luxembourg "B 123456". Capitals
@@ -117,14 +148,52 @@ const OTHER_COUNTRY_CODES = [
   "LT", "LU", "LV", "MT", "NL", "PL", "PT", "RO", "SI", "SK", "UK", "XI", "B",
 ];
 
-/** `own`: the labels and codes that this register's numbers do carry. */
-export function hasOtherLabel(before: string, own: readonly string[] = []): boolean {
+/** What can stand between a label and its number: "VAT reg. no. ". */
+const LABEL_END = "[ .:#-]*(?:(?:registration|reg|reference|ref)[ .:#-]*)?(?:(?:no|nr|n°|number|nummer)[ .:#-]*)?$";
+
+/**
+ * The label right before a number that says it is another number, e.g. "DK ".
+ * `own`: the labels and codes that this register's numbers do carry.
+ */
+export function otherLabel(before: string, own: readonly string[] = []): string | null {
   const others = (list: readonly string[]) => list.filter((l) => !own.some((o) => o.toLowerCase() === l.toLowerCase())).join("|");
-  const end = "[ .:#-]*(?:(?:no|nr|n°|number|nummer)[ .:#-]*)?$";
+  const label =
+    before.match(new RegExp(`(?<![\\p{L}\\d])(?:${others(OTHER_NUMBER_LABELS)})${LABEL_END}`, "iu")) ??
+    before.match(new RegExp(`(?<![\\p{L}\\d])(?:${others(OTHER_COUNTRY_CODES)})[ .:#-]*$`, "u"));
+  return label && label[0];
+}
+
+/** "company number", "Company Reg. No.", "registration number", "registered no.", "registry code", "business ID". */
+export const REGISTRATION_NUMBER =
+  "(?:(?:company|business) (?:registration|registered|reg\\.?) ?|(?:company|business|registration|registered|registry|register|reg\\.?) ?)(?:number|no|nr|n°|code|id)|company registration";
+
+/** True when one of `names` stands right before a number: "CVR-nr. ", "company number is ". */
+export function hasOwnLabel(before: string, names: readonly string[]): boolean {
+  return names.length > 0 && new RegExp(`(?<![\\p{L}\\d])(?:${names.join("|")})[ .:#()-]*(?:(?:no|nr|n°|number|nummer|is)[ .:#()-]*)?$`, "iu").test(before);
+}
+
+/** A day written as eight digits after a word such as "incorporated" or "since". */
+export function isCompactDate(before: string, digits: string): boolean {
   return (
-    new RegExp(`(?<![\\p{L}\\d])(?:${others(OTHER_NUMBER_LABELS)})${end}`, "iu").test(before) ||
-    new RegExp(`(?<![\\p{L}\\d])(?:${others(OTHER_COUNTRY_CODES)})[ .:#-]*$`, "u").test(before)
+    /(?<!\p{L})(?:incorporated|founded|established|registered|since|dated?|on)[ :]*(?:on )?$/iu.test(before) &&
+    /^(?:(?:1[89]|20)\d\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])|(?:0[1-9]|[12]\d|3[01])(?:0[1-9]|1[0-2])(?:1[89]|20)\d\d)$/.test(digits)
   );
+}
+
+/** A number in a text that can be the one meant. `rank`: 2 after the register's own name, 1 after a code it shares, 0 without. */
+export interface Candidate {
+  value: string;
+  rank: 0 | 1 | 2;
+}
+
+/** The number meant, or all that could be. `same`: what two ways of writing one company's number have in common. */
+export function choose(candidates: readonly Candidate[], same: (value: string) => string = (v) => v): NumberReading | null {
+  const best = Math.max(...candidates.map((c) => c.rank));
+  const values = new Map<string, string>();
+  for (const c of candidates) if (c.rank === best && !values.has(same(c.value))) values.set(same(c.value), c.value);
+  if (values.size === 0) return null;
+  const [first] = values.values();
+  return values.size === 1 ? { kind: "number", value: first } : { kind: "several", found: [...values.values()] };
 }
 
 export interface RegisterNumberSpec {
@@ -132,7 +201,9 @@ export interface RegisterNumberSpec {
   lengths: readonly number[];
   /** Digit counts accepted when the number is the whole value. Default: `lengths`. */
   wholeLengths?: readonly number[];
-  /** What this register's numbers may carry in front, e.g. ["DK", "CVR"]. Read as patterns. */
+  /** The register's own name for its numbers, e.g. ["CVR"]. Such a number is taken before all others. Read as patterns. */
+  names?: readonly string[];
+  /** What else its numbers may carry in front, e.g. ["DK", "VAT"]. Read as patterns. */
   labels?: readonly string[];
   /** How this register groups its digits, e.g. "3-3-3". Read inside a sentence too. */
   groups?: readonly string[];
@@ -140,6 +211,10 @@ export interface RegisterNumberSpec {
   holder?: RegExp;
   /** The register's check digit, or another rule that all its numbers follow. */
   valid?: (digits: string) => boolean;
+  /** A stricter rule for digits in groups inside a sentence without the register's name: phone numbers are grouped too. */
+  validInGroups?: (digits: string) => boolean;
+  /** What two ways of writing one company's number have in common. */
+  same?: (digits: string) => string;
 }
 
 export function readRegisterNumber(value: string, spec: RegisterNumberSpec): NumberReading {
@@ -148,22 +223,24 @@ export function readRegisterNumber(value: string, spec: RegisterNumberSpec): Num
   const long = readingOfLongText(normalised, shortest);
   if (long) return long;
   const text = withoutClosingMark(normalised);
-  const labels = spec.labels ?? [];
+  const names = [...(spec.names ?? []), REGISTRATION_NUMBER];
+  const labels = [...(spec.names ?? []), ...(spec.labels ?? [])];
   const valid = spec.valid ?? (() => true);
-  const held = spec.holder && text.match(spec.holder)?.[1].replace(/\D/g, "");
-  if (held && valid(held)) return { kind: "number", value: held };
+  const candidates: Candidate[] = [];
+  for (const [, held] of spec.holder ? text.matchAll(new RegExp(spec.holder, `${spec.holder.flags}g`)) : []) {
+    const digits = held.replace(/\D/g, "");
+    if (valid(digits)) candidates.push({ value: digits, rank: 1 });
+  }
   // "CVRnr24256790", and "nr24256790" in "Reģ.nr24256790". Not "NO": that is Norway.
   const ownGlued = new RegExp(`^(?:(?:${labels.join("|") || "nr"})(?:no|nr|number|nummer)?|nr|number|nummer)?$`, "i");
 
-  const unlabelled = labels.length
-    ? text.replace(new RegExp(`^(?:${labels.join("|")})[\\s.:#-]*(?=\\d)`, "i"), "")
-    : text;
+  const unlabelled = text.replace(new RegExp(`^(?:${[...labels, REGISTRATION_NUMBER].join("|")})[\\s.:#-]*(?=\\d)`, "i"), "");
   // "+47 …" is a phone number.
   if (/^\+[\d\s.\-/()]{6,}$/.test(text)) return { kind: "not_ours", found: text };
-  if (/^\d+(?:[\s.\-/]+\d+)*$/.test(unlabelled)) {
+  if (candidates.length === 0 && /^\d+(?:[\s.\-/]+\d+)*$/.test(unlabelled)) {
     const digits = unlabelled.replace(/\D/g, "");
     const shape = unlabelled.split(/\D+/).map((r) => r.length).join("-");
-    const grouped = !unlabelled.includes("/") && (spec.groups?.includes(shape) || !OTHER_NUMBER_SHAPES.has(shape));
+    const grouped = !unlabelled.includes("/") && (spec.groups?.includes(shape) || !hasOtherNumberShape(unlabelled));
     if (grouped && (spec.wholeLengths ?? spec.lengths).includes(digits.length)) {
       return valid(digits) ? { kind: "number", value: digits } : { kind: "not_ours", found: text, mistyped: true };
     }
@@ -171,25 +248,49 @@ export function readRegisterNumber(value: string, spec: RegisterNumberSpec): Num
     return digits.length >= Math.min(shortest, 6) ? { kind: "not_ours", found: text } : { kind: "none" };
   }
 
-  let notOurs: { found: string; mistyped?: boolean } | null = null;
+  let notOurs: NotOurs | null = null;
+  /** Digits after the register's own name that are no number of it: no other number may take their place. */
+  let named: NotOurs | null = null;
   for (const c of digitClusters(text)) {
-    if (c.isAmount) continue;
-    const standsAlone =
-      !c.gluedAfter &&
-      ownGlued.test(c.gluedBefore) &&
-      !hasOtherLabel(c.before, labels);
-    if (standsAlone && (!c.shape.includes("-") || spec.groups?.includes(c.shape)) && spec.lengths.includes(c.digits.length)) {
-      if (valid(c.digits)) return { kind: "number", value: c.digits };
-      notOurs ??= { found: c.text, mistyped: true };
+    if (c.isAmount || isCompactDate(c.before, c.digits)) continue;
+    const other = otherLabel(c.before, labels);
+    const hasName = other === null && hasOwnLabel(c.before, names);
+    const whole = !c.gluedAfter && ownGlued.test(c.gluedBefore);
+    const hasForm = whole && (!c.shape.includes("-") || spec.groups?.includes(c.shape)) && spec.lengths.includes(c.digits.length);
+    const rule = c.shape.includes("-") && !hasName ? (spec.validInGroups ?? valid) : valid;
+    const isNumber = hasForm && rule(c.digits);
+    if (isNumber && other === null) {
+      candidates.push({ value: c.digits, rank: hasName ? 2 : hasOwnLabel(c.before, labels) ? 1 : 0 });
+      continue;
     }
-    if (c.longestRun >= shortest) notOurs ??= { found: `${c.gluedBefore}${c.text}${c.gluedAfter}` };
+    const found: NotOurs = isNumber
+      ? { found: `${other}${c.text}`, fits: true }
+      : hasForm && other === null ? { found: c.text, mistyped: true } : { found: `${c.gluedBefore}${c.text}${c.gluedAfter}` };
+    if (hasName && c.digits.length >= shortest / 2) named ??= found;
+    if (hasForm || c.longestRun >= shortest) notOurs ??= found;
   }
-  return notOurs ? { kind: "not_ours", ...notOurs } : { kind: "none" };
+  if (named && !candidates.some((c) => c.rank === 2)) return { kind: "not_ours", ...named };
+  return choose(candidates, spec.same) ?? (notOurs ? { kind: "not_ours", ...notOurs } : { kind: "none" });
 }
 
 /** What was sent, short enough to repeat in a refusal. */
 export function quoteFound(found: string): string {
   return found.length > 40 ? `${found.slice(0, 40)}…` : found;
+}
+
+/** The refusal for digits that fit, or for more numbers than one: the number alone settles it. */
+export function numberAloneRefusal(reading: NumberReading, field: string, register: string, otherwise = ""): Error | null {
+  if (reading.kind === "several") {
+    return inputRefusal(
+      `'${field}' must be one number, and ${reading.found.slice(0, 3).map((n) => `"${n}"`).join(" and ")} could each be ${register}.`,
+      field, `Send '${field}' as the number alone, without other words${otherwise}.`,
+    );
+  }
+  if (reading.kind !== "not_ours" || !reading.fits) return null;
+  return inputRefusal(
+    `'${field}' must be ${register} alone, and "${quoteFound(reading.found)}" holds more than that.`,
+    field, `Send '${field}' as the number alone, without other words, if it is ${register}${otherwise}.`,
+  );
 }
 
 /**
@@ -208,10 +309,13 @@ export function registerNumberFrom(
   const reading = readRegisterNumber(value, spec);
   if (reading.kind === "number") return reading.value;
   if (reading.kind === "none") return null;
+  const otherwise = takesNames ? ", or 'company_name' as a company name" : "";
+  const alone = numberAloneRefusal(reading, field, register, otherwise);
+  if (alone || reading.kind === "several") throw alone;
   throw inputRefusal(
     `'${field}' must be ${register}, and "${quoteFound(reading.found)}" is not one${reading.mistyped ? ": the digits do not follow the register's rule" : ""}.`,
     field,
-    `Send '${field}' as ${register}${takesNames ? ", or 'company_name' as a company name" : ""}.`,
+    `Send '${field}' as ${register}${otherwise}.`,
   );
 }
 
@@ -232,6 +336,8 @@ function twoRoundCheck(digits: string): boolean {
  */
 export const REGISTER_CHECKS = {
   estonian: twoRoundCheck,
+  /** Modulus 11. No official source says that every new number follows it, so it only tells phone numbers apart. */
+  danish: (d: string) => weighted(d, [2, 7, 6, 5, 4, 3, 2, 1]) % 11 === 0,
   finnish: (d: string) => weighted(d, [7, 9, 10, 5, 8, 4, 2, 1]) % 11 === 0,
   /** Luhn over the nine SIREN digits, which open a SIRET too. */
   french: (d: string) =>

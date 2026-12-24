@@ -29,7 +29,7 @@ const SI_RESOURCE_ID = "beb70929-3d0d-41c6-9af2-25d525d906d3";
 function findReg(input: string): string | null {
   const digits = registerNumberFrom(
     input,
-    { lengths: [7, 10], labels: ["SI"], groups: ["7-3"], valid: REGISTER_CHECKS.slovenian },
+    { lengths: [7, 10], names: ["matična (?:številka|št\\.?)", "MŠ"], labels: ["SI"], same: (d) => d.padEnd(10, "0"), groups: ["7-3"], valid: REGISTER_CHECKS.slovenian },
     "reg_number",
     "a Slovenian matična številka (7 or 10 digits)",
   );

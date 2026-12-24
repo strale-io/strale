@@ -5,7 +5,8 @@
  */
 import { inputRefusal } from "./capability-refusal.js";
 import {
-  digitClusters, hasOtherLabel, normaliseSeparators, quoteFound, readingOfLongText, withoutClosingMark, type NumberReading,
+  choose, digitClusters, hasOwnLabel, isCompactDate, normaliseSeparators, numberAloneRefusal, otherLabel, quoteFound,
+  readingOfLongText, REGISTRATION_NUMBER, textBefore, withoutClosingMark, type Candidate, type NotOurs, type NumberReading,
 } from "./register-number.js";
 
 /**
@@ -37,15 +38,19 @@ const P = UK_NUMBER_PREFIXES.join("|");
 /** Older registered societies end in a letter instead of a sixth digit, e.g. "IP12345R". */
 const TAIL = "\\d{6}|\\d{5}[A-Z]";
 const WHOLE_PREFIXED_RE = new RegExp(`^(${P})([ .:#/_-]{0,3})(\\d(?:[ .-]?\\d){4}[ .-]?[\\dA-Z])$`, "i");
-const GLUED_IN_TEXT_RE = new RegExp(`(?<![\\p{L}\\d])(?:${P})(?:${TAIL})(?![\\p{L}\\d]|[ .\\-/]\\d)`, "iu");
 /** What can stand between a prefix and its digits: "SC-123456", "SC: 123456", "SC no. 123456". */
 const JOIN = "[ .:#/-]{1,3}(?:(?:no|nr|n°|number)[ .:#]{1,2})?";
-const SPACED_IN_TEXT_RE = new RegExp(`(?<![\\p{L}\\d])(${P})${JOIN}(${TAIL})(?![\\p{L}\\d]|[ .\\-/]\\d)`, "giu");
+const PREFIXED_IN_TEXT_RE = new RegExp(`(?<![\\p{L}\\d])(${P})(${JOIN})?(${TAIL})(?![\\p{L}\\d]|[ .\\-/]\\d)`, "giu");
 const SPACED_PREFIX_BEFORE_RE = new RegExp(`(?<![\\p{L}\\d])(${P})${JOIN}$`, "iu");
 
 /** Written against a number without being part of it: "GB00445790". */
 const GLUED_LABEL_RE = /^(?:GB|UK|CRN|COH|NUMBER)$/i;
 const OWN_CODES = ["GB", "UK"];
+/** What Companies House numbers are called. The number after it is taken before all others. */
+const OWN_NAMES = [
+  "CRN", "Companies House", REGISTRATION_NUMBER,
+  "registered in (?:England(?: (?:and|&) Wales)?|Scotland|Wales|Northern Ireland|(?:the )?UK)(?: (?:with|under))?(?: company| registration)?",
+];
 /** With six digits these are prefixes. With eight, or with seven and not in capitals, they are the word "number". */
 const GLUED_WORD_RE: Record<number, RegExp> = { 8: /^(?:NO|NR)$/i, 7: /^[Nn][or]$/ };
 /**
@@ -59,12 +64,16 @@ const GLUED_WORD_RE: Record<number, RegExp> = { 8: /^(?:NO|NR)$/i, 7: /^[Nn][or]
  */
 const SPACED_SHAPES = new Set(["4-4", "2-3-3", "2-6", "3-3", "1-3-3"]);
 const SPACED_PAIRS_RE = /^0\d(?: +\d\d){3}$/;
+const isUkForm = (text: string) =>
+  /^\d{6,8}$/.test(text) ||
+  (/^[\d ]+$/.test(text) && (SPACED_SHAPES.has(text.split(/ +/).map((r) => r.length).join("-")) || SPACED_PAIRS_RE.test(text)));
 
 export function readUkCompanyNumber(value: string): NumberReading {
   const normalised = normaliseSeparators(value);
   const long = readingOfLongText(normalised, 6);
   if (long) return long;
-  const text = withoutClosingMark(normalised).replace(/^([A-Z])\.([A-Z])\.(?= ?\d)/i, "$1$2");
+  // "S.C. 123456", and "R 0000553" for R0000553.
+  const text = withoutClosingMark(normalised).replace(/^([A-Z])\.([A-Z])\.(?= ?\d)/i, "$1$2").replace(/^r (?=0\d{6}$)|(?<![\p{L}\d])R (?=0\d{6}(?!\d))/u, "R");
 
   const whole = text.match(WHOLE_PREFIXED_RE);
   // "No. 445790" and "No 445790" say "number"; "NO445790" carries the prefix.
@@ -73,8 +82,7 @@ export function readUkCompanyNumber(value: string): NumberReading {
 
   if (/^\d+(?:[\s.\-/]+\d+)*$/.test(text)) {
     const digits = text.replace(/\D/g, "");
-    const spaced = /^[\d ]+$/.test(text) && (SPACED_SHAPES.has(text.split(/ +/).map((r) => r.length).join("-")) || SPACED_PAIRS_RE.test(text));
-    if (/^\d{6,8}$/.test(text) || spaced) return { kind: "number", value: digits.padStart(8, "0") };
+    if (isUkForm(text)) return { kind: "number", value: digits.padStart(8, "0") };
     // A few digits alone can be a company name ("3663"); six or more are a number.
     return digits.length >= 6 ? { kind: "not_ours", found: text } : { kind: "none" };
   }
@@ -85,35 +93,52 @@ export function readUkCompanyNumber(value: string): NumberReading {
     return { kind: "not_ours", found: text };
   }
 
-  const glued = text.match(GLUED_IN_TEXT_RE);
-  if (glued) return { kind: "number", value: glued[0].toUpperCase() };
-  const spacedPrefix = [...text.matchAll(SPACED_IN_TEXT_RE)].find((m) => !isAlsoAWord(m[1]));
-  if (spacedPrefix) return { kind: "number", value: `${spacedPrefix[1]}${spacedPrefix[2]}`.toUpperCase() };
+  const candidates: Candidate[] = [];
+  let notOurs: NotOurs | null = null;
+  /** Digits after "company number" that are no UK number: no other number may take their place. */
+  let named: NotOurs | null = null;
 
-  let short: string | null = null;
-  let notOurs: string | null = null;
+  const taken: Array<[number, number]> = [];
+  for (const m of text.matchAll(PREFIXED_IN_TEXT_RE)) {
+    const [found, prefix, join, digits] = m;
+    const before = textBefore(text, m.index);
+    const other = otherLabel(before, OWN_CODES);
+    const hasName = other === null && hasOwnLabel(before, OWN_NAMES);
+    if (join && isAlsoAWord(prefix) && (!hasName || /^n[or]$/i.test(prefix))) continue;
+    taken.push([m.index, m.index + found.length]);
+    if (other === null) candidates.push({ value: `${prefix}${digits}`.toUpperCase(), rank: hasName ? 2 : 0 });
+    else notOurs ??= { found: `${other}${found}`, fits: true };
+  }
+
   for (const c of digitClusters(text)) {
-    if (c.isAmount || c.longestRun < 6) continue;
+    if (c.isAmount || isCompactDate(c.before, c.digits) || taken.some(([start, end]) => c.index >= start && c.index < end)) continue;
     const word = c.before.match(SPACED_PREFIX_BEFORE_RE)?.[1];
     // "COMPANY NO 445790" and "Firma Nr. 445790" say "number".
     const prefix = word && (/^no$/i.test(word) || /^[Nn]r$/.test(word)) ? undefined : word;
+    const other = otherLabel(c.before, OWN_CODES);
+    const hasName = other === null && hasOwnLabel(c.before, OWN_NAMES);
+    const isWhole = !c.gluedAfter && (c.gluedBefore === "" || GLUED_LABEL_RE.test(c.gluedBefore) || GLUED_WORD_RE[c.digits.length]?.test(c.gluedBefore));
+    const hasForm = isWhole && (hasName ? isUkForm(c.text) : /^\d{6,8}$/.test(c.text));
     // Six digits follow a prefix, so with eight the letters are no prefix: "Example FC 09999999".
-    const unclearPrefix = prefix !== undefined && c.digits.length !== 8;
-    const standsAlone =
-      !c.shape.includes("-") && !c.gluedAfter && !unclearPrefix && !hasOtherLabel(c.before, OWN_CODES) &&
-      (c.gluedBefore === "" || GLUED_LABEL_RE.test(c.gluedBefore) ||
-        GLUED_WORD_RE[c.digits.length]?.test(c.gluedBefore));
-    // A number written in full wins over one that needs leading zeros.
-    if (standsAlone && c.digits.length === 8) return { kind: "number", value: c.digits };
-    if (standsAlone && c.digits.length < 8) short ??= c.digits.padStart(8, "0");
-    else notOurs ??= `${prefix ? `${prefix} ` : ""}${c.gluedBefore}${c.text}${c.gluedAfter}`;
+    const afterPrefix = prefix !== undefined && c.digits.length !== 8;
+    if (hasForm && other === null && !(afterPrefix && c.digits.length === 7)) {
+      candidates.push({ value: c.digits.padStart(8, "0"), rank: hasName ? 2 : 0 });
+      // "Example FC 123456" can mean FC123456 or 00123456.
+      if (afterPrefix) candidates.push({ value: `${prefix}${c.digits}`.toUpperCase(), rank: 0 });
+      continue;
+    }
+    const found: NotOurs = hasForm && other !== null
+      ? { found: `${other}${c.text}`, fits: true }
+      : { found: `${prefix ? `${prefix} ` : ""}${c.gluedBefore}${c.text}${c.gluedAfter}` };
+    if (hasName && c.digits.length >= 3) named ??= found;
+    if (c.longestRun >= 6) notOurs ??= found;
   }
-  if (short) return { kind: "number", value: short };
-  return notOurs ? { kind: "not_ours", found: notOurs } : { kind: "none" };
+  if (named && candidates.length > 0 && !candidates.some((c) => c.rank === 2)) return { kind: "not_ours", ...named };
+  return choose(candidates) ?? (notOurs ? { kind: "not_ours", ...notOurs } : { kind: "none" });
 }
 
 const UK_NAMES = new Set([
-  "GB", "GBR", "UK", "UNITED KINGDOM", "GREAT BRITAIN", "BRITAIN", "ENGLAND", "WALES", "SCOTLAND", "NORTHERN IRELAND",
+  "GB", "GBR", "UK", "EN", "ENG", "UNITED KINGDOM", "GREAT BRITAIN", "BRITAIN", "ENGLAND", "WALES", "SCOTLAND", "NORTHERN IRELAND",
   "ENGLAND-WALES", "ENGLAND AND WALES",
 ]);
 
@@ -153,6 +178,8 @@ const FIX =
  */
 export function ukCompanyNumberFrom(raw: string, input: Record<string, unknown>): string | null {
   const reading = readUkCompanyNumber(raw);
+  const alone = numberAloneRefusal(reading, "company_number", "a UK company number", ", or 'company_name' as a UK company name");
+  if (alone || reading.kind === "several") throw alone;
   if (reading.kind === "not_ours") {
     throw inputRefusal(
       `'company_number' must be a UK company number, and "${quoteFound(reading.found)}" is not one. Only UK company numbers work here: 8 digits, or a two-letter prefix and 6 digits.`,

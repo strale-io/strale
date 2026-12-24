@@ -23,7 +23,7 @@ const CRO_RESOURCE_ID = "3fef41bc-b8f4-4b10-8434-ce51c29b1bba";
 // CRO number: 5-6 digits.
 
 function findCro(input: string): string | null {
-  return registerNumberFrom(input, { lengths: [5, 6], labels: ["CRO", "IE"] }, "cro_number", "an Irish CRO number (5-6 digits)");
+  return registerNumberFrom(input, { lengths: [5, 6], names: ["CRO"], labels: ["IE"] }, "cro_number", "an Irish CRO number (5-6 digits)");
 }
 
 interface CroRecord {

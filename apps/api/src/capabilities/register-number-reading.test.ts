@@ -123,7 +123,7 @@ describe.each(Object.entries(TOOLS))("%s", (slug, tool) => {
     const result = await ask(slug, { [tool.field]: sent });
     expect(result.asked).toEqual([]);
     expect(result.refused).toBe(true);
-    expect(result.message).toMatch(new RegExp(`^'${tool.field}' must be an? .+, and ".+" is not one`));
+    expect(result.message).toMatch(new RegExp(`^'${tool.field}' must be an? .+, and ".+" (is not one|holds more than that)`));
   });
 });
 
@@ -148,7 +148,7 @@ describe.each(["uk-company-data", "uk-companies-house-officers"])("%s", (slug) =
     const result = await ask(slug, { company_number: sent });
     expect(result.asked).toEqual([]);
     expect(result.refused).toBe(true);
-    expect(result.message).toMatch(/^'company_number' must be a UK company number, and ".+" is not one\. Only UK company numbers work here/);
+    expect(result.message).toMatch(/^'company_number' must be (a UK company number, and ".+" is not one\. Only UK company numbers work here|a UK company number alone, and ".+" holds more than that\.$|one number, and ".+" and ".+" could each be a UK company number\.$)/);
   });
 
   it.each([{ country_code: "DK" }, { country: "Denmark" }, { jurisdiction: "dk" }])("refuses eight digits sent with %j", async (country) => {
@@ -217,7 +217,7 @@ describe("the two readers", () => {
 
   it.each([499, 500, 501, 700])("give the whole number or none at %i characters", (length) => {
     const text = `${"a".repeat(length - 9)} 09999999`;
-    const expected = length <= 500 ? { kind: "number", value: "09999999" } : { kind: "not_ours", found: text };
+    const expected = length <= 500 ? { kind: "number", value: "09999999" } : { kind: "not_ours", found: text, fits: true };
     expect(readRegisterNumber(text, spec)).toEqual(expected);
     expect(readUkCompanyNumber(text)).toEqual(expected);
   });
