@@ -66,7 +66,7 @@ const isLegal = (word: string) => !word.includes("&") && LEGAL.has(bare(word)) &
 const isJoiner = (word: string) => bare(word) === "";
 const last = <T>(list: T[]): T => list[list.length - 1];
 
-const OTHER_NAME = /[\s,(;-]+(?:dba|d\/b\/a|d\.b\.a\.?|doing business as|trading as|a\/k\/a|also known as|f\/k\/a|formerly known as|formerly)[\s:]+/i;
+const OTHER_NAME = /[\s,(;-]+(?:dba|d\/b\/a|d\.b\.a\.?|doing business as|trading as|a\/k\/a|also known as|f\/k\/a|formerly known as|formerly(?!\s+of\b))[\s:]+/i;
 const LEGAL_WORD = String.raw`\b(?:inc|incorporated|corp|corporation|co|company|llc|ltd|limited|lp|llp|plc|gmbh|ag|sa|bv|ab)\b[.,]*`;
 
 /** The name without what follows it: a town, an address, "a Delaware corporation", brackets. */
@@ -75,9 +75,12 @@ function nameOnly(text: string): string {
     // "Polaris Industries Inc., Medina, Minn.", without the usual "of"
     new RegExp(`(?<=${LEGAL_WORD}),\\s*[^,]+,\\s*[\\p{L}. ]+$`, "iu"),
     /[,;]\s*(?:of|located in|based in)\s+\S.*$/i,
-    /[,;(-]\s*(?:an?\s+\p{L}|(?:division|subsidiary|brand|unit|part)\s+of\s).*$/iu,
-    // "Kroger Co., The"
-    /,\s*the$/i,
+    // Not "Chick-fil-A Inc."
+    /(?:[,;(]|\s-)\s*(?:an?\s+\p{L}|(?:division|subsidiary|brand|unit|part)\s+of\s).*$/iu,
+    // "Ryobi Electric Tool Manufacturing, Inc. formerly of Chandler, Ariz."
+    /[\s,;(]+(?:and\s+)?formerly(?:\s+of\s.*)?$/i,
+    // "Kroger Co., The", and "KROGER CO/THE" as in lists of listed companies
+    new RegExp(`(?:\\s*[,/]|(?<=${LEGAL_WORD})\\s)\\s*the$`, "i"),
     /\s+an?\s+(?:[\p{L}-]+\s+){0,3}(?:division|subsidiary|brand|unit)\b.*$/iu,
     // Not "Hospital Corporation of America"
     new RegExp(`(?<=${LEGAL_WORD})\\s+(?:of\\s(?!(?:the\\s+)?(?:north\\s+)?(?:americas?|canada)$)|located\\s|\\d).*$`, "i"),
@@ -96,7 +99,37 @@ const PLACES = new Set([
   "massachusetts", "michigan", "minnesota", "missouri", "nevada", "new", "jersey", "york", "carolina", "ohio", "oregon", "pennsylvania",
   "tennessee", "texas", "utah", "virginia", "washington", "wisconsin",
 ]);
-const isPlace = (text: string) => words(text.replace(/\./g, "")).every((w) => PLACES.has(w) || DESCRIPTIVE.has(w));
+/** The states as the register, the post and the press write them. */
+const STATES = new Set((
+  "alabama alaska arizona arkansas california colorado connecticut delaware florida georgia hawaii idaho illinois indiana iowa kansas kentucky louisiana " +
+  "maine maryland massachusetts michigan minnesota mississippi missouri montana nebraska nevada newhampshire newjersey newmexico newyork northcarolina " +
+  "northdakota ohio oklahoma oregon pennsylvania rhodeisland southcarolina southdakota tennessee texas utah vermont virginia washington westvirginia " +
+  "wisconsin wyoming districtofcolumbia puertorico " +
+  "al ak az ar ca co ct de fl ga hi id il in ia ks ky la me md ma mi mn ms mo mt ne nv nh nj nm ny nc nd oh ok or pa ri sc sd tn tx ut vt va wa wv wi wy dc pr " +
+  "ala ariz ark cal calif colo conn del fla ill ind kan kans mass mich minn miss mont neb nebr nev okla ore oreg penn tenn tex wash wis wisc wyo wva"
+).split(" "));
+/** Countries, and the provinces that stand between a town and its country. */
+const COUNTRIES = new Set((
+  "us usa unitedstates unitedstatesofamerica canada mexico china hongkong taiwan japan korea southkorea india vietnam thailand malaysia singapore indonesia " +
+  "uk unitedkingdom england germany france italy spain sweden denmark norway finland switzerland austria belgium netherlands thenetherlands australia newzealand " +
+  "ontario quebec britishcolumbia alberta manitoba novascotia guangdong zhejiang fujian jiangsu"
+).split(" "));
+const inOne = (text: string) => words(text).join("");
+/** "Md.", "N.J.", "NY 10001", "Utah", and "CO", but not the "Co." of a company. */
+const isState = (text: string) => !/^(?:Co\.?|co\.|CO\.)$/.test(text.trim()) && STATES.has(inOne(text.replace(/\s+\d{5}(?:-\d{4})?\s*$/, "")));
+const isPlace = (text: string) => isState(text) || COUNTRIES.has(inOne(text)) || words(text.replace(/\./g, "")).every((w) => PLACES.has(w) || DESCRIPTIVE.has(w));
+
+/**
+ * What follows "dba" is cut at its commas, because several brands can follow. An
+ * address is none of them: "dba Porter-Cable, Towson, Md." is only Porter-Cable.
+ */
+function withoutAddress(text: string): string {
+  const pieces = text.split(/\s*,\s*/).filter((p) => bare(p));
+  const count = pieces.length;
+  while (pieces.length > 1 && (isState(last(pieces)) || COUNTRIES.has(inOne(last(pieces))))) pieces.pop();
+  if (pieces.length > 1 && pieces.length < count) pieces.pop();
+  return pieces.length < count ? pieces.join(", ") : text;
+}
 
 /** What ties a company to another one: "a division of X", "owner of the X brand", "an X company", "(formerly X)". Not "a Delaware corporation". */
 const TIE = /\b(?:divisions?|subsidiar(?:y|ies)|affiliates?|brands?|units?|members?|part of|business of|own(?:s|ed|ers?)|licen[sc]\w*|trademarks?|successor|formerly|previously|now|by)\b|^an?\s(?!.*\b(?:corporation|partnership|liability company)$)/i;
@@ -151,9 +184,10 @@ export const otherNames = (raw: string): string[] => alsoNamed(tidy(raw)).map(pl
 
 /** The other companies in a name a caller sent: in brackets, "GE (General Electric)", and the owner, "Toy Division of Hasbro, Inc.". */
 export function alsoSent(raw: string): { inBrackets: string[]; owner: string } {
-  const text = tidy(raw);
+  const text = tidy(raw), noCapitals = !/\p{Lu}/u.test(text);
   return {
-    inBrackets: [...text.matchAll(/\(([^()]*\p{Lu}[^()]*)\)/gu)].map((m) => m[1]).filter((name) => !isPlace(name)),
+    // "(control valve)" is no company, but in "ge (general electric)" nothing has a capital.
+    inBrackets: [...text.matchAll(/\(([^()]+)\)/g)].map((m) => m[1]).filter((name) => (noCapitals || /\p{Lu}/u.test(name)) && !isPlace(name)),
     owner: /\b(?:division|subsidiary|brand|unit|part)\s+of\s+([^()]+)/i.exec(text)?.[1] ?? "",
   };
 }
@@ -172,7 +206,8 @@ export function readCompany(raw: string): CompanyName & { shown: Map<string, str
   };
   // One entry can list several companies: "Airwell of France; CNA of Wood Dale, Ill.; Danby of Ontario, Canada".
   const parts = text.split(";").flatMap((entry) => {
-    const [first, ...others] = entry.split(OTHER_NAME).map(nameOnly);
+    const [first, ...named] = entry.split(OTHER_NAME).map(nameOnly);
+    const others = named.map(withoutAddress);
     // After "dba" several brands can follow: "dba Yitahome, Uforic and ModFusion".
     return [first, ...others.flatMap((o) => (o.includes(",") ? [o, ...o.split(/,|\band\b/i)] : [o]))];
   }).filter((p) => bare(p));

@@ -6,7 +6,7 @@ import { getExecutor } from "./index.js";
 import "./us-product-recall-search.js";
 import { KINDS, searchCompany } from "./lib/cpsc-match.js";
 import { readCompany, titleCompanies } from "./lib/cpsc-names.js";
-import { getRegister, resetRegister, type Recall } from "./lib/cpsc-register.js";
+import { getRegister, readRecall, resetRegister, type Recall } from "./lib/cpsc-register.js";
 import { isPlatformRefusal } from "../lib/circuit-breaker.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
 
@@ -23,6 +23,10 @@ const REGISTER: Row[] = JSON.parse(brotliDecompressSync(readFileSync(new URL("./
 const NOW = Date.parse("2026-12-24T08:00:00Z");
 const HOUR = 3_600_000;
 
+/** The tool's own 11-second wait only runs out where a test moves the clock, so a busy machine fails no test. */
+const CLOCK: Parameters<typeof vi.useFakeTimers>[0] = { toFake: ["Date", "setTimeout", "clearTimeout"], now: NOW };
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 120_000 });
+
 const calls: string[] = [];
 const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
 const between = (url: string, rows: Row[]) => {
@@ -37,17 +41,17 @@ const run = async (input: Row) => (await getExecutor("us-product-recall-search")
 const until = async (check: () => boolean | Promise<boolean>) => { while (!(await check())) await new Promise((r) => setImmediate(r)); };
 const ids = (out: Row) => out.recalls.map((r: Row) => r.recall_id);
 
-beforeEach(() => { calls.length = 0; logWarn.mockClear(); logInfo.mockClear(); vi.useFakeTimers({ toFake: ["Date"], now: NOW }); });
+beforeEach(() => { calls.length = 0; logWarn.mockClear(); logInfo.mockClear(); vi.useFakeTimers(CLOCK); });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("searching the real register", () => {
   let recalls: Recall[];
   beforeAll(async () => {
-    vi.useFakeTimers({ toFake: ["Date"], now: NOW });
+    vi.useFakeTimers(CLOCK);
     resetRegister();
     serve(whole(REGISTER));
     recalls = (await getRegister()).recalls;
-  }, 60_000);
+  });
   // Every search below is answered from the copy read once above.
   beforeEach(() => serve(() => { throw new Error("no search may ask the source"); }));
   afterAll(() => resetRegister());
@@ -69,7 +73,7 @@ describe("searching the real register", () => {
     expect(seen.size).toBe(10_298);
     // Only a legal form, so it is refused as a name.
     expect(missed).toEqual(["Limited"]);
-  }, 60_000);
+  });
 
   // Read out of the entries with patterns of this test's own, not the tool's.
   const FORM = String.raw`(?:Inc|LLC|L\.L\.C|Ltd|Corp|Corporation|Co|Company|L\.?P|GmbH|AB|AG)\b\.?`;
@@ -94,7 +98,7 @@ describe("searching the real register", () => {
 
   it("finds every owner that an entry names", () => {
     expect(unfound(OWNERS)).toEqual({ names: 218, missed: [] });
-  }, 60_000);
+  });
 
   it("finds every name in brackets", () => {
     const { names, missed } = unfound([/\(([^()]*[^()\s])\s*(?:\)|$)/gu]);
@@ -110,13 +114,13 @@ describe("searching the real register", () => {
       // Places.
       "America", "Canada", "China", "Dongguan", "El Paso, Texas", "Foshan", "Guangzhou", "H.K.", "HK", "Hong Kong", "Japan", "Jiaxing",
       "Long Beach, California", "North America", "Puerto Rico", "SZ", "ShenZhen", "Shenzhen", "Suzhou", "Thailand", "Tianjin", "U.S.", "U.S.A.",
-      "UK", "US", "USA", "United States", "Xiamen", "Zhangzhou", "Zheijiang", "Zhejiang", "Zhongshan", "Zhuhai",
+      "UK", "US", "USA", "United States", "Xiamen", "Zhangzhou", "Zheijiang", "Zhejiang", "Zhongshan", "Zhuhai", "formerly of Fairfield",
     ].sort());
     for (const [name, id] of [["Arcoaire", "Arcoaire, C"], ["Comfortmaker", "Arcoaire, C"], ["Sevylor Inc.", "Note: The original importer"]]) {
       const recall = recalls.find((r) => r.parties.some((p) => p.name.includes(id)))!;
       expect(searchCompany(name, [recall])!.matches.get(recall)?.match, name).toBe("similar_name");
     }
-  }, 60_000);
+  });
 
   // [name, company, similar_name, title_only, sales_information]
   it.each<[string, number, number, number, number]>([
@@ -156,7 +160,6 @@ describe("searching the real register", () => {
     ["Husqvarna Group", 0, 25, 5, 7],
     ["Polaris Industries Inc.", 120, 15, 2, 1],
     // Both sides of a dba, addresses, "a Delaware corporation", brackets.
-    ["Shanxi Yugao E-Commerce Co., Ltd., dba BAYUE-AC, of China", 1, 0, 0, 0],
     ["Yitahome", 1, 0, 0, 0],
     ["Yita LLC dba Yitahome", 1, 0, 0, 0],
     ["Peloton Interactive, Inc., a Delaware corporation", 5, 0, 0, 0],
@@ -169,7 +172,6 @@ describe("searching the real register", () => {
     ["Xylem Inc.", 0, 1, 0, 0],
     ["Xylem Water Solutions", 0, 1, 0, 0],
     ["Sloan Valve Holdings", 0, 4, 0, 0],
-    ["Guangzhou Yupin Technology Co., Ltd", 0, 1, 0, 0],
     ["Select Comfort Corporation", 2, 0, 0, 0],
     ["Hillenbrand Industries", 0, 1, 0, 0],
     // Cut only where a company is left: the register has none called "Hospital" or "Toy".
@@ -178,12 +180,45 @@ describe("searching the real register", () => {
     ["Whirlpool Corporation of America", 0, 18, 5, 0],
     ["Honda Motor Company of America", 0, 51, 0, 0],
     ["Kroger Co., The", 6, 0, 0, 22],
+    ["KROGER CO/THE", 6, 0, 0, 22],
+    ["Kroger Co The", 6, 0, 0, 22],
+    ["Home Depot Inc/The", 51, 9, 9, 310],
+    ["Procter & Gamble Co/The", 5, 0, 0, 0],
+    ["TORO CO/THE", 28, 0, 0, 2],
+    ["GAP INC/THE", 4, 1, 0, 2],
+    ["CLOROX CO/THE", 2, 1, 0, 0],
+    // A hyphen inside a name does not begin "- a division of".
+    ["Chick-fil-A", 1, 0, 0, 0],
+    ["CHICK-FIL-A INC", 1, 0, 0, 0],
+    ["Black & Decker - Division of Stanley", 35, 2, 11, 3],
+    // The town and state behind a dba are no names, nor is a state in brackets. "Franklin" and "Lakewood" are companies here too.
+    ["Qwzx LLC d/b/a Qwzy, Franklin, TN", 0, 0, 0, 0],
+    ["Qwzx LLC dba Qwzy, Towson, Md.", 0, 0, 0, 0],
+    ["Qwzx LLC dba Qwzy, Lakewood, NJ", 0, 0, 0, 0],
+    ["Qwzx LLC dba Qwzy, Lakewood, N.J. 08701, USA", 0, 0, 0, 0],
+    ["Qwzx LLC dba Qwzy, Franklin, Ontario, Canada", 0, 0, 0, 0],
+    ["Qwzx LLC, formerly of Franklin, TN", 0, 0, 0, 0],
+    ["Qwzx Inc. (MD)", 0, 0, 0, 0],
+    ["Qwzx Inc. (SC)", 0, 0, 0, 0],
+    ["Qwzx (PA) LLC", 0, 0, 0, 0],
+    ["Qwzx Holdings (DE), Inc.", 0, 0, 0, 0],
+    // Sent as a name, a state or town is one.
+    ["Franklin", 1, 11, 1, 6],
+    ["Franklin Corporation", 1, 11, 1, 6],
+    ["Qwzx LLC dba Franklin", 1, 11, 1, 6],
+    ["Madison", 1, 2, 0, 3],
+    ["Phoenix", 1, 2, 3, 1],
+    ["Utah", 0, 2, 0, 25],
+    ["Texas Instruments", 2, 0, 0, 0],
     ["Black & Decker, Division of Stanley", 35, 2, 11, 3],
     // The owner in the name sent is searched too where the name itself is no company, and what is in brackets always.
     ["Flushmate, a unit of Sloan Valve Company", 4, 0, 0, 0],
     ["Toy Division of Hasbro, Inc.", 0, 18, 0, 0],
     ["GE", 15, 24, 6, 0],
     ["GE (General Electric)", 15, 34, 6, 0],
+    ["ge (general electric)", 15, 34, 6, 0],
+    // Not a name where the text has capitals: 11 recalls list Carrier.
+    ["Qwzx (carrier)", 0, 0, 0, 0],
     // A place in brackets is none of its names; the register has companies that begin with "China".
     ["Bosch (China)", 2, 19, 1, 0],
     // Nothing found: each name is tried without its first word, the last one too.
@@ -213,6 +248,25 @@ describe("searching the real register", () => {
     ["Qwzx Nonesuch Ltd", 0, 0, 0, 0],
   ])("[success] %s: %i as the company, %i similar, %i title, %i sales", (name, ...expected) => {
     expect(counts(name)).toEqual(expected);
+  });
+
+  it("takes no town or state in an entry for a company, and keeps the brands beside it", () => {
+    const places = ["utah", "md", "fla", "wash", "va", "kan", "calif", "california", "nj", "sc", "pa", "ariz", "ore", "china", "hydepark", "towson", "sunnyisles",
+      "seattle", "virginiabeach", "overlandpark", "riverside", "lakecity", "ofhatfield", "ofdelraybeach", "ofbeaverton", "offairfield", "ofchandler", "ofanderson", "fromanaheim"];
+    const listed = recalls.flatMap((r) => r.parties.filter((p) => p.company.full.some((n) => places.includes(n))).map((p) => p.name));
+    expect(listed).toEqual([]);
+    for (const [brand, entry] of [
+      ["Camp Chef", "Camp Chef, Hyde Park"], ["Porter-Cable", "dba Porter-Cable, Towson"], ["Livly Clothing", "Livly Clothing, Sunny Isles"], ["Hoppe's", "Hoppe's, Overland Park"], ["Blackhawk", "Blackhawk, Virginia Beach"],
+      ["UKKO", "UKKO,\" Seattle"], ["Pro Armor", "dba Pro Armor, Riverside"], ["Dive Rite", "Dive Rite of"], ["Box Components", "Box Components, from Anaheim"], ["Magicshine", "Magicshine, China"],
+      ["Globe Lighting", "dba Seattle Lighting"], ["Seattle Lighting", "dba Seattle Lighting"], ["CemcoLift Elevators Systems", "formerly of Hatfield"],
+    ]) {
+      const recall = recalls.find((r) => r.parties.some((p) => p.name.includes(entry)))!;
+      expect(searchCompany(brand, [recall])!.matches.get(recall)?.match, brand).toBe("company");
+    }
+  });
+
+  it("names what it searched for as names, without the comma behind them", async () => {
+    expect(searchCompany("Sears, Roebuck and Co.", recalls)!.searched).toEqual(["Sears, Roebuck", "Sears", "Roebuck"]);
   });
 
   it("says where an owner is named, and does not call it the company", async () => {
@@ -331,11 +385,29 @@ describe("searching the real register", () => {
 });
 
 describe("reading a name", () => {
+  const entry = (Name: string) => readRecall({ RecallID: 1, Title: "Lamps Recalled Due to Fire Hazard", Manufacturers: [{ Name }] });
+  it.each([
+    ["Example Trading Co. (Qwzx Technology Co., Ltd)", "Qwzx Technology Co., Ltd", "similar_name"],
+    ["Example Trading Co. (Qwzx Technology Co., Ltd)", "Example Trading", "company"],
+    ["Example E-Commerce Co., Ltd., dba QWZX-AC, of China", "Example E-Commerce Co., Ltd., dba QWZX-AC, of China", "company"],
+    ["Example E-Commerce Co., Ltd., dba QWZX-AC, of China", "Qwzx-AC", "company"],
+    ["Example LLC, dba Qwzx, Qwzy and Qwzz, of Ohio", "Qwzy", "company"],
+    ["Example LLC, dba Qwzx, Franklin, Tenn.", "Franklin", undefined],
+    ["Example LLC, dba Qwzx, Franklin, Tenn.", "Qwzx", "company"],
+    ["Example LLC, dba Qwzx, Qwzy, Co.", "Qwzy", "company"],
+    ["Utah Inc., of Ohio", "Utah", "company"],
+    ["Example LLC, dba Utah", "Utah", "company"],
+  ])("%s, searched for %s: %s", (listed, name, match) => {
+    const recall = entry(listed);
+    expect(searchCompany(name, [recall])!.matches.get(recall)?.match).toBe(match);
+  });
+
   it.each([
     ["IKEA of Sweden AB", ["IKEA of Sweden"], ["IKEA"]],
     ["Yamaha Motor Corporation, U.S.A.", ["Yamaha Motor Corporation, U.S.A.", "Yamaha Motor"], ["Yamaha"]],
     ["IKEA North America Services, LLC", ["IKEA North America Services"], ["IKEA North America", "IKEA"]],
     ["Miele & Cie. KG", ["Miele"], []],
+    ["Chick-fil-A Inc., of Atlanta, Ga.", ["Chick-fil-A"], []],
     ["Beko A.Ş.", ["Beko"], []],
     ["Pirelli S.p.A.", ["Pirelli"], []],
     ["Ocean Spa", ["Ocean Spa"], ["Ocean"]],
@@ -390,8 +462,6 @@ describe("the copy of the register", () => {
   });
 
   it("[upstream-failure] lets a caller go after 11 seconds, uncharged, and reads on for the next", async () => {
-    vi.useRealTimers();
-    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"], now: NOW });
     let open!: () => void;
     const gate = new Promise<void>((r) => { open = r; });
     serve(async (url) => { await gate; return whole(SMALL)(url); });
@@ -411,8 +481,6 @@ describe("the copy of the register", () => {
   });
 
   it("[upstream-failure] logs a first reading that fails after its caller has gone, once", async () => {
-    vi.useRealTimers();
-    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"], now: NOW });
     let fail!: () => void;
     const gate = new Promise<void>((_, reject) => { fail = () => reject(new Error("socket closed")); });
     serve(async () => { await gate; return json([]); });
@@ -488,6 +556,69 @@ describe("the copy of the register", () => {
     await run({ query: "item" });
     await until(() => logWarn.mock.calls.length === 1);
     expect((await run({ query: "item" })).register.recalls).toBe(10_100);
+  });
+
+  /** One refresh at this hour, by a source with so many recalls. */
+  const refresh = async (hour: number, recalls: number) => {
+    serve(whole(small(recalls)));
+    at(hour * HOUR);
+    const read = logWarn.mock.calls.length + logInfo.mock.calls.length;
+    await run({ query: "item" });
+    await until(() => logWarn.mock.calls.length + logInfo.mock.calls.length > read);
+    return (await run({ query: "item" })).register.recalls;
+  };
+
+  it("takes a shorter register over when the source has sent it for a day, and logs that", async () => {
+    serve(whole(small(10_200)));
+    await run({ query: "item" });
+    expect(await refresh(13, 10_040)).toBe(10_200);
+    expect(await refresh(36.9, 10_040)).toBe(10_200);
+    expect(logWarn.mock.calls.map(([label]) => label)).toEqual(["cpsc-register-read-failed", "cpsc-register-read-failed"]);
+    expect(await refresh(37.1, 10_080)).toBe(10_080);
+    expect(logWarn.mock.calls.at(-1)).toEqual(["cpsc-register-shorter", expect.any(String), { recalls: 10_080, before: 10_200 }]);
+    // The next loss is a new one.
+    expect(await refresh(50, 10_029)).toBe(10_080);
+  });
+
+  it("[upstream-failure] begins that day again when the register was whole in between, or loses still more", async () => {
+    serve(whole(small(10_200)));
+    await run({ query: "item" });
+    expect(await refresh(13, 10_100)).toBe(10_200);
+    expect(await refresh(30, 10_000)).toBe(10_200);
+    expect(await refresh(38, 10_000)).toBe(10_200);
+    expect(await refresh(39, 10_200)).toBe(10_200);
+    expect(await refresh(52, 10_100)).toBe(10_200);
+    expect(await refresh(63, 10_100)).toBe(10_200);
+    expect(await refresh(77, 10_100)).toBe(10_100);
+  });
+
+  it("[upstream-failure] never takes over one below the least size, however long it is sent", async () => {
+    serve(whole(small(10_100)));
+    await run({ query: "item" });
+    expect(await refresh(13, 9_999)).toBe(10_100);
+    expect(await refresh(47, 9_999)).toBe(10_100);
+    at(60 * HOUR);
+    await expect(run({ query: "item" })).rejects.toThrow("only 9999 recalls came");
+  });
+
+  it("forgets a reading that was under way when it was reset", async () => {
+    const gated = (rows: Row[]) => {
+      let open!: () => void;
+      const gate = new Promise<void>((r) => { open = r; });
+      serve(async (url) => { await gate; return whole(rows)(url); });
+      return open;
+    };
+    const openOld = gated(small(10_300)), old = getRegister();
+    resetRegister();
+    const openNew = gated(SMALL), fresh = getRegister();
+    openOld();
+    expect((await old).recalls).toHaveLength(10_300);
+    // Joins the new reading, which is still under way.
+    const joined = getRegister();
+    openNew();
+    expect((await fresh).recalls).toHaveLength(10_000);
+    expect((await joined).recalls).toHaveLength(10_000);
+    expect(calls).toHaveLength(8);
   });
 
   it("[upstream-failure] is asked for again by the next call after a failure", async () => {

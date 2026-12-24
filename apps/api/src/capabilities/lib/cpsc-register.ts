@@ -36,6 +36,9 @@ const TOO_OLD_MS = 48 * HOUR;
 const FEWEST = 10_000;
 /** The CPSC publishes every week. */
 const NEWEST_WITHIN_DAYS = 45;
+/** A register this much shorter than the copy is taken for a cut one, unless the source holds to it for a day. */
+const MOST_LOST = 50;
+const SHORTER_AFTER_MS = 24 * HOUR;
 
 export type Role = "manufacturer" | "importer" | "distributor" | "seller";
 export interface Party {
@@ -143,7 +146,7 @@ async function readPart([from, to]: readonly [string, string], deadline: AbortSi
 /** Whether this can be the whole register, so that a name that is not in it can be called not found. */
 export function checkRegister(recalls: Recall[], newest: string, now: number, previous: number): void {
   if (new Set(recalls.map((r) => r.id)).size !== recalls.length) throw bad("the same recall came twice");
-  if (recalls.length < Math.max(FEWEST, previous - 50)) throw bad(`only ${recalls.length} recalls came, fewer than the register holds`);
+  if (recalls.length < Math.max(FEWEST, previous - MOST_LOST)) throw bad(`only ${recalls.length} recalls came, fewer than the register holds`);
   const age = (now - Date.parse(newest)) / (24 * HOUR);
   if (!(age <= NEWEST_WITHIN_DAYS)) throw bad(`its newest entry is dated ${newest || "nothing"}`);
   // A renamed or emptied field would turn every company search into "none found".
@@ -161,6 +164,10 @@ let loading: Promise<Register> | null = null;
 let triedAt = 0;
 /** The last reading failed, so a caller who has to wait is no longer waiting for a first one. */
 let failed = false;
+/** The source has sent this many since then, fewer than the copy in use. */
+let shorter: { recalls: number; since: number } | null = null;
+/** Goes up with every reset, so that a reading from before it is not taken over. */
+let resets = 0;
 
 async function load(): Promise<Register> {
   const deadline = AbortSignal.timeout(LOAD_MS);
@@ -169,7 +176,15 @@ async function load(): Promise<Register> {
     const recalls = parts.flatMap((p) => p.recalls);
     const newest = parts.map((p) => p.published).sort()[parts.length - 1];
     const now = Date.now();
-    checkRegister(recalls, newest, now, register?.recalls.length ?? 0);
+    checkRegister(recalls, newest, now, 0);
+    const held = register?.recalls.length ?? 0;
+    if (recalls.length >= held - MOST_LOST) shorter = null;
+    // Counted again from the start when still more is missing. The copy in use is given up at 48 hours, so there is time for this.
+    else if (!shorter || recalls.length < shorter.recalls - MOST_LOST) shorter = { recalls: recalls.length, since: now };
+    if (shorter && now - shorter.since >= SHORTER_AFTER_MS) {
+      logWarn("cpsc-register-shorter", "The CPSC has sent a shorter register for a day; it is taken over", { recalls: recalls.length, before: held });
+      shorter = null;
+    } else checkRegister(recalls, newest, now, held);
     log.info({ label: "cpsc-register-read", recalls: recalls.length, newest_entry: newest, first: !register }, "The CPSC register was read");
     return { recalls, readAt: now, newest };
   } catch (err) {
@@ -183,9 +198,12 @@ async function load(): Promise<Register> {
 /** One reading at a time, shared by every call that needs it. A failure is logged here, because the callers may have stopped waiting. */
 function reload(): Promise<Register> {
   if (!loading) {
-    loading = load().then((fresh) => { failed = false; return (register = fresh); }).finally(() => { loading = null; });
+    const begunIn = resets;
+    loading = load()
+      .then((fresh) => { if (begunIn === resets) { failed = false; register = fresh; } return fresh; })
+      .finally(() => { if (begunIn === resets) loading = null; });
     loading.catch((err) => {
-      failed = true;
+      failed ||= begunIn === resets;
       logWarn("cpsc-register-read-failed", "The CPSC register could not be read; a copy in use stays until it is 48 hours old", {
         err: err instanceof Error ? err.message : String(err), copy_in_use: register && new Date(register.readAt).toISOString(),
       });
@@ -219,4 +237,6 @@ export function resetRegister(): void {
   loading = null;
   triedAt = 0;
   failed = false;
+  shorter = null;
+  resets++;
 }

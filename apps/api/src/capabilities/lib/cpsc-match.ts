@@ -62,7 +62,7 @@ function weigh(name: string, oneWord: boolean, recalls: Recall[]): Weight | null
 /** The words of `written` that make up the name: "STIHL" in "ANDREAS STIHL". */
 function partOf(written: string, name: string): string | undefined {
   const list = written.split(/\s+/);
-  return list.flatMap((_, i) => list.slice(i).map((_, n) => list.slice(i, i + n + 1).join(" "))).find((part) => spellings(part).includes(name));
+  return list.flatMap((_, i) => list.slice(i).map((_, n) => list.slice(i, i + n + 1).join(" ").replace(/[,;]$/, ""))).find((part) => spellings(part).includes(name));
 }
 
 /**

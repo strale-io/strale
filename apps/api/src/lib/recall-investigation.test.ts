@@ -13,8 +13,10 @@ const register = (url: unknown) => {
   const { RecallDateStart: from, RecallDateEnd: to = "9999" } = Object.fromEntries(new URL(String(url)).searchParams);
   return new Response(JSON.stringify(upstream.filter((r) => r.RecallDate >= from && r.RecallDate <= to)));
 };
-beforeEach(() => resetRegister());
-afterEach(() => { resetRegister(); vi.unstubAllGlobals(); });
+// The tool lets a caller go after 11 seconds. That clock stands still here, so a busy machine fails no test.
+vi.setConfig({ testTimeout: 60_000 });
+beforeEach(() => { vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }); resetRegister(); });
+afterEach(() => { resetRegister(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 it("recall search applies every filter and caps the mapped response after reading the upstream body", async () => {
   const fetcher = vi.fn(async (url: unknown) => register(url));
