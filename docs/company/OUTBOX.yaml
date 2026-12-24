@@ -516,9 +516,13 @@ threads:
     unblocks: Rebuilding stablecoin-flow-check on a permitted source
     sent: 2026-12-23
     sent_by: petter (drafted by session)
-    follow_up_by: 2027-01-08
+    follow_up_by: 2027-01-22
     status: awaiting_reply
-    note: Confirmed in Sent Items, 18:12 CET. No reply by 2026-12-24 08:00 CET.
+    note: >-
+      Confirmed in Sent Items, 18:12 CET. They answered 2026-12-24 09:38 CET: new API terms come in
+      January, and commercial use will then need a licence. Petter answered the same day, 11:52 CET
+      (confirmed in Sent Items): asked for the new terms and prices when they are ready; we launch
+      nothing on the free access in the meantime.
   - id: alchemy-use-confirmation
     to: legal@alchemy.com
     subject: "Written confirmation of our use under Terms of Service 2.1 and 2.2(v)"
@@ -547,17 +551,19 @@ threads:
     to: 'Fishmesh (CEO), reply on "Fishmesh: offering selected Strale checks to our users"; address in the petter@strale.io mailbox'
     subject: "RE: Fishmesh: offering selected Strale checks to our users"
     asked: >-
-      Nothing to answer; tells them to go ahead with the cleared tools, to wait with one of them until
-      its source answers again, and which of the remaining tools are checked first.
+      Nothing to answer; tells them to go ahead with the cleared tools, to wait with two of them
+      (swedish-company-data and us-product-recall-search) until we write, and which of the remaining
+      tools are checked first.
     unblocks: A reseller channel for the company-data tools
-    sent: null
-    sent_by: petter
-    follow_up_by: null
-    status: draft
+    sent: 2026-12-24
+    sent_by: petter (drafted by session)
+    follow_up_by: 2027-01-15
+    status: awaiting_reply
     note: >-
-      They accepted the conditions 2026-12-24 05:32 CET. Reply drafted in petter@strale.io's Outlook the
-      same morning; Petter sends (DEC-20261221-A). Owed to them: a yes or no on each of the five tools
-      they asked for first.
+      They accepted the conditions 2026-12-24 05:32 CET. Petter sent the reply the same day, 11:52 CET
+      (confirmed in Sent Items). Nothing is asked of them; the follow-up date is for what we owe them: a
+      yes or no on each of the five tools they asked for first, and a message when each of the two
+      tools they wait with is ready.
   - id: openregister-standalone-and-reseller
     to: "OpenRegister (co-founder), reply on \"API access and embedded KYB usage inquiry\"; address in the petter@strale.io mailbox"
     subject: "RE: API access and embedded KYB usage inquiry"

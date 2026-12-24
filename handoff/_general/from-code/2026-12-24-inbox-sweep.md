@@ -8,3 +8,7 @@ Intent: record the Inbox and Junk sweep of 24 December 2026, about 08:00 CET, an
 - No news from growthepie, Bolagsverket or Composio.
 
 Next: Petter sends the two drafts. The next sweep confirms them in Sent Items and sets `follow_up_by`.
+
+Update about 12:10 CET: growthepie answered (new API terms in January, a licence for commercial use).
+Petter sent the replies to Fishmesh and growthepie at 11:52 CET, both confirmed in Sent Items. The
+OpenRegister question is still a draft.
