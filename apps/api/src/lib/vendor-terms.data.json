@@ -305,6 +305,7 @@
     "deciding_quote": "This information may be distributed or reproduced, provided the integrity and accuracy thereof are maintained and the NBB is acknowledged as the source.",
     "findings": [
       "Condition for paid use: whoever provides the information for a fee 'must notify those third parties beforehand that the information is also available free of charge on the NBB\u2018s website'. The notice is in the description and limitations of both tools and in the description of every bundle that runs one of them (the invoice-verify family; live rows through startup block 0202). A buyer sees those before paying, on GET /v1/solutions, the x402 catalogue, the 402 answer and the website. Each Belgian answer carries it too; a bundle's answer does so through provenance.attributions (pull request 1359).",
+      "The same page: 'The distribution, reproduction and use of certain information, such as statistics, may be subject to specific conditions.' The page that offers the list, https://www.nbb.be/en/payments-and-securities/bank-identification-codes, was read in full on 2026-12-24 and sets none. It says only: 'When used for specific reasons the financial institution concerned or the SWIFT-website should be consulted.' The file states no terms either.",
       "Names and BICs are kept as printed; a dated copy is named as such. Codes the list marks as unassigned or unavailable, and the two of the clearing centre (102 and 139), are left out and answered as not found."
     ],
     "decision_ref": "DEC-20261023-A (official source whose terms permit resale)",

@@ -7,14 +7,18 @@ Run by hand when config/reference-data.yaml says the lists are due:
      https://www.nbb.be/doc/be/be/protocol/full_list_current.xlsx
   2. python3 -I apps/api/scripts/build-bank-lists.py <csv> <xlsx>
   3. Put the two dates it prints in apps/api/src/lib/bank-lists.ts and in
-     config/reference-data.yaml, and run bank-names.test.ts. When a file still
-     has the date we hold, set checked_on there instead and leave the dates.
+     config/reference-data.yaml. When a file still has the date we hold, set
+     checked_on there instead and leave the dates.
+  4. When the rows changed, read `git diff` of bank-lists.data.json against the
+     two files. Then put the checksum the script prints in bank-names.test.ts,
+     and run that test. The checksum is there so that no row changes unread.
 
 Only the bank code, the bank's name and its BIC are kept. The Austrian file
 also holds phone numbers and e-mail addresses; they are never read.
 Standard library only.
 """
 import csv
+import hashlib
 import html
 import json
 import re
@@ -32,6 +36,8 @@ NOT_ASSIGNED = {"VRIJ", "LIBRE", "ONBESCHIKBAAR", "INDISPONIBLE"}
 NO_BIC = {"", "N/A", "NAV", "NYA", "-"}
 # The clearing centre (codes 102 and 139) holds no accounts.
 CLEARING_CENTRE = "UITWISSELINGSCENTRUM EN VERREKENING"
+# What a name looks like when the file was read in the wrong encoding: "Ã¼" for "ü".
+GARBLED = re.compile("[\x80-\x9f\ufffd]|[\xc2\xc3][\xa0-\xbf]")
 
 
 def austria(path: str) -> tuple[str, dict[str, list]]:
@@ -76,6 +82,8 @@ def belgium(path: str) -> tuple[str, dict[str, list]]:
 def add(banks: dict[str, list], code: str, form: str, name: str, bic: str) -> None:
     if not re.fullmatch(form, code) or not name or (bic and not BIC.fullmatch(bic)):
         raise SystemExit(f"cannot read the row {code!r}, {name!r}, {bic!r}")
+    if GARBLED.search(name):
+        raise SystemExit(f"the name of {code} is garbled, {name!r}: did the file's encoding change?")
     if code in banks:
         raise SystemExit(f"the bank code {code} is there twice")
     banks[code] = [name, bic or None]
@@ -103,6 +111,7 @@ def main() -> None:
     line = lambda item: f"    {json.dumps(item[0])}: {json.dumps(item[1], ensure_ascii=False)}"
     blocks = [f'  "{country}": {{\n' + ",\n".join(map(line, banks.items())) + "\n  }" for country, banks in lists.items()]
     OUT.write_text("{\n" + ",\n".join(blocks) + "\n}\n", encoding="utf-8")
+    print("checksum", hashlib.sha256(OUT.read_bytes()).hexdigest())
 
 
 main()

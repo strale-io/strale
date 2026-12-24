@@ -6,6 +6,7 @@
  * Account numbers here are zeros or published examples, never a real account.
  */
 
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -129,6 +130,12 @@ describe("Austria and Belgium, from their central banks' lists", () => {
   ])("%s %s is %s", async (country, code, bank_name, bic) => {
     const { output } = await ibanToBank({ iban: ibanFor(country, code) });
     expect(output).toMatchObject({ valid_iban: true, country_code: country, bank_code: code, bank_name, bic });
+  });
+
+  it("holds the rows that were checked against the two files", () => {
+    // Only a refresh changes this: step 4 in scripts/build-bank-lists.py says how.
+    const file = readFileSync(resolve(import.meta.dirname, "../lib/bank-lists.data.json"), "utf8").replaceAll("\r\n", "\n");
+    expect(createHash("sha256").update(file).digest("hex")).toBe("9fb019200f0398ff8d45bb7e86d0aa2d778448369d57572b77e02d889c5ae419");
   });
 
   it("answers every listed code with the listed bank", async () => {

@@ -5,6 +5,8 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
+import type { SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 import {
   BELGIAN_LIST_NOTICE_0202 as NOTICE,
   BELGIAN_LIST_NOTICE_0202_LEDGER_KEY,
@@ -55,7 +57,7 @@ async function setUp(bundles = production) {
     }
   }
   const { tx, params } = recordingExecutor(db);
-  return { db, params, boot: () => runMigration0202_belgianListNoticeInBundles(tx) };
+  return { db, tx, params, boot: () => runMigration0202_belgianListNoticeInBundles(tx) };
 }
 
 const solutions = async (db: PGlite) =>
@@ -93,6 +95,25 @@ describe("block 0202 against the real schema", { timeout: 60_000 }, () => {
     const before = await solutions(db);
     expect((await boot()).rows_affected).toBe(0);
     expect(await solutions(db)).toEqual(before);
+  });
+
+  it.each([
+    [1, `Edited 1. ${NOTICE} Then more.`, /^1 of 1 [^;]*$/],
+    [2, "Edited 2. Then more.", /^0 of 1 .*NOT written.*: edited$/],
+  ])("does not overwrite a text that is changed %i time(s) while it runs", async (times, expected, outcome) => {
+    const { db, tx } = await setUp({ edited: { description: "Checks an invoice. Then more.", steps: ["bank-bic-lookup"] } });
+    let edits = 0;
+    const dialect = new PgDialect();
+    const result = await runMigration0202_belgianListNoticeInBundles({
+      execute: async (q: SQL) => {
+        if (dialect.sqlToQuery(q).sql.includes("UPDATE solutions") && edits < times) {
+          await db.query(`UPDATE solutions SET description = $1`, [`Edited ${++edits}. Then more.`]);
+        }
+        return tx.execute(q);
+      },
+    });
+    expect((await descriptions(db)).edited).toBe(expected);
+    expect(result.outcome).toMatch(outcome);
   });
 
   it("leaves a bundle that already has the notice alone", async () => {

@@ -19,7 +19,9 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  * Which rows: every bundle with one of the two tools as a step, sold or not,
  * read from solution_steps so that a bundle the code no longer builds is
  * covered too. The sentence is added to the text that is there; a row that
- * already has it is left alone, and so is updated_at (a copy change).
+ * already has it is left alone, and so is updated_at (a copy change). A text
+ * that someone else changes while the block runs is never overwritten: the row
+ * is read again, once, and the sentence goes into the new text.
  *
  * Once only (startup_migration_ledger key and run policy "once"): a later edit
  * is not undone, even on a forced run. About twenty rows, so not a bulk
@@ -79,19 +81,28 @@ export async function runMigration0202_belgianListNoticeInBundles(tx: MigrationE
     `),
   );
   let written = 0;
-  for (const { slug, description } of bundles) {
-    const from = String(description);
+  const missed: string[] = [];
+  /** False when the row no longer has the text that was read. */
+  const write = async (slug: string, from: string): Promise<boolean> => {
     const to = withBelgianListNotice0202(from);
-    if (to === from) continue;
-    written += rowsOf(
+    if (to === from) return true;
+    const updated = rowsOf(
       await tx.execute(sql`
         UPDATE solutions
            SET description = ${to}
-         WHERE slug = ${String(slug)}
+         WHERE slug = ${slug}
            AND description = ${from}
         RETURNING slug
       `),
     ).length;
+    written += updated;
+    return updated > 0;
+  };
+  for (const row of bundles) {
+    const slug = String(row.slug);
+    if (await write(slug, String(row.description))) continue;
+    const [now] = rowsOf(await tx.execute(sql`SELECT description FROM solutions WHERE slug = ${slug}`));
+    if (now && !(await write(slug, String(now.description)))) missed.push(slug);
   }
 
   await tx.execute(sql`
@@ -102,7 +113,7 @@ export async function runMigration0202_belgianListNoticeInBundles(tx: MigrationE
 
   return {
     block: BLOCK,
-    outcome: `${written} of ${bundles.length} bundle(s) that can name a Belgian bank now say the list is free`,
+    outcome: `${written} of ${bundles.length} bundle(s) that can name a Belgian bank now say the list is free${missed.length > 0 ? `; NOT written, the text kept changing: ${missed.join(", ")}` : ""}`,
     rows_affected: written,
     duration_ms: Date.now() - startedAt,
   };
