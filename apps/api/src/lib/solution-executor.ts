@@ -679,10 +679,10 @@ export async function executeSolution(
           outcome: outcomeFromOutput(step.capabilitySlug, output),
         });
         stepResults[step.capabilitySlug] = output;
-        stepProvenance[step.capabilitySlug] = result.provenance;
         // F-B-016: index by step position, not completion order.
         completedSteps[stepIndex.get(step)!] = output;
         stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: Date.now() - stepStartMs });
+        stepProvenance[step.capabilitySlug] = result.provenance;
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         await recordPaidInvocation({
