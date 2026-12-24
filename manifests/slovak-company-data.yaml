@@ -24,6 +24,11 @@ input_schema:
     ico:
       type: string
       description: Slovak IČO (8-digit identifier, zero-padded if shorter)
+    registration_number:
+      type: string
+      description: >-
+        Optional, together with ico: the register number of the entry you mean, such as Sa/601/B, when the register
+        lists several entries under one IČO
 output_schema:
   type: object
   properties:
@@ -86,6 +91,9 @@ output_schema:
       type: string
     jurisdiction:
       type: string
+    is_branch:
+      type: boolean
+      description: True when the entry's name or register section marks it as a branch
 processes_personal_data: true
 personal_data_categories:
   - name
@@ -174,10 +182,13 @@ limitations:
   - title: One IČO can have several registry entries
     text: >-
       The register can list a company's branches and closed entries under the same IČO. The answer is the entry of
-      the company itself. When none is clearly the company, the call is refused without charge and the entries are
-      listed.
+      the company itself. When only branches are listed and one is open, that branch is the answer, with is_branch
+      true. When no entry is clearly the one, the call is refused without charge and the entries are listed with
+      their register numbers. Branches are recognised by name and register section, because the search answer does
+      not give the legal form.
     category: coverage
     severity: info
+    workaround: Send registration_number with the register number of the entry you mean, together with ico.
 output_field_reliability:
   ico: guaranteed
   company_name: guaranteed
@@ -194,6 +205,7 @@ output_field_reliability:
   directors: common
   last_updated: common
   jurisdiction: guaranteed
+  is_branch: guaranteed
   legal_representatives: common
   total_legal_representatives: guaranteed
   tier_2_available: guaranteed
