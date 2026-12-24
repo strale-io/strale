@@ -71,7 +71,7 @@ export interface FreeCallsNotice {
 
 /** Set while this account's free calls are neither counted nor charged; null when the limit holds for it. */
 export function freeCallsNotice(account: { createdAt: Date }, now = new Date()): FreeCallsNotice | null {
-  if (!accountFreeCallLimitOn() || !inNoticePeriod(account, now)) return null;
+  if (!inNoticePeriod(account, now)) return null;
   return { monthly_limit: STATIC_FACTS.free_tier_monthly_limit, limit_starts_at: EARLIER_ACCOUNTS_LIMITED_FROM, note: NOTICE_TO_ACCOUNT };
 }
 
