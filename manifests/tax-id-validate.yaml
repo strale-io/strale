@@ -27,7 +27,10 @@ output_schema:
     format_name:
       type: string
     checksum_valid:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: Null for every format today, because check digits are not checked.
     normalized:
       type: string
 data_source: Strale tax ID validator (EU VAT format rules + national TIN standards)
@@ -67,6 +70,10 @@ output_field_reliability:
   normalized: guaranteed
   suggestions: rare
 limitations:
+  - title: Supported countries only
+    text: A country without a number format here is refused without charge, because there is no verdict to give
+    category: coverage
+    severity: info
   - title: Format validation only
     text: Validates the number format only. It does not check check digits or confirm the number with the tax authority
     category: accuracy

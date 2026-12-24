@@ -33,9 +33,15 @@ output_schema:
     vat_number:
       type: string
     country_code:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the number does not start with a country code.
     country_name:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the number does not start with a country code.
     format_valid:
       type: boolean
 data_source: Algorithmic validation (EU VAT number format rules per country)

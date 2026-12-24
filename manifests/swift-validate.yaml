@@ -38,7 +38,7 @@ output_schema:
       type: string
     is_head_office:
       type: boolean
-data_source: Algorithmic validation (ISO 9362 SWIFT/BIC format rules)
+data_source: Algorithmic validation (ISO 9362 SWIFT/BIC format rules, ISO 3166 country codes)
 data_source_type: computed
 transparency_tag: algorithmic
 freshness_category: computed

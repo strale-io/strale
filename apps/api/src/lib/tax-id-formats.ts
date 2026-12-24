@@ -1,4 +1,13 @@
-/** Shared syntax rules; none of these formats currently implements a checksum. */
+/**
+ * Shared syntax rules; none of these formats currently implements a checksum.
+ *
+ * Checked on TAX_FORMATS_CHECKED_ON: BR (Receita Federal, "CNPJ alfanumérico":
+ * letters A-Z and digits in the first twelve places, two check digits, issued
+ * from July 2026) and SG (UEN structures in the OECD's Singapore TIN sheet; the
+ * numbers IRAS issues start with M). The other rows were not checked again.
+ */
+export const TAX_FORMATS_CHECKED_ON = "2026-12-24";
+
 interface TaxIdFormat {
   name: string;
   pattern: RegExp;
@@ -40,9 +49,9 @@ export const TAX_FORMATS: Record<string, TaxIdFormat> = {
   CA: { name: "BN/GST", pattern: /^\d{9}RT\d{4}$|^\d{9}$/ },
   AU: { name: "ABN", pattern: /^\d{11}$/ },
   IN: { name: "GSTIN", pattern: /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9]Z[A-Z0-9]$/ },
-  BR: { name: "CNPJ", pattern: /^\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}$/ },
+  BR: { name: "CNPJ", pattern: /^[A-Z0-9]{2}\.?[A-Z0-9]{3}\.?[A-Z0-9]{3}\/?[A-Z0-9]{4}-?\d{2}$/ },
   MX: { name: "RFC", pattern: /^[A-Z&Ñ]{3,4}\d{6}[A-Z0-9]{3}$/ },
   JP: { name: "Corporate Number", pattern: /^\d{13}$/ },
   KR: { name: "사업자등록번호", pattern: /^\d{3}-?\d{2}-?\d{5}$/ },
-  SG: { name: "GST Registration", pattern: /^[A-Z]\d{8}[A-Z]$|^\d{9}[A-Z]$/ },
+  SG: { name: "GST Registration", pattern: /^\d{8,9}[A-Z]$|^[ST]\d{2}[A-Z]{2}\d{4}[A-Z]$|^[A-Z]\d{8}[A-Z]$|^MR\d{7}[A-Z0-9]$/ },
 };

@@ -20,36 +20,62 @@ input_schema:
 output_schema:
   type: object
   example:
-    amount: null
-    fields: []
-    charges: null
-    currency: null
-    direction: null
-    reference: null
-    raw_blocks:
-      block1: null
-      block2: null
-      block3: null
-      block4: null
-    sender_bic: null
-    value_date: null
-    beneficiary: null
-    message_type: unknown
-    receiver_bic: null
+    message_type: MT103
+    message_description: Single Customer Credit Transfer
+    direction: input
+    sender_bic: BANKBEBB
+    receiver_bic: BANKDEBB
+    block1_bic: BANKBEBB
+    reference: REFTEST001
+    amount: 1500
+    currency: EUR
+    value_date: "2023-01-15"
+    beneficiary: RECEIVER NAME
+    ordering_customer: SENDER NAME
     remittance_info: null
-    ordering_customer: null
-    message_description: null
+    charges: SHA
+    fields:
+      - tag: "20"
+        name: Transaction Reference
+        value: REFTEST001
   properties:
-    amount:
-      type: number
-    currency:
-      type: string
-    sender_bic:
-      type: string
     message_type:
       type: string
+      description: MT number, or "unknown" when the message has no block 2
+    direction:
+      type:
+        - string
+        - "null"
+      description: input for a message sent to SWIFT, output for one received from it. Null without block 2
+    sender_bic:
+      type:
+        - string
+        - "null"
+      description: Null without block 2, which says which side block 1 belongs to
     receiver_bic:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null without block 2
+    block1_bic:
+      type:
+        - string
+        - "null"
+      description: The bank in block 1. It is the sender of an input message and the receiver of an output message
+    amount:
+      type:
+        - number
+        - "null"
+    currency:
+      type:
+        - string
+        - "null"
+    value_date:
+      type:
+        - string
+        - "null"
+    fields:
+      type: array
 data_source: Algorithmic (SWIFT MT message parsing, ISO 15022)
 data_source_type: computed
 transparency_tag: algorithmic
@@ -77,26 +103,25 @@ test_fixtures:
         -}
     expected_fields:
       - field: message_type
-        operator: not_null
+        operator: equals
         reliability: guaranteed
-      - field: message_type
-        operator: type
-        reliability: guaranteed
-        value: string
+        value: MT103
+      - field: sender_bic
+        operator: equals
+        reliability: common
+        value: BANKBEBB
+      - field: receiver_bic
+        operator: equals
+        reliability: common
+        value: BANKDEBB
       - field: amount
-        operator: not_null
-        reliability: guaranteed
-      - field: amount
-        operator: type
-        reliability: guaranteed
-        value: number
+        operator: equals
+        reliability: common
+        value: 1500
       - field: currency
-        operator: not_null
-        reliability: guaranteed
-      - field: currency
-        operator: type
-        reliability: guaranteed
-        value: string
+        operator: equals
+        reliability: common
+        value: EUR
   health_check_input:
     message: |-
       {1:F01BANKBEBBAXXX0000000000}{2:I103BANKDEBBXXXXN}{4:
@@ -105,11 +130,15 @@ test_fixtures:
       :32A:230115EUR100,00
       -}
 output_field_reliability:
-  amount: guaranteed
-  currency: guaranteed
-  sender_bic: guaranteed
   message_type: guaranteed
-  receiver_bic: guaranteed
+  fields: guaranteed
+  direction: common
+  sender_bic: common
+  receiver_bic: common
+  block1_bic: common
+  amount: common
+  currency: common
+  value_date: common
 limitations:
   - title: MX and ISO 20022 messages are not supported
     text: Parses MT message formats (MT103, MT202, etc.) — MX/ISO 20022 XML messages are not supported
