@@ -266,7 +266,7 @@ registerCapability(
       throw inputRefusal(
         `'${trimmed}' is not a valid Swedish organisationsnummer. Provide its 10 digits, optionally with a hyphen (e.g. 556703-7485); the last one is a check digit, so another country's number or a mistyped one is refused. Name lookup is not supported by Bolagsverket's HVD API; look one up by company name at https://www.bolagsverket.se/.`,
         "org_number",
-        "Send the company's 10-digit Swedish organisationsnummer, e.g. 556703-7485.",
+        "Send 'org_number' as a 10-digit Swedish organisationsnummer, e.g. 556703-7485.",
       );
     }
 
