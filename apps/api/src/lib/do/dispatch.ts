@@ -3,6 +3,7 @@ import { type Context } from "hono";
 import { getDb } from "../../db/index.js";
 import { LOW_BALANCE_CEILING_CENTS, daysLeftAtRecentRate, shouldSendLowBalance } from "../low-balance.js";
 import { transactions, users, wallets } from "../../db/schema.js";
+import { accountCapError, limitRefusal } from "../account-spend-limit.js";
 import { keyCapError } from "../api-keys.js";
 import { getShareableUrl } from "../audit-token.js";
 import { noteUnknownCost, setCostDeadline } from "../call-cost.js";
@@ -1164,7 +1165,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
 
   // ── Return response ───────────────────────────────────────────────────
   if (!result.ok && result.errorCode === "key_policy") {
-    return c.json(result.keyError, result.keyError.error_code === "unauthorized" ? 401 : 429);
+    return limitRefusal(c, result.keyError);
   }
 
   if (!result.ok && result.errorCode === "insufficient_balance") {
@@ -1187,18 +1188,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
     // Cert-audit C8: hit the in-tx authoritative check after the pre-check
     // already passed. Treat as the same client-facing error so SDKs don't
     // need to handle two error codes.
-    return c.json(
-      apiError(
-        "spend_cap_exceeded",
-        `Hourly spend limit (€${(result.limit / 100).toFixed(2)}) would be exceeded. Spent: €${(result.spent / 100).toFixed(2)}, requested: €${(result.required / 100).toFixed(2)}.`,
-        {
-          spent_cents: result.spent,
-          requested_cents: result.required,
-          limit_cents: result.limit,
-        },
-      ),
-      429,
-    );
+    return limitRefusal(c, accountCapError(result.spent, result.required, result.limit));
   }
 
   if (!result.ok && result.errorCode === "execution_failed") {
@@ -1426,22 +1416,11 @@ export async function executeAsync({ c, db, user, capability, executor, executio
   });
 
   if (!setupResult.ok && setupResult.errorCode === "key_policy") {
-    return c.json(setupResult.keyError, setupResult.keyError.error_code === "unauthorized" ? 401 : 429);
+    return limitRefusal(c, setupResult.keyError);
   }
 
   if (!setupResult.ok && setupResult.errorCode === "spend_cap_exceeded") {
-    return c.json(
-      apiError(
-        "spend_cap_exceeded",
-        `Hourly spend limit (€${(setupResult.limit / 100).toFixed(2)}) would be exceeded. Spent: €${(setupResult.spent / 100).toFixed(2)}, requested: €${(setupResult.required / 100).toFixed(2)}.`,
-        {
-          spent_cents: setupResult.spent,
-          requested_cents: setupResult.required,
-          limit_cents: setupResult.limit,
-        },
-      ),
-      429,
-    );
+    return limitRefusal(c, accountCapError(setupResult.spent, setupResult.required, setupResult.limit));
   }
 
   if (!setupResult.ok) {

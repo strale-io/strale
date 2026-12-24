@@ -202,6 +202,24 @@ open async reservations), less refunds
 linked to the original purchase. A refund restores that purchase's budget; its
 hour follows the purchase time. No balance/counter is stored on the key.
 
+When an hourly limit is hit, the `Retry-After` header and
+`details.retry_after_seconds` say when enough earlier spending has left the hour,
+if nothing else is bought until then. They are left out when waiting does not
+help: a request that costs more than the whole limit, or a key's lifetime cap.
+A refused call does not run and is not charged.
+
+Read or change the account hourly limit with the primary key:
+
+```bash
+curl https://api.strale.io/v1/account/spend-limit -H "Authorization: Bearer $STRALE_PRIMARY_KEY"
+curl -X PATCH https://api.strale.io/v1/account/spend-limit \
+  -H "Authorization: Bearer $STRALE_PRIMARY_KEY" -H 'Content-Type: application/json' \
+  -d '{"max_spend_per_hour_cents": 5000}'
+```
+
+The limit is a whole number of EUR cents from 0 (blocks paid calls) through
+1000000, and applies from the next call. Additional keys cannot read or change it.
+
 Last-used timestamps update at most once a minute per key across replicas.
 Revocation/cap updates serialize with reservations on the wallet row lock; a
 call reserved before revocation can finish and capture its reserved amount. Free calls have no debit.

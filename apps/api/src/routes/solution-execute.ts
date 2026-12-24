@@ -52,6 +52,7 @@ import * as reservations from "../lib/wallet-reservations.js";
 import { getProcessingJurisdictions } from "../lib/provenance-builder.js";
 import type { AppEnv } from "../types.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
+import { accountCapError, limitRefusal } from "../lib/account-spend-limit.js";
 
 export const solutionExecuteRoute = new Hono<AppEnv>();
 
@@ -253,9 +254,7 @@ solutionExecuteRoute.post(
         // buy bundles past the cap. A cap of 0 means no paid spend at all.
         if (user.maxSpendPerHourCents != null) {
           const cap = await spendCapWouldExceed(tx, user.id, sol.priceCents, user.maxSpendPerHourCents);
-          if (cap) return { ok: false as const, policyError: apiError("spend_cap_exceeded",
-            "Account hourly spend limit would be exceeded. Raise the account limit or wait for earlier spending to leave the hourly window.",
-            { spent_cents: cap.spent, limit_cents: user.maxSpendPerHourCents, requested_cents: sol.priceCents }) };
+          if (cap) return { ok: false as const, policyError: accountCapError(cap.spent, sol.priceCents, user.maxSpendPerHourCents) };
         }
 
         // Insert transaction row at "executing" — two-phase write per /v1/do pattern
@@ -329,7 +328,7 @@ solutionExecuteRoute.post(
       // very different things to the caller. Discriminate before assuming the
       // wallet one, or a replay would be reported as insufficient funds.
       if (!txResult.ok && "policyError" in txResult) {
-        return c.json(txResult.policyError!, txResult.policyError!.error_code === "unauthorized" ? 401 : 429);
+        return limitRefusal(c, txResult.policyError!);
       }
 
       if (!txResult.ok && "keyConflictWith" in txResult) {

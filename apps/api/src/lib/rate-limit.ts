@@ -109,6 +109,18 @@ function setRateLimitHeaders(c: Context, result: RateCheckResult): void {
 
 // ─── Middleware factories ───────────────────────────────────────────────────────
 
+const windowText = (windowMs: number) => (windowMs === 1000 ? "second" : `${windowMs / 1000} seconds`);
+
+/**
+ * The number is fixed, but it is counted per key, so an account that serves
+ * several users or services can give each one its own key and its own limit.
+ */
+function keyLimitFix(retryAfterSeconds: number, scope: "key" | "account"): string {
+  const retry = `Retry after ${new Date(Date.now() + retryAfterSeconds * 1000).toISOString()}.`;
+  return scope === "account" ? retry
+    : `${retry} The limit is counted per API key: the account owner can create more keys with POST /v1/api-keys, and each has its own.`;
+}
+
 /**
  * Rate limit by API key. Requires authMiddleware to have run first.
  * @param maxRequests - max requests per window
@@ -129,8 +141,12 @@ export function rateLimitByKey(maxRequests: number, windowMs: number, scope: "ke
 
     if (!result.allowed) {
       return c.json(
-        apiError("rate_limited", `Rate limit exceeded. Try again in ${result.retryAfterSeconds} seconds.`, {
+        apiError("rate_limited", `Rate limit exceeded: ${scope === "account" ? "an account" : "one API key"} may send ${maxRequests} requests per ${windowText(windowMs)}, counted across its calls. This call was not run or charged. Try again in ${result.retryAfterSeconds} seconds.`, {
+          fix: keyLimitFix(result.retryAfterSeconds, scope),
           retry_after_seconds: result.retryAfterSeconds,
+          limit_scope: scope === "account" ? "account" : "api_key",
+          limit_requests: maxRequests,
+          window_seconds: windowMs / 1000,
         }),
         429,
       );
@@ -153,7 +169,9 @@ export function consumeKeyUnits(c: Context, units: number, maxUnits: number, win
   setRateLimitHeaders(c, result);
   if (result.allowed) return null;
   return c.json(
-    apiError("rate_limited", `Rate limit exceeded: this request needs ${units} of ${maxUnits} units per ${Math.round(windowMs / 1000)}s. Try again in ${result.retryAfterSeconds} seconds.`, {
+    apiError("rate_limited", `Rate limit exceeded: this request needs ${units} of the ${maxUnits} units one API key may use per ${windowText(windowMs)}. This call was not run or charged. Try again in ${result.retryAfterSeconds} seconds.`, {
+      fix: keyLimitFix(result.retryAfterSeconds, "key"),
+      limit_scope: "api_key",
       retry_after_seconds: result.retryAfterSeconds,
       units_requested: units,
       units_per_window: maxUnits,
