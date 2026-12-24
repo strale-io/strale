@@ -291,6 +291,7 @@ describe("searching the real register", () => {
     ["Toro, New York, NY", "toro"],
     ["Toro, P.R. China", "toro"],
     ["Toro, South Korea", "toro"],
+    ["Toro, Hong Kong, China", "toro"],
   ])("reads the address in \"dba Qwzy, %s\"", (address, brand) => {
     const { full } = readCompany(`Qwzx LLC dba Qwzy, ${address}`);
     expect(full.filter((key) => !key.startsWith("qwz"))).toEqual(brand ? [brand] : []);
