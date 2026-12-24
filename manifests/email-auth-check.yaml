@@ -1,13 +1,13 @@
 slug: email-auth-check
 name: "Email Authentication Check"
-description: "Check a domain's email authentication from live DNS: SPF, DMARC policy, mail servers and DKIM selectors. The check to run before sending outreach."
+description: "Check a domain's email authentication from live DNS: SPF, DMARC, DKIM selectors, mail servers, BIMI, MTA-STS and TLS-RPT. Run it before sending outreach."
 category: validation
 cost_class: free_unlimited
 quota_window: none
 price_cents: 3
 is_free_tier: false
 avg_latency_ms: 600
-data_source: Live DNS (TXT/MX lookups)
+data_source: Live DNS (TXT/MX lookups) and the domain's own MTA-STS policy file
 data_source_type: api
 transparency_tag: algorithmic
 freshness_category: live-fetch
@@ -70,6 +70,33 @@ output_schema:
       DKIM probed via common selectors only — a miss does not prove the domain has no DKIM; pass dkim_selector for an
       exact check
     auth_summary: enforced
+    bimi:
+      status: declined
+      record: v=BIMI1; l=; a=; lps=googlewallet-noreply-bimi
+      logo_url: null
+      certificate_url: null
+      inherited_from: null
+      reason: >-
+        Declined for the default selector only: with lps=, some sender addresses may have records of their own, which are
+        not checked.
+    mta_sts:
+      status: present
+      record: v=STSv1; id=20210803T010101;
+      policy_id: 20210803T010101
+      policy_url: https://mta-sts.google.com/.well-known/mta-sts.txt
+      mode: enforce
+      mx_patterns:
+        - smtp.google.com
+        - aspmx.l.google.com
+        - "*.aspmx.l.google.com"
+      max_age_seconds: 86400
+      reason: null
+    tls_rpt:
+      status: present
+      record: v=TLSRPTv1;rua=mailto:sts-reports@google.com
+      report_to:
+        - mailto:sts-reports@google.com
+      reason: null
   properties:
     domain:
       type: string
@@ -128,6 +155,127 @@ output_schema:
         - partially_enforced
         - configured_monitor_only
         - incomplete
+      description: From SPF and DMARC only. DKIM, BIMI, MTA-STS and TLS-RPT do not change it
+    bimi:
+      type: object
+      description: >-
+        The brand logo record (BIMI) at default._bimi. A separate fact: it does not change auth_summary.
+      properties:
+        status:
+          type: string
+          enum:
+            - present
+            - declined
+            - not_published
+            - invalid
+            - could_not_check
+          description: present means a usable record names a logo, a certificate or both; declined means the domain publishes a record with neither, which says it shows no logo; invalid means something is published that breaks the standard, so mail servers must not use it or are advised not to; reason says what. could_not_check means the lookup got no answer
+        record:
+          type:
+            - string
+            - "null"
+          description: The record as published
+        logo_url:
+          type:
+            - string
+            - "null"
+          description: Address of the logo (SVG) the record names; the file is not opened. Null when it names none; reason says so when it names a certificate only
+        certificate_url:
+          type:
+            - string
+            - "null"
+          description: Address of the logo certificate the record names; the file is not opened
+        inherited_from:
+          type:
+            - string
+            - "null"
+          description: Set when a subdomain has no record of its own and uses its organizational domain's
+        reason:
+          type:
+            - string
+            - "null"
+          description: Why the status is invalid or could_not_check, or what a present or declined record leaves open
+    mta_sts:
+      type: object
+      description: >-
+        MTA-STS (RFC 8461), which tells senders to deliver only over verified TLS. A separate fact: it does not change auth_summary.
+      properties:
+        status:
+          type: string
+          enum:
+            - present
+            - not_published
+            - invalid
+            - could_not_check
+          description: present means the DNS record and a valid policy file were both read; invalid means something is published that breaks the standard, so mail servers must not use it or are advised not to; reason says what. could_not_check means the lookup got no answer or the file could not be read
+        record:
+          type:
+            - string
+            - "null"
+          description: The DNS record as published at _mta-sts
+        policy_id:
+          type:
+            - string
+            - "null"
+          description: The policy version named by the DNS record
+        policy_url:
+          type:
+            - string
+            - "null"
+          description: The policy file, when it was requested; null when it was not, for example because the policy host's robots.txt refuses
+        mode:
+          type:
+            - string
+            - "null"
+          enum:
+            - enforce
+            - testing
+            - none
+            - null
+          description: From the policy file. Only enforce makes senders refuse an unverified connection
+        mx_patterns:
+          type: array
+          items:
+            type: string
+          description: Mail servers the policy file allows
+        max_age_seconds:
+          type:
+            - integer
+            - "null"
+          description: How long senders may keep the policy
+        reason:
+          type:
+            - string
+            - "null"
+          description: Why the status is invalid or could_not_check
+    tls_rpt:
+      type: object
+      description: >-
+        TLS reporting (RFC 8460), which asks senders to report failed TLS deliveries. A separate fact: it does not change auth_summary.
+      properties:
+        status:
+          type: string
+          enum:
+            - present
+            - not_published
+            - invalid
+            - could_not_check
+          description: invalid means something is published that breaks the standard, so mail servers must not use it or are advised not to; reason says what. could_not_check means the lookup got no answer
+        record:
+          type:
+            - string
+            - "null"
+          description: The DNS record as published at _smtp._tls
+        report_to:
+          type: array
+          items:
+            type: string
+          description: "Where reports are sent (mailto: or https:), from every rua= tag"
+        reason:
+          type:
+            - string
+            - "null"
+          description: Why the status is invalid or could_not_check, or which address of a present record is left out of report_to
 test_fixtures:
   known_answer:
     input:
@@ -179,6 +327,21 @@ test_fixtures:
         operator: equals
         reliability: guaranteed
         value: enforced
+      - field: mta_sts.status
+        operator: equals
+        reliability: guaranteed
+        value: present
+      - field: mta_sts.mode
+        operator: equals
+        reliability: guaranteed
+        value: enforce
+      - field: tls_rpt.status
+        operator: equals
+        reliability: guaranteed
+        value: present
+      - field: bimi.status
+        operator: not_null
+        reliability: guaranteed
   health_check_input:
     domain: google.com
 output_field_reliability:
@@ -200,6 +363,9 @@ output_field_reliability:
   # common, not guaranteed: null for domains with no (valid) DMARC.
   dmarc_effective_policy: common
   dmarc_inherited_from: rare
+  bimi: guaranteed
+  mta_sts: guaranteed
+  tls_rpt: guaranteed
 limitations:
   - title: Custom DKIM selectors can be missed
     text: >-
@@ -215,8 +381,27 @@ limitations:
       but does not recursively evaluate includes or compute the effective pass set.
     category: accuracy
     severity: info
+  - title: BIMI, MTA-STS and TLS-RPT can read could_not_check
+    text: >-
+      A DNS lookup gets 6.5 seconds, and each of the three facts 8 seconds in all, the MTA-STS policy file included, or
+      less when the call's own time limit is shorter. Without an answer in that time, that fact alone reads
+      could_not_check with a reason, and the rest of the answer is returned and charged. could_not_check says nothing about what the domain publishes.
+      The policy file is not read when the policy host's robots.txt or a block refuses automated reading, or when its
+      certificate is not valid.
+    category: availability
+    severity: info
+    workaround: Read each status before relying on a null value, and retry later
+  - title: BIMI is read for the default selector, and its files are not opened
+    text: >-
+      Only the default BIMI selector is looked up. The logo and certificate addresses are reported as published: neither
+      file is opened or validated, and a published record does not mean that a mailbox provider shows the logo.
+    category: coverage
+    severity: info
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
-  lane: preferred
-  acquisition_method: primary_source
+  # The MTA-STS policy file, read from a host of the domain the caller named.
+  # Everything else is DNS, and an answer from DNS alone is labelled primary_source.
+  lane: allowed_with_checks
+  acquisition_method: customer_directed_fetch
+  checks: pending
