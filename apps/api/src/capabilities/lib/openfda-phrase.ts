@@ -88,7 +88,7 @@ export function cleanPhrase(raw: unknown, field: string): string {
  * its full stops and matched after accents are folded away ("S.à r.l.",
  * "A.Ş."). Forms joined together ("AG & Co. KGaA") come off one by one.
  */
-const LEGAL_FORMS = [
+export const LEGAL_FORMS = [
   "incorporated", "inc", "corporation", "corp", "company", "co", "cie",
   String.raw`(?:\(?(?:private|public|proprietary|pvt|pte|pty)\b[.) ]*)?(?:limited|ltd)`, "pvt", "pte", "pty",
   "limited liability (?:company|partnership)", "limited partnership", "public (?:limited )?company(?: limited)?",
@@ -113,6 +113,8 @@ const LEGAL_FORM = new RegExp(String.raw`[\s,.(&+]+(?:${LEGAL_FORMS.join("|")})[
 const DANGLING = /(?:[\s,.(&+-]|\s(?:and|und|et))+$/i;
 /** A place or plant after the legal form: "Carl Zeiss Meditec AG (Jena)". */
 const BRACKETED = /\s*\([^()]*\)[\s.,]*$/;
+/** Whether the text ends in one of the legal forms, with a name before it. */
+export const endsInLegalForm = (text: string): boolean => LEGAL_FORM.test(flat(text).join(""));
 /** Words for a parent company. The FDA's records are often under the name without them. */
 const GROUP_WORD = /[\s,(]+(?:holdings?|group|groupe|gruppe|gruppo|grupo)[\s.,)]*$/i;
 

@@ -11,6 +11,7 @@ import {
 } from "./lib/met-norway.js";
 import { ResultCache } from "./lib/result-cache.js";
 import { timeZoneAt } from "./lib/time-zone-at.js";
+import { US_STATES } from "./lib/us-states.js";
 
 // Forecast: MET Norway (lib/met-norway.ts). Place names: Geoapify
 // (lib/geoapify.ts), called only when the caller gives no coordinates. Both
@@ -53,23 +54,6 @@ const COUNTRY_ALIASES: Record<string, string> = {
   "czech republic": "cz",
   holland: "nl",
   "south korea": "kr",
-};
-
-// The geocoder spells US first-level administrative areas this way. A state
-// code may also be an ISO country code (for example CA), so callers using a
-// two-letter qualifier need both interpretations considered together.
-const US_STATES: Record<string, string> = {
-  AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California",
-  CO: "Colorado", CT: "Connecticut", DE: "Delaware", FL: "Florida", GA: "Georgia",
-  HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa",
-  KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland",
-  MA: "Massachusetts", MI: "Michigan", MN: "Minnesota", MS: "Mississippi", MO: "Missouri",
-  MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey",
-  NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio",
-  OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina",
-  SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont",
-  VA: "Virginia", WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming",
-  DC: "District of Columbia",
 };
 
 const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDirectExecutor } from "./index.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { LEGAL_FORMS } from "./lib/openfda-phrase.js";
 import { formatFdaDate, buildSearch, matchedIn, readSearch } from "./fda-safety-search.js";
 
 const exec = getDirectExecutor("fda-safety-search")!;
@@ -16,6 +17,28 @@ async function phrases(query: string, field: string, more: Record<string, unknow
   const expression = /[?&]search=\((.*?)\)&/.exec(sent[0])![1];
   return expression.split("+OR+").map(decodeURIComponent).filter((c) => c.startsWith(`${field}:`))
     .map((c) => c.slice(field.length + 2, -1).toLowerCase());
+}
+
+/** The texts a pattern of the shared list stands for: with everything optional in it and with nothing, and each of its alternatives. */
+function samples(pattern: string): string[] {
+  const texts = (from: string): [string[], string] => {
+    let all: string[] = [], now = [""], rest = from;
+    while (rest && rest[0] !== ")") {
+      if (rest[0] === "|") { all = all.concat(now); now = [""]; rest = rest.slice(1); continue; }
+      let piece: string[];
+      if (rest.startsWith("\\b")) { rest = rest.slice(2); continue; }
+      if (rest.startsWith("(?:")) { [piece, rest] = texts(rest.slice(3)); rest = rest.slice(1); }
+      else if (rest[0] === "[") { piece = [...rest.slice(1, rest.indexOf("]"))]; rest = rest.slice(rest.indexOf("]") + 1); }
+      else { const length = rest[0] === "\\" ? 2 : 1; piece = [rest[length - 1]]; rest = rest.slice(length); }
+      if (rest[0] === "?") { piece = [...piece, ""]; rest = rest.slice(1); }
+      else if (rest[0] === "*") { rest = rest.slice(1); piece = [" "]; }
+      // The first and the last way of each part are enough.
+      now = [...new Set(now.flatMap((n) => piece.map((p) => n + p)))];
+      if (now.length > 40) now = [...now.slice(0, 20), ...now.slice(-20)];
+    }
+    return [all.concat(now), rest];
+  };
+  return texts(pattern)[0].map((t) => t.replace(/\s+/g, " ").trim());
 }
 
 describe("fda-safety-search", () => {
@@ -199,6 +222,66 @@ describe("fda-safety-search", () => {
     expect(await phrases(typed, "recalling_firm")).toContain(onFile);
   });
 
+  // Made from the list itself, so a form that is added to it is tested here too.
+  it.each(LEGAL_FORMS)("[success] finds a firm by its name when an address follows the legal form %s", (form) => {
+    const written = samples(form);
+    expect(written.filter((w) => !new RegExp(`^(?:${form})$`, "i").test(w))).toEqual([]);
+    const missed = written.flatMap((w) => [w, w.toUpperCase()]).flatMap((w) => [", Saluggia, Italy", " (Saluggia)", "; Saluggia, Italy", " - Saluggia"].map((address) => `Radiometer ${w}${address}`))
+      .filter((typed) => { const { words, firm_names } = readSearch(typed); return ![...words, ...firm_names].includes("Radiometer") || words[0] !== typed.replace(";", ""); });
+    expect(missed).toEqual([]);
+  });
+
+  // Device recalls as typed / by the name on file, 2026-12-24.
+  it.each([
+    ["Covidien Sarl, Neuhausen, Switzerland", "Covidien"],     // 0 / 573
+    ["DiaSorin S.r.l., Saluggia, Italy", "DiaSorin"],          // 0 / 14
+    ["Covidien LP - Mansfield", "Covidien"],
+    ["Covidien LP \u2013 Mansfield", "Covidien"],
+    ["Covidien LP (Mansfield", "Covidien"],
+    ["Radiometer \u015Eti., Ankara", "Radiometer"],
+    ["3M Company - Health Care Business", "3M"],
+    ["Corn Products International, Inc., Westchester, IL", "Corn Products International, Inc."],
+    // No legal form, but plainly an address.
+    ["Medtronic, Minneapolis, MN", "Medtronic"],
+    ["Medtronic, Minneapolis, MN 55432-5604", "Medtronic"],
+    ["Medtronic, Minneapolis, Minnesota, USA", "Medtronic"],
+    ["Medtronic; Minneapolis, MN", "Medtronic"],
+    ["Medtronic, Minneapolis, Minnesota", "Medtronic"],
+    ["Medtronic, Juncos, PR", "Medtronic"],
+    ["medtronic, minneapolis, mn", "medtronic"],
+    ["Radiometer, Denmark", "Radiometer"],
+    ["Peanut Corporation of America, Lynchburg, VA", "Peanut Corporation of America"],
+    ["Eli Lilly, Indianapolis, IN", "Eli Lilly"],
+  ])("[success] looks for %s as %s too, among firms only", (typed, name) => {
+    const { words, firm_names } = readSearch(typed);
+    expect(words).toEqual([typed.replace(";", "").replace("\u2013", "-")]);
+    expect(firm_names).toContain(name);
+  });
+
+  it.each([
+    "Sandwiches, Ham, Turkey", "Lunchables, Ham, Turkey", "Folic acid, Ca", "aspirin, ibuprofen", "Heparin, Sodium, 10 ml", "Zinc, Fe", "Tomato, IN", "Vitamin D, ME tablets",
+    "Medical, Minneapolis, MN", "Peanuts, Georgia", "Glucose monitor - blood", "aspirin, or",
+  ])("does not read %s as a firm with its address", (typed) => {
+    expect(readSearch(typed).firm_names.map((n) => n.toLowerCase())).not.toContain(typed.split(/,| -/)[0].toLowerCase());
+  });
+
+  // openFDA answers each of these with HTTP 400, inside a phrase too (2026-12-24).
+  it("[success] sends none of the symbols openFDA refuses, and still reads the name before them", async () => {
+    for (const symbol of [..."\"\\;~?!#$|^"]) {
+      expect(await phrases(`Butter${symbol} salted`, "product_description"), symbol).toEqual(["butter salted"]);
+      expect(await phrases(`Medtronic Inc${symbol}`, "recalling_firm"), symbol).toContain("medtronic");
+    }
+    expect(await phrases("I Can't Believe It's Not Butter!", "product_description")).toContain("i can't believe it's not butter");
+    expect(await phrases("Medtronic, Inc.; Minneapolis, MN", "recalling_firm")).toEqual(expect.arrayContaining(["medtronic, inc. minneapolis, mn", "medtronic"]));
+    expect(await phrases("Pfizer; dba Hospira #1", "recalling_firm")).toEqual(expect.arrayContaining(["pfizer", "hospira 1"]));
+    expect(await phrases("Pfizer Inc; dba Hospira", "recalling_firm")).toContain("pfizer");
+    await expect(exec({ query: "#$!?" })).rejects.toThrow(/^'query' must be at least 2 characters/);
+  });
+
+  it("shows a former name in brackets without the bracket", () => {
+    expect(readSearch("Baxter (formerly Gambro)").firm_names).toEqual(["Baxter", "Gambro"]);
+  });
+
   // "DePuy Synthes" is in 70 device reports, in the product or the reason and never as the firm (2026-12-24).
   it.each(["product_description", "reason_for_recall"])("looks for a firm's name of several words in %s too", async (field) => {
     expect(await phrases("DePuy Synthes, Inc.", field)).toContain("depuy synthes");
@@ -262,7 +345,9 @@ describe("fda-safety-search", () => {
   });
 
   it("keeps a name whose rest would fit any firm", async () => {
-    for (const [typed, tooWide] of [["food co", "food"], ["The Medicines Company", "medicines"], ["Medical Products Inc", "medical products"]]) {
+    for (const [typed, tooWide] of [["food co", "food"], ["The Medicines Company", "medicines"], ["Medical Products Inc", "medical products"],
+      // 25 food reports with firm_only, all of other firms with Peanut in the name.
+      ["Peanut Corporation of America", "peanut"], ["Catheter Inc.", "catheter"]]) {
       expect(await phrases(typed, "recalling_firm")).not.toContain(tooWide);
     }
   });
@@ -341,7 +426,7 @@ describe("fda-safety-search", () => {
       '51 FDA device enforcement reports match (showing the newest 1). Searched for "Radiometer A/S" in product descriptions, recall ' +
         'reasons and firm names, and for "Radiometer" in firm names only. Only device reports were searched, not drug or food. The count ' +
         "is of reports with these words, so it can include other firms and products that share or mention them, and leaves out reports " +
-        "that use another name. matched_in shows where the words are; firm_only: true counts only those with the words in the firm name.",
+        "that use another name. matched_in shows where the words are; firm_only: true counts only reports whose firm name has these words.",
     );
     expect(String(fetchMock.mock.calls[0][0])).toContain("&sort=report_date:desc&limit=1");
   });
