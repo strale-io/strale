@@ -1,0 +1,3440 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "3990d204c4c5b91be8b72071cb481629e10c2f13"
+  },
+  "at": "2026-12-24T07:21:15.921Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/claude-fda-safety-search-names/after.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 10,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 279,
+    "numPassedTests": 279,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798096760898,
+    "success": true
+  },
+  "topic": "fda-safety-search-round-2",
+  "raw": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 10,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 279,
+    "numPassedTests": 279,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798096760898,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search reformats openFDA's bare YYYYMMDD dates",
+            "status": "passed",
+            "title": "reformats openFDA's bare YYYYMMDD dates",
+            "duration": 2.3767689999999675,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search encodes each clause but leaves the operators literal",
+            "status": "passed",
+            "title": "encodes each clause but leaves the operators literal",
+            "duration": 15.697872000000189,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search refuses an unknown domain and an unknown classification before any call",
+            "status": "passed",
+            "title": "refuses an unknown domain and an unknown classification before any call",
+            "duration": 3.026650000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search accepts numeric and roman classification spellings",
+            "status": "passed",
+            "title": "accepts numeric and roman classification spellings",
+            "duration": 41.022598000000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [success] projects a recall record with normalized dates",
+            "status": "passed",
+            "title": "[success] projects a recall record with normalized dates",
+            "duration": 1.8346980000001167,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [not-found] returns a no-match 404 as an empty result, not an error",
+            "status": "passed",
+            "title": "[not-found] returns a no-match 404 as an empty result, not an error",
+            "duration": 2.9440230000000156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 500",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 500",
+            "duration": 1.4041389999999865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 429",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 429",
+            "duration": 0.6178729999999177,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 404",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 404",
+            "duration": 0.9816550000000461,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 404",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 404",
+            "duration": 1.0513229999999112,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] a timeout is the source's failure",
+            "status": "passed",
+            "title": "[upstream-failure] a timeout is the source's failure",
+            "duration": 0.7572090000001026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] a network error is the source's failure",
+            "status": "passed",
+            "title": "[upstream-failure] a network error is the source's failure",
+            "duration": 0.3855060000000776,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with an empty object",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with an empty object",
+            "duration": 3.7879930000001423,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with an error object",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with an error object",
+            "duration": 0.7064739999998437,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with an error beside an empty list",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with an error beside an empty list",
+            "duration": 0.6828640000001087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with a list without its count",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with a list without its count",
+            "duration": 0.576432000000068,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with results that are not a list",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with results that are not a list",
+            "duration": 0.392556999999897,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with an empty record",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with an empty record",
+            "duration": 0.42310999999995147,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with a firm name that is no text",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with a firm name that is no text",
+            "duration": 0.3350829999999405,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with a count without its list",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with a count without its list",
+            "duration": 3.804636000000073,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with a list longer than its count",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with a list longer than its count",
+            "duration": 0.4383020000000215,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with a page instead of JSON",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with a page instead of JSON",
+            "duration": 0.7651979999998275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with null",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with null",
+            "duration": 0.5037480000000869,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [success] reads recalls that carry megabytes of serial numbers, and asks for fewer when there are too many",
+            "status": "passed",
+            "title": "[success] reads recalls that carry megabytes of serial numbers, and asks for fewer when there are too many",
+            "duration": 174.12578800000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Radiometer A/S under radiometer",
+            "status": "passed",
+            "title": "finds the firm typed as Radiometer A/S under radiometer",
+            "duration": 4.379811999999902,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Fresenius Medical Care AG & Co. KGaA under fresenius medical care",
+            "status": "passed",
+            "title": "finds the firm typed as Fresenius Medical Care AG & Co. KGaA under fresenius medical care",
+            "duration": 2.0492020000001503,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as B. Braun SE under b braun",
+            "status": "passed",
+            "title": "finds the firm typed as B. Braun SE under b braun",
+            "duration": 1.9155279999999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as B. Braun SE under b.braun",
+            "status": "passed",
+            "title": "finds the firm typed as B. Braun SE under b.braun",
+            "duration": 0.7416829999999663,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Dexcom, Incorporated under dexcom",
+            "status": "passed",
+            "title": "finds the firm typed as Dexcom, Incorporated under dexcom",
+            "duration": 0.9268949999998313,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as DEXCOM INC under dexcom",
+            "status": "passed",
+            "title": "finds the firm typed as DEXCOM INC under dexcom",
+            "duration": 0.6775210000000698,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Coloplast A/S under coloplast",
+            "status": "passed",
+            "title": "finds the firm typed as Coloplast A/S under coloplast",
+            "duration": 0.4988670000000184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Karl Storz SE & Co. KG under karl storz",
+            "status": "passed",
+            "title": "finds the firm typed as Karl Storz SE & Co. KG under karl storz",
+            "duration": 0.5426669999999376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Smith and Nephew under smith & nephew",
+            "status": "passed",
+            "title": "finds the firm typed as Smith and Nephew under smith & nephew",
+            "duration": 0.9843090000001666,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as SMITH AND NEPHEW INC under smith & nephew",
+            "status": "passed",
+            "title": "finds the firm typed as SMITH AND NEPHEW INC under smith & nephew",
+            "duration": 0.7197899999998754,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Dräger under draeger",
+            "status": "passed",
+            "title": "finds the firm typed as Dräger under draeger",
+            "duration": 0.6122029999999086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Dr. Reddy’s Laboratories Ltd. under dr. reddy's laboratories",
+            "status": "passed",
+            "title": "finds the firm typed as Dr. Reddy’s Laboratories Ltd. under dr. reddy's laboratories",
+            "duration": 0.8196249999998599,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Dr Reddys under dr reddy's",
+            "status": "passed",
+            "title": "finds the firm typed as Dr Reddys under dr reddy's",
+            "duration": 0.4923509999998714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Children's Hospital under childrens hospital",
+            "status": "passed",
+            "title": "finds the firm typed as Children's Hospital under childrens hospital",
+            "duration": 0.5732139999997798,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Koninklijke Philips N.V. under philips",
+            "status": "passed",
+            "title": "finds the firm typed as Koninklijke Philips N.V. under philips",
+            "duration": 0.5302690000000894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as The Kroger Company under kroger",
+            "status": "passed",
+            "title": "finds the firm typed as The Kroger Company under kroger",
+            "duration": 0.6516939999999067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as OOO Medtronic under medtronic",
+            "status": "passed",
+            "title": "finds the firm typed as OOO Medtronic under medtronic",
+            "duration": 0.7273210000000745,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Philips Group under philips",
+            "status": "passed",
+            "title": "finds the firm typed as Philips Group under philips",
+            "duration": 0.6195430000000215,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Medtronic, Inc., Minneapolis, MN under medtronic",
+            "status": "passed",
+            "title": "finds the firm typed as Medtronic, Inc., Minneapolis, MN under medtronic",
+            "duration": 0.728364000000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Merck KGaA, Darmstadt, Germany under merck",
+            "status": "passed",
+            "title": "finds the firm typed as Merck KGaA, Darmstadt, Germany under merck",
+            "duration": 0.5213679999999385,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Becton Dickinson & Co. (BD) under becton dickinson",
+            "status": "passed",
+            "title": "finds the firm typed as Becton Dickinson & Co. (BD) under becton dickinson",
+            "duration": 0.6427229999999327,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as DePuy Synthes, a division of Johnson & Johnson under depuy synthes",
+            "status": "passed",
+            "title": "finds the firm typed as DePuy Synthes, a division of Johnson & Johnson under depuy synthes",
+            "duration": 0.6313260000001719,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Covidien LP (subsidiary of Medtronic) under covidien",
+            "status": "passed",
+            "title": "finds the firm typed as Covidien LP (subsidiary of Medtronic) under covidien",
+            "duration": 0.5022069999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Arrow International, a Teleflex Company under arrow international",
+            "status": "passed",
+            "title": "finds the firm typed as Arrow International, a Teleflex Company under arrow international",
+            "duration": 0.5027880000000096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as DePuy Synthes, a business unit of Johnson & Johnson under depuy synthes",
+            "status": "passed",
+            "title": "finds the firm typed as DePuy Synthes, a business unit of Johnson & Johnson under depuy synthes",
+            "duration": 1.704727000000048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Covidien, a Medtronic subsidiary under covidien",
+            "status": "passed",
+            "title": "finds the firm typed as Covidien, a Medtronic subsidiary under covidien",
+            "duration": 0.7050059999999121,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Covidien LP, Mansfield, MA under covidien",
+            "status": "passed",
+            "title": "finds the firm typed as Covidien LP, Mansfield, MA under covidien",
+            "duration": 0.7602890000000571,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as The Kroger Co., Cincinnati, OH under kroger",
+            "status": "passed",
+            "title": "finds the firm typed as The Kroger Co., Cincinnati, OH under kroger",
+            "duration": 0.7937979999999243,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Kroger Co., The under kroger",
+            "status": "passed",
+            "title": "finds the firm typed as Kroger Co., The under kroger",
+            "duration": 0.6195390000000316,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Eli Lilly and Company, Indianapolis, IN under eli lilly",
+            "status": "passed",
+            "title": "finds the firm typed as Eli Lilly and Company, Indianapolis, IN under eli lilly",
+            "duration": 0.7894529999998667,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Becton, Dickinson and Company, Franklin Lakes, NJ under becton, dickinson",
+            "status": "passed",
+            "title": "finds the firm typed as Becton, Dickinson and Company, Franklin Lakes, NJ under becton, dickinson",
+            "duration": 0.8132610000000113,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Radiometer Medical ApS, Bronshoj, Denmark under radiometer medical",
+            "status": "passed",
+            "title": "finds the firm typed as Radiometer Medical ApS, Bronshoj, Denmark under radiometer medical",
+            "duration": 0.7159320000000662,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Siemens AG, Munich under siemens",
+            "status": "passed",
+            "title": "finds the firm typed as Siemens AG, Munich under siemens",
+            "duration": 0.6941259999998692,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Laboratory Corporation of America Holdings under laboratory corporation of america",
+            "status": "passed",
+            "title": "finds the firm typed as Laboratory Corporation of America Holdings under laboratory corporation of america",
+            "duration": 1.0042969999999514,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Diagnostic Products Corp, Los Angeles, CA under diagnostic products corp",
+            "status": "passed",
+            "title": "finds the firm typed as Diagnostic Products Corp, Los Angeles, CA under diagnostic products corp",
+            "duration": 1.1133990000000722,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Pfizer d b a Hospira under hospira",
+            "status": "passed",
+            "title": "finds the firm typed as Pfizer d b a Hospira under hospira",
+            "duration": 5.386107999999922,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as BD (Becton Dickinson) under becton dickinson",
+            "status": "passed",
+            "title": "finds the firm typed as BD (Becton Dickinson) under becton dickinson",
+            "duration": 0.6222510000000057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as BD (Becton Dickinson) under bd",
+            "status": "passed",
+            "title": "finds the firm typed as BD (Becton Dickinson) under bd",
+            "duration": 2.461428999999953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as J&J (Johnson & Johnson) under johnson & johnson",
+            "status": "passed",
+            "title": "finds the firm typed as J&J (Johnson & Johnson) under johnson & johnson",
+            "duration": 0.6029660000001513,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Baxter (Gambro) under baxter",
+            "status": "passed",
+            "title": "finds the firm typed as Baxter (Gambro) under baxter",
+            "duration": 0.4233929999998054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Baxter (Gambro) Renal Care, Inc. under baxter renal care",
+            "status": "passed",
+            "title": "finds the firm typed as Baxter (Gambro) Renal Care, Inc. under baxter renal care",
+            "duration": 0.4873919999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy under kalman health & wellness",
+            "status": "passed",
+            "title": "finds the firm typed as Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy under kalman health & wellness",
+            "duration": 0.6525990000000093,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy under essential wellness pharmacy",
+            "status": "passed",
+            "title": "finds the firm typed as Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy under essential wellness pharmacy",
+            "duration": 0.6464410000000953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search looks for a firm's name of several words in product_description too",
+            "status": "passed",
+            "title": "looks for a firm's name of several words in product_description too",
+            "duration": 0.9627150000001166,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search looks for a firm's name of several words in reason_for_recall too",
+            "status": "passed",
+            "title": "looks for a firm's name of several words in reason_for_recall too",
+            "duration": 0.8097999999999956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search looks for what is left of SARS-CoV-2 Ag among firms only",
+            "status": "passed",
+            "title": "looks for what is left of SARS-CoV-2 Ag among firms only",
+            "duration": 1.5819309999999405,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search looks for what is left of Hepatitis C Ab among firms only",
+            "status": "passed",
+            "title": "looks for what is left of Hepatitis C Ab among firms only",
+            "duration": 1.0613169999999172,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search looks for what is left of Heparin Sodium (porcine) among firms only",
+            "status": "passed",
+            "title": "looks for what is left of Heparin Sodium (porcine) among firms only",
+            "duration": 0.9129760000000715,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search looks for what is left of Novo Nordisk A/S among firms only",
+            "status": "passed",
+            "title": "looks for what is left of Novo Nordisk A/S among firms only",
+            "duration": 2.2422240000000784,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search looks for what is left of Mead Johnson & Company among firms only",
+            "status": "passed",
+            "title": "looks for what is left of Mead Johnson & Company among firms only",
+            "duration": 1.0686390000000756,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search looks for what is left of Karl Storz (Tuttlingen) Inc. among firms only",
+            "status": "passed",
+            "title": "looks for what is left of Karl Storz (Tuttlingen) Inc. among firms only",
+            "duration": 0.9634530000000723,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search does not cut Hospital Corporation of America down to hospital",
+            "status": "passed",
+            "title": "does not cut Hospital Corporation of America down to hospital",
+            "duration": 0.9435260000000198,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search does not cut Medical (Smiths) down to medical",
+            "status": "passed",
+            "title": "does not cut Medical (Smiths) down to medical",
+            "duration": 0.6094270000000961,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search does not cut Medical Inc. (Smiths) down to medical inc.",
+            "status": "passed",
+            "title": "does not cut Medical Inc. (Smiths) down to medical inc.",
+            "duration": 2.377287000000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search does not cut The Limited Stores, Inc. down to limited",
+            "status": "passed",
+            "title": "does not cut The Limited Stores, Inc. down to limited",
+            "duration": 1.2762689999999566,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search does not cut The Limited Stores, Inc. down to limited stores",
+            "status": "passed",
+            "title": "does not cut The Limited Stores, Inc. down to limited stores",
+            "duration": 2.145699999999806,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search does not cut United, Inc. down to united",
+            "status": "passed",
+            "title": "does not cut United, Inc. down to united",
+            "duration": 1.384992000000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search does not cut The Ice Cream Company down to ice cream",
+            "status": "passed",
+            "title": "does not cut The Ice Cream Company down to ice cream",
+            "duration": 0.8043950000001132,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search does not cut Hospital Group Inc down to hospital group",
+            "status": "passed",
+            "title": "does not cut Hospital Group Inc down to hospital group",
+            "duration": 0.7450159999998505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search does not cut Tablets, a generic brand down to tablets",
+            "status": "passed",
+            "title": "does not cut Tablets, a generic brand down to tablets",
+            "duration": 0.7465770000001157,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search does not cut Laboratory Corporation of America Holdings down to laboratory corporation",
+            "status": "passed",
+            "title": "does not cut Laboratory Corporation of America Holdings down to laboratory corporation",
+            "duration": 1.1333320000001095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search does not cut Diagnostics Division of Abbott Laboratories down to diagnostics",
+            "status": "passed",
+            "title": "does not cut Diagnostics Division of Abbott Laboratories down to diagnostics",
+            "duration": 1.0632170000001224,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search does not cut Ross Division of Abbott Laboratories down to ross",
+            "status": "passed",
+            "title": "does not cut Ross Division of Abbott Laboratories down to ross",
+            "duration": 0.8019360000000688,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search does not cut X, Inc. down to x",
+            "status": "passed",
+            "title": "does not cut X, Inc. down to x",
+            "duration": 0.6307589999998982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search does not cut Heparin, unit of use vial down to heparin",
+            "status": "passed",
+            "title": "does not cut Heparin, unit of use vial down to heparin",
+            "duration": 0.6738340000001699,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search does not cut Infusion pump, part of a kit down to infusion pump",
+            "status": "passed",
+            "title": "does not cut Infusion pump, part of a kit down to infusion pump",
+            "duration": 0.7127559999998994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search does not cut Sodium AS tablets down to sodium",
+            "status": "passed",
+            "title": "does not cut Sodium AS tablets down to sodium",
+            "duration": 2.1884939999999915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [success] counts only the firm's own reports with firm_only",
+            "status": "passed",
+            "title": "[success] counts only the firm's own reports with firm_only",
+            "duration": 1.8567410000000564,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [not-found] says with firm_only that mentions of the firm were not searched",
+            "status": "passed",
+            "title": "[not-found] says with firm_only that mentions of the firm were not searched",
+            "duration": 0.9220009999999093,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [not-found] points to the telling word of a name it did not cut",
+            "status": "passed",
+            "title": "[not-found] points to the telling word of a name it did not cut",
+            "duration": 0.7221739999999954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search looks for a firm's name of one word among firms only, never in product text or reasons",
+            "status": "passed",
+            "title": "looks for a firm's name of one word among firms only, never in product text or reasons",
+            "duration": 0.9261380000000372,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search keeps a name whose rest would fit any firm",
+            "status": "passed",
+            "title": "keeps a name whose rest would fit any firm",
+            "duration": 1.0984399999999823,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search does not count the owner's recalls, or a place in brackets, as answers about the firm",
+            "status": "passed",
+            "title": "does not count the owner's recalls, or a place in brackets, as answers about the firm",
+            "duration": 1.3741159999999581,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search never searches for a legal form by itself",
+            "status": "passed",
+            "title": "never searches for a legal form by itself",
+            "duration": 0.814777999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search leaves product words, numbers and package codes as typed",
+            "status": "passed",
+            "title": "leaves product words, numbers and package codes as typed",
+            "duration": 1.8425019999999677,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search sends openFDA plain ASCII and an expression it can take",
+            "status": "passed",
+            "title": "sends openFDA plain ASCII and an expression it can take",
+            "duration": 5.407768999999917,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search refuses a text with too many spellings for one request, before any call and not as the source's failure",
+            "status": "passed",
+            "title": "refuses a text with too many spellings for one request, before any call and not as the source's failure",
+            "duration": 10.385671000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search refuses Inc., which names nothing, before any call",
+            "status": "passed",
+            "title": "refuses Inc., which names nothing, before any call",
+            "duration": 0.34288500000002387,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search refuses GmbH & Co. KG, which names nothing, before any call",
+            "status": "passed",
+            "title": "refuses GmbH & Co. KG, which names nothing, before any call",
+            "duration": 0.1946100000000115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search refuses Company, which names nothing, before any call",
+            "status": "passed",
+            "title": "refuses Company, which names nothing, before any call",
+            "duration": 7.6688279999998485,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search refuses S.A., which names nothing, before any call",
+            "status": "passed",
+            "title": "refuses S.A., which names nothing, before any call",
+            "duration": 0.419983000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search refuses letters and lengths openFDA cannot search, before any call",
+            "status": "passed",
+            "title": "refuses letters and lengths openFDA cannot search, before any call",
+            "duration": 2.6730139999999665,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search shows which field holds the words, so a firm's own recalls can be told apart",
+            "status": "passed",
+            "title": "shows which field holds the words, so a firm's own recalls can be told apart",
+            "duration": 0.7962599999998474,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [success] names what was searched and what the count can include",
+            "status": "passed",
+            "title": "[success] names what was searched and what the count can include",
+            "duration": 0.8732829999999012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [not-found] an empty answer never reads as proof that there was no recall",
+            "status": "passed",
+            "title": "[not-found] an empty answer never reads as proof that there was no recall",
+            "duration": 0.6348700000000917,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [not-found] sends a caller with a one-word firm name to a search of the product text",
+            "status": "passed",
+            "title": "[not-found] sends a caller with a one-word firm name to a search of the product text",
+            "duration": 3.1247909999999592,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798096762220,
+        "endTime": 1798096762593.1248,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer clinical-trials-search {}",
+            "status": "passed",
+            "title": "clinical-trials-search {}",
+            "duration": 5.669649000000163,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer clinical-trials-search {\"query\":\"x\"}",
+            "status": "passed",
+            "title": "clinical-trials-search {\"query\":\"x\"}",
+            "duration": 1.8207500000000891,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer clinical-trials-search {\"query\":\"crispr\",\"status\":\"sleeping\"}",
+            "status": "passed",
+            "title": "clinical-trials-search {\"query\":\"crispr\",\"status\":\"sleeping\"}",
+            "duration": 1.8885640000000876,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer doi-resolve {}",
+            "status": "passed",
+            "title": "doi-resolve {}",
+            "duration": 0.6756619999998748,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer doi-resolve {\"doi\":\"not-a-doi\"}",
+            "status": "passed",
+            "title": "doi-resolve {\"doi\":\"not-a-doi\"}",
+            "duration": 0.3604159999999865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer citation-graph {}",
+            "status": "passed",
+            "title": "citation-graph {}",
+            "duration": 0.5486080000000584,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer citation-graph {\"paper_id\":\"???\"}",
+            "status": "passed",
+            "title": "citation-graph {\"paper_id\":\"???\"}",
+            "duration": 0.4363450000000739,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer citation-graph {\"paper_id\":\"10.1038/nature12373\",\"direction\":\"sideways\"}",
+            "status": "passed",
+            "title": "citation-graph {\"paper_id\":\"10.1038/nature12373\",\"direction\":\"sideways\"}",
+            "duration": 0.33527699999990546,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer cert-transparency-search {}",
+            "status": "passed",
+            "title": "cert-transparency-search {}",
+            "duration": 0.8236320000000887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer cert-transparency-search {\"domain\":\"not a domain\"}",
+            "status": "passed",
+            "title": "cert-transparency-search {\"domain\":\"not a domain\"}",
+            "duration": 0.5837290000001758,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer host-exposure-lookup {}",
+            "status": "passed",
+            "title": "host-exposure-lookup {}",
+            "duration": 0.5393419999998059,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer host-exposure-lookup {\"host\":\"2606:4700:4700::1111\"}",
+            "status": "passed",
+            "title": "host-exposure-lookup {\"host\":\"2606:4700:4700::1111\"}",
+            "duration": 0.564162000000124,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer host-exposure-lookup {\"host\":\"10.0.0.1\"}",
+            "status": "passed",
+            "title": "host-exposure-lookup {\"host\":\"10.0.0.1\"}",
+            "duration": 0.6856040000000121,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer host-exposure-lookup {\"host\":\"127.0.0.1\"}",
+            "status": "passed",
+            "title": "host-exposure-lookup {\"host\":\"127.0.0.1\"}",
+            "duration": 0.28326399999991736,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer breach-exposure-check {\"email\":\"a@b.com\"}",
+            "status": "passed",
+            "title": "breach-exposure-check {\"email\":\"a@b.com\"}",
+            "duration": 0.33436600000004546,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer breach-exposure-check {\"password\":\"hunter2\"}",
+            "status": "passed",
+            "title": "breach-exposure-check {\"password\":\"hunter2\"}",
+            "duration": 0.37161799999989853,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer breach-exposure-check {\"account\":\"x\"}",
+            "status": "passed",
+            "title": "breach-exposure-check {\"account\":\"x\"}",
+            "duration": 0.27629700000011326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer breach-exposure-check {}",
+            "status": "passed",
+            "title": "breach-exposure-check {}",
+            "duration": 0.341946999999891,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer breach-exposure-check {\"domain\":\"nope\"}",
+            "status": "passed",
+            "title": "breach-exposure-check {\"domain\":\"nope\"}",
+            "duration": 0.3109119999999166,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer fda-safety-search {\"query\":\"a\"}",
+            "status": "passed",
+            "title": "fda-safety-search {\"query\":\"a\"}",
+            "duration": 5.427466999999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer fda-safety-search {\"query\":\"aspirin\",\"domain\":\"vehicle\"}",
+            "status": "passed",
+            "title": "fda-safety-search {\"query\":\"aspirin\",\"domain\":\"vehicle\"}",
+            "duration": 10.674731000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer fda-safety-search {\"query\":\"aspirin\",\"classification\":\"IV\"}",
+            "status": "passed",
+            "title": "fda-safety-search {\"query\":\"aspirin\",\"classification\":\"IV\"}",
+            "duration": 1.7847849999998289,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer company-fundamentals {}",
+            "status": "passed",
+            "title": "company-fundamentals {}",
+            "duration": 0.773640000000114,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer company-fundamentals {\"ticker\":\"!!!\"}",
+            "status": "passed",
+            "title": "company-fundamentals {\"ticker\":\"!!!\"}",
+            "duration": 0.9340319999998883,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input refusals are recognised by every health consumer"
+            ],
+            "fullName": "input refusals are recognised by every health consumer company-fundamentals {\"cik\":\"not-a-cik\"}",
+            "status": "passed",
+            "title": "company-fundamentals {\"cik\":\"not-a-cik\"}",
+            "duration": 0.3388849999998911,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "not-found refusals are recognised by every health consumer"
+            ],
+            "fullName": "not-found refusals are recognised by every health consumer doi-resolve: registered with neither agency",
+            "status": "passed",
+            "title": "doi-resolve: registered with neither agency",
+            "duration": 2.032085000000052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "not-found refusals are recognised by every health consumer"
+            ],
+            "fullName": "not-found refusals are recognised by every health consumer citation-graph: OpenAlex has no such work",
+            "status": "passed",
+            "title": "citation-graph: OpenAlex has no such work",
+            "duration": 0.37981200000012905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "not-found refusals are recognised by every health consumer"
+            ],
+            "fullName": "not-found refusals are recognised by every health consumer company-fundamentals: ticker absent from the SEC directory",
+            "status": "passed",
+            "title": "company-fundamentals: ticker absent from the SEC directory",
+            "duration": 129.62506099999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "not-found refusals are recognised by every health consumer"
+            ],
+            "fullName": "not-found refusals are recognised by every health consumer company-fundamentals: registrant files no annual XBRL",
+            "status": "passed",
+            "title": "company-fundamentals: registrant files no annual XBRL",
+            "duration": 1455.870855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "not-found refusals are recognised by every health consumer"
+            ],
+            "fullName": "not-found refusals are recognised by every health consumer host-exposure-lookup: hostname with no A record",
+            "status": "passed",
+            "title": "host-exposure-lookup: hostname with no A record",
+            "duration": 9.166467000000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "genuine upstream faults are still counted"
+            ],
+            "fullName": "genuine upstream faults are still counted clinical-trials-search: a 500 from the upstream is not excused",
+            "status": "passed",
+            "title": "clinical-trials-search: a 500 from the upstream is not excused",
+            "duration": 0.7522969999999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "genuine upstream faults are still counted"
+            ],
+            "fullName": "genuine upstream faults are still counted breach-exposure-check: a 500 from the upstream is not excused",
+            "status": "passed",
+            "title": "breach-exposure-check: a 500 from the upstream is not excused",
+            "duration": 0.37728500000002896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "genuine upstream faults are still counted"
+            ],
+            "fullName": "genuine upstream faults are still counted fda-safety-search: a 500 from the upstream is not excused",
+            "status": "passed",
+            "title": "fda-safety-search: a 500 from the upstream is not excused",
+            "duration": 4.320439999999962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798096867739,
+        "endTime": 1798096869379.3206,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/new-capabilities-refusal.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [success] returns the clearances and listings for a company and device, and says neither is approval",
+            "status": "passed",
+            "title": "[success] returns the clearances and listings for a company and device, and says neither is approval",
+            "duration": 68.27187200000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check sends one request to each dataset, at the fixed host, with the caller's words inside quoted phrases",
+            "status": "passed",
+            "title": "sends one request to each dataset, at the fixed host, with the caller's words inside quoted phrases",
+            "duration": 8.245245999999952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check never returns the contact person, US agent, official correspondent, fax, or any part of an address",
+            "status": "passed",
+            "title": "never returns the contact person, US agent, official correspondent, fax, or any part of an address",
+            "duration": 4.359514999999874,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [not-found] openFDA's NOT_FOUND reply is an answer: nothing on record",
+            "status": "passed",
+            "title": "[not-found] openFDA's NOT_FOUND reply is an answer: nothing on record",
+            "duration": 3.4027490000000853,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check explains a cleared 510(k) number that no listing cites",
+            "status": "passed",
+            "title": "explains a cleared 510(k) number that no listing cites",
+            "duration": 1.192150999999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [upstream-failure] HTTP 503 on either dataset fails the call and never reads as nothing found",
+            "status": "passed",
+            "title": "[upstream-failure] HTTP 503 on either dataset fails the call and never reads as nothing found",
+            "duration": 2.1075429999998505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [upstream-failure] a timeout on either dataset fails the call and never reads as nothing found",
+            "status": "passed",
+            "title": "[upstream-failure] a timeout on either dataset fails the call and never reads as nothing found",
+            "duration": 5.189242000000149,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [upstream-failure] a refused connection on either dataset fails the call and never reads as nothing found",
+            "status": "passed",
+            "title": "[upstream-failure] a refused connection on either dataset fails the call and never reads as nothing found",
+            "duration": 1.2078730000000633,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [upstream-failure] a 404 that is not NOT_FOUND on either dataset fails the call and never reads as nothing found",
+            "status": "passed",
+            "title": "[upstream-failure] a 404 that is not NOT_FOUND on either dataset fails the call and never reads as nothing found",
+            "duration": 11.547080999999935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [upstream-failure] a 200 without a result list on either dataset fails the call and never reads as nothing found",
+            "status": "passed",
+            "title": "[upstream-failure] a 200 without a result list on either dataset fails the call and never reads as nothing found",
+            "duration": 1.5021990000000187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [upstream-failure] the used-up shared allowance (429) on either dataset fails the call and never reads as nothing found",
+            "status": "passed",
+            "title": "[upstream-failure] the used-up shared allowance (429) on either dataset fails the call and never reads as nothing found",
+            "duration": 2.6329659999998967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check refuses bad input before any request",
+            "status": "passed",
+            "title": "refuses bad input before any request",
+            "duration": 6.814573999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches both plain spellings of an accented name, because openFDA refuses accents and its records use either",
+            "status": "passed",
+            "title": "searches both plain spellings of an accented name, because openFDA refuses accents and its records use either",
+            "duration": 6.323364999999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check refuses 日本光電, which openFDA cannot search, as the caller's input and before any request",
+            "status": "passed",
+            "title": "refuses 日本光電, which openFDA cannot search, as the caller's input and before any request",
+            "duration": 3.045887999999877,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check refuses Медтроник, which openFDA cannot search, as the caller's input and before any request",
+            "status": "passed",
+            "title": "refuses Медтроник, which openFDA cannot search, as the caller's input and before any request",
+            "duration": 0.5659740000000966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check refuses Nihon 光電, which openFDA cannot search, as the caller's input and before any request",
+            "status": "passed",
+            "title": "refuses Nihon 光電, which openFDA cannot search, as the caller's input and before any request",
+            "duration": 0.44718500000021777,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Radiometer A/S as Radiometer",
+            "status": "passed",
+            "title": "searches Radiometer A/S as Radiometer",
+            "duration": 0.4300630000000183,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches B. Braun SE as B. Braun",
+            "status": "passed",
+            "title": "searches B. Braun SE as B. Braun",
+            "duration": 0.25046599999996033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Fresenius Medical Care AG & Co. KGaA as Fresenius Medical Care",
+            "status": "passed",
+            "title": "searches Fresenius Medical Care AG & Co. KGaA as Fresenius Medical Care",
+            "duration": 4.6497629999998935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Karl Storz SE & Co. KG as Karl Storz",
+            "status": "passed",
+            "title": "searches Karl Storz SE & Co. KG as Karl Storz",
+            "duration": 0.43249699999978475,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Coloplast A/S as Coloplast",
+            "status": "passed",
+            "title": "searches Coloplast A/S as Coloplast",
+            "duration": 2.742279999999937,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Novo Nordisk A/S as Novo Nordisk",
+            "status": "passed",
+            "title": "searches Novo Nordisk A/S as Novo Nordisk",
+            "duration": 3.1423939999999675,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches BIOHIT OYJ as BIOHIT",
+            "status": "passed",
+            "title": "searches BIOHIT OYJ as BIOHIT",
+            "duration": 0.20870700000000397,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches MEDISTIM ASA as MEDISTIM",
+            "status": "passed",
+            "title": "searches MEDISTIM ASA as MEDISTIM",
+            "duration": 0.254118999999946,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Agilent Technologies Denmark ApS as Agilent Technologies Denmark",
+            "status": "passed",
+            "title": "searches Agilent Technologies Denmark ApS as Agilent Technologies Denmark",
+            "duration": 0.37196300000005067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Elekta AB as Elekta",
+            "status": "passed",
+            "title": "searches Elekta AB as Elekta",
+            "duration": 0.18086700000003475,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Agfa N.V. as Agfa",
+            "status": "passed",
+            "title": "searches Agfa N.V. as Agfa",
+            "duration": 0.13986799999997857,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches ESAOTE S.P.A. as ESAOTE",
+            "status": "passed",
+            "title": "searches ESAOTE S.P.A. as ESAOTE",
+            "duration": 0.2107459999999719,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches VYGON S A as VYGON",
+            "status": "passed",
+            "title": "searches VYGON S A as VYGON",
+            "duration": 0.17868799999996554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches ALN S.A.R.L. as ALN",
+            "status": "passed",
+            "title": "searches ALN S.A.R.L. as ALN",
+            "duration": 0.14591500000005908,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches MEDOS INTERNATIONAL SARL as MEDOS INTERNATIONAL",
+            "status": "passed",
+            "title": "searches MEDOS INTERNATIONAL SARL as MEDOS INTERNATIONAL",
+            "duration": 3.3677940000000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Beckman Coulter Mishima K.K. as Beckman Coulter Mishima",
+            "status": "passed",
+            "title": "searches Beckman Coulter Mishima K.K. as Beckman Coulter Mishima",
+            "duration": 0.3594630000000052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches B. BRAUN MEDICAL INDUSTRIES SDN. BHD. as B. BRAUN MEDICAL INDUSTRIES",
+            "status": "passed",
+            "title": "searches B. BRAUN MEDICAL INDUSTRIES SDN. BHD. as B. BRAUN MEDICAL INDUSTRIES",
+            "duration": 0.34463899999991554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Falcon Surgical Co. (Pvt.) Ltd. as Falcon Surgical",
+            "status": "passed",
+            "title": "searches Falcon Surgical Co. (Pvt.) Ltd. as Falcon Surgical",
+            "duration": 0.2629179999998996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches RESMED PTY LTD. as RESMED",
+            "status": "passed",
+            "title": "searches RESMED PTY LTD. as RESMED",
+            "duration": 0.15239800000017567,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches GENOSS Co., Ltd. as GENOSS",
+            "status": "passed",
+            "title": "searches GENOSS Co., Ltd. as GENOSS",
+            "duration": 0.1667010000001028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Medtronic Mexico S. de R.L. de CV as Medtronic Mexico",
+            "status": "passed",
+            "title": "searches Medtronic Mexico S. de R.L. de CV as Medtronic Mexico",
+            "duration": 0.2727429999999913,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches ICAT S.A. de C.V. as ICAT",
+            "status": "passed",
+            "title": "searches ICAT S.A. de C.V. as ICAT",
+            "duration": 0.15094500000009248,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches AESCULAP CHIFA SP. Z O.O. as AESCULAP CHIFA",
+            "status": "passed",
+            "title": "searches AESCULAP CHIFA SP. Z O.O. as AESCULAP CHIFA",
+            "duration": 0.20553099999983715,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Merck & Co., Inc. as Merck",
+            "status": "passed",
+            "title": "searches Merck & Co., Inc. as Merck",
+            "duration": 0.15695400000004156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Mölnlycke Health Care AB as Mölnlycke Health Care",
+            "status": "passed",
+            "title": "searches Mölnlycke Health Care AB as Mölnlycke Health Care",
+            "duration": 0.24012999999990825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Beispiel İlaç Anonim Şirketi as Beispiel İlaç",
+            "status": "passed",
+            "title": "searches Beispiel İlaç Anonim Şirketi as Beispiel İlaç",
+            "duration": 1.2989900000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Beispiel Tıbbi Cihazlar A.Ş. as Beispiel Tıbbi Cihazlar",
+            "status": "passed",
+            "title": "searches Beispiel Tıbbi Cihazlar A.Ş. as Beispiel Tıbbi Cihazlar",
+            "duration": 0.318080000000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Össur hf. as Össur",
+            "status": "passed",
+            "title": "searches Össur hf. as Össur",
+            "duration": 4.273991000000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Össur ehf as Össur",
+            "status": "passed",
+            "title": "searches Össur ehf as Össur",
+            "duration": 0.3173380000000634,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Elekta Aktiebolag as Elekta",
+            "status": "passed",
+            "title": "searches Elekta Aktiebolag as Elekta",
+            "duration": 0.21134299999994255,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Elekta AB (publ) as Elekta",
+            "status": "passed",
+            "title": "searches Elekta AB (publ) as Elekta",
+            "duration": 0.2186619999999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Drägerwerk Aktiengesellschaft as Drägerwerk",
+            "status": "passed",
+            "title": "searches Drägerwerk Aktiengesellschaft as Drägerwerk",
+            "duration": 0.2565819999999803,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Radiometer Medical Aktieselskab as Radiometer Medical",
+            "status": "passed",
+            "title": "searches Radiometer Medical Aktieselskab as Radiometer Medical",
+            "duration": 0.31767200000012963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Medicor Nyrt. as Medicor",
+            "status": "passed",
+            "title": "searches Medicor Nyrt. as Medicor",
+            "duration": 0.17729099999996834,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Exemplo EIRELI as Exemplo",
+            "status": "passed",
+            "title": "searches Exemplo EIRELI as Exemplo",
+            "duration": 0.1594070000001011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Barco NV/SA as Barco",
+            "status": "passed",
+            "title": "searches Barco NV/SA as Barco",
+            "duration": 0.13404000000014094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Barco S.A./N.V. as Barco",
+            "status": "passed",
+            "title": "searches Barco S.A./N.V. as Barco",
+            "duration": 0.1333999999999378,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Balton Sp. k. as Balton",
+            "status": "passed",
+            "title": "searches Balton Sp. k. as Balton",
+            "duration": 0.13895800000000236,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Balton Sp. z o.o. Sp. k. as Balton",
+            "status": "passed",
+            "title": "searches Balton Sp. z o.o. Sp. k. as Balton",
+            "duration": 0.22191699999984849,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Dexcom Limited Liability Company as Dexcom",
+            "status": "passed",
+            "title": "searches Dexcom Limited Liability Company as Dexcom",
+            "duration": 0.16816799999992327,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Linet spol. s r.o. as Linet",
+            "status": "passed",
+            "title": "searches Linet spol. s r.o. as Linet",
+            "duration": 0.15093899999988025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches bioMérieux Sàrl as bioMérieux",
+            "status": "passed",
+            "title": "searches bioMérieux Sàrl as bioMérieux",
+            "duration": 0.1726370000001225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Medos International S.à r.l. as Medos International",
+            "status": "passed",
+            "title": "searches Medos International S.à r.l. as Medos International",
+            "duration": 0.2224580000001879,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Carl Zeiss Meditec AG (Jena) as Carl Zeiss Meditec",
+            "status": "passed",
+            "title": "searches Carl Zeiss Meditec AG (Jena) as Carl Zeiss Meditec",
+            "duration": 0.3226969999998346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches a parent company, Zimmer Biomet Holdings, Inc., with and without that last word, and names both",
+            "status": "passed",
+            "title": "searches a parent company, Zimmer Biomet Holdings, Inc., with and without that last word, and names both",
+            "duration": 1.8166850000000068,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches a parent company, Straumann Holding AG, with and without that last word, and names both",
+            "status": "passed",
+            "title": "searches a parent company, Straumann Holding AG, with and without that last word, and names both",
+            "duration": 1.1851389999999355,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches a parent company, Palodex Group Oy, with and without that last word, and names both",
+            "status": "passed",
+            "title": "searches a parent company, Palodex Group Oy, with and without that last word, and names both",
+            "duration": 1.0088590000000295,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches a parent company, SunMed Group Holdings, LLC, with and without that last word, and names both",
+            "status": "passed",
+            "title": "searches a parent company, SunMed Group Holdings, LLC, with and without that last word, and names both",
+            "duration": 5.44726199999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches a parent company, Primo Medical Group, Inc, with and without that last word, and names both",
+            "status": "passed",
+            "title": "searches a parent company, Primo Medical Group, Inc, with and without that last word, and names both",
+            "duration": 1.1798799999999119,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check does not strip SE Medical Inc down to a form, one letter or only everyday words (SE Medical)",
+            "status": "passed",
+            "title": "does not strip SE Medical Inc down to a form, one letter or only everyday words (SE Medical)",
+            "duration": 0.34465799999998126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check does not strip AS Medizintechnik GmbH down to a form, one letter or only everyday words (AS Medizintechnik)",
+            "status": "passed",
+            "title": "does not strip AS Medizintechnik GmbH down to a form, one letter or only everyday words (AS Medizintechnik)",
+            "duration": 0.26475200000004406,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check does not strip Texas Instruments down to a form, one letter or only everyday words (Texas Instruments)",
+            "status": "passed",
+            "title": "does not strip Texas Instruments down to a form, one letter or only everyday words (Texas Instruments)",
+            "duration": 0.22167999999987842,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check does not strip Costco down to a form, one letter or only everyday words (Costco)",
+            "status": "passed",
+            "title": "does not strip Costco down to a form, one letter or only everyday words (Costco)",
+            "duration": 0.11377199999992627,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check does not strip Medisa down to a form, one letter or only everyday words (Medisa)",
+            "status": "passed",
+            "title": "does not strip Medisa down to a form, one letter or only everyday words (Medisa)",
+            "duration": 0.1496509999999489,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check does not strip SE down to a form, one letter or only everyday words (SE)",
+            "status": "passed",
+            "title": "does not strip SE down to a form, one letter or only everyday words (SE)",
+            "duration": 0.2628019999999651,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check does not strip Holding AG down to a form, one letter or only everyday words (Holding AG)",
+            "status": "passed",
+            "title": "does not strip Holding AG down to a form, one letter or only everyday words (Holding AG)",
+            "duration": 0.18801799999982904,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check does not strip Synthes (USA) down to a form, one letter or only everyday words (Synthes USA)",
+            "status": "passed",
+            "title": "does not strip Synthes (USA) down to a form, one letter or only everyday words (Synthes USA)",
+            "duration": 0.18028100000015002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check keeps the ending of Diagnostic Products Corporation, which has only everyday words, and searches it both ways",
+            "status": "passed",
+            "title": "keeps the ending of Diagnostic Products Corporation, which has only everyday words, and searches it both ways",
+            "duration": 0.3872590000000855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check keeps the ending of Medical Systems Inc., which has only everyday words, and searches it both ways",
+            "status": "passed",
+            "title": "keeps the ending of Medical Systems Inc., which has only everyday words, and searches it both ways",
+            "duration": 0.2024269999999433,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check keeps the ending of American Medical Systems, Inc., which has only everyday words, and searches it both ways",
+            "status": "passed",
+            "title": "keeps the ending of American Medical Systems, Inc., which has only everyday words, and searches it both ways",
+            "duration": 0.24177499999996144,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check keeps the ending of Medical Co., Ltd., which has only everyday words, and searches it both ways",
+            "status": "passed",
+            "title": "keeps the ending of Medical Co., Ltd., which has only everyday words, and searches it both ways",
+            "duration": 0.1546490000000631,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check keeps the ending of Medical Holdings Inc, which has only everyday words, and searches it both ways",
+            "status": "passed",
+            "title": "keeps the ending of Medical Holdings Inc, which has only everyday words, and searches it both ways",
+            "duration": 0.18271100000015394,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check keeps the ending of AB Co, which has only everyday words, and searches it both ways",
+            "status": "passed",
+            "title": "keeps the ending of AB Co, which has only everyday words, and searches it both ways",
+            "duration": 0.16057200000000194,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check keeps the ending of The Company, which has only everyday words, and searches it both ways",
+            "status": "passed",
+            "title": "keeps the ending of The Company, which has only everyday words, and searches it both ways",
+            "duration": 0.1589920000001257,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches '&' and 'and', and initials with and without spaces, because each finds other records",
+            "status": "passed",
+            "title": "searches '&' and 'and', and initials with and without spaces, because each finds other records",
+            "duration": 1.3154420000000755,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check sends a curly apostrophe as a straight one, which openFDA takes, and reads ½ and Ħ",
+            "status": "passed",
+            "title": "sends a curly apostrophe as a straight one, which openFDA takes, and reads ½ and Ħ",
+            "duration": 4.725488999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check names the phrase it searched, and never lets an empty list read as a company without devices",
+            "status": "passed",
+            "title": "names the phrase it searched, and never lets an empty list read as a company without devices",
+            "duration": 2.1852360000000317,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check says on every company answer that records under the group's other names are not counted",
+            "status": "passed",
+            "title": "says on every company answer that records under the group's other names are not counted",
+            "duration": 2.8516850000000886,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check suggests a telling word of Karl Storz, or nothing: Storz",
+            "status": "passed",
+            "title": "suggests a telling word of Karl Storz, or nothing: Storz",
+            "duration": 0.19221199999992677,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check suggests a telling word of B. Braun Melsungen, or nothing: Braun",
+            "status": "passed",
+            "title": "suggests a telling word of B. Braun Melsungen, or nothing: Braun",
+            "duration": 0.08597199999985605,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check suggests a telling word of Koninklijke Philips, or nothing: Philips",
+            "status": "passed",
+            "title": "suggests a telling word of Koninklijke Philips, or nothing: Philips",
+            "duration": 0.08444099999996979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check suggests a telling word of Kabushiki Kaisha Topcon, or nothing: Topcon",
+            "status": "passed",
+            "title": "suggests a telling word of Kabushiki Kaisha Topcon, or nothing: Topcon",
+            "duration": 0.07074699999998302,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check suggests a telling word of Smith Associates, or nothing: Smith",
+            "status": "passed",
+            "title": "suggests a telling word of Smith Associates, or nothing: Smith",
+            "duration": 0.05986099999995531,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check suggests a telling word of Hill-Rom Services, or nothing: Hill-Rom",
+            "status": "passed",
+            "title": "suggests a telling word of Hill-Rom Services, or nothing: Hill-Rom",
+            "duration": 0.059938999999985754,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check suggests a telling word of The Company, or nothing: null",
+            "status": "passed",
+            "title": "suggests a telling word of The Company, or nothing: null",
+            "duration": 0.1204450000000179,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check suggests a telling word of Radiometer, or nothing: null",
+            "status": "passed",
+            "title": "suggests a telling word of Radiometer, or nothing: null",
+            "duration": 0.06663299999991068,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check suggests a telling word of Limited Liability Partners, or nothing: null",
+            "status": "passed",
+            "title": "suggests a telling word of Limited Liability Partners, or nothing: null",
+            "duration": 0.0724209999998493,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check suggests a telling word of Hill Medical, or nothing: null",
+            "status": "passed",
+            "title": "suggests a telling word of Hill Medical, or nothing: null",
+            "duration": 11.092806999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check suggests a telling word of General Electric, or nothing: null",
+            "status": "passed",
+            "title": "suggests a telling word of General Electric, or nothing: null",
+            "duration": 0.22996800000009898,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check suggests a telling word of Medical Device Business Services, or nothing: null",
+            "status": "passed",
+            "title": "suggests a telling word of Medical Device Business Services, or nothing: null",
+            "duration": 0.10608899999988353,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check says how many of the matches it shows when it leaves some out",
+            "status": "passed",
+            "title": "says how many of the matches it shows when it leaves some out",
+            "duration": 0.9801919999999882,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check says on every answer that recalls were not checked, and points to the FDA's own database, not to a tool that is not on sale",
+            "status": "passed",
+            "title": "says on every answer that recalls were not checked, and points to the FDA's own database, not to a tool that is not on sale",
+            "duration": 1.2553870000001552,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check drops the legal form from a company name, and keeps names that are only that",
+            "status": "passed",
+            "title": "drops the legal form from a company name, and keeps names that are only that",
+            "duration": 0.7549160000000938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check reads 510(k) and De Novo numbers, and builds both searches from every field given",
+            "status": "passed",
+            "title": "reads 510(k) and De Novo numbers, and builds both searches from every field given",
+            "duration": 0.537127000000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check caps long lists with the matching trade name and product first",
+            "status": "passed",
+            "title": "caps long lists with the matching trade name and product first",
+            "duration": 0.5532579999999143,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798096870892,
+        "endTime": 1798096871089.5532,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check is registered as every_boot (a waiting return is not completion)",
+            "status": "passed",
+            "title": "is registered as every_boot (a waiting return is not completion)",
+            "duration": 2.2455740000000333,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check lists at the manifest price",
+            "status": "passed",
+            "title": "lists at the manifest price",
+            "duration": 1.1171170000002348,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check is needed: five suites paced as free_quota cannot reach the promotion job's result floor in its seven days",
+            "status": "passed",
+            "title": "is needed: five suites paced as free_quota cannot reach the promotion job's result floor in its seven days",
+            "duration": 0.7585389999999279,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check does not list after one pass per suite, nor before the fifth day of results",
+            "status": "passed",
+            "title": "does not list after one pass per suite, nor before the fifth day of results",
+            "duration": 3883.1826180000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits until onboarded, then lists once with its event, touches no other row, and binds no Date or Buffer",
+            "status": "passed",
+            "title": "waits until onboarded, then lists once with its event, touches no other row, and binds no Date or Buffer",
+            "duration": 2627.5138689999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the onboarding hook failed, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the onboarding hook failed, and lists once that is put right",
+            "duration": 2230.648884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the price differs from the manifest, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the price differs from the manifest, and lists once that is put right",
+            "duration": 2896.504014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when promotion is not armed, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when promotion is not armed, and lists once that is put right",
+            "duration": 3527.0726350000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when no executor is registered, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when no executor is registered, and lists once that is put right",
+            "duration": 3375.0837779999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when latency is missing, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when latency is missing, and lists once that is put right",
+            "duration": 2862.5958739999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the transparency tag is missing, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the transparency tag is missing, and lists once that is put right",
+            "duration": 2829.4738849999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the input schema has no properties, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the input schema has no properties, and lists once that is put right",
+            "duration": 3037.8229599999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when reliability is missing, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when reliability is missing, and lists once that is put right",
+            "duration": 2728.331605000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when one output field has no reliability, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when one output field has no reliability, and lists once that is put right",
+            "duration": 2424.0322610000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when there is no active limitation, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when there is no active limitation, and lists once that is put right",
+            "duration": 3087.8270730000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when fewer than 95% of the week's results passed, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when fewer than 95% of the week's results passed, and lists once that is put right",
+            "duration": 3620.3248630000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when one known answer failed days ago, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when one known answer failed days ago, and lists once that is put right",
+            "duration": 3835.431789000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the circuit breaker is open, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the circuit breaker is open, and lists once that is put right",
+            "duration": 3262.9849380000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when its source counts as fragile, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when its source counts as fragile, and lists once that is put right",
+            "duration": 3509.706327,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when it is not marketplace eligible, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when it is not marketplace eligible, and lists once that is put right",
+            "duration": 3228.6100119999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when it was taken down before, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when it was taken down before, and lists once that is put right",
+            "duration": 3921.927822999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when a suite is missing, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when a suite is missing, and lists once that is put right",
+            "duration": 3022.007322999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when a suite has never run, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when a suite has never run, and lists once that is put right",
+            "duration": 3147.435721000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the latest known answer failed, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the latest known answer failed, and lists once that is put right",
+            "duration": 3398.9291909999884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the results are stale, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the results are stale, and lists once that is put right",
+            "duration": 3160.2138149999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits while the row is on probation without a green week, and lists it from there once the week is met",
+            "status": "passed",
+            "title": "waits while the row is on probation without a green week, and lists it from there once the week is met",
+            "duration": 3615.574167999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check lists a tool the validator moved to probation",
+            "status": "passed",
+            "title": "lists a tool the validator moved to probation",
+            "duration": 3672.107627999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check does not list a tool that was suspended while on sale, also after the validator passes it again",
+            "status": "passed",
+            "title": "does not list a tool that was suspended while on sale, also after the validator passes it again",
+            "duration": 3028.305600000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row while no record names it, and lists once the real register permits it",
+            "status": "passed",
+            "title": "waits with no ledger row while no record names it, and lists once the real register permits it",
+            "duration": 3472.028047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row while its record is unverified, and lists once the real register permits it",
+            "status": "passed",
+            "title": "waits with no ledger row while its record is unverified, and lists once the real register permits it",
+            "duration": 2918.8340660000104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row while its record is prohibited, and lists once the real register permits it",
+            "status": "passed",
+            "title": "waits with no ledger row while its record is prohibited, and lists once the real register permits it",
+            "duration": 2545.585215999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check leaves a row that is already listed untouched, and records the ledger",
+            "status": "passed",
+            "title": "leaves a row that is already listed untouched, and records the ledger",
+            "duration": 2769.9530039999954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check leaves a row that is suspended untouched, and records the ledger",
+            "status": "passed",
+            "title": "leaves a row that is suspended untouched, and records the ledger",
+            "duration": 2610.871959000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check leaves a row that is inactive untouched, and records the ledger",
+            "status": "passed",
+            "title": "leaves a row that is inactive untouched, and records the ledger",
+            "duration": 2745.7639689999924,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check leaves a row that is deactivated with a reason untouched, and records the ledger",
+            "status": "passed",
+            "title": "leaves a row that is deactivated with a reason untouched, and records the ledger",
+            "duration": 2757.2632479999884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798096766590,
+        "endTime": 1798096866353.2632,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/startup-migration-0191.pglite.test.ts"
+      }
+    ]
+  }
+}

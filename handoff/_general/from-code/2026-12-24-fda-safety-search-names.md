@@ -10,7 +10,7 @@ openFDA matches exact phrases, so a firm's full legal name gave a convincing, ch
 |---|---|---|
 | Radiometer A/S | 0 | 51 |
 | Fresenius Medical Care AG & Co. KGaA | 0 | 183 |
-| B. Braun SE | 0 | 437 |
+| B. Braun SE | 0 | 406 |
 | Dexcom, Incorporated | 0 | 29 |
 | Coloplast A/S | 1 | 29 |
 | Karl Storz SE & Co. KG | 4 | 90 |
@@ -18,19 +18,30 @@ openFDA matches exact phrases, so a firm's full legal name gave a convincing, ch
 | Johnson and Johnson | 3 | 96 |
 | Dräger | HTTP 400 | 115 |
 | Dr Reddys (drug) | 1 in firm names | 186 |
+| Covidien LP, Mansfield, MA | 0 | 573 |
+| The Kroger Co., Cincinnati, OH (food) | 0 | 123 |
+| Diagnostics Division of Abbott Laboratories | 0 | 0, and the answer suggests "Abbott" |
 
 ## What it does now
 
-- The words are searched as given in product descriptions, recall reasons and firm names. The firm's name without its legal form, a leading "The" or "Koninklijke", "Holding" or "Group", an address or the other side of "dba" is searched too. If one word is left, it is searched **in firm names only**: "Apple" is in 451 food product descriptions, which are not recalls by Apple Inc. A name of several words is searched in all three fields, because "DePuy Synthes" is in 70 device reports and never as the firm.
-- A firm typed with its owner ("DePuy Synthes, a division of Johnson & Johnson") or with something in brackets is looked up by its own name. The owner is not looked up too, or all its recalls would count as answers about the firm. Names inside the FDA's own firm field need nothing: openFDA searches the whole field, "dba" and owners included.
+- The words are searched as given in product descriptions, recall reasons and firm names.
+- A firm's name is also searched **in firm names only** without its legal form, a leading "The", "Holding" or "Group", an address or the other side of "dba". Several words are searched in product texts too, but only when they stood before Inc., LLC, Ltd, Corp. or GmbH, or before an owner: "DePuy Synthes" is in 70 device reports and never as the firm, while "SARS-CoV-2" (from "SARS-CoV-2 Ag") is in many products of other firms.
+- After every cut, what is left must still tell a firm from others. "Hospital Corporation of America", "Medical (Smiths)" and "The Ice Cream Company" are searched as typed. Short forms such as Co., LP, ApS and AG end a name only before a comma or bracket.
+- An owner is cut only behind a comma or bracket ("DePuy Synthes, a business unit of Johnson & Johnson"). The owner is not looked up too, or all its recalls would count as answers about the firm.
+- "BD (Becton Dickinson)": with a short form outside, the name in brackets is searched too.
+- New input `firm_only`: true looks in firm names only, so `total_results` counts a firm's own reports. "DePuy Synthes, Inc." is 70 without it and 0 with it.
 - "&" and "and", initials, accents and a possessive s are tried in each spelling. Numbers keep their comma: "10,000" is one word in openFDA's index.
 - New output: `searched` (the phrases), `summary`, and `matched_in` on each recall (which of the three fields holds the words). Recalls come newest report first.
 - An empty answer says which one of the three domains was searched and that it does not show that there has been no recall. The default domain is still drug, so a device maker searched without `domain` gives 0 with that sentence.
 - Only a legal form ("Inc.") is refused, uncharged, as are other scripts and more than 120 characters. A failed, limited or unreadable openFDA reply is a typed source failure, uncharged. A reply without its count is now one of those.
+- A query with too many spellings for one request is refused as the caller's, uncharged. Before, it was sent as a URL of up to 31,780 characters and counted as an openFDA failure.
+- Replies up to 16 MB are read. The 50 newest Abbott device reports are 8.4 MB because of serial numbers in a field we do not return, so that search always failed at `limit: 50`. Above 16 MB the caller is asked for a lower limit, uncharged.
+- A reply with an empty record, a text field that is no text, or a count that does not fit its list is a source failure. "µg" is searched as "mcg".
 
 ## Known limits
 
 - A name written as one word does not find it as two: "BioRad Laboratories, Inc." gives 0. "Siemens Healthineers AG" and "GE HealthCare Technologies Inc." also give 0, because these records use other names. The manifest says so.
+- "DePuy Synthes, part of Johnson & Johnson" (no "a") and "X Division of Y" without a comma are searched as typed.
 - A short name can take in other firms: "Merck KGaA" is searched as "Merck" too. The answer names the phrase and says so.
 - The manifest has `processes_personal_data: false`. The answer includes the recalling firm's name, city and state, and a firm can be named after a person; `us-medical-device-check` was classed as handling names for that reason. This was not changed here and needs an answer before listing.
 
@@ -42,8 +53,8 @@ openFDA matches exact phrases, so a firm's full legal name gave a convincing, ch
 
 ## Evidence
 
-- `archive/receipts/2026-12-24-test-run-fda-safety-search-names.json`: nine related test files, 646 tests, all passing.
-- `archive/receipts/2026-12-24-test-run-fda-safety-search-owner-names.json`: the tool's own file after the owner and bracket names were added, 61 tests, all passing.
-- `archive/receipts/2026-12-24-test-run-fda-safety-search-several-words.json`: the same file at the head, 64 tests, all passing.
-- `archive/receipts/2026-12-24-test-run-fda-safety-search-names-fail-before.json`: the tool's first 55 tests on the old code; 43 fail.
-- 37 planted faults: 33 were caught at first, and the four that were not are caught now.
+- `archive/receipts/2026-12-24-test-run-fda-safety-search-round-2.json`: four related files at the head's code, 279 tests, all passing (110 in the tool's own file).
+- `archive/receipts/2026-12-24-test-run-fda-safety-search-round-2-before.json`: the tool's own file on the code before this round (82c69e6e); 42 of 110 fail.
+- `archive/receipts/2026-12-24-test-run-fda-safety-search-names-fail-before.json`: the tool's first 55 tests on the code before this pull request; 43 fail.
+- Earlier rounds: `2026-12-24-test-run-fda-safety-search-names.json`, `-owner-names.json` and `-several-words.json` in the same folder.
+- 74 planted faults, 37 of them in this round. Seven survived at first and are caught now.
