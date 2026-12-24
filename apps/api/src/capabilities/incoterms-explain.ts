@@ -1,3 +1,4 @@
+import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
 // ─── Incoterms 2020 — comprehensive algorithmic lookup ─────────────────────
@@ -433,6 +434,7 @@ const INCOTERMS: Record<string, IncotermData> = {
   },
 };
 
+
 registerCapability("incoterms-explain", async (input: CapabilityInput) => {
   const raw = ((input.incoterm as string) ?? (input.code as string) ?? (input.task as string) ?? "").trim();
   if (!raw) {
@@ -481,20 +483,9 @@ registerCapability("incoterms-explain", async (input: CapabilityInput) => {
     };
   }
 
-  // Not found — return available codes
-  return {
-    output: {
-      error: `Unknown Incoterm: "${raw}". Must be one of the 11 Incoterms 2020 rules.`,
-      available_codes: Object.keys(INCOTERMS),
-      available_terms: Object.values(INCOTERMS).map((t) => ({
-        code: t.code,
-        full_name: t.full_name,
-        suitable_for: t.suitable_for,
-      })),
-    },
-    provenance: {
-      source: "algorithmic",
-      fetched_at: new Date().toISOString(),
-    },
-  };
+  throw inputRefusal(
+    "'incoterm' must be one of the 11 Incoterms 2020 rules.",
+    "incoterm",
+    "Send 'incoterm' as one of these codes, or its full name: EXW, FCA, CPT, CIP, DAP, DPU, DDP, FAS, FOB, CFR, CIF.",
+  );
 });

@@ -33,7 +33,14 @@ output_schema:
     percentile_estimate:
       type: string
     next_band_threshold:
-      type: integer
+      type:
+        - integer
+        - "null"
+      description: Lowest score of the next band. Null in the top band.
+    points_to_next:
+      type: number
+    score_range:
+      type: object
 data_source: Strale credit reference (published scoring guidelines)
 data_source_type: reference
 transparency_tag: algorithmic

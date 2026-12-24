@@ -23,22 +23,43 @@ input_schema:
 output_schema:
   type: object
   example:
-    error: Could not parse phone number. Provide a default_country code (e.g. 'SE') for numbers without international prefix.
-    input: test
-    valid: false
+    input: '+46701234567'
+    valid: true
+    e164: '+46701234567'
+    national_format: 070-123 45 67
+    international_format: +46 70 123 45 67
+    country_code: SE
+    calling_code: '+46'
+    type: MOBILE
+    is_possible: true
   properties:
     e164:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the number cannot be parsed.
     type:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the number cannot be parsed or the numbering plan does not tell the type.
     valid:
       type: boolean
     country_code:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the number cannot be parsed or belongs to no single country.
     national_format:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the number cannot be parsed.
     international_format:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the number cannot be parsed.
 data_source: Algorithmic (E.164 phone number normalization, no external data)
 data_source_type: computed
 transparency_tag: algorithmic

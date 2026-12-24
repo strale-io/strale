@@ -1,3 +1,4 @@
+import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
 // EU VAT number format validation — pure algorithmic, no external API
@@ -59,6 +60,9 @@ registerCapability("vat-format-validate", async (input: CapabilityInput) => {
       output: {
         valid: false,
         vat_number: cleaned,
+        country_code: null,
+        country_name: null,
+        format_valid: false,
         error: "VAT number must start with a country code (e.g. SE, DE, FR).",
       },
       provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
@@ -71,15 +75,12 @@ registerCapability("vat-format-validate", async (input: CapabilityInput) => {
 
   const format = VAT_FORMATS[countryKey];
   if (!format) {
-    return {
-      output: {
-        valid: false,
-        vat_number: cleaned,
-        country_code: countryKey,
-        error: `Unsupported country code: ${countryKey}. Supported: ${Object.keys(VAT_FORMATS).join(", ")}.`,
-      },
-      provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
-    };
+    // Without a pattern for the country there is no verdict to give.
+    throw inputRefusal(
+      "'vat_number' must be from a country this tool has a number format for.",
+      "vat_number",
+      "Send 'vat_number' with one of these prefixes: AT, BE, BG, CY, CZ, DE, DK, EE, EL, ES, FI, FR, HR, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI, SK, GB, CH, NO (Greek numbers start with EL). For XI and LI numbers use vat-validate.",
+    );
   }
 
   const formatValid = format.regex.test(cleaned);

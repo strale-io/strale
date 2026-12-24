@@ -1,3 +1,4 @@
+import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
 interface ScoreBand {
@@ -67,25 +68,17 @@ registerCapability("credit-score-band", async (input: CapabilityInput) => {
   if (typeof score !== "number") throw new Error("'score' must be a number.");
 
   const system = ((input.system as string) ?? "fico").toLowerCase();
-  const scoring = SCORING_SYSTEMS[system];
-
-  if (!scoring) {
-    return {
-      output: {
-        score, system, error: `Unknown scoring system. Supported: ${Object.keys(SCORING_SYSTEMS).join(", ")}`,
-      },
-      provenance: { source: "strale-credit-reference", fetched_at: new Date().toISOString() },
-    };
+  if (!Object.hasOwn(SCORING_SYSTEMS, system)) {
+    throw inputRefusal("'system' must be one of the scoring systems this tool knows.", "system", "Send 'system' as fico, vantagescore, experian or equifax, or omit it for fico.");
   }
+  const scoring = SCORING_SYSTEMS[system]!;
 
   if (score < scoring.min || score > scoring.max) {
-    return {
-      output: {
-        score, system, system_name: scoring.name,
-        error: `Score ${score} is outside the valid range for ${scoring.name} (${scoring.min}-${scoring.max})`,
-      },
-      provenance: { source: "strale-credit-reference", fetched_at: new Date().toISOString() },
-    };
+    throw inputRefusal(
+      `'score' must be between ${scoring.min} and ${scoring.max} for ${scoring.name}.`,
+      "score",
+      "Send 'score' as a number within that range, and 'system' as the scale it belongs to: fico, vantagescore, experian or equifax.",
+    );
   }
 
   const band = scoring.bands.find((b) => score >= b.min && score <= b.max)!;

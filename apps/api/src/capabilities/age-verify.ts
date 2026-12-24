@@ -6,23 +6,33 @@ registerCapability("age-verify", async (input: CapabilityInput) => {
     throw new Error("'date_of_birth' is required (YYYY-MM-DD format).");
   }
 
-  const dob = new Date(dobStr + "T00:00:00Z");
-  if (isNaN(dob.getTime())) {
-    return {
-      output: {
-        date_of_birth: dobStr,
-        date_of_birth_valid: false,
-        error: "Invalid date format. Use YYYY-MM-DD.",
-      },
-      provenance: { source: "strale-age-calculator", fetched_at: new Date().toISOString() },
-    };
-  }
-
   const minimumAge = (input.minimum_age as number) ?? 18;
   const refStr = ((input.reference_date as string) ?? "").trim();
   const refDate = refStr ? new Date(refStr + "T00:00:00Z") : new Date();
   if (isNaN(refDate.getTime())) {
     throw new Error("Invalid reference_date format. Use YYYY-MM-DD.");
+  }
+  const referenceDate = refDate.toISOString().split("T")[0];
+
+  const dob = new Date(dobStr + "T00:00:00Z");
+  if (isNaN(dob.getTime())) {
+    // The minimum and the reference date are known without a date of birth;
+    // the age and whether it meets the minimum are not, so they are null.
+    return {
+      output: {
+        date_of_birth: dobStr,
+        date_of_birth_valid: false,
+        age_years: null,
+        age_months: null,
+        age_days: null,
+        meets_minimum: null,
+        minimum_age_checked: minimumAge,
+        days_until_minimum: null,
+        reference_date: referenceDate,
+        error: "Invalid date format. Use YYYY-MM-DD.",
+      },
+      provenance: { source: "strale-age-calculator", fetched_at: new Date().toISOString() },
+    };
   }
 
   // Validate DOB is in the past
@@ -31,6 +41,13 @@ registerCapability("age-verify", async (input: CapabilityInput) => {
       output: {
         date_of_birth: dobStr,
         date_of_birth_valid: false,
+        age_years: null,
+        age_months: null,
+        age_days: null,
+        meets_minimum: null,
+        minimum_age_checked: minimumAge,
+        days_until_minimum: null,
+        reference_date: referenceDate,
         error: "Date of birth is in the future.",
       },
       provenance: { source: "strale-age-calculator", fetched_at: new Date().toISOString() },
@@ -73,7 +90,7 @@ registerCapability("age-verify", async (input: CapabilityInput) => {
       meets_minimum: meetsMinimum,
       minimum_age_checked: minimumAge,
       days_until_minimum: daysUntilMinimum,
-      reference_date: refDate.toISOString().split("T")[0],
+      reference_date: referenceDate,
     },
     provenance: { source: "strale-age-calculator", fetched_at: new Date().toISOString() },
   };

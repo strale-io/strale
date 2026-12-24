@@ -20,13 +20,10 @@
 
 address-geocode
 address-validate
-age-verify
 aml-risk-score
 business-day-check
 company-name-match
 company-news
-credit-score-band
-email-reputation-score
 iban-to-bank
 insolvency-check
 license-compatibility-check
@@ -35,7 +32,6 @@ nl-energy-label
 nl-housing-price-index
 nl-housing-stats
 nl-woz-value
-phone-type-detect
 phone-validate
 sec-filing-events
 timezone-lookup

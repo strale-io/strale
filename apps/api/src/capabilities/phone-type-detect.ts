@@ -16,10 +16,12 @@ registerCapability("phone-type-detect", async (input: CapabilityInput) => {
       output: {
         input: phoneNumber,
         phone_type: "unknown",
-        is_mobile: false,
-        is_landline: false,
-        is_voip: false,
-        sms_capable: false,
+        is_mobile: null,
+        is_landline: null,
+        is_voip: null,
+        sms_capable: null,
+        is_toll_free: null,
+        is_premium: null,
         country_code: null,
         error: "Could not parse phone number.",
       },
@@ -27,7 +29,10 @@ registerCapability("phone-type-detect", async (input: CapabilityInput) => {
     };
   }
 
+  // No type means the numbering plan does not say, so "not a mobile" would be a
+  // guess: every flag is null then.
   const phoneType = phone.getType() ?? "unknown";
+  const known = phoneType !== "unknown";
   const isMobile = phoneType === "MOBILE" || phoneType === "FIXED_LINE_OR_MOBILE";
   const isLandline = phoneType === "FIXED_LINE" || phoneType === "FIXED_LINE_OR_MOBILE";
   const isVoip = phoneType === "VOIP";
@@ -38,12 +43,12 @@ registerCapability("phone-type-detect", async (input: CapabilityInput) => {
     output: {
       input: phoneNumber,
       phone_type: phoneType.toLowerCase().replace(/_/g, "_"),
-      is_mobile: isMobile,
-      is_landline: isLandline,
-      is_voip: isVoip,
-      sms_capable: isMobile || isVoip,
-      is_toll_free: isTollFree,
-      is_premium: isPremium,
+      is_mobile: known ? isMobile : null,
+      is_landline: known ? isLandline : null,
+      is_voip: known ? isVoip : null,
+      sms_capable: known ? isMobile || isVoip : null,
+      is_toll_free: known ? isTollFree : null,
+      is_premium: known ? isPremium : null,
       country_code: phone.country ?? null,
     },
     provenance: { source: "libphonenumber-js", fetched_at: new Date().toISOString() },

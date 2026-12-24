@@ -48,6 +48,8 @@ registerCapability("email-reputation-score", async (input: CapabilityInput) => {
         email_valid: false,
         reputation_score: 0,
         risk_level: "critical",
+        domain: null,
+        provider_type: null,
         factors: [{ factor: "invalid_format", impact: -100, detail: "Email format is invalid" }],
       },
       provenance: { source: "strale-email-reputation", fetched_at: new Date().toISOString() },

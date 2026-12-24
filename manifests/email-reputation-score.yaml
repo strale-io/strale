@@ -27,6 +27,16 @@ output_schema:
       type: string
     factors:
       type: array
+    domain:
+      type:
+        - string
+        - "null"
+      description: Null when the email address is not valid.
+    provider_type:
+      type:
+        - string
+        - "null"
+      description: major_provider, disposable or custom. Null when the email address is not valid.
 data_source: Strale email reputation engine (MX lookup + disposable domain list + provider scoring)
 data_source_type: computed
 transparency_tag: mixed

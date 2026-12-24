@@ -79,23 +79,17 @@ export const CAPABILITY_OUTPUT_CONTRACTS: Record<string, OutputContract> = {
   },
 
   // {"incoterm":"FOB"} -> {incoterm, version, published_by}
-  // unknown code       -> {error, available_codes, available_terms}
+  // unknown code       -> refused, unbilled
   "incoterms-explain": {
     properties: {
       incoterm: { type: "object" },
       version: { type: "string" },
       published_by: { type: "string" },
-      error: { type: "string" },
-      available_codes: { type: "array" },
-      available_terms: { type: "array" },
     },
     reliability: {
       incoterm: "guaranteed",
       version: "guaranteed",
       published_by: "guaranteed",
-      error: "rare",
-      available_codes: "rare",
-      available_terms: "rare",
     },
     note:
       "The four declared fields (full_name, buyer_obligations, seller_obligations, " +
