@@ -136,6 +136,8 @@ output_field_reliability:
   status: guaranteed
   address: guaranteed
   directors: guaranteed
+  directors_truncated: guaranteed
+  total_directors: guaranteed
   company_name: guaranteed
   activity_code: guaranteed
   # Only set on the name-search path (never on the SIREN/SIRET identifier

@@ -119,6 +119,9 @@ output_field_reliability:
   total_cookies: guaranteed
   tracking_scripts: common
   consent_banner_detected: common
+  consent_banner_text: common
+  third_party_domains: common
+  potential_issues: common
   unavailable_sources: rare
 limitations:
   - title: Only cookies set on initial page load are captured

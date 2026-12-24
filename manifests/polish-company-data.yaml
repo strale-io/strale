@@ -153,6 +153,8 @@ output_field_reliability:
   # fixtures (MARTOM, PKN Orlen, KGHM) — guaranteed reliability. Mirrors
   # the FI additive-declaration commit 64d8a30 pattern.
   nip: guaranteed
+  # Null when the extract has no NIP.
+  vat_number: common
   register_type: guaranteed
   share_capital: guaranteed
   jurisdiction: guaranteed
