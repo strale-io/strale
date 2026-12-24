@@ -7,6 +7,7 @@ import { toFetchUrl } from "../lib/target-input.js";
 import { targetUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { UrlValidationError } from "../lib/url-validator.js";
 import { decodePage } from "./lib/page-charset.js";
+import { hostSpan, pageHostBudget } from "./lib/link-host.js";
 import { LinkProber, siteOf, type BrokenCause, type LinkVerdict, type NotCheckedReason } from "./lib/link-probe.js";
 import { readPageLinks } from "./lib/page-links.js";
 
@@ -31,7 +32,8 @@ const MAX_LINKS_OWN_SITE = 60;
 const MAX_LINKS_OTHER_SITE = 15;
 /** Links in flight per call, over all sites (lib/link-probe.ts limits each site). */
 const CONCURRENCY = 12;
-/** Links listed as not checked; the counts per reason cover all of them. */
+/** Links listed as broken and as not checked; the counts cover all of them. A page can hold thousands of invalid addresses. */
+const MAX_BROKEN_LISTED = 200;
 const MAX_NOT_CHECKED_LISTED = 50;
 
 const FILTERS = ["both", "internal", "external"] as const;
@@ -58,7 +60,7 @@ const REASONS: Record<NotCheckedReason, string> = {
   too_many_redirects: "The address redirects more than 5 times.",
   restricted_address: "The address is not on the public internet.",
   unsupported_address: "The address is too long, holds characters that cannot be read, contains a login, or is an unfilled template.",
-  link_limit: "The limit on links or requests per page and per site was reached.",
+  link_limit: "The limit on links or requests per page, per site or per server was reached.",
   time_limit: "The time for one call ran out.",
 };
 
@@ -112,13 +114,14 @@ registerCapability("broken-link-check", async (input: CapabilityInput) => {
       ok_count: ok.length,
       broken_count: broken.length,
       not_checked_count: notChecked.length,
-      broken_links: broken.map(l => ({
+      broken_links: broken.slice(0, MAX_BROKEN_LISTED).map(l => ({
         ...describe(l),
         cause: l.verdict!.cause,
         detail: CAUSES[l.verdict!.cause!],
         redirects_to: l.verdict!.redirectsTo,
         redirect_count: l.verdict!.redirectCount,
       })),
+      broken_links_truncated: broken.length > MAX_BROKEN_LISTED,
       not_checked_reasons: reasons,
       not_checked_links: notChecked.slice(0, MAX_NOT_CHECKED_LISTED).map(l => ({ ...describe(l), reason: l.verdict!.reason })),
       not_checked_links_truncated: notChecked.length > MAX_NOT_CHECKED_LISTED,
@@ -181,22 +184,6 @@ const withoutHash = (url: string) => { const u = new URL(url); u.hash = ""; retu
 /** The scheme of an address as written; browsers skip control characters and spaces before it. */
 const schemeOf = (written: string) => /^[\x00-\x20]*([a-z][a-z0-9+.-]*):/i.exec(written.slice(0, 200).replace(/[\t\r\n]/g, ""))?.[1]?.toLowerCase();
 
-/** Where the host (with any login) starts and ends in an address that names one, found without parsing it. */
-function hostSpan(written: string): [number, number] | null {
-  const start = /^[\x00-\x20]*(?:[a-z][a-z0-9+.\t\r\n-]*:)?[\s\\/]*/i.exec(written)![0].length;
-  if (!/:|[\\/]\s*[\\/]/.test(written.slice(0, start))) return null; // a relative address
-  const length = written.slice(start).search(/[\\/?#]/);
-  return [start, length < 0 ? written.length : start + length];
-}
-
-/** Converting a long international name to ASCII takes up to 40 ms, and no host has one. */
-function hasImpossibleHost(href: string): boolean {
-  const span = hostSpan(href);
-  if (!span) return false;
-  const host = href.slice(...span);
-  return host.length > 253 && /%|[^\x00-\x7f]/.test(host);
-}
-
 /** Whether an address can be read for certain; one that cannot is not requested, so it is never called broken. */
 function isReadable(href: string, isUtf8: boolean): boolean {
   // A character that got lost when the page was decoded.
@@ -218,12 +205,21 @@ function withoutLogin(written: string): string {
   return at < 0 ? written : written.slice(0, start) + written.slice(start + at + 1);
 }
 
+/** The host named in an address that is not opened, or null for a relative address. */
+function hostIn(written: string, mayParse: (written: string) => boolean): string | null {
+  const span = hostSpan(written);
+  if (!span) return null;
+  const host = written.slice(...span).replace(/^.*@/s, "").replace(/:\d*$/, "");
+  return bareHost((mayParse(written) && URL.parse(`http://${host}`)?.hostname) || host);
+}
+
 /** One entry per address, in page order, without the fragment. */
 function collectLinks(html: string, isUtf8: boolean, pageUrl: string, finalUrl: string, filter: string) {
   const page = readPageLinks(html);
+  const mayParse = pageHostBudget();
   // <base href> is itself relative to the page; one no browser can use is ignored.
   let base: string | undefined = finalUrl;
-  if (page.baseUnread || (page.baseHref !== null && (!isReadable(page.baseHref, isUtf8) || hasImpossibleHost(page.baseHref)))) {
+  if (page.baseUnread || (page.baseHref !== null && (!isReadable(page.baseHref, isUtf8) || !mayParse(page.baseHref)))) {
     base = undefined; // relative addresses are unknown
   } else if (page.baseHref !== null) {
     const url = URL.parse(page.baseHref, finalUrl);
@@ -231,6 +227,8 @@ function collectLinks(html: string, isUtf8: boolean, pageUrl: string, finalUrl: 
   }
   const self = new Set([withoutHash(pageUrl), withoutHash(finalUrl)]);
   const ownHost = bareHost(new URL(finalUrl).hostname);
+  // Where a relative address leads; with an unknown <base> that names no host, to the page's own.
+  const baseHost = base ? bareHost(new URL(base).hostname) : hostIn(page.baseHref ?? "", mayParse) ?? ownHost;
   const byUrl = new Map<string, Link>();
   let ignored = 0;
 
@@ -238,8 +236,9 @@ function collectLinks(html: string, isUtf8: boolean, pageUrl: string, finalUrl: 
     const scheme = schemeOf(href ?? raw);
     if (scheme && scheme !== "http" && scheme !== "https") { ignored++; continue; }
     let url: string, external: boolean, verdict: LinkVerdict | undefined;
-    const readable = href !== null && isReadable(href, isUtf8) && !hasImpossibleHost(href);
-    const target = href === null || hasImpossibleHost(href) ? null : URL.parse(href, base);
+    const parsable = href !== null && mayParse(href);
+    const readable = parsable && isReadable(href, isUtf8);
+    const target = parsable ? URL.parse(href, base) : null;
     if (target) {
       // Cloudflare writes a mail address this way; a script on the page turns it back.
       if (target.pathname === "/cdn-cgi/l/email-protection") { ignored++; continue; }
@@ -252,8 +251,9 @@ function collectLinks(html: string, isUtf8: boolean, pageUrl: string, finalUrl: 
       }
       url = target.href;
     } else {
-      url = withoutLogin(href ?? raw).slice(0, 500);
-      external = true;
+      const written = withoutLogin(href ?? raw);
+      url = written.slice(0, 500);
+      external = (hostIn(written, mayParse) ?? baseHost) !== ownHost;
       // The browser's own URL rules refuse it too, so nobody can follow it,
       // unless it looks like a template or the page's base is unknown.
       verdict = !readable || !base || /[<>[\]$%]/.test(href)

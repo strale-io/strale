@@ -12,13 +12,17 @@
  *   - per call: `CALL_REQUEST_LIMIT` requests, `OWN_SITE_REQUEST_LIMIT` of
  *     them to the page's own site and `OTHER_SITE_REQUEST_LIMIT` to any other;
  *   - across all calls in this process: `SITE_CONCURRENCY` requests at a time
- *     and `SITE_REQUESTS_PER_MINUTE` a minute to one site.
+ *     and `SITE_REQUESTS_PER_MINUTE` a minute to one site;
+ *   - the `ADDRESS_…` limits, per call and across calls, to one IP address.
  * Every request counts, those for robots.txt included, and each redirect hop
- * counts against the site it goes to. So a caller who points links, or the
- * robots.txt of many hosts, at a victim does not get around the limits. A site
- * is the registrable domain, so neither do a hundred subdomains of one victim.
+ * counts against the site and the address it goes to. A site is the registrable
+ * domain, so many subdomains share its limits, also when their robots.txt or
+ * their pages redirect to one site. Many domains on one server share the
+ * address limits, which are looser: a shared host or a CDN answers for
+ * thousands of unrelated sites, and a page may well link to dozens of them.
  * What robots.txt says is kept for an hour (lib/robots-txt.ts).
  */
+import { lookup, type LookupAddress } from "node:dns";
 import { Resolver } from "node:dns/promises";
 import { getDomain } from "tldts";
 import { readRobotsTxt } from "../../lib/resource-limits.js";
@@ -28,6 +32,7 @@ import { isBlockStatus, SiteAccessRefusedError } from "../../lib/site-access.js"
 import { TOS_REFUSAL_MARKER } from "../../lib/tos-blocklist.js";
 import { isDnsNegative } from "../../lib/upstream-result.js";
 import { UrlValidationError } from "../../lib/url-validator.js";
+import { hostWork } from "./link-host.js";
 
 export type BrokenCause = "not_found" | "gone" | "host_not_found" | "redirect_loop" | "invalid_address";
 export type NotCheckedReason =
@@ -51,6 +56,12 @@ export const OWN_SITE_REQUEST_LIMIT = 180;
 export const OTHER_SITE_REQUEST_LIMIT = 40;
 export const SITE_CONCURRENCY = 3;
 export const SITE_REQUESTS_PER_MINUTE = 240;
+/** One IP address: 180 requests are robots.txt and a HEAD for 90 links that each go to another site behind it. */
+export const ADDRESS_REQUEST_LIMIT = 180;
+export const ADDRESS_CONCURRENCY = 6;
+export const ADDRESS_REQUESTS_PER_MINUTE = 480;
+/** A host with more addresses than this is counted with the others like it, not under each address. */
+const MAX_ADDRESSES = 20;
 const MAX_REDIRECTS = 5;
 const REDIRECTS = new Set([301, 302, 303, 307, 308]);
 const REQUEST_TIMEOUT_MS = 5000;
@@ -65,32 +76,47 @@ export function siteOf(host: string): string {
   return getDomain(host) ?? host;
 }
 
-// ── Across all calls: a few requests at a time, and a number a minute, per site ──
+/** What an address counts as: itself, or for IPv6 its /64, which is one network's to hand out. */
+export function addressKey({ address, family }: LookupAddress): string {
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(address);
+  if (mapped) return mapped[1];
+  if (family !== 6) return address;
+  const [head, tail] = address.split("::").map(part => (part ? part.split(":") : []));
+  const zeros = tail ? Array<string>(Math.max(0, 8 - head.length - tail.length)).fill("0") : [];
+  return `${[...head, ...zeros, ...(tail ?? [])].slice(0, 4).join(":")}::/64`;
+}
 
-interface SiteSlot { active: number; waiting: Array<() => void>; windowStart: number; sent: number }
-const sites = new Map<string, SiteSlot>();
+// ── Across all calls: a few requests at a time, and a number a minute, per site and per address ──
+
+interface Limit { key: string; places: number; perCall: number; perMinute: number }
+interface Slot { active: number; waiting: Array<() => void>; windowStart: number; sent: number }
+const slots = new Map<string, Slot>();
+let lastSwept = 0;
 
 /** Test seam only (`__…ForTests` convention). */
 export function __resetSiteLimitsForTests(): void {
-  sites.clear();
+  slots.clear();
 }
 
-function slotFor(site: string): SiteSlot {
+function slotFor(key: string): Slot {
   const now = Date.now();
-  let slot = sites.get(site);
+  let slot = slots.get(key);
   if (!slot) {
-    if (sites.size > 5000) for (const [key, s] of sites) if (!s.active && !s.waiting.length && now - s.windowStart > 60_000) sites.delete(key);
+    if (slots.size > 5000 && now - lastSwept > 10_000) {
+      lastSwept = now;
+      for (const [k, s] of slots) if (!s.active && !s.waiting.length && now - s.windowStart > 60_000) slots.delete(k);
+    }
     slot = { active: 0, waiting: [], windowStart: now, sent: 0 };
-    sites.set(site, slot);
+    slots.set(key, slot);
   }
   if (now - slot.windowStart > 60_000) { slot.windowStart = now; slot.sent = 0; }
   return slot;
 }
 
-/** Wait for a free place at the site; false when the call's time ran out first. */
-async function enter(slot: SiteSlot, signal: AbortSignal): Promise<boolean> {
+/** Wait for a free place; false when the call's time ran out first. */
+async function enter(slot: Slot, places: number, signal: AbortSignal): Promise<boolean> {
   if (signal.aborted) return false;
-  if (slot.active < SITE_CONCURRENCY) { slot.active++; return true; }
+  if (slot.active < places) { slot.active++; return true; }
   return new Promise(resolve => {
     const go = () => { signal.removeEventListener("abort", stop); resolve(true); }; // the place is handed over, so active stays
     const stop = () => { slot.waiting = slot.waiting.filter(w => w !== go); resolve(false); };
@@ -99,7 +125,7 @@ async function enter(slot: SiteSlot, signal: AbortSignal): Promise<boolean> {
   });
 }
 
-function leave(slot: SiteSlot): void {
+function leave(slot: Slot): void {
   const next = slot.waiting.shift();
   if (next) next(); else slot.active--;
 }
@@ -146,6 +172,8 @@ const pause = (ms: number, signal: AbortSignal) => new Promise<void>(resolve => 
 export class LinkProber {
   private sent = 0;
   private readonly sentTo = new Map<string, number>();
+  /** Per host of this call, the address limits it falls under. */
+  private readonly addresses = new Map<string, Promise<Limit[]>>();
   /** Hosts that told us to stop, or whose name does not exist, with the answer for their other links. */
   private readonly settled = new Map<string, LinkVerdict>();
   private readonly refusals = new Map<string, number>();
@@ -208,7 +236,7 @@ export class LinkProber {
       await discardBody(response, "broken-link-check: only the status is used");
 
       if (REDIRECTS.has(status) && location) {
-        if (!URL.canParse(location, current)) return at(notChecked("unclear_answer", status));
+        if (hostWork(location) === Infinity || !URL.canParse(location, current)) return at(notChecked("unclear_answer", status));
         const next = new URL(location, current);
         next.hash = "";
         // A redirect into an app or a mail program is not something we can open.
@@ -294,39 +322,75 @@ export class LinkProber {
         const signal = AbortSignal.any([this.signal, AbortSignal.timeout(timeoutMs ?? REQUEST_TIMEOUT_MS)]);
         const answer = await safeFetch(current, { ...options, maxRedirects: 0, returnOnRedirectCap: true, signal });
         // Read here, so that the place at the site is held until the file is in.
-        return answer.ok ? new Response(await readRobotsTxt(answer), { status: answer.status }) : answer;
+        // Without its status: a Response with text cannot be made for a 204 or 205, and any 2xx is read alike.
+        return answer.ok ? new Response(await readRobotsTxt(answer)) : answer;
       });
       const location = REDIRECTS.has(response.status) ? redirectLocation(response) : null;
       if (!location) return response;
       await discardBody(response, "broken-link-check: robots.txt redirect");
+      if (hostWork(location) === Infinity) throw new Error("robots.txt redirects to a host that cannot exist");
       current = new URL(location, current).href;
     }
     throw new Error("robots.txt redirects too often");
   }
 
-  /** Run one request in a free place at its site, counted, or throw Stopped. `early` is asked after the wait. */
+  /** The addresses behind a host. None when it cannot be looked up: the request itself then finds the reason. */
+  private addressLimits(hostname: string): Promise<Limit[]> {
+    let limits = this.addresses.get(hostname);
+    if (!limits) {
+      const signal = AbortSignal.any([this.signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]);
+      limits = new Promise<Limit[]>((resolve, reject) => {
+        signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+        lookup(hostname.replace(/^\[|\]$/g, ""), { all: true }, (err, found) => {
+          const keys = err ? [] : [...new Set(found.map(addressKey))].sort();
+          resolve((keys.length > MAX_ADDRESSES ? ["many"] : keys).map(key => (
+            { key: `address ${key}`, places: ADDRESS_CONCURRENCY, perCall: ADDRESS_REQUEST_LIMIT, perMinute: ADDRESS_REQUESTS_PER_MINUTE })));
+        });
+      });
+      this.addresses.set(hostname, limits);
+      limits.catch(() => {
+        // degraded-ok: send() awaits the same promise and throws its error; this only lets the next request look the host up again.
+        this.addresses.delete(hostname);
+      });
+    }
+    return limits;
+  }
+
+  /** Run one request in a free place at its site and its addresses, counted, or throw Stopped. `early` is asked after the wait. */
   private async send<T>(hostname: string, run: () => Promise<T>, early?: () => T | undefined): Promise<T> {
     const site = siteOf(hostname);
-    const slot = slotFor(site);
-    if (!(await enter(slot, this.signal))) throw new Stopped("time_limit");
+    const held: Slot[] = [];
+    const take = async ({ key, places }: Limit) => {
+      const slot = slotFor(key);
+      if (!(await enter(slot, places, this.signal))) throw new Stopped("time_limit");
+      held.push(slot);
+    };
     try {
+      const limits: Limit[] = [{
+        key: `site ${site}`, places: SITE_CONCURRENCY, perMinute: SITE_REQUESTS_PER_MINUTE,
+        perCall: site === this.ownSite ? OWN_SITE_REQUEST_LIMIT : OTHER_SITE_REQUEST_LIMIT,
+      }];
+      await take(limits[0]);
+      limits.push(...await this.addressLimits(hostname));
+      // Always the site first and then the addresses in one order, so that two requests never wait for each other.
+      for (const limit of limits.slice(1)) await take(limit);
       // Another link may have settled the host meanwhile.
       const known = early?.();
       if (known) return known;
-      const toSite = this.sentTo.get(site) ?? 0;
-      const limit = site === this.ownSite ? OWN_SITE_REQUEST_LIMIT : OTHER_SITE_REQUEST_LIMIT;
-      // Read the slot again: the minute may have turned while this call waited.
-      const window = slotFor(site);
-      if (this.sent >= CALL_REQUEST_LIMIT || toSite >= limit || window.sent >= SITE_REQUESTS_PER_MINUTE) throw new Stopped("link_limit");
+      // Read the slots again: the minute may have turned while this call waited.
+      const full = limits.some(l => (this.sentTo.get(l.key) ?? 0) >= l.perCall || slotFor(l.key).sent >= l.perMinute);
+      if (full || this.sent >= CALL_REQUEST_LIMIT) throw new Stopped("link_limit");
       this.sent++;
-      this.sentTo.set(site, toSite + 1);
-      window.sent++;
+      for (const { key } of limits) {
+        this.sentTo.set(key, (this.sentTo.get(key) ?? 0) + 1);
+        slotFor(key).sent++;
+      }
       return await run();
     } catch (err) {
       // Our own time ran out; that must not be remembered as the site's failure.
       throw this.signal.aborted ? new Stopped("time_limit") : err;
     } finally {
-      leave(slot);
+      held.forEach(leave);
     }
   }
 

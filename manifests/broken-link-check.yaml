@@ -60,6 +60,7 @@ output_schema:
         detail: The host name does not exist or has no address.
         redirects_to: null
         redirect_count: 0
+    broken_links_truncated: false
     not_checked_reasons:
       - reason: access_refused
         count: 1
@@ -88,7 +89,7 @@ output_schema:
     not_checked_count: { type: integer }
     broken_links:
       type: array
-      description: "Every broken link found, in page order."
+      description: "The first 200 broken links, in page order; broken_count covers all."
       items:
         type: object
         properties:
@@ -103,6 +104,7 @@ output_schema:
           detail: { type: string }
           redirects_to: { type: [string, "null"], description: "Where the redirects led; null when the link does not redirect." }
           redirect_count: { type: integer }
+    broken_links_truncated: { type: boolean, description: "True when more than 200 links are broken." }
     not_checked_reasons:
       type: array
       description: "How many links could not be checked, by reason."
@@ -161,6 +163,7 @@ output_field_reliability:
   broken_count: guaranteed
   not_checked_count: guaranteed
   broken_links: guaranteed
+  broken_links_truncated: guaranteed
   not_checked_reasons: guaranteed
   not_checked_links: guaranteed
   not_checked_links_truncated: guaranteed
@@ -186,8 +189,9 @@ limitations:
   - title: One page, up to 100 links
     text: >-
       At most 100 different addresses are requested per call, up to 60 on the page's own site and 15 on any other site, in
-      about 12 seconds. Strale also sends one site a limited number of requests a minute, robots.txt and redirects included,
-      over all calls. The rest is listed as not checked with the reason link_limit or time_limit. Other pages of the site are
+      about 12 seconds. Sites that share one server or content network also share a limit of 180 requests per call, robots.txt
+      and redirects included, which is enough for about 90 links. Strale also sends one site, and one server, a limited
+      number of requests a minute over all calls. The rest is listed as not checked with the reason link_limit or time_limit. Other pages of the site are
       not visited.
     category: coverage
     severity: warning
@@ -220,4 +224,4 @@ data_access:
   lane: allowed_with_checks
   acquisition_method: customer_directed_fetch
   checks: recorded
-  checks_note: "Reads one public page the caller names and requests the addresses it links to, for their status only: no text of a linked page is read or returned. Every request goes through safeFetch: Strale's honest user agent, robots.txt of each host before the first request and at each redirect, the blocklist, and private addresses refused. A refusal, login, rate limit or challenge page ends the attempt and is reported as not checked. For the links of a page, at most 600 requests per call, 180 to the page's own site and 40 to any other, and over all calls in a server process three at a time and 240 a minute to one site. A site is the registrable domain. Requests for robots.txt and every redirect hop count, each against the site it goes to, also when a redirect leads to a new host."
+  checks_note: "Reads one public page the caller names and requests the addresses it links to, for their status only: no text of a linked page is read or returned. Every request goes through safeFetch: Strale's honest user agent, robots.txt of each host before the first request and at each redirect, the blocklist, and private addresses refused. A refusal, login, rate limit or challenge page ends the attempt and is reported as not checked. For the links of a page, at most 600 requests per call, 180 to the page's own site and 40 to any other, and over all calls in a server process three at a time and 240 a minute to one site. A site is the registrable domain. Sites behind one IP address share a looser limit, so that a shared host or content network still works for ordinary pages: 180 requests per call, and six at a time and 480 a minute over all calls. Requests for robots.txt and every redirect hop count, each against the site and address it goes to, also when a redirect leads to a new host."

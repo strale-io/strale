@@ -1,7 +1,8 @@
 /**
  * broken-link-check against a real HTTP server on this machine, through the
  * real safeFetch, robots.txt reader, redirect walk and challenge check. Only
- * two things are replaced: name lookup (every *.test name is this machine) and
+ * two things are replaced: name lookup (every *.test name is this machine, each
+ * site at a loopback address of its own unless its name ends in -shared.test) and
  * the private-address guard, which would refuse it; the guard's own refusal is
  * played back for private.test.
  */
@@ -12,10 +13,17 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 vi.mock("node:dns", async (importOriginal) => {
   const real = await importOriginal<typeof import("node:dns")>();
+  const own = (hostname: string) => {
+    let n = 7;
+    for (const c of hostname.split(".").slice(-2).join(".")) n = (n * 31 + c.charCodeAt(0)) % 16_000_000;
+    return `127.${1 + (n >> 16)}.${(n >> 8) & 255}.${1 + (n % 250)}`;
+  };
   const lookup = (hostname: string, options: { all?: boolean }, callback: (...args: unknown[]) => void) => {
     const code = /^(?:[^.]+\.)?gone\.test$|^v6-/.test(hostname) ? "ENOTFOUND" : hostname === "resolver-down.test" ? "EAI_AGAIN" : null;
     if (code) return callback(Object.assign(new Error(`getaddrinfo ${code} ${hostname}`), { code, hostname, syscall: "getaddrinfo" }));
-    return options.all ? callback(null, [{ address: "127.0.0.1", family: 4 }]) : callback(null, "127.0.0.1", 4);
+    const shared = "127.0.0.9";
+    const found = /-shared\.test$/.test(hostname) ? [shared] : /-both\.test$/.test(hostname) ? [own(hostname), shared] : [own(hostname)];
+    return options.all ? callback(null, found.map(address => ({ address, family: 4 }))) : callback(null, found[0], 4);
   };
   return { ...real, lookup, default: { ...real, lookup } };
 });
@@ -45,13 +53,13 @@ vi.mock("../lib/url-validator.js", async (importOriginal) => {
 });
 
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
-import { __resetRobotsCacheForTests } from "../lib/robots-txt.js";
+import { __resetRobotsCacheForTests, assertRobotsAllowed } from "../lib/robots-txt.js";
 import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
 import { STRALE_USER_AGENT } from "../lib/user-agent.js";
 import { judgeKnownAnswer, loadManifest } from "../test-helpers/known-answer-contract.js";
 import { createReplayFetch, type UpstreamRecording } from "../test-helpers/upstream-replay.js";
 import { getDirectExecutor } from "./index.js";
-import { __resetSiteLimitsForTests, CALL_REQUEST_LIMIT, OTHER_SITE_REQUEST_LIMIT, SITE_CONCURRENCY, SITE_REQUESTS_PER_MINUTE } from "./lib/link-probe.js";
+import { ADDRESS_CONCURRENCY, ADDRESS_REQUEST_LIMIT, ADDRESS_REQUESTS_PER_MINUTE, __resetSiteLimitsForTests, CALL_REQUEST_LIMIT, OTHER_SITE_REQUEST_LIMIT, SITE_CONCURRENCY, SITE_REQUESTS_PER_MINUTE } from "./lib/link-probe.js";
 import "./broken-link-check.js";
 
 type Handler = (req: IncomingMessage, res: ServerResponse) => void;
@@ -61,6 +69,7 @@ let routes: Map<string, Handler>;
 let log: Array<{ method: string; host: string; path: string; ua: string | undefined }>;
 let inFlight: Map<string, number>;
 let mostInFlight: Map<string, number>;
+let mostAtOnce: number;
 
 const answer = (status: number, headers: Record<string, string> = {}, body = ""): Handler => (_req, res) => { res.writeHead(status, headers); res.end(body); };
 const html = (body: string): Handler => answer(200, { "content-type": "text/html" }, `<html><body>${body}</body></html>`);
@@ -88,15 +97,16 @@ beforeAll(async () => {
     const now = (inFlight.get(host) ?? 0) + 1;
     inFlight.set(host, now);
     mostInFlight.set(host, Math.max(now, mostInFlight.get(host) ?? 0));
+    mostAtOnce = Math.max(mostAtOnce, [...inFlight.values()].reduce((a, b) => a + b, 0));
     res.on("close", () => inFlight.set(host, inFlight.get(host)! - 1));
     (routes.get(`${host}${path}`) ?? routes.get(`${host}*`) ?? answer(404))(req, res);
   });
-  await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+  await new Promise<void>(resolve => server.listen(0, "0.0.0.0", resolve));
   port = (server.address() as AddressInfo).port;
 });
 afterAll(() => { server.closeAllConnections(); return new Promise(resolve => server.close(resolve)); });
 beforeEach(() => {
-  routes = new Map(); log = []; inFlight = new Map(); mostInFlight = new Map();
+  routes = new Map(); log = []; inFlight = new Map(); mostInFlight = new Map(); mostAtOnce = 0;
   __resetRobotsCacheForTests();
   __resetSiteLimitsForTests();
 });
@@ -114,7 +124,8 @@ async function run(input: Record<string, unknown>): Promise<Out> {
   const out = output as Out;
   expect(out.link_count).toBe(out.ok_count + out.broken_count + out.not_checked_count);
   expect(out.checked_count).toBe(out.ok_count + out.broken_count);
-  expect(out.broken_links).toHaveLength(out.broken_count);
+  expect(out.broken_links).toHaveLength(Math.min(200, out.broken_count));
+  expect(out.broken_links_truncated).toBe(out.broken_count > 200);
   expect(out.not_checked_reasons.reduce((n, r) => n + r.count, 0)).toBe(out.not_checked_count);
   expect(out.complete).toBe(out.not_checked_count === 0 && !out.page_links_truncated);
   return out;
@@ -242,6 +253,13 @@ describe("a working link is never called broken", () => {
     expect(log.filter(r => r.host === "broke.test").map(r => r.path)).toEqual(["/robots.txt", "/robots.txt"]);
   });
 
+  it.each([204, 205, 206])("a robots.txt answered with HTTP %i allows the host, here and for the tools that ask after this one", async (status) => {
+    on("nc.test/robots.txt", answer(status)); on("nc.test/x", answer(200)); on(OK, answer(200));
+    expect(await check([u(OK), u("nc.test/x")])).toMatchObject({ ok_count: 2, complete: true });
+    await expect(assertRobotsAllowed(u("nc.test/x"))).resolves.toBeUndefined();
+    expect(requests("nc.test/robots.txt")).toEqual(["GET"]); // the second answer came from the shared cache
+  });
+
   it("robots.txt is read for the host a redirect leads to as well", async () => {
     on("site.test/go", to(u("rules.test/no")));
     on("rules.test/robots.txt", answer(200, { "content-type": "text/plain" }, "User-agent: StraleBot\nDisallow: /"));
@@ -325,6 +343,45 @@ describe("a working link is never called broken", () => {
     const out = await check([`/${thai}`, ...hosts]);
     expect(performance.now() - start).toBeLessThan(3000);
     expect(out).toMatchObject({ ok_count: 1, broken_count: 0, not_checked_count: 3000 });
+  });
+
+  it("a redirect to a host name that cannot exist is not converted either", async () => {
+    const name = (n: number) => Buffer.from(`http://${String.fromCharCode(...Array.from({ length: 100 }, (_x, c) => 0x4e00 + ((c * 7 + n * 13) % 5000)))}:${port}/`);
+    on(OK, answer(200)); on("r.test/x", toRaw(name(1))); on("s.test/robots.txt", toRaw(name(2)));
+    const out = await check([u(OK), u("r.test/x"), u("s.test/x")]);
+    expect(out.not_checked_links).toMatchObject([{ reason: "unclear_answer" }, { reason: "no_answer" }]);
+    expect(log.filter(r => r.host.startsWith("xn--"))).toEqual([]); // the name lookup of this test knows every name
+  });
+
+  it("5,000 long international host names are read without holding the process", async () => {
+    on(OK, answer(200));
+    const name = (n: number) => [63, 63, 63, 61].map((l, i) => String.fromCharCode(...Array.from({ length: l }, (_x, c) => 0x4e00 + ((c * 7 + (n + i) * 13) % 5000)))).join(".");
+    const parsed = vi.spyOn(URL, "parse");
+    const out = await check([u(OK), ...Array.from({ length: 4990 }, (_, n) => `//${name(n)}/`)]);
+    expect(parsed.mock.calls.filter(([address]) => /[^\x00-\x7f]/.test(String(address))).length).toBeLessThan(1000);
+    parsed.mockRestore();
+    expect(out).toMatchObject({ link_count: 4991, broken_count: 0 });
+    expect(out.not_checked_reasons[0]).toMatchObject({ reason: "unsupported_address" });
+  });
+
+  it("a link that cannot be read is internal when it names no other host, so the filter does not hide it", async () => {
+    const long = "b".repeat(4200);
+    on("site.test/a", answer(200)); on(OK, answer(200));
+    const links = ["/a", u(OK), `/${long}`, u(`www.site.test/${long}`), u(`other.test/${long}`), "http://site.test:99999/x"];
+    const inside = await check(links, { filter: "internal" });
+    expect(inside).toMatchObject({ link_count: 4, ok_count: 1, broken_count: 1, not_checked_count: 2, complete: false });
+    expect([...inside.broken_links, ...inside.not_checked_links].map(l => l.is_external)).toEqual([false, false, false]);
+    const outside = await check(links, { filter: "external" });
+    expect(outside).toMatchObject({ link_count: 2, ok_count: 1, not_checked_links: [{ is_external: true }] });
+  });
+
+  it.each([
+    ["/{{lang}}/", "internal"], ["https://other.test/{{lang}}/", "external"], ["https://other.test/", "external"],
+  ])("relative links under <base href=\"%s\"> that cannot be read are %s", async (base, side) => {
+    on("site.test/a", answer(200)); on(OK, answer(200));
+    on("site.test/page", html(`<base href="${base}"><a href="${u("site.test/a")}">a</a><a href="${u(OK)}">b</a><a href="${"x".repeat(4200)}">c</a>`));
+    expect(await run({ url: u("site.test/page"), filter: side })).toMatchObject({ link_count: 2, not_checked_count: 1, complete: false });
+    expect(await run({ url: u("site.test/page"), filter: side === "internal" ? "external" : "internal" })).toMatchObject({ link_count: 1, complete: true });
   });
 
   it("relative links are not checked when the page's <base> is a template", async () => {
@@ -452,6 +509,44 @@ describe("limits", () => {
     for (let call = 0; call < 4; call++) await check([u("ok1.test/1"), ...many("site.test", 60)]);
     const sent = log.filter(r => r.host === "site.test" && /^\/\d+$/.test(r.path)).length;
     expect(sent).toBe(SITE_REQUESTS_PER_MINUTE);
+  });
+
+  const slowly: Handler = (_req, res) => { setTimeout(() => { res.writeHead(200); res.end(); }, 5); };
+  it.each(["shared", "both"])("many sites on one server share its limits (%s)", async (kind) => {
+    on(OK, answer(200));
+    // Each link redirects on over new sites, all behind one address.
+    for (let n = 0; n < 500; n++) on(`w${n}-${kind}.test/x`, n % 5 === 4 ? slowly : to(u(`w${n + 1}-${kind}.test/x`)));
+    const out = await check([u(OK), ...Array.from({ length: 99 }, (_, n) => u(`w${n * 5}-${kind}.test/x`))]);
+    const sent = log.filter(r => r.host.endsWith(`-${kind}.test`)).length;
+    expect(sent).toBe(ADDRESS_REQUEST_LIMIT);
+    expect(mostAtOnce).toBeLessThanOrEqual(ADDRESS_CONCURRENCY + 2); // ok.test has its own address
+    expect(out.not_checked_reasons).toMatchObject([{ reason: "link_limit" }]);
+    expect(out.broken_count).toBe(0);
+  });
+
+  it("a page with 45 working links to different sites on one shared server is checked in full", async () => {
+    const links = Array.from({ length: 45 }, (_, n) => { on(`w${n}-shared.test/x`, slowly); return u(`w${n}-shared.test/x`); });
+    const out = await check(links);
+    expect(out.broken_links).toEqual([]);
+    expect(out).toMatchObject({ ok_count: 45, complete: true });
+  });
+
+  it("one server gets a bounded number of requests a minute, and at once, over all calls", async () => {
+    on(OK, answer(200));
+    const call = async (c: number) => {
+      on(`page${c}.test/page`, html(`<a href="${u(OK)}">ok</a>` + Array.from({ length: 90 }, (_, n) => `<a href="${u(`w${c}x${n}-shared.test/x`)}">x</a>`).join("")));
+      for (let n = 0; n < 90; n++) on(`w${c}x${n}-shared.test/x`, slowly);
+      return run({ url: u(`page${c}.test/page`) });
+    };
+    await Promise.all([call(0), call(1)]);
+    expect(mostAtOnce).toBeLessThanOrEqual(ADDRESS_CONCURRENCY + 4);
+    await call(2);
+    expect(log.filter(r => r.host.endsWith("-shared.test")).length).toBe(ADDRESS_REQUESTS_PER_MINUTE);
+  });
+
+  it("lists at most 200 broken links and says that there are more; the count covers all", async () => {
+    const out = await check(Array.from({ length: 250 }, (_, n) => `http://a b${n}/`));
+    expect(out).toMatchObject({ link_count: 250, broken_count: 250, broken_links_truncated: true });
   });
 
   it("answers within the time limit when linked sites hang, and says so", async () => {
