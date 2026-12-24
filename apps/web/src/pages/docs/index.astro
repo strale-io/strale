@@ -115,7 +115,7 @@ const toc = [
 
   <section id="errors" aria-labelledby="errors-title">
     <h2 id="errors-title" class="t-section">Handle errors and retries</h2>
-    <p class="t-body">You are charged when a call succeeds. A call that fails is not charged, and a bundled check that fails in every step is refunded. A bundled check that returns results for some steps is charged in full.</p>
+    <p class="t-body">You are charged when a call succeeds. A call that fails is not charged, and a bundled check that fails in every step is refunded. A bundled check that returns results for some steps is charged in full, unless no check returned a result about what you sent.</p>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Error codes">
       <table class="table">
         <thead><tr><th scope="col"><code>error_code</code></th><th scope="col">HTTP</th><th scope="col">What happened</th><th scope="col">What to do</th></tr></thead>
