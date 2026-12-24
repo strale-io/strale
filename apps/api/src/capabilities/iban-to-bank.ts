@@ -1,7 +1,7 @@
 import { BANK_LIST_CREDIT, bankByCode, isListCountry } from "../lib/bank-lists.js";
 import { BANK_NOT_LISTED_PREFIX, CapabilityRefusalError } from "../lib/capability-refusal.js";
 import { GLEIF_BIC_LEI_CREDIT, NOT_FROM_A_LIST } from "../lib/gleif-bic-lei.js";
-import { IBAN_LENGTHS, ibanBankCode } from "../lib/iban-registry.js";
+import { BBAN_FORMAT_ERROR, bbanMatchesFormat, IBAN_LENGTHS, ibanBankCode } from "../lib/iban-registry.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
 // IBAN lengths and bank-code positions: lib/iban-registry.ts (SWIFT IBAN Registry).
@@ -103,21 +103,27 @@ registerCapability("iban-to-bank", async (input: CapabilityInput) => {
     };
   }
 
-  const validChecksum = mod97(iban);
+  // The same three checks as iban-validate, so the two tools agree on what is valid.
+  const error = !/^[A-Z]{2}\d{2}/.test(iban)
+    ? "Invalid IBAN format. Must start with 2-letter country code + 2 check digits."
+    : !mod97(iban)
+      ? "IBAN check digits are invalid (mod-97 check failed)."
+      : bbanMatchesFormat(countryCode, iban.slice(4)) ? null : BBAN_FORMAT_ERROR;
+  const validIban = error === null;
 
   const countryName = COUNTRY_NAMES[countryCode] ?? countryCode;
   const bankCode = ibanBankCode(countryCode, iban.slice(4));
   const countryBanks = BANK_CODES[countryCode] ?? {};
-  // Wrong check digits mean the bank code itself may be mistyped, so it names no bank.
-  const bankInfo = !validChecksum || !bankCode ? null
+  // In an invalid IBAN the bank code itself may be mistyped, so it names no bank.
+  const bankInfo = !validIban || !bankCode ? null
     : Object.hasOwn(countryBanks, bankCode) ? countryBanks[bankCode] : bankByCode(countryCode, bankCode);
 
   // A valid IBAN whose bank we do not know is not an answer to "which bank?".
   // Thrown, so it is not charged; "not found" keeps it out of the tool's own
   // failure count on the paths that keep only the message.
-  if (validChecksum && !bankInfo) {
+  if (validIban && !bankInfo) {
     throw new CapabilityRefusalError(
-      `${BANK_NOT_LISTED_PREFIX} for this IBAN. The IBAN itself is valid: country ${countryName}, ${bankCode ? `bank code ${bankCode}` : "bank code not read for this country"}, and its length and check digits are correct.`,
+      `${BANK_NOT_LISTED_PREFIX} for this IBAN. The IBAN itself is valid: country ${countryName}, ${bankCode ? `bank code ${bankCode}` : "bank code not read for this country"}, and its length, format and check digits are correct.`,
       {
         field: "iban",
         fix: "Do not retry the same IBAN. Our list holds the assigned bank codes of Austria and Belgium, and a small number of banks in Germany, Sweden, the United Kingdom and the Netherlands.",
@@ -128,7 +134,7 @@ registerCapability("iban-to-bank", async (input: CapabilityInput) => {
 
   return {
     output: {
-      valid_iban: validChecksum,
+      valid_iban: validIban,
       iban: iban,
       country_code: countryCode,
       country_name: countryName,
@@ -136,7 +142,7 @@ registerCapability("iban-to-bank", async (input: CapabilityInput) => {
       bank_name: bankInfo?.name ?? null,
       bic: bankInfo?.bic ?? null,
       branch: null,
-      ...(validChecksum ? {} : { error: "IBAN check digits are invalid (mod-97 check failed)." }),
+      ...(validIban ? {} : { error }),
     },
     provenance: {
       source: "strale-iban-bank-lookup",
