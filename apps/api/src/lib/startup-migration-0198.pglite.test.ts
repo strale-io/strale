@@ -24,10 +24,6 @@ const step = (capabilitySlug: string, stepOrder: number, over: Partial<Step> = {
   ({ capabilitySlug, stepOrder, parallelGroup: null, ...over });
 
 const CATALOGUE: Bundle[] = [...SOLUTIONS, ...buildAllKybSolutions()];
-/** The Singapore bundles are rows in the database without a definition on this branch. */
-const SINGAPORE: Bundle[] = ["kyb-essentials-sg", "kyb-complete-sg", "invoice-verify-sg"].map((slug) => ({
-  slug, steps: [step("singapore-company-data", 1), step("sanctions-check", 2)],
-}));
 const gate = (register: string) => ({ field: RECORD_FIELD_0198[register], equals: null, reason: REASON_0198 });
 const dueDiligence = { reason: OWN_REASON_0198["enhanced-due-diligence"], without_input: WITHOUT_INPUT_0198["enhanced-due-diligence"] };
 
@@ -75,7 +71,6 @@ describe("block 0198 against the real schema", { timeout: 60_000 }, () => {
     const checks = CATALOGUE.filter(isCompanyCheck);
     const { db, boot, params } = await production([
       ...checks.map((b) => ({ ...b, steps: b.steps.map((s) => ({ ...s, gateCondition: undefined })) })),
-      ...SINGAPORE,
       CATALOGUE.find((b) => b.slug === "page-seo-check")!,
     ]);
     const before = await stepsOf(db);
@@ -88,7 +83,6 @@ describe("block 0198 against the real schema", { timeout: 60_000 }, () => {
       [...checks, CATALOGUE.find((b) => b.slug === "page-seo-check")!].flatMap((b) =>
         b.steps.filter((s) => s.gateCondition).map((s) => [`${b.slug}#${s.stepOrder}`, s.gateCondition])),
     );
-    for (const { slug } of SINGAPORE) defined[`${slug}#1`] = gate("singapore-company-data");
     expect(await gates(db)).toEqual(defined);
 
     const bare = (rows: Row[]) => rows.map(({ gate_condition: _g, ...rest }) => rest);

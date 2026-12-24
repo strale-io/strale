@@ -16,7 +16,7 @@ export const GET: APIRoute = async () => {
   const handWritten = readFileSync(resolve(REPO_ROOT, "apps/web/public/_redirects"), "utf8");
   const known = { tools: knownTools(REPO_ROOT), bundles: knownBundles() };
   const unlisted = data.solutions.filter((s) => !known.bundles.includes(s.slug)).map((s) => s.slug);
-  if (unlisted.length) console.warn(`\nBundles on sale with no definition in the repository; add them to DATABASE_ONLY_BUNDLES in src/lib/off-sale.ts: ${unlisted.join(", ")}`);
+  if (unlisted.length) console.warn(`\nBundles on sale with no definition in the repository, so no test reads their steps; add them to apps/api/src/db/solution-catalogue.ts: ${unlisted.join(", ")}`);
   const rules = offSaleRules(data, known, parseRedirects(handWritten));
   console.log(`\n_redirects: ${rules.length} addresses of tools and bundles that are not on sale`);
   return new Response(renderRedirects(handWritten, rules), { headers: { "Content-Type": "text/plain; charset=utf-8" } });

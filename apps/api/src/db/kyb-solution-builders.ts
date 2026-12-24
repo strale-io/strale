@@ -179,6 +179,27 @@ export interface SolutionDef {
   steps: SolutionStep[];
 }
 
+/**
+ * Countries with a VAT check whose company lookup never returns a VAT number,
+ * with the prefix a VAT number has there. The check then runs only on a number
+ * the caller sends, so the input text says that and promises no derivation.
+ * `solution-catalogue.integrity.test.ts` fails when a country is missing here
+ * or no longer belongs here.
+ */
+export const REGISTER_WITHOUT_VAT: Readonly<Record<string, string>> = { at: "AT", de: "DE", ie: "IE", ch: "CHE", uk: "GB" };
+
+export const callerVatText = (prefix: string) =>
+  `VAT number with its ${prefix} prefix. Optional. The company register does not return one, so the VAT check runs only when you send it.`;
+
+/** vat-validate has no UK source yet (`capabilities/lib/vat-providers/hmrc.ts`), so a UK number ends in an error. */
+export const UK_VAT_TEXT =
+  "UK VAT numbers cannot be checked at present, so leave this out. If you send one, the VAT check returns an error and the other checks still run.";
+
+const vatInputText = (countryCode: string) => (countryCode === "uk" ? UK_VAT_TEXT : callerVatText(REGISTER_WITHOUT_VAT[countryCode]));
+
+/** kyb-complete lists vat_number for every country, also where the bundle has no VAT step. */
+export const VAT_NOT_USED = "Not used: this bundle has no VAT check.";
+
 export function buildKybEssentials(c: Country): SolutionDef {
   const steps: SolutionStep[] = [
     {
@@ -249,8 +270,9 @@ export function buildKybEssentials(c: Country): SolutionDef {
           ? {
               vat_number: {
                 type: "string",
-                description:
-                  "EU VAT number with country prefix (e.g. ATU14189108). Optional — used for VIES validation when the registry lookup does not return one (e.g. AT, SK); auto-derived from registry data where possible.",
+                description: REGISTER_WITHOUT_VAT[c.code]
+                  ? vatInputText(c.code)
+                  : "EU VAT number with country prefix (e.g. ATU14189108). Optional — used for VIES validation when the registry lookup does not return one (e.g. AT, SK); auto-derived from registry data where possible.",
               },
             }
           : {}),
@@ -461,7 +483,14 @@ export function buildKybComplete(c: Country): SolutionDef {
     inputSchema: {
       type: "object",
       properties: {
-        vat_number: { type: "string", description: "EU VAT number with country prefix (e.g. DE811128135). Auto-derived from registry data when possible." },
+        vat_number: {
+          type: "string",
+          description: !c.isEU
+            ? VAT_NOT_USED
+            : REGISTER_WITHOUT_VAT[c.code]
+              ? vatInputText(c.code)
+              : "EU VAT number with country prefix (e.g. DE811128135). Auto-derived from registry data when possible.",
+        },
         [c.inputField]: { type: "string", description: c.inputLabel },
         domain: { type: "string", description: "Company website domain (e.g., example.com)" },
         contact_name: { type: "string", description: "Name of contact person for PEP screening" },

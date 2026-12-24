@@ -16,7 +16,13 @@ input_schema:
   properties:
     url:
       type: string
-      description: GitHub repo URL (e.g. https://github.com/owner/repo)
+      description: GitHub repo URL (e.g. https://github.com/owner/repo), or owner/repo alone
+    include_files:
+      type:
+        - boolean
+        - string
+      description: >-
+        true (or "true") to also get what other checks need: the text of the README, root package.json and root requirements.txt that the analysis read, what was found of each, and the license as a list
 output_schema:
   type: object
   example:
@@ -152,6 +158,35 @@ output_schema:
         The model's estimate of how many key contributors the project depends on (1-10); null when GitHub declined to list the contributors.
     maintenance_health_score:
       type: integer
+    license:
+      type:
+        - string
+        - "null"
+      description: The SPDX identifier GitHub reports for the repository; NOASSERTION when GitHub found a license it does not recognise, null when it found none.
+    licenses:
+      type: array
+      items:
+        type: string
+      description: Only with include_files. The same license as a one-item list, for license-compatibility-check; NOASSERTION when GitHub names none.
+    readme:
+      type:
+        - string
+        - "null"
+      description: Only with include_files. README text; the start of it when files.readme is truncated, null when there is none.
+    package_json:
+      type:
+        - string
+        - "null"
+      description: Only with include_files. Root package.json text; null when there is none, it declares no dependencies or it is too large to read whole (see files).
+    requirements_txt:
+      type:
+        - string
+        - "null"
+      description: Only with include_files. Root requirements.txt text, read only when there is no package.json or it declares no dependencies; null when it names none itself (see files).
+    files:
+      type: object
+      description: >-
+        Only with include_files. For readme, package_json and requirements_txt: read, not_found, truncated (README longer than 256 KiB, the start was read), too_large (a dependency file longer than 256 KiB, not returned), no_dependencies (a dependency file that names none itself, not returned) or not_checked (requirements.txt when package.json declares dependencies).
 data_source: GitHub REST API (repository analysis and metrics)
 data_source_type: api
 transparency_tag: ai_generated
@@ -195,6 +230,12 @@ output_field_reliability:
   top_contributors: common
   maintenance_health_score: guaranteed
   unavailable_sources: rare
+  license: common
+  licenses: rare
+  readme: rare
+  package_json: rare
+  requirements_txt: rare
+  files: rare
 limitations:
   - title: Code quality and test coverage are not assessed
     text: >-

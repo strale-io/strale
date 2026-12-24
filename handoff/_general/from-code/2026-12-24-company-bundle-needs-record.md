@@ -9,7 +9,7 @@ Intent: a company check costs nothing when the company register gave no company 
 | Only with a `vat_number` that their input list does not mention | `kyc-sweden`, `kyc-norway`, `kyc-finland` |
 | Never | `verify-us-company`, `kyb-essentials-au` |
 
-The dk, it, nl and pt bundles had the fault too, but are off sale. The three sg bundles exist only in the database, so they were not measured.
+The dk, it, nl and pt bundles had the fault too, but are off sale. The three sg bundles had no definition when this was measured; PR 1331 adds them. Without a gate they have the same fault: with the register down and the optional details sent, both rails charge in full.
 
 **The fix.** The register step has a gate on the identifier that the tool puts in every record (`COMPANY_RECORD_FIELD` in `db/kyb-solution-builders.ts`). Without it the run stops, no other tool is called, neither rail takes payment, and the buyer reads why. A record that lacks its name or other fields still counts. `gateTrips` now treats a missing field and blank text as null. Block 0198 (ledger M138, run once) writes the same gate to the live rows, off-sale and sg bundles included. On 24 December the public catalogue listed 61 of its 74 bundles, each with its register as first step, alone.
 
@@ -43,11 +43,37 @@ The dk, it, nl and pt bundles had the fault too, but are off sale. The three sg 
 **What changes for buyers.** A US bundle now refuses, unbilled, a private company that is not in the SEC register; before, it charged for the other checks.
 
 **For whoever merges next:**
-- PR 1331 defines the three sg bundles without a gate, so `company-record-gate.test.ts` and `company-bundle-record.pglite.test.ts` fail until each of the three register steps gets `gateCondition: recordGate("uen")`. Both pass with it, tried on a local merge. It conflicts in the four startup-block lists named under 1339 (keep both), and in `design/brand-kit/quiet-material/opening/verification.json`, because both change a tool manifest that is hashed there. Regenerate it: run that folder's `build.mjs`, then `verify.mjs`.
+- **PR 1331 is merged into this branch already** (its head with PR 1315, 7fd0c9f1); see "With PR 1331" below for what changed and for the merge steps.
 - The website reads `solution-catalogue.ts` and `kyb-solution-builders.ts` as source, so neither may import anything.
 - PR 1324: one conflict, on the German stub line in `bundle-subject.billing.integration.test.ts` (keep its directors and our `company_id`). Its `bundle-name-gap.billing.integration.test.ts` expects a charge while the register is down, so most of it fails on the merged code. Seeding its steps with `gateCondition: null` makes it pass, tried on a local merge of its head 70d4742e (119 pass). With both in, a typed name is no longer screened in the gated bundles while the register is down.
 - PR 1339 (block 0197, M137): keep both blocks in number order in the four lists: `lib/startup-migrations.ts`, `lib/startup-migrations.ledger.json`, `lib/startup-migrations.test.ts` and `startup-migrations/run-policy.ts`.
 - PR 1337 merges cleanly.
+
+## With PR 1331
+
+PR 1331 goes to `main` before this one. It gives the three sg bundles (`kyb-essentials-sg`, `kyb-complete-sg`, `invoice-verify-sg`) a definition, written before the record gate existed. The branch `claude/bundle-records-with-1331` is this PR's head d5a155c5 with 7fd0c9f1 merged in.
+
+- **Definitions:** the register step of the three has `gateCondition: recordGate("uen")`. Without it they were charged in full on both rails with the register down.
+- **Production would have had the gate.** Only the definitions lacked it. Block 0198 names the three sg bundles and writes the gate to the live rows, and block 0196 neither creates a row nor touches a gate. `routes/company-bundle-record-after-boot.pglite.test.ts` starts from the rows as production holds them, plans and records the blocks as the runner does, and compares every row with its definition: both blocks on one boot, the repairs on one boot and the gates on the next, a restart after that, and the gates first. Each time 0196 and 0198 leave nothing alone, all 74 bundles are gated, and none is charged on either rail with its register down. The one other bundle with a register step is `prospect-profile` (above). Neither block was changed.
+- **Between the two releases** the sg bundles, like the other 71, are still charged without a record. That is today's behaviour, not a new fault.
+- **`bundle-repairs.integration.test.ts`:** its stub registers answered without a company number, which is what the gate stops. They now return one, as a real record does. One expectation changed: with the Singapore register down, the bank code check is skipped instead of failed, because no other check runs any more. A second case was added in which every other check could answer: still nothing is charged.
+- **`startup-migration-0198.pglite.test.ts`:** its hand-written sg rows are gone, because the definitions now supply them. It expects the same as before.
+- **`verification.json`** of the opening study: built and checked again in the browser. Only the manifest hash differs.
+
+**Merge steps.** Pull requests land as one squash commit, which Git does not recognise as the branch it came from. So `main` conflicts with a branch that already holds that work, in seven files here. Before each PR in the order 1315, 1331, 1343, 1360, 1364 (from 1331 on), run this on its branch, with N the PR that landed just before it and S that PR's squash commit on `main`:
+
+```
+git fetch origin main && git fetch origin "pull/$N/head" && H=$(git rev-parse FETCH_HEAD)
+git merge "$H"          # brings what was added there since
+git merge "$S^"         # main just before S
+test "$(git merge-tree --write-tree "$S^" "$H")" = "$(git rev-parse "$S^{tree}")" || echo STOP
+git merge -s ours "$S"  # records S, changes no file
+git merge origin/main
+```
+
+The `test` line proves that S holds exactly what H holds, so nothing is lost by keeping our side. On STOP, merge S normally and resolve it by hand. Never use `-s ours` without that line. The whole order was tried in a throwaway clone with other commits on `main` in between: no conflicts, and `main` ended with exactly the prepared files.
+
+Before the steps, move each PR branch forward to its prepared merge: 1331 to 7fd0c9f1 (`claude/bundle-repairs-with-1315`), 1343 to `claude/bundle-records-with-1331`, 1360 to `claude/bundle-records-with-1331-1360`, 1364 to `claude/bundle-records-with-1331-1364`. Each is a plain fast-forward. It changes the head, so the approval has to be given again for the merge commit.
 
 **After the deploy.** The boot log line `0198_companyRecordGate` must say 74 checks stop unbilled. If it names bundles as "left alone", their live steps are not as expected: look at each one. After a boot that stopped halfway it can say "already has this gate: N" instead; those are fine.
 
@@ -58,5 +84,6 @@ Receipts, all in `archive/receipts/2026-12-24-test-run-company-bundle-needs-reco
 - Every register tool with an empty answer: `registers-before.json` (94 of 184 fail), `registers.json` (184 pass).
 - Swedish numbers: `swedish-numbers-before.json` (7 of 32 fail), `swedish-numbers.json` (32 pass).
 - Block 0198 on the real schema: `block-0198-round-4.json` (4 pass).
+- With PR 1331: `with-1331-before.json` (the three sg definitions without their gate: 4 of 5 fail), `with-1331.json` (5 pass), `with-1331-routes.json` (the repaired bundles on both rails, 37 pass). On 49d3e5e3, 170 related test files and 30 with a database passed; `packages/zapier-strale` was left to CI.
 
 The others are from earlier versions of this branch.

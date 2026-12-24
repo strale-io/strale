@@ -60,6 +60,11 @@ output_schema:
       type: string
     status:
       type: string
+    vat_number:
+      type:
+        - string
+        - "null"
+      description: French VAT number worked out from the SIREN; null when the register gives no SIREN.
     address:
       type: string
     directors:
@@ -134,6 +139,8 @@ output_field_reliability:
   siren: guaranteed
   siret: guaranteed
   status: guaranteed
+  # Null when the register gives no SIREN.
+  vat_number: common
   address: guaranteed
   directors: guaranteed
   company_name: guaranteed
