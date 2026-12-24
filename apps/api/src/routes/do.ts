@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, getTableColumns, gte, inArray, isNull, sql } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { createHash } from "node:crypto";
 import { checkCallbackUrl } from "../lib/jobs/callbacks.js";
@@ -105,12 +105,6 @@ async function anonymousPaidRefusal(
     401,
   );
 }
-
-/**
- * Sent by a proxy that stops waiting before a long bundle is done (/a2a): run a
- * bundle only under an Idempotency-Key. Anyone may send it: it only refuses more.
- */
-export const BUNDLE_NEEDS_KEY_HEADER = "X-Strale-Bundle-Needs-Key";
 
 /** The answer when a bundle's slug comes from a caller this route does not run it for. */
 export function bundleSlugRefusal(slug: string) {
@@ -380,7 +374,17 @@ doRoute.post(
 
   if (idempotencyKey && user) {
     const [existing] = await db
-      .select()
+      .select({
+        ...getTableColumns(transactions),
+        // A row from before fingerprints were stored replays for any request. It
+        // must not answer for a bundle: true when the slug this call names is a
+        // bundle's and not that of the tool the row is for.
+        toolRunForBundle: typeof capabilitySlug === "string"
+          ? sql<boolean>`${transactions.solutionSlug} is null
+              and exists (select 1 from ${solutions} s where s.slug = ${capabilitySlug} and s.is_active)
+              and not exists (select 1 from ${capabilities} t where t.slug = ${capabilitySlug} and t.id = ${transactions.capabilityId})`
+          : sql<boolean>`false`,
+      })
       .from(transactions)
       // A bundle's row is included, because the key is unique over the account:
       // replaySyncRequest refuses it. Left out, a free tool under such a key
@@ -543,10 +547,16 @@ doRoute.post(
     // slug decides: words in `task` never pick a bundle.
     const unknown = capabilitySlug ? await unknownSlugAnswer(db, capabilitySlug) : null;
     if (user && typeof capabilitySlug === "string" && unknown?.bundle) {
-      if (!idempotencyKey && c.req.header(BUNDLE_NEEDS_KEY_HEADER)) {
+      // Clients stop waiting before a long bundle is done, and it is then still
+      // charged. Naming a bundle here was a 400 before, so nobody relies on a
+      // run without a key, and requiring one keeps a repeat from buying it twice.
+      if (!idempotencyKey && !dryRun) {
         return c.json(apiError("invalid_request",
-          `'${capabilitySlug}' is a bundled check, which can take longer than this endpoint waits. It needs an Idempotency-Key header, so that repeating the call never buys it twice. Nothing ran and you were not charged.`,
-          { fix: "Send an Idempotency-Key header with a new value for each run, and the same value when you repeat a call.", solution_slug: capabilitySlug }), 400);
+          `'${capabilitySlug}' is a bundled check, which can take longer than a client waits. It needs an Idempotency-Key header, so that repeating the call never buys it twice. Nothing ran and you were not charged.`,
+          {
+            fix: `Send an Idempotency-Key header with a new, unique value for each run. If no answer comes, repeat the call with the same value. POST /v1/solutions/${capabilitySlug}/execute also runs it, and does not require that header.`,
+            solution_slug: capabilitySlug,
+          }), 400);
       }
       return runBundle(c, capabilitySlug, { dryRun, requireFresh, maxLatencyMs });
     }

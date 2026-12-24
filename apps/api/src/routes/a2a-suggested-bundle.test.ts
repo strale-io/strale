@@ -25,10 +25,10 @@ beforeEach(() => {
 });
 afterEach(() => { globalThis.fetch = realFetch; });
 
-async function send(params: Record<string, unknown>) {
+async function send(params: Record<string, unknown>, as: string | null = "Bearer sk_live_real") {
   const res = await a2aRoute.request(new Request("http://localhost/", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "x-forwarded-for": "203.0.113.41", Authorization: "Bearer sk_live_real" },
+    headers: { "Content-Type": "application/json", "x-forwarded-for": "203.0.113.41", ...(as ? { Authorization: as } : {}) },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "message/send", params }),
   }));
   return (await res.json()).result;
@@ -42,7 +42,19 @@ describe("/a2a and bundles", () => {
     expect(sent).toEqual([]);
     expect(result.status.state).toBe("failed");
     expect(result.status.details.solution_slug).toBe("kyb-essentials-se");
-    expect(result.status.message.parts[0].text).toContain("Run it with POST /v1/solutions/kyb-essentials-se/execute");
+    const { text } = result.status.message.parts[0];
+    expect(text).toContain("Nothing ran and you were not charged.");
+    expect(text).toContain("Send params.skillId 'kyb-essentials-se' with an Idempotency-Key header");
+    expect(text).toContain("POST /v1/solutions/kyb-essentials-se/execute");
+    // Not true for a caller with a key.
+    expect(text).not.toContain("runs capabilities only");
+  });
+
+  it("without an API key the suggested bundle gets the answer it had", async () => {
+    suggest.mockResolvedValue({ recommendation: { type: "solution", slug: "kyb-essentials-se" } });
+    const result = await send(words, null);
+    expect(sent).toEqual([]);
+    expect(result.status.message.parts[0].text).toContain("POST /v1/do runs capabilities only. Run it with POST /v1/solutions/kyb-essentials-se/execute");
   });
 
   it("a suggested tool still runs, and so does a named skill", async () => {

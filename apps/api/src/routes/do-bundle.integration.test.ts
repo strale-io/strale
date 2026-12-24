@@ -31,7 +31,7 @@ const PRICE = 150;
 const START = 5_000;
 const LONG = 1_000_000;
 
-type Behaviour = "ok" | "slow" | "partial" | "fail" | "gated";
+type Behaviour = "ok" | "slow" | "partial" | "fail" | "slow-fail" | "gated";
 type Body = Record<string, any>;
 
 describeDb("POST /v1/do with a bundle's exact slug", () => {
@@ -53,12 +53,12 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
     registerCapability(first, async () => {
       runs++;
       budgets.push(remainingCallMs(LONG));
-      if (behaviour === "slow") await new Promise((r) => setTimeout(r, 500));
-      if (behaviour === "fail") throw new Error("upstream down");
+      if (behaviour === "slow" || behaviour === "slow-fail") await new Promise((r) => setTimeout(r, 500));
+      if (behaviour === "fail" || behaviour === "slow-fail") throw new Error("upstream down");
       return { output: { found: behaviour !== "gated" }, provenance: provenance() };
     });
     registerCapability(second, async () => {
-      if (behaviour === "partial" || behaviour === "fail") throw new Error("upstream down");
+      if (behaviour === "partial" || behaviour === "fail" || behaviour === "slow-fail") throw new Error("upstream down");
       return { output: { score: 7 }, provenance: provenance() };
     });
     for (const slug of [first, second]) {
@@ -119,8 +119,9 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
     });
     return { status: res.status, headers: res.headers, body: (await res.json()) as Body };
   }
+  /** With a new Idempotency-Key unless the test names one: a bundle needs it here. */
   const viaDo = (extra: Body = {}, opts: { key?: string; as?: string | null } = {}) =>
-    post("/v1/do", { capability_slug: bundle, inputs: { probe: "a" }, max_price_cents: 500, ...extra }, opts);
+    post("/v1/do", { capability_slug: bundle, inputs: { probe: "a" }, max_price_cents: 500, ...extra }, { key: `k-${randomUUID()}`, ...opts });
   const viaSolutions = (extra: Body = {}, opts: { key?: string; as?: string | null } = {}) =>
     post(`/v1/solutions/${bundle}/execute`, { inputs: { probe: "a" }, max_price_cents: 500, ...extra }, opts);
   const rows = () => db.select().from(transactions).where(eq(transactions.userId, userId));
@@ -350,6 +351,51 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
     });
   });
 
+  describe("a bundle needs an Idempotency-Key on /v1/do", () => {
+    it("is refused without one before anything runs, with what to send and the other endpoint", async () => {
+      const { status, body } = await viaDo({}, { key: undefined });
+      expect([status, body.error_code]).toEqual([400, "invalid_request"]);
+      expect(body.message).toContain("Nothing ran and you were not charged.");
+      expect(body.details.solution_slug).toBe(bundle);
+      expect(body.details.fix).toContain("unique value for each run");
+      expect(body.details.fix).toContain("If no answer comes, repeat the call with the same value");
+      expect(body.details.fix).toContain(`POST /v1/solutions/${bundle}/execute`);
+      await expectUntouched();
+    });
+
+    it("a dry run, a tool and the bundle's own endpoint do not", async () => {
+      expect((await viaDo({ dry_run: true }, { key: undefined })).body).toMatchObject({ dry_run: true, price_cents: PRICE });
+      await expectUntouched();
+      expect((await viaDo({ capability_slug: second }, { key: undefined })).status).toBe(200);
+      expect((await viaSolutions()).status).toBe(200);
+    });
+  });
+
+  it.each([["with", true], ["without", false]])("a tool's key is refused for a bundle on both routes, %s a fingerprint on its row", async (_what, fingerprinted) => {
+    const key = `k-${randomUUID()}`;
+    await viaDo({ capability_slug: second }, { key });
+    if (!fingerprinted) await db.update(transactions).set({ idempotencyFingerprint: null }).where(eq(transactions.userId, userId));
+    const [run] = await rows();
+    for (const call of [viaDo, viaSolutions]) {
+      const { status, body } = await call({}, { key });
+      expect([status, body.error_code, body.details.conflicting_transaction_id]).toEqual([409, "idempotency_key_reused", run!.id]);
+    }
+    expect(runs).toBe(0);
+    // A tool's name with such a key is answered as before: refused only if the row can tell.
+    const other = await viaDo({ capability_slug: first }, { key });
+    expect([other.status, other.body.transaction_id]).toEqual(fingerprinted ? [409, undefined] : [200, run!.id]);
+    // The tool itself is still replayed, as before, also if a bundle has the same slug.
+    try {
+      for (const slug of [bundle, second]) {
+        await db.update(solutions).set({ slug }).where(eq(solutions.id, solutionId));
+        expect((await viaDo({ capability_slug: second }, { key })).body).toMatchObject({ transaction_id: run!.id, output: { score: 7 } });
+      }
+    } finally {
+      await db.update(solutions).set({ slug: bundle }).where(eq(solutions.id, solutionId));
+    }
+    expect(await balance()).toBe(START - 10);
+  });
+
   describe("dry_run", () => {
     it("quotes the bundle and writes nothing", async () => {
       const { status, body } = await viaDo({ dry_run: true }, { key: `k-${randomUUID()}` });
@@ -490,6 +536,24 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
       expect(runs).toBe(1);
       expect(await rows()).toHaveLength(1);
       expect(await balance()).toBe(START - PRICE);
+    });
+
+    it.each([["bundle"], ["tool"]])("a %s that failed after the wait ended is collected as failed, with no result", async (kind) => {
+      behaviour = "slow-fail"; wait = 150;
+      const key = `k-${randomUUID()}`;
+      const skill = kind === "bundle" ? bundle : first;
+      expect((await send(skill, key)).error.data.details.outcome).toBe("unknown");
+      wait = 90_000;
+      await vi.waitFor(async () => expect((await rows()).map((r) => r.status)).toEqual(["failed"]), { timeout: 5_000, interval: 100 });
+      const { result } = await send(skill, key);
+      expect(result.id).toBe((await rows())[0]!.id);
+      expect(result.status.state).toBe("failed");
+      expect(result.status.details).toMatchObject({ charged: false });
+      expect(result.status.details.fix).toContain("new Idempotency-Key");
+      expect(result.status.message.parts[0].text).toContain("you were not charged");
+      expect(result.artifacts).toBeUndefined();
+      expect(runs).toBe(1);
+      expect(await balance()).toBe(START);
     });
 
     it("a tool cut off without a key: a repeat is named as a new purchase", async () => {

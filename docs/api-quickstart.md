@@ -115,7 +115,9 @@ console.log(preview.price_cents);
 
 The SDKs have no method of their own for bundled solutions. Run one over HTTP;
 its `GET /v1/solutions/{slug}` lists its price and inputs. With an API key,
-`POST /v1/do` runs one too when `capability_slug` is its exact slug.
+`POST /v1/do` runs one too when `capability_slug` is its exact slug and you send
+an `Idempotency-Key` with a new value for each run. If no answer comes, repeat
+the call with the same key: it never runs or charges twice.
 
 ```bash
 curl -X POST https://api.strale.io/v1/solutions/kyb-essentials-se/execute \

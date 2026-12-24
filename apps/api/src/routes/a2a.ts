@@ -30,7 +30,7 @@ import { computePlatformFacts } from "../lib/platform-facts.js";
 import { sellerRevenueBySlug, rankBySales } from "../lib/seller-rank.js";
 import type { AppEnv } from "../types.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
-import { BUNDLE_NEEDS_KEY_HEADER, bundleSlugRefusal } from "./do.js";
+import { bundleSlugRefusal } from "./do.js";
 
 // ─── Config ─────────────────────────────────────────────────────────────────
 
@@ -582,11 +582,20 @@ async function handleMessageSend(
     });
   }
 
+  // Auth: pass through if present, or omit for free-tier
+  // An unexpanded placeholder is not forwarded, so it reads as no key.
+  const bearer = readBearer(c.req.header("Authorization"), c.req.path);
   // POST /v1/do runs a bundle for a caller with a key who names it. A bundle
   // that words in a message happened to match was not named, so it is offered
   // here and never bought.
   if (suggestedBundle) {
-    const refusal = bundleSlugRefusal(skillId);
+    const refusal = bearer === null ? bundleSlugRefusal(skillId) : {
+      message: `'${skillId}' fits your message, but it is a bundled check, and those run only when named. Nothing ran and you were not charged.`,
+      details: {
+        solution_slug: skillId,
+        fix: `Send params.skillId '${skillId}' with an Idempotency-Key header, or run it with POST /v1/solutions/${skillId}/execute. GET /v1/solutions/${skillId} lists its price and inputs.`,
+      },
+    };
     return c.json({
       jsonrpc: "2.0",
       result: {
@@ -605,18 +614,10 @@ async function handleMessageSend(
     });
   }
 
-  // Auth: pass through if present, or omit for free-tier
-  // An unexpanded placeholder is not forwarded, so it reads as no key.
-  const bearer = readBearer(c.req.header("Authorization"), c.req.path);
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (bearer !== null) {
     headers.Authorization = `Bearer ${bearer}`;
   }
-  // A bundle can outlast the wait below and is then still charged, so /v1/do
-  // is asked to run one only under a key that makes a repeat safe. The message
-  // id is not used for that: a client that sends the same id every time would
-  // get an old answer to a new question.
-  headers[BUNDLE_NEEDS_KEY_HEADER] = "1";
   // WP6: forward the caller's idempotency key. This rail proxies to /v1/do,
   // which supports idempotency — but only Content-Type and Authorization were
   // passed through, so an A2A client had no way to make a retry safe no matter
@@ -630,6 +631,10 @@ async function handleMessageSend(
   // be told it "reused a key for a different request", which is both false and
   // unactionable, since the client never chose the slug. Forwarding only the
   // deterministic case keeps the guarantee honest instead of approximate.
+  //
+  // /v1/do refuses a bundle without a key. The message id is not sent as one:
+  // a client that sends the same id every time would get an old answer to a
+  // new question.
   const idempotencyHeader = c.req.header("Idempotency-Key");
   if (idempotencyHeader && explicitSkillId) {
     headers["Idempotency-Key"] = idempotencyHeader.slice(0, 255);
@@ -720,6 +725,28 @@ async function handleMessageSend(
     }
 
     const transactionId = r.transaction_id as string;
+
+    // Collecting a failed run with its key is a 200 that says "failed" in the body.
+    if (r.status === "failed") {
+      return c.json({
+        jsonrpc: "2.0",
+        result: {
+          id: transactionId,
+          contextId: transactionId,
+          status: {
+            state: "failed",
+            details: { transaction_id: transactionId, charged: false, fix: "To run it again, repeat the message with a new Idempotency-Key." },
+            message: {
+              role: "agent",
+              parts: [{ kind: "text", text: "This run failed and you were not charged. To run it again, repeat the message with a new Idempotency-Key." }],
+              kind: "message",
+            },
+            timestamp: new Date().toISOString(),
+          },
+        },
+        id,
+      });
+    }
 
     return c.json({
       jsonrpc: "2.0",
