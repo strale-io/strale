@@ -82,8 +82,9 @@ test_fixtures:
         reliability: guaranteed
         value: "923609016"
       - field: company_name
-        operator: not_null
+        operator: contains
         reliability: guaranteed
+        value: EQUINOR
       - field: has_bankruptcy_filing
         operator: equals
         reliability: guaranteed

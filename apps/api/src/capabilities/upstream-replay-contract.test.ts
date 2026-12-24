@@ -24,7 +24,7 @@ import net from "node:net";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { getDeactivatedCapabilities } from "./auto-register.js";
-import { createReplayFetch, loadRecordings, type Perturbation, type UpstreamRecording } from "../test-helpers/upstream-replay.js";
+import { createReplayFetch, loadRecordings, recordedResponse, type Perturbation, type UpstreamRecording } from "../test-helpers/upstream-replay.js";
 import { judgeKnownAnswer, knownAnswerCheckCount, loadExecutor, loadManifest } from "../test-helpers/known-answer-contract.js";
 
 // validateUrl resolves the host before every safeFetch; without this the
@@ -86,7 +86,7 @@ const deactivated = getDeactivatedCapabilities();
 
 async function replay(recording: UpstreamRecording, perturb?: Perturbation) {
   vi.setSystemTime(new Date(recording.recorded_at));
-  const replayFetch = createReplayFetch(recording.exchanges, { perturb });
+  const replayFetch = createReplayFetch(recording.exchanges, { perturb, input: recording.input });
   vi.stubGlobal("fetch", replayFetch.fetch);
   const manifest = loadManifest(recording.slug);
   const executor = await loadExecutor(manifest);
@@ -161,15 +161,32 @@ describe("upstream replay contract: network executors", () => {
   }, 30_000);
 
   // A throw only shows the executor rejects the perturbed body. The proof
-  // needs output that the judge reads and rejects, under one of the three
+  // needs output that the judge reads and rejects, under one of the
   // perturbations.
   it.each(recordings.map((r) => [r.slug, r] as const))("%s fails its known answer when the upstream content is gone", async (slug, recording) => {
     const judged: string[] = [];
-    for (const mode of ["empty", "hollow", "skew"] as const) {
+    for (const mode of ["empty", "hollow", "skew", "hollow-but-key"] as const) {
       const { failures } = await replay(recording, mode);
       judged.push(...failures.filter((f) => !f.startsWith(THREW)));
       vi.resetModules();
     }
     expect(judged.length, `${slug}: no perturbation of the recorded content fails a contract check, so the test above proves nothing about parsing`).toBeGreaterThan(0);
   }, 30_000);
+
+  it("keeps only the values the caller sent, when it hollows a body around its key", async () => {
+    const body = { id: "923609016", name: "MADE-UP AS", failed: false, staff: 5, links: ["https://example.com/923609016"] };
+    const recorded = { status: 200, headers: { "content-type": "application/json" }, body: JSON.stringify(body), body_encoding: "utf8" as const };
+    const answer = await recordedResponse("https://example.com", recorded, "hollow-but-key", new Set(["923609016"])).json();
+    expect(answer).toEqual({ id: "923609016", name: "", failed: true, staff: 5007, links: [""] });
+  });
+
+  it("no-bankruptcy-check fails on the name and the flags of the record, not on the number it was asked for", async () => {
+    const recording = recordings.find((r) => r.slug === "no-bankruptcy-check")!;
+    const { failures } = await replay(recording, "hollow-but-key");
+    expect(failures.filter((f) => f.startsWith(THREW))).toEqual([]);
+    expect(failures.map((f) => f.split(":")[0])).toEqual(
+      expect.arrayContaining(["company_name", "has_bankruptcy_filing", "is_under_dissolution", "is_under_compulsory_dissolution"]),
+    );
+    expect(failures.filter((f) => f.startsWith("org_number"))).toEqual([]);
+  });
 });

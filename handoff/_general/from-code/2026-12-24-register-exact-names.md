@@ -27,6 +27,7 @@ Branch `claude/registry-exact-names-a`, stacked on `claude/uk-company-data-names
 ## Open
 
 - After the deploy, one live call per tool by number, by full name and by a common name. The Norwegian known answer now sends "Equinor ASA".
+- The known answer of `no-bankruptcy-check` now checks the company's name (contains EQUINOR). The production test suite takes it over when `apps/api/scripts/sync-known-answer-fixtures.ts` is run for that slug.
 - `prospect-profile` has no record gate on purpose: without an SEC record its three website checks still run and the price is the same. Its text says so once PR 1364 is merged.
 - An EIN with a hyphen in a US field is still read as a CIK, as before. The input label of the US company bundles mentions an EIN.
 - `company` in capitals ("FORD") is read as a ticker when no listed company has it as its name.
