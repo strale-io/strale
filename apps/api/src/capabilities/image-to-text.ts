@@ -1,3 +1,4 @@
+import sharp, { type Metadata } from "sharp";
 import { createAnthropicClient } from "../lib/anthropic-client.js";
 import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
@@ -11,6 +12,7 @@ import {
 } from "../lib/resource-limits.js";
 import { messageText } from "../lib/llm-response.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
+import { OWN_AI_ACCOUNT_RE } from "../lib/transaction-failure-taxonomy.js";
 import { assertNotBlockStatus } from "../lib/site-access.js";
 
 // URL inputs are fetched by US via safeFetch and sent to Anthropic as base64.
@@ -21,9 +23,13 @@ import { assertNotBlockStatus } from "../lib/site-access.js";
 // their network, outside our SSRF controls — the old F-0-006 Bucket D
 // residual risk, now closed instead of accepted.
 
-// 4 MiB image cap now comes from the shared MAX_DECODED_IMAGE_BYTES (the value
-// this capability originally declared; Claude's base64 limit is ~5MB, margin).
-const ALLOWED_MEDIA = new Set(["image/png", "image/jpeg", "image/gif", "image/webp"]);
+// The 4 MiB cap is the shared MAX_DECODED_IMAGE_BYTES, the value this
+// capability originally declared. It is about 5.6 MB once base64-encoded; the
+// provider takes 10 MB (platform.claude.com, "Vision", read 2026-12-24).
+
+/** The provider refuses an image with a longer side (same page). */
+const MAX_IMAGE_SIDE = 8000;
+
 type ImageMediaType = "image/png" | "image/jpeg" | "image/gif" | "image/webp";
 
 /** Identify an Anthropic-supported image from its signature, never its label. */
@@ -42,6 +48,71 @@ export function sniffImageMediaType(bytes: Uint8Array): ImageMediaType | null {
     bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50
   ) return "image/webp";
   return null;
+}
+
+/** What a file that is not one of the four accepted types is, in the caller's words; null when unknown. */
+function describeOtherFile(bytes: Buffer): string | null {
+  if (bytes.length === 0) return "the file is empty";
+  const head = bytes.subarray(0, 1024).toString("latin1");
+  if (head.slice(4, 8) === "ftyp") {
+    const brands = head.slice(8, 40);
+    if (/avi[fs]/.test(brands)) return "this is an AVIF file";
+    if (/hei[cxms]|hev[cxms]|mif1|msf1/.test(brands)) return "this is a HEIC file";
+    return null;
+  }
+  if (head.startsWith("II*\0") || head.startsWith("MM\0*")) return "this is a TIFF file";
+  if (head.startsWith("BM") && head.slice(6, 10) === "\0\0\0\0") return "this is a BMP file";
+  if (head.startsWith("%PDF-")) return "this is a PDF file";
+  if (/<(?:!doctype html|html|head|body)[\s>]/i.test(head)) return "this is a web page";
+  if (/<svg[\s>]/i.test(head)) return "this is an SVG file";
+  return null;
+}
+
+type ImageField = "base64" | "image_url";
+
+const WHAT_TO_SEND: Record<ImageField, string> = {
+  base64: "Send 'base64' as a PNG, JPEG, GIF or WebP image, base64-encoded, with or without a data: header.",
+  image_url: "Send 'image_url' as the direct URL of a PNG, JPEG, GIF or WebP image, not of the page that shows it.",
+};
+
+/**
+ * Settle whether the provider can take this file before paying for a call. The
+ * type and the size in pixels are read from the bytes, never from a label.
+ * Only the header is parsed, and only after the signature check, so none of
+ * sharp's SVG or HEIF code sees a caller's file (see resource-limits.ts).
+ * Damage further into the file is left to the provider, which refuses it with
+ * a 400 that costs nothing.
+ */
+async function checkedImage(bytes: Buffer, field: ImageField): Promise<ImageMediaType> {
+  const mediaType = sniffImageMediaType(bytes);
+  if (!mediaType) {
+    const found = describeOtherFile(bytes);
+    throw inputRefusal(
+      `'${field}' must be a PNG, JPEG, GIF or WebP image${found ? `; ${found}` : ""}.`,
+      field,
+      WHAT_TO_SEND[field] + (found?.includes("PDF") ? " For a PDF, call 'pdf-extract'." : ""),
+    );
+  }
+
+  let header: Metadata;
+  try {
+    header = await sharp(bytes, { limitInputPixels: false }).metadata();
+  } catch (err) {
+    if (!/^Input buffer (?:has corrupt header|contains unsupported image format)/.test((err as Error).message)) throw err;
+    throw inputRefusal(
+      `'${field}' must be a complete image; this file is damaged or cut off.`,
+      field,
+      `Send '${field}' as the whole image file. Check that it opens in an image viewer.`,
+    );
+  }
+  if (Math.max(header.width, header.height) > MAX_IMAGE_SIDE) {
+    throw inputRefusal(
+      `'${field}' must be an image of ${MAX_IMAGE_SIDE} pixels or less per side; this one is ${header.width}x${header.height}.`,
+      field,
+      `Resize the image to ${MAX_IMAGE_SIDE} pixels or less per side, or split it, and send it again.`,
+    );
+  }
+  return mediaType;
 }
 
 function hasValidBase64Syntax(data: string): boolean {
@@ -71,18 +142,10 @@ registerCapability("image-to-text", async (input: CapabilityInput) => {
     // Normalised, measured, and refused-if-oversized in one step; the returned
     // string is the one that was measured.
     const data = checkedBase64(base64Input, MAX_DECODED_IMAGE_BYTES);
-    // Validate the complete encoding, but decode only enough leading bytes to
-    // inspect the signature. The full payload is decoded later by Anthropic.
-    const mediaType = hasValidBase64Syntax(data)
-      ? sniffImageMediaType(Buffer.from(data.slice(0, 24), "base64").subarray(0, 16))
-      : null;
-    if (!mediaType) {
-      throw inputRefusal(
-        "'base64' must be a PNG, JPEG, GIF or WebP image.",
-        "base64",
-        "Send 'base64' as a PNG, JPEG, GIF or WebP image, base64-encoded, with or without a data: header.",
-      );
+    if (data && !hasValidBase64Syntax(data)) {
+      throw inputRefusal("'base64' must be a PNG, JPEG, GIF or WebP image.", "base64", WHAT_TO_SEND.base64);
     }
+    const mediaType = await checkedImage(Buffer.from(data, "base64"), "base64");
 
     imageContent = {
       type: "image",
@@ -101,14 +164,6 @@ registerCapability("image-to-text", async (input: CapabilityInput) => {
           (resp.status >= 400 && resp.status < 500 ? " Check the URL is correct and publicly accessible." : ""),
       );
     }
-    const rawType = (resp.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-    if (!ALLOWED_MEDIA.has(rawType)) {
-      throw inputRefusal(
-        `'image_url' must be a direct link to a PNG, JPEG, GIF or WebP image; this URL returns '${(rawType || "unknown").slice(0, 60)}'.`,
-        "image_url",
-        "Send 'image_url' as the direct URL of a PNG, JPEG, GIF or WebP image, not a web page.",
-      );
-    }
     // #412: streamed with a cap, not arrayBuffer() — the old check here ran
     // AFTER the full response was buffered, so it reported the limit without
     // enforcing it.
@@ -117,14 +172,7 @@ registerCapability("image-to-text", async (input: CapabilityInput) => {
       MAX_DECODED_IMAGE_BYTES,
       input.image_url ? "image_url" : "url",
     );
-    const mediaType = sniffImageMediaType(buf.subarray(0, 16));
-    if (!mediaType) {
-      throw inputRefusal(
-        "'image_url' must be a PNG, JPEG, GIF or WebP image.",
-        "image_url",
-        "Send 'image_url' as the URL of a PNG, JPEG, GIF or WebP image.",
-      );
-    }
+    const mediaType = await checkedImage(buf, "image_url");
     imageContent = {
       type: "image",
       source: {
@@ -172,14 +220,16 @@ If no text is found, return {"text": "", "confidence": "high", "language_detecte
     try {
       r = await ask();
     } catch (err) {
-      // Anthropic rejecting the image itself (corrupt, too large in pixels,
-      // unreadable) is the caller's image.
-      const status = (err as { status?: number }).status;
-      if (status === 400 && /image/i.test((err as Error).message ?? "")) {
+      // Anthropic rejecting the image itself (damaged past the header, say) is
+      // the caller's image. Our account being out of money is also a 400, and
+      // stays ours: the taxonomy and the alert read it from the raw error.
+      const { status, message = "" } = err as { status?: number; message?: string };
+      if (status === 400 && !OWN_AI_ACCOUNT_RE.test(message) && /image/i.test(message)) {
+        const field: ImageField = base64Input ? "base64" : "image_url";
         throw inputRefusal(
-          "'image_url' or 'base64' must be an image the model can read.",
-          "image_url",
-          "Send 'image_url' as a valid, uncorrupted PNG, JPEG, GIF or WebP image under 4 MB.",
+          `'${field}' must be an image the model can read.`,
+          field,
+          `Send '${field}' as a valid, undamaged PNG, JPEG, GIF or WebP image. Check that it opens in an image viewer.`,
         );
       }
       throw err;

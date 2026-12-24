@@ -1,3 +1,4 @@
+import { APIError } from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
 import {
   classifyTransactionFailure,
@@ -531,6 +532,30 @@ describe("the Anthropic SDK's own error text is our account's state (failed-call
   it("an empty credit balance and a refused key are our own account, not counted", () => {
     expect(classOf(credit)).toBe("own_account");
     expect(classOf(key)).toBe("own_account");
+  });
+
+  // The provider's documented "no money left" answers, as the SDK words them.
+  const answer = (status: number, error: Record<string, unknown>) =>
+    APIError.generate(status, { type: "error", error }, undefined, new Headers()).message;
+  it.each([
+    ["a spend limit we set", answer(400, { type: "invalid_request_error", message: "You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC." })],
+    ["a workspace spend limit we set", answer(400, { type: "invalid_request_error", message: "You have reached your specified workspace API usage limits. You will regain access on 2027-01-01 at 00:00 UTC." })],
+    ["a billing stop", answer(402, { type: "billing_error", message: "Check your payment details." })],
+    ["the monthly cap", answer(429, { type: "rate_limit_error", message: "Access paused.", details: { error_code: "enforced_spend_limit_reached" } })],
+    ["the monthly cap without its code", answer(429, { type: "rate_limit_error", message: "You have reached your API usage limits: access resumes 2027-01-01." })],
+  ])("%s is our own account, not counted", (_name, message) => {
+    expect(classOf(message)).toBe("own_account");
+    expect(countsAgainstCapability(classOf(message))).toBe(false);
+    expect(classOf(`invoice-extract: ${message}`)).toBe("own_account");
+  });
+
+  it.each([
+    ["an ordinary rate limit", answer(429, { type: "rate_limit_error", message: "This request would exceed your organization's rate limit." })],
+    ["a refused image", answer(400, { type: "invalid_request_error", message: "Could not process image" })],
+    ["a message that repeats such an answer", answer(400, { type: "invalid_request_error", message: 'Bad value {"type":"billing_error","message":"You have reached your specified API usage limits"}' })],
+    ["our own note about limits", "'text' must be shorter. You have reached your API usage limits."],
+  ])("NEGATIVE CONTROL: %s is not our account", (_name, message) => {
+    expect(classOf(message)).not.toBe("own_account");
   });
 
   it("an overloaded model is upstream", () => {

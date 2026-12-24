@@ -10,20 +10,33 @@ vi.mock("../lib/anthropic-client.js", () => ({
 }));
 vi.mock("../lib/safe-fetch.js", () => ({ safeFetch: safeFetchMock }));
 
+import sharp from "sharp";
 import { getExecutor } from "./index.js";
 import "./image-to-text.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { isUserInputError } from "../lib/circuit-breaker.js";
+import { outcomeFromError } from "../lib/execution-outcome.js";
 import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
 import { MAX_DECODED_IMAGE_BYTES } from "../lib/resource-limits.js";
 
-const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]);
-const GIF = Buffer.from("GIF89a", "ascii");
-const WEBP = Buffer.from([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]);
+const image = (format: "png" | "jpeg" | "gif" | "webp", width = 20, height = 10) =>
+  sharp({ create: { width, height, channels: 3, background: "#fff" } }).toFormat(format).toBuffer();
+const [PNG, JPEG, GIF, WEBP] = await Promise.all([image("png"), image("jpeg"), image("gif"), image("webp")]);
+const ftyp = (brands: string) => Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from(`ftyp${brands}`, "latin1")]);
 
 const run = (input: Record<string, unknown>) => getExecutor("image-to-text")!(input);
 const sentMediaType = () => messagesCreate.mock.calls[0][0].messages[0].content[0].source.media_type;
+
+/** A refusal in every consumer, before the paid call. */
+async function refusal(input: Record<string, unknown>): Promise<Error> {
+  const err = await run(input).catch((error: unknown) => error) as Error;
+  expect(isCapabilityRefusal(err)).toBe(true);
+  expect(isUserInputError(err.message)).toBe(true);
+  expect(classifyTransactionFailure(err.message)).toBe("caller_input");
+  expect(outcomeFromError(err)).toMatchObject({ billable: false, fault: "caller", counts_against_capability: false });
+  expect(messagesCreate).not.toHaveBeenCalled();
+  return err;
+}
 
 beforeEach(() => {
   process.env.ANTHROPIC_API_KEY = "offline-test-key";
@@ -46,8 +59,6 @@ describe("image-to-text byte media detection", () => {
   });
 
   it.each([
-    ["PDF", Buffer.from("%PDF-1.7").toString("base64")],
-    ["SVG", Buffer.from("<svg></svg>").toString("base64")],
     ["random bytes", Buffer.from([1, 2, 3, 4]).toString("base64")],
     ["invalid base64", "not!base64"],
   ])("refuses %s base64 in every health consumer before Anthropic", async (_name, base64) => {
@@ -59,6 +70,55 @@ describe("image-to-text byte media detection", () => {
     expect(messagesCreate).not.toHaveBeenCalled();
   });
 
+  const OTHER_FILES: [string, Buffer][] = [
+    ["this is a PDF file", Buffer.from("%PDF-1.7\n")],
+    ["this is an SVG file", Buffer.from('<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"></svg>')],
+    ["this is a HEIC file", ftyp("heic\0\0\0\0mif1heic")],
+    ["this is an AVIF file", ftyp("mif1\0\0\0\0mif1avif")],
+    ["this is a TIFF file", Buffer.from("II*\0\x08\0\0\0", "latin1")],
+    ["this is a BMP file", Buffer.from("BM\x46\0\0\0\0\0\0\0\x36\0\0\0", "latin1")],
+    ["this is a web page", Buffer.from("<!DOCTYPE html><html><body><svg></svg></body></html>")],
+    ["the file is empty", Buffer.alloc(0)],
+  ];
+  it.each(OTHER_FILES)("says what was sent instead: %s", async (found, bytes) => {
+    const encoded = `data:image/png;base64,${bytes.toString("base64")}`;
+    const sent = await refusal({ base64: encoded });
+    expect(sent.message).toBe(`'base64' must be a PNG, JPEG, GIF or WebP image; ${found}.`);
+    safeFetchMock.mockResolvedValue(new Response(bytes, { headers: { "content-type": "image/png" } }));
+    const linked = await refusal({ image_url: "https://example.test/image" });
+    expect(linked.message).toBe(`'image_url' must be a PNG, JPEG, GIF or WebP image; ${found}.`);
+  });
+
+  it("does not guess at a file it does not know", async () => {
+    expect((await refusal({ base64: Buffer.from("BMW sales, third quarter").toString("base64") })).message)
+      .toBe("'base64' must be a PNG, JPEG, GIF or WebP image.");
+  });
+
+  it.each(["application/octet-stream", "image/jpg", "text/html", ""])("reads an image served as '%s'", async (label) => {
+    safeFetchMock.mockResolvedValue(new Response(PNG, { headers: { "content-type": label } }));
+    await run({ image_url: "https://example.test/image" });
+    expect(sentMediaType()).toBe("image/png");
+  });
+
+  it.each(["png", "jpeg", "gif", "webp"] as const)("refuses a %s over 8,000 pixels on a side, and sends one of exactly 8,000", async (format) => {
+    for (const [w, h] of [[8001, 4], [4, 8001]] as const) {
+      const err = await refusal({ base64: (await image(format, w, h)).toString("base64") });
+      expect(err.message).toBe(`'base64' must be an image of 8000 pixels or less per side; this one is ${w}x${h}.`);
+    }
+    await run({ base64: (await image(format, 8000, 4)).toString("base64") });
+    expect(messagesCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["PNG", PNG.subarray(0, 20)],
+    ["JPEG", JPEG.subarray(0, 40)],
+    ["GIF", GIF.subarray(0, 8)],
+    ["WebP", WEBP.subarray(0, 16)],
+  ])("refuses a %s cut off before its size", async (_name, bytes) => {
+    expect((await refusal({ base64: bytes.toString("base64") })).message)
+      .toBe("'base64' must be a complete image; this file is damaged or cut off.");
+  });
+
   it("uses JPEG bytes over a URL response's PNG content-type", async () => {
     safeFetchMock.mockResolvedValue(new Response(JPEG, { headers: { "content-type": "image/png" } }));
     await run({ image_url: "https://example.test/image" });
@@ -68,7 +128,7 @@ describe("image-to-text byte media detection", () => {
   it("refuses HTML bytes labelled as an image before Anthropic", async () => {
     safeFetchMock.mockResolvedValue(new Response("<html></html>", { headers: { "content-type": "image/png" } }));
     const err = await run({ image_url: "https://example.test/image" }).catch((error: unknown) => error) as Error;
-    expect(err.message).toBe("'image_url' must be a PNG, JPEG, GIF or WebP image.");
+    expect(err.message).toBe("'image_url' must be a PNG, JPEG, GIF or WebP image; this is a web page.");
     expect(messagesCreate).not.toHaveBeenCalled();
   });
 

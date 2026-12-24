@@ -40,6 +40,20 @@ describe("isAnthropicCreditExhaustedError", () => {
     ).toBe(true);
   });
 
+  it.each([
+    '400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."}}',
+    '400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified workspace API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."}}',
+    '402 {"type":"error","error":{"type":"billing_error","message":"Check your payment details."}}',
+    '429 {"type":"error","error":{"type":"rate_limit_error","message":"Access paused.","details":{"error_code":"enforced_spend_limit_reached"}}}',
+  ])("recognizes a reached spend limit or billing stop: %s", (message) => {
+    expect(isAnthropicCreditExhaustedError(new Error(message))).toBe(true);
+  });
+
+  it("ignores a refused image", () => {
+    expect(isAnthropicCreditExhaustedError(new Error('400 {"type":"error","error":{"type":"invalid_request_error","message":"Could not process image"}}'))).toBe(false);
+    expect(isAnthropicCreditExhaustedError(new Error('429 {"type":"error","error":{"type":"rate_limit_error","message":"Number of requests has exceeded your rate limit."}}'))).toBe(false);
+  });
+
   it("ignores unrelated API errors", () => {
     expect(isAnthropicCreditExhaustedError(new Error("429 rate_limit_error"))).toBe(false);
     expect(isAnthropicCreditExhaustedError(new Error("Request timed out"))).toBe(false);
