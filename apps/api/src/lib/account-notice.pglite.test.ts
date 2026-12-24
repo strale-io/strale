@@ -35,7 +35,7 @@ async function setup(emails: string[], answers: Array<MailAnswer | "accepted, th
     db: { execute: async (q) => { const n = exec.params.length; const r = await exec.tx.execute(q); params.push(...exec.params.slice(n)); return r; } },
     mail: async (message, key) => {
       clock += 200;
-      const headers = quota ? { "x-resend-daily-quota": String(++daily), "x-resend-monthly-quota": String(quota.monthly ?? daily) } : {};
+      const headers: Record<string, string> = quota ? { "x-resend-daily-quota": String(++daily), "x-resend-monthly-quota": String(quota.monthly ?? daily) } : {};
       const before = remembered.get(key);
       if (before && clock - before.at < 24 * HOUR) return { ...before.answer, headers };
       const answer = message.to === PETTER ? undefined : answers.shift();
