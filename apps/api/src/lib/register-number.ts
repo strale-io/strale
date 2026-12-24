@@ -245,11 +245,14 @@ export function readRegisterNumber(value: string, spec: RegisterNumberSpec): Num
     const digits = unlabelled.replace(/\D/g, "");
     const shape = unlabelled.split(/\D+/).map((r) => r.length).join("-");
     const grouped = !unlabelled.includes("/") && (spec.groups?.includes(shape) || !hasOtherNumberShape(unlabelled));
-    if (grouped && (spec.wholeLengths ?? spec.lengths).includes(digits.length)) {
+    // "corporation number 9999 2025": with several lengths and no check digit, only groups of up to three are one number.
+    const runsOn = spec.wholeLengths && unlabelled !== text && / /.test(unlabelled) && /\d{4}/.test(unlabelled);
+    if (grouped && !runsOn && (spec.wholeLengths ?? spec.lengths).includes(digits.length)) {
       return valid(digits) ? { kind: "number", value: digits } : { kind: "not_ours", found: text, mistyped: true };
     }
     // A few digits alone can be a company name ("3663"); six or more are a number.
-    return digits.length >= Math.min(shortest, 6) ? { kind: "not_ours", found: text } : { kind: "none" };
+    // "CVR 99999993 8000" goes on: the name says where the number starts.
+    if (unlabelled === text || !unlabelled.includes(" ")) return digits.length >= Math.min(shortest, 6) ? { kind: "not_ours", found: text } : { kind: "none" };
   }
 
   let notOurs: NotOurs | null = null;

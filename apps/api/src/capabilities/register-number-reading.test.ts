@@ -178,7 +178,7 @@ const TWO_NUMBERS: Record<string, { field: string; takes: Array<[string, string]
       ["Example A/S, tlf. 88 88 88 88, CVR 99999993", "99999993"], ["Example A/S, Tlf. 88 88 88 88, CVR-nr. 99 99 99 93", "99999993"],
       ["Example A/S, 88888888, CVR 99999993", "99999993"], ["Example A/S, 88888888, DK 99999993", "99999993"], ["Ring 88 88 88 88, 99999993", "99999993"],
       ["telefon 88888888, 99999993", "99999993"], ["mobil 8888 8888, 99999993", "99999993"], ["mob. 88888888, 99999993", "99999993"], ["99999993, tlf 88888888", "99999993"],
-      ["Example A/S, 99999993, 88 88 88 88", "99999993"], ["CVR 99999993 8000 Aarhus", "99999993"], ["99999993, CVR 99999993", "99999993"], ["99999993, founded 20070326", "99999993"], ["Example A/S, 99999994", "99999994"],
+      ["Example A/S, 99999993, 88 88 88 88", "99999993"], ["CVR 99999993 8000 Aarhus", "99999993"], ["CVR 99999993 88 88 88 88", "99999993"], ["99999993, CVR 99999993", "99999993"], ["99999993, founded 20070326", "99999993"], ["Example A/S, 99999994", "99999994"],
     ],
     asks: ["Example A/S 99999993, 88888888", "CVR 99999993, CVR 19999971", "Example A/S 19999971, DK 99999993"],
   },
@@ -225,9 +225,9 @@ describe.each(Object.entries(TWO_NUMBERS))("two numbers in one text sent to %s",
 
 describe("numbers that are told apart by what stands with them", () => {
   it.each([
-    ["uk-company-data", "company_number", "company number 556703-7485, 09999999"], ["danish-company-data", "cvr_number", "CVR 9999999, 88888888"], ["uk-company-data", "company_number", "CRN 556703 7485"],
+    ["uk-company-data", "company_number", "company number 556703-7485, 09999999"], ["danish-company-data", "cvr_number", "CVR 9999999, 88888888"], ["danish-company-data", "cvr_number", "CVR 99 99 99 931"], ["uk-company-data", "company_number", "CRN 556703 7485"],
     ["irish-company-data", "cro_number", "company number 556703 7485"], ["irish-company-data", "cro_number", "Example AB, company number 556703 7485"],
-    ["canadian-company-data", "corporation_number", "Example, corporation number 9999999 20070326"], ["danish-company-data", "cvr_number", "Example A/S, 88 88 88 88"], ["uk-company-data", "company_number", "Tel. 12345678"],
+    ["canadian-company-data", "corporation_number", "Example, corporation number 9999999 20070326"], ["canadian-company-data", "corporation_number", "corporation number 9999 2025"], ["danish-company-data", "cvr_number", "Example A/S, 88 88 88 88"], ["uk-company-data", "company_number", "Tel. 12345678"],
     ["uk-company-data", "company_number", "Example 09999999X"], ["danish-company-data", "cvr_number", "Example 99999993X"], ["polish-company-data", "krs_number", "0099999999"], ["australian-company-data", "abn", "004 085 617"],
     ["slovenian-company-data", "reg_number", "1111119"], ["slovenian-company-data", "reg_number", "9999000"], ["french-company-data", "siren", "tél. 999999998"], ["finnish-company-data", "business_id", "GSM 09999973"],
   ])("%s refuses %s %j before any call", async (slug, field, sent) => {
