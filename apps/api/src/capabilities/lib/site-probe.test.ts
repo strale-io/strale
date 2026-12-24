@@ -1,9 +1,12 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { Agent } from "undici";
 import { describe, expect, it } from "vitest";
 import { isUserInputError } from "../../lib/circuit-breaker.js";
 import { isCapabilityRefusal } from "../../lib/capability-refusal.js";
 import { outcomeFromError } from "../../lib/execution-outcome.js";
 import { UrlValidationError } from "../../lib/url-validator.js";
-import { assertSendable, BLOCKED_PORTS, couldNotAsk, downReason, failureText, refusalFor } from "./site-probe.js";
+import { assertSendable, BLOCKED_PORTS, CONNECTION_HEADERS, couldNotAsk, downReason, failureText, readHeaders, readMethod, refusalFor } from "./site-probe.js";
 
 const call = {
   inputSchema: { type: "object", required: ["url"], properties: { url: { type: "string" } } },
@@ -45,6 +48,60 @@ describe("assertSendable", () => {
 
   it.each(["https://site.test/", "https://site.test:8443/a@b?x=y@z", "http://site.test:8080/", "http://site.test:80/"])("lets %s through", (url) => {
     expect(thrownBy(() => assertSendable(url))).toBeNull();
+  });
+});
+
+describe("readMethod", () => {
+  it.each(["TRACE", "connect", "TRACK", "GE T", "GET\n X-Key: s3cret", "", " ", 7, {}])("refuses %j without repeating it", (value) => {
+    const err = thrownBy(() => { readMethod(value); });
+    expect(isCapabilityRefusal(err)).toBe(true);
+    expect(err!.message).toBe("'method' must be an HTTP method such as GET or HEAD.");
+  });
+  it("reads the others in capitals, and GET when there is none", () => {
+    expect([undefined, null, "head", " post ", "PROPFIND"].map(readMethod)).toEqual(["GET", "GET", "HEAD", "POST", "PROPFIND"]);
+  });
+});
+
+describe("readHeaders", () => {
+  const refused = (value: unknown, body?: string) => {
+    const err = thrownBy(() => { readHeaders(value, body); });
+    if (err) {
+      expect(isCapabilityRefusal(err)).toBe(true);
+      expect(isUserInputError(err.message)).toBe(true);
+      expect(JSON.stringify([err.message, err])).not.toContain("s3cret");
+    }
+    return err !== null;
+  };
+  // undici itself decides: what it refuses must be refused here, and nothing else.
+  it("refuses exactly what the running undici does not send", async () => {
+    const server = createServer((_q, a) => a.end()).listen(0, "127.0.0.1");
+    await new Promise((resolve) => server.once("listening", resolve));
+    const dispatcher = new Agent();
+    const sends = (name: string, value: string) => fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`, { method: "POST", body: "ab", headers: { [name]: value }, dispatcher } as RequestInit)
+      .then(async (response) => { await response.body?.cancel(); return true; }, () => false);
+    try {
+      const names = ["accept", "accept-charset", "accept-encoding", "access-control-request-headers", "access-control-request-method", "authorization", "connection", "cookie", "date",
+        "dnt", "expect", "host", "keep-alive", "origin", "proxy-authorization", "proxy-connection", "referer", "sec-fetch-mode", "te", "trailer", "transfer-encoding", "upgrade", "via", "x-key"];
+      const unsent: string[] = [];
+      for (const name of names) if (!(await sends(name, "close"))) unsent.push(name);
+      expect(unsent).toEqual([...CONNECTION_HEADERS]);
+      for (const name of names) expect(refused({ [name]: "close" }), name).toBe(CONNECTION_HEADERS.has(name));
+      for (const [name, value] of [["a b", "s3cret"], ["s3cret:", "x"], ["", "s3cret"], ["x", "s3cret\nb: c"], ["x", "s3cret\u0000"], ["x", "s3cret\u0001"], ["x", "s3cret\u007f"], ["x", "s3cret\u20ac"], ["x", "\u00e5"], ["x", ""], ["x", " a\n"], ["x", "a\tb"]] as const) {
+        expect(refused({ [name]: value }), JSON.stringify([name, value])).toBe(!(await sends(name, value)));
+      }
+    } finally {
+      await dispatcher.close();
+      server.close();
+    }
+  });
+  it("leaves out a Content-Length that is right, and refuses one that is not", () => {
+    expect(readHeaders({ "Content-Length": "3", A: "b" }, "\u00e5b")).toEqual({ A: "b" });
+    expect(readHeaders({ "content-length": 7 }, undefined)).toEqual({});
+    for (const value of ["2", "4", "", "-3", "3.0", "abc"]) expect(refused({ "Content-Length": value }, "\u00e5b"), value).toBe(true);
+  });
+  it("wants an object, and reads none, null and an empty one as no headers", () => {
+    for (const value of ["Authorization: s3cret", ["Authorization: s3cret"]]) expect(refused(value)).toBe(true);
+    for (const value of [undefined, null, {}, []]) expect(readHeaders(value, undefined)).toEqual({});
   });
 });
 
@@ -113,6 +170,17 @@ describe("refusalFor and couldNotAsk", () => {
     }
     expect(couldNotAsk(several("ENETUNREACH", undefined))).toBeNull();
     expect(downReason(several("ENETUNREACH", undefined))).toBe("fetch failed");
+  });
+  const noRoute = (address: string) => Object.assign(new Error("connect"), { code: "ENETUNREACH", address });
+  it("says that a site with only IPv6 addresses cannot be checked, and only of such a site", () => {
+    const all = (...errors: Error[]) => couldNotAsk(new TypeError("fetch failed", { cause: errors.length > 1 ? new AggregateError(errors) : errors[0] }))!;
+    for (const unasked of [all(noRoute("2001:db8::1")), all(noRoute("2001:db8::1"), noRoute("2001:db8::2"))]) {
+      expect(unasked).toMatchObject({ code: "ENETUNREACH", ours: false, retryable: false, detail: expect.stringContaining("only IPv6 addresses") });
+      expect(isUserInputError(`Upstream unavailable: the requested site: ${unasked.detail}`)).toBe(true);
+    }
+    for (const unasked of [all(noRoute("192.0.2.1")), all(noRoute("2001:db8::1"), noRoute("192.0.2.1")), all(Object.assign(new Error("connect"), { code: "ENETUNREACH" }))]) {
+      expect(unasked).toMatchObject({ retryable: true, detail: expect.stringMatching(/no route to its address.*retry shortly/) });
+    }
   });
   it("leaves the time limit as the answer about the site", () => {
     expect(refusalFor(new DOMException("The operation was aborted due to timeout", "TimeoutError"))).toBeNull();

@@ -1,27 +1,9 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
-import { validateUrl } from "../lib/url-validator.js";
 import { toFetchUrl } from "../lib/target-input.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
-import { assertSendable, couldNotAsk, downReason, refusalFor } from "./lib/site-probe.js";
-
-const HTTP_TOKEN = /^[A-Z0-9!#$%&'*+.^_`|~-]+$/;
-/** Methods fetch refuses to send. */
-const UNSENDABLE_METHODS = new Set(["CONNECT", "TRACE", "TRACK"]);
-
-function readMethod(value: unknown): string {
-  if (value === undefined || value === null) return "GET";
-  const method = typeof value === "string" ? value.trim().toUpperCase() : "";
-  if (!HTTP_TOKEN.test(method) || UNSENDABLE_METHODS.has(method)) {
-    throw inputRefusal(
-      "'method' must be an HTTP method such as GET or HEAD.",
-      "method",
-      "Send 'method' as GET or HEAD, or omit it for GET.",
-    );
-  }
-  return method;
-}
+import { assertSendable, couldNotAsk, downReason, readMethod, refusalFor } from "./lib/site-probe.js";
 
 function readTimeout(value: unknown): number {
   const timeout = Number(value ?? 10000);
@@ -40,10 +22,10 @@ registerCapability("uptime-check", async (input: CapabilityInput) => {
   if (!rawUrl) throw new Error("'url' (URL to check) is required.");
 
   // A bare domain gets https:// (it used to be refused outright); any other
-  // scheme is left as typed, and validateUrl refuses it with private hosts.
+  // scheme is left as typed, and safeFetch refuses it with private hosts,
+  // within the time limit.
   const url = toFetchUrl(rawUrl);
   assertSendable(url);
-  await validateUrl(url);
 
   // Read outside the try: a bad option is the caller's to fix, never a "down" site.
   const method = readMethod(input.method);
@@ -91,7 +73,7 @@ registerCapability("uptime-check", async (input: CapabilityInput) => {
     if (refusal) throw refusal;
     const unasked = couldNotAsk(err);
     if (unasked) {
-      throw new UpstreamUnavailableError("the requested site", unasked.detail, { code: unasked.code, targetFault: !unasked.ours });
+      throw new UpstreamUnavailableError("the requested site", unasked.detail, { code: unasked.code, targetFault: !unasked.ours, retryable: unasked.retryable });
     }
     const latencyMs = Date.now() - start;
 

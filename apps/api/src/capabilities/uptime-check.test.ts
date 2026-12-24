@@ -130,6 +130,16 @@ describe("uptime-check never calls a site down for something else", () => {
     expect(outcomeFromError(err, call)).toMatchObject({ billable: false, retryable: true, counts_against_capability: false });
   });
 
+  it("does not sell name servers that never answer, and does not wait for them past the time limit", async () => {
+    dns.resolve4.mockReturnValue(new Promise(() => {}));
+    const fetch = vi.fn(async () => new Response("ok"));
+    vi.stubGlobal("fetch", fetch);
+    const err = await run({ timeout_ms: 100 }).then(() => null, (e: Error) => e);
+    expect(err?.message).toContain("could not be looked up for now");
+    expect(outcomeFromError(err, call)).toMatchObject({ billable: false, retryable: true, counts_against_capability: false });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it.each(["EAI_FAIL", "ENETUNREACH", "EAFNOSUPPORT", "EADDRNOTAVAIL", "EMFILE", "ENFILE", "ENOBUFS"])("does not sell a connection that failed on Strale's side (%s)", async (code) => {
     failWith(fetchFailed(code));
     const err = await run().then(() => null, (e: Error) => e);

@@ -45,6 +45,23 @@ describe("api-health-check inputs", () => {
   });
 });
 
+describe("api-health-check checks the method and headers before it asks anything", () => {
+  it.each([
+    ["method", { method: "TRACE" }], ["method", { method: "CONNECT" }], ["method", { method: "s3cret x" }], ["method", { method: 7 }],
+    ["headers", { headers: { "s3cret name": "x" } }], ["headers", { headers: { Authorization: "Bearer s3cret\nX-Other: 1" } }],
+    ["headers", { headers: { "Transfer-Encoding": "s3cret" } }], ["headers", { headers: { Expect: "s3cret" } }], ["headers", { headers: { Upgrade: "s3cret" } }],
+    ["headers", { headers: { "Content-Length": "5" }, method: "POST", body: "ab" }], ["headers", { headers: "Authorization: s3cret" }],
+  ])("refuses a bad %s, unbilled and without repeating it: %j", async (field, input) => {
+    endpoint(() => new Response("{}"));
+    const err = await thrown({ url: URL_WITH_TOKEN, ...input });
+    expect(isCapabilityRefusal(err)).toBe(true);
+    expect(err!.message).toMatch(new RegExp(`^'${field}' must be `));
+    expect(JSON.stringify([err!.message, err])).not.toMatch(/s3cret|token/);
+    expect(outcomeFromError(err, call)).toMatchObject({ billable: false, retryable: false, counts_against_capability: false });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
 describe("api-health-check request", () => {
   const sent = async (input: Record<string, unknown>) => {
     endpoint(() => new Response("{}"));
@@ -91,6 +108,15 @@ describe("api-health-check never calls an endpoint unhealthy for something else"
     const err = await thrown({ url: URL_WITH_TOKEN });
     expect(err?.message).toContain(text);
     expect(outcomeFromError(err, call)).toMatchObject({ billable: false, retryable: false });
+  });
+
+  it("does not sell name servers that never answer", async () => {
+    dns.resolve4.mockReturnValue(new Promise(() => {}));
+    endpoint(() => new Response("{}"));
+    const err = await thrown({ url: URL_WITH_TOKEN, timeout: 100 });
+    expect(err?.message).toContain("could not be looked up for now");
+    expect(outcomeFromError(err, call)).toMatchObject({ billable: false, retryable: true, counts_against_capability: false });
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("does not sell a temporary name lookup failure", async () => {

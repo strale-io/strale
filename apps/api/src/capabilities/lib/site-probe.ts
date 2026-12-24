@@ -4,6 +4,7 @@
  * they must only say it when it is true of the site. A request Strale never
  * sent, or a failure on Strale's side, is thrown instead, which is not charged.
  */
+import { isIPv6 } from "node:net";
 import { inputRefusal, isCapabilityRefusal } from "../../lib/capability-refusal.js";
 import { ssrfBlocked } from "../../lib/upstream-result.js";
 import { SiteAccessRefusedError } from "../../lib/site-access.js";
@@ -35,6 +36,75 @@ export function assertSendable(url: string, credentialsFix = "Send 'url' without
   }
 }
 
+const HTTP_TOKEN = /^[A-Z0-9!#$%&'*+.^_`|~-]+$/;
+/** Methods fetch refuses to send. */
+const UNSENDABLE_METHODS = new Set(["CONNECT", "TRACE", "TRACK"]);
+
+/** The method to send, or a refusal before any request that does not repeat what was sent. */
+export function readMethod(value: unknown): string {
+  if (value === undefined || value === null) return "GET";
+  const method = typeof value === "string" ? value.trim().toUpperCase() : "";
+  if (!HTTP_TOKEN.test(method) || UNSENDABLE_METHODS.has(method)) {
+    throw inputRefusal(
+      "'method' must be an HTTP method such as GET or HEAD.",
+      "method",
+      "Send 'method' as GET or HEAD, or omit it for GET.",
+    );
+  }
+  return method;
+}
+
+/** Headers the connection sets itself and refuses from a caller. site-probe.test.ts compares them with the running undici. */
+export const CONNECTION_HEADERS: ReadonlySet<string> = new Set(["expect", "keep-alive", "transfer-encoding", "upgrade"]);
+
+/**
+ * The caller's headers as they can be sent, or a refusal before any request
+ * that names the entry by its place and never repeats it: a header can hold a key.
+ * Content-Length is left out once checked, because fetch adds its own.
+ */
+export function readHeaders(value: unknown, body: string | undefined): Record<string, string> {
+  const entries = value === undefined || value === null ? [] : Object.entries(value);
+  if (entries.length > 0 && (typeof value !== "object" || Array.isArray(value))) {
+    throw inputRefusal("'headers' must be an object of header names and values.", "headers", "Send 'headers' as an object such as {\"Accept\": \"application/json\"}.");
+  }
+  const sendable: Record<string, string> = {};
+  for (const [i, [name, raw]] of entries.entries()) {
+    let sent: string | null = null;
+    try {
+      sent = new Headers([[name, String(raw)]]).get(name);
+    } catch {
+      // degraded-ok: a name or value Headers does not take stays null and is refused below, without the text.
+    }
+    if (sent === null || /[^\t\x20-\x7e\x80-\xff]/.test(sent)) {
+      throw inputRefusal(
+        `'headers' must be names and values HTTP allows; entry ${i + 1} has a character it does not, such as a space in the name or a line break in the value.`,
+        "headers",
+        "Send 'headers' with names made of letters, digits and hyphens, and values on one line.",
+      );
+    }
+    const lower = name.toLowerCase();
+    if (CONNECTION_HEADERS.has(lower)) {
+      throw inputRefusal(
+        "'headers' must be without Expect, Keep-Alive, Transfer-Encoding and Upgrade, which belong to the connection.",
+        "headers",
+        "Send 'headers' without Expect, Keep-Alive, Transfer-Encoding and Upgrade.",
+      );
+    }
+    if (lower === "content-length") {
+      if (!/^\d+$/.test(sent) || (body !== undefined && Number(sent) !== Buffer.byteLength(body))) {
+        throw inputRefusal(
+          "'headers' must be without a Content-Length that differs from the length of the body.",
+          "headers",
+          "Send 'headers' without Content-Length; it is worked out from the body.",
+        );
+      }
+      continue;
+    }
+    sendable[name] = sent;
+  }
+  return sendable;
+}
+
 /** The refusal to throw when a failed request says nothing about the site, or null. See also couldNotAsk. */
 export function refusalFor(err: unknown): Error | null {
   if (isCapabilityRefusal(err)) return err as Error;
@@ -61,8 +131,8 @@ export function refusalFor(err: unknown): Error | null {
   return null;
 }
 
-/** Name lookups that failed without saying whether the name exists. */
-const LOOKUP_CODES: ReadonlySet<string> = new Set(["EAI_AGAIN", "EAI_FAIL"]);
+/** Name lookups that failed without saying whether the name exists. ETIMEOUT is a lookup without an answer; ETIMEDOUT is a connection. */
+const LOOKUP_CODES: ReadonlySet<string> = new Set(["EAI_AGAIN", "EAI_FAIL", "ETIMEOUT"]);
 /** No route from here to the site's address, such as an IPv6-only site from a network without IPv6. */
 const NO_ROUTE_CODES: ReadonlySet<string> = new Set(["ENETUNREACH", "EAFNOSUPPORT", "EADDRNOTAVAIL"]);
 /** Strale's own machine had no connection to give (sockets, memory, network down, not permitted), whatever the site. */
@@ -74,16 +144,21 @@ const NOT_THE_SITE = (code: string) => LOOKUP_CODES.has(code) || NO_ROUTE_CODES.
  * addresses gives one code per address tried (an AggregateError, whose own
  * code is only that of the first); "" for an attempt without a code.
  */
-function failureCodes(err: unknown): string[] {
+function failures(err: unknown): Array<{ code: string; address: string }> {
+  const read = (e: unknown) => {
+    const { code, address } = (e ?? {}) as { code?: unknown; address?: unknown };
+    return { code: typeof code === "string" ? code : "", address: typeof address === "string" ? address : "" };
+  };
   for (const e of [err, (err as { cause?: unknown } | null)?.cause]) {
-    const { code, errors } = (e ?? {}) as { code?: unknown; errors?: unknown };
-    if (Array.isArray(errors) && errors.length > 0) return errors.map((inner) => String((inner as { code?: unknown } | null)?.code ?? ""));
-    if (typeof code === "string") return [code];
+    const { errors } = (e ?? {}) as { errors?: unknown };
+    if (Array.isArray(errors) && errors.length > 0) return errors.map(read);
+    if (read(e).code) return [read(e)];
   }
   return [];
 }
+const failureCodes = (err: unknown) => failures(err).map(({ code }) => code);
 
-export interface CouldNotAsk { detail: string; code: string; ours: boolean }
+export interface CouldNotAsk { detail: string; code: string; ours: boolean; retryable: boolean }
 
 /**
  * What to throw when the failure happened before the site was asked, or null.
@@ -103,13 +178,23 @@ export interface CouldNotAsk { detail: string; code: string; ours: boolean }
  * failure as the target's.
  */
 export function couldNotAsk(err: unknown): CouldNotAsk | null {
-  const codes = failureCodes(err);
+  const tried = failures(err);
+  const codes = tried.map(({ code }) => code);
   if (codes.length === 0 || !codes.every(NOT_THE_SITE)) return null;
   const own = codes.find((code) => OWN_MACHINE_CODES.has(code));
-  if (own) return { code: own, ours: true, detail: `Strale could not open a connection for now (${own}), so the site was not asked; retry shortly.` };
+  if (own) return { code: own, ours: true, retryable: true, detail: `Strale could not open a connection for now (${own}), so the site was not asked; retry shortly.` };
   const code = codes[0]!;
-  if (LOOKUP_CODES.has(code)) return { code, ours: false, detail: "URL did not answer: its host name could not be looked up for now; retry shortly." };
-  return { code, ours: false, detail: `URL did not answer: Strale's network has no route to its address (${code}), so the site was not asked; retry shortly.` };
+  if (LOOKUP_CODES.has(code)) return { code, ours: false, retryable: true, detail: "URL did not answer: its host name could not be looked up for now; retry shortly." };
+  // Every address the connection was given is IPv6 and none has a route: trying again changes nothing.
+  if (tried.every(({ address }) => isIPv6(address))) {
+    return {
+      code,
+      ours: false,
+      retryable: false,
+      detail: `URL did not answer: its host has only IPv6 addresses, which Strale's network cannot reach (${code}), so the site was not asked. A site without an IPv4 address cannot be checked.`,
+    };
+  }
+  return { code, ours: false, retryable: true, detail: `URL did not answer: Strale's network has no route to its address (${code}), so the site was not asked; retry shortly.` };
 }
 
 /**

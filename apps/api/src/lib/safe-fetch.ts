@@ -92,8 +92,19 @@ function safeLookup(hostname: string, options: LookupOptions, callback: any): vo
 // This is what actually protects the `fetch()` call against DNS rebinding.
 // Node 18+ `fetch` is undici; it takes a `dispatcher`, not an `agent`.
 
+/**
+ * How long one address of a site gets before the next is tried. Node gives
+ * 250 ms, and then never returns to that address: a working IPv4 site that is
+ * slow to accept was given up on for an IPv6 address there is no route to.
+ * 1500 ms covers a first packet that is lost, which is sent again after 1 s.
+ * It stays under the shortest fixed limit of a caller (2 s, paid-api-preflight),
+ * so a dead first address still leaves time for the second. The last address
+ * is not cut off by this.
+ */
+export const ADDRESS_ATTEMPT_MS = 1_500;
+
 const safeDispatcher = new UndiciAgent({
-  connect: { lookup: safeLookup },
+  connect: { lookup: safeLookup, autoSelectFamilyAttemptTimeout: ADDRESS_ATTEMPT_MS },
   // Keep-alive ok here — undici manages its own pool.
 });
 
@@ -107,6 +118,18 @@ export const safeHttpAgent = new HttpAgent({ lookup: safeLookup, keepAlive: true
 export const safeHttpsAgent = new HttpsAgent({ lookup: safeLookup, keepAlive: true });
 export { safeDispatcher };
 
+/**
+ * The time limit passed while the name was being looked up. Still a
+ * TimeoutError with the same message, but its cause has the code Node gives a
+ * name server that does not answer (ETIMEOUT, not the connection's ETIMEDOUT),
+ * so a tool that reports on the site can tell that it was not asked.
+ */
+function lookupTimedOut(reason: unknown): unknown {
+  if (!(reason instanceof DOMException) || reason.name !== "TimeoutError") return reason;
+  const cause = Object.assign(new Error("The host name was not looked up within the time limit."), { code: "ETIMEOUT" });
+  return Object.assign(new DOMException(reason.message, "TimeoutError"), { cause });
+}
+
 /** Bound DNS validation too, before fetch can observe its AbortSignal.
  * A late DNS result cannot resume the rejected request or open a socket.
  */
@@ -114,7 +137,7 @@ async function validateBeforeFetch(target: string, signal: AbortSignal | null | 
   signal?.throwIfAborted();
   if (!signal) return validateUrl(target);
   await new Promise<void>((resolve, reject) => {
-    const onAbort = () => reject(signal.reason);
+    const onAbort = () => reject(lookupTimedOut(signal.reason));
     signal.addEventListener("abort", onAbort, { once: true });
     validateUrl(target).then(
       () => { signal.removeEventListener("abort", onAbort); resolve(); },

@@ -110,6 +110,13 @@ limitations:
     category: coverage
     severity: info
     workaround: Send the public address without credentials, and retry when the error says the lookup failed for now
+  - title: Sites with only IPv6 addresses may not be checkable
+    text: >-
+      When a host name has only IPv6 addresses and Strale's network has no route to them, the call fails saying so and
+      is not billed. Trying again gives the same error.
+    category: coverage
+    severity: info
+    workaround: Check such a site from a network that has IPv6
   - title: One check does not measure historical or regional uptime
     text: >-
       Single point-in-time check from one server location — does not represent historical uptime or multi-region

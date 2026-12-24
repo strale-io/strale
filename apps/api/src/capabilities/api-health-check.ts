@@ -8,14 +8,13 @@ import {
   readTextWithLimit,
   ResourceLimitError,
 } from "../lib/resource-limits.js";
-import { assertSendable, couldNotAsk, downReason, refusalFor, robotsGaveNoAnswer } from "./lib/site-probe.js";
+import { assertSendable, couldNotAsk, downReason, readHeaders, readMethod, refusalFor, robotsGaveNoAnswer } from "./lib/site-probe.js";
 
 registerCapability("api-health-check", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? "").trim();
   if (!url) throw new Error("'url' is required.");
 
-  const method = ((input.method as string) ?? "GET").toUpperCase();
-  const headers = (input.headers as Record<string, string>) ?? {};
+  const method = readMethod(input.method);
   const body = input.body;
   const expectedStatus = (input.expected_status as number) ?? undefined;
   const expectedSchema = (input.expected_schema as Record<string, unknown>) ?? undefined;
@@ -37,6 +36,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
   // SSRF bypass (validateUrl on the first URL, then follow to private IP).
   let networkMs = 0;
   const sentBody = body && method !== "GET" && method !== "HEAD" ? (typeof body === "string" ? body : JSON.stringify(body)) : undefined;
+  const headers = readHeaders(input.headers, sentBody);
   const callerHeaders = { ...headers };
   if (sentBody !== undefined && !Object.keys(headers).some((name) => name.toLowerCase() === "content-type")) callerHeaders["Content-Type"] = "application/json";
 
@@ -122,7 +122,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
     if (refusal) throw refusal;
     const unasked = couldNotAsk(err);
     if (unasked) {
-      throw new UpstreamUnavailableError("the requested site", unasked.detail, { code: unasked.code, targetFault: !unasked.ours });
+      throw new UpstreamUnavailableError("the requested site", unasked.detail, { code: unasked.code, targetFault: !unasked.ours, retryable: unasked.retryable });
     }
     const responseTimeMs = networkMs + (bodyStart === undefined ? 0 : Date.now() - bodyStart);
     return {

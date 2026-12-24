@@ -149,6 +149,21 @@ limitations:
     category: coverage
     severity: info
     workaround: Send credentials as an Authorization entry in headers, and retry when the error says the lookup failed for now
+  - title: Sites with only IPv6 addresses may not be checkable
+    text: >-
+      When a host name has only IPv6 addresses and Strale's network has no route to them, the call fails saying so and
+      is not billed. Trying again gives the same error.
+    category: coverage
+    severity: info
+    workaround: Check such a site from a network that has IPv6
+  - title: Some methods and headers cannot be sent
+    text: >-
+      The call fails with an explanation before the endpoint is asked, and is not billed, for the methods CONNECT, TRACE
+      and TRACK, for the headers Expect, Keep-Alive, Transfer-Encoding and Upgrade, for a header name or value HTTP does
+      not allow, and for a Content-Length that differs from the body.
+    category: coverage
+    severity: info
+    workaround: Leave these headers out; the length of the body is worked out for you
   - title: API responses are limited to 4 MiB
     text: >-
       API response bodies above 4 MiB are refused during download rather than parsed.
