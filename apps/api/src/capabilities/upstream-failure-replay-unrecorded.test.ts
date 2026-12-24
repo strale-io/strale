@@ -100,7 +100,6 @@ function failingFetch(mode: Mode) {
 const NO_NETWORK: Record<string, string> = {
   "container-track": "the known-answer input fails the ISO 6346 format check before any lookup",
   "email-validate": "the known-answer input fails the address syntax check before any DNS query",
-  "port-lookup": "answers from a static port table",
   "secret-scan": "scans the input text locally",
   "token-count": "counts tokens locally",
   "company-status-check": "delegates to a registry executor that this test does not register",
