@@ -2796,3 +2796,33 @@ vendors:
         note: "Geoapify's written reply of 2026-12-22 allows per-call resale to paying customers, on the Free plan within its limits, with the Geoapify and OpenStreetMap attribution on every answer. Petter accepted it on 2026-12-22 by setting GEOAPIFY_API_KEY (DQ-49)."
     authorization:
       status: unknown
+  - id: euipo
+    name: EUIPO
+    aliases: []
+    lifecycle:
+      - state: held
+        date: 2026-12-24
+        decision: unknown
+        reason: "Official source for eu-trademark-search, rebuilt on its Trademark search API and still off sale (DQ-42). The sandbox is subscribed to; the live API is not. Waits for EUIPO's written answer on per-call resale."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: verified
+        verified_at: 2026-12-24
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: "Free, revocable licence to use the API. Credentials confidential, limits not to be circumvented, no implied endorsement; EUIPO may examine the client and end the subscription on 5 days' notice."
+      pricing:
+        status: verified
+        verified_at: 2026-12-24
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: permitted
+        note: "Royalty-free. 25,000 calls a day and 200 a minute on the subscribed plan."
+      licensing:
+        status: unknown
+      redistribution:
+        status: unknown
+    authorization:
+      status: unknown

@@ -84,7 +84,7 @@ const SCRAPING_SLUGS = [
   "company-tech-stack", "competitor-compare", "container-track", "cookie-scan",
   "credit-report-summary", "customs-duty-lookup", "dutch-company-data",
   "employer-review-summary", "eu-court-case-search", "eu-regulation-search",
-  "eu-trademark-search", "gdpr-fine-lookup", "german-company-data",
+  "gdpr-fine-lookup", "german-company-data",
   "html-to-pdf", "irish-company-data",
   "italian-company-data", "landing-page-roast",
   "latvian-company-data", "lithuanian-company-data", "patent-search",

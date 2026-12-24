@@ -189,11 +189,20 @@ The Terms link text "strale.dev/capabilities" becomes "strale.io/tools" at the s
 
 *What I need:* your go for this form. A local session then fills it up to the final button and prepares the Word file; you submit.
 
-**DQ-42** · `answered` · owner Petter · raised 2026-10-30 · answered 2026-11-06 (yes, free EUIPO account) — **our EU trademark search stopped working on 28 October under our own robots.txt rule; the official free EUIPO API needs an account only you can open**
+**DQ-42** · `your_call` · owner Petter · raised 2026-10-30 · answered 2026-11-06 (yes, free EUIPO account) · reopened 2026-12-24 (what is left before relisting) — **our EU trademark search is rebuilt on EUIPO's official API and still off sale; EUIPO must first say in writing whether we may sell its results, and live access, the personal-data label and the relisting are yours to decide**
 
 *Answer (2026-11-06):* Petter said yes in the orchestrator session (decision 8 in `handoff/_general/from-code/2026-11-06-petter-decisions-growth.md`). A session prepares the form up to its final button; Petter clicks it. Open until submitted.
 
 *Answer (2026-11-06, delisting):* Petter answered in the Strale master session (session_01Ms71ZkYLtEVEsZBfEXzD9i): "yes, delist eu-trademark-search if it cant be fixed". It cannot be fixed today, because the only permitted fix is the rebuild on EUIPO's official Trademark Search API and that needs the account. So `eu-trademark-search` is delisted: added to DEACTIVATED in `auto-register.ts`, its reason recorded in the database by startup block 0148, and its description marked "Currently unavailable". Relist it when the EUIPO API rebuild ships. Still open: creating the free EUIPO developer account. A session fills the form up to its final button; Petter clicks it.
+
+*Update (2026-12-24):* the sandbox application exists and its subscription is accepted: 25,000 calls a day, 200 a minute. Petter's limit: "Do not treat this as approval to deploy, spend or apply for live access." The tool is rebuilt on the official API from its public documentation and tested against a stubbed network only; nobody has logged in with it yet. It stays off sale, and it refuses to answer from the sandbox, whose records are samples. EUIPO's conditions (Annex I, version 2, 29 January 2026) were read in full: a free, revocable licence to use the API, with no sentence on selling search results per call. That is recorded as unverified, not as permitted.
+
+*Before it can be sold again:*
+1. A first real login in the sandbox, with `apps/api/scripts/smoke-euipo-trademark.ts` where the keys are set. EUIPO's FAQ says the sandbox "should never be integrated with production systems", so whether its keys may sit in the production service is a question for EUIPO too.
+2. EUIPO's written answer on per-call resale, owner names included, and on whether it wants a credit line.
+3. Live API access, which Petter applies for. EUIPO asks for completed sandbox tests, an identity document and a company-register extract.
+4. Petter's decision on the personal-data label. Proposed: `processes_personal_data: true`, category name, because an owner can be a private person. The manifest still says false.
+5. Petter's yes to relisting. The price stays at EUR 0.50.
 
 *What is established (2026-10-30 morning run, production read-only):*
 - Since the 2026-10-28 fetch-hardening deploy, tools that read a public page as their source check its robots.txt (DEC-20261023-A adoption work). `eu-trademark-search` renders `euipo.europa.eu/eSearch/`, and EUIPO's robots.txt has `disallow: /eSearch/` for every agent. The production parser refuses it; a registered account's paid call failed with exactly that on 2026-10-29 13:40Z and was not charged.

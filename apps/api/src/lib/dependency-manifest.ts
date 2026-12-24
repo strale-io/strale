@@ -118,6 +118,24 @@ export const PROVIDERS: DependencyProvider[] = [
     tier: "free",
   },
 
+  {
+    name: "euipo",
+    displayName: "EUIPO Trademark search API",
+    description: "Official EU trade mark register, API 1.1.0.",
+    baseUrl: "https://api.euipo.europa.eu/trademark-search",
+    // A login gives a bearer token. Paired with EUIPO_CLIENT_SECRET, which the client checks itself.
+    authType: "bearer",
+    envVar: "EUIPO_CLIENT_ID",
+    credentialsRequired: true,
+    // An unauthenticated request: EUIPO documents 401 for it. Never a login.
+    healthProbe: { path: "/trademarks", method: "GET", healthyStatuses: [401], timeoutMs: 12_000, skipAuth: true },
+    capabilities: ["eu-trademark-search"],
+    tier: "free",
+    // Off sale (DQ-42): not probed. Remove when the tool is relisted, which also
+    // turns on the refusal before payment while EUIPO_CLIENT_ID is not set.
+    held: true,
+  },
+
   // ─── Self-hosted ──────────────────────────────────────────────────────────
   {
     name: "browserless",
@@ -161,7 +179,7 @@ export const PROVIDERS: DependencyProvider[] = [
       "accessibility-audit", "australian-company-data", "business-license-check-se",
       "company-tech-stack", "competitor-compare", "container-track", "cookie-scan",
       "employer-review-summary", "eu-court-case-search",
-      "eu-trademark-search", "gdpr-fine-lookup",
+      "gdpr-fine-lookup",
       "patent-search", "price-compare", "pricing-page-extract",
       "privacy-policy-analyze", "product-reviews-extract", "product-search",
       "return-policy-extract", "salary-benchmark", "seo-audit", "structured-scrape",
@@ -200,7 +218,7 @@ export const PROVIDERS: DependencyProvider[] = [
       "danish-company-data", "diff-review", "docstring-generate", "dockerfile-generate",
       "email-draft", "employer-review-summary", "env-template-generate",
       "error-explain", "estonian-company-data", "eu-court-case-search",
-      "eu-trademark-search", "fake-data-generate",
+      "fake-data-generate",
       "finnish-company-data", "french-company-data", "gdpr-fine-lookup",
       "github-actions-generate", "github-repo-analyze", "hs-code-lookup",
       "image-to-text", "invoice-extract", "jsdoc-generate",

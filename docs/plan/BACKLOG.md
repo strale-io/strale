@@ -9,7 +9,7 @@ Sources read to build it: the founder's requests since 18 December, 86 handoffs,
 Tools already researched, in rough order. Each needs the four conditions of DEC-20261223-A.
 
 - After batch 2: the rest of the usable sources in `docs/research/2026-12-23-api-expansion-backlog.md` (#1274).
-- Sources that need a free sign-up, best done in one round by the founder: EPO, EUIPO, US Labor Department, USDA, openFDA key, EDINET, HMRC tariff, US Census.
+- Sources that need a free sign-up, best done in one round by the founder: EPO, US Labor Department, USDA, openFDA key, EDINET, HMRC tariff, US Census.
 - Office file parsing, service status check, x402 payee screen (research #1201).
 - MCP server change monitor and product feed check (shortlist 5 and 7, #1177); free tests first.
 - Weekly supplier re-check, "who runs this shop", tender winner lookup (shortlist 3, 4 and 6).
@@ -17,7 +17,7 @@ Tools already researched, in rough order. Each needs the four conditions of DEC-
 - Japanese invoice-number check, when the tax agency answers. UK VAT and EORI checks, when HMRC answers.
 - A source for stock prices whose terms allow resale. Two tools were switched off on 21 December for lack of one.
 - Rebuild us-sec-filings-extended on the SEC's own free EDGAR data, then relist it (switched off 21 December, #1217).
-- Rebuild eu-trademark-search on EUIPO's official Trademark Search API, then relist it (switched off 6 November, #959). It needs the free EUIPO developer account the founder approved that day (DQ-42).
+- Relist eu-trademark-search (switched off 6 November, #959). The rebuild on EUIPO's official Trademark search API is written; what is left before relisting is in DQ-42.
 - Audio transcription: approved 2026-12-21, self-hosted, not started.
 - Website bundles such as a site audit (DEC-20261220-B layer 3). The first, website-launch-check, is built.
 - Bank-account name check for the UK: works, but the supplier wants a fixed monthly fee, so it is a founder decision.

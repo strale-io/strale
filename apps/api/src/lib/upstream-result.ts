@@ -52,6 +52,9 @@ export class UpstreamUnavailableError extends Error {
    * outcomeFromError records it with fault "strale" and
    * counts_against_capability false, so a burst of demand cannot push the
    * capability under its quality floor (failure family F1).
+   *
+   * Also set when Strale's own access to the upstream is the problem: keys not
+   * set, or a login the upstream refused (capabilities/lib/euipo-client.ts).
    */
   readonly ownBudget: boolean;
 

@@ -621,9 +621,9 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── eu-trademark-search ──
   { capabilitySlug: "eu-trademark-search", category: "coverage", severity: "info",
-    title: "Searches EUIPO database for EU trademarks only — national trademark registrations are not included",
-    limitationText: "Searches EUIPO database for EU trademarks — national trademark registrations are not included",
-    workaround: "Supplement with national IP office searches (e.g., UKIPO, DPMA, INPI) for complete trademark clearance" },
+    title: "EU trade marks only",
+    limitationText: "The register holds EU trade marks and international registrations that cover the EU. Marks registered only in one country are not in it.",
+    workaround: "Also search the national offices of the countries that matter to you." },
 
   // ── financial-year-dates ──
   { capabilitySlug: "financial-year-dates", category: "coverage", severity: "info",
