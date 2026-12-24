@@ -1,6 +1,6 @@
 import { extractCompanyName as extractSharedCompanyName } from "./lib/browserless-extract.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { REGISTER_CHECKS, registerNumberFrom } from "../lib/register-number.js";
+import { ORG_NR, registerNumberFrom } from "../lib/register-number.js";
 import { deriveVatDK } from "../lib/vat-derivation.js";
 import { firstString } from "./lib/input-aliases.js";
 import { assertSingleResultMatch } from "../lib/company-name-match.js";
@@ -16,8 +16,9 @@ const CVR_API = "https://cvrapi.dk/api";
 // Danish CVR numbers: 8 digits
 
 function findCvrNumber(input: string): string | null {
-  // A Danish VAT number is DK and the CVR number.
-  return registerNumberFrom(input, { lengths: [8], labels: ["DK", "CVR", "VAT"], groups: ["2-2-2-2", "4-4"], valid: REGISTER_CHECKS.danish }, "cvr_number", "a Danish CVR number (8 digits)");
+  // A Danish VAT number is DK and the CVR number. The check digit is not tested:
+  // no official source says that every new number still follows modulus 11.
+  return registerNumberFrom(input, { lengths: [8], labels: ["DK", "CVR", "VAT", ORG_NR], groups: ["2-2-2-2", "4-4"] }, "cvr_number", "a Danish CVR number (8 digits)");
 }
 
 async function extractCompanyName(naturalLanguage: string): Promise<string> {

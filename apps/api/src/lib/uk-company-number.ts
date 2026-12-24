@@ -4,7 +4,9 @@
  * Shared by every tool that turns caller input into a Companies House number.
  */
 import { inputRefusal } from "./capability-refusal.js";
-import { digitClusters, hasOtherLabel, normaliseSeparators, quoteFound, type NumberReading } from "./register-number.js";
+import {
+  digitClusters, hasOtherLabel, normaliseSeparators, quoteFound, readingOfLongText, withoutClosingMark, type NumberReading,
+} from "./register-number.js";
 
 /**
  * Two-letter prefixes, each followed by six digits. From Companies House's own
@@ -23,8 +25,8 @@ export const UK_NUMBER_PREFIXES = [
   "CE", "CS", "OE", "FE", "PC", "RS",
 ] as const;
 
-/** Prefixes that are also a legal form or a word: "Example SE 123456" does not say which is meant. */
-const PREFIXES_THAT_ARE_WORDS = new Set(["SE", "SA", "LP", "NO", "NR", "NV"]);
+/** Prefixes that are also a legal form or a word: "Example SE 123456" and "Example FC 123456" do not say which is meant. */
+const PREFIXES_THAT_ARE_WORDS = new Set(["FC", "SE", "SA", "LP", "NO", "NR", "NV"]);
 /** Words in some language when they are not in capitals. */
 const WORDS_IN_SMALL_LETTERS = new Set(["CE", "EN", "ES", "NA", "SI", "SO"]);
 const isAlsoAWord = (prefix: string) =>
@@ -37,26 +39,32 @@ const TAIL = "\\d{6}|\\d{5}[A-Z]";
 const WHOLE_PREFIXED_RE = new RegExp(`^(${P})([ .:#/_-]{0,3})(\\d(?:[ .-]?\\d){4}[ .-]?[\\dA-Z])$`, "i");
 const GLUED_IN_TEXT_RE = new RegExp(`(?<![\\p{L}\\d])(?:${P})(?:${TAIL})(?![\\p{L}\\d]|[ .\\-/]\\d)`, "iu");
 /** What can stand between a prefix and its digits: "SC-123456", "SC: 123456", "SC no. 123456". */
-const JOIN = "[ .:#/-]{1,3}(?:(?:no|nr|number)[ .:#]{1,2})?";
+const JOIN = "[ .:#/-]{1,3}(?:(?:no|nr|n°|number)[ .:#]{1,2})?";
 const SPACED_IN_TEXT_RE = new RegExp(`(?<![\\p{L}\\d])(${P})${JOIN}(${TAIL})(?![\\p{L}\\d]|[ .\\-/]\\d)`, "giu");
 const SPACED_PREFIX_BEFORE_RE = new RegExp(`(?<![\\p{L}\\d])(${P})${JOIN}$`, "iu");
 
 /** Written against a number without being part of it: "GB00445790". */
 const GLUED_LABEL_RE = /^(?:GB|UK|CRN|COH|NUMBER)$/i;
 const OWN_CODES = ["GB", "UK"];
-/** With six digits these are prefixes, so only a full number says that they are a word here. */
-const GLUED_BEFORE_EIGHT_RE = /^(?:NO|NR)$/i;
+/** With six digits these are prefixes. With eight, or with seven and not in capitals, they are the word "number". */
+const GLUED_WORD_RE: Record<number, RegExp> = { 8: /^(?:NO|NR)$/i, 7: /^[Nn][or]$/ };
 /**
- * Ways of spacing out eight digits. Not 2-2-2-2: that is how Danish numbers and phone numbers are written.
+ * Ways of spacing out a number. Pairs count only when the first digit is 0
+ * (SPACED_PAIRS_RE): Danish numbers and phone numbers are written in pairs, but
+ * none of eight digits starts with 0.
  * Spaces only. Companies House writes its numbers without separators, and dots
  * or hyphens in these places belong to other numbers: 5050-1055 is a Swedish
  * bankgiro, 08-123456 a phone number, 49-091-850 a New Zealand tax number and
  * 12.345.678 an Argentine or Spanish identity number.
  */
-const SPACED_SHAPES = new Set(["4-4", "2-3-3", "2-6"]);
+const SPACED_SHAPES = new Set(["4-4", "2-3-3", "2-6", "3-3", "1-3-3"]);
+const SPACED_PAIRS_RE = /^0\d(?: +\d\d){3}$/;
 
 export function readUkCompanyNumber(value: string): NumberReading {
-  const text = normaliseSeparators(value).replace(/^([A-Z])\.([A-Z])\.(?= ?\d)/i, "$1$2");
+  const normalised = normaliseSeparators(value);
+  const long = readingOfLongText(normalised, 6);
+  if (long) return long;
+  const text = withoutClosingMark(normalised).replace(/^([A-Z])\.([A-Z])\.(?= ?\d)/i, "$1$2");
 
   const whole = text.match(WHOLE_PREFIXED_RE);
   // "No. 445790" and "No 445790" say "number"; "NO445790" carries the prefix.
@@ -65,7 +73,7 @@ export function readUkCompanyNumber(value: string): NumberReading {
 
   if (/^\d+(?:[\s.\-/]+\d+)*$/.test(text)) {
     const digits = text.replace(/\D/g, "");
-    const spaced = /^[\d ]+$/.test(text) && SPACED_SHAPES.has(text.split(/ +/).map((r) => r.length).join("-"));
+    const spaced = /^[\d ]+$/.test(text) && (SPACED_SHAPES.has(text.split(/ +/).map((r) => r.length).join("-")) || SPACED_PAIRS_RE.test(text));
     if (/^\d{6,8}$/.test(text) || spaced) return { kind: "number", value: digits.padStart(8, "0") };
     // A few digits alone can be a company name ("3663"); six or more are a number.
     return digits.length >= 6 ? { kind: "not_ours", found: text } : { kind: "none" };
@@ -89,11 +97,12 @@ export function readUkCompanyNumber(value: string): NumberReading {
     const word = c.before.match(SPACED_PREFIX_BEFORE_RE)?.[1];
     // "COMPANY NO 445790" and "Firma Nr. 445790" say "number".
     const prefix = word && (/^no$/i.test(word) || /^[Nn]r$/.test(word)) ? undefined : word;
-    const unclearPrefix = prefix !== undefined && !(isAlsoAWord(prefix) && c.digits.length === 8);
+    // Six digits follow a prefix, so with eight the letters are no prefix: "Example FC 09999999".
+    const unclearPrefix = prefix !== undefined && c.digits.length !== 8;
     const standsAlone =
       !c.shape.includes("-") && !c.gluedAfter && !unclearPrefix && !hasOtherLabel(c.before, OWN_CODES) &&
       (c.gluedBefore === "" || GLUED_LABEL_RE.test(c.gluedBefore) ||
-        (c.digits.length === 8 && GLUED_BEFORE_EIGHT_RE.test(c.gluedBefore)));
+        GLUED_WORD_RE[c.digits.length]?.test(c.gluedBefore));
     // A number written in full wins over one that needs leading zeros.
     if (standsAlone && c.digits.length === 8) return { kind: "number", value: c.digits };
     if (standsAlone && c.digits.length < 8) short ??= c.digits.padStart(8, "0");

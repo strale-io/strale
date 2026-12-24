@@ -1,5 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { REGISTER_CHECKS, registerNumberFrom } from "../lib/register-number.js";
+import { ORG_NR, REGISTER_CHECKS, registerNumberFrom } from "../lib/register-number.js";
 import { deriveVatLV } from "../lib/vat-derivation.js";
 import { logWarn } from "../lib/log.js";
 
@@ -31,7 +31,7 @@ const LV_OFFICERS_RESOURCE_ID = "e665114a-73c2-4375-9470-55874b4cfa6b";
 
 function findReg(input: string): string | null {
   // A Latvian VAT number is LV and the registration number.
-  return registerNumberFrom(input, { lengths: [11], labels: ["LV", "VAT"], valid: REGISTER_CHECKS.latvian }, "reg_number", "a Latvian registration number (11 digits)");
+  return registerNumberFrom(input, { lengths: [11], labels: ["LV", "VAT", ORG_NR], valid: REGISTER_CHECKS.latvian }, "reg_number", "a Latvian registration number (11 digits)");
 }
 
 interface LvRecord {

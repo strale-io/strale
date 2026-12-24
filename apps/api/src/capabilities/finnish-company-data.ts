@@ -1,6 +1,6 @@
 import { extractCompanyName as extractSharedCompanyName } from "./lib/browserless-extract.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { REGISTER_CHECKS, registerNumberFrom } from "../lib/register-number.js";
+import { ORG_NR, REGISTER_CHECKS, registerNumberFrom } from "../lib/register-number.js";
 import { deriveVatFI } from "../lib/vat-derivation.js";
 import { firstString } from "./lib/input-aliases.js";
 import { classifyNameMatch, nameCandidateRefusal } from "../lib/company-name-match.js";
@@ -14,7 +14,7 @@ const PRH_API = "https://avoindata.prh.fi/opendata-ytj-api/v3/companies";
 function findBusinessId(input: string): string | null {
   const digits = registerNumberFrom(
     input,
-    { lengths: [8], groups: ["7-1"], labels: ["FI", "VAT", "Y-tunnus"], valid: REGISTER_CHECKS.finnish },
+    { lengths: [8], groups: ["7-1"], labels: ["FI", "VAT", "Y-tunnus", ORG_NR], valid: REGISTER_CHECKS.finnish },
     "business_id",
     "a Finnish Business ID (e.g. 0112038-9)",
   );

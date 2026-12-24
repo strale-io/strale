@@ -48,7 +48,8 @@ const NAME_SEARCH_URL = "https://ised-isde.canada.ca/cc/lgcy/fdrlCrpSrch.html?la
 // Commerce, verified live). 9 digits = business number. Any all-digit input
 // up to 9 digits goes to the API; embedded numbers only count at 7-9 digits
 // (shorter embedded digit runs inside free text are too ambiguous).
-const REGISTRY_NUMBER: RegisterNumberSpec = { lengths: [7, 8, 9], wholeLengths: [1, 2, 3, 4, 5, 6, 7, 8, 9] };
+// Corporations Canada prints the last digit after a hyphen: "1348064-0".
+const REGISTRY_NUMBER: RegisterNumberSpec = { lengths: [7, 8, 9], wholeLengths: [1, 2, 3, 4, 5, 6, 7, 8, 9], groups: ["6-1", "7-1"] };
 
 // "1234567 Ontario Inc." is a provincial company. Its number is not a federal
 // corporation number, so the value is read as a name.

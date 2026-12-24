@@ -266,7 +266,7 @@ export async function runCompanyStatusCheck(input: CapabilityInput, deps: Compos
   }
   const rawIdentifier = typeof input.identifier === "string" ? input.identifier.trim() : (numeric ?? "");
   const identifier = rawIdentifier === "" ? null : route.normalise_identifier(rawIdentifier);
-  if (identifier === null) {
+  if (identifier === null || route.follows_rule?.(identifier) === false) {
     throw new CapabilityRefusalError(`'identifier' must be ${route.identifier_help} for ${route.iso}.`);
   }
 

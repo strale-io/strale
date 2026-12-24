@@ -17,15 +17,14 @@ const API = "https://recherche-entreprises.api.gouv.fr";
 // total_directors honesty for state entities, mutuelles, etc.
 const DIRECTORS_CAP = 50;
 
+/** A French VAT number: FR, two key characters and the SIREN. */
+const VAT_WITH_SIREN_RE = /(?<![\p{L}\d])FR[ .-]?[0-9A-Z]{2}[ .-]?(\d{3}[ .-]?\d{3}[ .-]?\d{3})(?![\p{L}\d]|[ .-]\d)/iu;
+
 function findSiren(input: string): string | null {
-  // A French VAT number is FR, two key characters and the SIREN.
-  const vat = input.match(/(?<![\p{L}\d])FR[ .-]?[0-9A-Z]{2}[ .-]?(\d{3}[ .-]?\d{3}[ .-]?\d{3})(?![\p{L}\d]|[ .-]\d)/iu);
-  const inVat = vat?.[1].replace(/\D/g, "");
-  if (inVat && REGISTER_CHECKS.french(inVat)) return inVat;
   // "RCS Paris B 999 999 998" is the older way to write a SIREN.
   const digits = registerNumberFrom(
     input,
-    { lengths: [9, 14], labels: ["SIREN", "SIRET", "FR", "B"], groups: ["3-3-3", "3-3-3-5"], valid: REGISTER_CHECKS.french },
+    { lengths: [9, 14], labels: ["SIREN", "SIRET", "FR", "B"], groups: ["3-3-3", "3-3-3-5", "9-5"], holder: VAT_WITH_SIREN_RE, valid: REGISTER_CHECKS.french },
     "siren",
     "a 9-digit SIREN or 14-digit SIRET",
   );

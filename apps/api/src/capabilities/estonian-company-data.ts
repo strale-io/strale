@@ -1,7 +1,7 @@
 import { extractCompanyName as extractSharedCompanyName } from "./lib/browserless-extract.js";
 import { and, eq, isNull } from "drizzle-orm";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { REGISTER_CHECKS, registerNumberFrom } from "../lib/register-number.js";
+import { ORG_NR, REGISTER_CHECKS, registerNumberFrom } from "../lib/register-number.js";
 import { firstString } from "./lib/input-aliases.js";
 import { getDb } from "../db/index.js";
 import { eeDirectors, eeDirectorsSync } from "../db/schema.js";
@@ -141,7 +141,7 @@ export function legalRepresentativesReason(
 
 function findRegCode(input: string): string | null {
   // An Estonian VAT number is EE and nine other digits. It is refused, never cut to eight.
-  return registerNumberFrom(input, { lengths: [8], labels: ["EE", "registrikood"], groups: ["4-4"], valid: REGISTER_CHECKS.estonian }, "registry_code", "an Estonian registry code (8 digits)");
+  return registerNumberFrom(input, { lengths: [8], labels: ["EE", "registrikood", ORG_NR], groups: ["4-4"], valid: REGISTER_CHECKS.estonian }, "registry_code", "an Estonian registry code (8 digits)");
 }
 
 async function extractCompanyName(text: string): Promise<string> {
