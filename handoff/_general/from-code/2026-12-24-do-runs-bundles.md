@@ -27,8 +27,9 @@ A bundle answers when all its steps are done. `timeout_seconds` does not shorten
 - The deliberate indentation of `runBundle` keeps the diff small for the open branches.
 
 ## Evidence
-- `archive/receipts/2026-12-24-test-run-do-bundles-after-review-2.json`: the new tests and the related ones after the second review, on a local Postgres with stubbed tools, one file at a time as in CI.
-- `archive/receipts/2026-12-24-test-run-do-bundles-planted-breaks-2.json`: 6 planted breaks in the changes after the second review, each caught.
+- `archive/receipts/2026-12-24-test-run-do-bundles-after-review-2.json`: the new tests and the related ones after the second review, on a local Postgres with stubbed tools, one file at a time as in CI. Three runs: 730 of 730 once, and twice one failure in `bundle-subject.billing.integration.test.ts` (from PR 1315). It is a race in `lib/solution-executor.ts`, older than this change: a step reads its inputs after a database check, so an instant stub in the same parallel group can finish first. The fix belongs there, not in the test.
+- `archive/receipts/2026-12-24-test-run-do-bundles-before-review-2.json`: the same new tests on the code of the second review: 5 of 60 fail.
+- `archive/receipts/2026-12-24-test-run-do-bundles-planted-breaks-2.json`: 7 planted breaks in the changes after the second review, each caught.
 - `archive/receipts/2026-12-24-test-run-do-bundles-after-review.json`: the same tests after the first review.
 - `archive/receipts/2026-12-24-test-run-do-bundles-on-base.json`: the first version of the new tests on the base branch's source. Those that pass check behaviour that must not change.
 - `archive/receipts/2026-12-24-test-run-do-bundles-on-reviewed-code.json`: the tests as they are now on the source of the first review (627534a3).
