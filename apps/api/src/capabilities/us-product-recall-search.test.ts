@@ -422,6 +422,12 @@ describe("searching the real register", () => {
     expect(listed.description.startsWith(example.recalls[0].description.replace(/\.$/, ""))).toBe(true);
     expect({ ...out, recalls: [{ ...listed, description: example.recalls[0].description }] }).toEqual(example);
   });
+
+  it("the manifest calls guaranteed what every answer has, and common what only a company search adds", async () => {
+    const manifest = yaml.load(readFileSync(new URL("../../../../manifests/us-product-recall-search.yaml", import.meta.url), "utf8")) as Row;
+    const keyword = Object.keys(await run({ query: "hoverboard" })), company = Object.keys(await run({ manufacturer: "Peloton" }));
+    expect(manifest.output_field_reliability).toEqual(Object.fromEntries(company.map((key) => [key, keyword.includes(key) ? "guaranteed" : "common"])));
+  });
 });
 
 describe("reading a name", () => {
