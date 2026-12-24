@@ -16,4 +16,4 @@ Intent: give each account 300 free calls a month, shared by all free tools, then
 
 **Known and small:** a process that dies mid-call leaves its free call taken. It comes back the next time the allowance looks full, once the call is 15 minutes old, so only calls cut off in the last 15 minutes can be missing. The answer to a retry with the same `Idempotency-Key` is the recorded one and has no `free_calls`.
 
-Receipts: `archive/receipts/2026-12-24-test-run-free-calls-per-account-fail-before.json` (old routes) and `archive/receipts/2026-12-24-test-run-free-calls-per-account-pass-after.json`.
+Receipts: `archive/receipts/2026-12-24-test-run-free-calls-per-account-fail-before.json` (old routes) and `archive/receipts/2026-12-24-test-run-free-calls-per-account-pass-after.json`; for the answer after a charge and the month boundary, `archive/receipts/2026-12-24-test-run-free-calls-answer-after-charge-{fail-before,pass-after}.json`.
