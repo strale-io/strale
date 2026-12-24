@@ -17,8 +17,8 @@ import { MAX_FETCHED_API_RESPONSE_BYTES, readJsonWithLimit, ResourceLimitError }
  * packages nobody had checked. A registry lookup that fails (429, 5xx,
  * network, timeout, unparseable) marks that dependency `unavailable: true`,
  * names the registry in `unavailable_sources`, and still sends the declared
- * version to OSV when there is one. An unpinned PyPI requirement is checked at
- * the latest registry version. Dependencies that cannot reach OSV are marked
+ * version to OSV when there is one. A PyPI requirement without an exact pin is
+ * checked at the latest registry version. Dependencies that cannot reach OSV are marked
  * unchecked; when none can be checked the call refuses or throws, unbilled.
  */
 
@@ -163,11 +163,16 @@ async function batchCveCheck(
   for (let i = 0; i < queryable.length; i++) {
     const vulns = (answers[i]?.vulns ?? []).map((v) => details.get(v.id) ?? { id: v.id });
     if (vulns.length > 0) {
-      results.set(queryable[i].name, vulns);
+      results.set(versionKey(queryable[i].name, queryable[i].version), vulns);
     }
   }
 
   return { vulnerabilities: results, detailsUnavailable };
+}
+
+/** Advisories are kept per name and version: one file can declare a package twice. */
+function versionKey(name: string, version: string | null): string {
+  return `${name}@${version}`;
 }
 
 /** A dependency whose registry lookup produced no answer (not a 404). */
@@ -286,7 +291,7 @@ async function auditNpm(packageJsonStr: string) {
 
   // Merge CVE results
   const dependencies = registryResults.map((r) => {
-    const vulns = cveResult.vulnerabilities.get(r.name) ?? [];
+    const vulns = cveResult.vulnerabilities.get(versionKey(r.name, r.current_version)) ?? [];
     const checked = osvQueries.some((q) => q.name === r.name && isQueryable(q));
     const malicious = vulns.some((v) => v.id.startsWith("MAL-"));
     return {
@@ -346,21 +351,65 @@ async function auditNpm(packageJsonStr: string) {
 
 // ─── PyPI audit ─────────────────────────────────────────────────────────────
 
-async function auditPypi(requirementsStr: string) {
-  const lines = requirementsStr
-    .split("\n")
-    .map((l) => l.trim())
-    .filter((l) => l && !l.startsWith("#") && !l.startsWith("-"));
+/** The requirement lines of a requirements.txt: continuations joined, comments and options dropped. */
+function requirementLines(text: string): string[] {
+  const lines: string[] = [];
+  let pending = "";
+  for (const raw of text.split("\n")) {
+    const line = raw.replace(/\r$/, "");
+    if (line.endsWith("\\") && !line.trimStart().startsWith("#")) {
+      pending += line.slice(0, -1);
+      continue;
+    }
+    lines.push(pending + line);
+    pending = "";
+  }
+  lines.push(pending);
+  return lines
+    .map((l) => l.replace(/(^|\s)#.*$/, "").replace(/\s--.*$/, "").trim())
+    .filter((l) => l && !l.startsWith("-"));
+}
 
-  const deps = lines.slice(0, MAX_DEPENDENCIES).map((line) => {
-    const match = line.match(/^([a-zA-Z0-9_.-]+)\s*(?:[=<>!~]+\s*(.+))?/);
-    return { name: match?.[1] ?? line, version: match?.[2]?.trim() ?? null };
-  });
+interface Requirement {
+  name: string;
+  /** Set only by `==` or `===` without a wildcard. */
+  version: string | null;
+  /** What was declared when it does not fix one version. */
+  constraint?: string;
+  /** False for a URL or path line, which names no package to look up. */
+  named: boolean;
+}
+
+/** One requirement line, read as far as PEP 508 and PEP 440 need for name and exact version. */
+function parseRequirement(line: string): Requirement {
+  const match = line.split(";")[0].trim().match(/^([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*(.*)$/);
+  if (!match || (match[2] && !/^[=<>!~@(]/.test(match[2]))) {
+    // Credentials in a URL are not repeated in the answer.
+    return { name: line.replace(/\/\/[^/\s]*@/, "//"), version: null, named: false };
+  }
+  const [, name, rest] = match;
+  if (!rest) return { name, version: null, named: true };
+  if (rest.startsWith("@")) return { name, version: null, constraint: "@ direct URL", named: true };
+  const spec = rest.replace(/^\((.*)\)$/, "$1").trim();
+  for (const clause of spec.split(",")) {
+    const exact = clause.trim().match(/^===?\s*([A-Za-z0-9.+!_-]+)$/);
+    if (exact) return { name, version: exact[1], named: true };
+  }
+  return { name, version: null, constraint: spec, named: true };
+}
+
+async function auditPypi(requirementsStr: string) {
+  const lines = requirementLines(requirementsStr);
+
+  const deps = lines.slice(0, MAX_DEPENDENCIES).map(parseRequirement);
 
   const truncation = truncationFields(lines.length, deps.length);
 
   const registryResults = await Promise.all(
     deps.map(async (dep) => {
+      if (!dep.named) {
+        return { name: dep.name, current_version: null, checked_version: null, error: "not a package name and version; not checked" };
+      }
       try {
         const res = await fetch(`https://pypi.org/pypi/${dep.name}/json`, {
           signal: AbortSignal.timeout(8000),
@@ -401,11 +450,13 @@ async function auditPypi(requirementsStr: string) {
   requireCheckedDependency("PyPI", registryResults, osvQueries, "requirements_txt");
   const cveResult = await batchCveCheck(osvQueries);
 
-  const dependencies = registryResults.map((r) => {
-    const vulns = cveResult.vulnerabilities.get(r.name) ?? [];
-    const checked = osvQueries.some((q) => q.name === r.name && isQueryable(q));
+  const dependencies = registryResults.map((r, i) => {
+    const constraint = deps[i]?.constraint;
+    const vulns = cveResult.vulnerabilities.get(versionKey(r.name, r.checked_version)) ?? [];
+    const checked = osvQueries.some((q) => q.name === r.name && q.version === r.checked_version && isQueryable(q));
     return {
       ...r,
+      ...(constraint ? { declared_constraint: constraint } : {}),
       ...(checked ? {} : { checked: false }),
       vulnerabilities: vulns.map((v) => ({
         id: v.id,
