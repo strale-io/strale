@@ -79,7 +79,7 @@ describeDb("the account's hourly spend limit", () => {
     db.insert(transactions).values({ userId, capabilityId, status, input: {}, priceCents, transparencyMarker: "algorithmic", createdAt: new Date(Date.now() - minutesAgo * MINUTE) });
 
   /** Refused, told when to come back, and nothing charged, run or held against the tool. */
-  async function expectRefused(res: Response, code: string, waitMinutes: number | null) {
+  async function expectRefused(res: Response, code: string, waitMinutes: number | null, heldBefore = 0) {
     const rows = await db.select().from(transactions).where(eq(transactions.userId, userId));
     const body = await res.json() as { error_code: string; message: string; details: Record<string, any> };
     expect(res.status, JSON.stringify(body)).toBe(429);
@@ -98,7 +98,7 @@ describeDb("the account's hourly spend limit", () => {
     expect(rows.every((t) => t.transparencyMarker === "algorithmic" && t.error === null)).toBe(true); // only the seeded rows
     const [wallet] = await db.select().from(wallets).where(eq(wallets.id, walletId));
     expect(wallet.balanceCents).toBe(BALANCE);
-    expect(await db.select().from(walletReservations).where(eq(walletReservations.userId, userId))).toHaveLength(0);
+    expect(await db.select().from(walletReservations).where(eq(walletReservations.userId, userId))).toHaveLength(heldBefore);
     expect(await db.select().from(sourceHealth).where(eq(sourceHealth.capabilitySlug, slug))).toHaveLength(0);
     return { ...body, rows: rows.length };
   }
@@ -175,6 +175,21 @@ describeDb("the account's hourly spend limit", () => {
     const body = await expectRefused(await call(), "key_hourly_cap_exceeded", 15);
     expect(body.details).toMatchObject({ spent_cents: 40, limit_cents: 60 });
     expect(body.details.fix).toContain("PATCH /v1/api-keys/:id");
+  });
+
+  it("the wait allows for batch items that are held but not started", async () => {
+    // 70 spent and 30 held, 50 asked of 100: the 40 leaving in 10 minutes is
+    // enough only if the hold is forgotten; the 30 after it is needed too.
+    await spent(40, 50); await spent(30, 20);
+    await db.insert(walletReservations).values({ walletId, userId, amountCents: 30, mode: "hold", state: "reserved", deadlineAt: new Date(Date.now() + 10 * MINUTE) });
+    const body = await expectRefused(await batch(), "spend_cap_exceeded", 40, 1);
+    expect(body.details).toMatchObject({ spent_cents: 100, requested_cents: 50 });
+  });
+
+  it("names the lifetime cap when both caps block, because the hour passing would not help", async () => {
+    await db.update(apiKeys).set({ maxSpendPerHourCents: 60, maxSpendTotalCents: 50 }).where(eq(apiKeys.id, keyId));
+    await db.insert(walletTransactions).values({ walletId, amountCents: -40, type: "purchase", referenceId: randomUUID(), apiKeyId: keyId, createdAt: new Date(Date.now() - 45 * MINUTE) });
+    await expectRefused(await single(secondary), "key_total_cap_exceeded", null);
   });
 
   it("a key's lifetime cap never frees up, and says so", async () => {

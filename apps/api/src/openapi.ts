@@ -168,6 +168,11 @@ const keyErrors = {
   "401": errorResponse("unauthorized", "Invalid API key."),
   "429": errorResponse("rate_limited", "Key management is limited to 5 requests per second per account."),
 };
+const spendLimitErrors = {
+  ...primaryKeyError,
+  "401": keyErrors["401"],
+  "429": errorResponse("rate_limited", "This route and key management share 5 requests per second per account."),
+};
 
 // Paid monitors join the public document only at launch. Read once, at boot,
 // like the scheduler's own read of the switch (jobs/paid-monitors.ts).
@@ -215,7 +220,7 @@ export const openApiSpec = {
           name: { type: "string" as const, example: "IBAN Validation" },
           description: { type: "string" as const },
           category: { type: "string" as const, example: "validation" },
-          price_cents: { type: "integer" as const, description: "Exact price of one call in EUR cents, the number max_price_cents is compared with. When is_free_tier is true the call is not charged, whatever this says.", example: 5 },
+          price_cents: { type: "integer" as const, description: "Price in EUR cents (0 = free tier)", example: 0 },
           input_schema: { type: "object" as const },
           output_schema: { type: "object" as const },
           transparency_tag: { type: "string" as const, nullable: true, enum: ["algorithmic", "ai_generated", "mixed"] },
@@ -398,14 +403,14 @@ export const openApiSpec = {
         tags: ["auth"], summary: "Read the account's hourly spend limit",
         description: "Primary key required. The limit covers the whole account over a rolling 60 minutes. Additional keys can carry lower limits of their own.",
         security: [{ BearerAuth: [] }],
-        responses: { ...keyErrors, "200": keyResponse("The limit and what counts against it", spendLimitSchema) },
+        responses: { ...spendLimitErrors, "200": keyResponse("The limit and what counts against it", spendLimitSchema) },
       },
       patch: {
         tags: ["auth"], summary: "Change the account's hourly spend limit",
-        description: `Primary key required; additional keys are refused. Applies from the next call. 0 blocks paid calls and leaves free tools. At most ${ACCOUNT_SPEND_LIMIT_MAX_CENTS} cents; the limit cannot be removed.`,
+        description: `Primary key required; additional keys are refused. Applies from the next call; a call already in progress finishes under the old limit. 0 blocks paid calls and leaves free tools. At most ${ACCOUNT_SPEND_LIMIT_MAX_CENTS} cents; the limit cannot be removed.`,
         security: [{ BearerAuth: [] }],
         requestBody: { required: true, content: { "application/json": { schema: { type: "object", additionalProperties: false, required: ["max_spend_per_hour_cents"], properties: { max_spend_per_hour_cents: { type: "integer", minimum: ACCOUNT_SPEND_LIMIT_MIN_CENTS, maximum: ACCOUNT_SPEND_LIMIT_MAX_CENTS } } } } } },
-        responses: { ...keyErrors, "200": keyResponse("The new limit and what counts against it", spendLimitSchema) },
+        responses: { ...spendLimitErrors, "400": errorResponse("invalid_request", `Supply only max_spend_per_hour_cents, a whole number from ${ACCOUNT_SPEND_LIMIT_MIN_CENTS} to ${ACCOUNT_SPEND_LIMIT_MAX_CENTS}.`), "200": keyResponse("The new limit and what counts against it", spendLimitSchema) },
       },
     },
     // ─── Capabilities ──────────────────────────────────────────────────

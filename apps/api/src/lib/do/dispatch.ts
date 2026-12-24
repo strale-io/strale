@@ -3,7 +3,6 @@ import { type Context } from "hono";
 import { getDb } from "../../db/index.js";
 import { LOW_BALANCE_CEILING_CENTS, daysLeftAtRecentRate, shouldSendLowBalance } from "../low-balance.js";
 import { transactions, users, wallets } from "../../db/schema.js";
-import { accountCapError, limitRefusal } from "../account-spend-limit.js";
 import { keyCapError } from "../api-keys.js";
 import { getShareableUrl } from "../audit-token.js";
 import { noteUnknownCost, setCostDeadline } from "../call-cost.js";
@@ -45,6 +44,7 @@ import { buildFailureAudit, buildFullAudit, getTransparencyMarker } from "./audi
 import { replaySyncRequest, spendCapWouldExceed } from "./idempotency.js";
 import type { CapabilityInfo } from "./types.js";
 import { buildUpgradeBlock, getUpgradePrices } from "./upgrade.js";
+import { accountCapError, limitRefusal } from "../account-spend-limit.js";
 
 // F-0-009 Stage 2: integrity hashing moved to jobs/integrity-hash-retry.ts.
 

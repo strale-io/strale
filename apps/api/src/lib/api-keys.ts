@@ -98,9 +98,11 @@ export async function keyCapError(
   const [key] = await tx.select().from(apiKeys).where(and(eq(apiKeys.id, keyId), eq(apiKeys.userId, userId)));
   if (!key || key.revokedAt) return apiError("unauthorized", "Invalid API key.");
   const [usage] = await keySpending(tx, userId, keyId);
+  // Lifetime first: when both block, waiting for the hour would only lead to
+  // the lifetime refusal.
   for (const [period, limit, spent] of [
-    ["hourly", key.maxSpendPerHourCents, usage.spent_hour_cents],
     ["total", key.maxSpendTotalCents, usage.spent_total_cents],
+    ["hourly", key.maxSpendPerHourCents, usage.spent_hour_cents],
   ] as const) {
     if (limit !== null && spent + requestedCents > limit) {
       return apiError(period === "hourly" ? "key_hourly_cap_exceeded" : "key_total_cap_exceeded",

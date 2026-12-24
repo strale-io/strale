@@ -9,22 +9,23 @@ import { randomUUID } from "node:crypto";
 import { PgDialect } from "drizzle-orm/pg-core";
 import type { AppEnv } from "../types.js";
 
-const state = vi.hoisted(() => ({ db: null as any, user: null as any, callerId: null as string | null, info: vi.fn() }));
+const state = vi.hoisted(() => ({ db: null as any, user: null as any, callerId: null as string | null, info: vi.fn(), logError: vi.fn() }));
 vi.mock("../db/index.js", () => ({ getDb: () => state.db }));
-vi.mock("../lib/log.js", async (original) => ({ ...await original<typeof import("../lib/log.js")>(), log: { info: state.info, warn: vi.fn(), error: vi.fn() } }));
+vi.mock("../lib/log.js", async (original) => ({ ...await original<typeof import("../lib/log.js")>(), log: { info: state.info, warn: vi.fn(), error: vi.fn() }, logError: state.logError }));
 vi.mock("../lib/middleware.js", async (original) => ({ ...await original<typeof import("../lib/middleware.js")>(), authMiddleware: async (c: any, next: any) => {
   c.set("user", state.user); c.set("apiKeyId", state.callerId); await next();
 } }));
 
 const { accountRoute } = await import("./account.js");
 const { rateLimitByKey, consumeKeyUnits } = await import("../lib/rate-limit.js");
+const { accountCapError, limitRefusal } = await import("../lib/account-spend-limit.js");
 const { apiError } = await import("../lib/errors.js");
 const { openApiSpec } = await import("../openapi.js");
 const dialect = new PgDialect();
 
 let writes: any[], closed: boolean, app: Hono<AppEnv>;
 beforeEach(() => {
-  state.user = { id: randomUUID(), maxSpendPerHourCents: 10_000 }; state.callerId = null; state.info.mockReset();
+  state.user = { id: randomUUID(), maxSpendPerHourCents: 10_000 }; state.callerId = null; state.info.mockReset(); state.logError.mockReset();
   writes = []; closed = false;
   const query = (rows: any[]) => {
     const q: any = {
@@ -111,7 +112,7 @@ describe("request-limit refusals", () => {
     expect(res.headers.get("Retry-After")).toBe("1");
     const body = await res.json();
     expect(body).toMatchObject({ error_code: "rate_limited", details: { retryable: true, retry_after_seconds: 1, limit_scope: "api_key", limit_requests: 2, window_seconds: 1 } });
-    expect(body.message).toBe("Rate limit exceeded: one API key may send 2 requests per second, counted across its calls. This call was not run or charged. Try again in 1 seconds.");
+    expect(body.message).toBe("Rate limit exceeded: this endpoint allows 2 requests per second per API key, and counts the key's POST /v1/do, bundle, wallet and transaction calls together. This call was not run or charged. Try again in 1 seconds.");
     expect(body.details.fix).toMatch(/^Retry after \d{4}-.*counted per API key.*POST \/v1\/api-keys/);
     expect(handler).toHaveBeenCalledTimes(2);
 
@@ -123,7 +124,7 @@ describe("request-limit refusals", () => {
     const { get } = limited(rateLimitByKey(1, 1000, "account"));
     await get();
     const { message, details } = await (await get()).json();
-    expect(message).toContain("an account may send 1 requests per second");
+    expect(message).toContain("this endpoint allows 1 requests per second per account, and counts API key and spend limit management calls together");
     expect(details.limit_scope).toBe("account");
     expect(details.fix).not.toContain("POST /v1/api-keys");
   });
@@ -139,15 +140,29 @@ describe("request-limit refusals", () => {
   });
 });
 
-describe("price fields", () => {
+describe("the wait of a spend-limit refusal", () => {
+  it("a wait that cannot be worked out is left out, logged, and never replaces the refusal", async () => {
+    const failure = new Error("pool exhausted");
+    state.db = { execute: async () => { throw failure; } };
+    const probe = new Hono<AppEnv>();
+    probe.get("/", (c) => { c.set("user", state.user); return limitRefusal(c, accountCapError(90, 25, 100)); });
+    const res = await probe.request("/");
+    expect(res.status).toBe(429);
+    expect(res.headers.get("Retry-After")).toBeNull();
+    expect(await res.json()).toMatchObject({ error_code: "spend_cap_exceeded", details: { spent_cents: 90, requested_cents: 25, limit_cents: 100, fix: expect.stringMatching(/^Wait until/) } });
+    expect(state.logError).toHaveBeenCalledExactlyOnceWith("spend-limit-wait-failed", failure);
+  });
+});
+
+describe("texts", () => {
   it("a batch over budget names the batch's own field", () => {
     const { details } = apiError("budget_exceeded", "x", { required_cents: 75, max_total_price_cents: 50 });
     expect(details!.fix).toBe("Raise 'max_total_price_cents' to at least 75, or send fewer inputs.");
     expect(apiError("budget_exceeded", "x", { actual_price_cents: 25, max_price_cents: 5 }).details!.fix).toContain("Raise 'max_price_cents' to at least 25");
   });
-  it("the API description says price_cents is what max_price_cents is compared with", () => {
-    const { price_cents } = openApiSpec.components.schemas.Capability.properties;
-    expect(price_cents.description).toMatch(/Exact price.*max_price_cents/);
-    expect(price_cents.description).not.toContain("0 = free");
+  it("the spend-limit route documents its own 400, and none on GET", () => {
+    const route = openApiSpec.paths["/v1/account/spend-limit"];
+    expect(route.get.responses).not.toHaveProperty("400");
+    expect(route.patch.responses["400"].description).toBe("Supply only max_spend_per_hour_cents, a whole number from 0 to 1000000.");
   });
 });

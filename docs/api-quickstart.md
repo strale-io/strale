@@ -187,7 +187,7 @@ securely: it is shown once and never included in list/update/revoke responses.
   EUR cents from 0 through 2147483647. Labels are 1–64 characters after trimming; control characters are rejected, including before trimming.
 - `DELETE /v1/api-keys/{id}` revokes idempotently. Only the primary key can revoke additional keys. The primary key remains available or recoverable through email recovery.
 
-All four endpoints require the primary key as Bearer auth and share a 5 requests/second/account
+These endpoints and `/v1/account/spend-limit` (below) require the primary key as Bearer auth and share a 5 requests/second/account
 management limit. A revoked key gets exactly the same 401 body as an unknown key.
 The primary key and its account cap remain in place. Every additional-key paid
 capability or solution call must pass both the account cap and its own caps.
@@ -218,7 +218,8 @@ curl -X PATCH https://api.strale.io/v1/account/spend-limit \
 ```
 
 The limit is a whole number of EUR cents from 0 (blocks paid calls) through
-1000000, and applies from the next call. Additional keys cannot read or change it.
+1000000, and applies from the next call; a call already in progress finishes
+under the old limit. Additional keys cannot read or change it.
 
 Last-used timestamps update at most once a minute per key across replicas.
 Revocation/cap updates serialize with reservations on the wallet row lock; a

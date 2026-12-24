@@ -152,7 +152,7 @@ const toc = [
     <h3 class="t-subhead">Spend caps</h3>
     <ul class="doc-list t-body">
       <li><strong>Per call.</strong> <code>max_price_cents</code> is a ceiling on one call. A tool that costs more is refused with <code>budget_exceeded</code> before it runs.</li>
-      <li><strong>Per hour.</strong> Each account has an hourly spend limit, {formatEur(HOURLY_SPEND_CAP_CENTS)} by default. Calls past it are refused with <code>spend_cap_exceeded</code>. To read or change it, use <code>GET</code> or <code>PATCH /v1/account/spend-limit</code> with the account's primary key.</li>
+      <li><strong>Per hour.</strong> Each account has an hourly spend limit, {formatEur(HOURLY_SPEND_CAP_CENTS)} by default. Calls past it are refused with <code>spend_cap_exceeded</code>. To read or change it, use <code>GET</code> or <code>PATCH /v1/account/spend-limit</code> with the account's primary key. A change applies from the next call; a call already in progress finishes under the old limit.</li>
       <li><strong>Your balance.</strong> Calls are paid from a prepaid wallet. When it is empty, calls are refused with <code>insufficient_balance</code>.</li>
       <li><strong>Preview a price.</strong> Add <code>"dry_run": true</code> to see which tool would run and what it costs.</li>
     </ul>

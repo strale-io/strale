@@ -109,6 +109,11 @@ function setRateLimitHeaders(c: Context, result: RateCheckResult): void {
 
 // ─── Middleware factories ───────────────────────────────────────────────────────
 
+/** What shares one bucket. Each endpoint compares the shared count with its own number. */
+const sharedCount = {
+  key: "and counts the key's POST /v1/do, bundle, wallet and transaction calls together",
+  account: "and counts API key and spend limit management calls together",
+};
 const windowText = (windowMs: number) => (windowMs === 1000 ? "second" : `${windowMs / 1000} seconds`);
 
 /**
@@ -141,7 +146,7 @@ export function rateLimitByKey(maxRequests: number, windowMs: number, scope: "ke
 
     if (!result.allowed) {
       return c.json(
-        apiError("rate_limited", `Rate limit exceeded: ${scope === "account" ? "an account" : "one API key"} may send ${maxRequests} requests per ${windowText(windowMs)}, counted across its calls. This call was not run or charged. Try again in ${result.retryAfterSeconds} seconds.`, {
+        apiError("rate_limited", `Rate limit exceeded: this endpoint allows ${maxRequests} requests per ${windowText(windowMs)} per ${scope === "account" ? "account" : "API key"}, ${sharedCount[scope]}. This call was not run or charged. Try again in ${result.retryAfterSeconds} seconds.`, {
           fix: keyLimitFix(result.retryAfterSeconds, scope),
           retry_after_seconds: result.retryAfterSeconds,
           limit_scope: scope === "account" ? "account" : "api_key",
