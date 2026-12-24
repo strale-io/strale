@@ -430,6 +430,11 @@ const DEACTIVATED = new Map<string, string>([
     "paused 2026-12-23 (Petter, 2026-12-23, \"Pause the three crypto-data tools? - yes, see if we can find replacements\"): it reads stablecoin supply from DefiLlama's public API (stablecoins.llama.fi), whose terms (https://defillama.com/terms, clauses 7 and 8, read 2026-12-23) license the service, public API included, \"for personal, non-commercial purposes\" and do not allow reselling the data without permission. " +
       "The source's terms do not cover this use, a never item under DEC-20261023-A. Block 0189 records the reason in the database. Relist only once the source is replaced by one whose terms permit commercial use: remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
   ],
+  // Record: handoff/_general/from-code/2026-12-24-pause-shipping-cost-estimate.md.
+  [
+    "shipping-cost-estimate",
+    "paused 2026-12-24 until its prices have a source: the 36 base prices and the weight steps in the tool name no carrier price list, and none was found for them. Block 0201 records the reason in the database. Relist only once every price comes from a named carrier price list whose terms permit this use: remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
+  ],
   // ─── UK property vertical, parked 2026-04-28 ─────────────────────────────
   // Built on 2026-04-11 in a fast push to claim ground after a Reddit
   // competitor post (Journal 33f67c87...d9049b). Audit on 2026-04-21

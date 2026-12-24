@@ -456,15 +456,15 @@ datasets:
     symbol: BASE_RATES
     tools:
       - shipping-cost-estimate
-    active: true
+    active: false
     holds: Carrier zone base prices (PostNord, DHL, UPS) and zone membership
     source: '"published rate guides" (unnamed)'
     recheck_against: PostNord, DHL, UPS published price lists
-    trigger: Annually (carriers revise 1 Jan)
+    trigger: On reactivation
     as_of: null
     review_days: 90
     first_review_by: 2026-12-31
-    note: Invented-looking round prices; no named rate card
+    note: No carrier price list is named for any row. The tool is paused until its prices have a source (2026-12-24)
   - id: credit-score-band-scoring-systems
     harm: B
     file: apps/api/src/capabilities/credit-score-band.ts
