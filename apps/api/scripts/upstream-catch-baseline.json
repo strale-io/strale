@@ -453,19 +453,9 @@
     },
     {
       "file": "apps/api/src/capabilities/llm-output-validate.ts",
-      "count": 1,
-      "line": 18
-    },
-    {
-      "file": "apps/api/src/capabilities/llm-output-validate.ts",
       "fingerprint": "9720fa5561b6a7c9b4e171af5f9d071829e1ac2b215bfc0ab1adc5d4fd9dc660",
       "count": 1,
       "line": 48
-    },
-    {
-      "file": "apps/api/src/capabilities/llm-output-validate.ts",
-      "count": 1,
-      "line": 38
     },
     {
       "file": "apps/api/src/capabilities/llm-output-validate.ts",
