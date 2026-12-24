@@ -1,5 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
+import { CapabilityRefusalError, MAX_REFUSAL_CANDIDATES } from "../lib/capability-refusal.js";
 import { registerIdentifier } from "./lib/register-record.js";
 
 // GEMI Open Data API — Γενικό Εμπορικό Μητρώο (Greek Business Registry)
@@ -98,12 +99,38 @@ async function fetchByGemiNumber(arGemi: string): Promise<GemiCompany | null> {
   return data as GemiCompany;
 }
 
+/**
+ * One AFM can have several entries: the register marks each as a branch
+ * (`isBranch`) or the parent, and sorts by GEMI number. The company is the one
+ * entry that is not a branch, or the one of those that has not ended. If only
+ * branches are listed, the one that has not ended is the answer. Anything less
+ * clear is refused with the GEMI numbers to choose from. 200 is the most
+ * the register returns in one answer.
+ */
 async function searchByAfm(afm: string): Promise<GemiCompany | null> {
-  const data = await gemiFetch(`/companies?afm=${encodeURIComponent(afm)}&resultsSize=1`);
+  const data = await gemiFetch(`/companies?afm=${encodeURIComponent(afm)}&resultsSize=200`);
   if (!data || typeof data !== "object") return null;
   const results = (data as { searchResults?: GemiCompany[] }).searchResults;
   if (!Array.isArray(results) || results.length === 0) return null;
-  return results[0];
+  if (results.length === 1) return results[0];
+
+  const parents = results.filter((c) => !c.isBranch);
+  const pool = parents.length > 0 ? parents : results;
+  const current = pool.filter((c) => !["inactive", "dissolved"].includes(deriveStatus(c)));
+  const candidates = current.length > 0 ? current : pool;
+  if (candidates.length === 1) return candidates[0];
+  const listed = candidates.slice(0, MAX_REFUSAL_CANDIDATES).map((c) => ({
+    // Without its name: a sole proprietorship is often named after its owner.
+    name: `GEMI ${c.arGemi}`,
+    id: String(c.arGemi ?? ""),
+    id_field: "gemi_number",
+    match: "exact" as const,
+  }));
+  throw new CapabilityRefusalError(
+    `Ambiguous Greek tax number ${afm}: the register has ${candidates.length} entries under it and none is clearly the company itself: ` +
+      `${listed.map((c) => c.name).join("; ")}${candidates.length > listed.length ? `; and ${candidates.length - listed.length} more` : ""}.`,
+    { field: "gemi_number", fix: "Send 'gemi_number' for the entry you mean instead of 'afm'.", candidates: listed },
+  );
 }
 
 function pickCompanyName(company: GemiCompany): string | null {

@@ -3,6 +3,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 // pre-1993 Czechoslovakia. The checksum rules differ (cz-validation also
 // exports isValidIcoChecksum, which is Czech-specific and not used here).
 import { normalizeIco } from "../lib/cz-validation.js";
+import { CapabilityRefusalError, MAX_REFUSAL_CANDIDATES } from "../lib/capability-refusal.js";
 import { registerIdentifier } from "./lib/register-record.js";
 
 // Slovak Register of Legal Persons (Register právnických osôb / RPO)
@@ -11,6 +12,8 @@ import { registerIdentifier } from "./lib/register-record.js";
 // Free, no auth. Documented at https://susrrpo.docs.apiary.io/.
 // Unauthenticated access limited to 60 req/min/IP.
 const RPO_API = "https://api.statistics.sk/rpo/v1";
+/** The register's code for the commercial register. */
+const COMMERCIAL_REGISTER = "1";
 
 interface ValidityWindow {
   validFrom?: string;
@@ -53,6 +56,16 @@ interface RpoStatutoryBody extends ValidityWindow {
 
 interface RpoSearchResultEntry {
   id: number;
+  identifiers?: RpoIdentifier[];
+  fullNames?: RpoFullName[];
+  addresses?: RpoAddress[];
+  establishment?: string;
+  /** End of the registration; absent while the entry is open. */
+  termination?: string;
+  sourceRegister?: {
+    value?: { value?: string; code?: string };
+    registrationNumbers?: Array<ValidityWindow & { value?: string }>;
+  };
 }
 
 interface RpoSearchResponse {
@@ -121,18 +134,156 @@ async function fetchJson<T>(url: string): Promise<T> {
   if (!resp.ok) {
     throw new Error(`Slovak RPO returned HTTP ${resp.status}`);
   }
-  return (await resp.json()) as T;
+  return withoutFutureEnds((await resp.json()) as T);
 }
 
-async function findInternalId(ico: string): Promise<number> {
+/** An end date that has not come yet is left out, so that what is still in force reads as open. */
+function withoutFutureEnds<T>(answer: T): T {
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Bratislava" }).format(new Date());
+  return JSON.parse(JSON.stringify(answer), (key, value) =>
+    typeof value === "string" && ((key === "validTo" && value >= today) || (key === "termination" && value > today)) ? undefined : value,
+  ) as T;
+}
+
+const entryName = (entry: RpoSearchResultEntry) => pickCurrent(entry.fullNames)?.value ?? "";
+const entryNumber = (entry: RpoSearchResultEntry) => pickCurrent(entry.sourceRegister?.registrationNumbers)?.value ?? "";
+const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const LEGAL_FORM_RE = /(?: (?:a s|akciova spolocnost|(?:spol )?s r o|k s|v o s|s p|statny podnik))+$/;
+
+/** Entered and ended within a day: a technical entry the register keeps, not an organisation's registration. */
+function isPlaceholder({ establishment, termination }: RpoSearchResultEntry): boolean {
+  return !!establishment && !!termination && Date.parse(termination) - Date.parse(establishment) <= 86_400_000;
+}
+
+/**
+ * The entries whose number this is. An entry that held the number for a time
+ * and has another one now is somebody else. When nobody holds the number any
+ * more, it is that of the ended entry that had it to the end.
+ */
+function holdersOf(ico: string, results: RpoSearchResultEntry[]): RpoSearchResultEntry[] {
+  const isIco = (identifier: RpoIdentifier | undefined) => normalizeIco(String(identifier?.value)) === ico;
+  const entries = results.filter((e) => typeof e?.id === "number");
+  const current = entries.filter((e) => !e.identifiers?.length || e.identifiers.some((i) => isIco(i) && !i.validTo));
+  const holders = current.length > 0 ? current : entries.filter((e) => e.termination && isIco(pickCurrent(e.identifiers)));
+  const registrations = holders.filter((e) => !isPlaceholder(e));
+  return registrations.length > 0 ? registrations : holders;
+}
+
+const registerCode = (entry: RpoSearchResultEntry) => entry.sourceRegister?.value?.code ?? "";
+const isCommercial = (entry: RpoSearchResultEntry) => registerCode(entry) === COMMERCIAL_REGISTER;
+/** Section "Po" of the commercial register holds branches and public bodies alike. */
+const isPo = (entry: RpoSearchResultEntry) => isCommercial(entry) && /^Po\//i.test(entryNumber(entry));
+
+/**
+ * A branch is entered under its company's IČO, in the commercial register. In
+ * other registers the same words are part of an association's name. The search
+ * answer has no legal form, so a branch is known by its name. Two signs count
+ * only beside another entry: "OZ" without stops and "filiálka", when the name
+ * begins with the other one's; and section "Po", when an open company is in
+ * another section.
+ */
+function isBranch(entry: RpoSearchResultEntry, holders: RpoSearchResultEntry[]): boolean {
+  if (!isCommercial(entry)) return false;
+  const name = plain(entryName(entry));
+  if (/pobock|odsti?epn|organizacn\w* zlozk/.test(name) || /[ ,]o\. ?z(?:\.|$)/i.test(entryName(entry))) return true;
+  const others = holders.filter((other) => other !== entry);
+  if (/\bo ?z\b|filialk/.test(name)) {
+    const names = others.map((other) => plain(entryName(other)).replace(LEGAL_FORM_RE, ""));
+    if (names.some((other) => other && name.startsWith(`${other} `))) return true;
+  }
+  return isPo(entry) && others.some((e) => isCommercial(e) && !isPo(e) && !e.termination);
+}
+
+/**
+ * Registers whose entries are organisations only, by the code and name the
+ * register itself gives with each entry (its code list CL010112): foundations 4,
+ * non-profit organisations 6, civic associations 7, trade unions and employers 8,
+ * organisations with an international element 9, flat owners' associations 13,
+ * associations of legal persons 14, universities 15, bodies set up by law 18.
+ */
+const ORGANISATION_REGISTERS = new Set(["4", "6", "7", "8", "9", "13", "14", "15", "18"]);
+/** Sections of the commercial register for companies, cooperatives and state enterprises. "Firm" holds sole traders. */
+const COMPANY_SECTION_RE = /^(?:Sro|Sa|Sr|Dr|Pšn?)\//i;
+
+/**
+ * A refusal lists register entries, but names no private person. Section "Po"
+ * also holds branches of foreign sole traders, named after them.
+ */
+function listedName(entry: RpoSearchResultEntry): string {
+  if (isPo(entry)) return "a branch or public body";
+  const isOrganisation = isCommercial(entry) ? COMPANY_SECTION_RE.test(entryNumber(entry)) : ORGANISATION_REGISTERS.has(registerCode(entry));
+  return isOrganisation ? entryName(entry) || "no name" : "a private person";
+}
+
+function describeEntry(entry: RpoSearchResultEntry): string {
+  const dates = [entry.establishment && `from ${entry.establishment}`, entry.termination ? `ended ${entry.termination}` : "still open"];
+  return `${listedName(entry)} (${[entryNumber(entry), ...dates].filter(Boolean).join(", ")})`;
+}
+
+function entryRefusal(message: string, entries: RpoSearchResultEntry[]): CapabilityRefusalError {
+  const more = entries.length - MAX_REFUSAL_CANDIDATES;
+  const openFirst = [...entries].sort((a, b) => Number(!!a.termination) - Number(!!b.termination));
+  const listed = openFirst.slice(0, MAX_REFUSAL_CANDIDATES);
+  const candidates = listed
+    .filter(entryNumber)
+    .map((e) => ({ name: listedName(e), id: entryNumber(e), id_field: "registration_number", match: "exact" as const }));
+  return new CapabilityRefusalError(`${message}: ${listed.map(describeEntry).join("; ")}${more > 0 ? `; and ${more} more` : ""}.`, {
+    ...(candidates.length > 0
+      ? { field: "registration_number", fix: "Send 'registration_number' with the register number of the entry you mean, together with 'ico'." }
+      : { field: "ico", fix: "Send 'ico' of another company. These entries have no register number to choose them by." }),
+    candidates,
+  });
+}
+
+/**
+ * The register can hold several entries under one IČO: the company, its
+ * branches and closed predecessors, in no useful order. The company itself is
+ * the one open entry that is not a branch, or the only such entry if all have
+ * ended. Anything less clear is refused, because the first entry can be
+ * another body than the one asked for. The caller can then name the entry by
+ * its register number.
+ */
+function pickEntry(ico: string, registrationNumber: string, results: RpoSearchResultEntry[]): { entry: RpoSearchResultEntry; branch: boolean } {
+  const holders = holdersOf(ico, results);
+  if (holders.length === 0) {
+    const former = results.some((e) => e?.identifiers?.some((i) => normalizeIco(String(i?.value)) === ico));
+    throw new Error(
+      former
+        ? `IČO ${ico} was not found under any entry that still holds it: the Slovak register has it only as an earlier number.`
+        : `IČO ${ico} was not found in the Slovak register of legal persons.`,
+    );
+  }
+  const answer = (entry: RpoSearchResultEntry) => ({ entry, branch: isBranch(entry, holders) });
+
+  if (registrationNumber) {
+    const named = holders.filter((e) => entryNumber(e) && plain(entryNumber(e)) === plain(registrationNumber));
+    if (named.length === 1) return answer(named[0]);
+    if (named.length === 0) {
+      throw entryRefusal(`'registration_number' must be the register number of an entry under IČO ${ico}. The register has`, holders);
+    }
+  }
+
+  const companies = holders.filter((e) => !isBranch(e, holders));
+  const open = holders.filter((e) => !e.termination);
+  const openCompanies = open.filter((e) => companies.includes(e));
+  // An entry in section Po beside an ended company can be its branch or its successor.
+  const unclear = openCompanies.some(isPo) && companies.some((e) => isCommercial(e) && !isPo(e));
+  const candidates = openCompanies.length > 0 && !unclear ? openCompanies : open.length > 0 || companies.length === 0 ? holders : companies;
+  if (candidates.length === 1) return answer(candidates[0]);
+  // Every entry is a branch and one is open, such as the branch of a foreign company.
+  if (companies.length === 0 && open.length === 1) return answer(open[0]);
+
+  throw entryRefusal(
+    `Ambiguous Slovak IČO ${ico}: the register has ${candidates.length} entries under this number and none is clearly the company itself`,
+    candidates,
+  );
+}
+
+async function findEntry(ico: string, registrationNumber: string) {
   const data = await fetchJson<RpoSearchResponse>(
     `${RPO_API}/search?identifier=${encodeURIComponent(ico)}`,
   );
-  const hit = data.results?.[0];
-  if (!hit || typeof hit.id !== "number") {
-    throw new Error(`No Slovak entity found with IČO ${ico}.`);
-  }
-  return hit.id;
+  return pickEntry(ico, registrationNumber, data.results ?? []);
 }
 
 async function fetchEntity(id: number): Promise<RpoEntity> {
@@ -171,12 +322,15 @@ registerCapability("slovak-company-data", async (input: CapabilityInput) => {
     );
   }
 
-  const id = await findInternalId(ico);
+  const { entry, branch } = await findEntry(ico, String(input.registration_number ?? "").trim());
+  const id = entry.id;
   const entity = await fetchEntity(id);
   registerIdentifier(entity?.id, "The Slovak register of legal persons (RPO)");
 
-  const currentName = pickCurrent(entity.fullNames);
-  const currentAddress = pickCurrent(entity.addresses);
+  // The entity answer leaves out the last name and address of an ended entry;
+  // the search answer has them, with their end dates.
+  const currentName = pickCurrent(entity.fullNames) ?? pickCurrent(entry.fullNames);
+  const currentAddress = pickCurrent(entity.addresses) ?? pickCurrent(entry.addresses);
   const currentLegalForm = pickCurrent(entity.legalForms);
   const currentIdentifier = pickCurrent(entity.identifiers);
   const currentRegOffice = pickCurrent(entity.sourceRegister?.registrationOffices);
@@ -225,6 +379,7 @@ registerCapability("slovak-company-data", async (input: CapabilityInput) => {
       directors,
       last_updated: entity.dbModificationDate ?? null,
       jurisdiction: "SK",
+      is_branch: branch,
       // Evidence Tier 1 canonical aliases (DEC-20260518-A)
       legal_name: currentName?.value ?? null,
       primary_registration_id: currentRegNumber?.value ?? null,

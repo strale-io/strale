@@ -463,7 +463,7 @@ export function evaluateGates(
     return {
       capabilitySlug: step.capabilitySlug,
       field: gate.field,
-      observed: (step.output as Record<string, unknown>)[gate.field],
+      observed: gateField(step.output, gate),
       reason: gate.reason
         ?? `${step.capabilitySlug} reported ${gate.field}=${JSON.stringify(gate.equals)}; the remaining checks could not be performed.`,
     };
@@ -515,10 +515,14 @@ export function markSkippedByGate(
   }
 }
 
+/** What a gate reads. An output that is not a record, such as null or a list, has no fields. */
+function gateField(output: unknown, gate: GateCondition): unknown {
+  return output && typeof output === "object" && !Array.isArray(output) ? (output as Record<string, unknown>)[gate.field] : undefined;
+}
+
 /** Does this step's output trip its gate? A gate on null asks for a value: missing, null and blank text all trip it. */
 export function gateTrips(output: unknown, gate: GateCondition): boolean {
-  if (!output || typeof output !== "object" || Array.isArray(output)) return false;
-  const value = (output as Record<string, unknown>)[gate.field];
+  const value = gateField(output, gate);
   if (gate.equals === null) return value == null || (typeof value === "string" && value.trim() === "");
   return value === gate.equals;
 }
