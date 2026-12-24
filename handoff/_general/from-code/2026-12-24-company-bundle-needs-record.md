@@ -84,5 +84,6 @@ Receipts, all in `archive/receipts/2026-12-24-test-run-company-bundle-needs-reco
 - Every register tool with an empty answer: `registers-before.json` (94 of 184 fail), `registers.json` (184 pass).
 - Swedish numbers: `swedish-numbers-before.json` (7 of 32 fail), `swedish-numbers.json` (32 pass).
 - Block 0198 on the real schema: `block-0198-round-4.json` (4 pass).
+- With PR 1331: `with-1331-before.json` (the three sg definitions without their gate: 4 of 5 fail), `with-1331.json` (5 pass), `with-1331-routes.json` (the repaired bundles on both rails, 37 pass). On 49d3e5e3, 170 related test files and 30 with a database passed; `packages/zapier-strale` was left to CI.
 
 The others are from earlier versions of this branch.
