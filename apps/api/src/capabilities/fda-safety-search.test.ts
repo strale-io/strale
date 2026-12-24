@@ -154,6 +154,11 @@ describe("fda-safety-search", () => {
     ["Medtronic, Inc., Minneapolis, MN", "medtronic"],
     ["Merck KGaA, Darmstadt, Germany", "merck"],
     ["Becton Dickinson & Co. (BD)", "becton dickinson"],
+    ["DePuy Synthes, a division of Johnson & Johnson", "depuy synthes"],
+    ["Covidien LP (subsidiary of Medtronic)", "covidien"],
+    ["Arrow International, a Teleflex Company", "arrow international"],
+    ["Baxter (Gambro)", "baxter"],
+    ["Baxter (Gambro) Renal Care, Inc.", "baxter renal care"],
     ["Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy", "kalman health & wellness"],
     ["Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy", "essential wellness pharmacy"],
   ])("finds the firm typed as %s under %s", async (typed, onFile) => {
@@ -170,6 +175,11 @@ describe("fda-safety-search", () => {
     for (const [typed, tooWide] of [["food co", "food"], ["The Medicines Company", "medicines"], ["Medical Products Inc", "medical products"]]) {
       expect(await phrases(typed, "recalling_firm")).not.toContain(tooWide);
     }
+  });
+
+  it("does not count the owner's recalls, or a place in brackets, as answers about the firm", async () => {
+    expect(await phrases("DePuy Synthes, a division of Johnson & Johnson", "recalling_firm")).not.toContain("johnson & johnson");
+    expect(await phrases("Pfizer Inc. (New York)", "recalling_firm")).not.toContain("new york");
   });
 
   it("never searches for a legal form by itself", async () => {

@@ -75,6 +75,15 @@ const ALSO_KNOWN_AS = /[\s,(]+(?:d\.?\s?[/.]?b\.?[/.]?a\.?|doing business as|t\/
 /** A legal form with more behind it, such as an address: "Medtronic, Inc., Minneapolis, MN". */
 const FORM_THEN_MORE = /^(.*?[\s,]+(?:inc|incorporated|llc|l\.l\.c|ltd|limited|corp|corporation|gmbh|kgaa|plc|a\/s|s\.p\.a|s\.a)\.?)[\s,(]+[^\s,)].*$/i;
 
+/**
+ * Who owns the firm: "DePuy Synthes, a division of Johnson & Johnson". The
+ * firm is looked up without it. The owner is not looked up too, because all of
+ * its recalls would then be counted as answers about the firm.
+ */
+const OWNER = /[\s,(]+(?:(?:an?|the)\s+)?(?:wholly[ -]owned\s+)?(?:(?:division|subsidiary|brand|unit|member|affiliate)\s+of|owned by)\s.*$|,\s*an?\s.+\s(?:company|brand|business)[\s.)]*$/i;
+/** A second name, a place or a short form in brackets: "Baxter (Gambro)", "Karl Storz (Tuttlingen)". */
+const IN_BRACKETS = /\s*\([^()]*\)/g;
+
 /** What can stand before the name on file: "The Kroger Company", "Koninklijke Philips N.V.", "OOO ...". */
 const LEADING = /^(?:the|koninklijke|kabushiki kaisha|ooo|oao|zao|tov|pt|sarl|s\.a\.r\.l\.)\s+/i;
 /** One of these alone would match firms that have nothing else in common. */
@@ -82,7 +91,11 @@ const EVERYDAY = /^(?:the|foods?|drugs?|drinks?|beverages?|medicines?|pharma|pha
 
 /** The phrases for the firm field: the name without its legal form, what stands before it, or what follows. */
 export function firmPhrases(query: string): string[] {
-  const names = query.split(ALSO_KNOWN_AS).flatMap((n) => [n, FORM_THEN_MORE.exec(n)?.[1] ?? n]);
+  const names = query.split(ALSO_KNOWN_AS).flatMap((n) => {
+    const own = n.replace(OWNER, "").replace(IN_BRACKETS, "").trim();
+    // With neither, the name as typed is already searched, and its forms follow from it.
+    return [own, FORM_THEN_MORE.exec(own)?.[1] ?? own];
+  });
   return [...new Set(
     names
       .filter((n) => !onlyLegalForm(n))
