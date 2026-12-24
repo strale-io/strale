@@ -6,6 +6,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { getChain } from "../lib/data-provider.js";
 import { getDirectExecutor, type CapabilityInput } from "./index.js";
 import "./australian-company-data.js";
 import "./canadian-company-data.js";
@@ -17,6 +18,7 @@ import "./irish-company-data.js";
 import "./latvian-company-data.js";
 import "./lithuanian-company-data.js";
 import "./polish-company-data.js";
+import "./providers/swiss-company-data.js";
 import "./slovenian-company-data.js";
 import "./uk-companies-house-officers.js";
 import "./uk-company-data.js";
@@ -55,11 +57,11 @@ const TOOLS: Record<string, Tool> = {
   "irish-company-data": {
     field: "cro_number",
     reads: [["999999", "999999"], ["99999", "99999"], ["IE999999", "999999"], ["CRO 999999", "999999"], ["Example Ltd, no. 999999, Dublin", "999999"], ["999 999", "999999"]],
-    refuses: ["556703-7485", "DE129273398", "923609016", "9999997", "IE6388047V", "999999-1234", "FR14542051180", "+46701234567"],
+    refuses: ["556703-7485", "DE129273398", "923609016", "9999997", "IE6388047V", "999999-1234", "FR14542051180", "+46701234567", "RCS Luxembourg B 123456"],
   },
   "estonian-company-data": {
     field: "registry_code",
-    reads: [["99999994", "99999994"], ["EE99999994", "99999994"], ["Example OÜ (99999994), Tallinn", "99999994"], ["9999 9994", "99999994"]],
+    reads: [["99999994", "99999994"], ["EE99999994", "99999994"], ["Example OÜ (99999994), Tallinn", "99999994"], ["Example SE, registrikood 99999994", "99999994"], ["9999 9994", "99999994"]],
     refuses: ["EE100366327", "999999947", "99999992", "556703-7485", "FI01120389", "542051180"],
   },
   "finnish-company-data": {
@@ -89,13 +91,13 @@ const TOOLS: Record<string, Tool> = {
   },
   "french-company-data": {
     field: "siren",
-    reads: [["999999998", "999999998"], ["999 999 998", "999999998"], ["99999999800017", "999999998"], ["999 999 998 00017", "999999998"], ["FR40999999998", "999999998"], ["TVA FR 40 999999998, Paris", "999999998"], ["Example SA, SIREN 999 999 998, Paris", "999999998"]],
+    reads: [["999999998", "999999998"], ["999 999 998", "999999998"], ["99999999800017", "999999998"], ["999 999 998 00017", "999999998"], ["FR40999999998", "999999998"], ["TVA FR 40 999999998, Paris", "999999998"], ["Example SA, SIREN 999 999 998, Paris", "999999998"], ["RCS Paris B 999 999 998", "999999998"]],
     refuses: ["9999999981", "999999997", "5567037485", "DE129273398", "GB220430231", "53004085616"],
   },
   "lithuanian-company-data": {
     field: "company_code",
     reads: [["999999995", "999999995"], ["999 999 995", "999999995"], ["9999999", "9999999"], ["įmonės kodas 999999995, Vilnius", "999999995"]],
-    refuses: ["9999999951", "999999996", "LT100538411", "556703-7485", "LV40003032949"],
+    refuses: ["9999999951", "999999996", "LT100538411", "DK 24256790", "FR 542051180", "556703-7485", "LV40003032949"],
   },
   "australian-company-data": {
     field: "abn",
@@ -127,7 +129,8 @@ describe.each(["uk-company-data", "uk-companies-house-officers"])("%s", (slug) =
   it.each([
     ["09999999", "09999999"], ["9999999", "09999999"], ["999999", "00999999"], ["0999 9999", "09999999"], ["09 999 999", "09999999"], ["09 999999", "09999999"], ["GB09999999", "09999999"], ["GB9999999", "09999999"],
     ["SC999999", "SC999999"], ["sc999999", "SC999999"], ["SC 999999", "SC999999"], ["OE999999", "OE999999"], ["R0999999", "R0999999"], ["No. 09999999", "09999999"],
-    ["Example Ltd, company number 09999999, London", "09999999"], ["Example Ltd (SC999999), Glasgow", "SC999999"], ["Example Ltd 9999999", "09999999"],
+    ["Example Ltd, company number 09999999, London", "09999999"], ["Example Ltd (SC999999), Glasgow", "SC999999"], ["Example Ltd SC-999999, Glasgow", "SC999999"], ["Example Ltd, number: sc 999999", "SC999999"], ["Example Ltd (SC no. 999999)", "SC999999"],
+    ["SC 99 99 99", "SC999999"], ["S.C. 999999", "SC999999"], ["Example Society IP-99999R", "IP99999R"], ["EXAMPLE LTD COMPANY NO. 999999", "00999999"], ["Example Ltd, UK 09999999", "09999999"], ["Example Ltd 9999999", "09999999"],
   ])("reads %j", async (sent, number) => {
     const result = await ask(slug, { company_number: sent });
     expect(result.asked[0], result.message).toMatch(new RegExp(`/company/${number}(?![\\w-])`));
@@ -135,7 +138,8 @@ describe.each(["uk-company-data", "uk-companies-house-officers"])("%s", (slug) =
 
   it.each([
     "556703-7485", "556703 7485", "5567037485", "SE556703748501", "GB220430231", "GB 220 4302 31", "+44 20 7946 0958", "020 7946 0958", "2026-12-24", "24/12/2026",
-    "HRB 126158", "DE129273398", "0112038-9", "09999999-1", "099999994", "0999.9999", "0999-9999", "09-999-999", "09.999.999", "09-999999", "XX999999", "Example AB (556703-7485), Stockholm",
+    "HRB 126158", "DE129273398", "0112038-9", "09999999-1", "099999994", "0999.9999", "0999-9999", "09-999-999", "09.999.999", "09-999999", "XX999999", "SC 09999999", "Example SE 999999",
+    "DK 24256790", "Example ApS, DK-24256790, Aarhus", "KVK-nummer 33011433", "RCS Luxembourg B 123456", "ATU 33864707", "Example AB (556703-7485), Stockholm",
   ])("refuses %j before any call", async (sent) => {
     const result = await ask(slug, { company_number: sent });
     expect(result.asked).toEqual([]);
@@ -156,5 +160,22 @@ describe.each(["uk-company-data", "uk-companies-house-officers"])("%s", (slug) =
 
   it("reads an overseas company's UK number sent with its own country", async () => {
     expect((await ask(slug, { company_number: "FC999999", country_code: "US" })).asked[0]).toContain("/company/FC999999");
+  });
+});
+
+describe("swiss-company-data", () => {
+  const askSwiss = async (uid: string) => {
+    vi.stubEnv("ZEFIX_USERNAME", "synthetic");
+    vi.stubEnv("ZEFIX_PASSWORD", "synthetic");
+    await getChain("swiss-company-data")!.providers[0].fetch({ uid }).catch(() => null);
+    return asked;
+  };
+
+  it.each(["CHE-999.999.999", "CHE999999999", "Example AG, CHE-999.999.999 MWST, Basel"])("reads the UID in %j", async (uid) => {
+    expect((await askSwiss(uid))[0]).toMatch(/\/company\/uid\/CHE-?999\.?999\.?999$/);
+  });
+
+  it.each(["CHE-999.999.9991", "CHE-999.999.999-12"])("does not look up a UID cut out of %j", async (uid) => {
+    expect((await askSwiss(uid)).join()).not.toContain("/company/uid/");
   });
 });

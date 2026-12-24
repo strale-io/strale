@@ -14,7 +14,7 @@ const PRH_API = "https://avoindata.prh.fi/opendata-ytj-api/v3/companies";
 function findBusinessId(input: string): string | null {
   const digits = registerNumberFrom(
     input,
-    { lengths: [8], groups: ["7-1"], labels: ["FI", "VAT"], valid: REGISTER_CHECKS.finnish },
+    { lengths: [8], groups: ["7-1"], labels: ["FI", "VAT", "Y-tunnus"], valid: REGISTER_CHECKS.finnish },
     "business_id",
     "a Finnish Business ID (e.g. 0112038-9)",
   );

@@ -22,9 +22,10 @@ function findSiren(input: string): string | null {
   const vat = input.match(/(?<![\p{L}\d])FR[ .-]?[0-9A-Z]{2}[ .-]?(\d{3}[ .-]?\d{3}[ .-]?\d{3})(?![\p{L}\d]|[ .-]\d)/iu);
   const inVat = vat?.[1].replace(/\D/g, "");
   if (inVat && REGISTER_CHECKS.french(inVat)) return inVat;
+  // "RCS Paris B 999 999 998" is the older way to write a SIREN.
   const digits = registerNumberFrom(
     input,
-    { lengths: [9, 14], labels: ["SIREN", "SIRET", "FR"], groups: ["3-3-3", "3-3-3-5"], valid: REGISTER_CHECKS.french },
+    { lengths: [9, 14], labels: ["SIREN", "SIRET", "FR", "B"], groups: ["3-3-3", "3-3-3-5"], valid: REGISTER_CHECKS.french },
     "siren",
     "a 9-digit SIREN or 14-digit SIRET",
   );

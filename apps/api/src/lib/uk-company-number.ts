@@ -24,18 +24,26 @@ export const UK_NUMBER_PREFIXES = [
 ] as const;
 
 /** Prefixes that are also a legal form or a word: "Example SE 123456" does not say which is meant. */
-const PREFIXES_THAT_ARE_WORDS = new Set(["SE", "SA", "LP", "NO", "NV"]);
+const PREFIXES_THAT_ARE_WORDS = new Set(["SE", "SA", "LP", "NO", "NR", "NV"]);
+/** Words in some language when they are not in capitals. */
+const WORDS_IN_SMALL_LETTERS = new Set(["CE", "EN", "ES", "NA", "SI", "SO"]);
+const isAlsoAWord = (prefix: string) =>
+  PREFIXES_THAT_ARE_WORDS.has(prefix.toUpperCase()) ||
+  (prefix !== prefix.toUpperCase() && WORDS_IN_SMALL_LETTERS.has(prefix.toUpperCase()));
 
 const P = UK_NUMBER_PREFIXES.join("|");
 /** Older registered societies end in a letter instead of a sixth digit, e.g. "IP12345R". */
 const TAIL = "\\d{6}|\\d{5}[A-Z]";
-const WHOLE_PREFIXED_RE = new RegExp(`^(${P})([ .-]?)(${TAIL}|\\d{3} \\d{3})$`, "i");
+const WHOLE_PREFIXED_RE = new RegExp(`^(${P})([ .:#/_-]{0,3})(\\d(?:[ .-]?\\d){4}[ .-]?[\\dA-Z])$`, "i");
 const GLUED_IN_TEXT_RE = new RegExp(`(?<![\\p{L}\\d])(?:${P})(?:${TAIL})(?![\\p{L}\\d]|[ .\\-/]\\d)`, "iu");
-const SPACED_IN_TEXT_RE = new RegExp(`(?<![\\p{L}\\d])(${P}) (${TAIL})(?![\\p{L}\\d]|[ .\\-/]\\d)`, "u");
-const SPACED_PREFIX_BEFORE_RE = new RegExp(`(?<![\\p{L}\\d])(${P}) $`, "u");
+/** What can stand between a prefix and its digits: "SC-123456", "SC: 123456", "SC no. 123456". */
+const JOIN = "[ .:#/-]{1,3}(?:(?:no|nr|number)[ .:#]{1,2})?";
+const SPACED_IN_TEXT_RE = new RegExp(`(?<![\\p{L}\\d])(${P})${JOIN}(${TAIL})(?![\\p{L}\\d]|[ .\\-/]\\d)`, "giu");
+const SPACED_PREFIX_BEFORE_RE = new RegExp(`(?<![\\p{L}\\d])(${P})${JOIN}$`, "iu");
 
 /** Written against a number without being part of it: "GB00445790". */
 const GLUED_LABEL_RE = /^(?:GB|UK|CRN|COH|NUMBER)$/i;
+const OWN_CODES = ["GB", "UK"];
 /** With six digits these are prefixes, so only a full number says that they are a word here. */
 const GLUED_BEFORE_EIGHT_RE = /^(?:NO|NR)$/i;
 /**
@@ -48,12 +56,12 @@ const GLUED_BEFORE_EIGHT_RE = /^(?:NO|NR)$/i;
 const SPACED_SHAPES = new Set(["4-4", "2-3-3", "2-6"]);
 
 export function readUkCompanyNumber(value: string): NumberReading {
-  const text = normaliseSeparators(value);
+  const text = normaliseSeparators(value).replace(/^([A-Z])\.([A-Z])\.(?= ?\d)/i, "$1$2");
 
   const whole = text.match(WHOLE_PREFIXED_RE);
   // "No. 445790" and "No 445790" say "number"; "NO445790" carries the prefix.
-  const isTheWordNo = whole?.[1].toUpperCase() === "NO" && whole[2] !== "" && (whole[1] !== "NO" || whole[2] === ".");
-  if (whole && !isTheWordNo) return { kind: "number", value: `${whole[1]}${whole[3].replace(/ /g, "")}`.toUpperCase() };
+  const isTheWordNo = whole?.[1].toUpperCase() === "NO" && whole[2] !== "" && (whole[1] !== "NO" || /[.:#]/.test(whole[2]));
+  if (whole && !isTheWordNo) return { kind: "number", value: `${whole[1]}${whole[3].replace(/[ .-]/g, "")}`.toUpperCase() };
 
   if (/^\d+(?:[\s.\-/]+\d+)*$/.test(text)) {
     const digits = text.replace(/\D/g, "");
@@ -71,21 +79,19 @@ export function readUkCompanyNumber(value: string): NumberReading {
 
   const glued = text.match(GLUED_IN_TEXT_RE);
   if (glued) return { kind: "number", value: glued[0].toUpperCase() };
-  const spacedPrefix = text.match(SPACED_IN_TEXT_RE);
-  if (spacedPrefix && !PREFIXES_THAT_ARE_WORDS.has(spacedPrefix[1])) {
-    return { kind: "number", value: `${spacedPrefix[1]}${spacedPrefix[2]}` };
-  }
+  const spacedPrefix = [...text.matchAll(SPACED_IN_TEXT_RE)].find((m) => !isAlsoAWord(m[1]));
+  if (spacedPrefix) return { kind: "number", value: `${spacedPrefix[1]}${spacedPrefix[2]}`.toUpperCase() };
 
   let short: string | null = null;
   let notOurs: string | null = null;
   for (const c of digitClusters(text)) {
     if (c.isAmount || c.longestRun < 6) continue;
     const word = c.before.match(SPACED_PREFIX_BEFORE_RE)?.[1];
-    const prefix = word === "NO" ? undefined : word; // "COMPANY NO 445790"
-    const unclearPrefix =
-      prefix !== undefined && !(PREFIXES_THAT_ARE_WORDS.has(prefix) && c.digits.length === 8);
+    // "COMPANY NO 445790" and "Firma Nr. 445790" say "number".
+    const prefix = word && (/^no$/i.test(word) || /^[Nn]r$/.test(word)) ? undefined : word;
+    const unclearPrefix = prefix !== undefined && !(isAlsoAWord(prefix) && c.digits.length === 8);
     const standsAlone =
-      !c.shape.includes("-") && !c.gluedAfter && !unclearPrefix && !hasOtherLabel(c.before) &&
+      !c.shape.includes("-") && !c.gluedAfter && !unclearPrefix && !hasOtherLabel(c.before, OWN_CODES) &&
       (c.gluedBefore === "" || GLUED_LABEL_RE.test(c.gluedBefore) ||
         (c.digits.length === 8 && GLUED_BEFORE_EIGHT_RE.test(c.gluedBefore)));
     // A number written in full wins over one that needs leading zeros.

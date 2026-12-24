@@ -78,14 +78,28 @@ export function hasOtherNumberShape(value: string): boolean {
 
 /** Words that say the number after them belongs to another register, or is no register number. */
 const OTHER_NUMBER_LABELS = [
-  "HRB", "HRA", "GnR", "CVR", "KVK", "SIREN", "SIRET", "CRO", "CHE", "FN", "IČO", "ICO", "KRS", "NIP", "REGON",
-  "CIN", "UEN", "ACN", "ABN", "EIN", "CIK", "CNPJ", "OIB", "CUI", "VAT", "DUNS", "EORI",
+  "HRB", "HRA", "GnR", "CVR", "KVK", "SIREN", "SIRET", "CRO", "CHE", "FN", "IČO", "ICO", "IČ", "KRS", "NIP", "REGON",
+  "CIN", "UEN", "ACN", "ABN", "EIN", "CIK", "CNPJ", "OIB", "CUI", "PIB", "VAT", "DUNS", "EORI",
+  "registrikood", "Y-tunnus", "org\\.? ?nr", "organisasjonsnummer", "organisationsnummer",
   "tel", "telephone", "phone", "mobile", "fax",
 ];
+/**
+ * Country codes, as in "DK 24256790", and the Luxembourg "B 123456". Capitals
+ * only. Without SE, NO, IN, IT and US, which are also a legal form or a word.
+ */
+const OTHER_COUNTRY_CODES = [
+  "AT", "ATU", "BE", "BG", "CH", "CY", "CZ", "DE", "DK", "EE", "EL", "ES", "FI", "FR", "GB", "GR", "HR", "HU", "IE",
+  "LT", "LU", "LV", "MT", "NL", "PL", "PT", "RO", "SI", "SK", "UK", "XI", "B",
+];
 
+/** `own`: the labels and codes that this register's numbers do carry. */
 export function hasOtherLabel(before: string, own: readonly string[] = []): boolean {
-  const labels = OTHER_NUMBER_LABELS.filter((l) => !own.some((o) => o.toLowerCase() === l.toLowerCase()));
-  return new RegExp(`(?<![\\p{L}\\d])(?:${labels.join("|")})[ .:#-]*(?:(?:no|nr|number)[ .:#-]*)?$`, "iu").test(before);
+  const others = (list: readonly string[]) => list.filter((l) => !own.some((o) => o.toLowerCase() === l.toLowerCase())).join("|");
+  const end = "[ .:#-]*(?:(?:no|nr|number|nummer)[ .:#-]*)?$";
+  return (
+    new RegExp(`(?<![\\p{L}\\d])(?:${others(OTHER_NUMBER_LABELS)})${end}`, "iu").test(before) ||
+    new RegExp(`(?<![\\p{L}\\d])(?:${others(OTHER_COUNTRY_CODES)})[ .:#-]*$`, "u").test(before)
+  );
 }
 
 export interface RegisterNumberSpec {
