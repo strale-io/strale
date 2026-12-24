@@ -166,15 +166,17 @@ it("auxiliary grace expires one interval plus five minutes after the persistent 
   expect(jobFreshness(new Map(), now, 10000, epoch, new Set(["retention"])).find((j) => j.id === "retention")?.ok).toBe(false);
 });
 
-it("grants boot grace only to the five memory timers and stops after a success", async () => {
+it("grants boot grace only to the memory timers and stops after a success", async () => {
   const { MEMORY_FIRST_TICK } = await import("../lib/job-heartbeats.js");
+  // Later than three intervals of the slowest of them, so that a success at 0 is stale.
+  const now = 10_000_000;
   for (const [id, delay] of Object.entries(MEMORY_FIRST_TICK)) {
     const limit = JOB_INTERVALS[id] * 3 + delay;
-    expect(jobFreshness(new Map(), 1000000, limit - 0.01).find((j) => j.id === id)?.ok).toBe(true);
-    expect(jobFreshness(new Map(), 1000000, limit).find((j) => j.id === id)?.ok).toBe(false);
-    expect(jobFreshness(new Map([[id, 0]]), 1000000, 0).find((j) => j.id === id)?.ok).toBe(false);
+    expect(jobFreshness(new Map(), now, limit - 0.01).find((j) => j.id === id)?.ok).toBe(true);
+    expect(jobFreshness(new Map(), now, limit).find((j) => j.id === id)?.ok).toBe(false);
+    expect(jobFreshness(new Map([[id, 0]]), now, 0).find((j) => j.id === id)?.ok).toBe(false);
   }
-  expect(jobFreshness(new Map(), 1000000, 0).find((j) => j.id === "quality-floor")?.ok).toBe(false);
+  expect(jobFreshness(new Map(), now, 0).find((j) => j.id === "quality-floor")?.ok).toBe(false);
 });
 
 it("caches results and failures for 30 seconds, coalesces reads, and limits IPs", async () => {

@@ -2796,3 +2796,33 @@ vendors:
         note: "Geoapify's written reply of 2026-12-22 allows per-call resale to paying customers, on the Free plan within its limits, with the Geoapify and OpenStreetMap attribution on every answer. Petter accepted it on 2026-12-22 by setting GEOAPIFY_API_KEY (DQ-49)."
     authorization:
       status: unknown
+  - id: contracts-finder
+    name: "Contracts Finder (UK government)"
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2026-12-23
+        decision: unknown
+        reason: "Source of open UK tender notices for uk-tender-search, read about every half hour while the tool is active and shared between callers for an hour at most, without a key or account. The tool is not onboarded; this becomes active once it is."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: "Open Government Licence v3.0 with attribution. Permission is needed before users are charged to follow a link to its pages, so answers carry references and no link."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: "Commercial reuse is permitted with the credit line. Descriptions, which can hold contact details, are never returned."
+    authorization:
+      status: unknown

@@ -24,3 +24,6 @@ tools:
     needs: [strale-capabilities]
   - slug: secure-random
     needs: [strale-capabilities]
+  # Held until the founder answers its personal-data classification.
+  - slug: uk-tender-search
+    needs: [strale-capabilities]
