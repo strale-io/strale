@@ -61,8 +61,22 @@ describe("readPageText", () => {
     expect(text("می‌خواهم 👩‍💻")).toBe("می‌خواهم 👩‍💻"); // joiners that change what is shown stay
   });
 
+  it("decodes character references as a browser does, wherever they stand", () => {
+    expect(text("<p>&lt;b&gt; &AMP;amp; &copy2 &notit; &notin; &#65;b &#x41g &#128; &#0; &#xD800; &#x110000; & &; &# &#x &a &unknown; &CounterClockwiseContourIntegral;x R&D</p>"))
+      .toBe("<b> &amp; ©2 ¬it; ∉ Ab Ag € \uFFFD \uFFFD \uFFFD & &; &# &#x &a &unknown; ∳x R&D");
+  });
+
+  it.each([
+    ["news", '<script type="application/ld+json">{"@type":"NewsArticle"}</script>'], ["news", '<div typeof="NewsArticle">'], ["news", '<meta name="news_keywords" content="x">'], ["profile", '<meta property="og:type" content="profile">'],
+    ["paywall", '<meta itemprop="isAccessibleForFree" content="false">'], ["optOut", '<meta name="robots" content="noai">'], ["optOut", '<meta name="tdm-reservation" content="1">'],
+  ] as const)("stops at a mark for %s in a long page, and reads a short one to the end", (mark, html) => {
+    const words = "word ".repeat(20);
+    expect(readPageText(`${html}<p>${words}`)).toMatchObject({ [mark]: true, text: words.trim() });
+    expect(readPageText(`${html}<p>${"word ".repeat(20_001)}`)).toMatchObject({ [mark]: true, text: "" });
+  });
+
   it("does not take a word in the text for a mark", () => {
-    const page = readPageText('<p>"NewsArticle" and "isAccessibleForFree": false and nosnippet</p><script>x = {"@type":"NewsArticle"}</script><script type="application/ld+json">{"@type":"Article","author":{"@type":"Person"}}</script>');
+    const page = readPageText('<p>"NewsArticle" and "isAccessibleForFree": false and nosnippet</p><b typeof="NewsArticleList sioc:Item">x</b><script>x = {"@type":"NewsArticle"}</script><script type="application/ld+json">{"@type":"Article","author":{"@type":"Person"}}</script>');
     expect(page).toMatchObject({ news: false, profile: false, paywall: false, optOut: false, password: false });
   });
 
@@ -88,6 +102,9 @@ describe("skipReason", () => {
     "https://en.wikipedia.org/wiki/HTTP", "https://www.rfc-editor.org/rfc/rfc9110.html", "https://www.iana.org/help/example-domains",
     "https://docs.python.org/3/library/time.html", "https://newsletter.example.com/archive", "https://www.example.com/blog/2026/12/post",
     "https://time.is/", "https://archive.org/details/x", "https://notnorthdata.com/x", "https://find-and-update.company-information.service.gov.uk/company/1", "https://docs.aws.amazon.com/x", "https://notcnn.com.example/x", "https://example.com/newsroom-software", "https://example.com/blog/log-in-with-a-key",
+    // Other companies, whose names are the names of listed sites or begin with them.
+    "https://www.newyorker.de/x", "https://www.dnb.no/x", "https://www.kompass.de/x", "https://people.co.uk/x", "https://www.pinterestingthings.com/x", "https://forbes.github.io/x",
+    "https://www.google.com/amphtml-guide", "https://192.0.2.1/x",
   ])("opens %s", (url) => { expect(skipReason(url)).toBeNull(); });
 
   it.each([
@@ -96,6 +113,13 @@ describe("skipReason", () => {
     ["https://m.youtube.com/watch", "social_or_people_page"], ["https://www.google.com/search?q=x", "site_not_allowed"], ["https://x.com/a", "site_not_allowed"],
     ...["opencorporates.com/companies/gb/1", "www.endole.co.uk/x", "companycheck.co.uk/x", "www.northdata.de/x", "www.northdata.fr/x", "northdata.co.uk/x", "www.hoovers.com/x", "www.largestcompanies.com/x",
       "archive.is/x", "archive.ph/x", "archive.today/x", "12ft.io/https://www.nytimes.com/x", "web.archive.org/web/2020/https://www.nytimes.com/x"].map(a => [`https://${a}`, "site_not_allowed"]),
+    // The same site under another country's domain.
+    ...["www.forbes.fr", "www.vogue.co.uk", "www.businessinsider.de", "www.wired.it", "www.huffingtonpost.co.uk", "www.theguardian.co.uk", "www.elle.se"].map(h => [`https://${h}/x`, "news_or_magazine"]),
+    ...["www.pinterest.de", "www.pinterest.co.uk", "pinterest.com.au", "www.ancestry.co.uk", "www.myheritage.de", "www.whitepages.com.au", "mastodon.online"].map(h => [`https://${h}/x`, "social_or_people_page"]),
+    ...["www.glassdoor.co.uk", "www.glassdoor.de", "de.linkedin.cn", "www.creditsafe.fr"].map(h => [`https://${h}/x`, "site_not_allowed"]),
+    // Services that hand out copies of any page.
+    ...["r.jina.ai/https://example.com/x", "translate.google.com/translate?u=https://example.com", "translate.google.de/x", "www.google.com/amp/s/example.com/x", "www.google.co.uk/amp/s/example.com/x",
+      "www.bing.com/amp/s/example.com/x", "arquivo.pt/wayback/2010/x", "perma.cc/AB", "webarchive.nationalarchives.gov.uk/ukgwa/x", "wayback.archive-it.org/1/x"].map(a => [`https://${a}`, "site_not_allowed"]),
     ["https://lnkd.in/x", "social_or_people_page"], ["https://fb.com/x", "social_or_people_page"],
     ["https://example.com/wp-login.php", "login_or_paywall"], ["https://user:pw@example.com/", "login_or_paywall"], ["mailto:a@example.com", "not_a_web_page"], ["not an address", "not_a_web_page"],
   ])("does not open %s", (url, reason) => { expect(skipReason(url)).toBe(reason); });

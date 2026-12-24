@@ -14,27 +14,30 @@ Intent: build `search-and-read` (€0.15): one Google search, returned with the 
 
 Every result stays in the list with `read: false` and a reason.
 
-- **News and magazines**, because the data-access rule forbids selling media as content. Three checks: a list of publishers, names and folders in the address (`…times`, `…gazette`, `/news/`), and the page's own marks (`NewsArticle` and its kin in JSON-LD or microdata, `NewsMediaOrganization`, news keywords, or an Open Graph article with both a time and a section). They have no excerpt either.
+- **News and magazines**, because the data-access rule forbids selling media as content. Three checks: a list of publishers, names and folders in the address (`…times`, `…gazette`, `/news/`), and the page's own marks (`NewsArticle` and its kin in JSON-LD microdata or RDFa, `NewsMediaOrganization`, news keywords, or an Open Graph article with both a time and a section). They have no excerpt either.
   - It can miss a small publisher with an ordinary address and no marks.
   - It leaves out too much on purpose: company press pages under `/news/`, blogs that mark posts as news, all of Substack and Medium.
 - **People:** social networks, people search, contact databases, and pages marked as a profile. No excerpt. An ordinary page about a person is read.
-- **Blocklisted sites (LinkedIn, Facebook, X, Instagram, Reddit and others), known company databases, and copies of pages** in web archives, caches and paywall removers. No excerpt.
+- **Blocklisted sites (LinkedIn, Facebook, X, Instagram, Reddit and others), known company databases, and copies of pages** in web archives, caches, translators and paywall removers. No excerpt.
   - The database and archive lists are in `search-page-rules.ts` and hold for this tool only. `lib/tos-blocklist.ts` stops every tool, and an addition there needs a decision of its own.
+  - `name.*` in those lists matches the name under every country's domain. Short names and ordinary words are listed by exact domain, because other companies use them elsewhere (elle, wired, bild, dnb, newyorker, kompass). No list is complete.
 - **Refusals:** robots.txt, 401, 403, 407, 429, anti-bot pages, logins, paywalls. A site that refused, or did not answer in time, is not asked again in the call. The refusal is kept for the site that gave it, also after a redirect. Refusals sent as an ordinary page are recognised by common English wordings, on short pages only.
-- **Pages that ask not to be copied:** `noai`, `nosnippet`, `noarchive` or `none` in a robots tag or header, or a text-mining reservation. This goes further than the rule requires.
-- PDFs and other files, pages over 2 MiB (their marks could come after a cut), pages with under 100 characters of text.
+- **Pages that ask not to be copied:** `noai`, `nosnippet`, `noarchive` or `none` in a robots or googlebot tag or a header, or a text-mining reservation. This goes further than the rule requires.
+- PDFs and other files (a `%PDF-` mark in the first 1,024 bytes, a zero character, or more than 2% characters that text does not hold), pages over 2 MiB (their marks could come after a cut), pages with under 100 characters of text.
 
 ## Text extraction
 
-It keeps `url-to-text`'s idea of text, read in one pass, so the time grows in step with the page's size. It does not use the Markdown converter: #1318 shows that its worker can crash the process, and search results should not be able to load it. Invisible characters that can carry hidden instructions are removed. `page-text.ts` here and `page-links.ts` in the broken-link-check pull request each have a tag reader; once both are merged they can share one.
+It keeps `url-to-text`'s idea of text, read in one pass, so the time grows in step with the page's size. A page over 100,000 characters is not read on once a mark has ruled it out, and only character references go through the parser. Measured on 2 MiB pages: ordinary text 0.7 to 1.0 s before and 0.15 to 0.3 s after, the slowest made-up page 2.3 s before and about 0.6 s after. It does not use the Markdown converter: #1318 shows that its worker can crash the process, and search results should not be able to load it. Invisible characters that can carry hidden instructions are removed. `page-text.ts` here and `page-links.ts` in the broken-link-check pull request each have a tag reader; once both are merged they can share one.
 
 ## Charging
 
 Uncharged when Google has no results, when the search fails, and when no page could be read: a list of titles is what `google-search` sells. Charged when at least one page was read, also when fewer were read than asked for; `pages_read` and the summary say so.
 
+When every result was `page_unavailable`, `robots_unavailable` or `time_limit`, the failure is an upstream error and not the caller's refusal. It is not retried by the payment path and counts against the tool's own health.
+
 ## Limits
 
-One search and at most 10 results opened per call, 3 pages per site and one at a time, up to 3 redirects each (plus robots.txt). 7 seconds for the search, 6 per page, 12.5 in all or the caller's own shorter limit, 10,000 characters per page.
+One search and at most 10 results opened per call, 3 pages per site and one at a time, up to 3 redirects each (plus robots.txt). A site is a registrable domain with all its subdomains; a hosting service's customers (`someone.github.io`) are sites of their own. 2 MiB per page and 6 MiB per call. 7 seconds for the search, 6 per page, 12.5 in all or the caller's own shorter limit, 10,000 characters per page.
 
 A search that fails is tried once more inside the tool, within the same 7 seconds. The payment path does not run the tool again for it, which could take a call past the 15-second limit.
 
@@ -44,7 +47,7 @@ Redirects are followed by the tool itself, one request at a time, so each addres
 
 The Google search: there is no Serper key in the build session. Its reply is mocked in the shape `google-search` already parses. Page reads were run live on 2026-12-24 on neutral pages with a hand-written result list.
 
-Receipts: `archive/receipts/2026-12-24-test-run-search-and-read.json`, and `archive/receipts/2026-12-24-test-run-search-and-read-review-fixes.json` (724 tests, 11 files) after the review of 68d6fd1a. 13 planted faults were each caught.
+Receipts: `archive/receipts/2026-12-24-test-run-search-and-read.json`, and `archive/receipts/2026-12-24-test-run-search-and-read-review-fixes.json` (724 tests, 11 files) after the review of 68d6fd1a, and `archive/receipts/2026-12-24-test-run-search-and-read-review-2.json` after the review of 0bee1f27.
 
 ## Open
 

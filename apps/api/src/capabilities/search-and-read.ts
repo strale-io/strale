@@ -1,3 +1,4 @@
+import { getDomain } from "tldts";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { CapabilityRefusalError, inputRefusal, isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { remainingCallMs } from "../lib/call-cost.js";
@@ -54,7 +55,11 @@ const MAX_REDIRECTS = 3;
  * the cut. It also bounds the work on the API's own thread.
  */
 const MAX_PAGE_BYTES = 2 * 1024 * 1024;
+/** All the pages of a call together, which bounds the same work for the call. */
+const MAX_CALL_BYTES = 6 * 1024 * 1024;
 export const MAX_TEXT_CHARS = 10_000;
+/** Characters that text does not hold: more than this share, and it is not text. */
+const MAX_BAD_SHARE = 0.02;
 /** Less text than this is a page that needs JavaScript, or an error page. */
 const MIN_TEXT_CHARS = 100;
 /** A page with a password field and less text than this is a login page. */
@@ -74,8 +79,9 @@ const REASONS = {
   access_refused: "The site refused the request, asks for a login or limits requests (HTTP 401, 403, 407 or 429).",
   bot_challenge: "The site answered with an anti-bot page.",
   login_or_paywall: "The page is behind a login or a paywall.",
-  not_a_web_page: "The result is a file, such as a PDF, and not a web page.",
+  not_a_web_page: "The result is a file, such as a PDF, or its text cannot be decoded.",
   page_too_large: "The page is larger than 2 MiB.",
+  size_limit: "Not read: with this page, the pages opened for this search would pass 6 MiB, the most for one search.",
   too_little_text: "The page's HTML holds almost no text of its own; it may need JavaScript, or say that the page does not exist.",
   page_unavailable: "The page did not answer, or answered with an error.",
   address_unknown: "The search gave no direct address for this result.",
@@ -89,6 +95,8 @@ type Reason = keyof typeof REASONS;
 const NO_SNIPPET: ReadonlySet<Reason> = new Set<Reason>(["news_or_magazine", "social_or_people_page", "site_not_allowed"]);
 /** Answers that hold for a whole site. */
 const SITE_WIDE: ReadonlySet<Reason> = new Set<Reason>(["access_refused", "bot_challenge", "robots_unavailable"]);
+/** Reasons that may be gone on the next try. When nothing else kept the pages back, the search words were not at fault. */
+const OUTAGE: ReadonlySet<Reason> = new Set<Reason>(["page_unavailable", "robots_unavailable", "time_limit"]);
 
 interface Result {
   position: number;
@@ -133,9 +141,13 @@ registerCapability("search-and-read", async (input: CapabilityInput) => {
   const read = results.filter(r => r.page).length;
   if (read === 0) {
     // A list of titles is not what was asked for, so nothing is charged.
+    if (results.every(r => r.reason && OUTAGE.has(r.reason))) {
+      // Not run again by the payment path, which would search a second time and could pass its own wall.
+      throw new UpstreamUnavailableError("the result pages", `none of the ${results.length} could be read: ${countReasons(results)}; try again later.`, { retryable: false });
+    }
     throw new CapabilityRefusalError(
       `'query' must be a search with at least one result page that can be read. None of its ${results.length} results could be: ${countReasons(results)}.`,
-      { field: "query", fix: "Send other search words, or use google-search for the list of results. Try again later if the reason is page_unavailable, robots_unavailable or time_limit." },
+      { field: "query", fix: "Send other search words, or use google-search for the list of results." },
     );
   }
 
@@ -206,7 +218,9 @@ async function search(query: string, language: string | null, country: string | 
     // An error object or a reply without the list says nothing about the web, so
     // it must not read as "no results".
     if (!reply || reply.error || !Array.isArray(reply.organic)) throw unreadable();
-    return reply;
+    const rows = reply.organic.filter(row => row && typeof row === "object" && !Array.isArray(row));
+    if (rows.length === 0 && reply.organic.length > 0) throw unreadable();
+    return { organic: rows };
   }, "search-and-read");
   await resolveSerperLinks(data, key, undefined, started + Math.min(LINKS_DONE_BY_MS, time));
 
@@ -264,7 +278,8 @@ interface Visit {
 }
 
 /**
- * What one call asks of each site: one request at a time, at most
+ * What one call asks of each site, all its subdomains together (siteOf): one
+ * request at a time, at most
  * MAX_PAGES_PER_SITE pages, no address twice, and nothing more once the site
  * has refused or stopped answering. Every redirect is a request of its own, so
  * a refusal is kept for the site that gave it.
@@ -272,9 +287,16 @@ interface Visit {
 class SiteVisits {
   private readonly sites = new Map<string, { free: Promise<void>; pages: number; no?: NotRead }>();
   private readonly addresses = new Set<string>();
+  private bytes = 0;
+
+  /** Count a page's HTML before it is worked on; one that does not fit is not read. */
+  count(bytes: number): void {
+    if (this.bytes + bytes > MAX_CALL_BYTES) throw new NotRead("size_limit");
+    this.bytes += bytes;
+  }
 
   async request<T>(address: string, visit: Visit, callSignal: AbortSignal, work: (signal: AbortSignal) => Promise<T>): Promise<T> {
-    const name = new URL(address).hostname.toLowerCase().replace(/^www\.|\.$/g, "");
+    const name = siteOf(address);
     let site = this.sites.get(name);
     if (!site) this.sites.set(name, site = { free: Promise.resolve(), pages: 0 });
     const before = site.free;
@@ -300,12 +322,22 @@ class SiteVisits {
   }
 }
 
+/**
+ * The site an address belongs to: its registrable domain, so en.example.org and
+ * de.example.org are one site. Names that a host hands out to its customers,
+ * such as someone.github.io, are sites of their own. An IP address is itself.
+ */
+function siteOf(address: string): string {
+  const host = new URL(address).hostname.replace(/\.$/, "");
+  return getDomain(host, { allowPrivateDomains: true }) ?? host;
+}
+
 /** Follow a result to its page and read it. Every address on the way is judged before it is requested. */
 async function readPage(url: string, visits: SiteVisits, callSignal: AbortSignal): Promise<Page> {
   const visit: Visit = { addresses: new Set(), sites: new Set() };
   let address = url;
   for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
-    const answer = await visits.request(address, visit, callSignal, signal => openAddress(address, signal));
+    const answer = await visits.request(address, visit, callSignal, signal => openAddress(address, signal, visits));
     if (typeof answer !== "string") return answer;
     address = answer;
     const skip = skipReason(address);
@@ -315,9 +347,9 @@ async function readPage(url: string, visits: SiteVisits, callSignal: AbortSignal
 }
 
 /** Request one address: its page, or the address it redirects to. */
-async function openAddress(address: string, signal: AbortSignal): Promise<Page | string> {
+async function openAddress(address: string, signal: AbortSignal, visits: SiteVisits): Promise<Page | string> {
   // safeFetch reads robots.txt outside its signal, and that can take 10 s.
-  const answer = await withDeadline(fetchAddress(address, signal), signal).catch((err: unknown) => { throw notFetched(address, err, signal); });
+  const answer = await withDeadline(fetchAddress(address, signal, visits), signal).catch((err: unknown) => { throw notFetched(address, err, signal); });
   if (typeof answer === "string") return answer;
 
   const page = answer.isPlain ? plainText(answer.body) : readPageText(answer.body);
@@ -331,7 +363,7 @@ async function openAddress(address: string, signal: AbortSignal): Promise<Page |
   return { finalUrl: answer.finalUrl, text: sliceStorable(page.text, MAX_TEXT_CHARS), total: page.text.length };
 }
 
-async function fetchAddress(address: string, signal: AbortSignal): Promise<{ body: string; isPlain: boolean; finalUrl: string } | string> {
+async function fetchAddress(address: string, signal: AbortSignal, visits: SiteVisits): Promise<{ body: string; isPlain: boolean; finalUrl: string } | string> {
   const response = await safeFetch(address, {
     acquisitionMethod: "public_page_read",
     headers: { Accept: "text/html,application/xhtml+xml,text/plain;q=0.8,*/*;q=0.5" },
@@ -360,9 +392,21 @@ async function fetchAddress(address: string, signal: AbortSignal): Promise<{ bod
   const bytes = await readBodyWithLimit(response, MAX_PAGE_BYTES, "query", "a search whose result page is").catch((err: unknown) => {
     throw isCapabilityRefusal(err) ? new NotRead("page_too_large") : err;
   });
-  const isUtf16 = /utf-?16/i.test(type) || /^(?:fffe|feff)/.test(bytes.subarray(0, 2).toString("hex"));
-  if ((!isUtf16 && bytes.includes(0)) || bytes.subarray(0, 5).toString("latin1") === "%PDF-") throw new NotRead("not_a_web_page");
-  return { body: decodePage(bytes, type).html, isPlain, finalUrl: response.url || address };
+  visits.count(bytes.length);
+  const body = decodePage(bytes, type).html;
+  if (bytes.subarray(0, 1024).includes("%PDF-") || isBinary(body)) throw new NotRead("not_a_web_page");
+  return { body, isPlain, finalUrl: response.url || address };
+}
+
+/**
+ * Is this decoded text really a file, or in another character set than it says?
+ * Looked at after decoding, so UTF-16 needs no exception: its zero bytes are gone.
+ */
+function isBinary(text: string): boolean {
+  if (text.includes("\0")) return true;
+  // eslint-disable-next-line no-control-regex
+  const bad = text.match(/[\u0001-\u0008\u000B\u000E-\u001F\u007F\uFFFD]/g)?.length ?? 0;
+  return bad > text.length * MAX_BAD_SHARE;
 }
 
 const REDIRECTS: ReadonlySet<number> = new Set([301, 302, 303, 307, 308]);

@@ -26,6 +26,13 @@ export interface PageText {
   password: boolean;
 }
 
+/**
+ * A page longer than this is not read on once a mark has ruled it out, and
+ * comes back without text. A shorter one is: a site's block page can carry the
+ * same marks, and its words say that the whole site has refused.
+ */
+const READ_WHOLE_CHARS = 100_000;
+
 /** Content that is text up to the element's own end tag, and is never shown as page text. */
 const RAW_TEXT = new Set(["script", "style", "xmp", "iframe", "noembed", "noframes", "title", "textarea"]);
 /** Elements whose content is not the page's own text. Dropped only when they are closed, so a missing end tag cannot swallow the page. */
@@ -49,10 +56,13 @@ const NEWS_TYPES = "(?:NewsArticle|ReportageNewsArticle|AnalysisNewsArticle|AskP
 const TYPE_PREFIX = "(?:https?://schema\\.org/|schema:)?";
 const NEWS_IN_JSON = new RegExp(`"${TYPE_PREFIX}${NEWS_TYPES}"`);
 const NEWS_IN_ITEMTYPE = new RegExp(`schema\\.org/${NEWS_TYPES}\\b`);
+/** RDFa's typeof: names with or without schema.org in front, separated by spaces. */
+const NEWS_IN_TYPEOF = new RegExp(`(?:^|\\s)${TYPE_PREFIX}${NEWS_TYPES}(?=$|\\s)`);
+const PROFILE_IN_TYPEOF = new RegExp(`(?:^|\\s)${TYPE_PREFIX}ProfilePage(?=$|\\s)`);
 const PROFILE_IN_JSON = new RegExp(`"${TYPE_PREFIX}ProfilePage"`);
 const PAYWALL_IN_JSON = /"isAccessibleForFree"\s*:\s*"?(?:https?:\/\/schema\.org\/|schema:)?false/i;
 const FALSE_VALUE = /^(?:https?:\/\/schema\.org\/|schema:)?false$/i;
-const NEWS_METAS = new Set(["news_keywords", "syndication-source", "original-source"]);
+const NEWS_METAS = ["news_keywords", "syndication-source", "original-source"];
 /** Values of a robots rule by which an owner keeps a page's text out of other services. */
 const OPT_OUT_RULE = /(?:^|[\s,:])(?:noai|nosnippet|noarchive|none|max-snippet:\s*0)(?=$|[\s,])/i;
 
@@ -62,7 +72,7 @@ export const asksNotToBeCopied = (rule: string | null) => rule !== null && OPT_O
 const isSpace = (c: number) => c === 0x20 || c === 0x0a || c === 0x09 || c === 0x0d || c === 0x0c;
 const isLetter = (c: number) => (c >= 0x41 && c <= 0x5a) || (c >= 0x61 && c <= 0x7a);
 const GT = 0x3e, SLASH = 0x2f, EQUALS = 0x3d;
-const WANTED = new Set(["type", "name", "property", "content", "itemtype", "itemprop", "href", "role", "hidden", "style"]);
+const WANTED = new Set(["type", "name", "property", "content", "itemtype", "typeof", "itemprop", "href", "role", "hidden", "style"]);
 const MAX_VALUE_CHARS = 500;
 
 interface Tag { name: string; attrs: Map<string, string>; selfClosing: boolean; end: number }
@@ -113,10 +123,19 @@ function readTag(html: string, start: number): Tag {
   return tag;
 }
 
+/** A character reference, or the start of one; the longest name in the standard has 31 letters. */
+const REFERENCE = /&(?:#(?:x[\da-f]+|\d+)|[a-z][a-z\d]{1,30});?/gi;
+/** Stands between references while they are decoded. No reference decodes to it. */
+const BETWEEN = "\ud800";
+
+/** Decode character references. Only the references go through the parser, each once: a whole page would hold the thread. */
 function decode(raw: string): string {
-  if (!raw.includes("&")) return raw;
-  const node = parseFragment(raw.replaceAll("<", "&lt;")).childNodes[0] as DefaultTreeAdapterMap["textNode"] | undefined;
-  return node?.value ?? "";
+  const found = [...new Set(raw.match(REFERENCE))];
+  if (found.length === 0) return raw;
+  const node = parseFragment(found.join(BETWEEN)).childNodes[0] as DefaultTreeAdapterMap["textNode"];
+  const values = node.value.split(BETWEEN);
+  const decoded = new Map(found.map((reference, i) => [reference, values[i]!]));
+  return raw.replace(REFERENCE, reference => decoded.get(reference)!);
 }
 
 /**
@@ -142,6 +161,18 @@ function tidy(raw: string): string {
 /** Text of a page that is not HTML. */
 export const plainText = (body: string): PageText =>
   ({ title: null, text: visible(body.replace(/\r\n?/g, "\n")).trim(), news: false, profile: false, paywall: false, optOut: false, password: false });
+
+/** What the meta tags read so far say about the page. */
+function judgeMetas(page: PageText, metas: Map<string, string>): void {
+  page.optOut ||= metas.get("tdm-reservation") === "1";
+  page.profile ||= metas.get("og:type") === "profile";
+  page.paywall ||= /^(?:locked|metered)$/i.test(metas.get("article:content_tier") ?? "");
+  // An article filed under a section, with a publication time, is how
+  // newspapers and magazines mark their pages. Some blogs do too, and are then
+  // not read either.
+  page.news ||= NEWS_METAS.some(name => metas.has(name))
+    || (metas.get("og:type") === "article" && metas.has("article:published_time") && metas.has("article:section"));
+}
 
 export function readPageText(html: string): PageText {
   const page: PageText = { title: null, text: "", news: false, profile: false, paywall: false, optOut: false, password: false };
@@ -200,7 +231,7 @@ export function readPageText(html: string): PageText {
     const closing = next === "/";
     const nameAt = closing ? lt + 2 : lt + 1;
     if (!isLetter(html.charCodeAt(nameAt))) {
-      if (!closing) { addText(lt, lt + 1); pos = lt + 1; continue; } // a bare "<"
+      if (!closing) { push("<"); pos = lt + 1; continue; } // a bare "<"
       const gt = html.indexOf(">", nameAt);
       if (gt === -1) break;
       pos = gt + 1;
@@ -236,6 +267,11 @@ export function readPageText(html: string): PageText {
     }
     if (closing) continue;
 
+    const rdfaType = tag.attrs.get("typeof");
+    if (rdfaType) {
+      page.news ||= NEWS_IN_TYPEOF.test(rdfaType);
+      page.profile ||= PROFILE_IN_TYPEOF.test(rdfaType);
+    }
     const itemtype = tag.attrs.get("itemtype");
     if (itemtype) {
       page.news ||= NEWS_IN_ITEMTYPE.test(itemtype);
@@ -248,7 +284,9 @@ export function readPageText(html: string): PageText {
     if (tag.name === "meta") {
       const name = (tag.attrs.get("property") ?? tag.attrs.get("name"))?.trim().toLowerCase();
       if (name && !metas.has(name)) metas.set(name, tag.attrs.get("content")?.trim() ?? "");
-      if (name === "robots") page.optOut ||= asksNotToBeCopied(tag.attrs.get("content") ?? "");
+      // A rule for Google's crawler counts too, as it does in an X-Robots-Tag header.
+      if (name === "robots" || name === "googlebot") page.optOut ||= asksNotToBeCopied(tag.attrs.get("content") ?? "");
+      judgeMetas(page, metas);
     }
     if (RAW_TEXT.has(tag.name)) {
       const end = new RegExp(`</${tag.name}(?=[\\s/>])`, "gi");
@@ -263,16 +301,8 @@ export function readPageText(html: string): PageText {
       }
       pos = stop;
     }
+    if (html.length > READ_WHOLE_CHARS && (page.news || page.profile || page.paywall || page.optOut)) return page;
   }
-
-  page.optOut ||= metas.get("tdm-reservation") === "1";
-  page.profile ||= metas.get("og:type") === "profile";
-  page.paywall ||= /^(?:locked|metered)$/i.test(metas.get("article:content_tier") ?? "");
-  // An article filed under a section, with a publication time, is how
-  // newspapers and magazines mark their pages. Some blogs do too, and are then
-  // not read either.
-  page.news ||= [...NEWS_METAS].some(name => metas.has(name))
-    || (metas.get("og:type") === "article" && metas.has("article:published_time") && metas.has("article:section"));
 
   /** The text from one piece to another, without a menu that comes before the page's heading. */
   const between = (from: number, to: number) => {

@@ -213,6 +213,11 @@ describe("[success] searches once and reads the top pages", () => {
     expect((await outcome("site.test/x", handler)).text).toMatch(/^Malmö\. This/);
   });
 
+  it("a page with a few characters that cannot be decoded is still read", async () => {
+    const { text } = await outcome("site.test/x", answer(200, { "content-type": "text/html; charset=utf-8" }, Buffer.from(`<p>Malmö. ${PROSE}`, "latin1")));
+    expect(text).toMatch(/^Malm\uFFFD\. This/);
+  });
+
   it("follows a redirect whose address is not in ASCII", async () => {
     on("site.test/x", (req) => { req.socket.end(Buffer.from("HTTP/1.1 302 Found\r\nLocation: /malmö\r\nContent-Length: 0\r\n\r\n")); });
     on("site.test/malm%C3%B6", page());
@@ -254,6 +259,8 @@ describe("[success] what is listed but not read", () => {
     ["a NewsArticle among other types", html(text, jsonLd('["Thing", "https:\\/\\/schema.org\\/NewsArticle"]')), "news_or_magazine"],
     ["a NewsArticle after the text", html(text + jsonLd('"ReportageNewsArticle"')), "news_or_magazine"],
     ["a NewsArticle in the markup", html(`<article itemscope itemtype="https://schema.org/NewsArticle">${text}</article>`), "news_or_magazine"],
+    ["a NewsArticle in RDFa", html(`<article vocab="https://schema.org/" typeof="NewsArticle">${text}</article>`), "news_or_magazine"],
+    ["a NewsArticle in RDFa with a prefix", html(`<article typeof="Item schema:NewsArticle">${text}</article>`), "news_or_magazine"],
     ["a news site's page", html(text, jsonLd('"WebPage"', ',"publisher":{"@type":"NewsMediaOrganization"}')), "news_or_magazine"],
     ["news keywords", html(text, '<meta name="news_keywords" content="x">'), "news_or_magazine"],
     ["an article filed under a section", html(text, '<meta property="og:type" content="article"><meta property="article:published_time" content="2026-01-01"><meta property="article:section" content="World">'), "news_or_magazine"],
@@ -263,12 +270,18 @@ describe("[success] what is listed but not read", () => {
     ["a login form", html(`<p>${PROSE}</p><form><input name=p type=password></form>`), "login_or_paywall"],
     ["robots meta noai", html(text, '<meta name="robots" content="index, noai">'), "owner_opted_out"],
     ["robots meta nosnippet", html(text, '<meta name="ROBOTS" content="NOSNIPPET">'), "owner_opted_out"],
+    ["a rule for Google's crawler", html(text, '<meta name="googlebot" content="noarchive">'), "owner_opted_out"],
     ["an X-Robots-Tag", html(text, "", { "x-robots-tag": "noarchive" }), "owner_opted_out"],
     ["a text-mining reservation", html(text, "", { "tdm-reservation": "1" }), "owner_opted_out"],
     ["a text-mining reservation in the page", html(text, '<meta name="tdm-reservation" content="1">'), "owner_opted_out"],
     ["a PDF sent as text", answer(200, { "content-type": "text/plain" }, `%PDF-1.7 ${PROSE}`), "not_a_web_page"],
     ["a PDF", answer(200, { "content-type": "application/pdf" }, PROSE), "not_a_web_page"],
     ["binary data without a type", answer(200, {}, Buffer.concat([Buffer.from([0, 1, 2]), Buffer.from(PROSE)])), "not_a_web_page"],
+    ["a PDF after a few other bytes", answer(200, { "content-type": "text/html" }, `\r\n${" ".repeat(900)}%PDF-1.7 ${PROSE}`), "not_a_web_page"],
+    ["binary data without zero bytes, sent as HTML", answer(200, { "content-type": "text/html" }, Buffer.from(Array.from({ length: 4000 }, (_, i) => 1 + (i * 7919 + (i >> 3)) % 255))), "not_a_web_page"],
+    ["text with a control character in every twenty", answer(200, { "content-type": "text/plain" }, "nineteen characters\u0002".repeat(20)), "not_a_web_page"],
+    ["binary data that says it is UTF-16", answer(200, { "content-type": "text/html; charset=utf-16" }, Buffer.concat([Buffer.from(PROSE, "utf16le"), Buffer.alloc(8)])), "not_a_web_page"],
+    ["zero bytes behind a UTF-8 mark and a UTF-16 header", answer(200, { "content-type": "text/html; charset=utf-16" }, Buffer.concat([Buffer.from(`\ufeff${PROSE}`), Buffer.alloc(1)])), "not_a_web_page"],
     ["an empty shell for JavaScript", html('<div id="root"></div><noscript>You need to enable JavaScript to run this app. You need to enable JavaScript to run this app. Please do so now.</noscript>'), "too_little_text"],
     ["an oversized page", html("x".repeat(2 * 1024 * 1024)), "page_too_large"],
     ["a 403", answer(403), "access_refused"],
@@ -304,7 +317,7 @@ describe("[success] what is listed but not read", () => {
       expect(await outcome("site.test/x")).toMatchObject({ not_read_reason: "page_unavailable", final_url: null });
       found("site.test/x");
       const error = await failure();
-      expect(isCapabilityRefusal(error)).toBe(true);
+      expect(error).toBeInstanceOf(UpstreamUnavailableError);
       expect(error.message).toContain("1 page_unavailable");
       expect(JSON.stringify([error.message, error.stack, error.cause, lines])).not.toContain("pw-secret");
       // Only a failure this tool does not foresee is logged, by its kind.
@@ -371,6 +384,48 @@ describe("[success] what is listed but not read", () => {
     const out = await run({ pages: 1 });
     expect(out.results.map(r => r.not_read_reason)).toEqual(["access_refused", "access_refused", null]);
     expect(asked("b.test")).toEqual(["/1"]);
+  });
+
+  // One site under many names, and two customers of one host, which are two sites.
+  const names = (count: number) => Array.from({ length: count }, (_, n) => `${"abcdefghij"[n]}.site.test`);
+
+  it("subdomains of one site share its three pages and its one request at a time", async () => {
+    let busy = 0, most = 0;
+    for (const name of names(8)) on(`${name}/`, (req, res) => {
+      most = Math.max(most, ++busy);
+      setTimeout(() => { busy--; page()(req, res); }, 40);
+    });
+    on("ok.test/", page());
+    found(...names(8).map(name => `${name}/`), "ok.test/");
+    const out = await run({ pages: 5 });
+    expect(out.results.map(r => r.not_read_reason)).toEqual([null, null, null, ...Array(5).fill("site_page_limit"), null]);
+    expect(most).toBe(1);
+    expect(names(8).flatMap(asked)).toHaveLength(3);
+  });
+
+  it("a refusal by one subdomain ends the visit to all of them", async () => {
+    for (const name of names(6)) on(`${name}/`, answer(429));
+    on("ok.test/", page());
+    found(...names(6).map(name => `${name}/`), "ok.test/");
+    const out = await run({ pages: 5 });
+    expect(out.results.map(r => r.not_read_reason)).toEqual([...Array(6).fill("access_refused"), null]);
+    expect(names(6).flatMap(asked)).toHaveLength(1);
+  });
+
+  it("two customers of one host are two sites", async () => {
+    on("one.github.io/", answer(429)); on("two.github.io/", page());
+    found("one.github.io/", "two.github.io/");
+    expect((await run({ pages: 2 })).results.map(r => r.not_read_reason)).toEqual(["access_refused", null]);
+  });
+
+  it("reads at most 6 MiB of pages in one search, and still a small page after that", async () => {
+    const big = html(`<p>${PROSE}</p><!--${"x".repeat(1.9 * 1024 * 1024)}-->`);
+    for (const n of [1, 2, 3, 4]) on(`big${n}.test/`, big);
+    on("ok.test/", page());
+    found("big1.test/", "big2.test/", "big3.test/", "big4.test/", "ok.test/");
+    const out = await run({ pages: 4 });
+    expect(out.results.slice(0, 4).map(r => r.not_read_reason).sort()).toEqual([null, null, null, "size_limit"].sort());
+    expect(out.results[4]!.read).toBe(true);
   });
 
   it("asks a site for one page at a time, and for three at most", async () => {
@@ -467,6 +522,27 @@ describe("[not-found] nothing to sell is not charged", () => {
 });
 
 describe("[upstream-failure] a failed search is an error, never an empty answer", () => {
+  it("pages that all failed to answer are an outage, not the caller's fault, and are not searched for again", async () => {
+    on("a.test/", answer(500)); on("b.test/robots.txt", answer(503));
+    found("a.test/", "b.test/", "gone.test/");
+    const error = await onRail().catch((e: Error) => e) as Error;
+    expect(error).toBeInstanceOf(UpstreamUnavailableError);
+    expect(isCapabilityRefusal(error)).toBe(false);
+    expect(classifyTransactionFailure(error.message)).toBe("upstream");
+    expect(error.message).toContain("none of the 3 could be read: 2 page_unavailable, 1 robots_unavailable");
+    expect(searches).toHaveLength(1);
+    found("a.test/", "https://www.reuters.com/x");
+    expect(isCapabilityRefusal(await failure())).toBe(true); // one page was kept back for another reason
+  });
+
+  it("a row that is not a result is dropped, and a list of nothing else is unreadable", async () => {
+    on("a.test/", page());
+    serper = () => json({ organic: [null, "x", 5, [], { title: "A", link: u("a.test/") }] });
+    expect((await run()).results).toMatchObject([{ position: 1, title: "A", read: true }]);
+    serper = () => json({ organic: [null] });
+    await expect(failure()).resolves.toBeInstanceOf(UpstreamUnavailableError);
+  });
+
   it.each([["an empty object", "{}"], ["an error object", '{"error":"quota","organic":[]}'], ["a list that is not one", '{"organic":null}'], ["a page instead of JSON", "<html></html>"], ["null", "null"]])("HTTP 200 with %s", async (_name, body) => {
     serper = () => new Response(body, { status: 200 });
     await expect(failure()).resolves.toBeInstanceOf(UpstreamUnavailableError);
