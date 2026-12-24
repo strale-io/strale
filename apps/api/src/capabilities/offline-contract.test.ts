@@ -54,6 +54,17 @@ const UNSTUBBED_REACH = /getExecutor\(|["']node:(?:dns|net|http|https|tls|dgram)
  */
 const MIN_COVERED = 79;
 
+/**
+ * Computed tools paused after they were counted in MIN_COVERED. A paused tool
+ * is not judged, but it counts towards the floor, so a pause needs a named row
+ * here and any other tool that drops out still fails. The test below fails
+ * unless each row is a computed manifest in DEACTIVATED, so relisting a tool
+ * means removing its row.
+ */
+const PAUSED_COMPUTED = new Map<string, string>([
+  ["shipping-cost-estimate", "paused until its prices have a source (block 0201)"],
+]);
+
 type Manifest = ContractManifest;
 
 const manifestsDir = resolve(import.meta.dirname, "../../../../manifests");
@@ -72,8 +83,13 @@ beforeAll(() => vi.stubGlobal("fetch", fetchMock));
 afterAll(() => vi.unstubAllGlobals());
 
 describe("offline contract: computed executors", () => {
-  it(`judges at least ${MIN_COVERED} executors`, () => {
-    expect(covered.length).toBeGreaterThanOrEqual(MIN_COVERED);
+  it(`judges at least ${MIN_COVERED} executors, less the paused ones it names`, () => {
+    expect(covered.length + PAUSED_COMPUTED.size).toBeGreaterThanOrEqual(MIN_COVERED);
+  });
+
+  it("names only computed tools that are paused", () => {
+    const paused = new Set(offlineManifests.filter((m) => deactivated.has(m.slug)).map((m) => m.slug));
+    expect([...PAUSED_COMPUTED.keys()].filter((slug) => !paused.has(slug))).toEqual([]);
   });
 
   it("has no stale NOT_OFFLINE entry", () => {

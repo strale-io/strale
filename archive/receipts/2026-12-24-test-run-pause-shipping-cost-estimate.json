@@ -1,0 +1,3302 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "1467fd8347c89b809e6363ead06245195a3099e0"
+  },
+  "at": "2026-12-24T08:24:40.354Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/pause.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 75,
+    "numPassedTestSuites": 75,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 266,
+    "numPassedTests": 266,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798100628486,
+    "success": true
+  },
+  "topic": "pause-shipping-cost-estimate",
+  "raw": {
+    "numTotalTestSuites": 75,
+    "numPassedTestSuites": 75,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 266,
+    "numPassedTests": 266,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798100628486,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity declared componentSumCents equals the sum of the live step prices (legacy figures frozen)",
+            "status": "passed",
+            "title": "declared componentSumCents equals the sum of the live step prices (legacy figures frozen)",
+            "duration": 15.362517000000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity an example vat_number carries its country prefix, because vat-validate and vat-format-validate read it as given",
+            "status": "passed",
+            "title": "an example vat_number carries its country prefix, because vat-validate and vat-format-validate read it as given",
+            "duration": 0.589411000000382,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity covers both definition modules and has unique slugs",
+            "status": "passed",
+            "title": "covers both definition modules and has unique slugs",
+            "duration": 1.7436229999998432,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity every step names a capability that has a manifest",
+            "status": "passed",
+            "title": "every step names a capability that has a manifest",
+            "duration": 0.590708000000177,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity no bundle is priced below the sum of its steps' prices",
+            "status": "passed",
+            "title": "no bundle is priced below the sum of its steps' prices",
+            "duration": 0.37796899999966627,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity the component sum a bundle declares never exceeds its price",
+            "status": "passed",
+            "title": "the component sum a bundle declares never exceeds its price",
+            "duration": 35.21056499999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity no active bundle calls a deactivated tool; one that does is named in DELISTED_SOLUTIONS",
+            "status": "passed",
+            "title": "no active bundle calls a deactivated tool; one that does is named in DELISTED_SOLUTIONS",
+            "duration": 0.5651609999999891,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity every step input key is one the step's capability accepts, and every key it requires is mapped",
+            "status": "passed",
+            "title": "every step input key is one the step's capability accepts, and every key it requires is mapped",
+            "duration": 49.575636999999915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity each excused manifest `required` entry is really not enforced by its executor",
+            "status": "passed",
+            "title": "each excused manifest `required` entry is really not enforced by its executor",
+            "duration": 1.0732849999999416,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity every $input reference is a field the bundle's own input schema declares",
+            "status": "passed",
+            "title": "every $input reference is a field the bundle's own input schema declares",
+            "duration": 0.8739040000000386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity the first step of a bundle can run from the bundle's required inputs alone",
+            "status": "passed",
+            "title": "the first step of a bundle can run from the bundle's required inputs alone",
+            "duration": 0.39987299999984316,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle catalogue integrity"
+            ],
+            "fullName": "bundle catalogue integrity array-typed step inputs are never fed a scalar-typed source (dependency-risk-check regression)",
+            "status": "passed",
+            "title": "array-typed step inputs are never fed a scalar-typed source (dependency-risk-check regression)",
+            "duration": 56.6749020000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798100647418,
+        "endTime": 1798100647580.6748,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/db/solution-catalogue.integrity.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "public manifest descriptions"
+            ],
+            "fullName": "public manifest descriptions keeps all catalogue summaries within the public length guidance and free of internal/vendor/model copy",
+            "status": "passed",
+            "title": "keeps all catalogue summaries within the public length guidance and free of internal/vendor/model copy",
+            "duration": 118.70310100000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public manifest descriptions"
+            ],
+            "fullName": "public manifest descriptions explicitly marks deactivated implementations unavailable",
+            "status": "passed",
+            "title": "explicitly marks deactivated implementations unavailable",
+            "duration": 1.6207130000002508,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798100633627,
+        "endTime": 1798100633747.6206,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/public-descriptions.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "four vendor-terms tools are paused (Petter, 2026-12-23)"
+            ],
+            "fullName": "four vendor-terms tools are paused (Petter, 2026-12-23) brazilian-company-data is in DEACTIVATED with the approval and the rule, so auto-register skips it",
+            "status": "passed",
+            "title": "brazilian-company-data is in DEACTIVATED with the approval and the rule, so auto-register skips it",
+            "duration": 1.7285529999999198,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "four vendor-terms tools are paused (Petter, 2026-12-23)"
+            ],
+            "fullName": "four vendor-terms tools are paused (Petter, 2026-12-23) public-holiday-lookup is in DEACTIVATED with the approval and the rule, so auto-register skips it",
+            "status": "passed",
+            "title": "public-holiday-lookup is in DEACTIVATED with the approval and the rule, so auto-register skips it",
+            "duration": 0.3458469999995941,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "four vendor-terms tools are paused (Petter, 2026-12-23)"
+            ],
+            "fullName": "four vendor-terms tools are paused (Petter, 2026-12-23) holiday-calendar is in DEACTIVATED with the approval and the rule, so auto-register skips it",
+            "status": "passed",
+            "title": "holiday-calendar is in DEACTIVATED with the approval and the rule, so auto-register skips it",
+            "duration": 0.18602300000020477,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "four vendor-terms tools are paused (Petter, 2026-12-23)"
+            ],
+            "fullName": "four vendor-terms tools are paused (Petter, 2026-12-23) business-day-check is in DEACTIVATED with the approval and the rule, so auto-register skips it",
+            "status": "passed",
+            "title": "business-day-check is in DEACTIVATED with the approval and the rule, so auto-register skips it",
+            "duration": 0.21472499999981665,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "four vendor-terms tools are paused (Petter, 2026-12-23)"
+            ],
+            "fullName": "four vendor-terms tools are paused (Petter, 2026-12-23) brazilian-company-data's manifest says it is unavailable",
+            "status": "passed",
+            "title": "brazilian-company-data's manifest says it is unavailable",
+            "duration": 12.448021000000153,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "four vendor-terms tools are paused (Petter, 2026-12-23)"
+            ],
+            "fullName": "four vendor-terms tools are paused (Petter, 2026-12-23) public-holiday-lookup's manifest says it is unavailable",
+            "status": "passed",
+            "title": "public-holiday-lookup's manifest says it is unavailable",
+            "duration": 0.23647000000073604,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "four vendor-terms tools are paused (Petter, 2026-12-23)"
+            ],
+            "fullName": "four vendor-terms tools are paused (Petter, 2026-12-23) holiday-calendar's manifest says it is unavailable",
+            "status": "passed",
+            "title": "holiday-calendar's manifest says it is unavailable",
+            "duration": 0.16299499999968248,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "four vendor-terms tools are paused (Petter, 2026-12-23)"
+            ],
+            "fullName": "four vendor-terms tools are paused (Petter, 2026-12-23) business-day-check's manifest says it is unavailable",
+            "status": "passed",
+            "title": "business-day-check's manifest says it is unavailable",
+            "duration": 0.10208799999963958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "four vendor-terms tools are paused (Petter, 2026-12-23)"
+            ],
+            "fullName": "four vendor-terms tools are paused (Petter, 2026-12-23) receitaws.com.br is a prohibited upstream with a terms record",
+            "status": "passed",
+            "title": "receitaws.com.br is a prohibited upstream with a terms record",
+            "duration": 0.6037530000003244,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "four vendor-terms tools are paused (Petter, 2026-12-23)"
+            ],
+            "fullName": "four vendor-terms tools are paused (Petter, 2026-12-23) date.nager.at is a prohibited upstream with a terms record",
+            "status": "passed",
+            "title": "date.nager.at is a prohibited upstream with a terms record",
+            "duration": 0.17843600000014703,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0181: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0181: records the reasons and withholds every solution with one of the steps is registered to run at startup, on every boot",
+            "status": "passed",
+            "title": "is registered to run at startup, on every boot",
+            "duration": 0.7251169999999547,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0181: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0181: records the reasons and withholds every solution with one of the steps covers exactly the four approved slugs, each with its own reasons",
+            "status": "passed",
+            "title": "covers exactly the four approved slugs, each with its own reasons",
+            "duration": 0.878205999999409,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0181: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0181: records the reasons and withholds every solution with one of the steps writes each capability reason only once the boot sync has cleared all three flags, and only over no reason or a vendor: marker",
+            "status": "passed",
+            "title": "writes each capability reason only once the boot sync has cleared all three flags, and only over no reason or a vendor: marker",
+            "duration": 18.19134800000029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0181: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0181: records the reasons and withholds every solution with one of the steps switches off, on both rails, the solutions that still have the step while the capability stays off",
+            "status": "passed",
+            "title": "switches off, on both rails, the solutions that still have the step while the capability stays off",
+            "duration": 0.5793109999995067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0181: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0181: records the reasons and withholds every solution with one of the steps cannot undo a relisting: it never sets a capability flag, and every step needs all three flags false",
+            "status": "passed",
+            "title": "cannot undo a relisting: it never sets a capability flag, and every step needs all three flags false",
+            "duration": 10.6470589999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0181: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0181: records the reasons and withholds every solution with one of the steps is a no-op on a second run and binds only strings (no Date or Buffer)",
+            "status": "passed",
+            "title": "is a no-op on a second run and binds only strings (no Date or Buffer)",
+            "duration": 0.5244579999998678,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0181: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0181: records the reasons and withholds every solution with one of the steps no catalogue solution has one of the four as a step today",
+            "status": "passed",
+            "title": "no catalogue solution has one of the four as a step today",
+            "duration": 0.21862599999985832,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798100645402,
+        "endTime": 1798100645450.2185,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/startup-migration-0181.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "block 0189: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0189: records the reasons and withholds every solution with one of the steps is registered to run at startup, on every boot",
+            "status": "passed",
+            "title": "is registered to run at startup, on every boot",
+            "duration": 14.58372700000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0189: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0189: records the reasons and withholds every solution with one of the steps covers exactly the three approved slugs, each with its own reasons",
+            "status": "passed",
+            "title": "covers exactly the three approved slugs, each with its own reasons",
+            "duration": 1.4130519999998796,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0189: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0189: records the reasons and withholds every solution with one of the steps writes each capability reason only once the boot sync has cleared all three flags, and only over no reason or a vendor: marker",
+            "status": "passed",
+            "title": "writes each capability reason only once the boot sync has cleared all three flags, and only over no reason or a vendor: marker",
+            "duration": 1.7965409999997064,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0189: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0189: records the reasons and withholds every solution with one of the steps switches off, on both rails, the solutions that still have the step while the capability stays off",
+            "status": "passed",
+            "title": "switches off, on both rails, the solutions that still have the step while the capability stays off",
+            "duration": 32.83702900000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0189: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0189: records the reasons and withholds every solution with one of the steps cannot undo a relisting: it never sets a capability flag, and every step needs all three flags false",
+            "status": "passed",
+            "title": "cannot undo a relisting: it never sets a capability flag, and every step needs all three flags false",
+            "duration": 0.6987030000000232,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0189: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0189: records the reasons and withholds every solution with one of the steps is a no-op on a second run and binds only strings (no Date or Buffer)",
+            "status": "passed",
+            "title": "is a no-op on a second run and binds only strings (no Date or Buffer)",
+            "duration": 0.4829879999997502,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798100641102,
+        "endTime": 1798100641154.483,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/startup-migration-0189.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "shipping-cost-estimate is paused until its prices have a source"
+            ],
+            "fullName": "shipping-cost-estimate is paused until its prices have a source is in DEACTIVATED with the reason and the way back, so auto-register skips it",
+            "status": "passed",
+            "title": "is in DEACTIVATED with the reason and the way back, so auto-register skips it",
+            "duration": 1.7357480000009673,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-cost-estimate is paused until its prices have a source"
+            ],
+            "fullName": "shipping-cost-estimate is paused until its prices have a source its manifest says it is unavailable, and no bundle has it as a step",
+            "status": "passed",
+            "title": "its manifest says it is unavailable, and no bundle has it as a step",
+            "duration": 0.9736120000015944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shipping-cost-estimate is paused until its prices have a source"
+            ],
+            "fullName": "shipping-cost-estimate is paused until its prices have a source block 0201 runs on every boot, and its reasons are deliberate ones no sweep may undo",
+            "status": "passed",
+            "title": "block 0201 runs on every boot, and its reasons are deliberate ones no sweep may undo",
+            "duration": 42.93487599999935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0201 against the real schema"
+            ],
+            "fullName": "block 0201 against the real schema first boot records the reason and withholds the bundle; everything else is untouched, and so is a second boot",
+            "status": "passed",
+            "title": "first boot records the reason and withholds the bundle; everything else is untouched, and so is a second boot",
+            "duration": 10418.553190000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0201 against the real schema"
+            ],
+            "fullName": "block 0201 against the real schema changes nothing while the tool is still on",
+            "status": "passed",
+            "title": "changes nothing while the tool is still on",
+            "duration": 7712.267234999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0201 against the real schema"
+            ],
+            "fullName": "block 0201 against the real schema keeps a deliberate reason already on the tool, and replaces a vendor: marker",
+            "status": "passed",
+            "title": "keeps a deliberate reason already on the tool, and replaces a vendor: marker",
+            "duration": 9830.954542,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0201 against the real schema"
+            ],
+            "fullName": "block 0201 against the real schema does not undo a relisting",
+            "status": "passed",
+            "title": "does not undo a relisting",
+            "duration": 5308.819898000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798100641173,
+        "endTime": 1798100679014.8198,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/startup-migration-0201.pglite.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0029 (actual_cost_cents)"
+            ],
+            "fullName": "startup-migrations — block 0029 (actual_cost_cents) first run: adds column when information_schema reports absence",
+            "status": "passed",
+            "title": "first run: adds column when information_schema reports absence",
+            "duration": 11.235784000000422,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0029 (actual_cost_cents)"
+            ],
+            "fullName": "startup-migrations — block 0029 (actual_cost_cents) second run: skips when column already exists",
+            "status": "passed",
+            "title": "second run: skips when column already exists",
+            "duration": 0.5181670000001759,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0093 (fixture_recapture_failures)"
+            ],
+            "fullName": "startup-migrations — block 0093 (fixture_recapture_failures) issues a single ADD COLUMN IF NOT EXISTS statement",
+            "status": "passed",
+            "title": "issues a single ADD COLUMN IF NOT EXISTS statement",
+            "duration": 0.4560559999990801,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0093 (fixture_recapture_failures)"
+            ],
+            "fullName": "startup-migrations — block 0093 (fixture_recapture_failures) a second invocation issues the identical statement — no app-level branching to race",
+            "status": "passed",
+            "title": "a second invocation issues the identical statement — no app-level branching to race",
+            "duration": 0.3037559999993391,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0093 (fixture_recapture_failures)"
+            ],
+            "fullName": "startup-migrations — block 0093 (fixture_recapture_failures) never reads information_schema before the ALTER — the exact shape that created the two-boot race",
+            "status": "passed",
+            "title": "never reads information_schema before the ALTER — the exact shape that created the two-boot race",
+            "duration": 0.2210220000015397,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0060 (marketplace_eligible)"
+            ],
+            "fullName": "startup-migrations — block 0060 (marketplace_eligible) emits two ADD COLUMN IF NOT EXISTS — independently idempotent",
+            "status": "passed",
+            "title": "emits two ADD COLUMN IF NOT EXISTS — independently idempotent",
+            "duration": 0.542262999999366,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0062 (paid-vendor costs)"
+            ],
+            "fullName": "startup-migrations — block 0062 (paid-vendor costs) first run: updates rows; post-condition check passes; reports counts",
+            "status": "passed",
+            "title": "first run: updates rows; post-condition check passes; reports counts",
+            "duration": 56.80957099999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0062 (paid-vendor costs)"
+            ],
+            "fullName": "startup-migrations — block 0062 (paid-vendor costs) second run: idempotent — both UPDATEs return 0 rows; outcome reports already-classified",
+            "status": "passed",
+            "title": "second run: idempotent — both UPDATEs return 0 rows; outcome reports already-classified",
+            "duration": 0.48684099999991304,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0062 (paid-vendor costs)"
+            ],
+            "fullName": "startup-migrations — block 0062 (paid-vendor costs) post-condition violation throws (would fail boot)",
+            "status": "passed",
+            "title": "post-condition violation throws (would fail boot)",
+            "duration": 1.5704439999990427,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0030 (compliance columns)"
+            ],
+            "fullName": "startup-migrations — block 0030 (compliance columns) first run: adds 3 columns + index when integrity_hash is absent",
+            "status": "passed",
+            "title": "first run: adds 3 columns + index when integrity_hash is absent",
+            "duration": 0.8030180000005203,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0030 (compliance columns)"
+            ],
+            "fullName": "startup-migrations — block 0030 (compliance columns) second run: skips when integrity_hash column already exists",
+            "status": "passed",
+            "title": "second run: skips when integrity_hash column already exists",
+            "duration": 0.3573230000001786,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0031 (test_results composite index)"
+            ],
+            "fullName": "startup-migrations — block 0031 (test_results composite index) emits CREATE INDEX IF NOT EXISTS unconditionally — Postgres-level idempotent",
+            "status": "passed",
+            "title": "emits CREATE INDEX IF NOT EXISTS unconditionally — Postgres-level idempotent",
+            "duration": 44.64777800000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0063 (invoice-extract cost reclassify)"
+            ],
+            "fullName": "startup-migrations — block 0063 (invoice-extract cost reclassify) first run: updates 4 rows when invoice-extract suites are at 0; post-check passes",
+            "status": "passed",
+            "title": "first run: updates 4 rows when invoice-extract suites are at 0; post-check passes",
+            "duration": 0.632249000000229,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0063 (invoice-extract cost reclassify)"
+            ],
+            "fullName": "startup-migrations — block 0063 (invoice-extract cost reclassify) second run: idempotent — UPDATE returns 0 rows; outcome reports already-classified",
+            "status": "passed",
+            "title": "second run: idempotent — UPDATE returns 0 rows; outcome reports already-classified",
+            "duration": 0.2446749999999156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0063 (invoice-extract cost reclassify)"
+            ],
+            "fullName": "startup-migrations — block 0063 (invoice-extract cost reclassify) post-condition violation throws (would fail boot)",
+            "status": "passed",
+            "title": "post-condition violation throws (would fail boot)",
+            "duration": 0.3448399999997491,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0064 (always-LLM Haiku costs)"
+            ],
+            "fullName": "startup-migrations — block 0064 (always-LLM Haiku costs) first run: updates rows when always-LLM Haiku suites are at 0; post-check passes",
+            "status": "passed",
+            "title": "first run: updates rows when always-LLM Haiku suites are at 0; post-check passes",
+            "duration": 1.7425989999992453,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0064 (always-LLM Haiku costs)"
+            ],
+            "fullName": "startup-migrations — block 0064 (always-LLM Haiku costs) second run: idempotent — UPDATE returns 0 rows; outcome reports already-classified",
+            "status": "passed",
+            "title": "second run: idempotent — UPDATE returns 0 rows; outcome reports already-classified",
+            "duration": 53.89507599999888,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0064 (always-LLM Haiku costs)"
+            ],
+            "fullName": "startup-migrations — block 0064 (always-LLM Haiku costs) post-condition violation throws (would fail boot)",
+            "status": "passed",
+            "title": "post-condition violation throws (would fail boot)",
+            "duration": 1.255317000001014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0064 (always-LLM Haiku costs)"
+            ],
+            "fullName": "startup-migrations — block 0064 (always-LLM Haiku costs) UPDATE binds every slug in BLOCK_0064_SLUGS as a parameter (no string concat)",
+            "status": "passed",
+            "title": "UPDATE binds every slug in BLOCK_0064_SLUGS as a parameter (no string concat)",
+            "duration": 30.636069000000134,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0065 (PR #86 leaky-cap cleanup)"
+            ],
+            "fullName": "startup-migrations — block 0065 (PR #86 leaky-cap cleanup) first run: bumps website-to-company cost AND fixes us-company-data fixture",
+            "status": "passed",
+            "title": "first run: bumps website-to-company cost AND fixes us-company-data fixture",
+            "duration": 0.768182000001616,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0065 (PR #86 leaky-cap cleanup)"
+            ],
+            "fullName": "startup-migrations — block 0065 (PR #86 leaky-cap cleanup) second run: idempotent — both UPDATEs return 0 rows; outcome reports already-fixed",
+            "status": "passed",
+            "title": "second run: idempotent — both UPDATEs return 0 rows; outcome reports already-fixed",
+            "duration": 0.2862139999997453,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0065 (PR #86 leaky-cap cleanup)"
+            ],
+            "fullName": "startup-migrations — block 0065 (PR #86 leaky-cap cleanup) post-condition violation (cost) throws (would fail boot)",
+            "status": "passed",
+            "title": "post-condition violation (cost) throws (would fail boot)",
+            "duration": 0.3421760000001086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0065 (PR #86 leaky-cap cleanup)"
+            ],
+            "fullName": "startup-migrations — block 0065 (PR #86 leaky-cap cleanup) post-condition violation (fixture) throws (would fail boot)",
+            "status": "passed",
+            "title": "post-condition violation (fixture) throws (would fail boot)",
+            "duration": 0.28383799999937764,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0067 (cost_class taxonomy)"
+            ],
+            "fullName": "startup-migrations — block 0067 (cost_class taxonomy) first run: adds 4 columns + 3 CHECK constraints when none exist",
+            "status": "passed",
+            "title": "first run: adds 4 columns + 3 CHECK constraints when none exist",
+            "duration": 18.129704000000856,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0067 (cost_class taxonomy)"
+            ],
+            "fullName": "startup-migrations — block 0067 (cost_class taxonomy) second run: skips constraint ADDs when pg_constraint reports presence",
+            "status": "passed",
+            "title": "second run: skips constraint ADDs when pg_constraint reports presence",
+            "duration": 0.4720630000010715,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0068 (seed DE/DK/SK cost_class)"
+            ],
+            "fullName": "startup-migrations — block 0068 (seed DE/DK/SK cost_class) first run: updates 3 rows (DE=1, DK=1, SK=1); reports total affected",
+            "status": "passed",
+            "title": "first run: updates 3 rows (DE=1, DK=1, SK=1); reports total affected",
+            "duration": 0.5610510000005888,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0068 (seed DE/DK/SK cost_class)"
+            ],
+            "fullName": "startup-migrations — block 0068 (seed DE/DK/SK cost_class) second run: idempotent — all UPDATEs return 0 rows after first apply",
+            "status": "passed",
+            "title": "second run: idempotent — all UPDATEs return 0 rows after first apply",
+            "duration": 0.1790340000006836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0068 (seed DE/DK/SK cost_class)"
+            ],
+            "fullName": "startup-migrations — block 0068 (seed DE/DK/SK cost_class) missing-rows path: zero rows hit when caps don't exist in DB",
+            "status": "passed",
+            "title": "missing-rows path: zero rows hit when caps don't exist in DB",
+            "duration": 0.1328559999983554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0069 (reconcile eligibility from cost_class)"
+            ],
+            "fullName": "startup-migrations — block 0069 (reconcile eligibility from cost_class) first run: reconciles, post-check passes, reports row count",
+            "status": "passed",
+            "title": "first run: reconciles, post-check passes, reports row count",
+            "duration": 0.33983900000021094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0069 (reconcile eligibility from cost_class)"
+            ],
+            "fullName": "startup-migrations — block 0069 (reconcile eligibility from cost_class) second run: idempotent — UPDATE returns 0; post-check still passes",
+            "status": "passed",
+            "title": "second run: idempotent — UPDATE returns 0; post-check still passes",
+            "duration": 0.14750500000081956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0069 (reconcile eligibility from cost_class)"
+            ],
+            "fullName": "startup-migrations — block 0069 (reconcile eligibility from cost_class) post-condition violation throws (would fail boot)",
+            "status": "passed",
+            "title": "post-condition violation throws (would fail boot)",
+            "duration": 27.43891900000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0070 (capability_budget_counters)"
+            ],
+            "fullName": "startup-migrations — block 0070 (capability_budget_counters) first run: creates table + index + CHECK constraint",
+            "status": "passed",
+            "title": "first run: creates table + index + CHECK constraint",
+            "duration": 0.8274150000015652,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0070 (capability_budget_counters)"
+            ],
+            "fullName": "startup-migrations — block 0070 (capability_budget_counters) second run: skips CHECK ADD when pg_constraint reports presence",
+            "status": "passed",
+            "title": "second run: skips CHECK ADD when pg_constraint reports presence",
+            "duration": 0.22453500000119675,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0071 (bulk-classify free_unlimited)"
+            ],
+            "fullName": "startup-migrations — block 0071 (bulk-classify free_unlimited) first run: UPDATEs the eligible slug subset; reports rows_affected",
+            "status": "passed",
+            "title": "first run: UPDATEs the eligible slug subset; reports rows_affected",
+            "duration": 0.9648919999999634,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0071 (bulk-classify free_unlimited)"
+            ],
+            "fullName": "startup-migrations — block 0071 (bulk-classify free_unlimited) second run: idempotent — count=0; outcome reports already-classified",
+            "status": "passed",
+            "title": "second run: idempotent — count=0; outcome reports already-classified",
+            "duration": 0.29042200000003504,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0071 (bulk-classify free_unlimited)"
+            ],
+            "fullName": "startup-migrations — block 0071 (bulk-classify free_unlimited) does not touch already-classified rows (idempotency by AND cost_class IS NULL)",
+            "status": "passed",
+            "title": "does not touch already-classified rows (idempotency by AND cost_class IS NULL)",
+            "duration": 0.17253700000037497,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — phase-b1-free-unlimited-slugs list"
+            ],
+            "fullName": "startup-migrations — phase-b1-free-unlimited-slugs list list size is within the 170-200 audit-bounded range",
+            "status": "passed",
+            "title": "list size is within the 170-200 audit-bounded range",
+            "duration": 0.19884099999944738,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — phase-b1-free-unlimited-slugs list"
+            ],
+            "fullName": "startup-migrations — phase-b1-free-unlimited-slugs list list is alphabetically sorted (audit-trail discipline)",
+            "status": "passed",
+            "title": "list is alphabetically sorted (audit-trail discipline)",
+            "duration": 0.9168220000010479,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — phase-b1-free-unlimited-slugs list"
+            ],
+            "fullName": "startup-migrations — phase-b1-free-unlimited-slugs list list has no duplicates",
+            "status": "passed",
+            "title": "list has no duplicates",
+            "duration": 0.1956479999989824,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0072 (classify free_quota high-confidence)"
+            ],
+            "fullName": "startup-migrations — block 0072 (classify free_quota high-confidence) first run: UPDATEs the 8 free_quota slugs with per-cap quota params",
+            "status": "passed",
+            "title": "first run: UPDATEs the 8 free_quota slugs with per-cap quota params",
+            "duration": 0.8207280000005994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0072 (classify free_quota high-confidence)"
+            ],
+            "fullName": "startup-migrations — block 0072 (classify free_quota high-confidence) second run: idempotent — count=0; outcome reports already-classified",
+            "status": "passed",
+            "title": "second run: idempotent — count=0; outcome reports already-classified",
+            "duration": 0.2232030000013765,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0072 (classify free_quota high-confidence)"
+            ],
+            "fullName": "startup-migrations — block 0072 (classify free_quota high-confidence) does not touch already-classified rows (cost_class IS NULL safety filter)",
+            "status": "passed",
+            "title": "does not touch already-classified rows (cost_class IS NULL safety filter)",
+            "duration": 0.13659700000062003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0073 (classify free_unlimited medium-conf)"
+            ],
+            "fullName": "startup-migrations — block 0073 (classify free_unlimited medium-conf) first run: UPDATEs the 5 medium-conf scraping slugs",
+            "status": "passed",
+            "title": "first run: UPDATEs the 5 medium-conf scraping slugs",
+            "duration": 0.3146209999995335,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0073 (classify free_unlimited medium-conf)"
+            ],
+            "fullName": "startup-migrations — block 0073 (classify free_unlimited medium-conf) second run: idempotent — count=0; outcome reports already-classified",
+            "status": "passed",
+            "title": "second run: idempotent — count=0; outcome reports already-classified",
+            "duration": 0.12659999999959837,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — phase-b2 slug lists (audit-trail invariants)"
+            ],
+            "fullName": "startup-migrations — phase-b2 slug lists (audit-trail invariants) PHASE_B2_FREE_QUOTA_HIGH_CONF has 8 entries",
+            "status": "passed",
+            "title": "PHASE_B2_FREE_QUOTA_HIGH_CONF has 8 entries",
+            "duration": 0.1645489999991696,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — phase-b2 slug lists (audit-trail invariants)"
+            ],
+            "fullName": "startup-migrations — phase-b2 slug lists (audit-trail invariants) PHASE_B2_FREE_QUOTA_HIGH_CONF entries have valid quota shapes",
+            "status": "passed",
+            "title": "PHASE_B2_FREE_QUOTA_HIGH_CONF entries have valid quota shapes",
+            "duration": 0.766154999999344,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — phase-b2 slug lists (audit-trail invariants)"
+            ],
+            "fullName": "startup-migrations — phase-b2 slug lists (audit-trail invariants) PHASE_B2_FREE_UNLIMITED_MEDIUM_CONF has 5 entries (audit-pinned count)",
+            "status": "passed",
+            "title": "PHASE_B2_FREE_UNLIMITED_MEDIUM_CONF has 5 entries (audit-pinned count)",
+            "duration": 12.180147999999463,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — phase-b2 slug lists (audit-trail invariants)"
+            ],
+            "fullName": "startup-migrations — phase-b2 slug lists (audit-trail invariants) PHASE_B2_FREE_UNLIMITED_MEDIUM_CONF has no duplicates",
+            "status": "passed",
+            "title": "PHASE_B2_FREE_UNLIMITED_MEDIUM_CONF has no duplicates",
+            "duration": 0.24637299999994866,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — phase-b2 slug lists (audit-trail invariants)"
+            ],
+            "fullName": "startup-migrations — phase-b2 slug lists (audit-trail invariants) B.2 slug lists do not overlap with B.1 free_unlimited",
+            "status": "passed",
+            "title": "B.2 slug lists do not overlap with B.1 free_unlimited",
+            "duration": 0.2715280000011262,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0074 (classify ANTHROPIC paid_prepaid)"
+            ],
+            "fullName": "startup-migrations — block 0074 (classify ANTHROPIC paid_prepaid) first run: UPDATEs the 83 ANTHROPIC slugs to paid_prepaid",
+            "status": "passed",
+            "title": "first run: UPDATEs the 83 ANTHROPIC slugs to paid_prepaid",
+            "duration": 0.46615400000155205,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0074 (classify ANTHROPIC paid_prepaid)"
+            ],
+            "fullName": "startup-migrations — block 0074 (classify ANTHROPIC paid_prepaid) second run: idempotent — count=0; outcome reports already-classified",
+            "status": "passed",
+            "title": "second run: idempotent — count=0; outcome reports already-classified",
+            "duration": 0.13946000000032654,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0074 (classify ANTHROPIC paid_prepaid)"
+            ],
+            "fullName": "startup-migrations — block 0074 (classify ANTHROPIC paid_prepaid) does not overwrite already-classified rows (safety filter pin)",
+            "status": "passed",
+            "title": "does not overwrite already-classified rows (safety filter pin)",
+            "duration": 0.09213400000044203,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — phase-b3 ANTHROPIC slug list (audit invariants)"
+            ],
+            "fullName": "startup-migrations — phase-b3 ANTHROPIC slug list (audit invariants) list size is within the audit-bounded range",
+            "status": "passed",
+            "title": "list size is within the audit-bounded range",
+            "duration": 0.12068699999872479,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — phase-b3 ANTHROPIC slug list (audit invariants)"
+            ],
+            "fullName": "startup-migrations — phase-b3 ANTHROPIC slug list (audit invariants) list is alphabetically sorted (audit-trail discipline)",
+            "status": "passed",
+            "title": "list is alphabetically sorted (audit-trail discipline)",
+            "duration": 0.15316800000073272,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — phase-b3 ANTHROPIC slug list (audit invariants)"
+            ],
+            "fullName": "startup-migrations — phase-b3 ANTHROPIC slug list (audit invariants) list has no duplicates",
+            "status": "passed",
+            "title": "list has no duplicates",
+            "duration": 0.06684499999937543,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — phase-b3 ANTHROPIC slug list (audit invariants)"
+            ],
+            "fullName": "startup-migrations — phase-b3 ANTHROPIC slug list (audit invariants) does not overlap with B.1 free_unlimited or B.2 free_quota/free_unlimited",
+            "status": "passed",
+            "title": "does not overlap with B.1 free_unlimited or B.2 free_quota/free_unlimited",
+            "duration": 42.49457599999914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0075 (classify free_quota low-confidence)"
+            ],
+            "fullName": "startup-migrations — block 0075 (classify free_quota low-confidence) first run: issues 8 per-cap UPDATEs with chat-supplied quota_cap values",
+            "status": "passed",
+            "title": "first run: issues 8 per-cap UPDATEs with chat-supplied quota_cap values",
+            "duration": 0.784469000000172,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0075 (classify free_quota low-confidence)"
+            ],
+            "fullName": "startup-migrations — block 0075 (classify free_quota low-confidence) second run: all 8 UPDATEs return 0 rows; outcome reports already-classified",
+            "status": "passed",
+            "title": "second run: all 8 UPDATEs return 0 rows; outcome reports already-classified",
+            "duration": 0.24389700000028824,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0075 (classify free_quota low-confidence)"
+            ],
+            "fullName": "startup-migrations — block 0075 (classify free_quota low-confidence) safety filter pin — every UPDATE includes AND cost_class IS NULL",
+            "status": "passed",
+            "title": "safety filter pin — every UPDATE includes AND cost_class IS NULL",
+            "duration": 0.3447740000010526,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — phase-b4 low-conf free_quota cap list (invariants)"
+            ],
+            "fullName": "startup-migrations — phase-b4 low-conf free_quota cap list (invariants) has exactly 8 entries (audit-pinned count)",
+            "status": "passed",
+            "title": "has exactly 8 entries (audit-pinned count)",
+            "duration": 0.1470340000014403,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — phase-b4 low-conf free_quota cap list (invariants)"
+            ],
+            "fullName": "startup-migrations — phase-b4 low-conf free_quota cap list (invariants) every entry has valid shape (slug + quota_cap > 0)",
+            "status": "passed",
+            "title": "every entry has valid shape (slug + quota_cap > 0)",
+            "duration": 0.2763169999998354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — phase-b4 low-conf free_quota cap list (invariants)"
+            ],
+            "fullName": "startup-migrations — phase-b4 low-conf free_quota cap list (invariants) contains the 8 chat-supplied slugs",
+            "status": "passed",
+            "title": "contains the 8 chat-supplied slugs",
+            "duration": 0.13195900000027905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — phase-b4 low-conf free_quota cap list (invariants)"
+            ],
+            "fullName": "startup-migrations — phase-b4 low-conf free_quota cap list (invariants) pins per-cap quota_cap values (chat-supplied authoritative table)",
+            "status": "passed",
+            "title": "pins per-cap quota_cap values (chat-supplied authoritative table)",
+            "duration": 0.16562299999895913,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — phase-b4 low-conf free_quota cap list (invariants)"
+            ],
+            "fullName": "startup-migrations — phase-b4 low-conf free_quota cap list (invariants) does not overlap with B.1 / B.2 / B.3 slug lists",
+            "status": "passed",
+            "title": "does not overlap with B.1 / B.2 / B.3 slug lists",
+            "duration": 0.4088709999996354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0076 (classify non-Anthropic paid_prepaid)"
+            ],
+            "fullName": "startup-migrations — block 0076 (classify non-Anthropic paid_prepaid) first run: UPDATEs DB-present slugs to paid_prepaid (orphans skipped by cost_class IS NULL+absent-row filter)",
+            "status": "passed",
+            "title": "first run: UPDATEs DB-present slugs to paid_prepaid (orphans skipped by cost_class IS NULL+absent-row filter)",
+            "duration": 29.135874999999942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0076 (classify non-Anthropic paid_prepaid)"
+            ],
+            "fullName": "startup-migrations — block 0076 (classify non-Anthropic paid_prepaid) second run: idempotent — count=0; outcome reports already-classified",
+            "status": "passed",
+            "title": "second run: idempotent — count=0; outcome reports already-classified",
+            "duration": 0.36464000000160013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0076 (classify non-Anthropic paid_prepaid)"
+            ],
+            "fullName": "startup-migrations — block 0076 (classify non-Anthropic paid_prepaid) safety filter pin — UPDATE includes AND cost_class IS NULL",
+            "status": "passed",
+            "title": "safety filter pin — UPDATE includes AND cost_class IS NULL",
+            "duration": 0.1172950000000128,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0077 (free_quota overrides — BAG + EP-Online)"
+            ],
+            "fullName": "startup-migrations — block 0077 (free_quota overrides — BAG + EP-Online) first run: per-cap UPDATEs with chat-supplied quota_cap values",
+            "status": "passed",
+            "title": "first run: per-cap UPDATEs with chat-supplied quota_cap values",
+            "duration": 0.478635999999824,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0077 (free_quota overrides — BAG + EP-Online)"
+            ],
+            "fullName": "startup-migrations — block 0077 (free_quota overrides — BAG + EP-Online) second run: idempotent — both UPDATEs return 0",
+            "status": "passed",
+            "title": "second run: idempotent — both UPDATEs return 0",
+            "duration": 0.13743499999873166,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0079 (ee_directors)"
+            ],
+            "fullName": "startup-migrations — block 0079 (ee_directors) first run: creates tables + indexes + singleton CHECK constraint",
+            "status": "passed",
+            "title": "first run: creates tables + indexes + singleton CHECK constraint",
+            "duration": 0.6447110000008252,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0079 (ee_directors)"
+            ],
+            "fullName": "startup-migrations — block 0079 (ee_directors) second run: skips the ALTER TABLE when CHECK constraint already exists",
+            "status": "passed",
+            "title": "second run: skips the ALTER TABLE when CHECK constraint already exists",
+            "duration": 0.2525519999999233,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0080 (cy_directors)"
+            ],
+            "fullName": "startup-migrations — block 0080 (cy_directors) first run: creates tables + indexes + singleton CHECK constraint",
+            "status": "passed",
+            "title": "first run: creates tables + indexes + singleton CHECK constraint",
+            "duration": 0.4138920000004873,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0080 (cy_directors)"
+            ],
+            "fullName": "startup-migrations — block 0080 (cy_directors) second run: skips the ALTER TABLE when CHECK constraint already exists",
+            "status": "passed",
+            "title": "second run: skips the ALTER TABLE when CHECK constraint already exists",
+            "duration": 0.15608100000099512,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — phase-b5 slug lists (invariants)"
+            ],
+            "fullName": "startup-migrations — phase-b5 slug lists (invariants) PHASE_B5_NON_ANTHROPIC_PAID_PREPAID_SLUGS has the expected 10 entries",
+            "status": "passed",
+            "title": "PHASE_B5_NON_ANTHROPIC_PAID_PREPAID_SLUGS has the expected 10 entries",
+            "duration": 0.17872600000009697,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — phase-b5 slug lists (invariants)"
+            ],
+            "fullName": "startup-migrations — phase-b5 slug lists (invariants) PHASE_B5_FREE_QUOTA_OVERRIDE_CAPS has exactly 2 entries with pinned values",
+            "status": "passed",
+            "title": "PHASE_B5_FREE_QUOTA_OVERRIDE_CAPS has exactly 2 entries with pinned values",
+            "duration": 0.1189619999986462,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — phase-b5 slug lists (invariants)"
+            ],
+            "fullName": "startup-migrations — phase-b5 slug lists (invariants) B.5 slug lists do not overlap with B.1 / B.2 / B.3 / B.4",
+            "status": "passed",
+            "title": "B.5 slug lists do not overlap with B.1 / B.2 / B.3 / B.4",
+            "duration": 32.2118870000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0087 (un-hide content-redacted rows)"
+            ],
+            "fullName": "startup-migrations — block 0087 (un-hide content-redacted rows) clears deleted_at only for this sweep's own signature",
+            "status": "passed",
+            "title": "clears deleted_at only for this sweep's own signature",
+            "duration": 3.8358180000013817,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0087 (un-hide content-redacted rows)"
+            ],
+            "fullName": "startup-migrations — block 0087 (un-hide content-redacted rows) un-hides without un-redacting — no payload column is written",
+            "status": "passed",
+            "title": "un-hides without un-redacting — no payload column is written",
+            "duration": 4.811917999999423,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0087 (un-hide content-redacted rows)"
+            ],
+            "fullName": "startup-migrations — block 0087 (un-hide content-redacted rows) is a no-op on re-run once the repair has landed",
+            "status": "passed",
+            "title": "is a no-op on re-run once the repair has landed",
+            "duration": 9.529809999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0102 (account lifecycle tables)"
+            ],
+            "fullName": "startup-migrations — block 0102 (account lifecycle tables) creates both tables and their indexes idempotently",
+            "status": "passed",
+            "title": "creates both tables and their indexes idempotently",
+            "duration": 0.6612960000002204,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0102 (account lifecycle tables)"
+            ],
+            "fullName": "startup-migrations — block 0102 (account lifecycle tables) the backfill cannot duplicate an entitlement",
+            "status": "passed",
+            "title": "the backfill cannot duplicate an entitlement",
+            "duration": 0.2649460000011459,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0102 (account lifecycle tables)"
+            ],
+            "fullName": "startup-migrations — block 0102 (account lifecycle tables) pins the SQL hash expression that has to agree with hashEmail",
+            "status": "passed",
+            "title": "pins the SQL hash expression that has to agree with hashEmail",
+            "duration": 0.12617599999975937,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0102 (account lifecycle tables)"
+            ],
+            "fullName": "startup-migrations — block 0102 (account lifecycle tables) skips accounts whose address has already been erased",
+            "status": "passed",
+            "title": "skips accounts whose address has already been erased",
+            "duration": 0.1663410000001022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0102 (account lifecycle tables)"
+            ],
+            "fullName": "startup-migrations — block 0102 (account lifecycle tables) creates the Stripe replay index, which no migration block owned before",
+            "status": "passed",
+            "title": "creates the Stripe replay index, which no migration block owned before",
+            "duration": 0.11491399999977148,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0102 (account lifecycle tables)"
+            ],
+            "fullName": "startup-migrations — block 0102 (account lifecycle tables) does not re-run the backfill once the ledger records it",
+            "status": "passed",
+            "title": "does not re-run the backfill once the ledger records it",
+            "duration": 0.14263100000061968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — BLOCKS list (canonical block set)"
+            ],
+            "fullName": "startup-migrations — BLOCKS list (canonical block set) exports the expected ledgered blocks in historical order",
+            "status": "passed",
+            "title": "exports the expected ledgered blocks in historical order",
+            "duration": 0.2517950000001292,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0135 (batch orders)"
+            ],
+            "fullName": "startup-migrations — block 0135 (batch orders) creates the table and the per-account key index idempotently",
+            "status": "passed",
+            "title": "creates the table and the per-account key index idempotently",
+            "duration": 37.89479199999914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0083 (x402 payer hash)"
+            ],
+            "fullName": "startup-migrations — block 0083 (x402 payer hash) adds the column and index idempotently (IF NOT EXISTS markers present)",
+            "status": "passed",
+            "title": "adds the column and index idempotently (IF NOT EXISTS markers present)",
+            "duration": 0.5454279999994469,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0083 (x402 payer hash)"
+            ],
+            "fullName": "startup-migrations — block 0083 (x402 payer hash) no captured statement binds a Date instance (DEC-20260504-A bind-encoder shape)",
+            "status": "passed",
+            "title": "no captured statement binds a Date instance (DEC-20260504-A bind-encoder shape)",
+            "duration": 0.2752839999993739,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0082 (reclassify throttled free_unlimited)"
+            ],
+            "fullName": "startup-migrations — block 0082 (reclassify throttled free_unlimited) first run: single VALUES-CTE UPDATE reclassifies all 19 target slugs",
+            "status": "passed",
+            "title": "first run: single VALUES-CTE UPDATE reclassifies all 19 target slugs",
+            "duration": 1.4167940000006638,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0082 (reclassify throttled free_unlimited)"
+            ],
+            "fullName": "startup-migrations — block 0082 (reclassify throttled free_unlimited) second run: idempotent — count=0 once reclassified",
+            "status": "passed",
+            "title": "second run: idempotent — count=0 once reclassified",
+            "duration": 4.501254000000699,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0082 (reclassify throttled free_unlimited)"
+            ],
+            "fullName": "startup-migrations — block 0082 (reclassify throttled free_unlimited) does not touch a cap already moved off free_unlimited by an operator",
+            "status": "passed",
+            "title": "does not touch a cap already moved off free_unlimited by an operator",
+            "duration": 0.20585699999901408,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0082 (reclassify throttled free_unlimited)"
+            ],
+            "fullName": "startup-migrations — block 0082 (reclassify throttled free_unlimited) no captured UPDATE binds a Date instance (DEC-20260504-A bind-encoder shape)",
+            "status": "passed",
+            "title": "no captured UPDATE binds a Date instance (DEC-20260504-A bind-encoder shape)",
+            "duration": 0.16872800000055577,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invariants)"
+            ],
+            "fullName": "startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invariants) has exactly 19 entries",
+            "status": "passed",
+            "title": "has exactly 19 entries",
+            "duration": 0.1115429999990738,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invariants)"
+            ],
+            "fullName": "startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invariants) every entry has a positive integer quota_cap",
+            "status": "passed",
+            "title": "every entry has a positive integer quota_cap",
+            "duration": 0.6126490000006015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invariants)"
+            ],
+            "fullName": "startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invariants) has no duplicate slugs",
+            "status": "passed",
+            "title": "has no duplicate slugs",
+            "duration": 0.1571990000011283,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invariants)"
+            ],
+            "fullName": "startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invariants) does not overlap any prior B1-B5 classification batch",
+            "status": "passed",
+            "title": "does not overlap any prior B1-B5 classification batch",
+            "duration": 0.4423530000003666,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invariants)"
+            ],
+            "fullName": "startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invariants) pins the Etherscan family at the vendor's documented 100,000/day literal",
+            "status": "passed",
+            "title": "pins the Etherscan family at the vendor's documented 100,000/day literal",
+            "duration": 0.18193199999950593,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invariants)"
+            ],
+            "fullName": "startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invariants) every quotaCap equals deriveQuotaCapFromRateLimit(rateLimit) — no hand-computed drift",
+            "status": "passed",
+            "title": "every quotaCap equals deriveQuotaCapFromRateLimit(rateLimit) — no hand-computed drift",
+            "duration": 0.27207499999894935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invariants)"
+            ],
+            "fullName": "startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invariants) every PHASE_C1_THROTTLED_UPSTREAM_SOURCE entry has a well-formed rateLimit citation",
+            "status": "passed",
+            "title": "every PHASE_C1_THROTTLED_UPSTREAM_SOURCE entry has a well-formed rateLimit citation",
+            "duration": 8.004634999999325,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invariants)"
+            ],
+            "fullName": "startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invariants) each reclassified capability's manifest known_rate_limit matches this migration's citation exactly",
+            "status": "passed",
+            "title": "each reclassified capability's manifest known_rate_limit matches this migration's citation exactly",
+            "duration": 339.49112500000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0078 (transactions capability_id index)"
+            ],
+            "fullName": "startup-migrations — block 0078 (transactions capability_id index) emits CREATE INDEX IF NOT EXISTS for the compound index",
+            "status": "passed",
+            "title": "emits CREATE INDEX IF NOT EXISTS for the compound index",
+            "duration": 0.49180100000012317,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0078 (transactions capability_id index)"
+            ],
+            "fullName": "startup-migrations — block 0078 (transactions capability_id index) idempotent re-run: IF NOT EXISTS makes re-runs a Postgres-level no-op",
+            "status": "passed",
+            "title": "idempotent re-run: IF NOT EXISTS makes re-runs a Postgres-level no-op",
+            "duration": 0.2528019999990647,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — failure-aborts-boot semantics (orchestrator)"
+            ],
+            "fullName": "startup-migrations — failure-aborts-boot semantics (orchestrator) wires the pg notice handler onto every client it builds",
+            "status": "passed",
+            "title": "wires the pg notice handler onto every client it builds",
+            "duration": 28.02046700000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — failure-aborts-boot semantics (orchestrator)"
+            ],
+            "fullName": "startup-migrations — failure-aborts-boot semantics (orchestrator) propagates a throw from a block (executor-level failure on first query)",
+            "status": "passed",
+            "title": "propagates a throw from a block (executor-level failure on first query)",
+            "duration": 0.5656610000005458,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — failure-aborts-boot semantics (orchestrator)"
+            ],
+            "fullName": "startup-migrations — failure-aborts-boot semantics (orchestrator) propagates a post-condition violation thrown by a later block",
+            "status": "passed",
+            "title": "propagates a post-condition violation thrown by a later block",
+            "duration": 171.20639200000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0089 (deactivate us-court-search)"
+            ],
+            "fullName": "startup-migrations — block 0089 (deactivate us-court-search) takes the capability off every surface, not just x402",
+            "status": "passed",
+            "title": "takes the capability off every surface, not just x402",
+            "duration": 0.41297800000029383,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0089 (deactivate us-court-search)"
+            ],
+            "fullName": "startup-migrations — block 0089 (deactivate us-court-search) is idempotent — the WHERE clause makes a re-run a no-op",
+            "status": "passed",
+            "title": "is idempotent — the WHERE clause makes a re-run a no-op",
+            "duration": 0.13304400000015448,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0089 (deactivate us-court-search)"
+            ],
+            "fullName": "startup-migrations — block 0089 (deactivate us-court-search) records a reversible reason naming the credential to restore",
+            "status": "passed",
+            "title": "records a reversible reason naming the credential to restore",
+            "duration": 20.573045000001002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0089 (deactivate us-court-search)"
+            ],
+            "fullName": "startup-migrations — block 0089 (deactivate us-court-search) no captured statement binds a Date instance (DEC-20260504-A bind-encoder shape)",
+            "status": "passed",
+            "title": "no captured statement binds a Date instance (DEC-20260504-A bind-encoder shape)",
+            "duration": 0.28401300000041374,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0090 (capability output contracts)"
+            ],
+            "fullName": "startup-migrations — block 0090 (capability output contracts) writes properties, reliability and the two replacement fixtures",
+            "status": "passed",
+            "title": "writes properties, reliability and the two replacement fixtures",
+            "duration": 0.7997530000011466,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0090 (capability output contracts)"
+            ],
+            "fullName": "startup-migrations — block 0090 (capability output contracts) is idempotent — every statement is guarded by IS DISTINCT FROM",
+            "status": "passed",
+            "title": "is idempotent — every statement is guarded by IS DISTINCT FROM",
+            "duration": 0.738894000000073,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0090 (capability output contracts)"
+            ],
+            "fullName": "startup-migrations — block 0090 (capability output contracts) no captured statement binds a Date instance (DEC-20260504-A bind-encoder shape)",
+            "status": "passed",
+            "title": "no captured statement binds a Date instance (DEC-20260504-A bind-encoder shape)",
+            "duration": 0.6638999999995576,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0091 (stale beneficial-ownership assertions)"
+            ],
+            "fullName": "startup-migrations — block 0091 (stale beneficial-ownership assertions) asserts only fields the executor actually returns",
+            "status": "passed",
+            "title": "asserts only fields the executor actually returns",
+            "duration": 0.4556769999999233,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0091 (stale beneficial-ownership assertions)"
+            ],
+            "fullName": "startup-migrations — block 0091 (stale beneficial-ownership assertions) targets only the schema_check suite carrying the dead names",
+            "status": "passed",
+            "title": "targets only the schema_check suite carrying the dead names",
+            "duration": 0.30248000000028696,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0091 (stale beneficial-ownership assertions)"
+            ],
+            "fullName": "startup-migrations — block 0091 (stale beneficial-ownership assertions) is idempotent — both statements guard on IS DISTINCT FROM",
+            "status": "passed",
+            "title": "is idempotent — both statements guard on IS DISTINCT FROM",
+            "duration": 70.40128800000093,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0091 (stale beneficial-ownership assertions)"
+            ],
+            "fullName": "startup-migrations — block 0091 (stale beneficial-ownership assertions) no captured statement binds a Date instance (DEC-20260504-A bind-encoder shape)",
+            "status": "passed",
+            "title": "no captured statement binds a Date instance (DEC-20260504-A bind-encoder shape)",
+            "duration": 0.41005000000041036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0092 (growth bundles onto the x402 rail)"
+            ],
+            "fullName": "startup-migrations — block 0092 (growth bundles onto the x402 rail) puts exactly the four growth bundles on the rail, and nothing else",
+            "status": "passed",
+            "title": "puts exactly the four growth bundles on the rail, and nothing else",
+            "duration": 0.6087989999996353,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0092 (growth bundles onto the x402 rail)"
+            ],
+            "fullName": "startup-migrations — block 0092 (growth bundles onto the x402 rail) retires itself: once applied, a later boot issues NO update at all",
+            "status": "passed",
+            "title": "retires itself: once applied, a later boot issues NO update at all",
+            "duration": 0.2867519999999786,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0092 (growth bundles onto the x402 rail)"
+            ],
+            "fullName": "startup-migrations — block 0092 (growth bundles onto the x402 rail) records the ledger row only after the update has succeeded",
+            "status": "passed",
+            "title": "records the ledger row only after the update has succeeded",
+            "duration": 0.19763500000044587,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0092 (growth bundles onto the x402 rail)"
+            ],
+            "fullName": "startup-migrations — block 0092 (growth bundles onto the x402 rail) creates its ledger table idempotently before reading it",
+            "status": "passed",
+            "title": "creates its ledger table idempotently before reading it",
+            "duration": 0.13846399999965797,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0092 (growth bundles onto the x402 rail)"
+            ],
+            "fullName": "startup-migrations — block 0092 (growth bundles onto the x402 rail) never renders ANY((...)) — the row-value tuple Postgres rejects",
+            "status": "passed",
+            "title": "never renders ANY((...)) — the row-value tuple Postgres rejects",
+            "duration": 0.5539369999987684,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0092 (growth bundles onto the x402 rail)"
+            ],
+            "fullName": "startup-migrations — block 0092 (growth bundles onto the x402 rail) no captured statement binds a Date instance (DEC-20260504-A bind-encoder shape)",
+            "status": "passed",
+            "title": "no captured statement binds a Date instance (DEC-20260504-A bind-encoder shape)",
+            "duration": 0.24891999999999825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — eligibility reconcile is not a content edit"
+            ],
+            "fullName": "startup-migrations — eligibility reconcile is not a content edit 0066 does not stamp updated_at (a scheduling flag is not an edit)",
+            "status": "passed",
+            "title": "0066 does not stamp updated_at (a scheduling flag is not an edit)",
+            "duration": 0.23229500000161352,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — eligibility reconcile is not a content edit"
+            ],
+            "fullName": "startup-migrations — eligibility reconcile is not a content edit 0069 does not stamp updated_at either",
+            "status": "passed",
+            "title": "0069 does not stamp updated_at either",
+            "duration": 0.11668699999972887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — eligibility reconcile is not a content edit"
+            ],
+            "fullName": "startup-migrations — eligibility reconcile is not a content edit 0066 claims only capabilities 0069 does not — UPDATE and post-check alike",
+            "status": "passed",
+            "title": "0066 claims only capabilities 0069 does not — UPDATE and post-check alike",
+            "duration": 0.1903070000007574,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0094 (clear churn-invalidated baselines)"
+            ],
+            "fullName": "startup-migrations — block 0094 (clear churn-invalidated baselines) clears only paid fixture baselines owned by a free-classified capability",
+            "status": "passed",
+            "title": "clears only paid fixture baselines owned by a free-classified capability",
+            "duration": 0.2541000000001077,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0094 (clear churn-invalidated baselines)"
+            ],
+            "fullName": "startup-migrations — block 0094 (clear churn-invalidated baselines) is idempotent: requires a non-null baseline, so a recaptured suite is not re-cleared",
+            "status": "passed",
+            "title": "is idempotent: requires a non-null baseline, so a recaptured suite is not re-cleared",
+            "duration": 0.6158980000000156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0100 (re-list url-to-markdown)"
+            ],
+            "fullName": "startup-migrations — block 0100 (re-list url-to-markdown) flips both flags and writes the promotion event together",
+            "status": "passed",
+            "title": "flips both flags and writes the promotion event together",
+            "duration": 0.39023100000122213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0100 (re-list url-to-markdown)"
+            ],
+            "fullName": "startup-migrations — block 0100 (re-list url-to-markdown) writes the event in the shape the floor clamp and promotion job read",
+            "status": "passed",
+            "title": "writes the event in the shape the floor clamp and promotion job read",
+            "duration": 0.5712500000008731,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0100 (re-list url-to-markdown)"
+            ],
+            "fullName": "startup-migrations — block 0100 (re-list url-to-markdown) does not claim a promotion that did not happen",
+            "status": "passed",
+            "title": "does not claim a promotion that did not happen",
+            "duration": 0.3190169999998034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0100 (re-list url-to-markdown)"
+            ],
+            "fullName": "startup-migrations — block 0100 (re-list url-to-markdown) never fires twice — a later quarantine is not undone on the next deploy",
+            "status": "passed",
+            "title": "never fires twice — a later quarantine is not undone on the next deploy",
+            "duration": 0.1987090000002354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0100 (re-list url-to-markdown)"
+            ],
+            "fullName": "startup-migrations — block 0100 (re-list url-to-markdown) cannot produce the half-quarantine state the WP8 constraint forbids",
+            "status": "passed",
+            "title": "cannot produce the half-quarantine state the WP8 constraint forbids",
+            "duration": 0.29169499999989057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block identity is unique, not just the function name"
+            ],
+            "fullName": "startup-migrations — block identity is unique, not just the function name no two blocks share a ledger id",
+            "status": "passed",
+            "title": "no two blocks share a ledger id",
+            "duration": 147.6731579999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block identity is unique, not just the function name"
+            ],
+            "fullName": "startup-migrations — block identity is unique, not just the function name no two blocks share a BlockResult label either",
+            "status": "passed",
+            "title": "no two blocks share a BlockResult label either",
+            "duration": 27.818033999999898,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block identity is unique, not just the function name"
+            ],
+            "fullName": "startup-migrations — block identity is unique, not just the function name every registered block function has a distinct number prefix",
+            "status": "passed",
+            "title": "every registered block function has a distinct number prefix",
+            "duration": 0.3515380000008008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block identity is unique, not just the function name"
+            ],
+            "fullName": "startup-migrations — block identity is unique, not just the function name block numbers only ever increase",
+            "status": "passed",
+            "title": "block numbers only ever increase",
+            "duration": 0.27764599999864004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0101 runs its one-shot work exactly once"
+            ],
+            "fullName": "startup-migrations — block 0101 runs its one-shot work exactly once purges the unprotected era on first install, and never again",
+            "status": "passed",
+            "title": "purges the unprotected era on first install, and never again",
+            "duration": 5.262899999999718,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0101 runs its one-shot work exactly once"
+            ],
+            "fullName": "startup-migrations — block 0101 runs its one-shot work exactly once refuses rather than bulk-deleting when the unprotected backlog is large",
+            "status": "passed",
+            "title": "refuses rather than bulk-deleting when the unprotected backlog is large",
+            "duration": 1.7590130000007775,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0101 runs its one-shot work exactly once"
+            ],
+            "fullName": "startup-migrations — block 0101 runs its one-shot work exactly once does not record itself as applied when it fails partway",
+            "status": "passed",
+            "title": "does not record itself as applied when it fails partway",
+            "duration": 0.1826680000012857,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0101 runs its one-shot work exactly once"
+            ],
+            "fullName": "startup-migrations — block 0101 runs its one-shot work exactly once writes its ledger row after the verification, not before it",
+            "status": "passed",
+            "title": "writes its ledger row after the verification, not before it",
+            "duration": 0.27625499999885506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0112 (list the eight free-public-API capabilities)"
+            ],
+            "fullName": "startup-migrations — block 0112 (list the eight free-public-API capabilities) lists all eight and writes one promotion event each",
+            "status": "passed",
+            "title": "lists all eight and writes one promotion event each",
+            "duration": 0.4833759999983158,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0112 (list the eight free-public-API capabilities)"
+            ],
+            "fullName": "startup-migrations — block 0112 (list the eight free-public-API capabilities) moves lifecycle_state, without which the listing sells nothing",
+            "status": "passed",
+            "title": "moves lifecycle_state, without which the listing sells nothing",
+            "duration": 0.4129190000003291,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0112 (list the eight free-public-API capabilities)"
+            ],
+            "fullName": "startup-migrations — block 0112 (list the eight free-public-API capabilities) refuses any capability a vendor suspension has withdrawn",
+            "status": "passed",
+            "title": "refuses any capability a vendor suspension has withdrawn",
+            "duration": 0.22933699999884993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0112 (list the eight free-public-API capabilities)"
+            ],
+            "fullName": "startup-migrations — block 0112 (list the eight free-public-API capabilities) corrects the six fabricated rules and leaves cve-details alone",
+            "status": "passed",
+            "title": "corrects the six fabricated rules and leaves cve-details alone",
+            "duration": 0.6647780000002967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0112 (list the eight free-public-API capabilities)"
+            ],
+            "fullName": "startup-migrations — block 0112 (list the eight free-public-API capabilities) writes the event in the shape the floor clamp and promotion job read",
+            "status": "passed",
+            "title": "writes the event in the shape the floor clamp and promotion job read",
+            "duration": 0.38219500000013795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0112 (list the eight free-public-API capabilities)"
+            ],
+            "fullName": "startup-migrations — block 0112 (list the eight free-public-API capabilities) does not claim a promotion that did not happen",
+            "status": "passed",
+            "title": "does not claim a promotion that did not happen",
+            "duration": 0.1311729999997624,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0112 (list the eight free-public-API capabilities)"
+            ],
+            "fullName": "startup-migrations — block 0112 (list the eight free-public-API capabilities) never fires twice — a later quarantine is not undone on the next deploy",
+            "status": "passed",
+            "title": "never fires twice — a later quarantine is not undone on the next deploy",
+            "duration": 0.20036799999979849,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0114 (release corrected dependency_health fixtures)"
+            ],
+            "fullName": "startup-migrations: block 0114 (release corrected dependency_health fixtures) releases all three suites, rewrites input to the corrected value, and writes one event each",
+            "status": "passed",
+            "title": "releases all three suites, rewrites input to the corrected value, and writes one event each",
+            "duration": 0.45442000000002736,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0114 (release corrected dependency_health fixtures)"
+            ],
+            "fullName": "startup-migrations: block 0114 (release corrected dependency_health fixtures) scopes the UPDATE to exactly the three named slugs and dependency_health only",
+            "status": "passed",
+            "title": "scopes the UPDATE to exactly the three named slugs and dependency_health only",
+            "duration": 0.23070100000040838,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0114 (release corrected dependency_health fixtures)"
+            ],
+            "fullName": "startup-migrations: block 0114 (release corrected dependency_health fixtures) does not claim a release when no matching quarantined suite remains",
+            "status": "passed",
+            "title": "does not claim a release when no matching quarantined suite remains",
+            "duration": 0.16081800000029034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0114 (release corrected dependency_health fixtures)"
+            ],
+            "fullName": "startup-migrations: block 0114 (release corrected dependency_health fixtures) never fires twice, idempotent on a second boot",
+            "status": "passed",
+            "title": "never fires twice, idempotent on a second boot",
+            "duration": 0.12721400000009453,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0115 (resync canadian-company-data dependency_health)"
+            ],
+            "fullName": "startup-migrations: block 0115 (resync canadian-company-data dependency_health) rewrites the stale corporation number to the manifest's corrected value and writes one event",
+            "status": "passed",
+            "title": "rewrites the stale corporation number to the manifest's corrected value and writes one event",
+            "duration": 6.461027999999715,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0115 (resync canadian-company-data dependency_health)"
+            ],
+            "fullName": "startup-migrations: block 0115 (resync canadian-company-data dependency_health) scopes the UPDATE to canadian-company-data, dependency_health, and the exact stale input",
+            "status": "passed",
+            "title": "scopes the UPDATE to canadian-company-data, dependency_health, and the exact stale input",
+            "duration": 0.21712400000069465,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0115 (resync canadian-company-data dependency_health)"
+            ],
+            "fullName": "startup-migrations: block 0115 (resync canadian-company-data dependency_health) does not claim a resync when no matching stale input remains",
+            "status": "passed",
+            "title": "does not claim a resync when no matching stale input remains",
+            "duration": 0.17177600000104576,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0115 (resync canadian-company-data dependency_health)"
+            ],
+            "fullName": "startup-migrations: block 0115 (resync canadian-company-data dependency_health) never fires twice, idempotent on a second boot",
+            "status": "passed",
+            "title": "never fires twice, idempotent on a second boot",
+            "duration": 0.13459400000101596,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0116 (resync spanish-company-data dependency_health)"
+            ],
+            "fullName": "startup-migrations: block 0116 (resync spanish-company-data dependency_health) rewrites the refused company name to the manifest's NIF and writes one event",
+            "status": "passed",
+            "title": "rewrites the refused company name to the manifest's NIF and writes one event",
+            "duration": 0.38407100000040373,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0116 (resync spanish-company-data dependency_health)"
+            ],
+            "fullName": "startup-migrations: block 0116 (resync spanish-company-data dependency_health) scopes the UPDATE to spanish-company-data, dependency_health, and the exact stale input",
+            "status": "passed",
+            "title": "scopes the UPDATE to spanish-company-data, dependency_health, and the exact stale input",
+            "duration": 0.15826300000117044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0116 (resync spanish-company-data dependency_health)"
+            ],
+            "fullName": "startup-migrations: block 0116 (resync spanish-company-data dependency_health) does not claim a resync when no matching stale input remains",
+            "status": "passed",
+            "title": "does not claim a resync when no matching stale input remains",
+            "duration": 0.1537719999996625,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0116 (resync spanish-company-data dependency_health)"
+            ],
+            "fullName": "startup-migrations: block 0116 (resync spanish-company-data dependency_health) never fires twice, idempotent on a second boot",
+            "status": "passed",
+            "title": "never fires twice, idempotent on a second boot",
+            "duration": 0.1712999999999738,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0116 (resync spanish-company-data dependency_health)"
+            ],
+            "fullName": "startup-migrations: block 0116 (resync spanish-company-data dependency_health) no captured statement binds a Date or Buffer (DEC-20260504-A bind-encoder shape)",
+            "status": "passed",
+            "title": "no captured statement binds a Date or Buffer (DEC-20260504-A bind-encoder shape)",
+            "duration": 0.20149700000001758,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0117 (clear standing catalogue alerts)"
+            ],
+            "fullName": "startup-migrations: block 0117 (clear standing catalogue alerts) fills geography, renames the alias input, and writes one event",
+            "status": "passed",
+            "title": "fills geography, renames the alias input, and writes one event",
+            "duration": 0.35081200000058743,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0117 (clear standing catalogue alerts)"
+            ],
+            "fullName": "startup-migrations: block 0117 (clear standing catalogue alerts) only fills a NULL geography, only for the five Czech slugs",
+            "status": "passed",
+            "title": "only fills a NULL geography, only for the five Czech slugs",
+            "duration": 4.096935999999914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0117 (clear standing catalogue alerts)"
+            ],
+            "fullName": "startup-migrations: block 0117 (clear standing catalogue alerts) scopes the fixture rewrite to adverse-media-check known_answer and the exact stale literals",
+            "status": "passed",
+            "title": "scopes the fixture rewrite to adverse-media-check known_answer and the exact stale literals",
+            "duration": 0.3531619999994291,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0117 (clear standing catalogue alerts)"
+            ],
+            "fullName": "startup-migrations: block 0117 (clear standing catalogue alerts) does not claim a fix when nothing matches",
+            "status": "passed",
+            "title": "does not claim a fix when nothing matches",
+            "duration": 0.155533999999534,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0117 (clear standing catalogue alerts)"
+            ],
+            "fullName": "startup-migrations: block 0117 (clear standing catalogue alerts) never fires twice, idempotent on a second boot",
+            "status": "passed",
+            "title": "never fires twice, idempotent on a second boot",
+            "duration": 0.11715799999910814,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0117 (clear standing catalogue alerts)"
+            ],
+            "fullName": "startup-migrations: block 0117 (clear standing catalogue alerts) no captured statement binds a Date or Buffer (DEC-20260504-A bind-encoder shape)",
+            "status": "passed",
+            "title": "no captured statement binds a Date or Buffer (DEC-20260504-A bind-encoder shape)",
+            "duration": 0.22070800000074087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0118 (clear the false Danish breaker success)"
+            ],
+            "fullName": "startup-migrations: block 0118 (clear the false Danish breaker success) clears last_success_at on the one row and writes one event",
+            "status": "passed",
+            "title": "clears last_success_at on the one row and writes one event",
+            "duration": 0.33512399999926856,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0118 (clear the false Danish breaker success)"
+            ],
+            "fullName": "startup-migrations: block 0118 (clear the false Danish breaker success) only nulls last_success_at, and never invents a failure",
+            "status": "passed",
+            "title": "only nulls last_success_at, and never invents a failure",
+            "duration": 0.31917499999872234,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0118 (clear the false Danish breaker success)"
+            ],
+            "fullName": "startup-migrations: block 0118 (clear the false Danish breaker success) scopes the write to the Danish row still holding the false timestamp",
+            "status": "passed",
+            "title": "scopes the write to the Danish row still holding the false timestamp",
+            "duration": 0.18286199999965902,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0118 (clear the false Danish breaker success)"
+            ],
+            "fullName": "startup-migrations: block 0118 (clear the false Danish breaker success) does not claim a fix when nothing matches",
+            "status": "passed",
+            "title": "does not claim a fix when nothing matches",
+            "duration": 0.11108899999999267,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0118 (clear the false Danish breaker success)"
+            ],
+            "fullName": "startup-migrations: block 0118 (clear the false Danish breaker success) never fires twice, idempotent on a second boot",
+            "status": "passed",
+            "title": "never fires twice, idempotent on a second boot",
+            "duration": 0.09346499999992375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0118 (clear the false Danish breaker success)"
+            ],
+            "fullName": "startup-migrations: block 0118 (clear the false Danish breaker success) no captured statement binds a Date or Buffer (DEC-20260504-A bind-encoder shape)",
+            "status": "passed",
+            "title": "no captured statement binds a Date or Buffer (DEC-20260504-A bind-encoder shape)",
+            "duration": 0.1708310000012716,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0119 (resync german-company-data dependency_health)"
+            ],
+            "fullName": "startup-migrations: block 0119 (resync german-company-data dependency_health) rewrites the refused company name to the manifest's SAP SE and writes one event",
+            "status": "passed",
+            "title": "rewrites the refused company name to the manifest's SAP SE and writes one event",
+            "duration": 0.4098969999995461,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0119 (resync german-company-data dependency_health)"
+            ],
+            "fullName": "startup-migrations: block 0119 (resync german-company-data dependency_health) scopes the UPDATE to german-company-data, dependency_health, and the exact stale input",
+            "status": "passed",
+            "title": "scopes the UPDATE to german-company-data, dependency_health, and the exact stale input",
+            "duration": 0.165473999999449,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0119 (resync german-company-data dependency_health)"
+            ],
+            "fullName": "startup-migrations: block 0119 (resync german-company-data dependency_health) does not claim a resync when no matching stale input remains",
+            "status": "passed",
+            "title": "does not claim a resync when no matching stale input remains",
+            "duration": 0.10043000000041502,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0119 (resync german-company-data dependency_health)"
+            ],
+            "fullName": "startup-migrations: block 0119 (resync german-company-data dependency_health) never fires twice, idempotent on a second boot",
+            "status": "passed",
+            "title": "never fires twice, idempotent on a second boot",
+            "duration": 0.1082829999995738,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0119 (resync german-company-data dependency_health)"
+            ],
+            "fullName": "startup-migrations: block 0119 (resync german-company-data dependency_health) no captured statement binds a Date or Buffer (DEC-20260504-A bind-encoder shape)",
+            "status": "passed",
+            "title": "no captured statement binds a Date or Buffer (DEC-20260504-A bind-encoder shape)",
+            "duration": 0.1636080000007496,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0120 (declare fear-greed-index attribution)"
+            ],
+            "fullName": "startup-migrations: block 0120 (declare fear-greed-index attribution) adds attribution as guaranteed and as a string property, merging rather than replacing",
+            "status": "passed",
+            "title": "adds attribution as guaranteed and as a string property, merging rather than replacing",
+            "duration": 0.2723630000000412,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0120 (declare fear-greed-index attribution)"
+            ],
+            "fullName": "startup-migrations: block 0120 (declare fear-greed-index attribution) scopes the UPDATE to fear-greed-index and to a row still missing the declaration",
+            "status": "passed",
+            "title": "scopes the UPDATE to fear-greed-index and to a row still missing the declaration",
+            "duration": 0.1195690000004106,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0120 (declare fear-greed-index attribution)"
+            ],
+            "fullName": "startup-migrations: block 0120 (declare fear-greed-index attribution) is disjoint from M050: fear-greed-index has no entry in CAPABILITY_OUTPUT_CONTRACTS",
+            "status": "passed",
+            "title": "is disjoint from M050: fear-greed-index has no entry in CAPABILITY_OUTPUT_CONTRACTS",
+            "duration": 0.16590699999869685,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0120 (declare fear-greed-index attribution)"
+            ],
+            "fullName": "startup-migrations: block 0120 (declare fear-greed-index attribution) does not claim a change when the row already declares it",
+            "status": "passed",
+            "title": "does not claim a change when the row already declares it",
+            "duration": 0.09908400000131223,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0120 (declare fear-greed-index attribution)"
+            ],
+            "fullName": "startup-migrations: block 0120 (declare fear-greed-index attribution) never fires twice, idempotent on a second boot",
+            "status": "passed",
+            "title": "never fires twice, idempotent on a second boot",
+            "duration": 0.09216099999866856,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0120 (declare fear-greed-index attribution)"
+            ],
+            "fullName": "startup-migrations: block 0120 (declare fear-greed-index attribution) no captured statement binds a Date or Buffer (DEC-20260504-A bind-encoder shape)",
+            "status": "passed",
+            "title": "no captured statement binds a Date or Buffer (DEC-20260504-A bind-encoder shape)",
+            "duration": 0.15721899999880407,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0121 (Phase 0 catalogue repairs)"
+            ],
+            "fullName": "startup-migrations: block 0121 (Phase 0 catalogue repairs) runs once: a ledgered block makes no writes on later boots",
+            "status": "passed",
+            "title": "runs once: a ledgered block makes no writes on later boots",
+            "duration": 0.377399000000878,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0121 (Phase 0 catalogue repairs)"
+            ],
+            "fullName": "startup-migrations: block 0121 (Phase 0 catalogue repairs) applies all four repairs and records itself last",
+            "status": "passed",
+            "title": "applies all four repairs and records itself last",
+            "duration": 8.57153500000095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0121 (Phase 0 catalogue repairs)"
+            ],
+            "fullName": "startup-migrations: block 0121 (Phase 0 catalogue repairs) renumbers even when a retry finds the dead step already gone, never into an occupied slot",
+            "status": "passed",
+            "title": "renumbers even when a retry finds the dead step already gone, never into an occupied slot",
+            "duration": 0.46945400000004156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0121 (Phase 0 catalogue repairs)"
+            ],
+            "fullName": "startup-migrations: block 0121 (Phase 0 catalogue repairs) removes the dead step and corrects the copy, but never switches a solution on itself",
+            "status": "passed",
+            "title": "removes the dead step and corrects the copy, but never switches a solution on itself",
+            "duration": 0.5871980000010808,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0121 (Phase 0 catalogue repairs)"
+            ],
+            "fullName": "startup-migrations: block 0121 (Phase 0 catalogue repairs) binds no array, Date or Buffer parameter (the boot crash-loop class)",
+            "status": "passed",
+            "title": "binds no array, Date or Buffer parameter (the boot crash-loop class)",
+            "duration": 1.7030099999992672,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0121 (Phase 0 catalogue repairs)"
+            ],
+            "fullName": "startup-migrations: block 0121 (Phase 0 catalogue repairs) guards every write on the row's current state",
+            "status": "passed",
+            "title": "guards every write on the row's current state",
+            "duration": 0.5486759999985225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0121 (Phase 0 catalogue repairs)"
+            ],
+            "fullName": "startup-migrations: block 0121 (Phase 0 catalogue repairs) touches only the intended slugs, and the narrowed copy claims nothing unserved",
+            "status": "passed",
+            "title": "touches only the intended slugs, and the narrowed copy claims nothing unserved",
+            "duration": 0.6696769999998651,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0122 (DQ-36 sanctions source copy)"
+            ],
+            "fullName": "startup-migrations: block 0122 (DQ-36 sanctions source copy) runs once",
+            "status": "passed",
+            "title": "runs once",
+            "duration": 5.7763189999986935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0122 (DQ-36 sanctions source copy)"
+            ],
+            "fullName": "startup-migrations: block 0122 (DQ-36 sanctions source copy) rewrites only sanctions-check, and only while it still carries the OFSI wording",
+            "status": "passed",
+            "title": "rewrites only sanctions-check, and only while it still carries the OFSI wording",
+            "duration": 0.45928599999933795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0122 (DQ-36 sanctions source copy)"
+            ],
+            "fullName": "startup-migrations: block 0122 (DQ-36 sanctions source copy) the manifest carries 0122's data_source, and block 0123's description, which is guarded on 0122's",
+            "status": "passed",
+            "title": "the manifest carries 0122's data_source, and block 0123's description, which is guarded on 0122's",
+            "duration": 0.9119879999998375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0122 (DQ-36 sanctions source copy)"
+            ],
+            "fullName": "startup-migrations: block 0122 (DQ-36 sanctions source copy) the new copy no longer names OFSI and keeps everything else",
+            "status": "passed",
+            "title": "the new copy no longer names OFSI and keeps everything else",
+            "duration": 0.144614000000729,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0123 (catalogue copy)"
+            ],
+            "fullName": "startup-migrations: block 0123 (catalogue copy) runs once: a ledgered block makes no writes on a second boot",
+            "status": "passed",
+            "title": "runs once: a ledgered block makes no writes on a second boot",
+            "duration": 0.37357499999961874,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0123 (catalogue copy)"
+            ],
+            "fullName": "startup-migrations: block 0123 (catalogue copy) rewrites names, descriptions and solution copy, reports each count, and records itself last",
+            "status": "passed",
+            "title": "rewrites names, descriptions and solution copy, reports each count, and records itself last",
+            "duration": 34.931673000000956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0123 (catalogue copy)"
+            ],
+            "fullName": "startup-migrations: block 0123 (catalogue copy) only updates rows still holding the snapshot value: each UPDATE is guarded on its own column's exact prior value",
+            "status": "passed",
+            "title": "only updates rows still holding the snapshot value: each UPDATE is guarded on its own column's exact prior value",
+            "duration": 32.91214500000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0123 (catalogue copy)"
+            ],
+            "fullName": "startup-migrations: block 0123 (catalogue copy) the copy states only what the executors do (independent review of PR #738)",
+            "status": "passed",
+            "title": "the copy states only what the executors do (independent review of PR #738)",
+            "duration": 1.3516799999997602,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0123 (catalogue copy)"
+            ],
+            "fullName": "startup-migrations: block 0123 (catalogue copy) never sets updated_at: a copy-only change must not look like the tool changed",
+            "status": "passed",
+            "title": "never sets updated_at: a copy-only change must not look like the tool changed",
+            "duration": 20.681672999999137,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0123 (catalogue copy)"
+            ],
+            "fullName": "startup-migrations: block 0123 (catalogue copy) reports rows the guard left alone instead of claiming them",
+            "status": "passed",
+            "title": "reports rows the guard left alone instead of claiming them",
+            "duration": 2.684621000000334,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0123 (catalogue copy)"
+            ],
+            "fullName": "startup-migrations: block 0123 (catalogue copy) binds no array, Date or Buffer parameter and never uses ANY() (the boot crash-loop class)",
+            "status": "passed",
+            "title": "binds no array, Date or Buffer parameter and never uses ANY() (the boot crash-loop class)",
+            "duration": 224.6453300000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0123 (catalogue copy)"
+            ],
+            "fullName": "startup-migrations: block 0123 (catalogue copy) chains after blocks 0121 and 0122: it is guarded on their targets and never re-matches their guards",
+            "status": "passed",
+            "title": "chains after blocks 0121 and 0122: it is guarded on their targets and never re-matches their guards",
+            "duration": 0.663168000000951,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0123 (catalogue copy)"
+            ],
+            "fullName": "startup-migrations: block 0123 (catalogue copy) every manifest carries the block's target name and description; refused and excluded tools are absent",
+            "status": "passed",
+            "title": "every manifest carries the block's target name and description; refused and excluded tools are absent",
+            "duration": 473.4135549999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0123 (catalogue copy)"
+            ],
+            "fullName": "startup-migrations: block 0123 (catalogue copy) web-extract-clean no longer claims to get past blocked pages in any copy column, and the source matches",
+            "status": "passed",
+            "title": "web-extract-clean no longer claims to get past blocked pages in any copy column, and the source matches",
+            "duration": 18.040187999999034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0123 (catalogue copy)"
+            ],
+            "fullName": "startup-migrations: block 0123 (catalogue copy) the bundle copy drops the stale deadline and the 'for <Country>' template in description and long_description, and matches its sources",
+            "status": "passed",
+            "title": "the bundle copy drops the stale deadline and the 'for <Country>' template in description and long_description, and matches its sources",
+            "duration": 56.71620399999847,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0124 (public descriptions)"
+            ],
+            "fullName": "startup-migrations: block 0124 (public descriptions) runs after 0123 and skips all writes on a later boot",
+            "status": "passed",
+            "title": "runs after 0123 and skips all writes on a later boot",
+            "duration": 0.5121950000011566,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0124 (public descriptions)"
+            ],
+            "fullName": "startup-migrations: block 0124 (public descriptions) updates description only, matching both slug and exact production text with scalar binds",
+            "status": "passed",
+            "title": "updates description only, matching both slug and exact production text with scalar binds",
+            "duration": 62.42298800000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0124 (public descriptions)"
+            ],
+            "fullName": "startup-migrations: block 0124 (public descriptions) records zero matching rows and skips an empty change set without invalid VALUES SQL",
+            "status": "passed",
+            "title": "records zero matching rows and skips an empty change set without invalid VALUES SQL",
+            "duration": 16.27653199999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0124 (public descriptions)"
+            ],
+            "fullName": "startup-migrations: block 0124 (public descriptions) propagates update errors without recording success",
+            "status": "passed",
+            "title": "propagates update errors without recording success",
+            "duration": 1.1999930000001768,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0124 (public descriptions)"
+            ],
+            "fullName": "startup-migrations: block 0124 (public descriptions) pins every changed manifest, keeps frozen 0123 history, and gives unlisted tools no guessed guard",
+            "status": "passed",
+            "title": "pins every changed manifest, keeps frozen 0123 history, and gives unlisted tools no guessed guard",
+            "duration": 309.7174899999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — manifest text checkpoint"
+            ],
+            "fullName": "startup-migrations — manifest text checkpoint adds only a bare nullable column with an existence guard and safe bind parameters",
+            "status": "passed",
+            "title": "adds only a bare nullable column with an existence guard and safe bind parameters",
+            "duration": 0.5703259999991133,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0129 (marginal transaction costs)"
+            ],
+            "fullName": "startup-migrations — block 0129 (marginal transaction costs) adds only bare nullable columns under schema guards, with no backfill or unsafe binds",
+            "status": "passed",
+            "title": "adds only bare nullable columns under schema guards, with no backfill or unsafe binds",
+            "duration": 0.4718699999993987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 startup-migrations — block 0130"
+            ],
+            "fullName": "H4 startup-migrations — block 0130 adds hold mode and key attribution with branch-local lock limits, no backfill and scalar binds",
+            "status": "passed",
+            "title": "adds hold mode and key attribution with branch-local lock limits, no backfill and scalar binds",
+            "duration": 0.638929000000644,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 startup-migrations — block 0130"
+            ],
+            "fullName": "H4 startup-migrations — block 0130 skips all index DDL when the index is already valid",
+            "status": "passed",
+            "title": "skips all index DDL when the index is already valid",
+            "duration": 0.2646999999997206,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0134 (capability_health → source_health)"
+            ],
+            "fullName": "startup-migrations — block 0134 (capability_health → source_health) renames and creates the old-name view in one statement, so the old name never resolves to nothing",
+            "status": "passed",
+            "title": "renames and creates the old-name view in one statement, so the old name never resolves to nothing",
+            "duration": 0.33466799999951036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0134 (capability_health → source_health)"
+            ],
+            "fullName": "startup-migrations — block 0134 (capability_health → source_health) skips once capability_health is the view, and on a fresh database",
+            "status": "passed",
+            "title": "skips once capability_health is the view, and on a fresh database",
+            "duration": 0.19865700000082143,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations — block 0134 (capability_health → source_health)"
+            ],
+            "fullName": "startup-migrations — block 0134 (capability_health → source_health) refuses to rename when source_health already exists beside the table",
+            "status": "passed",
+            "title": "refuses to rename when source_health already exists beside the table",
+            "duration": 23.38180999999895,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0140 (deactivate price-compare)"
+            ],
+            "fullName": "startup-migrations: block 0140 (deactivate price-compare) delists exactly price-compare from every surface and records the reason",
+            "status": "passed",
+            "title": "delists exactly price-compare from every surface and records the reason",
+            "duration": 0.6800699999985227,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0140 (deactivate price-compare)"
+            ],
+            "fullName": "startup-migrations: block 0140 (deactivate price-compare) still records the reason after the boot sync has cleared the flags",
+            "status": "passed",
+            "title": "still records the reason after the boot sync has cleared the flags",
+            "duration": 0.29979000000093947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0140 (deactivate price-compare)"
+            ],
+            "fullName": "startup-migrations: block 0140 (deactivate price-compare) is idempotent: only a row still listed or missing its reason matches",
+            "status": "passed",
+            "title": "is idempotent: only a row still listed or missing its reason matches",
+            "duration": 0.15882699999929173,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-migrations: block 0140 (deactivate price-compare)"
+            ],
+            "fullName": "startup-migrations: block 0140 (deactivate price-compare) binds no Date or Buffer parameter (DEC-20260504-A bind-encoder shape)",
+            "status": "passed",
+            "title": "binds no Date or Buffer parameter (DEC-20260504-A bind-encoder shape)",
+            "duration": 0.14356800000132353,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798100641314,
+        "endTime": 1798100644105.159,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/startup-migrations.test.ts"
+      }
+    ]
+  }
+}
