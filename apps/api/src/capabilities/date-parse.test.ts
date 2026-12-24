@@ -100,7 +100,7 @@ describe("date-parse: what had to be assumed", () => {
 });
 
 describe("date-parse: refused, not billed", () => {
-  it.each(["12/25", "3/4", "Monday 3/4", "March 4th", "Feb 28", "4 mars", "Mar 25"])("%s has no year", async (date_string) =>
+  it.each(["12/25", "3/4", "Monday 3/4", "March 4th", "Feb 28", "Feb 30", "Mar 31", "4 mars", "Mar 25"])("%s has no year", async (date_string) =>
     expect(await refusal({ date_string })).toMatch(/^'date_string' gives no year\./));
 
   it.each([

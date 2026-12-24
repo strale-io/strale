@@ -247,7 +247,8 @@ const noDate = (text: string) => /^\d{1,2} ?[/.-] ?\d{1,2}$/.test(text.replace(W
   : inputRefusal("'date_string' holds no date that can be read.", "date_string", "Send 'date_string' with a day, month and year, such as 2026-10-27.");
 
 const YEAR_AND_MONTH = new RegExp(String.raw`(?<![a-z])${MONTH}${GAP}(\d{4})(?! ?\d)|(?<!\d)(\d{4})${GAP}${MONTH}(?! ?\d)`);
-const SHORT_YEAR_MONTH = new RegExp(String.raw`^${MONTH}[ ./-]*('\d{2}|[3-9]\d)$`);
+/** Without an apostrophe, only a number that cannot be a day is a year: "Mar 99", not "Feb 30". */
+const SHORT_YEAR_MONTH = new RegExp(String.raw`^${MONTH}[ ./-]*('\d{2}|3[2-9]|[4-9]\d)$`);
 
 /** "March 2025", "2025-03": the first of the month, with a note that says so. */
 function monthOnly(text: string): Found | null {
