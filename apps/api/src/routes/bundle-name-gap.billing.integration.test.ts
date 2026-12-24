@@ -68,6 +68,10 @@ const recordOf = (country: string) => FOUND[country] ?? { company_name: "Example
 const BUILT = buildAllKybSolutions();
 type Product = Pick<(typeof SOLUTIONS)[number], keyof (typeof BUILT)[number] & keyof (typeof SOLUTIONS)[number]>;
 const HIRING = SOLUTIONS.find(({ slug }) => slug === "hr-candidate-screen")!;
+const SWEDEN = SOLUTIONS.find(({ slug }) => slug === "kyc-sweden")!;
+/** The bundles that screen the people a register lists. */
+const OFFICER_BUNDLES = BUILT.filter(({ steps }) => steps.some(({ capabilitySlug }) => capabilitySlug === "officer-pep-screen"));
+const NO_PEOPLE = "The register gave no names of the people who run the company, so nobody was screened";
 /** The three Singapore bundles exist only in the database. Their steps are the American ones, with two differences. */
 function productOf(type: (typeof TYPES)[number], country: string): Product {
   const product = BUILT.find(({ slug }) => slug === `${type}-${country === "sg" ? "us" : country}`)!;
@@ -96,15 +100,19 @@ describeMaybe("a bundle whose register gives no name", () => {
   let answers: Record<string, Record<string, unknown>> = {};
   let calls: Record<string, unknown[]> = {};
   let failure = "";
+  let client402 = 0;
+  let parseAbrResponse: typeof import("../capabilities/au-company-data.js").parseAbrResponse;
 
   beforeAll(async () => {
     client = postgres(DATABASE_URL_TEST!, { max: 4 });
     db = drizzle(client);
     const { getDirectExecutor, registerCapability } = await import("../capabilities/index.js");
     await import("../capabilities/risk-narrative-generate.js");
+    // Loaded before the stubs below take its place: importing a tool registers it.
+    ({ parseAbrResponse } = await import("../capabilities/au-company-data.js"));
     const realNarrative = getDirectExecutor(NARRATIVE)!;
     const slugs = TYPES.flatMap((type) => Object.keys(REGISTERS).flatMap((country) => productOf(type, country).steps.map((step) => step.capabilitySlug)));
-    for (const slug of new Set([...slugs, ...HIRING.steps.map((step) => step.capabilitySlug)])) {
+    for (const slug of new Set([...slugs, "au-company-data", ...[HIRING, SWEDEN, ...OFFICER_BUNDLES].flatMap(({ steps }) => steps.map((step) => step.capabilitySlug))])) {
       registerCapability(slug, async (input) => {
         (calls[slug] ??= []).push({ ...input });
         if (answers[slug] === REAL) return realNarrative(input);
@@ -161,8 +169,9 @@ describeMaybe("a bundle whose register gives no name", () => {
     return body;
   };
   const byX402 = async (inputs: object) => {
+    // Each call from its own documentation address, or the limit per caller stops the later ones.
     const res = await app.request(`http://localhost/x402/solutions/${bundle}`, {
-      method: "POST", headers: { "Content-Type": "application/json", "X-PAYMENT": `name-gap-${randomUUID()}` }, body: JSON.stringify(inputs),
+      method: "POST", headers: { "Content-Type": "application/json", "X-Forwarded-For": `203.0.113.${client402++ % 250}, 198.51.100.1`, "X-PAYMENT": `name-gap-${randomUUID()}` }, body: JSON.stringify(inputs),
     });
     return { status: res.status, body: await res.json() as any };
   };
@@ -266,14 +275,63 @@ describeMaybe("a bundle whose register gives no name", () => {
     nothingScreened(product, (await byWallet({ company_name: "197200078R" })).result.steps);
   }, 60_000);
 
-  it("a résumé without a name says so for each screening", async () => {
-    await seed(HIRING, { "resume-parse": { skills: ["welding"] }, "sanctions-check": CLEAN, "pep-check": CLEAN });
-    const { result } = await byWallet({ resume_text: "Welder with ten years of experience." });
-    for (const slug of ["sanctions-check", "pep-check"]) {
+  it.each<[string, Product, Record<string, Record<string, unknown>>, object, string[]]>([
+    ["a résumé without a name", HIRING, { "resume-parse": { skills: ["welding"] } }, { resume_text: "Welder with ten years of experience." }, ["sanctions-check", "pep-check"]],
+    ["a register that takes only a number, and gives no name", SWEDEN, { "swedish-company-data": { status: "active" } }, { org_number: "5560000000" }, ["sanctions-check", "adverse-media-check"]],
+  ])("%s: each screening is listed as not done, on both rails, at the same price", async (_label, product, given, inputs, checks) => {
+    const price = await seed(product, { ...given, ...Object.fromEntries(checks.map((slug) => [slug, CLEAN])) });
+    const none = "No name was found, so nothing was screened or looked up";
+    const { result } = await byWallet(inputs);
+    const { status, body } = await byX402(inputs);
+    for (const slug of checks) {
       expect(calls[slug], slug).toBeUndefined();
-      expect(result.steps[slug], slug).toEqual({ skipped: true, reason: "No name was found, so nothing was screened or looked up", no_name: true });
+      for (const steps of [result.steps, body.steps]) expect(steps[slug], slug).toEqual({ skipped: true, reason: none, no_name: true });
     }
+    for (const errors of [result.errors, body.errors]) expect(errors).toEqual(expect.arrayContaining(checks.map((slug) => `${slug}: ${none}`)));
+    expect(result).toMatchObject({ status: "partial", price_cents: price });
+    expect([await balance(), status, settleSpy.mock.calls.length]).toEqual([START - price, 200, 1]);
   }, 60_000);
+
+  it("the Australian register gives no name: the word that stood there before is not screened", async () => {
+    const product = BUILT.find(({ slug }) => slug === "kyb-essentials-au")!;
+    const register = parseAbrResponse("<response><businessEntity200506><ABN><identifierValue>51824753556</identifierValue></ABN>" +
+      "<entityStatus><entityStatusCode>Active</entityStatusCode></entityStatus></businessEntity200506></response>");
+    const price = await seed(product, { "au-company-data": register, "sanctions-check": CLEAN, "lei-lookup": CLEAN });
+    const { result } = await byWallet({ abn: "51824753556" });
+    expect(calls["sanctions-check"]).toBeUndefined();
+    expect(result.steps["sanctions-check"]).toMatchObject({ skipped: true, no_name: true });
+    expect(result).toMatchObject({ status: "partial", price_cents: price });
+  }, 60_000);
+
+  it("covers the seven countries whose register lists the people", () => {
+    expect(OFFICER_BUNDLES.map(({ slug }) => slug).sort()).toEqual(["at", "de", "es", "fr", "gr", "no", "uk"].map((c) => `kyb-complete-${c}`));
+  });
+  describe.each(OFFICER_BUNDLES.map((product) => [product.slug, product] as const))("%s, when the register names no people", (_slug, product) => {
+    it.each([["an empty list", []], ["no list", undefined]])("says that nobody was screened, and is at least medium: %s", async (_label, people) => {
+      vi.stubEnv("ANTHROPIC_API_KEY", "test-key");
+      modelReply.mockReset();
+      const officers = product.steps.find(({ capabilitySlug }) => capabilitySlug === "officer-pep-screen")!;
+      const field = officers.inputMap.officers!.replace("$steps[0].", "");
+      const others = product.steps.filter((step) => step !== product.steps[0] && step !== officers).map(({ capabilitySlug }) => [capabilitySlug, CLEAN]);
+      const price = await seed(product, {
+        [registerOf(product)]: { company_name: "Example Trading Ltd", status: "active", ...(people && { [field]: people }) },
+        ...Object.fromEntries(others), "officer-pep-screen": { any_pep: false }, [NARRATIVE]: REAL,
+      });
+      const inputs = { ...product.exampleInput, contact_name: undefined, domain: "example.com" };
+      const { result } = await byWallet(inputs);
+      const { status, body } = await byX402(inputs);
+      vi.unstubAllEnvs();
+      expect(calls["officer-pep-screen"]).toBeUndefined();
+      expect(modelReply).not.toHaveBeenCalled();
+      for (const { steps, errors } of [result, body]) {
+        expect(steps["officer-pep-screen"]).toEqual({ skipped: true, reason: NO_PEOPLE, no_name: true });
+        expect(errors).toEqual([`officer-pep-screen: ${NO_PEOPLE}`]);
+        expect(steps[NARRATIVE]).toMatchObject({ risk_level: "medium", risk_score: 50 });
+      }
+      expect(result).toMatchObject({ status: "partial", price_cents: price });
+      expect(status).toBe(200);
+    }, 60_000);
+  });
 
   it.each(["3M", "1&1", "Forever 21", "4711", "1234567 Canada Inc.", "Acme Foods 197200078R"])("a name with digits is screened: %s", async (name) => {
     await seed(productOf("kyb-essentials", "sg"), { "sanctions-check": CLEAN });
@@ -328,6 +386,7 @@ describeMaybe("a bundle whose register gives no name", () => {
   it.each([
     ["de", "SC123456"], ["de", "FN 93363 z, Handelsgericht Wien"], ["de", "HRB Nr. 12345"], ["de", "München HRB 12345"], ["at", "HRB 12345"],
     ["us", "UEN197200078R"], ["ie", "Reg. No. 249885"], ["de", "VR 12345"], ["at", "FN 93363"],
+    ["ch", "MWST-Nr. CHE-123.456.789"], ["at", "UID-Nr. ATU12345678"], ["de", "HRB 12345 Germany"], ["de", "VR 4711 Amtsgericht Köln"], ["sg", "197200078R (Singapore)"],
   ])("another written form, or another country's number, is not screened: %s, %s", async (country, typed) => {
     const product = productOf("kyb-essentials", country);
     await seed(product, { "sanctions-check": CLEAN });
@@ -363,13 +422,27 @@ describeMaybe("a bundle whose register gives no name", () => {
       });
     }, 60_000);
 
+    it("what the model writes about the contact person, whom nobody checked, is not passed on", async () => {
+      await seed(productOf("kyb-complete", "de"), { ...REGISTERED, ...ALL_CLEAN });
+      modelReply.mockResolvedValueOnce({
+        stop_reason: "end_turn", model: "resolved-model", usage: { input_tokens: 1, output_tokens: 1 },
+        content: [{ type: "text", text: JSON.stringify({
+          risk_level: "none", risk_score: 0, summary: "No matches on sanctions or PEP lists.", passed_checks: ["pep-check", "sanctions-check"], data_sources_consulted: [],
+          flags: [{ severity: "info", finding: "PEP screening of the contact person found no match.", source_check: "pep-check" }],
+        }) }],
+      });
+      const { result } = await byWallet({ company_name: "Example Trading GmbH", domain: "example.com" });
+      expect(result.steps[NARRATIVE]).toMatchObject({ risk_level: "none", flags: [], passed_checks: ["sanctions-check"] });
+      expect(result.steps[NARRATIVE].summary).toMatch(/^Each of the \d+ answered checks passed for entity verification\./);
+    }, 60_000);
+
     it("a number the register does not know is medium, not critical, when the domain is clean", async () => {
       await seed(productOf("kyb-complete", "de"), ALL_CLEAN);
       const { result } = await byWallet({ company_name: "HRB 12345 B", domain: "example.com" });
       expect(modelReply).not.toHaveBeenCalled();
       expect(result.steps[NARRATIVE]).toMatchObject({ risk_level: "medium", risk_score: 50 });
       expect(result.steps[NARRATIVE].summary).toMatch(/^Each of the \d+ answered checks passed for entity verification\./);
-      expect(result.steps[NARRATIVE].summary).toContain("so these checks did not run: lei lookup, gleif l2 ubo lookup, sanctions check, adverse media check.");
+      expect(result.steps[NARRATIVE].summary).toContain("so these checks did not run: lei lookup, gleif l2 ubo lookup, sanctions check, adverse media check, officer pep screen.");
     }, 60_000);
 
     it("a sanctions match is still critical, with the same checks not run", async () => {

@@ -47,7 +47,10 @@ output_schema:
     postcode:
       type: string
     company_name:
-      type: string
+      type:
+        - string
+        - "null"
+      description: The registered name. Null when the register gives no name for the number.
     entity_type:
       type: string
     gst_registered:
@@ -83,7 +86,7 @@ test_fixtures:
     expected_fields:
       - field: company_name
         operator: not_null
-        reliability: guaranteed
+        reliability: common
       - field: abn
         operator: equals
         reliability: guaranteed
@@ -124,7 +127,7 @@ test_fixtures:
   health_check_input:
     abn: "51824753556"
 output_field_reliability:
-  company_name: guaranteed
+  company_name: common
   abn: guaranteed
   acn: common
   status: guaranteed

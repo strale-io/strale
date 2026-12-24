@@ -182,8 +182,11 @@ describeMaybe.each(["kyb-complete-no", "invoice-verify-no"])("%s", (productSlug)
     const skipped = { skipped: true, reason: "nothing to look up" };
     await seed({ "norwegian-company-data": skipped, "no-bankruptcy-check": skipped });
     const result = await byWallet(REQUIRED);
-    expect(result).not.toHaveProperty("errors");
-    expect(result).toMatchObject({ price_cents: 0, details: { charged: false, retryable: false, next_step: expect.stringMatching(/^This run was refunded; .*a step without its input is skipped\.$/) } });
+    // The register step ran and gave no name, so the checks of a name are listed as not done.
+    const noName = stepSlugs.filter((slug) => (result.steps[slug] as { no_name?: true }).no_name);
+    expect(noName).toEqual(expect.arrayContaining(["sanctions-check", "adverse-media-check"]));
+    expect([...result.errors].sort()).toEqual(noName.map((slug) => `${slug}: ${(result.steps[slug] as { reason: string }).reason}`).sort());
+    expect(result).toMatchObject({ price_cents: 0, details: { charged: false, retryable: false, next_step: expect.stringMatching(/^This run was refunded; .*under 'errors' first\.$/) } });
     expect(await balance()).toBe(START);
   }, 60_000);
 
@@ -191,7 +194,7 @@ describeMaybe.each(["kyb-complete-no", "invoice-verify-no"])("%s", (productSlug)
     await seed({ "dns-lookup": MAIL_ONLY });
     const result = await byWallet(ALL_INPUTS);
     // The register gave no name, so the summary is made without the model.
-    expect(result.steps[SUMMARY].summary).toContain("No name was found for the company, so these checks did not run: ");
+    expect(result.steps[SUMMARY].summary).toContain("No name was found to check, so these checks did not run: ");
     expect(model).not.toHaveBeenCalled();
     expect(result).toMatchObject({ price_cents: 0, details: { charged: false } });
     expect(result.details.reason).toContain("the domain has no A or AAAA address");

@@ -39,7 +39,7 @@ describe("a name check that had no name", () => {
     expect(messagesCreate).not.toHaveBeenCalled();
     expect(provenance).toMatchObject({ source: "algorithmic-fallback", fallback_reason: "name_checks_not_completed" });
     expect(output).toMatchObject({ risk_level: "medium", risk_score: 50, checks_performed: 2 });
-    expect(output.summary).toContain("No name was found for the company, so these checks did not run: sanctions check.");
+    expect(output.summary).toContain("No name was found to check, so these checks did not run: sanctions check.");
     expect(output.passed_checks).not.toContain("sanctions check");
     expect(output.data_sources_consulted).toEqual(["domain-reputation", "german-company-data"]);
     expect(output.flags).toEqual([{
@@ -83,6 +83,23 @@ describe("a name the register did not confirm", () => {
     reply(CLEAN);
     const { output } = await run({ ...DOMAIN, "sanctions-check": { is_sanctioned: false } });
     expect(output).toMatchObject({ summary: CLEAN.summary, flags: [], risk_level: "none", risk_score: 0, checks_performed: 2 });
+  });
+});
+
+describe("an officer check that had no names", () => {
+  const NO_PEOPLE = { skipped: true, no_name: true, reason: "The register gave no names of the people who run the company, so nobody was screened" };
+
+  it("is not completed: at least medium, without the model", async () => {
+    reply(CLEAN);
+    const { output, provenance } = await run({ ...DOMAIN, "sanctions-check": { is_sanctioned: false }, "officer-pep-screen": NO_PEOPLE });
+    expect(messagesCreate).not.toHaveBeenCalled();
+    expect(provenance.fallback_reason).toBe("name_checks_not_completed");
+    expect(output).toMatchObject({ risk_level: "medium", risk_score: 50 });
+    expect(output.summary).toContain("so these checks did not run: officer pep screen.");
+    expect(output.flags).toEqual([{
+      source_check: "officer-pep-screen", severity: "medium", finding: "officer pep screen could not be completed",
+      recommendation: `${NO_PEOPLE.reason}. Look up who runs the company, and check each person with pep-check.`,
+    }]);
   });
 });
 
@@ -163,5 +180,77 @@ describe("the checks a model lists as passed", () => {
     reply({ ...CLEAN, data_sources_consulted: ["domain-reputation", "vat-validate", "lei-lookup"] });
     const { output } = await run({ ...DOMAIN, "vat-validate": { skipped: true, reason: "x" }, "lei-lookup": { error: "x" } });
     expect(output).toMatchObject({ checks_performed: 2, data_sources_consulted: ["domain-reputation", "lei-lookup"] });
+  });
+});
+
+describe("what a model writes about a name check that did not run", () => {
+  const RESULTS = { ...DOMAIN, "sanctions-check": { is_sanctioned: false }, "officer-pep-screen": { any_pep: false }, "pep-check": NOT_ASKED };
+  const GAP = "These checks did not run: pep check.";
+  const flag = (severity: string, finding: string, source_check: string, recommendation?: string) => ({ severity, finding, source_check, ...(recommendation && { recommendation }) });
+
+  it.each([
+    "No matches on sanctions or PEP lists.", "The contact person is not politically exposed.", "All automated checks passed.",
+    "The company was screened against all lists.", "Nobody holds public office.",
+  ])("a summary about it is replaced by one that counts: %s", async (summary) => {
+    reply({ ...CLEAN, summary });
+    const { output, provenance } = await run(RESULTS);
+    expect(provenance.source).toBe("claude-sonnet");
+    expect(output.summary).toBe(`Each of the 3 answered checks passed for entity verification. No risk indicators found in the sources consulted. ${GAP}`);
+    expect(output).toMatchObject({ risk_level: "none", risk_score: 0, flags: [] });
+  });
+
+  it("the replaced summary counts the findings that are kept", async () => {
+    const kept = flag("medium", "The domain is new", "domain-reputation");
+    reply({ ...CLEAN, risk_level: "medium", risk_score: 40, summary: "The domain is new. No PEP matches.", flags: [kept] });
+    const { output } = await run(RESULTS);
+    expect(output.summary).toBe(`1 of the 3 answered checks flagged issues during entity verification. Manual review is recommended before proceeding. ${GAP}`);
+    expect(output).toMatchObject({ risk_level: "medium", flags: [kept] });
+  });
+
+  it.each([
+    ["cites it", flag("info", "The contact person was not found on any list.", "pep-check")],
+    ["cites another check", flag("info", "No sanctions or PEP matches.", "sanctions-check")],
+    ["in the advice", flag("low", "The domain is new.", "domain-reputation", "No PEP matches, so no further check is needed.")],
+  ])("a remark about it is left out, the rest is kept: %s", async (_label, remark) => {
+    const kept = flag("info", "The domain has a normal reputation.", "domain-reputation");
+    reply({ ...CLEAN, flags: [remark, kept] });
+    const { output, provenance } = await run(RESULTS);
+    expect(provenance.source).toBe("claude-sonnet");
+    expect(output.flags).toEqual([kept]);
+    expect(output.summary).toBe(`${CLEAN.summary} ${GAP}`);
+  });
+
+  it.each([
+    ["a finding about it", { flags: [flag("medium", "The contact person is a PEP.", "pep-check")] }],
+    ["a finding with another source", { flags: [flag("high", "A politically exposed person was found.", "domain-reputation")] }],
+    ["a level that only its summary explains", { risk_level: "medium", risk_score: 50, summary: "A PEP match needs review." }],
+  ])("the fixed rules replace the answer: %s", async (_label, answer) => {
+    reply({ ...CLEAN, ...answer });
+    const { output, provenance } = await run(RESULTS);
+    expect(provenance.fallback_reason).toBe("llm_unrun_check");
+    expect(output).toMatchObject({ risk_level: "none", flags: [], passed_checks: ["domain reputation", "sanctions check", "officer pep screen"] });
+    expect(output.summary).toContain(GAP);
+  });
+
+  it("a finding from the officer check stays, also when nobody checked the contact person", async () => {
+    const officer = flag("medium", "An officer matched a list of politically exposed persons (PEP).", "officer-pep-screen");
+    reply({ ...CLEAN, risk_level: "medium", risk_score: 45, summary: "One officer needs review.", flags: [officer] });
+    const { output, provenance } = await run({ ...RESULTS, "officer-pep-screen": { any_pep: true } });
+    expect(provenance.source).toBe("claude-sonnet");
+    expect(output).toMatchObject({ risk_level: "medium", flags: [officer], summary: `One officer needs review. ${GAP}` });
+  });
+
+  it("changes nothing when each name check answered", async () => {
+    const answer = { ...CLEAN, summary: "All automated checks passed. No matches on sanctions or PEP lists.", flags: [flag("info", "No PEP match.", "pep-check")] };
+    reply(answer);
+    const { output } = await run({ ...RESULTS, "pep-check": { is_pep: false } });
+    expect(output).toMatchObject({ summary: answer.summary, flags: answer.flags });
+  });
+
+  it.each(["skipped", "failed"])("another check that %s may be described, but a flag must rest on a check that was started", async (how) => {
+    reply({ ...CLEAN, summary: "The VAT number was not checked.", flags: [flag("info", "No VAT number was sent.", "vat-validate")] });
+    const { output } = await run({ ...DOMAIN, "vat-validate": how === "skipped" ? NOT_ASKED : { error: "timeout" } });
+    expect(output.summary).toMatch(/^The VAT number was not checked\./);
+    expect(output.flags).toHaveLength(how === "skipped" ? 0 : 1);
   });
 });

@@ -76,6 +76,7 @@ export function isAbsentStepInput(v: unknown): boolean {
 /** Why a step that checks a name did not run, in the answer the customer gets. */
 export const NO_NAME_FOR_NUMBER = "No name was found for the number that was sent, so nothing was screened or looked up";
 export const NO_NAME = "No name was found, so nothing was screened or looked up";
+export const NO_PEOPLE = "The register gave no names of the people who run the company, so nobody was screened";
 /** Beside the answer of a check that used the caller's own text as the name. */
 export const UNCONFIRMED_NAME =
   "The register did not confirm this name. The check used the text as it was sent.";
@@ -327,6 +328,8 @@ const namesSubject = (ref: string) =>
 
 /** Fields of an earlier result that hold the name a later step screens or looks up. */
 const NAME_FIELDS: ReadonlySet<string> = new Set(["company_name", "entity_name", "legal_name", "name"]);
+/** The same for a list of people. */
+const PEOPLE_FIELDS: ReadonlySet<string> = new Set(["directors", "legal_representatives"]);
 
 /** The name an earlier step should have given, when it gave none. */
 interface NameGap {
@@ -336,6 +339,8 @@ interface NameGap {
   field: string;
   /** The caller's own text that stands in for the name; undefined when there is none. */
   typed?: unknown;
+  /** Not one name was missing, but the list of people. */
+  people?: true;
 }
 
 /**
@@ -351,9 +356,11 @@ export function missingName(
 ): NameGap | null {
   for (const [field, ref] of Object.entries(inputMap)) {
     const [, step, path] = STEP_REF.exec(ref) ?? [];
-    if (step === undefined || !NAME_FIELDS.has(path!)) continue;
+    const people = PEOPLE_FIELDS.has(path!);
+    if (step === undefined || !(people || NAME_FIELDS.has(path!))) continue;
     if (!isAbsentStepInput(resolveInputRef(ref, {}, completedSteps, {}))) continue;
-    return { step: Number(step), field, ...(!isAbsentStepInput(stepInput[field]) && { typed: stepInput[field] }) };
+    const typed = stepInput[field];
+    return { step: Number(step), field, ...(!isAbsentStepInput(typed) && { typed }), ...(people && { people }) };
   }
   return null;
 }
@@ -389,8 +396,9 @@ export function missingInputReason(inputMap: Record<string, string>, stepInput: 
  * The earlier steps (by index) that gave no value for an input of a step that
  * has other values. Run without it, the tool would answer from its own defaults or
  * fail, so skipping the step must not hide the gap. A step with no value at all
- * (the VAT check when neither the register nor the caller gives a number, the
- * officer screen when nobody is listed) is skipped without being reported.
+ * (the VAT check when neither the register nor the caller gives a number) is
+ * skipped without being reported. A check of a name or of people that the
+ * earlier step did not give is always reported (`missingName`).
  */
 export function stepsWithoutValue(inputMap: Record<string, string>, stepInput: Record<string, unknown>): number[] {
   if (hasNoValue(stepInput)) return [];
@@ -786,11 +794,11 @@ export async function executeSolution(
         const missingInput = missingInputReason(inputMap, stepInput);
         if (missingInput || typedNumber) {
           const withoutName = nameGap !== null && (typedNumber || nameGap.typed === undefined);
-          const reason = typedNumber ? NO_NAME_FOR_NUMBER : withoutName ? NO_NAME : missingInput!;
+          const reason = typedNumber ? NO_NAME_FOR_NUMBER : !withoutName ? missingInput! : nameGap.people ? NO_PEOPLE : NO_NAME;
           stepResults[step.capabilitySlug] = { skipped: true, reason, ...(withoutName && { no_name: true }) };
           starved[stepIndex.get(step)!] = {
             reason,
-            by: typedNumber ? [nameGap!.step] : stepsWithoutValue(inputMap, stepInput),
+            by: withoutName ? [nameGap.step] : stepsWithoutValue(inputMap, stepInput),
           };
           // F-B-016: index by step position, not append order.
           completedSteps[stepIndex.get(step)!] = {};
@@ -851,7 +859,7 @@ export async function executeSolution(
         );
         // A name nobody confirmed was checked. The answer has to say so, or a
         // clean result reads as one about the registered company.
-        const output = nameGap && outcomeFromOutput(step.capabilitySlug, enriched).success
+        const output = nameGap?.typed !== undefined && outcomeFromOutput(step.capabilitySlug, enriched).success
           ? { ...enriched, checked_name: { value: namePart ?? nameGap.typed, confirmed_by_register: false, note: namePart === null ? UNCONFIRMED_NAME : UNCONFIRMED_NAME_PART } }
           : enriched;
         // WP9 — the defect this package exists to close. A bundle writes ONE
