@@ -103,7 +103,9 @@ describeMaybe.each(["kyb-complete-no", "invoice-verify-no"])("%s", (productSlug)
       componentSumCents: product.componentSumCents, valueTier: product.valueTier, maintenanceLevel: product.maintenanceLevel, geography: product.geography,
       inputSchema: product.inputSchema, isActive: true, x402Enabled: true,
     });
-    await db.insert(solutionSteps).values(product.steps.map((step) => ({ solutionId, ...step })));
+    // Without the company-record gate, which would stop these runs before the summary's own rule is
+    // asked. With the gate: company-bundle-record.pglite.test.ts, on both rails.
+    await db.insert(solutionSteps).values(product.steps.map((step) => ({ solutionId, ...step, gateCondition: null })));
     await db.insert(users).values({ id: userId, email: `bundle-summary-${userId}@example.test`, apiKeyHash: hashApiKey(apiKey), keyPrefix: getKeyPrefix(apiKey) });
     const { openWallet } = await import("../lib/wallet-service.js");
     walletId = (await db.transaction((tx) => openWallet(tx, { userId, grantCents: START, type: "trial_credit", description: "bundle summary test" }))).id;

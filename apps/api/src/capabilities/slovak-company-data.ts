@@ -3,6 +3,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 // pre-1993 Czechoslovakia. The checksum rules differ (cz-validation also
 // exports isValidIcoChecksum, which is Czech-specific and not used here).
 import { normalizeIco } from "../lib/cz-validation.js";
+import { registerIdentifier } from "./lib/register-record.js";
 
 // Slovak Register of Legal Persons (Register právnických osôb / RPO)
 // Operated by the Statistical Office of the Slovak Republic (ŠÚ SR).
@@ -172,6 +173,7 @@ registerCapability("slovak-company-data", async (input: CapabilityInput) => {
 
   const id = await findInternalId(ico);
   const entity = await fetchEntity(id);
+  registerIdentifier(entity?.id, "The Slovak register of legal persons (RPO)");
 
   const currentName = pickCurrent(entity.fullNames);
   const currentAddress = pickCurrent(entity.addresses);
@@ -209,7 +211,7 @@ registerCapability("slovak-company-data", async (input: CapabilityInput) => {
   return {
     output: {
       ico,
-      company_name: currentName?.value ?? "",
+      company_name: currentName?.value ?? null,
       address: formatAddress(currentAddress),
       legal_form: currentLegalForm?.value?.value ?? null,
       legal_form_code: currentLegalForm?.value?.code ?? null,
@@ -224,7 +226,7 @@ registerCapability("slovak-company-data", async (input: CapabilityInput) => {
       last_updated: entity.dbModificationDate ?? null,
       jurisdiction: "SK",
       // Evidence Tier 1 canonical aliases (DEC-20260518-A)
-      legal_name: currentName?.value ?? "",
+      legal_name: currentName?.value ?? null,
       primary_registration_id: currentRegNumber?.value ?? null,
       registered_address: formatAddress(currentAddress),
       date_incorporated: entity.establishment ?? null,

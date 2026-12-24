@@ -401,6 +401,13 @@ export interface GateCondition {
   equals: string | number | boolean | null;
   /** Caller-facing sentence explaining why the rest was skipped. */
   reason?: string;
+  /**
+   * Set when the caller may leave out what this step runs on. The gate then
+   * applies only when the step had an input to run on; without one the run goes
+   * on, and the step's result carries this sentence, which says what the answer
+   * lacks. A gate that does not set this trips on a step with nothing to run on.
+   */
+  without_input?: string;
 }
 
 /** JSON scalars are the only values `===` can compare meaningfully here. */
@@ -417,7 +424,12 @@ export function parseGateCondition(raw: unknown): GateCondition | null {
   if (typeof g.field !== "string" || !g.field) return null;
   if (!("equals" in g)) return null;
   if (!isGateScalar(g.equals)) return null;
-  return { field: g.field, equals: g.equals, reason: typeof g.reason === "string" ? g.reason : undefined };
+  return {
+    field: g.field,
+    equals: g.equals,
+    reason: typeof g.reason === "string" ? g.reason : undefined,
+    without_input: typeof g.without_input === "string" && g.without_input ? g.without_input : undefined,
+  };
 }
 
 function safeJson(s: string): unknown {
@@ -429,6 +441,8 @@ export interface GateEvaluable {
   capabilitySlug: string;
   gateCondition: unknown;
   output: Record<string, unknown> | null;
+  /** The step was skipped because it had no input to run on. */
+  hadNoInput?: boolean;
 }
 
 /**
@@ -444,7 +458,7 @@ export function evaluateGates(
 ): SolutionExecutionResult["gated"] | null {
   for (const step of group) {
     const gate = parseGateCondition(step.gateCondition);
-    if (!gate) continue;
+    if (!gate || (step.hadNoInput && gate.without_input)) continue;
     if (!gateTrips(step.output, gate)) continue;
     return {
       capabilitySlug: step.capabilitySlug,
@@ -501,10 +515,11 @@ export function markSkippedByGate(
   }
 }
 
-/** Does this step's output trip its gate? */
+/** Does this step's output trip its gate? A gate on null asks for a value: missing, null and blank text all trip it. */
 export function gateTrips(output: unknown, gate: GateCondition): boolean {
   if (!output || typeof output !== "object" || Array.isArray(output)) return false;
   const value = (output as Record<string, unknown>)[gate.field];
+  if (gate.equals === null) return value == null || (typeof value === "string" && value.trim() === "");
   return value === gate.equals;
 }
 
@@ -861,10 +876,16 @@ export async function executeSolution(
     // and the caller is refunded upstream (routes/solution-execute.ts). Without
     // this, a bundle whose first step legitimately reports "there is nothing
     // here" ran and billed for every step behind it.
+    // First, a step that ran on nothing says so where its gate allows that.
+    for (const step of groupSteps) {
+      const reason = starved[stepIndex.get(step)!] && parseGateCondition(step.gateCondition)?.without_input;
+      if (reason) stepResults[step.capabilitySlug] = { skipped: true, reason };
+    }
     gated = evaluateGates(groupSteps.map((step) => ({
       capabilitySlug: step.capabilitySlug,
       gateCondition: step.gateCondition,
       output: completedSteps[stepIndex.get(step)!],
+      hadNoInput: starved[stepIndex.get(step)!] !== undefined,
     }))) ?? undefined;
     if (gated) {
       logWarn("solution-executor-gated", "gate condition tripped; skipping remaining steps", {

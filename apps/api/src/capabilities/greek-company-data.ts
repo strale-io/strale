@@ -1,5 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
+import { registerIdentifier } from "./lib/register-record.js";
 
 // GEMI Open Data API — Γενικό Εμπορικό Μητρώο (Greek Business Registry)
 // Operated by GEMI/UHC under the Greek Ministry of Development.
@@ -105,7 +106,7 @@ async function searchByAfm(afm: string): Promise<GemiCompany | null> {
   return results[0];
 }
 
-function pickCompanyName(company: GemiCompany): string {
+function pickCompanyName(company: GemiCompany): string | null {
   if (company.coNameEl) return company.coNameEl;
   const enName = company.coNamesEn?.[0];
   if (enName) return enName;
@@ -113,7 +114,7 @@ function pickCompanyName(company: GemiCompany): string {
   if (titleEl) return titleEl;
   const titleEn = company.coTitlesEn?.[0];
   if (titleEn) return titleEn;
-  return "";
+  return null;
 }
 
 function buildAddress(company: GemiCompany): string {
@@ -170,7 +171,7 @@ function mapToOutput(company: GemiCompany): Record<string, unknown> {
   const activity = pickPrimaryActivity(company.activities);
   return {
     company_name: pickCompanyName(company),
-    org_number: company.arGemi ?? "",
+    org_number: registerIdentifier(company.arGemi, "The Greek business register (GEMI)"),
     vat_number: company.afm ? `EL${company.afm}` : null,
     afm: company.afm ?? null,
     business_type: company.legalType?.descr ?? null,

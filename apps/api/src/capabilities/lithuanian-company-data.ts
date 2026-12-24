@@ -6,6 +6,7 @@ import {
   isActiveLithuanianStatus,
   STATUSAS_SNAPSHOT,
 } from "./lib/lithuanian-classifiers.js";
+import { registerIdentifier } from "./lib/register-record.js";
 
 /**
  * Lithuanian company data via the data.gov.lt Spinta API
@@ -225,7 +226,7 @@ registerCapability("lithuanian-company-data", async (input: CapabilityInput) => 
 
   const output = {
     company_name: clean(record.ja_pavadinimas),
-    company_code: String(record.ja_kodas),
+    company_code: registerIdentifier(record.ja_kodas, "The Lithuanian register of legal entities"),
     legal_form: forma?.pavadinimas ?? null,
     legal_form_en: forma?.name ?? null,
     legal_form_type: forma?.tipas ?? null,

@@ -1524,8 +1524,9 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
             : "A retry with the same input gets the same answer; check the input (and each failed step's advice under 'errors'), or choose another enabled tool from GET /x402/catalog.",
           ...(result.failures.length ? { errors: stepFailureEntries(result.failures) } : {}),
         },
-        error:
-          outcome.failure_class === "gate_tripped" || outcome.steps_succeeded > 0
+        error: result.gated && outcome.failure_class === "gate_tripped"
+          ? `Solution could not run: ${result.gated.reason} No payment was taken.`
+          : outcome.steps_succeeded > 0
             ? `Solution could not run: ${outcome.error_message}. No payment was taken.`
             : "Solution failed — no steps produced output. No payment was taken.",
         solution: sol.slug,

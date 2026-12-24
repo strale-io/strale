@@ -12,6 +12,7 @@
 
 import { registerChain } from "../../lib/data-provider.js";
 import { classifyNameMatch } from "../../lib/company-name-match.js";
+import { registerIdentifier } from "../lib/register-record.js";
 
 const ZEFIX_API = "https://www.zefix.admin.ch/ZefixPublicREST/api/v1";
 
@@ -54,6 +55,8 @@ export function extractLegalFormId(legalForm: unknown): number | null {
 }
 
 export function parseCompany(company: Record<string, unknown>): Record<string, unknown> {
+  // Only one of the two has to be there; `uid` below stays what the register sent.
+  registerIdentifier(company.uid ?? company.ehraid, "The Swiss company index (Zefix)");
   const address = company.address as Record<string, unknown> | undefined;
   // Zefix returns `legalSeat` as a STRING (the municipality name, e.g.
   // "Basel"), NOT as a nested object — the prior parser treated it as an

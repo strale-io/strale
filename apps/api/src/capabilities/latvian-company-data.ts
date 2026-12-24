@@ -1,6 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatLV } from "../lib/vat-derivation.js";
 import { logWarn } from "../lib/log.js";
+import { registerIdentifier } from "./lib/register-record.js";
 
 /**
  * Latvian company data via the data.gov.lv CKAN datastore API.
@@ -250,7 +251,7 @@ registerCapability("latvian-company-data", async (input: CapabilityInput) => {
   const reg = findReg(trimmed);
   const record = reg ? await lookupByRegcode(reg) : await lookupByName(trimmed);
 
-  const regNum = String(record.regcode);
+  const regNum = registerIdentifier(record.regcode, "The Latvian Enterprise Register");
   const officersResult = await fetchLegalRepresentatives(regNum);
   const output = {
     company_name: clean(record.name),

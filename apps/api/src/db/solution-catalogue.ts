@@ -16,6 +16,8 @@
  * in this module imports dotenv, the database, or anything that reaches them.
  */
 
+// apps/web reads this file as source (src/lib/off-sale.ts), so it must import nothing.
+
 // ─── Solution definitions ───────────────────────────────────────────────────
 
 export interface SolutionStep {
@@ -29,8 +31,10 @@ export interface SolutionStep {
    * are not executed and the caller is refunded — the bundle could not do the
    * work it was sold for. A literal comparison rather than an expression, on
    * purpose: a bundle definition is not a place to accept arbitrary code.
+   * `without_input` is for a step whose input the caller may leave out: the run
+   * then goes on, and the step's result says this sentence.
    */
-  gateCondition?: { field: string; equals: unknown; reason?: string };
+  gateCondition?: { field: string; equals: unknown; reason?: string; without_input?: string };
 }
 
 export interface SolutionDef {
@@ -81,6 +85,25 @@ export const DELISTED_SOLUTIONS: Readonly<Record<string, string>> = {
   "web3-protocol-health":
     "withheld 2026-12-23 (block 0189, Petter): its three core steps, protocol-tvl-lookup, protocol-fees-lookup and stablecoin-flow-check, are paused because the terms of their source do not cover this use. Only the domain and certificate checks remain, which is not the protocol report it describes. Relist after a rebuild on tools that are switched on, or once the three are relisted on another source.",
 };
+
+/** Bundles whose first step is a register and that carry no gate, with the reason. */
+export const BUNDLES_WITHOUT_RECORD_GATE: ReadonlyMap<string, string> = new Map([
+  [
+    "prospect-profile",
+    "a sales profile of a website; its register runs at the same time as the other steps, so a gate could not stop them",
+  ],
+]);
+
+/**
+ * The gate on a register step: no company record, no charge. The field is the
+ * register's own in COMPANY_RECORD_FIELD (kyb-solution-builders.ts), and
+ * `company-record-gate.test.ts` holds field and text to what stands there.
+ */
+const recordGate = (field: string) => ({
+  field,
+  equals: null,
+  reason: "The company register gave us no company record, so the other checks were not run. You were not charged.",
+});
 
 /**
  * Exported so the definitions can be validated without running the seed.
@@ -141,6 +164,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { org_number: "$input.org_number" },
+        gateCondition: recordGate("org_number"),
       },
       {
         capabilitySlug: "vat-validate",
@@ -213,6 +237,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { org_number: "$input.org_number" },
+        gateCondition: recordGate("org_number"),
       },
       {
         capabilitySlug: "vat-validate",
@@ -282,6 +307,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { cvr_number: "$input.cvr_number" },
+        gateCondition: recordGate("cvr_number"),
       },
       {
         capabilitySlug: "vat-validate",
@@ -354,6 +380,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { business_id: "$input.business_id" },
+        gateCondition: recordGate("business_id"),
       },
       {
         capabilitySlug: "vat-validate",
@@ -613,6 +640,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { company: "$input.company" },
+        gateCondition: recordGate("cik"),
       },
       {
         capabilitySlug: "sanctions-check",
@@ -1136,6 +1164,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { company: "$input.company" },
+        gateCondition: recordGate("cik"),
       },
       {
         capabilitySlug: "sanctions-check",
@@ -1642,6 +1671,13 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { company_number: "$input.company_number" },
+        gateCondition: {
+          ...recordGate("company_number"),
+          reason:
+            "This check looks up company numbers in the UK company register only. It gave us no company record, so the other checks were not run. You were not charged.",
+          without_input:
+            "No `company_number` was sent, so the company record was not looked up in the UK company register. The other checks used the company name you sent.",
+        },
       },
       {
         capabilitySlug: "beneficial-ownership-lookup",
@@ -1906,6 +1942,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { org_number: "$input.org_number" },
+        gateCondition: recordGate("org_number"),
       },
       {
         capabilitySlug: "vat-validate",

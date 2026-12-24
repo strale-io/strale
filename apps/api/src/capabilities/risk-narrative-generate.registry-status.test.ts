@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { getDirectExecutor } from "./index.js";
 import { REGISTRY_STATUS_PHRASES } from "./risk-narrative-generate.js";
+import { withIdentifier } from "../test-helpers/register-answers.js";
 import "./polish-company-data.js";
 import "./norwegian-company-data.js";
 import "./cz-company-data.js";
@@ -115,7 +116,7 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     vi.stubEnv("ABN_LOOKUP_GUID", "synthetic-test-guid");
     vi.stubGlobal("fetch", vi.fn(async (url: string | URL) => {
       if (String(url).endsWith("/roller")) return Response.json({ rollegrupper: [] });
-      const body = record(String(url).includes("subjekty-vr/") ? "cz-vr-liquidation" : file);
+      const body = withIdentifier(slug, record(String(url).includes("subjekty-vr/") ? "cz-vr-liquidation" : file));
       return typeof body === "string" ? new Response(body) : Response.json(body);
     }));
     const { output } = await getDirectExecutor(slug)!(input);
@@ -123,7 +124,7 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
   });
   it.each(record("ch-status-vocabulary").enum.filter((status: string) => status !== "ACTIVE"))(
     "Zefix documented %s reaches narrative through the production provider parser", async status => {
-      await assertNarrativeFlag("swiss-company-data", parseCompany({ status }), status);
+      await assertNarrativeFlag("swiss-company-data", parseCompany({ uid: "CHE999999999", status }), status);
     },
   );
   it.each(Object.entries(REGISTRY_STATUS_PHRASES))("renders the mapped phrase for %s", async (status, phrase) => {
@@ -173,7 +174,7 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
   it.each(living)("$slug living fixture status $status retains both narrative routes", async ({ slug, status }) => {
     if (slug === "polish-company-data") {
       const record = JSON.parse(readFileSync(new URL("./__fixtures__/registry-status/pl-orlen.json", import.meta.url), "utf8"));
-      vi.stubGlobal("fetch", vi.fn(async () => Response.json(record.response)));
+      vi.stubGlobal("fetch", vi.fn(async () => Response.json(withIdentifier(slug, record.response))));
       const result = await getDirectExecutor(slug)!({ krs_number: "0000028860" });
       status = result.output.status as string;
       expect(status).toBe("active");

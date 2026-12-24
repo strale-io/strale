@@ -2,6 +2,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatPL } from "../lib/vat-derivation.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
 import { polishLegalSituation, statusFromSituation, whenClosed } from "./lib/registry-legal-situation.js";
+import { registerIdentifier } from "./lib/register-record.js";
 
 // Polish company data via KRS API — FREE, no auth
 const KRS_API = "https://api-krs.ms.gov.pl/api/krs";
@@ -63,6 +64,9 @@ function parseKrsResponse(data: any, krsNumber: string, register: "P" | "S"): Re
   const odpis = data?.odpis;
   if (!odpis) throw new Error(`No data returned for KRS ${krsNumber}.`);
 
+  const header = odpis.naglowekP ?? odpis.naglowekS;
+  const registerNumber = registerIdentifier(header?.numerKRS, "The Polish court register (KRS)");
+
   // Navigate the deeply nested KRS JSON structure
   const dane = odpis?.dane || {};
   const dzial1 = dane?.dzial1 || {};
@@ -117,7 +121,6 @@ function parseKrsResponse(data: any, krsNumber: string, register: "P" | "S"): Re
   // semantic JSON records registry deletion in naglowekP.wpis[].opis.
   // Use the latest registration/deletion event, not historical field removals
   // (nrWpisuWykr), which also occur on perfectly live companies.
-  const header = odpis.naglowekP ?? odpis.naglowekS;
   const statusEvents = (header?.wpis ?? []).filter((w: any) =>
     ["WYKREŚLENIE Z KRAJOWEGO REJESTRU SĄDOWEGO", "REJESTRACJA W KRAJOWYM REJESTRZE SĄDOWYM"]
       .includes(w.opis?.trim().toUpperCase()),
@@ -154,8 +157,8 @@ function parseKrsResponse(data: any, krsNumber: string, register: "P" | "S"): Re
   }
 
   return {
-    company_name: nazwa,
-    krs_number: krsNumber,
+    company_name: nazwa || null,
+    krs_number: registerNumber,
     nip: nip,
     vat_number: nip ? deriveVatPL(nip) : null,
     register_type: register === "P" ? "commercial" : "associations",

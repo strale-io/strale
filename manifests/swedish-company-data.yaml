@@ -255,7 +255,9 @@ limitations:
     workaround: Order an annual report or financial statement extract from Bolagsverket.
   - title: Organisation number required; no name search
     text: >-
-      Looks up companies by organisation number only; it does not search by name.
+      Looks up companies by organisation number only; it does not search by name. A number that starts with 302,
+      which Bolagsverket assigns itself, is looked up without a check-digit test, so a mistyped one can return another
+      organisation: compare `company_name` with the one you expect.
     category: coverage
     severity: info
     workaround: >-

@@ -11,6 +11,7 @@ import {
   type BrregRollerResponse,
 } from "../lib/brreg-fetch.js";
 import { firstString } from "./lib/input-aliases.js";
+import { registerIdentifier } from "./lib/register-record.js";
 
 async function extractCompanyName(naturalLanguage: string): Promise<string> {
   // Shared helper: asks for NONE when no single company is named and refuses
@@ -88,10 +89,10 @@ function shapeBrregOutput(data: Record<string, unknown>): Record<string, unknown
 
   const orgForm = data.organisasjonsform as { beskrivelse?: string } | undefined;
   const naeringskode = data.naeringskode1 as { kode?: string; beskrivelse?: string } | undefined;
-  const orgNo = String(data.organisasjonsnummer ?? "");
+  const orgNo = registerIdentifier(data.organisasjonsnummer, "The Norwegian business register (Brreg)");
 
   return {
-    company_name: (data.navn as string) || "",
+    company_name: (data.navn as string) || null,
     org_number: orgNo,
     business_type: orgForm?.beskrivelse || "",
     industry_code: naeringskode?.kode || null,
