@@ -18,6 +18,7 @@ Branch `claude/uk-people-lookups-exact`. Code, tests and startup block 0203 (M14
 
 - `lib/register-number.ts` and `lib/uk-company-number.ts` are copies of PR 1357 at b9c24949. If that pull request changes them, its version wins. For `uk-companies-house-officers.ts` this branch wins.
 - Block 0203 is numbered after the blocks of the other open branches. Its registration lines conflict with theirs; keep both sides.
+- With PR 1364, one of its tests runs the real owners tool on a made-up register (`company-bundle-record.pglite.test.ts`, "asks for the owners of the company that the register step found"). Whichever branch merges second changes three things there: `total_results: 0` beside `items: []`, a 404 for `/exemptions`, and `/exemptions` and `/persons-with-significant-control-statements` in the list of paths read. With these it passes.
 
 ## Open
 
