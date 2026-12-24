@@ -256,6 +256,11 @@ describe("a check whose name can come from the register only", () => {
     expect(JSON.stringify(result)).not.toContain("The company register gave");
   });
 
+  it("does not blame the register when its own answer is that it was skipped", async () => {
+    state.executor.mockResolvedValue({ output: { skipped: true, reason: "nothing to look up" }, provenance: { source: "test" } });
+    expect(JSON.stringify(await run({ org_number: "1" }))).not.toContain("The company register gave");
+  });
+
   it("names the input that the caller left out first, and lists nothing", async () => {
     state.inputSchema = { type: "object", required: ["country"], properties: { country: { type: "string" }, name: { type: "string" } } };
     state.steps = [REGISTER, check({ ...NAME, country: "$input.country", type: "$input.type" })];

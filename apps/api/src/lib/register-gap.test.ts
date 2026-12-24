@@ -8,7 +8,7 @@ const check = (over: Partial<Parameters<typeof registerGap>[0]> = {}) =>
     inputMap: { name: "$steps[0].company_name" },
     stepInput: { name: null },
     steps: ["swedish-company-data", "sanctions-check"],
-    answered: () => true,
+    answerOf: () => ({ org_number: "1" }),
     bundleSchema: NUMBER_ONLY,
     ...over,
   });
@@ -30,6 +30,16 @@ describe("registerGap", () => {
     expect(check(over)).toEqual({ step: 0, reason });
   });
 
+  it("says that the list of people was unavailable when the register's own answer says so", () => {
+    const people = { slug: "officer-pep-screen", steps: ["spanish-company-data", "officer-pep-screen"], inputMap: { officers: "$steps[0].legal_representatives" }, stepInput: { officers: null } };
+    const reasonFor = (answer: Record<string, unknown>) => check({ ...people, answerOf: () => answer })?.reason;
+    expect(reasonFor({ legal_representatives: null, tier_2_available: false })).toBe(
+      "The register's list of the people who run the company was temporarily unavailable, so none of them was screened. Look up the company again later with spanish-company-data, and check each person with pep-check",
+    );
+    expect(reasonFor({ legal_representatives: [], tier_2_available: false })).toBe(NO_PEOPLE);
+    expect(reasonFor({ legal_representatives: null, tier_2_available: true })).toBe(NO_PEOPLE);
+  });
+
   it("points to the register step, wherever it stands", () => {
     const steps = ["vat-validate", "uk-company-data", "sanctions-check"];
     expect(check({ steps, inputMap: { name: "$steps[1].company_name" } })?.step).toBe(1);
@@ -38,7 +48,7 @@ describe("registerGap", () => {
   it.each([
     ["the check has the value", { stepInput: { name: "Example AB" } }],
     ["the buyer could have sent it", { bundleSchema: { properties: { company_name: {} } } }],
-    ["the register did not answer, which is listed itself", { answered: () => false }],
+    ["the register did not answer, which is listed itself", { answerOf: () => null }],
     ["the earlier step is not a company register", { steps: ["resume-parse", "sanctions-check"], inputMap: { name: "$steps[0].name" } }],
     ["the value was to come from the buyer", { inputMap: { name: "$input.contact_name" } }],
     ["the step does not exist", { inputMap: { name: "$steps[7].company_name" } }],

@@ -319,7 +319,7 @@ describe("a company check with a company record", { timeout: 300_000 }, () => {
   const PEOPLE = [{ name: "Example Person" }];
   const FULL = { company_name: "Example AB", vat_number: "SE556012579001", directors: PEOPLE, legal_representatives: PEOPLE };
   const NO_PEOPLE =
-    "The register gave no names of the people who run the company, so nobody was screened. Look up who runs the company, and check each person with pep-check";
+    "The register gave no names of the people who run the company, so none of them was screened. Look up who runs the company, and check each person with pep-check";
   const noName = (slug: string) =>
     `${slug}: The company register gave no company name, so this check did not run. If you know the registered name, run ${slug} with it`;
   const noVat = "vat-validate: The company register gave no VAT number, so this check did not run. If you know the VAT number, run vat-validate with it";
@@ -370,6 +370,15 @@ describe("a company check with a company record", { timeout: 300_000 }, () => {
       if (errors.includes(noName("sanctions-check"))) withoutSanctions++;
     }
     expect(withoutSanctions).toBe(48);
+  });
+
+  it("says that the Spanish list of people was unavailable when the register's own answer says so", async () => {
+    const b = BUNDLES.find(({ slug }) => slug === "kyb-complete-es")!;
+    register = (slug) => ({ ...FULL, legal_representatives: null, tier_2_available: false, [COMPANY_RECORD_FIELD[slug]]: "1" });
+    const { wallet, x402 } = await sell(b, VARIANTS[1][1](b));
+    const errors = [expect.stringMatching(/^officer-pep-screen: The register's list .* was temporarily unavailable, .* again later with spanish-company-data/)];
+    expect(wallet).toMatchObject({ spent: b.priceCents, result: { status: "partial", errors } });
+    expect(x402).toMatchObject({ settled: 1, body: { errors } });
   });
 
   it("does not list a check for which the buyer left out an optional input", async () => {

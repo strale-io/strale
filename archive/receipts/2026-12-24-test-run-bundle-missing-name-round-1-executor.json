@@ -1,0 +1,347 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "741f2544a5cea41547dbd54e640ad1883086903d"
+  },
+  "at": "2026-12-24T21:27:38.401Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r2-solution-executor-retry.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 5,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 24,
+    "numPassedTests": 24,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798147489802,
+    "success": true
+  },
+  "topic": "bundle-missing-name-round-1-executor",
+  "raw": {
+    "numTotalTestSuites": 5,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 24,
+    "numPassedTests": 24,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798147489802,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "a solution step succeeds after one real Anthropic 429",
+            "status": "passed",
+            "title": "a solution step succeeds after one real Anthropic 429",
+            "duration": 30.610275999999885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a solution step does not retry a non-transient Anthropic 400",
+            "status": "passed",
+            "title": "a solution step does not retry a non-transient Anthropic 400",
+            "duration": 8.501772000000074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step with no deployed executor advises no retry",
+            "status": "passed",
+            "title": "a step with no deployed executor advises no retry",
+            "duration": 1.3935919999998987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step with no deployed executor is platform-withheld, so the bundle is not billed (Google round-2 report 07)",
+            "status": "passed",
+            "title": "a step with no deployed executor is platform-withheld, so the bundle is not billed (Google round-2 report 07)",
+            "duration": 1.6887829999998303,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step that returns files is withheld, not delivered half-empty and billed (Google round-2 report 07)",
+            "status": "passed",
+            "title": "a step that returns files is withheld, not delivered half-empty and billed (Google round-2 report 07)",
+            "duration": 1.4425990000002002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step the guarded executor refuses advises no retry",
+            "status": "passed",
+            "title": "a step the guarded executor refuses advises no retry",
+            "duration": 1.1017339999998512,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step the dispatcher gate refuses (refused by the allow matrix) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)",
+            "status": "passed",
+            "title": "a step the dispatcher gate refuses (refused by the allow matrix) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)",
+            "duration": 0.8935410000001411,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step the dispatcher gate refuses (unclassified) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)",
+            "status": "passed",
+            "title": "a step the dispatcher gate refuses (unclassified) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)",
+            "duration": 0.8987899999999627,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step the dispatcher gate refuses (over its budget) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)",
+            "status": "passed",
+            "title": "a step the dispatcher gate refuses (over its budget) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)",
+            "duration": 1.1054850000000442,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice control: a step that executed and failed still bills by the partial-delivery rule",
+            "status": "passed",
+            "title": "control: a step that executed and failed still bills by the partial-delivery rule",
+            "duration": 2.1627180000000408,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a caller's site answering 404 is not retryable",
+            "status": "passed",
+            "title": "a caller's site answering 404 is not retryable",
+            "duration": 1.104669000000058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a refusal keeps its exact fix and field",
+            "status": "passed",
+            "title": "a refusal keeps its exact fix and field",
+            "duration": 0.606666000000132,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a transient failure of the caller's site stays retryable",
+            "status": "passed",
+            "title": "a transient failure of the caller's site stays retryable",
+            "duration": 6.099031999999852,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice an untyped failure keeps the advice it had before",
+            "status": "passed",
+            "title": "an untyped failure keeps the advice it had before",
+            "duration": 0.7662829999999303,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an empty list counts as no input"
+            ],
+            "fullName": "an empty list counts as no input skips a step whose only input resolved to an empty list",
+            "status": "passed",
+            "title": "skips a step whose only input resolved to an empty list",
+            "duration": 0.9689289999998891,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an empty list counts as no input"
+            ],
+            "fullName": "an empty list counts as no input still runs a step given a non-empty list",
+            "status": "passed",
+            "title": "still runs a step given a non-empty list",
+            "duration": 0.6622019999999793,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a run logs a bundle input nobody has sorted, once for each bundle",
+            "status": "passed",
+            "title": "a run logs a bundle input nobody has sorted, once for each bundle",
+            "duration": 1.489528000000064,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a step that an earlier one gave no value for"
+            ],
+            "fullName": "a step that an earlier one gave no value for is listed when the step before it was skipped without being listed",
+            "status": "passed",
+            "title": "is listed when the step before it was skipped without being listed",
+            "duration": 1.1903579999998328,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a step that an earlier one gave no value for"
+            ],
+            "fullName": "a step that an earlier one gave no value for is not listed again behind a step that is listed",
+            "status": "passed",
+            "title": "is not listed again behind a step that is listed",
+            "duration": 1.5486150000001544,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a step that an earlier one gave no value for"
+            ],
+            "fullName": "a step that an earlier one gave no value for a step whose definition has no input map fails alone, not the whole run",
+            "status": "passed",
+            "title": "a step whose definition has no input map fails alone, not the whole run",
+            "duration": 0.5422280000000228,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a check whose name can come from the register only"
+            ],
+            "fullName": "a check whose name can come from the register only is listed as not run when the register gave none",
+            "status": "passed",
+            "title": "is listed as not run when the register gave none",
+            "duration": 0.8968540000000758,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a check whose name can come from the register only"
+            ],
+            "fullName": "a check whose name can come from the register only does not blame the register when the register step was not run either",
+            "status": "passed",
+            "title": "does not blame the register when the register step was not run either",
+            "duration": 0.5528469999999288,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a check whose name can come from the register only"
+            ],
+            "fullName": "a check whose name can come from the register only does not blame the register when its own answer is that it was skipped",
+            "status": "passed",
+            "title": "does not blame the register when its own answer is that it was skipped",
+            "duration": 0.3356730000000425,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a check whose name can come from the register only"
+            ],
+            "fullName": "a check whose name can come from the register only names the input that the caller left out first, and lists nothing",
+            "status": "passed",
+            "title": "names the input that the caller left out first, and lists nothing",
+            "duration": 0.5416430000000219,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798147491481,
+        "endTime": 1798147491549.5417,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/lib/solution-executor-retry.test.ts"
+      }
+    ]
+  }
+}

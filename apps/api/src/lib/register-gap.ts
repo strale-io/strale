@@ -1,8 +1,11 @@
 import { COMPANY_RECORD_FIELD } from "../db/kyb-solution-builders.js";
 
 /** The same words as in the officer screen of a bundle whose people come from a register. */
-export const NO_PEOPLE = "The register gave no names of the people who run the company, so nobody was screened. " +
+export const NO_PEOPLE = "The register gave no names of the people who run the company, so none of them was screened. " +
   "Look up who runs the company, and check each person with pep-check";
+/** The tool gave null and says itself that the list was unavailable on this call, which is not a register without names. */
+const peopleUnavailable = (register: string) => "The register's list of the people who run the company was temporarily unavailable, so none of them " +
+  `was screened. Look up the company again later with ${register}, and check each person with pep-check`;
 const PEOPLE_FIELDS: ReadonlySet<string> = new Set(["directors", "legal_representatives"]);
 /** Fields of a register's answer that later checks run on: the value, and how to call it once the buyer has it. */
 const VALUES: Readonly<Record<string, { value: string; known: string }>> = {
@@ -27,7 +30,8 @@ export function registerGap(check: {
   stepInput: Record<string, unknown>;
   /** The bundle's steps in order, by capability slug. */
   steps: string[];
-  answered: (step: number) => boolean;
+  /** What a step answered; null when it failed or did not run. */
+  answerOf: (step: number) => Record<string, unknown> | null;
   bundleSchema: unknown;
 }): { step: number; reason: string } | null {
   const sendable = (check.bundleSchema as { properties?: object } | null | undefined)?.properties ?? {};
@@ -35,8 +39,13 @@ export function registerGap(check: {
     const [, index, field] = STEP_FIELD.exec(ref) ?? [];
     if (field === undefined || !isBlank(check.stepInput[input]) || Object.hasOwn(sendable, field)) continue;
     const step = Number(index);
-    if (!Object.hasOwn(COMPANY_RECORD_FIELD, check.steps[step] ?? "") || !check.answered(step)) continue;
-    if (PEOPLE_FIELDS.has(field)) return { step, reason: NO_PEOPLE };
+    const register = check.steps[step] ?? "";
+    const answer = Object.hasOwn(COMPANY_RECORD_FIELD, register) ? check.answerOf(step) : null;
+    if (!answer) continue;
+    if (PEOPLE_FIELDS.has(field)) {
+      const unavailable = answer[field] === null && answer.tier_2_available === false;
+      return { step, reason: unavailable ? peopleUnavailable(register) : NO_PEOPLE };
+    }
     const { value, known } = VALUES[field] ?? { value: field.replaceAll("_", " "), known: "it" };
     return { step, reason: `The company register gave no ${value}, so this check did not run. If you know ${known}, run ${check.slug} with it` };
   }

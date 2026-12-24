@@ -107,7 +107,7 @@ describeMaybe("a bundle is not charged for an answer about nothing the caller se
     client = postgres(DATABASE_URL_TEST!, { max: 4 });
     db = drizzle(client);
     const { registerCapability } = await import("../capabilities/index.js");
-    const slugs = [...CASES.map(({ slug }) => slug), "repo-health-check", "dependency-risk-check", SCREENING.slug, GERMANY]
+    const slugs = [...CASES.map(({ slug }) => slug), "repo-health-check", "dependency-risk-check", "hr-candidate-screen", "web-extract-clean", SCREENING.slug, GERMANY]
       .flatMap((slug) => productOf(slug).steps.map((step) => step.capabilitySlug));
     for (const slug of new Set([...slugs, SUMMARY])) {
       registerCapability(slug, async (input) => {
@@ -253,6 +253,8 @@ describeMaybe("a bundle is not charged for an answer about nothing the caller se
         { [LICENCE]: none("licenses") }],
       ["dependency-risk-check", { name: "example", use_case: "commercial" }, { "package-security-audit": { risk_score: 85, license: null }, ...HELD },
         { [LICENCE]: none("licenses") }],
+      ["hr-candidate-screen", { resume_text: "Example" }, { "resume-parse": { name: "", skills: ["welding"] } }, { "sanctions-check": none("name"), "pep-check": none("name") }],
+      ["web-extract-clean", { url: "https://example.com" }, { "url-to-markdown": { markdown: " ", word_count: 0 } }, { "pii-redact": none("text") }],
     ])("%s is partial, says why, and costs what it did", async (slug, inputs, given, skipped) => {
       const price = await seed({ slug }, given);
       const errors = Object.entries(skipped).map(([name, reason]) => `${name}: ${reason}`);
@@ -270,6 +272,13 @@ describeMaybe("a bundle is not charged for an answer about nothing the caller se
       expect(status, JSON.stringify(body)).toBe(200);
       expect(body.errors).toEqual(errors);
       expect(settleSpy).toHaveBeenCalledTimes(1);
+    }, 60_000);
+
+    it("a null for a step with no other value is skipped without being listed", async () => {
+      const price = await seed({ slug: "web-extract-clean" }, { "url-to-markdown": { markdown: null, word_count: 0 } });
+      const { result } = await byWallet({ url: "https://example.com" });
+      expect(result).toMatchObject({ status: "completed", price_cents: price, steps: { "pii-redact": { skipped: true, reason: "All required inputs were not provided" } } });
+      expect(result).not.toHaveProperty("errors");
     }, 60_000);
 
     it("the run is completed when the earlier step gave the value", async () => {

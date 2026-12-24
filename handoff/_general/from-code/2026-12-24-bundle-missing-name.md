@@ -14,9 +14,12 @@ Company bundles take the company name, the names of the people who run the compa
 |---|---|
 | company name | The company register gave no company name, so this check did not run. If you know the registered name, run sanctions-check with it |
 | VAT number | The company register gave no VAT number, so this check did not run. If you know the VAT number, run vat-validate with it |
-| directors, legal representatives | The register gave no names of the people who run the company, so nobody was screened. Look up who runs the company, and check each person with pep-check |
+| directors, legal representatives | The register gave no names of the people who run the company, so none of them was screened. Look up who runs the company, and check each person with pep-check |
+| the same, and the register's answer says itself that the list was unavailable (null with `tier_2_available: false`, which the Spanish tool returns) | The register's list of the people who run the company was temporarily unavailable, so none of them was screened. Look up the company again later with spanish-company-data, and check each person with pep-check |
 
 A text of spaces counts as no value. The rule is `registerGap` in `apps/api/src/lib/register-gap.ts`.
+
+The same holds for an earlier step that is not a register and answers with a blank text, such as a resume parsed to the name "": the check is listed with "An earlier step returned no value for 'name'" (`blankInputs` in the executor). A null or a missing field from such a step is not listed when the check has no other value, as before: a repository without a README is an ordinary answer, and the tests of `repo-health-check` hold the run to "completed".
 
 Not changed: a check whose value the buyer could have sent and left out (an optional VAT number, for example) is skipped as before and not listed. A register step that failed or did not run is not called a register without a name.
 
@@ -30,10 +33,15 @@ The rule for partial runs is as it was: the full price as soon as one check answ
 
 Merged as a trial in a throwaway clone, tests run on each merge and on all three together:
 
-- **PR 1324** conflicts in three files, the same three as with PR 1368 alone. `au-company-data.ts`: keep `registerIdentifier`, take the comment. `bundle-subject.billing.integration.test.ts`: keep our side (`company_id`). `solution-executor.ts`: one skip branch with both rules. The reason for a missing name is, in order: `NO_PERSON_NAME` (resume), `NO_NAME_FOR_NUMBER` (a number typed as a name), `NO_PEOPLE`, then `registerGap`'s reason, then `NO_NAME`. `NO_NAME` asks the buyer to send the name, which only fits a bundle with an input for it. Without a name gap: the input that was not sent, then `registerGap`, then the general text. `no_name: true` stays on every name gap. Import `NO_PEOPLE` from `register-gap.ts` instead of a second copy.
+- **PR 1324** conflicts in three files, the same three as with PR 1368 alone. `au-company-data.ts`: keep `registerIdentifier`, take the comment. `bundle-subject.billing.integration.test.ts`: keep our side (`company_id`). `solution-executor.ts`: one skip branch with both rules. The reason for a missing name is, in order: `NO_PERSON_NAME` (resume), `NO_NAME_FOR_NUMBER` (a number typed as a name), then `registerGap`'s reason (it has the texts for people too), then `NO_PEOPLE`, then `NO_NAME`. `NO_NAME` asks the buyer to send the name, which only fits a bundle with an input for it. Without a name gap: the input that was not sent, then `registerGap`, then the general text. `no_name: true` stays on every name gap. Import `NO_PEOPLE` from `register-gap.ts` instead of a second copy: PR 1324 still says "nobody was screened", which is wrong when the buyer's own contact was screened, so its copy and its tests take the new sentence. For a resume without a name, `NO_PERSON_NAME` replaces the general text in the `hr-candidate-screen` case of `bundle-subject.billing.integration.test.ts`, and the step then also has `no_name: true`.
   In `bundle-name-gap.billing.integration.test.ts` the seed needs `gateCondition: null` (as PR 1324's note says for PR 1343), and the case "a register that takes only a number, and gives no name" expects `registerGap`'s text.
-- **PR 1352** and **PR 1340** merge without a conflict. With PR 1352, `missingName` and the `answered` function given to `registerGap` read `earlierSteps` instead of `completedSteps`.
+- **PR 1352** and **PR 1340** merge without a conflict. With PR 1352, `missingName`, `blankInputs` and the `answerOf` function given to `registerGap` read `earlierSteps` instead of `completedSteps`.
 - Until PR 1324 is in, the risk summary words a skipped check as it does today.
+
+## Known, not fixed here
+
+- A replay with the same idempotency key reads "completed" and has no `errors`, until PR 1312.
+- In a bundle that takes a company name, a number typed there ("HRB 12345") is screened as a name when the register's own name is blank, until PR 1324.
 
 ## Tests corrected
 
@@ -44,4 +52,4 @@ Merged as a trial in a throwaway clone, tests run on each merge and on all three
 
 ## Evidence
 
-`archive/receipts/2026-12-24-test-run-bundle-missing-name-*.json`: `record-before` and `executor-before` are the new tests on the old executor, the others are this branch.
+`archive/receipts/2026-12-24-test-run-bundle-missing-name-*.json`: `record-before` and `executor-before` are the new tests on the old executor, the others are this branch. `round-1-subject-before` is the blank-text test on the code of 741f2544, the other `round-1` files are this branch after the first review.
