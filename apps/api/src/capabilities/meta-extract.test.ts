@@ -106,7 +106,7 @@ describe("meta-extract", () => {
     page("<meta ".repeat(1_000_000) + "<link hreflang=".repeat(200_000));
     const started = performance.now();
     expect((await run()).limits_reached.join()).toContain("only the first 4,194,304 characters");
-    // The reader this replaced needed 8.5 seconds for one field at 1/60 of this size.
+    // Reading a large page takes a bounded time. The limit leaves room for a busy machine.
     expect(performance.now() - started).toBeLessThan(10_000);
   });
 

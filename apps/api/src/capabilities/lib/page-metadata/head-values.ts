@@ -4,10 +4,9 @@
  * proportional to the page.
  *
  * The answers are meant to be exactly those of the regular expressions this
- * replaced, quirks included, because bundles and callers rely on them. Those
- * expressions rescanned the page from every tag, so a large malformed page
- * could hold the process for minutes. head-values.test.ts keeps the old
- * expressions and compares the two on generated pages.
+ * replaced, quirks included, because bundles and callers rely on them.
+ * head-values.test.ts keeps the old expressions and compares the two on
+ * generated pages.
  *
  * Quirks kept on purpose: a value ends at either quote character, attributes
  * must be quoted, tags inside comments are read, and a tag's region ends at

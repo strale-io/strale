@@ -147,7 +147,7 @@ describe("limits", () => {
     const page = `<meta ${piece.repeat(Math.ceil((2 * 1024 * 1024) / piece.length))}`;
     const started = performance.now();
     readHeadValues(pageText(page), BASE, []);
-    // The old reader needed about 8 seconds for one field on 128 KB of the first case.
+    // Reading time stays in proportion to the page's length. The limit leaves room for a busy machine.
     expect(performance.now() - started).toBeLessThan(3_000);
   });
 });
