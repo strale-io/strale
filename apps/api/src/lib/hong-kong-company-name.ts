@@ -4,7 +4,7 @@
  * the name a caller sent.
  *
  * A name counts as the same only when every character is the same, apart from
- * capitals, spacing and full-width letters. Two parts are read apart: the legal
+ * capitals, spacing, full-width letters and a curly apostrophe. Two parts are read apart: the legal
  * form at the end, and the article, which the register writes at the end
  * ("EXAMPLE BANK LIMITED -THE-"). Either one decides when it was sent, and does
  * not matter when it was left out, as long as a single company has the name.
@@ -26,7 +26,7 @@ export interface HongKongName {
 }
 
 export const isChinese = (text: string): boolean => /\p{Script=Han}/u.test(text);
-const tidy = (text: string) => text.normalize("NFKC").trim().replace(/\s+/g, " ").toUpperCase();
+const tidy = (text: string) => text.normalize("NFKC").replace(/’/g, "'").trim().replace(/\s+/g, " ").toUpperCase();
 
 export function readName(name: string): HongKongName {
   let base = tidy(name);
@@ -50,6 +50,10 @@ export function readName(name: string): HongKongName {
 
 const same = (want: HongKongName, has: HongKongName) =>
   has.base === want.base && (want.form === null || has.form === want.form) && (!want.article || has.article);
+
+/** The start of a Chinese name as it was sent, when it has full-width brackets: the register writes both kinds. */
+export const sentStart = (asked: string, want: HongKongName): string[] =>
+  want.chinese && /[（）]/.test(asked) ? [asked.replace(/ ?有限公司$/u, "")] : [];
 
 /** Narrower starts for a list that was cut, together covering every company with the name in the form that was sent. */
 export function narrowerStarts({ base, form, chinese }: HongKongName): string[] {

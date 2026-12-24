@@ -1,7 +1,7 @@
 /**
  * hong-kong-company-data against a stand-in for the register that behaves as the
  * real one did on 2026-12-24. __fixtures__/hong-kong-company-data holds what it
- * answered then: records of four large companies, and the one page it gives for
+ * answered then: records of five large companies, and the one page it gives for
  * every request it cannot answer. Companies named "Example" are invented.
  */
 import { readFileSync } from "node:fs";
@@ -193,6 +193,34 @@ describe("hong-kong-company-data by name", () => {
     expect((await output({ company_name })).business_registration_number).toBe("70000002");
   });
 
+  it.each([
+    ["Example Limited", "NULL", "EXAMPLE有限公司"], ["EXAMPLE有限公司", "EXAMPLE LIMITED", "NULL"],
+  ])("does not match %j with a company that has a name in the other language only", async (company_name, english, chinese) => {
+    companies.push(local("70000001", english, chinese));
+    const err = await failure({ company_name });
+    expect(err.message).toMatch(/^No confident /);
+    expect(candidates(err)).toEqual([expect.objectContaining({ id: "70000001", match: "close" })]);
+  });
+
+  it.each([
+    ["Ｅｘａｍｐｌｅ Limited", "EXAMPLE LIMITED", "NULL"], ["Example Limited", "ＥＸＡＭＰＬＥ LIMITED", "NULL"],
+    ["Example’s Choice Limited", "EXAMPLE'S CHOICE LIMITED", "NULL"], ["Example's Choice Limited", "EXAMPLE’S CHOICE LIMITED", "NULL"],
+    ["範例貿易（國際）有限公司", "NULL", "範例貿易(國際)有限公司"], ["範例貿易(國際)有限公司", "NULL", "範例貿易（國際）有限公司"],
+  ])("reads %j as the name %s %s", async (company_name, english, chinese) => {
+    companies.push(local("70000001", english, chinese));
+    // The register itself may tell the two ways apart, so the search has to show the company first.
+    if (english.startsWith("Ｅ")) vi.stubGlobal("fetch", vi.fn(async () => json(companies.slice(-1))));
+    expect((await output({ company_name })).business_registration_number).toBe("70000001");
+  });
+
+  it("searches full-width brackets as they were sent when half-width ones find nothing", async () => {
+    // So many begin like this that the part before the bracket does not help.
+    for (let i = 0; i < 100; i += 1) companies.push(local(`810000${String(i).padStart(2, "0")}`, "NULL", `範例${i}有限公司`));
+    companies.push(local("70000001", "NULL", "範例（國際）有限公司"));
+    expect((await output({ company_name: "範例（國際）有限公司" })).business_registration_number).toBe("70000001");
+    expect(asked.map((a) => a.replace("local Comp_name begins_with ", ""))).toEqual(["範例(國際)", "CLP HOLDINGS LIMITED", "範例(國際)", "範例（國際）"]);
+  });
+
   describe("with a sign in it", () => {
     it.each([["Example & Example (Asia) Limited", "EXAMPLE & EXAMPLE (ASIA) LIMITED"], ["Example & Co. Foundation Limited", "Example & Co. Foundation Limited"]])("finds %j as it is written", async (company_name, name) => {
       companies.push(local("70000001", name));
@@ -234,7 +262,7 @@ describe("hong-kong-company-data by name", () => {
       companies.push(local("70000001", "EXAMPLE LIMITED"));
       expect((await output({ company_name: "Example Limited" })).business_registration_number).toBe("70000001");
       // Nobody is "EXAMPLE, LIMITED": the 400 page counts for that only when it comes again after a known search worked.
-      expect(asked.map((a) => a.replace("local Comp_name begins_with ", ""))).toEqual(["EXAMPLE", "EXAMPLE LIMITED", "EXAMPLE, LIMITED", "CLP HOLDINGS LIMITED", "EXAMPLE, LIMITED"]);
+      expect(asked.map((a) => a.replace("local Comp_name begins_with ", ""))).toEqual(["EXAMPLE", "EXAMPLE LIMITED", "EXAMPLE, LIMITED", "BANK OF EAST ASIA, LIMITED", "EXAMPLE, LIMITED"]);
       companies.push(local("70000002", "EXAMPLE, LIMITED"));
       expect(candidates(await failure({ company_name: "Example Limited" }))).toHaveLength(2);
     });
@@ -251,7 +279,7 @@ describe("hong-kong-company-data by name", () => {
       return which(new URL(String(url)).searchParams.get("query[0][key3]")!) && times-- > 0 ? page() : answer;
     });
     const narrower = (value: string) => value.endsWith("LIMITED") && value.startsWith("EXAMPLE");
-    const control = "local Comp_name begins_with CLP HOLDINGS LIMITED";
+    const control = "local Comp_name begins_with BANK OF EAST ASIA, LIMITED";
 
     it("does not answer with the one in view when the narrower searches get the 400 page", async () => {
       companies.unshift(local("70000001", "EXAMPLE LIMITED"));
@@ -269,6 +297,12 @@ describe("hong-kong-company-data by name", () => {
       expect((await failure({ company_name: "Example Limited" })).message).toMatch(/^No confident .*more names that begin like this than it shows/);
       expect(asked).toContain(control);
       failSome((value) => value !== "EXAMPLE");
+      expect(await failure({ company_name: "Example Limited" })).toBeInstanceOf(UpstreamUnavailableError);
+    });
+
+    it("does not take the comma form as empty when a known company with a comma gets the 400 page too", async () => {
+      companies.push(local("70000001", "EXAMPLE LIMITED"), local("70000002", "EXAMPLE, LIMITED"));
+      failSome((value) => value.includes(","));
       expect(await failure({ company_name: "Example Limited" })).toBeInstanceOf(UpstreamUnavailableError);
     });
 
@@ -333,6 +367,29 @@ describe("hong-kong-company-data when the register fails", () => {
   it.each([{ business_registration_number: "21318567" }, { company_name: "CLP Holdings Limited" }])("asks once more after a 400 page that was there for a moment only: %j", async (input) => {
     vi.mocked(fetch).mockImplementationOnce(async () => page());
     expect((await output(input)).business_registration_number).toBe("21318567");
+  });
+
+  it.each(["Registered Office Address", "400 Error"])("does not read a 400 page without %j as an answer, though known searches work", async (marker) => {
+    expect(PAGE_400).toContain(marker);
+    vi.mocked(fetch).mockImplementationOnce(async () => page(400, PAGE_400.replaceAll(marker, "")));
+    expect(await failure({ business_registration_number: "99999998" })).toBeInstanceOf(UpstreamUnavailableError);
+  });
+
+  it.each(["NULL", "", "1234567", "123456789", "F1234567", "C123456"])("does not answer by name with a company whose number is %j", async (number) => {
+    companies.push(local(number, "EXAMPLE LIMITED"));
+    const err = await failure({ company_name: "Example Limited" });
+    expect(err).toBeInstanceOf(UpstreamUnavailableError);
+    expect(isCapabilityRefusal(err)).toBe(false);
+  });
+
+  it("does not choose between two different records with one number", async () => {
+    const both = [local("70000001", "EXAMPLE LIMITED"), local("70000001", "EXAMPLE OLD LIMITED")];
+    for (const rows of [both, [...both].reverse()]) {
+      companies = [...RECORDED, ...rows];
+      expect(await failure({ company_name: "Example Limited" })).toBeInstanceOf(UpstreamUnavailableError);
+    }
+    companies = [...RECORDED, both[0], { ...both[0] }];
+    expect((await output({ company_name: "Example Limited" })).company_name).toBe("EXAMPLE LIMITED");
   });
 
   describe("because a record is not as documented", () => {
@@ -403,11 +460,11 @@ describe("hong-kong-company-data and time", () => {
   afterEach(() => vi.restoreAllMocks());
   let ended: number[] = [];
 
-  it("gives up after 25 seconds, says that the call can be sent again, and does not start another read", async () => {
+  it.each([30_000, 60_000])("gives up after 25 seconds, says that the call can be sent again, and does not start another read, with a limit of %i ms", async (limitMs) => {
     slowRegister(40_000);
-    const { result, reads, start } = await call({ business_registration_number: "21318567" });
+    const { result, reads, start } = await call({ business_registration_number: "21318567" }, limitMs);
     expect(result).toBeInstanceOf(UpstreamUnavailableError);
-    expect(result).toMatchObject({ code: "timeout", retryable: true });
+    expect(result).toMatchObject({ code: "timeout", retryable: false });
     expect((result as Error).message).toMatch(/sometimes slow for a while; the same call can be sent again/);
     expect(reads).toBe(1);
     expect(ended).toEqual([start + 25_000]);
@@ -441,11 +498,18 @@ describe("hong-kong-company-data and time", () => {
     expect(reads).toBe(6);
   });
 
-  it("is tried once more after a quick failure, still within the 25 seconds", async () => {
+  it("does not ask again after an answer that cannot be read", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => page(200)));
+    const { result, reads } = await call({ business_registration_number: "21318567" });
+    expect(result).toMatchObject({ code: "unparseable", retryable: false });
+    expect(reads).toBe(1);
+  });
+
+  it.each([30_000, 60_000])("is tried once more after a quick failure, still within the 25 seconds, with a limit of %i ms", async (limitMs) => {
     slowRegister(40_000);
     const slow = vi.mocked(fetch).getMockImplementation()!;
     vi.mocked(fetch).mockImplementationOnce(async () => { throw new TypeError("fetch failed"); }).mockImplementation(slow);
-    const { reads, start } = await call({ business_registration_number: "21318567" });
+    const { reads, start } = await call({ business_registration_number: "21318567" }, limitMs);
     expect(reads).toBe(2);
     expect(Math.max(...ended)).toBeLessThanOrEqual(start + 25_000);
   });

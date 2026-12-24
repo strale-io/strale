@@ -31,8 +31,9 @@ export const COBALT_MIN_TIMEOUT_SECONDS = 40;
 export const COBALT_MAX_BUDGET_SECONDS = 55;
 
 /**
- * hong-kong-company-data: the most one call takes, also over x402, and the least
- * it runs with. It ends its own reads 5 seconds before either.
+ * hong-kong-company-data: the most one call has, also over x402 and with a
+ * longer timeout_seconds, and the least it runs with. It ends its own reads
+ * 5 seconds before that, so after 25 seconds at the latest, the retry included.
  */
 export const HONG_KONG_MAX_BUDGET_SECONDS = 30;
 export const HONG_KONG_MIN_TIMEOUT_SECONDS = 15;

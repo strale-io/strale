@@ -1,8 +1,8 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { remainingCallMs } from "../lib/call-cost.js";
+import { currentCallCost, remainingCallMs, setCostDeadline } from "../lib/call-cost.js";
 import { CapabilityRefusalError, inputRefusal } from "../lib/capability-refusal.js";
 import { HONG_KONG_MAX_BUDGET_SECONDS, HONG_KONG_MIN_TIMEOUT_SECONDS } from "../lib/do/timeout.js";
-import { companiesNamed, narrowerStarts, plainStart, readName, theCompanyNamed, type ListedCompany } from "../lib/hong-kong-company-name.js";
+import { companiesNamed, narrowerStarts, plainStart, readName, sentStart, theCompanyNamed, type ListedCompany } from "../lib/hong-kong-company-name.js";
 import { readErrorTextTruncated, readTextWithLimit, MAX_FETCHED_API_RESPONSE_BYTES } from "../lib/resource-limits.js";
 import { fetchUnavailable, httpUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
@@ -45,20 +45,25 @@ type List = "local" | "foreign";
 type Key = "Brn" | "Comp_name";
 
 /**
- * Searches with a known answer: CLP Holdings by number and by name, and the
- * foreign company that the register's documentation has as its example. Should one
- * of them leave the register, every "no match" becomes a failure: choose another.
+ * Searches with a known answer: CLP Holdings by number and by name, the foreign
+ * company that the register's documentation has as its example, and the Bank of
+ * East Asia for a search with a comma in it. Should one of them leave the
+ * register, every "no match" of its kind becomes a failure: choose another.
  */
 const KNOWN = {
   numbers: [["local", "Brn", "21318567", "21318567"], ["foreign", "Brn", "75698252", "75698252"]],
   names: [["local", "Comp_name", "CLP HOLDINGS LIMITED", "21318567"]],
+  commaNames: [["local", "Comp_name", "BANK OF EAST ASIA, LIMITED", "00047436"]],
 } as const satisfies Record<string, ReadonlyArray<readonly [List, Key, string, string]>>;
 
 const ATTRIBUTION =
   "Source: Companies Registry, the Government of the Hong Kong Special Administrative Region, via DATA.GOV.HK. " +
   "The Government and the Companies Registry own the intellectual property rights in the data.";
 
-type Row = Record<string, string | null>;
+type Row = Record<string, string | null> & { Brn: string };
+
+/** The register's numbers: eight digits, or C and seven digits. */
+const NUMBER = /^(?:\d{8}|C\d{7})$/;
 
 /** Every record has all of these, with NULL or nothing in them where there is no value. Without one of them the register has changed. */
 const KEYS: Record<List, readonly string[]> = {
@@ -69,11 +74,11 @@ const KEYS: Record<List, readonly string[]> = {
   ],
 };
 const isRecordOf = (list: List, row: unknown): row is Row =>
-  typeof row === "object" && row !== null && typeof (row as Row).Brn === "string" &&
+  typeof row === "object" && row !== null && NUMBER.test((row as Row).Brn) &&
   KEYS[list].every((key) => (row as Row)[key] === null || typeof (row as Row)[key] === "string");
 
 const slow = (cause?: unknown) => new UpstreamUnavailableError(
-  UPSTREAM, "it did not answer in time. This register is sometimes slow for a while; the same call can be sent again.", { code: "timeout", cause },
+  UPSTREAM, "it did not answer in time. This register is sometimes slow for a while; the same call can be sent again.", { code: "timeout", retryable: false, cause },
 );
 const unreadable = (detail: string, cause?: unknown) => new UpstreamUnavailableError(UPSTREAM, detail, { code: "unparseable", retryable: false, cause });
 
@@ -93,6 +98,8 @@ function openRegister(): Search {
       },
     );
   }
+  // A caller may allow up to 60 seconds. The platform's retry then still belongs to the same CALL_MS.
+  if (currentCallCost()?.deadline !== undefined) setCostDeadline(left);
   const end = Date.now() + Math.min(CALL_MS, left - SPARE_MS);
   return async (list, key, value) => {
     const ms = end - Date.now();
@@ -144,7 +151,7 @@ const isPlaceholder = (value: string) => PLACEHOLDER.test(value.toLowerCase().re
 
 function readNumber(value: unknown): string {
   const text = typeof value === "string" || typeof value === "number" ? String(value).normalize("NFKC").replace(/\s+/g, "").toUpperCase() : null;
-  if (text !== null && /^(?:\d{8}|C\d{7})$/.test(text)) return text;
+  if (text !== null && NUMBER.test(text)) return text;
   const shown = text === null ? "a value that is neither text nor a number" : `"${String(value).trim().slice(0, 80)}"`;
   const digits = text?.replace(/[-/.]/g, "") ?? "";
   const why = /^\d{9,}[A-Z\d]*$/.test(digits)
@@ -272,21 +279,28 @@ async function byNumber(search: Search, number: string): Promise<Answer> {
 async function byName(search: Search, asked: string): Promise<Answer> {
   const want = readName(asked);
   const rows: Row[] = [];
-  /** The companies whose name begins with each of these; null for the 400 page, once it came again after a known search worked. */
-  const read = async (starts: readonly string[]): Promise<(Row[] | null)[]> => {
+  /**
+   * The companies whose name begins with each of these; null for the 400 page, once it came again after a known search worked.
+   * With that second look goes `other`, another way to write a start that got the 400 page.
+   */
+  const read = async (starts: readonly string[], other: readonly string[] = []): Promise<(Row[] | null)[]> => {
     const ask = (start: string) => search("local", "Comp_name", start);
     let lists = await Promise.all(starts.map(ask));
     if (lists.includes(null)) {
-      await confirmRegisterAnswers(search, "names");
-      lists = await Promise.all(lists.map((list, i) => list ?? ask(starts[i])));
+      await confirmRegisterAnswers(search, starts.some((start, i) => lists[i] === null && start.includes(",")) ? "commaNames" : "names");
+      lists = await Promise.all([...lists.map((list, i) => list ?? ask(starts[i])), ...other.map(ask)]);
     }
-    rows.push(...lists.flatMap((list) => list ?? []));
+    for (const row of lists.flatMap((list) => list ?? [])) {
+      const seen = rows.find((r) => r.Brn === row.Brn);
+      if (seen === undefined) rows.push(row);
+      else if (KEYS.local.some((key) => seen[key] !== row[key])) throw unreadable("it gave two different records with one number.");
+    }
     return lists;
   };
   const isCut = (list: Row[] | null) => list !== null && list.length >= LIST_LIMIT;
   const companies = () => rows.map(listed).filter((c) => (c.english ?? c.chinese) !== null);
 
-  let cut = isCut((await read([want.base]))[0]);
+  let cut = (await read([want.base], sentStart(asked, want))).some(isCut);
   if (cut && want.form !== null) {
     // Together these hold every company with the name. One of them empty is usual; all of them empty says nothing, and the first list stays cut.
     const lists = await read(narrowerStarts(want));
