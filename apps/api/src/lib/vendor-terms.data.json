@@ -851,5 +851,33 @@
       "Paused 2026-12-23: the three tools are in DEACTIVATED and block 0189 records the reasons and withholds every solution with one of them as a step (web3-protocol-health). Petter approved it in session on 2026-12-23 (\"Pause the three crypto-data tools? - yes, see if we can find replacements\"), the founder gate for deactivating a revenue earner (DEC-20260812-A); recorded in docs/strategy/2026-12-23-founder-approvals.md. Route back: a source whose terms permit commercial use, or the source's written permission."
     ],
     "decision_ref": "DEC-20261023-A never lane (use not covered by the source's terms); Petter 2026-12-23 'Pause the three crypto-data tools? - yes, see if we can find replacements' (docs/strategy/2026-12-23-founder-approvals.md)"
+  },
+  {
+    "vendor": "EUIPO (Trademark search API)",
+    "hosts": [
+      "api.euipo.europa.eu",
+      "euipo.europa.eu",
+      "api-sandbox.euipo.europa.eu",
+      "auth-sandbox.euipo.europa.eu"
+    ],
+    "capabilities": [
+      "eu-trademark-search"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://euipo.europa.eu/tunnel-web/secure/webdav/guest/document_library/contentPdfs/law_and_practice/decisions_president/EX-22-05_en_annex_I_version_2_en.pdf",
+    "accessed": "2026-12-24",
+    "how_read": "Read 'Annex I', the conditions of use of EUIPO's APIs (version 2, 29 January 2026), in full on 2026-12-24 from the published PDF, and the FAQ and security pages of the developer portal (dev-sandbox.euipo.europa.eu). No login and no API request was made.",
+    "findings": [
+      "Licence (3.4(a)): 'a revocable, non-exclusive, non-transferable, non-assignable and royalty-free licence to use the API'. The user gets no ownership of 'the content that is accessed through the API' (3.4(b)).",
+      "Not settled: no clause says whether search results may be passed on in a paid API. Nothing read forbids it, but silence is not permission, so resale stays unverified. The question goes to EUIPO in writing.",
+      "No credit line, storage limit or retention limit is stated for search results. Naming EUIPO must not be 'falsely implying association with or endorsement by the Office' (3.2(b)), so the tool names the source and says that EUIPO does not endorse Strale.",
+      "End users are bound too: the user 'must not (and must ensure that their personnel, contractors and end users do not)' use the API for anything that causes harm (3.2(b)). Selling the tool would need that passed on to Strale's customers.",
+      "Limits may be set and changed, and must not be circumvented, 'including by registering' with different accounts (3.6). The plan allows 25,000 calls a day and 200 a minute: seen on the subscription page, behind the login, and reported by the founder on 2026-12-24. The FAQ: 'Our general policy is to allow only one subscription to the same API per organization'.",
+      "Duties: keep the account passwords confidential (3.6); let the Office examine the API client and give it access and documentation on request (3.7); act as controller of the API client and protect personal data (3.5, 11); report 'without delay' any event that compromised the client, the API or the data (11); indemnify the Office (13).",
+      "The Office may change the API without notice (7), and may end a subscription on 5 calendar days' notice or suspend it at once for a breach (14). When it ends, 'the user must immediately cease all use of the API' (14(c)).",
+      "The FAQ says of the sandbox: 'The purpose of the sandbox environment is to test the API functionality and it should never be integrated with production systems.' The tool refuses to answer from it.",
+      "Subscribing to the sandbox meant accepting these conditions, which the founder reported on 2026-12-24, so the duties apply already. The tool is off sale and the live API is not subscribed to. Relisting waits for EUIPO's answer on resale."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-42; DEC-20261023-A, allowed with checks, checks pending"
   }
 ]

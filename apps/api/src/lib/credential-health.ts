@@ -32,6 +32,14 @@ const CREDENTIAL_REGISTRY: CredentialEntry[] = [
     },
   },
   {
+    provider: "euipo",
+    // Paired with EUIPO_CLIENT_SECRET. The list is empty while the provider is held.
+    envVar: "EUIPO_CLIENT_ID",
+    get capabilities(): string[] {
+      return getCuratedProviderCapabilities("euipo");
+    },
+  },
+  {
     provider: "cobalt-intelligence",
     envVar: "COBALT_API_KEY",
     get capabilities(): string[] {

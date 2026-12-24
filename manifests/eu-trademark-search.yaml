@@ -1,86 +1,239 @@
-# Auto-generated from database on 2026-03-17
-# Review and adjust before using as onboarding template
-
+# Rebuilt 2026-12-24 on EUIPO's official Trademark search API 1.1.0 (DQ-42). Still off
+# sale: DEACTIVATED in auto-register.ts, and the description keeps saying so.
 slug: eu-trademark-search
 name: "EU Trade Mark Search"
 description: "Currently unavailable. Search EUIPO for registered and pending EU trade marks: names, numbers, status and owners."
+search_tags:
+  - EU trademark search
+  - EUIPO
+  - EUTM
+  - trade mark register
+  - trademark number lookup
+  - trademark owner
+  - Nice class
+  - brand name search
 category: data-extraction
-cost_class: paid_prepaid
-quota_window: none
+# The plan allows 25,000 calls a day (known_rate_limit below) and 200 a minute; one search is one
+# request. The numbers were seen on EUIPO's subscription page, behind its login, and reported by the
+# founder on 2026-12-24. The public page linked below says only that the plan has 2 rate limits.
+cost_class: free_quota
+quota_window: daily
+quota_cap: 25000
+known_rate_limit:
+  value: 25000
+  unit: per_day
+  source_url: https://dev-sandbox.euipo.europa.eu/product/trademark-search_110
 price_cents: 50
 is_free_tier: false
 input_schema:
   type: object
-  required:
-    - query
+  required: []
+  anyOf:
+    - required: [query]
+    - required: [number]
   properties:
     query:
       type: string
-    nice_class:
+      description: "Name (the words) of the trade mark, at most 250 characters, in Latin, Greek or Cyrillic letters, one alphabet per word. No asterisk, ® or ™."
+    match:
       type: string
+      enum: [contains, exact]
+      description: "contains (default) finds names that hold the text; exact finds names that are the text. Neither finds similar names."
+    number:
+      type: string
+      description: "EU trade mark number with its leading zeros (000984401), or W, 8 digits and sometimes a last letter (W00843427A) for an international registration that covers the EU. Send it alone."
+    owner:
+      type: string
+      description: "Narrows a search by name to owners whose name contains this text. Can miss new applications: EUIPO gives an owner only once the application fee is paid."
+    nice_class:
+      type: integer
+      minimum: 1
+      maximum: 45
+      description: "Narrows a search by name to one Nice class of goods or services."
+    status:
+      type: string
+      enum: [RECEIVED, UNDER_EXAMINATION, APPLICATION_PUBLISHED, REGISTRATION_PENDING, REGISTERED, WITHDRAWN, REFUSED, OPPOSITION_PENDING, APPEALED, CANCELLATION_PENDING, CANCELLED, SURRENDERED, EXPIRED, APPEALABLE, START_OF_OPPOSITION_PERIOD, ACCEPTANCE_PENDING, ACCEPTED, REMOVED_FROM_REGISTER]
+      description: "Narrows a search by name to one status, in EUIPO's words."
+    limit:
+      type: integer
+      minimum: 1
+      maximum: 100
+      description: "Most trade marks to return. Default: 25. total_results counts every match."
 output_schema:
   type: object
+  # Not a recorded answer: what the tool returns for the example in EUIPO's API description (a test holds the two together).
   example:
-    query: SELECT * FROM users WHERE active = true LIMIT 10
-    source_url: https://euipo.europa.eu/eSearch/#basic/SELECT%20*%20FROM%20users%20WHERE%20active%20%3D%20true%20LIMIT%2010
-    trademarks: []
-    total_results: 0
-  properties:
+    searched:
+      name: null
+      match: null
+      number: '000984401'
+      owner: null
+      nice_class: null
+      status: null
+      limit: 25
+      register_query: applicationNumber==000984401
+      order: newest application date first, as asked of EUIPO
+    result: found
+    summary: Searched for the trade mark number 000984401. EUIPO counts 1 matching trade mark; all are shown.
+    total_results: 1
+    returned: 1
+    truncated: false
     trademarks:
-      type: array
+      - name: White wine
+        number: '000984401'
+        status: REGISTERED
+        basis: EU_TRADEMARK
+        kind: INDIVIDUAL
+        type: WORD
+        nice_classes:
+          - 33
+        owners:
+          - name: null
+            euipo_id: '1516'
+        application_date: '1997-02-10'
+        registration_date: '1998-10-28'
+        designation_date: null
+        expiry_date: '2027-02-10'
+    notice: >-
+      These are facts from EUIPO's register. They are not a view on whether a name is free to use or registrable, or on
+      whether it conflicts with another mark, and an empty result does not mean that it is free. Marks registered only in
+      one country are not in this register.
+    attribution: "Source: European Union Intellectual Property Office (EUIPO). EUIPO does not endorse Strale."
+  properties:
+    searched:
+      type: object
+      description: "What was searched, and register_query, the expression sent to EUIPO."
+    result:
+      type: string
+      enum: [found, none]
+      description: "none means that EUIPO answered and counts no match. An answer that fails is an error, never none."
+    summary:
+      type: string
+      description: "What was searched, how many match and whether the list was cut."
     total_results:
       type: integer
-data_source: EUIPO (European Union Intellectual Property Office)
-data_source_type: scrape
-transparency_tag: ai_generated
+      description: "All matches, as EUIPO counts them."
+    returned:
+      type: integer
+    truncated:
+      type: boolean
+      description: "true when more match than are returned."
+    trademarks:
+      type: array
+      items:
+        type: object
+        properties:
+          name: { type: [string, "null"], description: "The words of the mark. null when EUIPO gives none, as for a mark that is only a picture." }
+          number: { type: string }
+          status: { type: string, description: "As EUIPO publishes it." }
+          basis: { type: [string, "null"], description: "EU trade mark or international registration, as EUIPO publishes it." }
+          kind: { type: [string, "null"] }
+          type: { type: string, description: "WORD, FIGURATIVE and so on, as EUIPO publishes it." }
+          nice_classes: { type: array, items: { type: integer } }
+          owners: { type: array, items: { type: object }, description: "name and euipo_id of each applicant or owner. name is null when EUIPO gives only its identifier; the list is empty when EUIPO gives no owner." }
+          application_date: { type: [string, "null"] }
+          registration_date: { type: [string, "null"] }
+          designation_date: { type: [string, "null"], description: "For an international registration, when it was extended to the EU." }
+          expiry_date: { type: [string, "null"] }
+    notice:
+      type: string
+      description: "What the answer is not: a view on whether a name is free or clashes with another. Pass it on."
+    attribution:
+      type: string
+data_source: EUIPO Trademark search API (European Union Intellectual Property Office)
+data_source_type: api
+transparency_tag: algorithmic
 freshness_category: live-fetch
-maintenance_class: scraping-stable-target
-# SA.2b: per-capability PII classification (F-A-003, F-A-009)
+maintenance_class: free-stable-api
+# PROPOSED, not decided (DQ-42): `true` with personal_data_categories [name], because an
+# owner can be a private person. The label is the founder's to change; it stays as it was
+# until then, and must be settled before the tool is relisted.
 processes_personal_data: false
 geography: eu
 test_fixtures:
   known_answer:
     input:
-      # Must be a real trademark that genuinely resolves. This previously held
-      # a SQL-injection probe string ("SELECT * FROM users WHERE ..."), which is
-      # an edge-case input miscategorised as a correctness fixture: EUIPO
-      # legitimately returns nothing for it, so the test asserted on an empty
-      # result set and could never have detected a real regression.
       query: Nike
+      limit: 10
     expected_fields:
-      - field: trademarks
-        operator: not_null
+      - field: result
+        operator: equals
         reliability: guaranteed
+        value: found
       - field: trademarks
         operator: type
         reliability: guaranteed
         value: array
+      - field: total_results
+        operator: type
+        reliability: guaranteed
+        value: number
+      - field: notice
+        operator: not_null
+        reliability: guaranteed
   health_check_input:
-    query: test
+    query: Nike
+    limit: 1
 output_field_reliability:
+  searched: guaranteed
+  result: guaranteed
+  summary: guaranteed
+  total_results: guaranteed
+  returned: guaranteed
+  truncated: guaranteed
   trademarks: guaranteed
-  # `common`, not `guaranteed`: the extractor returns null whenever EUIPO does
-  # not surface a count (empty result sets, and some result pages). Annotating
-  # it guaranteed generated not_null/type assertions that fail on any query
-  # with no hits — the same class that broke 8 EU registries.
-  total_results: common
+  notice: guaranteed
+  attribution: guaranteed
 limitations:
-  - title: National trademark registrations are not included
-    text: Searches EUIPO database for EU trademarks — national trademark registrations are not included
-    category: coverage
-    severity: info
-    workaround: Supplement with national IP office searches (e.g., UKIPO, DPMA, INPI) for complete trademark clearance
-  - title: Output size cap per call
+  - title: Facts, not trade mark clearance
     text: >-
-      Structured output is limited to about 2000 output tokens per call; requests exceeding this limit
-      are refused rather than returned truncated. Requests with large results can exceed this limit,
-      and repeating the same request does not help.
+      The answer lists what the register holds. It gives no view on whether a name is free to use or clashes with another
+      mark, and an empty result does not mean that a name is free.
+    category: accuracy
+    severity: warning
+    workaround: Ask a trade mark attorney before you rely on a name.
+  - title: EU trade marks only
+    text: >-
+      The register holds EU trade marks and international registrations that cover the EU. Marks registered only in one
+      country are not in it.
+    category: coverage
+    severity: warning
+    workaround: Also search the national offices of the countries that matter to you.
+  - title: Finds the words, not similar names
+    text: >-
+      A search finds names that contain the text, or are the text with match exact. Other spellings, similar
+      sounds and pictures are not found. EUIPO does not say whether accented and plain letters (é and e) count as the
+      same. Curly quotes and long dashes are searched as the plain ones on a keyboard; searched shows the text sent.
+    category: coverage
+    severity: warning
+    workaround: Search each spelling that matters to you.
+  - title: At most 100 trade marks per call
+    text: >-
+      total_results counts every match, and truncated says when the list was cut. The newest applications are asked for
+      first; there is no second page.
     category: coverage
     severity: info
-    workaround: Narrow the query or nice_class so fewer trademarks are returned per call
+    workaround: Narrow the search with match exact, owner, nice_class or status.
+  - title: A search by owner can miss trade marks
+    text: >-
+      EUIPO makes the applicant's details available only once the basic application fee is paid, so owner does not find
+      new applications before that. The answer says so whenever owner is used.
+    category: coverage
+    severity: warning
+    workaround: Search the name without owner as well.
+  - title: EUIPO can leave parts of a record out
+    text: >-
+      EUIPO states that it may hide parts of a trade mark's information from a login like Strale's, which names no user.
+      owners can then be empty, or name null with only euipo_id. EUIPO does not say when it does this.
+    category: coverage
+    severity: warning
+    workaround: Look the number up in EUIPO's own search, eSearch plus.
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
+# An official API, but EUIPO's conditions do not say whether results may be sold per call,
+# so the checks stay pending until it answers in writing (vendor-terms.data.json, DQ-42).
 data_access:
   lane: allowed_with_checks
-  acquisition_method: public_page_read
+  acquisition_method: direct_api
+  upstream_vendor: EUIPO
   checks: pending

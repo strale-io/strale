@@ -1,0 +1,34 @@
+# Tries eu-trademark-search against EUIPO's sandbox while the tool is off sale
+# (DQ-42). By hand only. It touches no Strale server, database or production
+# secret. Everything it prints is public: counts, error codes and HTTP statuses.
+# Steps: handoff/_general/from-code/2026-12-24-eu-trademark-official-api.md.
+name: EUIPO sandbox trial
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: euipo-sandbox-trial
+  cancel-in-progress: false
+jobs:
+  trial:
+    if: github.ref == 'refs/heads/main'
+    environment: euipo-sandbox
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      # The keys exist only in this step.
+      - name: Try the searches
+        env:
+          EUIPO_CLIENT_ID: ${{ secrets.EUIPO_CLIENT_ID }}
+          EUIPO_CLIENT_SECRET: ${{ secrets.EUIPO_CLIENT_SECRET }}
+          EUIPO_ENVIRONMENT: sandbox
+          LOG_LEVEL: silent
+        run: npx --no-install tsx .github/scripts/euipo-sandbox-trial.mjs

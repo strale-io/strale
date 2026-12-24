@@ -116,6 +116,7 @@ const CLASSIFICATION: Record<string, MaintenanceClass> = {
   "danish-company-data": "free-stable-api",          // CVR API + Anthropic name resolution
   "dns-lookup": "free-stable-api",
   "docker-hub-info": "free-stable-api",
+  "eu-trademark-search": "free-stable-api",          // EUIPO Trademark search API
   "domain-age-check": "free-stable-api",             // DNS + WHOIS
   "domain-reputation": "free-stable-api",
   "ecb-interest-rates": "free-stable-api",           // ECB SDW API
@@ -267,7 +268,6 @@ const CLASSIFICATION: Record<string, MaintenanceClass> = {
   "estonian-company-data": "scraping-stable-target",    // ariregister.rik.ee
   "eu-court-case-search": "scraping-stable-target",     // CURIA
   "eu-regulation-search": "scraping-stable-target",     // EUR-Lex
-  "eu-trademark-search": "scraping-stable-target",      // EUIPO
   "gdpr-fine-lookup": "scraping-stable-target",         // enforcementtracker.com (institutional)
   "german-company-data": "scraping-stable-target",      // Handelsregister
   "irish-company-data": "scraping-stable-target",       // CRO Ireland

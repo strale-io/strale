@@ -1,0 +1,29 @@
+{
+  "_fixture_note": "Not recorded live. Transcribed on 2026-12-24 from the examples in EUIPO's public API description, Trademark search 1.1.0 (https://dev-sandbox.euipo.europa.eu/product/trademark-search_110/api/trademark-search), and, for login, from https://dev-sandbox.euipo.europa.eu/security with the tokens left out. The tests change single fields of these and say so. No real answer has been seen: the first login happens once the keys are set.",
+  "login": { "token_type": "bearer", "expires_in": 28800, "scope": "uid" },
+  "page": { "size": 10, "totalElements": 1, "totalPages": 1, "page": 0 },
+  "trademark": {
+    "applicationNumber": "000984401",
+    "markKind": "INDIVIDUAL",
+    "markFeature": "WORD",
+    "markBasis": "EU_TRADEMARK",
+    "wordMarkSpecification": { "verbalElement": "White wine" },
+    "niceClasses": [33],
+    "applicants": [{ "office": "EM", "identifier": "1516" }],
+    "applicationDate": "1997-02-10",
+    "registrationDate": "1998-10-28",
+    "expiryDate": "2027-02-10",
+    "publications": [
+      { "bulletinNumber": "1998/054", "publicationSection": "A.1", "publicationDate": "1998-07-20" },
+      { "bulletinNumber": "1999/012", "publicationSection": "B.1", "publicationDate": "1999-03-29" }
+    ],
+    "status": "REGISTERED"
+  },
+  "errors": {
+    "400": { "type": "https://dev.euipo.europa.eu/problems-registry/invalid-request-parameter", "title": "Invalid request parameter", "status": 400, "detail": "The request contained invalid, or malformed parameters (path or query)", "instance": "/trademarks", "code": "invalid-request-parameter", "errors": [{ "detail": "Unknown operator: =p=", "parameter": "query", "code": "unknown-operator" }] },
+    "401": { "type": "https://dev.euipo.europa.eu/problems-registry/unauthorized", "title": "Unauthorized", "detail": "Access token not set or invalid, and the requested resource could not be returned", "status": 401, "instance": "/trademarks", "code": "unauthorized" },
+    "404": { "type": "https://dev.euipo.europa.eu/problems-registry/not-found", "title": "Not found", "status": 404, "detail": "The requested resource was not found", "instance": "/trademarks/015000302", "code": "not-found" },
+    "429": { "type": "https://dev.euipo.europa.eu/problems-registry/too-many-requests", "title": "Too Many Requests", "detail": "Rate Limit exceeded", "status": 429, "code": "too-many-requests" },
+    "500": { "type": "https://dev.euipo.europa.eu/problems-registry/general-error", "title": "General error", "status": 500, "detail": "The server encountered an unexpected problem", "instance": "/trademarks", "code": "general-error" }
+  }
+}

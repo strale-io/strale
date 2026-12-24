@@ -83,6 +83,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "cve-lookup": "OSV",
   "doi-resolve": "Crossref and DataCite",
   "eu-regulation-search": "EUR-Lex",
+  "eu-trademark-search": "EUIPO Trademark search API (free keys)",
   "eurostat-data": "Eurostat",
   "fda-safety-search": "openFDA",
   "food-safety-rating-uk": "Food Standards Agency",
@@ -199,7 +200,6 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   // Per-call reads of public pages (Browserless and LLM steps are metered separately).
   "container-track": "carriers' public tracking pages",
   "customs-duty-lookup": "Access2Markets",
-  "eu-trademark-search": "EUIPO public search",
   "gdpr-fine-lookup": "Enforcement Tracker",
   "price-compare": "public price comparison pages",
   "youtube-summarize": "YouTube public page",

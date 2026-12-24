@@ -363,7 +363,7 @@ const DEACTIVATED = new Map<string, string>([
   ],
   [
     "eu-trademark-search",
-    "deactivated 2026-11-06 (DQ-42, approved by Petter): eu-trademark-search renders euipo.europa.eu/eSearch/, and EUIPO's robots.txt has disallow: /eSearch/ for every agent — since PR #786 (2026-10-28) every call fails the robots.txt check and is not charged, so the source cannot be read under DEC-20261023-A (archive/receipts/2026-10-30-check-source-robots-access.json). Block 0148 records the reason in the database. Relist when the rebuild on EUIPO's official Trademark Search API ships (it needs the free EUIPO developer account Petter approved on 2026-11-06): remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
+    "deactivated 2026-11-06 (DQ-42, approved by Petter): eu-trademark-search renders euipo.europa.eu/eSearch/, and EUIPO's robots.txt has disallow: /eSearch/ for every agent — since PR #786 (2026-10-28) every call fails the robots.txt check and is not charged, so the source cannot be read under DEC-20261023-A (archive/receipts/2026-10-30-check-source-robots-access.json). Block 0148 records the reason in the database. Rebuilt 2026-12-24 on EUIPO's official Trademark search API and still off: it waits for a first real login, live API access, EUIPO's written answer on per-call resale, and Petter's decisions on the personal-data label and the relisting. To relist: remove this entry and `held` on the euipo provider in dependency-manifest.ts, bring the manifest's changed fields into the database, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
   ],
   [
     "gdpr-fine-lookup",
