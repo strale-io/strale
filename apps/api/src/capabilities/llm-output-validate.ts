@@ -18,6 +18,7 @@ registerCapability("llm-output-validate", async (input: CapabilityInput) => {
   try {
     parsed = JSON.parse(llmOutput);
   } catch (e) {
+    // degraded-ok: no upstream here; unless a repair below succeeds, the answer says valid false with this parse_error.
     parseError = e instanceof Error ? e.message : String(e);
 
     // Attempt auto-repair
@@ -38,6 +39,7 @@ registerCapability("llm-output-validate", async (input: CapabilityInput) => {
       autoFixed = true;
       parseError = null;
     } catch {
+      // degraded-ok: no upstream here; parse_error from the first attempt stays set unless an extraction below succeeds.
       // Try extracting JSON object/array from text
       const from = llmOutput.search(/[\[{]/);
       const to = Math.max(llmOutput.lastIndexOf("]"), llmOutput.lastIndexOf("}"));
