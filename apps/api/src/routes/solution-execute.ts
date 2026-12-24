@@ -20,6 +20,8 @@ import { persistCallCost } from "../lib/persist-call-cost.js";
 
 import { refusalDetails } from "../lib/capability-refusal.js";
 import { runAsCaller } from "../lib/caller-scope.js";
+import { clearCostDeadline } from "../lib/call-cost.js";
+import { setCreditsHeaders } from "../lib/do/dispatch.js";
 
 import { Hono, type Context } from "hono";
 import { deployCommitOrNull } from "../lib/receipt/deploy-identity.js";
@@ -55,8 +57,6 @@ import * as reservations from "../lib/wallet-reservations.js";
 import { getProcessingJurisdictions } from "../lib/provenance-builder.js";
 import type { AppEnv } from "../types.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
-import { clearCostDeadline } from "../lib/call-cost.js";
-import { setCreditsHeaders } from "../lib/do/dispatch.js";
 
 export const solutionExecuteRoute = new Hono<AppEnv>();
 
@@ -404,11 +404,11 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
       }
 
       if (!txResult.ok && "replayOf" in txResult) {
+        if (viaDo) return replayAsDo(c, db, user.id, sol.slug, txResult.replayOf!);
         // The whole point: the bundle is NOT executed again and NOT charged
         // again. Pre-WP6 a retry of a €2.50 solution simply ran and billed a
         // second time.
         const prior = txResult.replayOf!;
-        if (viaDo) return replayAsDo(c, db, user.id, sol.slug, prior);
         return c.json({
           result: {
             transaction_id: prior.id,

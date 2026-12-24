@@ -209,6 +209,9 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
     const { status, body } = await viaDo(extra);
     expect(status).toBe(400);
     expect(body.error_code).toBe("invalid_request");
+    // The bundle's own answer about its inputs, not "this is a bundle".
+    expect(body.message).toMatch(/inputs|probe/i);
+    expect(body.message).not.toContain("is a solution");
     await expectUntouched();
   });
 
@@ -292,6 +295,14 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
       const key = `k-${randomUUID()}`;
       await viaSolutions({}, { key });
       expect((await viaDo({}, { key })).body).toMatchObject({ status: "completed", price_cents: PRICE, output: { status: "partial" } });
+    });
+
+    it("a replay of a run that was stopped and refunded shows no price", async () => {
+      behaviour = "gated";
+      const key = `k-${randomUUID()}`;
+      expect((await viaDo({}, { key })).body.result.price_cents).toBe(0);
+      expect((await viaDo({}, { key })).body).toMatchObject({ status: "completed", price_cents: 0 });
+      expect(await balance()).toBe(START);
     });
 
     it("a failed run is replayed as failed and free, and is not run again", async () => {
