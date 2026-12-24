@@ -9,6 +9,7 @@ import { classifyUpstreamMessage, runCompanyStatusCheck, type ComposeDeps } from
 import { normaliseRegistryOutput } from "./normalise.js";
 import { COUNTRY_ROUTES, EXCLUDED_COUNTRIES, SUPPORTED_COUNTRIES } from "./routing.js";
 
+import { withIdentifier } from "../../test-helpers/register-answers.js";
 import { getDirectExecutor } from "../../capabilities/index.js";
 import "../../capabilities/norwegian-company-data.js";
 import "../../capabilities/no-bankruptcy-check.js";
@@ -305,7 +306,7 @@ describe("restored registry routes use the real executors and #746 responses", (
   ])("%s %s → %s", async (country, identifier, basic, vr, status, raw) => {
     const responses: Record<string, unknown> = country === "NO"
       ? { [`/enheter/${identifier}/roller`]: { rollegrupper: [] }, [`/enheter/${identifier}`]: upstream(basic) }
-      : country === "PL" ? { [`/OdpisPelny/${identifier}`]: upstream(basic) }
+      : country === "PL" ? { [`/OdpisPelny/${identifier}`]: withIdentifier("polish-company-data", upstream(basic)) }
       : { [`/ekonomicke-subjekty/${identifier}`]: upstream(basic), [`/ekonomicke-subjekty-vr/${identifier}`]: upstream(vr) };
     vi.stubGlobal("fetch", vi.fn(async (url: string | URL) => {
       const entry = Object.entries(responses).find(([part]) => String(url).includes(part));
