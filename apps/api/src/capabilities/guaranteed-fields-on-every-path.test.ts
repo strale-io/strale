@@ -128,6 +128,8 @@ describe("the scan itself", () => {
     ["an answer without a literal provenance", `function f() { return { output: { a: 1 }, ...rest }; }`, [], 0, 1],
     ["an executor whose answer comes from another file", `registerCapability("t", async (input) => shared(input));`, [], 0, 1],
     ["an executor whose answer comes from this file", `registerCapability("t", async (input) => own(input));\nfunction own() { return { output: { a: 1, b: 2 }, provenance: {} }; }`, [], 1, 0],
+    ["an executor whose answer comes through the time limit", `registerCapability("t", async (input) => withinOneCall(() => own(input), () => no()));\nfunction own() { return { output: { a: 1, b: 2 }, provenance: {} }; }`, [], 1, 0],
+    ["an executor that passes something unknown through the time limit", `registerCapability("t", async (input) => withTimeLimit(() => shared(input), () => no()));`, [], 0, 1],
   ])("%s", (_name, source, missing, read, unread) => {
     expect(scanSource(source, ["a", "b.c"])).toMatchObject({ missing, read, unread });
   });
