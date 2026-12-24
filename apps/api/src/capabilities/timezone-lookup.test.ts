@@ -15,7 +15,7 @@ async function lookup(query: string): Promise<Output> {
   return (await getExecutor("timezone-lookup")!({ query })).output as unknown as Output;
 }
 const at = (iso: string) => vi.useFakeTimers({ now: new Date(iso), toFake: ["Date"] });
-afterEach(() => vi.useRealTimers());
+afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
 
 describe("timezone-lookup", () => {
   it("returns the zones of every ISO country code", async () => {
@@ -268,17 +268,11 @@ describe("timezone-lookup, offsets and abbreviations", () => {
 
   it("gives the same local time whatever the server's own time zone is", async () => {
     at("2026-12-24T23:30:00Z");
-    const before = process.env.TZ;
-    try {
-      process.env.TZ = "Asia/Kathmandu";
-      expect(new Date().getTimezoneOffset()).toBe(-345);
-      expect((await lookup("UTC+1")).current_local_time).toBe("12/25/2026, 00:30:00 GMT+1");
-      expect((await lookup("CET")).current_local_time).toBe("12/25/2026, 00:30:00 CET");
-      expect((await lookup("Stockholm")).current_local_time).toBe("12/25/2026, 00:30:00 GMT+1");
-    } finally {
-      if (before === undefined) delete process.env.TZ;
-      else process.env.TZ = before;
-    }
+    vi.stubEnv("TZ", "Asia/Kathmandu");
+    expect(new Date().getTimezoneOffset()).toBe(-345);
+    expect((await lookup("UTC+1")).current_local_time).toBe("12/25/2026, 00:30:00 GMT+1");
+    expect((await lookup("CET")).current_local_time).toBe("12/25/2026, 00:30:00 CET");
+    expect((await lookup("Stockholm")).current_local_time).toBe("12/25/2026, 00:30:00 GMT+1");
   });
 
   it("refuses a query of more than 1000 characters", async () => {
