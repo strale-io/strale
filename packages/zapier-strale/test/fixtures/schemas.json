@@ -69,7 +69,19 @@
           "type": "array"
         },
         "total_legal_representatives": {
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "legal_representatives_complete": {
+          "type": "boolean"
+        },
+        "match_confidence": {
+          "type": "string"
+        },
+        "matched_registry_name": {
+          "type": "string"
         },
         "tier_2_available": {
           "type": "boolean"
