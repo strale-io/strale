@@ -10,6 +10,22 @@
 import type { PdfTextLimits, PdfTextReply } from "./pdf-text.js";
 import { getDocumentProxy } from "unpdf";
 
+/**
+ * pdf.js skips what it cannot read and only warns. These are the warnings that
+ * mean text of the page is missing: a font that did not load, a part of the
+ * page that was skipped, data that did not unpack. The package is pinned, and
+ * pdf-text.test.ts fails if the wording changes.
+ */
+const TEXT_LOST = /^Warning: (?:loadFont - (\w+ failed)|getTextContent - ignoring|getContentStream - ignoring|Invalid stream: |Filter "[^"]*" is not supported)/;
+let textLost = false;
+let fontFailed = false;
+console.warn = (message: unknown) => {
+  const lost = TEXT_LOST.exec(String(message));
+  if (!lost) return;
+  textLost = true;
+  if (lost[1]) fontFailed = true;
+};
+
 /** PDF permission bit 5, "copy or otherwise extract text" (ISO 32000-1, table 22). */
 const PERMISSION_COPY = 0x10;
 
@@ -22,7 +38,7 @@ async function readPdf(limits: PdfTextLimits): Promise<PdfTextReply> {
 
   let doc;
   try {
-    doc = await getDocumentProxy(data, { verbosity: 0, disableFontFace: true, useSystemFonts: false });
+    doc = await getDocumentProxy(data, { verbosity: 1, disableFontFace: true, useSystemFonts: false, cMapUrl: limits.cMapDir });
   } catch (err) {
     // degraded-ok: the parent turns this reply into an uncharged refusal that names the reason.
     return { ok: false, reason: (err as Error)?.name === "PasswordException" ? "password" : "unreadable" };
@@ -39,21 +55,26 @@ async function readPdf(limits: PdfTextLimits): Promise<PdfTextReply> {
   let text = "";
   let pagesRead = 0;
   let pagesWithoutText = 0;
+  let pagesIncomplete = 0;
   while (pagesRead < Math.min(doc.numPages, limits.maxPages) && text.length < limits.maxChars) {
     if (pagesRead > 0 && Date.now() - started > limits.softMs) break;
     let pageText = "";
+    textLost = fontFailed = false;
     try {
       const page = await doc.getPage(pagesRead + 1);
       for (const item of (await page.getTextContent()).items) {
         if ("str" in item) pageText += item.str + (item.hasEOL ? "\n" : "");
       }
       page.cleanup();
+      // pdf.js keeps a failed font and says nothing the next time; forget it, so every page that uses it is counted.
+      if (fontFailed) await doc.cleanup();
     } catch {
-      // degraded-ok: one damaged page is counted in pages_without_text, and a document with no readable page at all is refused by the parent.
-      pageText = "";
+      // degraded-ok: counted in pages_incomplete, which also sets truncated; a document with no readable page at all is refused by the parent.
+      textLost = true;
     }
     pagesRead++;
-    if (!pageText.trim()) pagesWithoutText++;
+    if (textLost) pagesIncomplete++;
+    else if (!pageText.trim()) pagesWithoutText++;
     text += `${pageText}\n\n`;
   }
   const field = (value: unknown, max: number) => (typeof value === "string" && value.trim() ? value.trim().slice(0, max) : null);
@@ -64,6 +85,7 @@ async function readPdf(limits: PdfTextLimits): Promise<PdfTextReply> {
     pageCount: doc.numPages,
     pagesRead,
     pagesWithoutText,
+    pagesIncomplete,
     title: field(info.Title, 500),
     language: field(info.Language, 35),
   };

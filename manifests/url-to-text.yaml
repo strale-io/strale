@@ -46,9 +46,12 @@ output_schema:
     pages_without_text:
       type: integer
       description: Pages read that hold no text, for example scanned pages
+    pages_incomplete:
+      type: integer
+      description: Pages read on which some or all of the text is known to be missing, because the page is damaged or a font could not be read
     truncated:
       type: boolean
-      description: True when the text does not cover the whole PDF
+      description: True when the text is known not to cover the whole PDF, because of the limits or an incomplete page
 data_source: HTTP fetch, then HTML to plain text or the text layer of a PDF
 data_source_type: api
 transparency_tag: algorithmic
@@ -101,6 +104,7 @@ output_field_reliability:
   page_count: rare
   pages_read: rare
   pages_without_text: rare
+  pages_incomplete: rare
   truncated: rare
 limitations:
   - title: Text includes navigation and page boilerplate
@@ -121,10 +125,13 @@ limitations:
     text: >-
       A PDF, whatever content type the server sends, is read for the text stored in it: at most the
       first 100 pages and 50,000 characters, with truncated set to true when that is not all of it.
-      Tables and columns come out as plain lines, and text in images is not read. A PDF in which the
-      pages read hold little or no text, one that needs a password or forbids copying its text, a
-      damaged one, one over 16 MiB, and one that takes too much time or memory to read are refused
-      with an error naming the url field. PDFs are read one at a time, so a call can also be refused as
+      Tables and columns come out as plain lines, and text in images is not read. A page with a part
+      or a font that cannot be read is counted in pages_incomplete and sets truncated to true. Not
+      all damage shows: a page with damaged data can come back incomplete without being counted, and
+      a font without a character map can give unreadable text. A PDF in which the pages read hold
+      little or no readable text, one that needs a password or forbids copying its text, a damaged
+      one, one over 16 MiB, and one that takes too much time or memory to read are refused with an
+      error naming the url field. PDFs are read one at a time, so a call can also be refused as
       busy, with a time to retry. No refused call is charged.
     category: coverage
     severity: info

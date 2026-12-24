@@ -5,8 +5,8 @@
  * The fixtures are built here or generated for this test; none is a real
  * document.
  */
-import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
+import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,11 +24,12 @@ vi.mock("../../lib/url-validator.js", async (importOriginal) => ({
 import { isCapabilityRefusal, refusalDetails } from "../../lib/capability-refusal.js";
 import { isUserInputError } from "../../lib/circuit-breaker.js";
 import { getDirectExecutor } from "../index.js";
-import { CHILD_ENV, PDF_TEXT_LIMITS, childCommand, readPdfText } from "./pdf-text.js";
+import { childIdentity } from "./ocr/engine.js";
+import { PDF_TEXT_LIMITS, readPdfText, spawnReader } from "./pdf-text.js";
 import "../url-to-text.js";
 
-/** A PDF with one page per content stream, Helvetica as F1, and optional catalogue and info entries. */
-function pdf(pages: Buffer[], { filter = "/FlateDecode", catalog = "", info = "" } = {}): Buffer {
+/** A PDF with one page per content stream, Helvetica as F1, and optional catalogue, info and page resource entries. The first `extra` object is number 5 + 2 per page. */
+function pdf(pages: Buffer[], { filter = "/FlateDecode", catalog = "", info = "", fonts = "", resources = "", extra = [] as Buffer[] } = {}): Buffer {
   const objects: Buffer[] = [
     Buffer.from(`<< /Type /Catalog /Pages 2 0 R ${catalog} >>`),
     Buffer.from(`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${5 + 2 * i} 0 R`).join(" ")}] >>`),
@@ -36,9 +37,10 @@ function pdf(pages: Buffer[], { filter = "/FlateDecode", catalog = "", info = ""
     Buffer.from(`<< ${info} >>`),
   ];
   pages.forEach((content, i) => {
-    objects.push(Buffer.from(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents ${6 + 2 * i} 0 R /Resources << /Font << /F1 3 0 R >> >> >>`));
+    objects.push(Buffer.from(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents ${6 + 2 * i} 0 R /Resources << /Font << /F1 3 0 R ${fonts} >> ${resources} >> >>`));
     objects.push(Buffer.concat([Buffer.from(`<< /Length ${content.length} /Filter ${filter} >>\nstream\n`), content, Buffer.from("\nendstream")]));
   });
+  objects.push(...extra);
   const parts: Buffer[] = [Buffer.from("%PDF-1.4\n")];
   const offsets: number[] = [];
   let length = parts[0].length;
@@ -52,6 +54,14 @@ function pdf(pages: Buffer[], { filter = "/FlateDecode", catalog = "", info = ""
   parts.push(Buffer.from(`xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${xref}trailer << /Size ${objects.length + 1} /Root 1 0 R /Info 4 0 R >>\nstartxref\n${length}\n%%EOF\n`));
   return Buffer.concat(parts);
 }
+/** A font that names a standard character map and carries neither a map nor glyphs of its own. */
+const standardMapFont = (map: string, name: string, ordering: string) =>
+  `<< /Type /Font /Subtype /Type0 /BaseFont /${name} /Encoding /${map} /DescendantFonts [<< /Type /Font /Subtype /CIDFontType2 /BaseFont /${name} /DW 1000 `
+  + `/CIDSystemInfo << /Registry (Adobe) /Ordering (${ordering}) /Supplement 2 >> `
+  + `/FontDescriptor << /Type /FontDescriptor /FontName /${name} /Flags 4 /FontBBox [0 -137 1000 859] /ItalicAngle 0 /Ascent 859 /Descent -137 /CapHeight 700 /StemV 80 >> >>] >>`;
+/** A readable line in F1, then `hex` in F2. */
+const twoFonts = (hex: string) => deflateSync(`BT /F1 12 Tf 72 700 Td (Annual report summary) Tj ET BT /F2 12 Tf 72 600 Td <${hex}> Tj ET`);
+
 const lines = (...text: string[]) => deflateSync(`BT /F1 12 Tf 14 TL 72 700 Td ${text.map((t) => `(${t}) Tj T*`).join(" ")} ET`);
 
 /** One page reading "Hello page 1", encrypted (pypdf): the first needs a password; the second opens, but forbids copying text. */
@@ -87,6 +97,7 @@ describe("url-to-text reads the text layer of a PDF", () => {
       page_count: 2,
       pages_read: 2,
       pages_without_text: 0,
+      pages_incomplete: 0,
       truncated: false,
     });
     expect(provenance).toMatchObject({ source: "http-get", extraction: "pdf-text-layer" });
@@ -95,6 +106,57 @@ describe("url-to-text reads the text layer of a PDF", () => {
   it.each([["text/plain"], ["application/octet-stream"], ["application/x-pdf"], [null]])("recognises a PDF served as %s", async (type) => {
     serve(pdf([lines("Recognised by its first bytes")]), type);
     expect((await run()).output).toMatchObject({ source_type: "pdf", text: "Recognised by its first bytes" });
+  });
+
+  it("recognises a PDF behind a byte-order mark", async () => {
+    serve(Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), pdf([lines("Behind a byte-order mark")])]), "text/plain");
+    expect((await run()).output).toMatchObject({ source_type: "pdf", text: "Behind a byte-order mark" });
+  });
+
+  it("reads Japanese, Chinese and Korean text in the standard character maps", async () => {
+    serve(readFileSync(new URL("./__fixtures__/japanese-standard-cmap.pdf", import.meta.url)));
+    expect((await run()).output).toMatchObject({ text: expect.stringContaining("日本語のテキストです"), pages_incomplete: 0, truncated: false });
+    serve(pdf([twoFonts("D6D0CEC4CEC4B1BE")], { fonts: `/F2 ${standardMapFont("GBK-EUC-H", "SimSun", "GB1")}` }));
+    expect((await run()).output).toMatchObject({ text: expect.stringContaining("中文文本"), pages_incomplete: 0, truncated: false });
+    serve(pdf([twoFonts("C7D1B1B9BEEE")], { fonts: `/F2 ${standardMapFont("KSCms-UHC-H", "Batang", "Korea1")}` }));
+    expect((await run()).output).toMatchObject({ text: expect.stringContaining("한국어"), pages_incomplete: 0, truncated: false });
+  }, 30_000);
+
+  it("counts every page whose font cannot be loaded, and never calls that answer complete", async () => {
+    // Two pages share the font: the parser reports its failure only the first time.
+    const page = twoFonts("93FA967B");
+    serve(pdf([lines("A page that reads well"), page, page], { fonts: "/F2 11 0 R", extra: [Buffer.from(standardMapFont("No-Such-Map-H", "MS-Gothic", "Japan1"))] }));
+    expect((await run()).output).toMatchObject({ page_count: 3, pages_read: 3, pages_without_text: 0, pages_incomplete: 2, truncated: true });
+  });
+
+  it("counts a page that cannot be opened, and never calls that answer complete", async () => {
+    const whole = pdf([lines("The first page reads well"), lines("The second page is lost")]);
+    // The second page's object becomes a number of the same length, so every offset still holds.
+    const damaged = whole.toString("latin1").replace(/(?<=\n7 0 obj\n)<<.*>>(?=\nendobj)/, (page) => "5".padEnd(page.length));
+    expect(damaged).not.toBe(whole.toString("latin1"));
+    serve(Buffer.from(damaged, "latin1"));
+    const { output } = await run();
+    expect(output).toMatchObject({ text: "The first page reads well", page_count: 2, pages_read: 2, pages_without_text: 0, pages_incomplete: 1, truncated: true });
+  });
+
+  it.each([
+    ["a part it cannot read", deflateSync("BT /F1 12 Tf 72 700 Td (Text beside a lost part) Tj ET /X0 Do"), { resources: "/XObject << /X0 3 0 R >>" }],
+    ["one of two parts damaged at its start", deflateSync("BT /F1 12 Tf 72 700 Td (Text beside a lost part) Tj ET /X0 Do"), { resources: "/XObject << /X0 7 0 R >>", extra: [Buffer.concat([Buffer.from("<< /Type /XObject /Subtype /Form /BBox [0 0 612 792] /Length 8 /Filter /FlateDecode >>\nstream\n"), Buffer.alloc(8, 0xff), Buffer.from("\nendstream")])] }],
+    ["an unknown compression", Buffer.from("BT /F1 12 Tf 72 700 Td (Text beside a lost part) Tj ET"), { filter: "/NoSuchFilter" }],
+  ])("counts a page with %s", async (_name, page, options) => {
+    serve(pdf([page], options));
+    expect((await run()).output).toMatchObject({ text: "Text beside a lost part", pages_incomplete: 1, truncated: true });
+  });
+
+  it("starts no new page after the soft time limit, and says so", async () => {
+    const saved = PDF_TEXT_LIMITS.softMs;
+    PDF_TEXT_LIMITS.softMs = -1;
+    try {
+      serve(pdf([lines("The only page read in time"), lines("Page two")]));
+      expect((await run()).output).toMatchObject({ text: "The only page read in time", page_count: 2, pages_read: 1, truncated: true });
+    } finally {
+      PDF_TEXT_LIMITS.softMs = saved;
+    }
   });
 
   it("counts pages without text, so a partly scanned document shows", async () => {
@@ -126,8 +188,10 @@ describe("url-to-text reads the text layer of a PDF", () => {
 
 describe("a PDF that cannot be read is refused, uncharged, with a reason", () => {
   it.each<[string, () => Buffer, RegExp]>([
-    ["a scan with no text layer", () => pdf([deflateSync(""), deflateSync("")]), /^'url' must be a PDF with a text layer; this one holds little or no text.*'document-ocr' or 'pdf-extract'/],
+    ["a scan with no text layer", () => pdf([deflateSync(""), deflateSync("")]), /^'url' must be a PDF with a text layer; this one holds little or no readable text.*'document-ocr' or 'pdf-extract'/],
     ["a scan with only a stamp", () => pdf([lines("p. 1"), lines("p. 2")]), /^'url' must be a PDF with a text layer/],
+    ["one whose characters mostly have no meaning", () => pdf([deflateSync(`BT /F1 12 Tf 72 700 Td (Twelve letters) Tj ET BT /F2 12 Tf 72 600 Td <${"0001".repeat(40)}> Tj ET`)], { fonts: `/F2 ${standardMapFont("Identity-H", "Subset", "Identity")}` }), /^'url' must be a PDF with a text layer; this one holds little or no readable text/],
+    ["one whose only font cannot be loaded", () => pdf([deflateSync("BT /F2 12 Tf 72 600 Td <93FA967B> Tj ET")], { fonts: `/F2 ${standardMapFont("No-Such-Map-H", "MS-Gothic", "Japan1")}` }), /^'url' must be a PDF whose text can be read; its pages are damaged or use a font.*'document-ocr' or 'pdf-extract'/],
     ["one that needs a password", () => NEEDS_PASSWORD, /^'url' must be a PDF that opens without a password\.$/],
     ["one whose author forbids copying", () => COPYING_FORBIDDEN, /^'url' must be a PDF whose author allows copying its text/],
     ["a truncated file", () => pdf([lines("Hello")]).subarray(0, 300), /^'url' must be a readable PDF; this file is damaged/],
@@ -147,36 +211,62 @@ describe("a PDF that cannot be read is refused, uncharged, with a reason", () =>
 });
 
 describe("a hostile PDF cannot hurt the API", () => {
-  const tooMuch = /^'url' must be a PDF that can be read in a few seconds; this one takes too much time or memory\.$/;
+  const tooMuch = (what: string) => `'url' must be a PDF that can be read in a few seconds; this one ${what}.`;
+  const endless = () => pdf([deflateSync("q ".repeat(20_000_000))]);
 
   it("one that inflates past the memory limit is refused, and the next document is read", async () => {
     // Deflated twice, so half a gigabyte is a few KB on the wire.
     const bomb = pdf([deflateSync(deflateSync(Buffer.alloc(512 * 1024 * 1024, " ")))], { filter: "[/FlateDecode /FlateDecode]" });
     expect(bomb.length).toBeLessThan(100_000);
-    expect((await refusal(readPdfText(bomb))).message).toMatch(tooMuch);
+    expect((await refusal(readPdfText(bomb))).message).toBe(tooMuch("needs too much memory"));
     expect((await readPdfText(pdf([lines("Still working")]))).text).toContain("Still working");
   }, 30_000);
 
-  it("one that never finishes is killed at the time limit, without blocking the event loop", async () => {
-    const saved = PDF_TEXT_LIMITS.timeoutMs;
-    PDF_TEXT_LIMITS.timeoutMs = 1_500;
-    const endless = pdf([deflateSync("q ".repeat(20_000_000))]);
+  it("one that uses up its processor time is refused as too heavy", async () => {
+    const saved = { ...PDF_TEXT_LIMITS };
+    Object.assign(PDF_TEXT_LIMITS, { cpuSeconds: 1, timeoutMs: 25_000 });
+    try {
+      const error = await refusal(readPdfText(endless()));
+      expect(error.message).toBe(tooMuch("takes too much time"));
+      expect(refusalDetails(error)).toMatchObject({ retryable: false });
+    } finally {
+      Object.assign(PDF_TEXT_LIMITS, saved);
+    }
+  }, 30_000);
+
+  it("one a busy server has not finished in time is killed and told to retry, without blocking the event loop", async () => {
+    const saved = { ...PDF_TEXT_LIMITS };
+    // Processor time to spare, so only the clock can end this one.
+    Object.assign(PDF_TEXT_LIMITS, { cpuSeconds: 60, timeoutMs: 1_500 });
+    const document = endless();
+    const started = Date.now();
     let ticks = 0;
     const timer = setInterval(() => ticks++, 50);
     try {
-      expect((await refusal(readPdfText(endless))).message).toMatch(tooMuch);
+      expect(refusalDetails(await refusal(readPdfText(document)))).toMatchObject({ retryable: true, retry_after_seconds: 5 });
+      expect(Date.now() - started).toBeLessThan(15_000);
     } finally {
       clearInterval(timer);
-      PDF_TEXT_LIMITS.timeoutMs = saved;
+      Object.assign(PDF_TEXT_LIMITS, saved);
     }
     expect(ticks).toBeGreaterThan(10);
   }, 30_000);
 
-  it("the child gets none of our settings, writes nothing, starts nothing and reads only the installed code", () => {
-    expect(CHILD_ENV).toEqual({ PATH: "/usr/local/bin:/usr/bin:/bin" });
-    const probe = fileURLToPath(new URL("./__fixtures__/pdf-sandbox-probe.mjs", import.meta.url));
-    const { stdout, stderr } = spawnSync("prlimit", childCommand(probe), { env: CHILD_ENV, encoding: "utf8" });
-    expect(stdout, stderr).toBe("[]");
+  it("the child gets none of our settings, writes nothing, starts nothing and reads only the installed code", async () => {
+    rmSync("/tmp/pdf-sandbox-probe", { force: true });
+    vi.stubEnv("NODE_ENV", "test"); // the name the probe looks for
+    try {
+      const child = spawnReader(fileURLToPath(new URL("./__fixtures__/pdf-sandbox-probe.mjs", import.meta.url)));
+      child.stdin.end();
+      let [stdout, stderr] = ["", ""];
+      child.stdout.on("data", (c) => { stdout += c; });
+      child.stderr.on("data", (c) => { stderr += c; });
+      await once(child, "close");
+      expect(stdout, stderr).not.toBe("");
+      expect(JSON.parse(stdout)).toEqual({ got: [], uid: childIdentity()?.uid ?? process.getuid!() });
+    } finally {
+      vi.unstubAllEnvs();
+    }
     expect(existsSync("/tmp/pdf-sandbox-probe")).toBe(false);
   });
 
@@ -188,6 +278,10 @@ describe("a hostile PDF cannot hurt the API", () => {
     expect(isCapabilityRefusal(refused[0].reason)).toBe(true);
     expect(refusalDetails(refused[0].reason)).toMatchObject({ retryable: true, retry_after_seconds: 5 });
   }, 30_000);
+
+  it("the next in line outwaits one heavy document", () => {
+    expect(PDF_TEXT_LIMITS.maxQueueWaitMs).toBeGreaterThan(PDF_TEXT_LIMITS.timeoutMs);
+  });
 
   it("a document that waits too long is told to retry, and its place is given up", async () => {
     const saved = PDF_TEXT_LIMITS.maxQueueWaitMs;

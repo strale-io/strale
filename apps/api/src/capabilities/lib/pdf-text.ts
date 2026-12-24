@@ -9,10 +9,10 @@
  * its own child process, bounded by the kernel, as document-ocr's are:
  *
  *  - prlimit caps its memory (`--data`, which unlike `--as` ignores the address
- *    space Node reserves but never uses) and CPU, with no core dump and no
- *    file writes; a wall-clock kill covers the rest;
+ *    space Node reserves but never uses) and CPU time, with no core dump and no
+ *    file writes; a wall-clock kill covers a server too busy to give it that;
  *  - it runs at nice 10, as the unprivileged OCR user when the API is root,
- *    with an empty environment: a parser bug cannot read the API's keys;
+ *    with only a search path in its environment: a parser bug cannot read the API's keys;
  *  - Node's permission model lets it read the installed code (this public
  *    repository and its packages) and nothing else, and start no process or
  *    thread;
@@ -23,14 +23,20 @@
  * No text recognition, no AI and no vendor: a scan has no text layer and is
  * refused with a pointer to the tools that read scans.
  */
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CapabilityRefusalError, inputRefusal } from "../../lib/capability-refusal.js";
 import { createCappedTextSink } from "../../lib/resource-limits.js";
 import { childIdentity } from "./ocr/engine.js";
 
-export interface PdfTextLimits { maxPages: number; maxChars: number; softMs: number }
+export interface PdfTextLimits {
+  maxPages: number;
+  maxChars: number;
+  softMs: number;
+  /** Folder of the standard character maps, with a trailing slash. */
+  cMapDir: string;
+}
 
 export type PdfTextReply =
   | {
@@ -41,6 +47,8 @@ export type PdfTextReply =
       pageCount: number;
       pagesRead: number;
       pagesWithoutText: number;
+      /** Pages on which some or all of the text is known to be missing. */
+      pagesIncomplete: number;
       title: string | null;
       language: string | null;
     }
@@ -52,15 +60,17 @@ export const PDF_TEXT_LIMITS = {
   /** The same cut url-to-text applies to a web page. */
   maxChars: 50_000,
   /** No new page starts after this; what was read is returned. */
-  softMs: 5_000,
-  /** The child is killed after this, wall clock. */
-  timeoutMs: 8_000,
-  cpuSeconds: 8,
+  softMs: 3_000,
+  /** CPU time one document may use: past it, the document is too heavy. */
+  cpuSeconds: 4,
+  /** Wall clock. Reached first only when the server is too busy to give the child its CPU time. */
+  timeoutMs: 7_000,
   maxDataBytes: 320 * 1024 * 1024,
   maxHeapMb: 128,
-  /** Documents waiting for the one reader, and how long they may wait. */
+  /** Documents waiting for the one reader. */
   maxQueued: 4,
-  maxQueueWaitMs: 5_000,
+  /** Longer than timeoutMs, so one heavy document cannot turn away the next in line. */
+  maxQueueWaitMs: 8_000,
 };
 
 /** Fewer letters and digits than this in the whole text is a scanner's stamp or nothing. A refusal is free, so lean to it. */
@@ -114,52 +124,61 @@ function childEntry(): string {
   return join(dirname(self), `pdf-text-child${self.endsWith(".ts") ? ".ts" : ".js"}`);
 }
 
-/** prlimit arguments that run `entry` under every limit above. Exported so a test can run a hostile one. */
-export function childCommand(entry = childEntry()): string[] {
+const CMAP_DIR = fileURLToPath(new URL("../../../assets/pdf-cmaps/", import.meta.url));
+
+/** The child gets a search path and nothing else of ours. */
+const CHILD_ENV = { PATH: "/usr/local/bin:/usr/bin:/bin" };
+
+/**
+ * Start `entry` under every limit above. The only way a reader is started;
+ * exported so the tests and scripts/ci/ocr-probe.mjs can put a probe in its place.
+ */
+export function spawnReader(entry = childEntry()): ChildProcessWithoutNullStreams {
   // The directory that holds node_modules: Node looks for package.json files on the way up to it.
   const parser = fileURLToPath(import.meta.resolve("unpdf"));
   const installRoot = parser.slice(0, parser.lastIndexOf(`${sep}node_modules${sep}`));
   const { maxPages, maxChars, softMs, maxDataBytes, cpuSeconds, maxHeapMb } = PDF_TEXT_LIMITS;
-  return [
-    `--data=${maxDataBytes}`, `--cpu=${cpuSeconds}`, "--core=0", "--fsize=0", "--",
+  return spawn("prlimit", [
+    // Soft limit SIGXCPU, hard limit SIGKILL a second later: the signal says which limit it was.
+    `--data=${maxDataBytes}`, `--cpu=${cpuSeconds}:${cpuSeconds + 1}`, "--core=0", "--fsize=0", "--",
     "nice", "-n", "10",
     process.execPath,
     `--max-old-space-size=${maxHeapMb}`,
     "--permission", `--allow-fs-read=${join(installRoot, "*")}`,
     "--disallow-code-generation-from-strings",
-    entry, JSON.stringify({ maxPages, maxChars, softMs } satisfies PdfTextLimits),
-  ];
+    entry, JSON.stringify({ maxPages, maxChars, softMs, cMapDir: CMAP_DIR } satisfies PdfTextLimits),
+  ], { env: CHILD_ENV, stdio: ["pipe", "pipe", "pipe"], ...(childIdentity() ?? {}) });
 }
 
-/** The child gets a search path and nothing else of ours. Exported for the test. */
-export const CHILD_ENV = { PATH: "/usr/local/bin:/usr/bin:/bin" };
+function tooHeavy(what: string): Error {
+  return inputRefusal(
+    `'url' must be a PDF that can be read in a few seconds; this one ${what}.`,
+    "url",
+    "Send 'url' as the address of a smaller or simpler PDF.",
+  );
+}
 
 function runChild(data: Buffer): Promise<PdfTextReply> {
   return new Promise((resolve, reject) => {
-    const child = spawn("prlimit", childCommand(), {
-      env: CHILD_ENV,
-      stdio: ["pipe", "pipe", "pipe"],
-      ...(childIdentity() ?? {}),
-    });
+    const child = spawnReader();
     const stdout = createCappedTextSink(MAX_STDOUT_BYTES);
     const stderr = createCappedTextSink(MAX_STDERR_BYTES);
     child.stdout.on("data", (c: Buffer) => { stdout.push(c); });
     child.stderr.on("data", (c: Buffer) => { stderr.push(c); });
     // A child that dies while we are still writing closes the pipe; "close" below reports it.
     child.stdin.on("error", () => undefined);
-    const timer = setTimeout(() => child.kill("SIGKILL"), PDF_TEXT_LIMITS.timeoutMs);
+    let outOfTime = false;
+    const timer = setTimeout(() => { outOfTime = true; child.kill("SIGKILL"); }, PDF_TEXT_LIMITS.timeoutMs);
     child.on("error", (err) => { clearTimeout(timer); reject(err); });
     child.on("close", (code, signal) => {
       clearTimeout(timer);
-      // Every limit ends the child with a signal: SIGKILL (time), SIGXCPU
-      // (CPU), SIGABRT or SIGTRAP (V8 out of memory).
-      if (signal) {
-        reject(inputRefusal(
-          "'url' must be a PDF that can be read in a few seconds; this one takes too much time or memory.",
-          "url",
-          "Send 'url' as the address of a smaller or simpler PDF.",
-        ));
-      } else if (code === 0) {
+      // Every limit ends the child with a signal: our own kill (it did not get
+      // its CPU time, so a retry can work), SIGXCPU (it used its CPU time), and
+      // for memory SIGABRT, SIGTRAP or SIGSEGV from V8 or the kernel's SIGKILL.
+      if (signal && outOfTime) reject(busy());
+      else if (signal === "SIGXCPU") reject(tooHeavy("takes too much time"));
+      else if (signal) reject(tooHeavy("needs too much memory"));
+      else if (code === 0) {
         try {
           resolve(JSON.parse(stdout.value()) as PdfTextReply);
         } catch (err) {
@@ -201,9 +220,16 @@ export async function readPdfText(data: Buffer): Promise<Extract<PdfTextReply, {
     throw inputRefusal("'url' must be a readable PDF; this file is damaged or incomplete.", "url", "Check that the address returns a complete PDF file.");
   }
   if (!hasTextLayer(reply.text)) {
+    if (reply.pagesIncomplete > 0) {
+      throw inputRefusal(
+        "'url' must be a PDF whose text can be read; its pages are damaged or use a font this tool cannot read. Use 'document-ocr' or 'pdf-extract' instead.",
+        "url",
+        "Send this address to the document-ocr tool, which reads the pages as images, or to pdf-extract.",
+      );
+    }
     const where = reply.pagesRead < reply.pageCount ? `the first ${reply.pagesRead} pages hold` : "this one holds";
     throw inputRefusal(
-      `'url' must be a PDF with a text layer; ${where} little or no text, which usually means a scan. ${SCAN_TOOLS}`,
+      `'url' must be a PDF with a text layer; ${where} little or no readable text, which usually means a scan. ${SCAN_TOOLS}`,
       "url",
       "Send this address to the document-ocr tool, which reads scanned pages, or to pdf-extract.",
     );

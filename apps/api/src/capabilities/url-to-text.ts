@@ -24,7 +24,8 @@ const TEXT_SUFFIX_RE = /\+(?:json|xml)$/i;
 const MAX_STRAY_NULS = 16;
 
 const PDF_TYPE_RE = /^application\/(?:x-)?pdf$/i;
-const PDF_MAGIC = "%PDF-";
+/** The first bytes of a PDF, after a UTF-8 byte-order mark if a server added one. */
+const PDF_START_RE = /^(?:\xef\xbb\xbf)?%PDF-/;
 
 // Lightweight text extraction — HTTP GET only, no Browserless
 registerCapability("url-to-text", async (input: CapabilityInput) => {
@@ -81,7 +82,7 @@ registerCapability("url-to-text", async (input: CapabilityInput) => {
     throw isCapabilityRefusal(err) ? err : targetUnavailable(site, err);
   });
   // Servers also send PDFs as text/plain, octet-stream or with no type at all.
-  if (typedAsPdf || body.subarray(0, PDF_MAGIC.length).toString("latin1") === PDF_MAGIC) {
+  if (typedAsPdf || PDF_START_RE.test(body.subarray(0, 8).toString("latin1"))) {
     return pdfResult(body, fullUrl);
   }
   const raw = new TextDecoder("utf-8").decode(body);
@@ -144,7 +145,8 @@ async function pdfResult(body: Buffer, url: string) {
       page_count: pdf.pageCount,
       pages_read: pdf.pagesRead,
       pages_without_text: pdf.pagesWithoutText,
-      truncated: pdf.cut || pdf.pagesRead < pdf.pageCount,
+      pages_incomplete: pdf.pagesIncomplete,
+      truncated: pdf.cut || pdf.pagesRead < pdf.pageCount || pdf.pagesIncomplete > 0,
     },
     provenance: { source: "http-get", extraction: "pdf-text-layer", fetched_at: new Date().toISOString() },
   };

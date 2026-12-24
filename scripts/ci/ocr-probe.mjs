@@ -30,16 +30,27 @@ assert.equal(result.pdf_parts[0].data.subarray(0, 5).toString(), "%PDF-", "no se
 
 // url-to-text reads a PDF's own text layer in a child of the same user, with
 // Node's permission model on (lib/pdf-text.ts). This scan carries one.
-const { readPdfText } = await import("/app/apps/api/dist/capabilities/lib/pdf-text.js");
+const { readPdfText, spawnReader } = await import("/app/apps/api/dist/capabilities/lib/pdf-text.js");
 const layer = await readPdfText(data);
 assert.equal(layer.pagesRead, 2);
 assert.ok(layer.text.includes("arbetarskyddslagen"), "the PDF text layer was not read");
+// The same start, with a probe in the parser's place: which user is it, and what can it reach?
+process.env.NODE_ENV ||= "production"; // the name the probe looks for
+const reader = spawnReader("/app/apps/api/src/capabilities/lib/__fixtures__/pdf-sandbox-probe.mjs");
+reader.stdin.end();
+let probed = "";
+for await (const chunk of reader.stdout) probed += chunk;
+assert.deepEqual(JSON.parse(probed), { got: [], uid: identity.uid }, "the PDF reader is not confined");
+// A Japanese page in a standard character map, which the image must carry.
+const japanese = readFileSync("/app/apps/api/src/capabilities/lib/__fixtures__/japanese-standard-cmap.pdf");
+assert.match((await readPdfText(japanese)).text, /日本語のテキストです/, "the PDF character maps are missing from the image");
 
 console.log(JSON.stringify({
   pdf_text_layer_chars: layer.text.length,
   engine: await engine.tesseractVersion(),
   languages: installed,
   child_uid: identity.uid,
+  pdf_reader: JSON.parse(probed),
   ms: Date.now() - started,
   confidence: result.pages.map((p) => p.mean_confidence),
   words: result.pages.map((p) => p.word_count),
