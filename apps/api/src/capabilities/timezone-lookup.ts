@@ -1,7 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { ALL_ISO_IDENTIFIERS, resolveCountryAlpha2 } from "./lib/iso-3166.js";
-import { isTimeZone } from "./lib/met-norway.js";
 import { timeZoneAt } from "./lib/time-zone-at.js";
 
 // Zones, offsets and daylight saving all come from the IANA time zone database
@@ -153,6 +152,16 @@ function offsetMinutes(zone: string, at: Date): number {
 /** Offsets in January and July of the current year: standard time is the lower one. */
 function yearOffsets(zone: string, now: Date): number[] {
   return [0, 6].map((month) => offsetMinutes(zone, new Date(Date.UTC(now.getUTCFullYear(), month, 1))));
+}
+
+function isTimeZone(name: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: name });
+    return true;
+  } catch {
+    // degraded-ok: a classifier, not a fetch: Intl throws for a name it does not know.
+    return false;
+  }
 }
 
 function describeZone(zone: string, now: Date) {
