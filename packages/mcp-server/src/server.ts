@@ -77,6 +77,7 @@ async function main() {
     baseUrl: STRALE_BASE_URL,
     apiKey: STRALE_API_KEY,
     maxPriceCents: DEFAULT_MAX_PRICE_CENTS,
+    maxPriceSetByUser: process.env.STRALE_MAX_PRICE_CENTS !== undefined,
     version: PKG_VERSION,
   }, trustData, solutionTrustData);
 

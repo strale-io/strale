@@ -270,7 +270,7 @@ function servingSource(file: string): string {
   if (file !== join(SRC, "routes/do.ts")) return body;
   expect(body).toContain('from "../lib/do/dispatch.js"');
   for (const fn of ["executeFreeTier", "executeFreeTierAuthenticated", "executeSync", "executeAsync"]) {
-    expect(body).toContain(`return ${fn}({`);
+    expect(body).toMatch(new RegExp(`(return|await) ${fn}\\(\\{`));
   }
   return body + readFileSync(join(SRC, "lib/do/dispatch.ts"), "utf8");
 }

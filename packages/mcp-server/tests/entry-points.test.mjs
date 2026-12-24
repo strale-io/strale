@@ -22,11 +22,21 @@ test('registers one tool per catalogued slug, skips missing slugs, and tags call
   const tools=[];
   const names=registerEntryPointTools({registerTool:(name,config,handler)=>tools.push({name,config,handler})},e,[cap('url-to-markdown',true),cap('web-extract'),cap('email-validate',true)],{baseUrl:'https://example.test',apiKey:'k',maxPriceCents:100,src:'smithery'});
   assert.deepEqual(names,['url-to-markdown','web-extract']);
-  assert.equal(tools.find(x=>x.name==='url-to-markdown').config.annotations.readOnlyHint,true);
+  // With a key a free tool can cost its price once the allowance is used up.
+  assert.equal(tools.find(x=>x.name==='url-to-markdown').config.annotations.readOnlyHint,false);
+  const keyless=[];
+  registerEntryPointTools({registerTool:(name,config)=>keyless.push({name,config})},e,[cap('url-to-markdown',true),cap('web-extract')],{baseUrl:'https://example.test',apiKey:'',maxPriceCents:100});
+  assert.equal(keyless.find(x=>x.name==='url-to-markdown').config.annotations.readOnlyHint,true);
+  assert.equal(keyless.find(x=>x.name==='web-extract').config.annotations.readOnlyHint,false);
   assert.equal(tools.find(x=>x.name==='web-extract').config.annotations.destructiveHint,true);
   let seen;
   t.mock.method(globalThis,'fetch',async(url,init)=>{seen={url,init};return Response.json({result:{output:{}}});});
   await tools[1].handler({q:'x'});
   assert.equal(new URL(seen.url).searchParams.get('src'),'mcp-web-reader');
   assert.equal(JSON.parse(seen.init.body).capability_slug,'web-extract');
+  assert.equal(JSON.parse(seen.init.body).max_price_cents,100);
+  await tools[0].handler({q:'x'});
+  assert.equal(JSON.parse(seen.init.body).max_price_cents,1);
+  await tools[0].handler({q:'x',max_price_cents:5});
+  assert.deepEqual([JSON.parse(seen.init.body).max_price_cents,JSON.parse(seen.init.body).inputs],[5,{q:'x'}]);
 });

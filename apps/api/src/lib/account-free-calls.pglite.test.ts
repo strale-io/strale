@@ -1,0 +1,150 @@
+/**
+ * The counter behind an account's free calls (DEC-20261224-A), against the real
+ * schema and with a fixed clock: month boundaries, returns and reclaiming.
+ * Concurrency and the money path are in
+ * routes/do.account-free-calls.integration.test.ts.
+ */
+import { randomUUID } from "node:crypto";
+import type { PGlite } from "@electric-sql/pglite";
+import { Hono } from "hono";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { realSchemaDb, recordingExecutor } from "../test-helpers/real-schema-pglite.js";
+import {
+  freeCalls,
+  isMeteredFreeTool,
+  priceAboveMaximum,
+  readAccountFreeCalls,
+  reclaimInterruptedFreeCalls,
+  reserveAccountFreeCall,
+  returnAccountFreeCalls,
+  withFreeCalls,
+} from "./account-free-calls.js";
+import { STATIC_FACTS } from "./platform-facts.js";
+
+const LIMIT = STATIC_FACTS.free_tier_monthly_limit;
+const LAST_SECOND = new Date("2026-12-31T23:59:59.000Z");
+const JANUARY = new Date("2027-01-01T00:00:00.000Z");
+
+describe("the counter", { timeout: 60_000 }, () => {
+  let pg: PGlite;
+  let rec: ReturnType<typeof recordingExecutor>;
+  let user: string;
+  let freeTool: string;
+  let paidTool: string;
+
+  beforeEach(async () => {
+    pg = await realSchemaDb();
+    rec = recordingExecutor(pg);
+    user = randomUUID();
+    await pg.query(`INSERT INTO users (id, email, api_key_hash, key_prefix) VALUES ($1, 'buyer@example.com', 'h', 'p')`, [user]);
+    const tool = async (slug: string, isFree: boolean) => (await pg.query<{ id: string }>(
+      `INSERT INTO capabilities (slug, name, description, category, input_schema, output_schema, price_cents, is_free_tier)
+       VALUES ($1, $1, 'd', 'validation', '{}', '{}', 5, $2) RETURNING id`, [slug, isFree])).rows[0].id;
+    freeTool = await tool("free-tool", true);
+    paidTool = await tool("paid-tool", false);
+  }, 60_000);
+
+  afterEach(async () => {
+    // DEC-20260504-A: a Date or Buffer bound to a sql template fails on postgres-js.
+    expect(rec.params.every((p) => typeof p === "string" || typeof p === "number")).toBe(true);
+    await pg.close();
+  });
+
+  const setUsed = (n: number, month: string) => pg.query(
+    `INSERT INTO rate_limit_counters (bucket_key, window_start, count) VALUES ($1, $2, $3)`,
+    [`free-tier:month:acct:${user}`, month, n]);
+
+  it("gives out exactly the allowance", async () => {
+    await setUsed(LIMIT - 1, "2026-12-01T00:00:00Z");
+    expect((await reserveAccountFreeCall(rec.tx, user, LAST_SECOND))?.used).toBe(LIMIT);
+    expect(await reserveAccountFreeCall(rec.tx, user, LAST_SECOND)).toBeNull();
+    expect(await readAccountFreeCalls(rec.tx, user, LAST_SECOND)).toEqual({
+      monthly_limit: LIMIT, used: LIMIT, remaining: 0, resets_at: "2027-01-01T00:00:00.000Z",
+    });
+  });
+
+  it("starts again with the month, and returns a call to the month it came from", async () => {
+    const december = (await reserveAccountFreeCall(rec.tx, user, LAST_SECOND))!;
+    await reserveAccountFreeCall(rec.tx, user, JANUARY);
+    expect(await returnAccountFreeCalls(rec.tx, user, december.month)).toBe(0);
+    expect((await readAccountFreeCalls(rec.tx, user, LAST_SECOND)).used).toBe(0);
+    expect((await readAccountFreeCalls(rec.tx, user, JANUARY)).used).toBe(1);
+  });
+
+  it("keeps accounts apart, and never goes below zero", async () => {
+    await reserveAccountFreeCall(rec.tx, user, JANUARY);
+    expect((await readAccountFreeCalls(rec.tx, randomUUID(), JANUARY)).used).toBe(0);
+    expect(await returnAccountFreeCalls(rec.tx, user, JANUARY, 5)).toBe(0);
+  });
+
+  it("reclaims only this month's old, unfinished, free calls of this account", async () => {
+    const now = new Date("2026-12-20T12:00:00Z");
+    await setUsed(LIMIT, "2026-12-01T00:00:00Z");
+    const row = async (at: string, o: { tool?: string; status?: string; price?: number; solution?: string } = {}) =>
+      (await pg.query<{ id: string }>(
+        `INSERT INTO transactions (user_id, capability_id, status, input, price_cents, solution_slug, created_at)
+         VALUES ($1, $2, $3, '{}', $4, $5, $6) RETURNING id`,
+        [user, o.tool ?? freeTool, o.status ?? "executing", o.price ?? 0, o.solution ?? null, at])).rows[0].id;
+    const dead = [await row("2026-12-20T11:00:00Z"), await row("2026-12-02T11:00:00Z")];
+    await row("2026-12-20T11:55:00Z"); // may still be running
+    await row("2026-11-30T11:00:00Z"); // counted last month
+    await row("2026-12-20T11:00:00Z", { status: "completed" });
+    await row("2026-12-20T11:00:00Z", { price: 5 }); // a charged call
+    await row("2026-12-20T11:00:00Z", { tool: paidTool });
+    await row("2026-12-20T11:00:00Z", { solution: "some-bundle" });
+
+    expect(await reclaimInterruptedFreeCalls(rec.tx, user, now)).toBe(2);
+    expect((await readAccountFreeCalls(rec.tx, user, now)).used).toBe(LIMIT - 2);
+    const { rows } = await pg.query<{ id: string }>(`SELECT id FROM transactions WHERE status = 'failed'`);
+    expect(rows.map((r) => r.id).sort()).toEqual(dead.sort());
+    expect(await reclaimInterruptedFreeCalls(rec.tx, user, now)).toBe(0);
+  });
+});
+
+describe("what a caller is told", () => {
+  afterEach(() => { vi.unstubAllEnvs(); });
+  const tool = { slug: "free-tool", priceCents: 5, isFreeTier: true };
+  const usedUp = freeCalls(LIMIT, LAST_SECOND);
+
+  it("counts free tools with a price, unless the switch is off", () => {
+    expect(isMeteredFreeTool(tool)).toBe(true);
+    expect(isMeteredFreeTool({ ...tool, isFreeTier: false })).toBe(false);
+    expect(isMeteredFreeTool({ ...tool, priceCents: 0 })).toBe(false);
+    vi.stubEnv("STRALE_ACCOUNT_FREE_CALL_LIMIT", "off");
+    expect(isMeteredFreeTool(tool)).toBe(false);
+  });
+
+  it("refuses only when the maximum is below the price", () => {
+    expect(priceAboveMaximum(tool, 5, usedUp)).toBeNull();
+    const refusal = priceAboveMaximum(tool, 4, usedUp)!;
+    expect(refusal.error_code).toBe("budget_exceeded");
+    expect(refusal.message).toContain("2027-01-01T00:00:00.000Z");
+    expect(refusal.details).toMatchObject({ actual_price_cents: 5, max_price_cents: 4, free_calls: usedUp });
+  });
+
+  const wrap = async (body: unknown, status: number) => {
+    const app = new Hono().get("/", (c) => {
+      c.header("Retry-After", "7");
+      return withFreeCalls(c, c.json(body as object, status as 200), tool, usedUp);
+    });
+    const res = await app.request("/");
+    expect([res.status, res.headers.get("Retry-After")]).toEqual([status, "7"]);
+    return (await res.json()) as any;
+  };
+
+  it("adds free_calls beside a result and in the details of a refusal", async () => {
+    expect(await wrap({ result: { price_cents: 5 } }, 200)).toEqual({ result: { price_cents: 5 }, free_calls: usedUp });
+    const refusal = await wrap({ error_code: "insufficient_balance", message: "Too little.", details: { a: 1 } }, 402);
+    expect(refusal.message).toContain("Too little. Your account's");
+    expect(refusal.details).toEqual({ a: 1, free_calls: usedUp });
+    const failure = await wrap({ error_code: "execution_failed", message: "It broke.", details: {} }, 500);
+    expect(failure.message).toBe("It broke.");
+  });
+
+  it("leaves a replay as it was recorded", async () => {
+    const replay = { transaction_id: "t", price_cents: 5, meta: { idempotency_replay: true } };
+    expect(await wrap(replay, 200)).toEqual(replay);
+    const running = { error_code: "request_in_progress", message: "Still running.", details: {} };
+    expect(await wrap(running, 409)).toEqual(running);
+  });
+});

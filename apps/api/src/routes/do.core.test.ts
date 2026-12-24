@@ -178,7 +178,10 @@ vi.mock("../db/index.js", () => {
 vi.mock("../lib/matching.js", () => ({ matchCapability: vi.fn() }));
 // The free-tier allowance's DB counters are not modelled here; the anonymous
 // free-tier tests assert only that the request reached that branch unkeyed.
-vi.mock("../lib/free-tier-allowance.js", () => ({ enforceFreeTierAllowance: vi.fn(async () => undefined) }));
+vi.mock("../lib/free-tier-allowance.js", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  enforceFreeTierAllowance: vi.fn(async () => undefined),
+}));
 
 vi.mock("../capabilities/index.js", () => ({
   getExecutor: vi.fn(),
@@ -368,6 +371,7 @@ function buildMockTx(opts: { walletRow: Record<string, unknown> | null; transact
       const compiled = new PgDialect().sqlToQuery(query);
       expect(compiled.params.every(p => !(p instanceof Date) && !Buffer.isBuffer(p))).toBe(true);
       if (compiled.sql.includes("pg_try_advisory_xact_lock")) return [{ acquired: true }];
+      if (compiled.sql.includes("rate_limit_counters")) return [{ count: 1 }]; // an account's free calls
       if (compiled.sql.includes("SUM(amount_cents)")) return [{ cents: reservationRows.filter(r => r.mode === "hold" && ["reserved", "executing"].includes(r.state)).reduce((n, r) => n + r.amountCents, 0) }];
       return [];
     }),
@@ -1423,6 +1427,8 @@ it.each([false, true])("free-tier: cost failure=%s preserves the response withou
   mocks.outerSelectQueue.push([user], [{ balanceCents: 10_000 }]);
   mockMatchCapability.mockResolvedValue({ capability: { ...CAPABILITY_FIXTURE, isFreeTier: true } });
   mockGetExecutor.mockReturnValue(vi.fn(async () => ({ output: { ok: true }, provenance: { source: "test" } })));
+  const tx = buildMockTx({ walletRow: null, transactionId: "33333333-3333-3333-3333-333333333333" });
+  mocks.txRef.current = tx;
   mocks.failCostWrite = failCost;
   const response = await makeApp().request("/v1/do", {
     method: "POST", headers: authHeaders(),
@@ -1433,8 +1439,11 @@ it.each([false, true])("free-tier: cost failure=%s preserves the response withou
     result: { transaction_id: "33333333-3333-3333-3333-333333333333", status: "completed", price_cents: 0, output: { ok: true } },
   });
   await flushMicrotasks();
-  expect(mocks.costEvents).toEqual(["cost-write"]);
-  expect(mocks.dbTransactionCalls).toBe(0);
+  // The one transaction takes the free call and records it; the wallet is not touched.
+  expect(mocks.costEvents).toEqual(["debit-commit", "cost-write"]);
+  expect(mocks.dbTransactionCalls).toBe(1);
+  expect(tx.__insertCalls.map((i: { table: unknown }) => i.table)).toEqual([transactions]);
+  expect(tx.__updateCalls).toEqual([]);
   await expectServedAnswerRecorded("test-capability", { ok: true });
 });
 

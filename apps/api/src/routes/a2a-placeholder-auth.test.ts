@@ -6,9 +6,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../db/index.js", () => ({
-  getDb: () => {
-    throw new Error("no test should reach the database on these paths");
-  },
+  getDb: () => ({
+    // message/send with a key asks one thing: is the tool free? (its price)
+    select: (fields: Record<string, unknown> = {}) => {
+      if (Object.keys(fields).join() !== "isFreeTier") throw new Error("no test should reach the database on these paths");
+      return { from: () => ({ where: () => ({ limit: async () => [{ isFreeTier: true }] }) }) };
+    },
+  }),
 }));
 
 const { a2aRoute } = await import("./a2a.js");
@@ -42,6 +46,21 @@ describe("/a2a with a placeholder Authorization header", () => {
     }, header);
     expect(res.status).toBe(200);
     expect(sent).toEqual([forwarded]);
+  });
+
+  it("a free tool called with a key is never paid for without the caller's own maximum", async () => {
+    const maxima: unknown[] = [];
+    globalThis.fetch = (async (_url: string, init?: RequestInit) => {
+      maxima.push(JSON.parse(String(init?.body)).max_price_cents);
+      return Response.json({ result: { status: "completed", output: { valid: true } } });
+    }) as typeof fetch;
+    for (const extra of [{}, { max_price_cents: null }, { max_price_cents: 5 }]) {
+      await rpc({
+        method: "message/send",
+        params: { skillId: "iban-validate", message: { parts: [{ kind: "data", data: { iban: "x" } }] }, ...extra },
+      }, "Bearer sk_live_real");
+    }
+    expect(maxima).toEqual([1, 1, 5]);
   });
 
   it("tasks/get answers a placeholder exactly like a missing header", async () => {

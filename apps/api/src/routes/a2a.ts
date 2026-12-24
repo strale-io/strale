@@ -29,6 +29,7 @@ import { readBearer } from "../lib/bearer-placeholder.js";
 import { computePlatformFacts } from "../lib/platform-facts.js";
 import { sellerRevenueBySlug, rankBySales } from "../lib/seller-rank.js";
 import type { AppEnv } from "../types.js";
+import { FREE_ONLY_MAX_PRICE_CENTS } from "strale-mcp/tools";
 import { clientIpOrNull } from "../lib/client-ip.js";
 
 // ─── Config ─────────────────────────────────────────────────────────────────
@@ -242,7 +243,7 @@ export async function buildAgentCard(): Promise<{ card: object; etag: string }> 
     .map((cap) => {
       const payable = payableViaX402(cap);
       const priceStr = cap.isFreeTier
-        ? " FREE — no API key, no payment, no signup."
+        ? ` FREE — no API key, no payment, no signup, within a monthly allowance per IP. With an API key the allowance is per account; each call after it costs €${((cap.priceCents ?? 0) / 100).toFixed(2)}.`
         : payable
           ? ` €${((cap.priceCents ?? 0) / 100).toFixed(2)} per call — pay per use` +
             ` with USDC (x402) at POST ${PUBLIC_API_BASE}/x402/v2/${cap.slug}?src=a2a-card, no signup needed.`
@@ -255,7 +256,8 @@ export async function buildAgentCard(): Promise<{ card: object; etag: string }> 
         tags: categoryToTags(cap.category, cap.slug),
         examples: generateExamples(cap.slug, cap.name, cap.description),
         // Extension fields (ignored by strict A2A parsers, actionable by the rest)
-        price_cents: cap.isFreeTier ? 0 : cap.priceCents ?? 0,
+        price_cents: cap.priceCents ?? 0,
+        ...(cap.isFreeTier ? { is_free_tier: true } : {}),
         currency: "EUR",
         x402_endpoint: payable ? `${PUBLIC_API_BASE}/x402/v2/${cap.slug}?src=a2a-card` : undefined,
       };
@@ -283,8 +285,8 @@ export async function buildAgentCard(): Promise<{ card: object; etag: string }> 
   // (an agent's cheapest first step), then the rest alphabetically. A shallow
   // reader now lands on what other agents actually buy.
   const slugOfSkill = (skill: { id: string }) => skill.id.replace(/^solution-/, "");
-  const bySales = <T extends { id: string; price_cents?: number }>(skills: T[]): T[] =>
-    rankBySales(skills, revenue, slugOfSkill, (s) => s.price_cents === 0);
+  const bySales = <T extends { id: string; is_free_tier?: boolean }>(skills: T[]): T[] =>
+    rankBySales(skills, revenue, slugOfSkill, (s) => s.is_free_tier === true);
 
   const productSkills = [
     {
@@ -596,10 +598,24 @@ async function handleMessageSend(
     headers["Idempotency-Key"] = idempotencyHeader.slice(0, 255);
   }
 
-  // Build the /v1/do request body
+  // Build the /v1/do request body. The caller's own maximum wins. Without one,
+  // a free tool called with an account gets a maximum below every price: when
+  // the account's free calls this month are used up, /v1/do then refuses,
+  // uncharged, and names the price, rather than charge for a tool the caller
+  // knows as free.
+  const callerMax = params.max_price_cents ?? undefined;
+  let maxPriceCents = callerMax ?? 200;
+  if (callerMax === undefined && bearer !== null) {
+    const [skill] = await getDb()
+      .select({ isFreeTier: capabilities.isFreeTier })
+      .from(capabilities)
+      .where(eq(capabilities.slug, skillId))
+      .limit(1);
+    if (skill?.isFreeTier) maxPriceCents = FREE_ONLY_MAX_PRICE_CENTS;
+  }
   const doBody: Record<string, unknown> = {
     capability_slug: skillId,
-    max_price_cents: 200,
+    max_price_cents: maxPriceCents,
   };
   if (inputs) {
     doBody.inputs = inputs;
@@ -656,6 +672,7 @@ async function handleMessageSend(
       let helpText = String(errorMsg);
       const fix = (data.details as Record<string, unknown> | undefined)?.fix;
       if (typeof fix === "string") helpText += ` ${fix}`;
+      if (errorCode === "budget_exceeded") helpText += " Over A2A, send it as params.max_price_cents.";
       if (errorCode === "unauthorized" && bearer === null) {
         helpText += " Free capabilities (no auth): email-validate, dns-lookup, json-repair, url-to-markdown, iban-validate. For paid capabilities, create an account; trial credits are available where eligible at https://strale.io";
       }
@@ -719,6 +736,7 @@ async function handleMessageSend(
           latency_ms: r.latency_ms,
           wallet_balance_cents: r.wallet_balance_cents,
           provenance: r.provenance,
+          ...(data.free_calls ? { free_calls: data.free_calls } : {}),
         },
       },
       id,

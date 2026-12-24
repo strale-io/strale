@@ -276,8 +276,12 @@ describe("connector-mode tool results", () => {
       { type: "capability", slug: "iban-validate", name: "IBAN", description: "d", category: "validation", price_cents: null, geography: null },
     ] }));
     // MCP search shows single-tool prices (DEC-20261219-A, extended to every
-    // MCP entry point); a free-tier tool is never debited, so it reads 0.
-    const expectedFree = { price_cents: 0, price_formatted: "€0.00", price: "€0.00", is_free_tier: true };
+    // MCP entry point), a free tool's too: an account pays it once its free calls
+    // this month are used up (DEC-20261224-A).
+    const expectedFree = {
+      price_cents: 5, price_formatted: "€0.05", price: "€0.05", is_free_tier: true,
+      price_note: expect.stringContaining("Free within a monthly allowance"),
+    };
     expect((await search({ query: "iban" }))[0]).toMatchObject(expectedFree);
     expect((await search({ query: "iban", category: "validation" }))[0]).toMatchObject(expectedFree);
     vi.mocked(fetch).mockRejectedValueOnce(new Error("fixture typeahead outage"));
@@ -298,7 +302,8 @@ describe("connector-mode tool results", () => {
     expect(description("strale_transaction")).toMatch(/Authenticated callers.*their own/);
     expect(description("strale_search")).toMatch(/price per call as integer EUR cents/);
     expect(description("strale_search")).toMatch(/null does not mean free/);
-    expect(description("strale_search")).toContain("monthly per-IP allowance");
+    expect(description("strale_search")).toContain("free within a monthly allowance: per IP without an");
+    expect(description("strale_execute")).toMatch(/costs the (tool's|listed) price and needs max_price_cents/);
   });
 
   it("getting started lists no crypto tool and offers sign-in, not x402", async () => {
