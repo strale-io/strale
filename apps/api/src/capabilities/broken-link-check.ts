@@ -1,13 +1,14 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { CapabilityRefusalError, inputRefusal, isCapabilityRefusal } from "../lib/capability-refusal.js";
-import { readPageHtml } from "../lib/resource-limits.js";
+import { MAX_FETCHED_HTML_BYTES, readBodyWithLimit } from "../lib/resource-limits.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { assertNotBlockStatus } from "../lib/site-access.js";
 import { toFetchUrl } from "../lib/target-input.js";
 import { targetUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { UrlValidationError } from "../lib/url-validator.js";
+import { decodePage } from "./lib/page-charset.js";
 import { LinkProber, siteOf, type BrokenCause, type LinkVerdict, type NotCheckedReason } from "./lib/link-probe.js";
-import { MAX_HREF_CHARS, readPageLinks } from "./lib/page-links.js";
+import { readPageLinks } from "./lib/page-links.js";
 
 /**
  * broken-link-check: read one page, request the addresses it links to, and
@@ -38,7 +39,7 @@ const FILTERS = ["both", "internal", "external"] as const;
 const CAUSES: Record<BrokenCause, string> = {
   not_found: "The page does not exist (HTTP 404).",
   gone: "The page was removed (HTTP 410).",
-  host_not_found: "The host name does not exist.",
+  host_not_found: "The host name does not exist or has no address.",
   redirect_loop: "The address redirects in a circle.",
   invalid_address: "The link is not a valid web address.",
 };
@@ -56,7 +57,7 @@ const REASONS: Record<NotCheckedReason, string> = {
   needs_cookies: "The address redirects in a circle without cookies; it may work in a browser.",
   too_many_redirects: "The address redirects more than 5 times.",
   restricted_address: "The address is not on the public internet.",
-  unsupported_address: "The address is too long, contains a login, or is an unfilled template.",
+  unsupported_address: "The address is too long, holds characters that cannot be read, contains a login, or is an unfilled template.",
   link_limit: "The limit on links or requests per page and per site was reached.",
   time_limit: "The time for one call ran out.",
 };
@@ -74,8 +75,8 @@ registerCapability("broken-link-check", async (input: CapabilityInput) => {
 
   const pageUrl = toFetchUrl(raw);
   if (!URL.canParse(pageUrl)) throw inputRefusal("'url' must be a valid web address.", "url", "Send 'url' as the address of one public web page, for example https://example.com.");
-  const { html, finalUrl } = await readPage(pageUrl);
-  const { links, ignored, truncated } = collectLinks(html, pageUrl, finalUrl, filter);
+  const { html, isUtf8, finalUrl } = await readPage(pageUrl);
+  const { links, ignored, truncated } = collectLinks(html, isUtf8, pageUrl, finalUrl, filter);
   if (links.length === 0) {
     throw inputRefusal(
       `'url' must be a page with ${filter === "both" ? "" : `${filter} `}web links in its HTML; none were found.`,
@@ -84,7 +85,7 @@ registerCapability("broken-link-check", async (input: CapabilityInput) => {
     );
   }
 
-  await checkLinks(links, siteOf(new URL(finalUrl).hostname), signal);
+  await checkLinks(links, finalUrl, signal);
 
   const ok = links.filter(l => l.verdict!.verdict === "ok");
   const broken = links.filter(l => l.verdict!.verdict === "broken");
@@ -133,7 +134,7 @@ registerCapability("broken-link-check", async (input: CapabilityInput) => {
  * The caller's own page. Its failures are the caller's target: unbilled and
  * never counted against this tool. A site that refuses robots is a refusal.
  */
-async function readPage(pageUrl: string): Promise<{ html: string; finalUrl: string }> {
+async function readPage(pageUrl: string): Promise<{ html: string; isUtf8: boolean; finalUrl: string }> {
   const site = `website ${new URL(pageUrl).hostname}`;
   const signal = AbortSignal.timeout(PAGE_TIME_MS);
   const read = async () => {
@@ -147,12 +148,14 @@ async function readPage(pageUrl: string): Promise<{ html: string; finalUrl: stri
       assertNotBlockStatus(pageUrl, response.status);
       throw targetUnavailable(site, response.status);
     }
-    const type = (response.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+    const contentType = response.headers.get("content-type") ?? "";
+    const type = contentType.split(";")[0].trim().toLowerCase();
     if (type && type !== "text/html" && type !== "application/xhtml+xml") {
       await discardBody(response, "broken-link-check: page is not HTML");
       throw inputRefusal("'url' must be an HTML page; this address returns another kind of file.", "url", "Send 'url' as the address of a web page.");
     }
-    return { html: await readPageHtml(response), finalUrl: response.url || pageUrl };
+    const body = await readBodyWithLimit(response, MAX_FETCHED_HTML_BYTES, "url", "a page whose HTML is");
+    return { ...decodePage(body, contentType), finalUrl: response.url || pageUrl };
   };
   try {
     // safeFetch reads robots.txt outside its signal, and that can take 10 s.
@@ -175,40 +178,86 @@ function withDeadline<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
 const bareHost = (host: string) => host.replace(/^www\./, "");
 const withoutHash = (url: string) => { const u = new URL(url); u.hash = ""; return u.href; };
 
+/** The scheme of an address as written; browsers skip control characters and spaces before it. */
+const schemeOf = (written: string) => /^[\x00-\x20]*([a-z][a-z0-9+.-]*):/i.exec(written.slice(0, 200).replace(/[\t\r\n]/g, ""))?.[1]?.toLowerCase();
+
+/** Where the host (with any login) starts and ends in an address that names one, found without parsing it. */
+function hostSpan(written: string): [number, number] | null {
+  const start = /^[\x00-\x20]*(?:[a-z][a-z0-9+.\t\r\n-]*:)?[\s\\/]*/i.exec(written)![0].length;
+  if (!/:|[\\/]\s*[\\/]/.test(written.slice(0, start))) return null; // a relative address
+  const length = written.slice(start).search(/[\\/?#]/);
+  return [start, length < 0 ? written.length : start + length];
+}
+
+/** Converting a long international name to ASCII takes up to 40 ms, and no host has one. */
+function hasImpossibleHost(href: string): boolean {
+  const span = hostSpan(href);
+  if (!span) return false;
+  const host = href.slice(...span);
+  return host.length > 253 && /%|[^\x00-\x7f]/.test(host);
+}
+
+/** Whether an address can be read for certain; one that cannot is not requested, so it is never called broken. */
+function isReadable(href: string, isUtf8: boolean): boolean {
+  // A character that got lost when the page was decoded.
+  if (href.includes("\uFFFD")) return false;
+  // An address with a placeholder is one that a script fills in first.
+  if (/[{}]|<%|%7B/i.test(href)) return false;
+  // Browsers send a query in the page's own character set.
+  return isUtf8 || !/[^\x00-\x7f]/.test(/\?[^#]*/.exec(href)?.[0] ?? "");
+}
+
+/** An address that cannot be parsed, as written, without a login: a password in it may hold a "/". */
+function withoutLogin(written: string): string {
+  const span = hostSpan(written);
+  if (!span) return written;
+  const [start, end] = span;
+  const host = written.slice(start, end);
+  let at = host.lastIndexOf("@");
+  if (at === -1 && host.includes(":")) at = written.indexOf("@", end) - start;
+  return at < 0 ? written : written.slice(0, start) + written.slice(start + at + 1);
+}
+
 /** One entry per address, in page order, without the fragment. */
-function collectLinks(html: string, pageUrl: string, finalUrl: string, filter: string) {
+function collectLinks(html: string, isUtf8: boolean, pageUrl: string, finalUrl: string, filter: string) {
   const page = readPageLinks(html);
   // <base href> is itself relative to the page; one no browser can use is ignored.
-  const base = page.baseHref !== null && URL.canParse(page.baseHref, finalUrl) && /^https?:$/.test(new URL(page.baseHref, finalUrl).protocol)
-    ? new URL(page.baseHref, finalUrl).href : finalUrl;
+  let base: string | undefined = finalUrl;
+  if (page.baseUnread || (page.baseHref !== null && (!isReadable(page.baseHref, isUtf8) || hasImpossibleHost(page.baseHref)))) {
+    base = undefined; // relative addresses are unknown
+  } else if (page.baseHref !== null) {
+    const url = URL.parse(page.baseHref, finalUrl);
+    if (url && /^https?:$/.test(url.protocol)) base = url.href;
+  }
   const self = new Set([withoutHash(pageUrl), withoutHash(finalUrl)]);
   const ownHost = bareHost(new URL(finalUrl).hostname);
   const byUrl = new Map<string, Link>();
   let ignored = 0;
 
-  for (const { href, text } of page.links) {
-    const written = href.trim();
+  for (const { href, raw, text } of page.links) {
+    const scheme = schemeOf(href ?? raw);
+    if (scheme && scheme !== "http" && scheme !== "https") { ignored++; continue; }
     let url: string, external: boolean, verdict: LinkVerdict | undefined;
-    if (URL.canParse(written, base)) {
-      const target = new URL(written, base);
-      if (target.protocol !== "http:" && target.protocol !== "https:") { ignored++; continue; }
+    const readable = href !== null && isReadable(href, isUtf8) && !hasImpossibleHost(href);
+    const target = href === null || hasImpossibleHost(href) ? null : URL.parse(href, base);
+    if (target) {
+      // Cloudflare writes a mail address this way; a script on the page turns it back.
+      if (target.pathname === "/cdn-cgi/l/email-protection") { ignored++; continue; }
       target.hash = "";
       if (self.has(target.href)) { ignored++; continue; }
       external = bareHost(target.hostname) !== ownHost;
-      // An address with a placeholder in braces is one a script fills in first,
-      // and one with a login in it is not a public page.
-      if (/[{}]|<%|%7B/i.test(written) || target.username || target.password || href.length > MAX_HREF_CHARS) {
+      if (!readable || target.username || target.password) { // with a login it is not a public page
         target.username = target.password = "";
-        verdict = { verdict: "not_checked", reason: "unsupported_address", status: null, redirectsTo: null, redirectCount: 0 };
+        verdict = UNSUPPORTED;
       }
       url = target.href;
     } else {
-      // The browser's own URL rules refuse it too, so nobody can follow it,
-      // unless it is a template that a script fills in first.
-      url = written.slice(0, 500);
+      url = withoutLogin(href ?? raw).slice(0, 500);
       external = true;
-      verdict = /[{}<>[\]$%]/.test(written)
-        ? { verdict: "not_checked", reason: "unsupported_address", status: null, redirectsTo: null, redirectCount: 0 }
+      // The browser's own URL rules refuse it too, so nobody can follow it,
+      // unless it looks like a template or the page's base is unknown.
+      verdict = !readable || !base || /[<>[\]$%]/.test(href)
+        ? UNSUPPORTED
         : { verdict: "broken", cause: "invalid_address", status: null, redirectsTo: null, redirectCount: 0 };
     }
     if (filter !== "both" && external !== (filter === "external")) continue;
@@ -219,8 +268,11 @@ function collectLinks(html: string, pageUrl: string, finalUrl: string, filter: s
   return { links: [...byUrl.values()], ignored, truncated: page.truncated };
 }
 
+const UNSUPPORTED: LinkVerdict = { verdict: "not_checked", reason: "unsupported_address", status: null, redirectsTo: null, redirectCount: 0 };
+
 /** Give every link a verdict, within the limits on links and time. */
-async function checkLinks(links: Link[], ownSite: string, signal: AbortSignal): Promise<void> {
+async function checkLinks(links: Link[], pageUrl: string, signal: AbortSignal): Promise<void> {
+  const ownSite = siteOf(new URL(pageUrl).hostname);
   const settle = (link: Link, reason: NotCheckedReason) => { link.verdict = { verdict: "not_checked", reason, status: null, redirectsTo: null, redirectCount: 0 }; };
   const perSite = new Map<string, number>();
   const queue: Link[] = [];
@@ -232,7 +284,7 @@ async function checkLinks(links: Link[], ownSite: string, signal: AbortSignal): 
     perSite.set(site, used + 1);
     queue.push(link);
   }
-  const prober = new LinkProber(ownSite, signal);
+  const prober = new LinkProber(pageUrl, signal);
   let next = 0;
   const worker = async () => {
     while (next < queue.length && !signal.aborted) {

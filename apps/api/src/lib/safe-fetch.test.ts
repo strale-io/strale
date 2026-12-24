@@ -108,6 +108,18 @@ describe("followRedirects — loop mechanics (F-0-006)", () => {
     expect(await response.text()).toBe("final");
   });
 
+  it.each([["UTF-8", "utf8", "/caf%C3%A9"], ["Latin-1", "latin1", "/caf%E9"]] as const)("follows a Location with raw %s bytes as they are, like a browser", async (_name, encoding, path) => {
+    const asked: string[] = [];
+    const base = await startServer((req, res) => {
+      asked.push(req.url!);
+      // node:http refuses to send such a header, so the answer is written by hand.
+      if (req.url === "/start") req.socket.end(Buffer.concat([Buffer.from("HTTP/1.1 302 Found\r\nLocation: "), Buffer.from("/café", encoding), Buffer.from("\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")]));
+      else res.end("final");
+    });
+    await followRedirects(`${base}/start`, {}, 3, async () => {});
+    expect(asked).toEqual(["/start", path]);
+  });
+
   it("throws when more than maxRedirects hops are required", async () => {
     const base = await startServer((req, res) => {
       const next: Record<string, string> = {

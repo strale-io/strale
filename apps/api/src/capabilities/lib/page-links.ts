@@ -16,8 +16,10 @@ import { parseFragment, type DefaultTreeAdapterMap } from "parse5";
 import { sliceStorable } from "../../lib/storable-json.js";
 
 export interface PageLink {
-  /** The address as written, with character references decoded. */
-  href: string;
+  /** The address as written, with character references decoded; null when it is too long, or costs too much, to decode. */
+  href: string | null;
+  /** The address as it stands in the HTML, cut just over MAX_HREF_CHARS, to show for one that was not decoded. */
+  raw: string;
   /** The link's visible text, or null (an image link, say). */
   text: string | null;
 }
@@ -26,6 +28,8 @@ export interface PageLinks {
   links: PageLink[];
   /** The first <base href>, decoded, or null. */
   baseHref: string | null;
+  /** True when there is a <base href> that was not decoded, so relative addresses are unknown. */
+  baseUnread: boolean;
   /** True when the page has more link tags than were read. */
   truncated: boolean;
 }
@@ -34,31 +38,55 @@ export interface PageLinks {
 const MAX_TEXT_CHARS = 200;
 /** Raw markup text gathered for one link before decoding. */
 const MAX_RAW_TEXT_CHARS = 2000;
-/** Longest address read; servers refuse request lines past about 8 KiB. */
-export const MAX_HREF_CHARS = 8192;
+/** Longest address read, as written in the HTML. robots.txt rules are not matched against a longer one either. */
+export const MAX_HREF_CHARS = 4096;
 
-/** Elements whose content is text up to their own end tag. */
-const RAW_TEXT = new Set(["script", "style", "xmp", "iframe", "noembed", "noframes", "title", "textarea"]);
+/** Elements whose content is text up to their own end tag, with that tag. */
+const RAW_TEXT = new Map(["script", "style", "xmp", "iframe", "noembed", "noframes", "title", "textarea"]
+  .map(name => [name, new RegExp(`</${name}(?=[\\s/>])`, "gi")]));
 
 const isSpace = (c: number) => c === 0x20 || c === 0x0a || c === 0x09 || c === 0x0d || c === 0x0c;
 const isLetter = (c: number) => (c >= 0x41 && c <= 0x5a) || (c >= 0x61 && c <= 0x7a);
 const GT = 0x3e, SLASH = 0x2f, EQUALS = 0x3d, BANG = 0x21;
 
-/** Decode character references as the standard does inside an attribute value. */
-function decodeAttribute(raw: string): string {
-  if (!raw.includes("&")) return raw;
-  const node = parseFragment(`<a href="${raw.replaceAll('"', "&quot;")}"></a>`).childNodes[0] as DefaultTreeAdapterMap["element"];
-  return node.attrs[0]?.value ?? raw;
+/** A character reference with what decides its meaning: all letters and digits after "&", and a "=" behind them. */
+const REFERENCE = /&(?:#[0-9a-z]+|[a-z][a-z0-9]*);?=?/gi;
+/** Work allowed per page on references: 1 for each, and for each new one 50 and its length. About 0.3 s at most. */
+const REFERENCE_WORK = 500_000;
+
+type Decode = (raw: string, inAttribute: boolean) => string | null;
+
+/**
+ * Decode character references as the standard does. parse5 decides what one
+ * means, but sees only the references, and each different one once: given the
+ * whole value, a 16 MB page of addresses full of "&" took it nine seconds.
+ * Returns null when the page's work is used up.
+ */
+function referenceDecoder(): Decode {
+  const known = [new Map<string, string>(), new Map<string, string>()] as const;
+  let work = REFERENCE_WORK;
+  return (raw, inAttribute) => {
+    if (!raw.includes("&")) return raw;
+    if (work < 0) return null;
+    const seen = known[inAttribute ? 0 : 1];
+    const decoded = raw.replace(REFERENCE, ref => {
+      // The "&b=" of a query string: in an attribute, a name without ";" before "=" is plain text.
+      if (work-- < 0 || (inAttribute && ref.endsWith("=") && ref[1] !== "#" && !ref.includes(";"))) return ref;
+      let value = seen.get(ref);
+      if (value === undefined) {
+        work -= 50 + ref.length;
+        const node = parseFragment(inAttribute ? `<a href="${ref}"></a>` : ref).childNodes[0];
+        value = (inAttribute ? (node as DefaultTreeAdapterMap["element"]).attrs[0]?.value : (node as DefaultTreeAdapterMap["textNode"] | undefined)?.value) ?? ref;
+        seen.set(ref, value);
+      }
+      return value;
+    });
+    return work < 0 ? null : decoded;
+  };
 }
 
-function decodeText(raw: string): string {
-  if (!raw.includes("&")) return raw;
-  const node = parseFragment(raw.replaceAll("<", "&lt;")).childNodes[0] as DefaultTreeAdapterMap["textNode"] | undefined;
-  return node?.value ?? "";
-}
-
-function cleanText(raw: string): string | null {
-  const text = decodeText(raw).replaceAll("\u0000", "").replace(/\s+/g, " ").trim();
+function cleanText(raw: string, decode: Decode): string | null {
+  const text = (decode(raw, false) ?? "").replaceAll("\u0000", "").replace(/\s+/g, " ").trim();
   return text ? sliceStorable(text, MAX_TEXT_CHARS) : null;
 }
 
@@ -135,13 +163,16 @@ function readTag(html: string, start: number): Tag {
 /** Every <a href> and <area href> in the page's HTML, in page order. */
 export function readPageLinks(html: string, maxLinkTags = 5000): PageLinks {
   const links: PageLink[] = [];
+  const decode = referenceDecoder();
+  const readAddress = (raw: string) => raw.length > MAX_HREF_CHARS ? null : decode(raw.replaceAll("\u0000", "\uFFFD"), true);
   let baseHref: string | null = null;
+  let baseSeen = false;
   let truncated = false;
   let templates = 0; // depth of open <template>, whose contents are not on the page
   let foreign = 0; // depth of open <svg>/<math>, where <script/> is really closed
   let open: { link: PageLink; raw: string } | null = null;
   const close = () => {
-    if (open) open.link.text = cleanText(open.raw);
+    if (open) open.link.text = cleanText(open.raw, decode);
     open = null;
   };
   const addText = (from: number, to: number) => {
@@ -190,9 +221,9 @@ export function readPageLinks(html: string, maxLinkTags = 5000): PageLinks {
     if (tag.name === "template") { templates++; continue; }
     if (tag.name === "svg" || tag.name === "math") { if (!tag.selfClosing) foreign++; continue; }
     if (tag.name === "plaintext") break;
-    if (RAW_TEXT.has(tag.name)) {
+    const end = RAW_TEXT.get(tag.name);
+    if (end) {
       if (foreign > 0 && tag.selfClosing) continue;
-      const end = new RegExp(`</${tag.name}(?=[\\s/>])`, "gi");
       end.lastIndex = pos;
       const found = end.exec(html);
       if (!found) break;
@@ -200,15 +231,18 @@ export function readPageLinks(html: string, maxLinkTags = 5000): PageLinks {
       continue;
     }
     if (templates > 0) continue;
-    if (tag.name === "base") { if (tag.href !== null) baseHref ??= decodeAttribute(tag.href); continue; }
+    if (tag.name === "base") { if (tag.href !== null && !baseSeen) { baseSeen = true; baseHref = readAddress(tag.href); } continue; }
     if (tag.name !== "a" && tag.name !== "area") continue;
     if (tag.name === "a") close(); // an <a> inside an <a> ends the first
     if (tag.href === null) continue;
     if (links.length >= maxLinkTags) { truncated = true; break; }
-    const link: PageLink = { href: decodeAttribute(tag.href), text: tag.name === "area" && tag.alt !== null ? cleanText(tag.alt) : null };
+    const link: PageLink = {
+      href: readAddress(tag.href), raw: tag.href,
+      text: tag.name === "area" && tag.alt !== null ? cleanText(tag.alt, decode) : null,
+    };
     links.push(link);
     if (tag.name === "a") open = { link, raw: "" };
   }
   close();
-  return { links, baseHref, truncated };
+  return { links, baseHref, baseUnread: baseSeen && baseHref === null, truncated };
 }

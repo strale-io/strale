@@ -57,7 +57,7 @@ output_schema:
         is_external: true
         status_code: null
         cause: host_not_found
-        detail: The host name does not exist.
+        detail: The host name does not exist or has no address.
         redirects_to: null
         redirect_count: 0
     not_checked_reasons:
@@ -119,7 +119,7 @@ output_schema:
       description: "The first 50 links that could not be checked, each with its reason."
       items: { type: object }
     not_checked_links_truncated: { type: boolean, description: "True when more than 50 links could not be checked." }
-    ignored_link_count: { type: integer, description: "Links that are not web addresses to check: mail, phone and script links, and links within the page itself." }
+    ignored_link_count: { type: integer, description: "Links that are not web addresses to check: mail (also when Cloudflare hides the address), phone and script links, and links within the page itself." }
     page_links_truncated: { type: boolean, description: "True when the page has more than 5,000 link tags; the rest were not read." }
     checked_at: { type: string, description: "ISO 8601 time of the check." }
 data_source: "HTTP requests to the page and the addresses it links to"
@@ -186,8 +186,9 @@ limitations:
   - title: One page, up to 100 links
     text: >-
       At most 100 different addresses are requested per call, up to 60 on the page's own site and 15 on any other site, in
-      about 12 seconds. The rest is listed as not checked with the reason link_limit or time_limit. Other pages of the site
-      are not visited.
+      about 12 seconds. Strale also sends one site a limited number of requests a minute, robots.txt and redirects included,
+      over all calls. The rest is listed as not checked with the reason link_limit or time_limit. Other pages of the site are
+      not visited.
     category: coverage
     severity: warning
     workaround: Send each page as its own call, or use the filter to check internal and external links separately.
@@ -200,8 +201,8 @@ limitations:
     severity: info
   - title: An error page that says OK counts as working
     text: >-
-      Some sites show "page not found" with the status 200, or send missing pages to the home page. Such links count as
-      working, because the status is all that is read. A link to a missing section of a page is not detected either.
+      Some sites show "page not found" with the status 200, or send missing or closed pages to the home page or a login
+      page. Such links count as working, because the status is all that is read. A link to a missing section of a page is not detected either.
     category: accuracy
     severity: warning
   - title: The answer is from one place at one moment
@@ -219,4 +220,4 @@ data_access:
   lane: allowed_with_checks
   acquisition_method: customer_directed_fetch
   checks: recorded
-  checks_note: "Reads one public page the caller names and requests the addresses it links to, for their status only: no text of a linked page is read or returned. Every request goes through safeFetch: Strale's honest user agent, robots.txt of each host before the first request and at each redirect, the blocklist, and private addresses refused. A refusal, login, rate limit or challenge page ends the attempt and is reported as not checked. At most 300 requests per call, 40 to one other site, three at a time and 240 a minute to one site over all calls in a server process."
+  checks_note: "Reads one public page the caller names and requests the addresses it links to, for their status only: no text of a linked page is read or returned. Every request goes through safeFetch: Strale's honest user agent, robots.txt of each host before the first request and at each redirect, the blocklist, and private addresses refused. A refusal, login, rate limit or challenge page ends the attempt and is reported as not checked. For the links of a page, at most 600 requests per call, 180 to the page's own site and 40 to any other, and over all calls in a server process three at a time and 240 a minute to one site. A site is the registrable domain. Requests for robots.txt and every redirect hop count, each against the site it goes to, also when a redirect leads to a new host."

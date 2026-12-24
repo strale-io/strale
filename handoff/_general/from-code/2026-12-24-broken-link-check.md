@@ -20,11 +20,23 @@ A wrong "broken" is the worst answer this tool can give. It says broken only for
 
 ## Limits, and how abuse is held back
 
-- Per call: 100 links (60 on the page's own site, 15 on any other), 300 requests (180 and 40), 12 at a time, 12 seconds.
-- Over all calls in one server process: three requests at a time and 240 a minute to one site. A site is the registrable domain, so subdomains share it, and each redirect hop counts for the site it goes to, so a caller's own redirector does not get around it. With several server processes the limit is per process.
-- robots.txt is read once an hour per host by the shared reader (twice when it fails), before the first request to that host. It is on top of the 300, and inside the three places per site. So a page with links to 100 hosts costs up to 100 robots.txt requests more, or 200 if all fail.
+- Per call: 100 links (60 on the page's own site, 15 on any other), 600 requests (180 to the page's own site and 40 to any other), 12 at a time, 12 seconds.
+- Over all calls in one server process: three requests at a time and 240 a minute to one site. A site is the registrable domain, so subdomains share it. With several server processes the limit is per process.
+- Every request for a link counts, each against the site it reaches: the page, each redirect hop, robots.txt, its second try after a failure, and each hop when robots.txt itself redirects (up to five). A redirect can lead to a host the page does not name, whose robots.txt is then read too. So neither a caller's own redirector nor many hosts whose robots.txt redirects to one victim gets around the 40. One link costs 1 to 9 requests in ordinary cases, which is why the call's total is 600 and not 300: before the review the 300 left robots.txt out.
+- What robots.txt says is kept for an hour per host, five minutes when it could not be read. A read that one of these limits stopped is not kept.
+- Not in these counts: reading the caller's own page, which works as in the other page tools (`safeFetch`, up to five redirects, robots.txt of each host). And if more than 1,000 other hosts push a robots.txt answer out of the shared cache between its check and the request, `safeFetch` reads it once more.
 - 429, an anti-bot page and an unreadable robots.txt stop the host for this call. So does a 401 or 403 from a host that has answered nothing yet, or the third one from a host that has.
 - Private addresses are refused by `safeFetch`, for the page, for links and for redirects. Headers from the caller are ignored.
+
+- The page is hostile input read on the API's own thread. An address over 4,096 characters is not decoded, and a page has a fixed budget for character references. The worst 16 MB page found takes about 0.4 s; before the review it was 14 s.
+
+## Changed after the independent review of `bba9f643`
+
+- Addresses are read as a browser reads them: the page's own character set (byte order mark, header, meta tag), raw bytes in a `Location` header, and no trimming of a no-break space. An address with a character lost in decoding, or a query with special letters on a page that is not UTF-8, is "not checked".
+- `lib/safe-fetch.ts` had the same `Location` fault for every tool and has the same fix: one helper and one changed line. PR 1328 changes other lines of that function.
+- `lib/robots-txt.ts` lets a tool count its own robots.txt requests. Other tools pass nothing and work as before.
+- Before a host is called non-existent, the resolver is asked for an IPv6 address, because Node's lookup hides one on a server without IPv6.
+- Cloudflare's hidden mail addresses are ignored like `mailto`. The page's own host counts as having answered. A login is never repeated, also not from an address that cannot be parsed. A link that was never requested has no status.
 
 ## Charging
 
@@ -34,7 +46,7 @@ The call is uncharged when the page cannot be read, is not HTML, has no web link
 
 IANA's example-domains page (26 links), the RFC Editor's home page (34), RFC 2606 (4), RFC 9110 (external links), three W3C pages. An old W3C history page gave 10 broken links; each was confirmed with curl. `example.com` has no link any more and asks not to be used for monitoring, so RFC 2606 is the known answer.
 
-Receipt: `archive/receipts/2026-12-24-test-run-broken-link-check.json` (569 tests, 8 files). After CI found a refusal whose advice did not name its field: `archive/receipts/2026-12-24-test-run-broken-link-check-refusal-wording.json` (756 tests, 9 files).
+Receipt: `archive/receipts/2026-12-24-test-run-broken-link-check.json` (569 tests, 8 files). After CI found a refusal whose advice did not name its field: `archive/receipts/2026-12-24-test-run-broken-link-check-refusal-wording.json` (756 tests, 9 files). After the review: `archive/receipts/2026-12-24-test-run-broken-link-check-review-fixes.json` (740 tests, 10 files); 30 of its tests failed on `bba9f643`, and 16 newly planted faults were each caught.
 
 ## Open
 

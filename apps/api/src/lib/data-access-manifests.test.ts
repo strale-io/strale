@@ -28,9 +28,12 @@ const CHECKED_FETCH = /fetchRenderedHtml(Fresh)?\(|fetchPage\(|fetchCompanyPage\
  * safeFetch does the same itself, on every redirect hop, for a call that names
  * the page-read method (safe-fetch.ts). It counts only when every safeFetch
  * call in the file names it, so one unchecked call beside a checked one fails.
+ * An availability probe skips the challenge check, and a plain fetch() skips
+ * everything, so neither may stand in the same file.
  */
 function everySafeFetchIsAPageRead(src: string): boolean {
   const calls = src.split(/\bsafeFetch\(/).slice(1);
+  if (/\bavailability_probe\b|(?<![\w$])fetch\(/.test(src)) return false;
   return calls.length > 0 && calls.every((call) => /^[^;]*?\bacquisitionMethod: "customer_directed_fetch"/.test(call));
 }
 
@@ -113,7 +116,8 @@ describe("manifest data_access blocks (DEC-20261023-A)", () => {
   it("a safeFetch call that does not name the page-read method is not a checked fetch", () => {
     const checked = 'await safeFetch(url, { acquisitionMethod: "customer_directed_fetch", signal });';
     expect(everySafeFetchIsAPageRead(checked)).toBe(true);
-    for (const src of ["", "await safeFetch(url, { signal });", `${checked} await safeFetch(other);`, `await safeFetch(other); ${checked}`, checked.replace("customer_directed_fetch", "direct_api")]) {
+    for (const src of ["", "await safeFetch(url, { signal });", `${checked} await safeFetch(other);`, `await safeFetch(other); ${checked}`, checked.replace("customer_directed_fetch", "direct_api"),
+      `${checked} await fetch(other);`, `${checked} await globalThis.fetch(other);`, checked.replace("signal }", 'purpose: "availability_probe" }')]) {
       expect(everySafeFetchIsAPageRead(src), src).toBe(false);
     }
   });

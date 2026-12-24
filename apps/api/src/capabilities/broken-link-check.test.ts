@@ -13,11 +13,25 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 vi.mock("node:dns", async (importOriginal) => {
   const real = await importOriginal<typeof import("node:dns")>();
   const lookup = (hostname: string, options: { all?: boolean }, callback: (...args: unknown[]) => void) => {
-    const code = /^(?:[^.]+\.)?gone\.test$/.test(hostname) ? "ENOTFOUND" : hostname === "resolver-down.test" ? "EAI_AGAIN" : null;
+    const code = /^(?:[^.]+\.)?gone\.test$|^v6-/.test(hostname) ? "ENOTFOUND" : hostname === "resolver-down.test" ? "EAI_AGAIN" : null;
     if (code) return callback(Object.assign(new Error(`getaddrinfo ${code} ${hostname}`), { code, hostname, syscall: "getaddrinfo" }));
     return options.all ? callback(null, [{ address: "127.0.0.1", family: 4 }]) : callback(null, "127.0.0.1", 4);
   };
   return { ...real, lookup, default: { ...real, lookup } };
+});
+// The IPv6 question asked before a host is called non-existent: v6-only.test
+// has an address that this machine cannot look up, v6-silent.test gets no answer.
+vi.mock("node:dns/promises", async (importOriginal) => {
+  const real = await importOriginal<typeof import("node:dns/promises")>();
+  class Resolver {
+    cancel() {}
+    async resolve6(hostname: string) {
+      if (hostname === "v6-only.test") return ["2001:db8::1"];
+      const code = hostname === "v6-silent.test" ? "ETIMEOUT" : "ENOTFOUND";
+      throw Object.assign(new Error(`queryAaaa ${code} ${hostname}`), { code, hostname, syscall: "queryAaaa" });
+    }
+  }
+  return { ...real, Resolver, default: { ...real, Resolver } };
 });
 vi.mock("../lib/url-validator.js", async (importOriginal) => {
   const real = await importOriginal<typeof import("../lib/url-validator.js")>();
@@ -59,6 +73,11 @@ const drop: Handler = (req) => { req.socket.destroy(); };
 
 const u = (address: string) => `http://${address.replace(/^([^/]+)/, `$1:${port}`)}`;
 const on = (address: string, handler: Handler) => routes.set(address, handler);
+/** An answer with raw bytes in its Location header, which node:http would refuse to send. */
+const toRaw = (location: Buffer): Handler => (req) => {
+  req.socket.end(Buffer.concat([Buffer.from("HTTP/1.1 302 Found\r\nLocation: "), location, Buffer.from("\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")]));
+};
+const sentTo = (site: string) => log.filter(r => r.host === site || r.host.endsWith(`.${site}`)).length;
 const requests = (address: string) => log.filter(r => `${r.host}${r.path}` === address).map(r => r.method);
 
 beforeAll(async () => {
@@ -247,6 +266,73 @@ describe("a working link is never called broken", () => {
     expect((await only("http://resolver-down.test/")).open).toMatchObject({ reason: "no_answer" });
   });
 
+  it("a host with only an IPv6 address, or whose lookup is not answered, is not a missing host", async () => {
+    for (const host of ["v6-only.test", "v6-silent.test"]) {
+      const { out, open } = await only(`http://${host}/x`);
+      expect(out.broken_count, host).toBe(0);
+      expect(open, host).toMatchObject({ reason: "no_answer" });
+    }
+  });
+
+  it("a redirect address in raw UTF-8 or Latin-1 bytes is followed as a browser does", async () => {
+    on("site.test/go", toRaw(Buffer.from("/café", "utf8")));
+    on("site.test/caf%C3%A9", answer(200));
+    on("site.test/old", toRaw(Buffer.from("/café", "latin1")));
+    on("site.test/caf%E9", answer(200));
+    expect(await check(["/go", "/old"])).toMatchObject({ ok_count: 2, broken_count: 0 });
+  });
+
+  it.each([
+    ["the header", { "content-type": "text/html; charset=iso-8859-1" }, ""],
+    ["a meta tag", { "content-type": "text/html" }, `<meta charset="windows-1252">`],
+    ["an http-equiv meta tag", { "content-type": "text/html" }, `<meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">`],
+  ])("a page that is not UTF-8, as %s says, is read in its own character set", async (_name, headers, head) => {
+    on("site.test/caf%C3%A9", answer(200));
+    on("site.test/page", (_req, res) => { res.writeHead(200, headers); res.end(Buffer.from(`${head}<a href="/café">Café</a><a href="/s?q=café">x</a>`, "latin1")); });
+    const out = await run({ url: u("site.test/page") });
+    // A browser would send the query in Latin-1, so this one is left alone.
+    expect(out).toMatchObject({ ok_count: 1, broken_count: 0, not_checked_links: [{ reason: "unsupported_address" }] });
+    expect(log.some(r => r.path.startsWith("/s"))).toBe(false);
+  });
+
+  it("an address with a character lost in decoding is not requested, in the path or the query", async () => {
+    on(OK, answer(200));
+    on("site.test/page", (_req, res) => { res.writeHead(200, { "content-type": "text/html" }); res.end(Buffer.from(`<a href="${u(OK)}">ok</a><a href="/café">a</a><a href="/s?q=é">b</a>`, "latin1")); });
+    expect(await run({ url: u("site.test/page") })).toMatchObject({ ok_count: 1, broken_count: 0, not_checked_reasons: [{ reason: "unsupported_address", count: 2 }] });
+    expect(log.map(r => r.path)).toEqual(["/robots.txt", "/page", "/robots.txt", "/fine"]);
+  });
+
+  it("a mail address that Cloudflare hides is ignored, like mailto", async () => {
+    on("site.test/a", answer(200));
+    expect(await check(["/a", "/cdn-cgi/l/email-protection#a1b2c3", "/cdn-cgi/l/email-protection", u("other.test/cdn-cgi/l/email-protection#d4")])).toMatchObject({ link_count: 1, ok_count: 1, ignored_link_count: 3 });
+  });
+
+  it("an address ending in a no-break space is asked as written, as a browser does", async () => {
+    on("site.test/x%C2%A0", answer(200));
+    expect(await check([" /x\u00a0 "])).toMatchObject({ ok_count: 1, broken_count: 0 });
+  });
+
+  it("scripts and data in an address are ignored, also with braces in them or when long", async () => {
+    on("site.test/a", answer(200));
+    expect(await check(["/a", "javascript:void({})", " java\nscript:if(x){y()}", `data:text/plain,${"a".repeat(9000)}`])).toMatchObject({ link_count: 1, ignored_link_count: 3 });
+  });
+
+  it("a long path in another script is asked; an impossibly long host name is not even converted", async () => {
+    const thai = encodeURI("ก".repeat(120));
+    on(`site.test/${thai}`, answer(200));
+    const start = performance.now();
+    const hosts = Array.from({ length: 3000 }, (_, n) => `//${String.fromCharCode(...Array.from({ length: 1200 }, (_x, c) => 0x4e00 + ((c + n) % 5000)))}/`);
+    const out = await check([`/${thai}`, ...hosts]);
+    expect(performance.now() - start).toBeLessThan(3000);
+    expect(out).toMatchObject({ ok_count: 1, broken_count: 0, not_checked_count: 3000 });
+  });
+
+  it("relative links are not checked when the page's <base> is a template", async () => {
+    on(OK, answer(200));
+    on("site.test/page", html(`<base href="/{{lang}}/"><a href="${u(OK)}">a</a><a href="x">b</a>`));
+    expect(await run({ url: u("site.test/page") })).toMatchObject({ ok_count: 1, broken_count: 0, not_checked_links: [{ url: "x", reason: "unsupported_address" }] });
+  });
+
   it("a loop that a cookie would end, a long chain, and a redirect into an app", async () => {
     on("cookie.test/x", to("/x", { "set-cookie": "seen=1" }));
     for (let n = 0; n < 9; n++) on(`chain.test/${n}`, to(`/${n + 1}`));
@@ -263,6 +349,28 @@ describe("a working link is never called broken", () => {
     const out = await check([u(OK), "/item/{{id}}", "https://{host}/x", "http://user:secret@site.test/x", `/${"a".repeat(5000)}`]);
     expect(out.not_checked_reasons).toMatchObject([{ reason: "unsupported_address", count: 4 }]);
     expect(JSON.stringify(out)).not.toContain("secret");
+  });
+
+  it("a login in an address that cannot be opened is not repeated either", async () => {
+    on(OK, answer(200));
+    const out = await check([u(OK), "http://user:secret@site.test:99999/x", "http://user:sec/ret@site.test/x", "//user:secret@exa mple.test/@name", "https://exa mple.test/@name"]);
+    expect(out.broken_links.map(l => l.url)).toEqual(["http://site.test:99999/x", "http://site.test/x", "//exa mple.test/@name", "https://exa mple.test/@name"]);
+    expect(JSON.stringify(out)).not.toMatch(/sec\/?ret/);
+  });
+
+  it("one early refusal does not stop the site the page itself came from", async () => {
+    on("site.test*", (_req, res) => { setTimeout(() => { res.writeHead(200); res.end(); }, 20); });
+    on("site.test/robots.txt", answer(404)); on("site.test/members", answer(403));
+    const out = await check(["/members", ...Array.from({ length: 20 }, (_, n) => `/p${n}`)]);
+    expect(out).toMatchObject({ ok_count: 20, not_checked_count: 1, not_checked_links: [{ url: u("site.test/members"), status_code: 403 }] });
+  });
+
+  it("gives no status for a link that was never requested", async () => {
+    on("wall.test*", answer(403)); on("wall.test/robots.txt", answer(404)); on(OK, answer(200));
+    const out = await check([u(OK), ...Array.from({ length: 12 }, (_, n) => u(`wall.test/${n}`))]);
+    const asked = log.filter(r => r.host === "wall.test").map(r => r.path);
+    expect(out.not_checked_links).toHaveLength(12);
+    for (const l of out.not_checked_links) expect(l.status_code, l.url).toBe(asked.includes(new URL(l.url).pathname) ? 403 : null);
   });
 
   it("one members-only page does not stop the rest of a site that answers; repeated refusals do", async () => {
@@ -293,12 +401,41 @@ describe("limits", () => {
     expect(victim.reduce((n, [, most]) => Math.max(n, most), 0)).toBeLessThanOrEqual(SITE_CONCURRENCY);
   });
 
+  it.each([
+    ["fails, so that it is read twice", answer(503)],
+    ["can be read", answer(200, { "content-type": "text/plain" }, "User-agent: *\nAllow: /")],
+    ["redirects on and on", (req: IncomingMessage, res: ServerResponse) => to(`${req.url}x`)(req, res)],
+  ])("the robots.txt of many hosts sent to one site is inside that site's limit when it %s", async (_name, victim) => {
+    on("victim.test*", victim); on(OK, answer(200));
+    // Every link redirects on over new hosts, each with a robots.txt of its own.
+    for (let n = 0; n < 200; n++) {
+      on(`w${n}.site.test/robots.txt`, to(u("victim.test/big")));
+      on(`w${n}.site.test/x`, n % 5 === 4 ? answer(200) : to(u(`w${n + 1}.site.test/x`)));
+    }
+    const out = await check([u(OK), ...Array.from({ length: 40 }, (_, n) => u(`w${n * 5}.site.test/x`))]);
+    expect(sentTo("victim.test")).toBeGreaterThan(10);
+    expect(sentTo("victim.test")).toBeLessThanOrEqual(OTHER_SITE_REQUEST_LIMIT);
+    expect(mostInFlight.get("victim.test")).toBeLessThanOrEqual(SITE_CONCURRENCY);
+    expect(out.broken_count).toBe(0);
+    expect(log.length).toBeLessThanOrEqual(CALL_REQUEST_LIMIT + 2); // and the page itself with its robots.txt
+  });
+
+  it("a robots.txt that was not read because of a limit does not count as the site's failure", async () => {
+    for (let n = 0; n < 60; n++) on(`h${n}.site.test/robots.txt`, to(u("victim.test/big")));
+    on("victim.test/big", answer(200)); on("h59.site.test/x", answer(200)); on(OK, answer(200));
+    const out = await check([u(OK), ...Array.from({ length: 60 }, (_, n) => u(`h${n}.site.test/x`))]);
+    expect(out.not_checked_reasons).toMatchObject([{ reason: "link_limit" }]);
+    __resetSiteLimitsForTests();
+    expect(await check([u("h59.site.test/x")])).toMatchObject({ ok_count: 1 });
+  });
+
   it("a redirector on the caller's own site does not get around the other site's limit", async () => {
     for (let n = 0; n < 60; n++) on(`site.test/r${n}`, to(u(`victim.test/${n}`)));
     on("victim.test*", answer(200)); on("victim.test/robots.txt", answer(404));
     const out = await check(Array.from({ length: 60 }, (_, n) => `/r${n}`));
-    expect(log.filter(r => r.host === "victim.test" && r.path !== "/robots.txt")).toHaveLength(OTHER_SITE_REQUEST_LIMIT);
-    expect(out).toMatchObject({ ok_count: 40, not_checked_count: 20, broken_count: 0 });
+    expect(sentTo("victim.test")).toBe(OTHER_SITE_REQUEST_LIMIT);
+    // One of them is robots.txt.
+    expect(out).toMatchObject({ ok_count: 39, not_checked_count: 21, broken_count: 0 });
   });
 
   it("checks at most 100 links and never sends more than the call's limit", async () => {
@@ -306,7 +443,7 @@ describe("limits", () => {
     const out = await check(links); // every one is a 404: a HEAD and a GET each
     expect(out).toMatchObject({ link_count: 144, broken_count: 100, not_checked_count: 44 });
     expect(out.not_checked_links).toHaveLength(44);
-    expect(log.filter(r => r.path !== "/robots.txt").length).toBeLessThanOrEqual(CALL_REQUEST_LIMIT);
+    expect(log.length).toBeLessThanOrEqual(CALL_REQUEST_LIMIT);
   });
 
   it("one site gets a bounded number of requests a minute over all calls", async () => {

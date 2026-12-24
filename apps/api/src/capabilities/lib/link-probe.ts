@@ -8,21 +8,25 @@
  * rate, answers with a server error or does not answer has not told us that
  * the link is broken, so the link is "not checked", with the reason.
  *
- * Limits on what one caller can make Strale send:
+ * Limits on what one caller can make Strale send for a page's links:
  *   - per call: `CALL_REQUEST_LIMIT` requests, `OWN_SITE_REQUEST_LIMIT` of
  *     them to the page's own site and `OTHER_SITE_REQUEST_LIMIT` to any other;
  *   - across all calls in this process: `SITE_CONCURRENCY` requests at a time
  *     and `SITE_REQUESTS_PER_MINUTE` a minute to one site.
- * A site is the registrable domain, so a page linking to a hundred subdomains
- * of one victim meets the same limits. Each redirect hop counts against the
- * site it goes to, so a caller's own redirector does not get around them.
- * robots.txt is read at most once an hour per host (twice when it fails), by
- * lib/robots-txt.ts, on top of these.
+ * Every request counts, those for robots.txt included, and each redirect hop
+ * counts against the site it goes to. So a caller who points links, or the
+ * robots.txt of many hosts, at a victim does not get around the limits. A site
+ * is the registrable domain, so neither do a hundred subdomains of one victim.
+ * What robots.txt says is kept for an hour (lib/robots-txt.ts).
  */
+import { Resolver } from "node:dns/promises";
 import { getDomain } from "tldts";
-import { discardBody, safeFetch } from "../../lib/safe-fetch.js";
+import { readRobotsTxt } from "../../lib/resource-limits.js";
+import { assertRobotsAllowed, type RobotsSource } from "../../lib/robots-txt.js";
+import { discardBody, redirectLocation, safeFetch } from "../../lib/safe-fetch.js";
 import { isBlockStatus, SiteAccessRefusedError } from "../../lib/site-access.js";
 import { TOS_REFUSAL_MARKER } from "../../lib/tos-blocklist.js";
+import { isDnsNegative } from "../../lib/upstream-result.js";
 import { UrlValidationError } from "../../lib/url-validator.js";
 
 export type BrokenCause = "not_found" | "gone" | "host_not_found" | "redirect_loop" | "invalid_address";
@@ -41,12 +45,14 @@ export interface LinkVerdict {
   redirectCount: number;
 }
 
-export const CALL_REQUEST_LIMIT = 300;
+/** A link needs 1 to 9 requests: robots.txt and the page, each on up to three hosts it redirects through. */
+export const CALL_REQUEST_LIMIT = 600;
 export const OWN_SITE_REQUEST_LIMIT = 180;
 export const OTHER_SITE_REQUEST_LIMIT = 40;
 export const SITE_CONCURRENCY = 3;
 export const SITE_REQUESTS_PER_MINUTE = 240;
 const MAX_REDIRECTS = 5;
+const REDIRECTS = new Set([301, 302, 303, 307, 308]);
 const REQUEST_TIMEOUT_MS = 5000;
 const RETRY_DELAY_MS = 300;
 /** Longest path and query robots.txt rules are matched against (lib/robots-txt.ts). */
@@ -98,6 +104,30 @@ function leave(slot: SiteSlot): void {
   if (next) next(); else slot.active--;
 }
 
+/**
+ * Whether a name that the connection could not look up has an IPv6 address:
+ * this server may have no IPv6, and then such a host looks non-existent to it.
+ * Null when the resolver gave no answer.
+ */
+async function hasIpv6Address(hostname: string, signal: AbortSignal): Promise<boolean | null> {
+  const resolver = new Resolver({ timeout: 2000, tries: 1 });
+  const stop = () => resolver.cancel();
+  signal.addEventListener("abort", stop, { once: true });
+  try {
+    return (await resolver.resolve6(hostname)).length > 0;
+  } catch (err) {
+    // degraded-ok: without a clear no from the resolver the link is listed as not checked, never as broken.
+    return isDnsNegative(err) ? false : null;
+  } finally {
+    signal.removeEventListener("abort", stop);
+  }
+}
+
+/** A limit of this call or of the site was reached before the request was sent. */
+class Stopped extends Error {
+  constructor(readonly reason: "link_limit" | "time_limit") { super(reason); }
+}
+
 // ── One call ────────────────────────────────────────────────────────────────
 
 const notChecked = (reason: NotCheckedReason, status: number | null = null): LinkVerdict =>
@@ -122,8 +152,17 @@ export class LinkProber {
   /** Hosts that answered a link normally, so a refusal there is about one page. */
   private readonly answered = new Set<string>();
 
-  /** `signal` ends every wait and request of this call. */
-  constructor(private readonly ownSite: string, private readonly signal: AbortSignal) {}
+  private readonly ownSite: string;
+  private readonly robots: RobotsSource = {
+    fetch: (url, options) => this.fetchRobots(url, options), pending: new Map(), stopped: err => err instanceof Stopped,
+  };
+
+  /** `pageUrl` is the page that was read, so its host has answered. `signal` ends every wait and request of this call. */
+  constructor(pageUrl: string, private readonly signal: AbortSignal) {
+    const { host, hostname } = new URL(pageUrl);
+    this.ownSite = siteOf(hostname);
+    this.answered.add(host);
+  }
 
   /**
    * HEAD first, because it costs the site least. Only a 2xx answer to it is
@@ -144,7 +183,9 @@ export class LinkProber {
     }
     // Two requests must agree before a name is called non-existent.
     if (get.cause === "host_not_found") {
-      if (head.cause !== "host_not_found") return notChecked("no_answer");
+      if (head.cause !== "host_not_found" || (await hasIpv6Address(new URL(get.redirectsTo ?? url).hostname, this.signal)) !== false) {
+        return { ...notChecked("no_answer"), redirectsTo: get.redirectsTo, redirectCount: get.redirectCount };
+      }
       if (get.redirectCount === 0) this.settled.set(target.host, strip(get));
     }
     return strip(get);
@@ -162,11 +203,11 @@ export class LinkProber {
       const response = await this.request(current, method);
       if (!(response instanceof Response)) return at(response);
       const { status } = response;
-      const location = response.headers.get("location");
+      const location = redirectLocation(response);
       cookies ||= response.headers.has("set-cookie");
       await discardBody(response, "broken-link-check: only the status is used");
 
-      if ([301, 302, 303, 307, 308].includes(status) && location) {
+      if (REDIRECTS.has(status) && location) {
         if (!URL.canParse(location, current)) return at(notChecked("unclear_answer", status));
         const next = new URL(location, current);
         next.hash = "";
@@ -214,47 +255,83 @@ export class LinkProber {
     return verdict;
   }
 
-  /** One request, inside every limit. A failure comes back as the verdict it means. */
+  /** One page request, after robots.txt, inside every limit. A failure comes back as the verdict it means. */
   private async request(url: string, method: "HEAD" | "GET"): Promise<Response | Walk> {
     const { host, hostname } = new URL(url);
+    // The status belongs to another link; this one was not requested.
+    const settled = () => { const verdict = this.settled.get(host); return verdict && { ...verdict, status: null }; };
+    try {
+      const known = settled();
+      if (known) return known;
+      await assertRobotsAllowed(url, this.robots);
+      return await this.send<Response | Walk>(hostname, async () => {
+        // customer_directed_fetch: the honest user agent, robots.txt (now in
+        // the cache), the blocklist, and a stop at a challenge page.
+        const response = await safeFetch(url, {
+          method,
+          headers: { Accept: "text/html,application/xhtml+xml,*/*;q=0.8" },
+          acquisitionMethod: "customer_directed_fetch",
+          maxRedirects: 0,
+          returnOnRedirectCap: true,
+          signal: AbortSignal.any([this.signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]),
+        });
+        if (!isBlockStatus(response.status)) return response;
+        // Judged before the place is given up, so no waiting link slips past a stop.
+        await discardBody(response, "broken-link-check: only the status is used");
+        return this.judge(host, response.status);
+      }, settled);
+    } catch (err) {
+      // degraded-ok: the failure is the answer: failure() names it as the link's verdict, which the output lists and counts.
+      return this.failure(host, hostname, err);
+    }
+  }
+
+  /** robots.txt for lib/robots-txt.ts, one hop at a time, so that each hop counts against the site it goes to. */
+  private async fetchRobots(url: string, { maxRedirects, timeoutMs, ...options }: Parameters<RobotsSource["fetch"]>[1]): Promise<Response> {
+    let current = url;
+    for (let hop = 0; hop <= maxRedirects; hop++) {
+      const response = await this.send(new URL(current).hostname, async () => {
+        const signal = AbortSignal.any([this.signal, AbortSignal.timeout(timeoutMs ?? REQUEST_TIMEOUT_MS)]);
+        const answer = await safeFetch(current, { ...options, maxRedirects: 0, returnOnRedirectCap: true, signal });
+        // Read here, so that the place at the site is held until the file is in.
+        return answer.ok ? new Response(await readRobotsTxt(answer), { status: answer.status }) : answer;
+      });
+      const location = REDIRECTS.has(response.status) ? redirectLocation(response) : null;
+      if (!location) return response;
+      await discardBody(response, "broken-link-check: robots.txt redirect");
+      current = new URL(location, current).href;
+    }
+    throw new Error("robots.txt redirects too often");
+  }
+
+  /** Run one request in a free place at its site, counted, or throw Stopped. `early` is asked after the wait. */
+  private async send<T>(hostname: string, run: () => Promise<T>, early?: () => T | undefined): Promise<T> {
     const site = siteOf(hostname);
     const slot = slotFor(site);
-    if (!(await enter(slot, this.signal))) return notChecked("time_limit");
+    if (!(await enter(slot, this.signal))) throw new Stopped("time_limit");
     try {
-      // Asked after the wait: another link may have settled the host meanwhile.
-      const known = this.settled.get(host);
+      // Another link may have settled the host meanwhile.
+      const known = early?.();
       if (known) return known;
       const toSite = this.sentTo.get(site) ?? 0;
       const limit = site === this.ownSite ? OWN_SITE_REQUEST_LIMIT : OTHER_SITE_REQUEST_LIMIT;
       // Read the slot again: the minute may have turned while this call waited.
       const window = slotFor(site);
-      if (this.sent >= CALL_REQUEST_LIMIT || toSite >= limit || window.sent >= SITE_REQUESTS_PER_MINUTE) return notChecked("link_limit");
+      if (this.sent >= CALL_REQUEST_LIMIT || toSite >= limit || window.sent >= SITE_REQUESTS_PER_MINUTE) throw new Stopped("link_limit");
       this.sent++;
       this.sentTo.set(site, toSite + 1);
       window.sent++;
-      // customer_directed_fetch: the honest user agent, robots.txt before the
-      // request, the blocklist, and a stop at a challenge page.
-      const response = await safeFetch(url, {
-        method,
-        headers: { Accept: "text/html,application/xhtml+xml,*/*;q=0.8" },
-        acquisitionMethod: "customer_directed_fetch",
-        maxRedirects: 0,
-        returnOnRedirectCap: true,
-        signal: AbortSignal.any([this.signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]),
-      });
-      if (!isBlockStatus(response.status)) return response;
-      // Judged before the place is given up, so no waiting link slips past a stop.
-      await discardBody(response, "broken-link-check: only the status is used");
-      return this.judge(host, response.status);
+      return await run();
     } catch (err) {
-      // degraded-ok: the failure is the answer: failure() names it as the link's verdict, which the output lists and counts.
-      return this.failure(host, hostname, err);
+      // Our own time ran out; that must not be remembered as the site's failure.
+      throw this.signal.aborted ? new Stopped("time_limit") : err;
     } finally {
       leave(slot);
     }
   }
 
   private failure(host: string, hostname: string, err: unknown): Walk {
+    if (err instanceof Stopped) return notChecked(err.reason);
     if (this.signal.aborted) return notChecked("time_limit");
     if (err instanceof SiteAccessRefusedError) {
       const { block } = err;
@@ -262,7 +339,7 @@ export class LinkProber {
       if (block.kind === "challenge") return this.stop(host, notChecked("bot_challenge"));
       // robots.txt was tried twice already; status 0 means the host did not answer at all.
       if (block.kind === "robots_unavailable") {
-        return this.stop(host, block.status ? notChecked("robots_unavailable", block.status) : notChecked("no_answer"));
+        return this.stop(host, notChecked(block.status ? "robots_unavailable" : "no_answer"));
       }
       return notChecked("access_refused", block.status);
     }

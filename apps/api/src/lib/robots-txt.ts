@@ -36,7 +36,7 @@
 
 import { UrlValidationError } from "./url-validator.js";
 import { isCapabilityRefusal } from "./capability-refusal.js";
-import { discardBody, safeFetch } from "./safe-fetch.js";
+import { discardBody, safeFetch, type SafeFetchOptions } from "./safe-fetch.js";
 import { readRobotsTxt } from "./resource-limits.js";
 import {
   STRALE_ROBOTS_TOKEN,
@@ -208,7 +208,7 @@ function isAllowedCompiled(rules: CompiledRule[], pathAndQuery: string): boolean
 // ─── Fetching and caching ───────────────────────────────────────────────────
 
 /** What one origin's robots.txt says, as far as this module needs. */
-type RobotsVerdict =
+export type RobotsVerdict =
   | { kind: "rules"; rules: CompiledRule[] }
   | { kind: "allow_all" }
   | { kind: "transport_failed" }
@@ -231,6 +231,20 @@ const ROBOTS_MAX_REDIRECTS = 5;
 const cache = new Map<string, CacheEntry>();
 /** One request per origin at a time; concurrent callers await the same one. */
 const inFlight = new Map<string, Promise<RobotsVerdict>>();
+
+/**
+ * How robots.txt is requested, for a tool that counts and limits its own
+ * requests (capabilities/lib/link-probe.ts). `fetch` must follow redirects
+ * itself, up to `maxRedirects`. Its reads fill the shared cache, but another
+ * caller never waits on them, because they can stop at that tool's limits.
+ */
+export interface RobotsSource {
+  fetch: (url: string, options: SafeFetchOptions & { maxRedirects: number }) => Promise<Response>;
+  pending: Map<string, Promise<RobotsVerdict>>;
+  /** Whether `fetch` threw because the tool itself stopped. That says nothing about the site: it is thrown on and not cached. */
+  stopped: (err: unknown) => boolean;
+}
+const SHARED: RobotsSource = { fetch: (url, options) => safeFetch(url, options), pending: inFlight, stopped: () => false };
 
 /** Reset the cache. Test seam only (`__…ForTests` convention). */
 export function __resetRobotsCacheForTests(): void {
@@ -261,27 +275,27 @@ const ROBOTS_RETRY_DELAY_MS = 300;
  * dropped packet or a 502 blip from refusing a customer's page for five
  * minutes. It is the same request to the same URL, never a different route.
  */
-async function fetchVerdict(origin: string): Promise<RobotsVerdict> {
-  const first = await fetchVerdictOnce(origin);
+async function fetchVerdict(origin: string, source: RobotsSource): Promise<RobotsVerdict> {
+  const first = await fetchVerdictOnce(origin, source);
   if (first.kind !== "transport_failed" && first.kind !== "unreachable") return first;
   await new Promise((resolve) => setTimeout(resolve, ROBOTS_RETRY_DELAY_MS));
-  return fetchVerdictOnce(origin);
+  return fetchVerdictOnce(origin, source);
 }
 
-function loadVerdict(origin: string): Promise<RobotsVerdict> {
+function loadVerdict(origin: string, source: RobotsSource): Promise<RobotsVerdict> {
   const hit = cache.get(origin);
   if (hit && hit.expiresAt > Date.now()) return Promise.resolve(hit.verdict);
-  const pending = inFlight.get(origin);
+  const pending = source.pending.get(origin);
   if (pending) return pending;
-  const request = fetchVerdict(origin).finally(() => inFlight.delete(origin));
-  inFlight.set(origin, request);
+  const request = fetchVerdict(origin, source).finally(() => source.pending.delete(origin));
+  source.pending.set(origin, request);
   return request;
 }
 
-async function fetchVerdictOnce(origin: string): Promise<RobotsVerdict> {
+async function fetchVerdictOnce(origin: string, source: RobotsSource): Promise<RobotsVerdict> {
   let response: Response;
   try {
-    response = await safeFetch(`${origin}/robots.txt`, {
+    response = await source.fetch(`${origin}/robots.txt`, {
       headers: { "User-Agent": STRALE_USER_AGENT, Accept: "text/plain,*/*;q=0.5" },
       acquisitionMethod: "direct_api", // Internal control fetch: avoid recursive robots checks.
       maxRedirects: ROBOTS_MAX_REDIRECTS,
@@ -289,7 +303,7 @@ async function fetchVerdictOnce(origin: string): Promise<RobotsVerdict> {
     });
   } catch (err) {
     // An invalid/restricted target or explicit ToS refusal is not a robots outage.
-    if (err instanceof UrlValidationError || isCapabilityRefusal(err)) throw err;
+    if (err instanceof UrlValidationError || source.stopped(err) || isCapabilityRefusal(err)) throw err;
     // Preserve the page fetch's precise DNS diagnostic instead of masking it
     // as robots_unavailable. Node fetch wraps the socket error in cause.
     const cause = err instanceof Error ? (err.cause ?? err) : err;
@@ -328,7 +342,7 @@ async function fetchVerdictOnce(origin: string): Promise<RobotsVerdict> {
  * Call before the first byte of the page is requested, on every route.
  * A malformed URL is left for the caller's own validation to report.
  */
-export async function assertRobotsAllowed(targetUrl: string): Promise<void> {
+export async function assertRobotsAllowed(targetUrl: string, source: RobotsSource = SHARED): Promise<void> {
   let parsed: URL;
   try {
     parsed = new URL(targetUrl);
@@ -337,7 +351,7 @@ export async function assertRobotsAllowed(targetUrl: string): Promise<void> {
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return;
 
-  const verdict = await loadVerdict(parsed.origin);
+  const verdict = await loadVerdict(parsed.origin, source);
   if (verdict.kind === "allow_all") return;
   if (verdict.kind === "transport_failed") {
     throw siteAccessRefusal(targetUrl, { kind: "robots_unavailable", status: 0 });
