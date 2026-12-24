@@ -1,5 +1,5 @@
+import { setImmediate as nextTurn } from "node:timers/promises";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { createCooldown } from "./lib/upstream-cooldown.js";
 import { InputShapeError, readBoundedInt } from "../lib/capability-input.js";
 import { logWarn } from "../lib/log.js";
 import { readJsonWithLimit } from "../lib/resource-limits.js";
@@ -11,11 +11,13 @@ import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
  * uk-tender-search — notices open now on Contracts Finder, by keyword or CPV
  * code, through its keyless search API.
  *
- * The whole open list is read in one request (635 notices, 2 MB, 5 to 11
- * seconds on 2026-12-23), kept in memory for minutes and shared by every
- * caller. All matching is done here. The source's own search is not used: it
- * joins words by rules it does not publish (LED gives lead), drops IT, reads
- * "children's" and "&" its own way, and refuses callers who ask often.
+ * The whole open list is read in one request (635 notices, 2 MB, 5 to 20
+ * seconds), kept in memory and shared by every caller. While the tool is
+ * active, jobs/uk-tender-list.ts reads it again every half hour, so a call
+ * seldom has to wait for it. All matching is done here. The source's own search
+ * is not used: it joins words by rules it does not publish (LED gives lead),
+ * drops IT, reads "children's" and "&" its own way, and refuses callers who ask
+ * often.
  *
  * Coverage: Contracts Finder only. Find a Tender, where notices under the
  * Procurement Act 2023 are published, has no search in its API, only a feed by
@@ -26,10 +28,10 @@ import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
  * What is left out on purpose (terms read 2026-12-23, lib/vendor-terms.data.json):
  *   - people: the description is never returned, because buyers write contact
  *     names, phone numbers and emails into it. Neither are postcodes or
- *     suppliers. Emails and phone numbers are taken out of every text before
- *     the list is kept, and none can be searched for. A person's name in a
- *     description can still be matched: the answer then shows which notices
- *     mention it, not the text.
+ *     suppliers. Emails and phone numbers in the usual ways of writing are
+ *     taken out of every text before the list is kept, and refused as a
+ *     search. A person's name in a description can still be matched: the
+ *     answer then shows which notices mention it, not the text.
  *   - links: the terms ask for permission before users are charged to follow a
  *     link to a Contracts Finder page. The answer carries the references.
  *
@@ -50,15 +52,12 @@ export const MAX_NOTICES = 1000;
 /** Fewer open notices than this is a source with a fault, not an answer. Half of the 635 on 2026-12-23. */
 export const MIN_NOTICES = 300;
 
-/** A list older than this is read again, while callers still get the one at hand. */
-const FRESH_MS = 5 * 60_000;
 /** No answer is given from a list older than this, and it is dropped from memory. */
-const MAX_AGE_MS = 15 * 60_000;
-/** After a failed read, how long callers who have a usable list leave the source alone. */
-const REST_AFTER_FAILURE_MS = 60_000;
-
+const MAX_AGE_MS = 60 * 60_000;
+/** After a failed read the source is left alone this long, by every caller and the job. */
+const REST_AFTER_FAILURE_S = 60;
 /** Contracts Finder refuses with a 403 when asked too often, and asks for five minutes without requests. */
-const RATE_LIMIT_WAIT_S = 300;
+const REST_AFTER_REFUSAL_S = 300;
 
 export const ATTRIBUTION =
   "Contains public sector information licensed under the Open Government Licence v3.0. Source: Contracts Finder. " +
@@ -68,11 +67,6 @@ export const COVERAGE_NOTE =
   "Covers notices open on Contracts Finder only. Find a Tender is not searched, and most UK notices under the Procurement " +
   "Act 2023 are published there, so nothing found here does not mean there is no tender. Read the full notice on " +
   "Contracts Finder, by its reference or title, before you act on it.";
-
-const cooldown = createCooldown(LABEL);
-
-/** Tests only: forget a rate-limit pause. */
-export const resetCooldownForTests = cooldown.reset;
 
 // ─── Input ───────────────────────────────────────────────────────────────────
 
@@ -416,6 +410,7 @@ function matchNotice(notice: Words, q: TenderQuery, same: ReturnType<typeof reme
 const ENTITIES: Record<string, string> = {
   amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", pound: "£", euro: "€",
   ndash: "–", mdash: "—", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", hellip: "…", bull: "•",
+  commat: "@", period: ".", lowbar: "_", plus: "+", hyphen: "-", dash: "-", lpar: "(", rpar: ")", sol: "/", comma: ",", colon: ":",
 };
 
 function decodeOnce(s: string): string {
@@ -434,16 +429,25 @@ export function plainText(raw: unknown): string {
 /** Longer than any field read on 2026-12-23 (3,300 characters), and short enough for the patterns below. */
 const MAX_TEXT = 20_000;
 
+/** The value of a decimal digit of any script. Unicode puts each set of ten at a code point ending in hex 0 or 6. */
+function digitValue(d: string): string {
+  const code = d.codePointAt(0)!;
+  const low = code % 16;
+  const fromZero = low < 6 || (low < 10 && /\p{Nd}/u.test(String.fromCodePoint(code - low)));
+  return String(fromZero ? low : low - 6);
+}
+
 /**
- * One way of writing for what looks the same: full-width letters and digits,
- * every kind of dash, space and apostrophe, and no invisible characters inside
- * a word.
+ * One way of writing for what looks the same: letters of any width, digits of
+ * any width and script, every kind of dash, space and apostrophe, and no
+ * invisible characters inside a word.
  */
 export function flatten(text: string): string {
   return text
     .slice(0, MAX_TEXT)
     .replace(/[\u2018\u2019\u201b\u02bc\u2032\u00b4`]/g, "'")
     .normalize("NFKC")
+    .replace(/(?![0-9])\p{Nd}/gu, digitValue)
     .replace(/\p{Default_Ignorable_Code_Point}/gu, "")
     .replace(/[\p{Pd}\u2212]/gu, "-")
     .slice(0, MAX_TEXT);
@@ -451,7 +455,7 @@ export function flatten(text: string): string {
 
 // Repeats are bounded, so a long run of letters cannot make these slow.
 const NAME = "[\\p{L}\\p{N}_.+'-]{1,64}";
-const DOT = "(?:\\.|\\s?[\\[({]\\s?dot\\s?[\\])}]\\s?|\\sdot\\s)";
+const DOT = "(?:\\s\\.\\s?|\\.|\\s?[\\[({]\\s?dot\\s?[\\])}]\\s?|\\sdot\\s)";
 const DOMAIN = `(?:[\\p{L}\\p{N}_-]{1,63}${DOT}){1,8}`;
 const END = "(?![\\p{L}\\p{N}_-])";
 /** "[at]" and "(a)" count as "@"; "Care @ Home" is no address. */
@@ -463,23 +467,35 @@ const REMOVED = "[contact removed]";
 /** What people put between the digits of a number: spaces, dots, dashes, slashes, brackets, commas. */
 const SEP = "[^\\p{L}\\p{N}]{0,3}";
 const digits = (from: number, to: number) => `\\d(?:${SEP}\\d){${from - 1},${to - 1}}(?!\\d)`;
+const YEAR = "(?:19|20)\\d\\d";
+const CALLING = "(?:tel|telephone|phone|mob|mobile|cell|fax|call|ring|contact)(?:\\.?\\s?(?:us\\s)?(?:on|no|number))?";
+/** Notice numbers as Find a Tender and the EU journal write them: 2023/S 000-027917 and 027917-2026. Not after a word for calling. */
+const NOTICE_NUMBER = `(?<!${CALLING}${SEP})(?:20\\d\\d/S\\s?\\d{3}[\\s-]{1,3}\\d{6}|\\d{6}-20\\d\\d)`;
+/** One of these standing on its own, as a capture, so that split() keeps it apart from the text around it. */
+const alone = (...forms: string[]) => new RegExp(`(?<![\\p{L}\\p{N}])(?<!\\d[\\s().-]{1,3})(${forms.join("|")})(?![\\p{L}\\p{N}@])`, "giu");
+const NOTICE_NUMBERS = alone(NOTICE_NUMBER);
 const PHONE_WORD = "(?:tel|telephone|phone|mob|mobile|cell|fax|call|ring|t|m|p|f|ph)";
 /** A second number or an extension after the first: "/ 960002", "or 960002", "ext 12", "x12". */
 const MORE = `(?:\\s?(?:/|,|&|\\bor\\b|\\band\\b|\\bext(?:ension)?\\b\\.?|\\bx)\\s?\\d{2,6}(?!${SEP}\\d))*`;
 const PHONES: RegExp[] = [
   // With a country code: +44 …, (+44) …, +33 ….
   new RegExp(`\\(?\\+${SEP}${digits(8, 15)}${MORE}`, "gu"),
-  // A UK number: 0, 44 or 0044, then nine or ten digits. Written against a word for a phone, that goes too.
-  new RegExp(`(?<![\\p{L}\\p{N}])(?<!\\d[/.-])${PHONE_WORD}?\\(?(?:(?:00)?44${SEP}(?:0${SEP})?|0${SEP})${digits(9, 10)}${MORE}`, "giu"),
+  // A UK number: 0, 44 or 0044, then nine or ten digits, also when written against a word for a phone. The word stands in
+  // the lookbehind because the pattern takes twelve times as long to compile, 0.1 s, with it in front.
+  new RegExp(`(?<=(?<![\\p{L}\\p{N}])(?<!\\d[/.-])${PHONE_WORD}?)\\(?(?:(?:00)?44${SEP}(?:0${SEP})?|0${SEP})${digits(9, 10)}${MORE}`, "giu"),
   // A mobile number without its 0.
   new RegExp(`(?<![\\p{L}\\p{N}_+])(?<!\\d[/.-])7\\d{3}[\\s-]?\\d{3}[\\s-]?\\d{3}(?!\\w)`, "gu"),
   // A mobile number written against anything.
   /(?<!\d)(?:(?:00)?44|0)7\d{9}(?!\d)/gu,
   // Shorter, after a word for calling: "Call 7946 0958", "tel 960001", "Phone 0800 1111". Not "Call 2026-2030".
-  new RegExp(`(?<=(?<![\\p{L}\\p{N}])(?:tel|telephone|phone|mob|mobile|cell|fax|call|ring|contact)(?:\\s(?:us\\s)?(?:on|no|number))?${SEP})(?!(?:19|20)\\d\\d(?!\\d))${digits(6, 11)}${MORE}`, "giu"),
+  new RegExp(`(?<=(?<![\\p{L}\\p{N}])${CALLING}${SEP})(?!${YEAR}(?!\\d))${digits(6, 11)}${MORE}`, "giu"),
 ];
-/** A day or a day and a time, which can hold as many digits as a phone number: "01/02/2026 12:00". */
-const DATE = /(?<!\d)(?:\d{1,2}([/.-])\d{1,2}\1(?:\d{4}|\d{2})|\d{4}-\d{2}-\d{2})(?!\d)/;
+/** A day or a day and a time, which can hold as many digits as a phone number: "01/02/2026 12:00". Not the middle of "020-79-46-09-58". */
+const DATE = /(?<!\d[/.-]?)(?:\d{1,2}([/.-])\d{1,2}\1(?:\d{4}|\d{2})|\d{4}-\d{2}-\d{2})(?![/.-]?\d)/;
+
+/** Change the text around the numbers that `known` finds, and leave those as they are. */
+const betweenKnown = (text: string, known: RegExp, change: (text: string) => string) =>
+  text.split(known).map((piece, i) => (i % 2 === 0 ? change(piece) : piece)).join("");
 
 /** Blank an email address or phone number a buyer typed into a field that is returned. Other text comes back as it was. */
 export function withoutContacts(text: string): string {
@@ -487,7 +503,7 @@ export function withoutContacts(text: string): string {
   let out = flat.replace(EMAIL, REMOVED).replace(EMAIL_IN_WORDS, REMOVED);
   // Twice, for two numbers written as "020 7946 0958/020 7946 0959".
   for (const pattern of [...PHONES, ...PHONES]) {
-    out = out.replace(pattern, (hit) => (!hit.includes("+") && DATE.test(hit) ? hit : REMOVED));
+    out = betweenKnown(out, NOTICE_NUMBERS, (text) => text.replace(pattern, (hit) => (!hit.includes("+") && DATE.test(hit) ? hit : REMOVED)));
   }
   return out === flat ? text.slice(0, MAX_TEXT) : out;
 }
@@ -499,13 +515,43 @@ function referenceOf(item: Record<string, unknown>): string | null {
 }
 
 const LONG_NUMBER = new RegExp(digits(8, 30), "gu");
+const DAY = "(?:0?[1-9]|[12]\\d|3[01])";
+const MONTH = "(?:0?[1-9]|1[0-2])";
+const BETWEEN = "[^\\p{L}\\p{N}]{1,3}";
+const DAY_WRITTEN = `(?:${DAY}(?:/${MONTH}/|\\.${MONTH}\\.)(?:${YEAR}|\\d\\d)|${DAY}-${MONTH}-${YEAR}|${YEAR}-\\d\\d-\\d\\d)`;
+/** Numbers that are plainly no phone number, so they stay searchable in a description. */
+const KNOWN_NUMBERS = alone(
+  NOTICE_NUMBER,
+  // Dates and times: 01/04/2027, 1.4.27, 2027-04-01, 01/04/2027 - 31/03/2030, 09:00.
+  `${DAY_WRITTEN}(?:${BETWEEN}${DAY_WRITTEN})?`,
+  "\\d{1,2}:\\d\\d(?::\\d\\d)?",
+  // Years: 2027-2032, 2024/2025.
+  `${YEAR}(?:${BETWEEN}${YEAR}){1,5}`,
+  // Regulations and standards: 2015/102, 1090-2:2018.
+  `(?<!${CALLING}${SEP})${YEAR}/\\d{2,4}`,
+  `\\d{4,5}-\\d{1,2}:${YEAR}`,
+  // Amounts: 12,000,000 and 990,000.00.
+  "\\d{1,3}(?:,\\d{3})+(?:\\.\\d\\d)?",
+  // A CPV code with its check digit.
+  "\\d{8}-\\d",
+  // References as notices on Contracts Finder carry them: BIP916280981, ABC001-DN123456-12345678, tender_123456/1234567,
+  // 20260102030405-123456 and the long ids of computers.
+  "\\p{L}{2,20}\\d{8,13}",
+  "\\p{L}{2,20}\\d{0,4}-\\p{L}{2}\\d{6}-\\d{8}",
+  "tender_\\d{6}/\\d{6,7}",
+  "20\\d{12}-\\d{4,6}",
+  "[\\da-f]{8}(?:-[\\da-f]{4}){3}-[\\da-f]{12}",
+);
+/** Blank any other run of eight or more digits. */
+const withoutLongNumbers = (text: string) => betweenKnown(text, KNOWN_NUMBERS, (piece) => piece.replace(LONG_NUMBER, ` ${GAP} `));
 
 /**
  * The text a search is matched against. The reference, title and buyer are
  * searched as they are returned. The description is never shown, so it is
  * cleaned harder: anything around an @ goes, and any run of eight or more
- * digits, dates included, because it is better to miss one than to match a
- * person's number.
+ * digits that is not a notice number, a date, an amount or a reference,
+ * because it can be a person's number. An answer to a search for such a number
+ * says so.
  */
 export function searchableText(item: Record<string, unknown>): Texts {
   const clean = (v: unknown) => flatten(withoutContacts(plainText(v)).replaceAll(REMOVED, ` ${GAP} `));
@@ -513,9 +559,7 @@ export function searchableText(item: Record<string, unknown>): Texts {
     reference: referenceOf(item) ?? "",
     title: clean(item.title),
     buyer: clean(item.organisationName),
-    description: clean(item.description)
-      .replace(/[^\s<>"]{1,200}(?:@|%40)[^\s<>"]{1,200}/g, ` ${GAP} `)
-      .replace(LONG_NUMBER, ` ${GAP} `),
+    description: withoutLongNumbers(clean(item.description).replace(/[^\s<>"]{1,200}(?:@|%40)[^\s<>"]{1,200}/g, ` ${GAP} `)),
   };
 }
 
@@ -652,6 +696,15 @@ function unexpected(what: string): UpstreamUnavailableError {
   });
 }
 
+/** Hand the thread back every 20 ms, so that a whole list does not hold up other calls. */
+function pacer(): () => Promise<void> | undefined {
+  let since = performance.now();
+  return () => {
+    if (performance.now() - since < 20) return undefined;
+    return nextTurn().then(() => { since = performance.now(); });
+  };
+}
+
 interface OpenList {
   notices: ReadNotice[];
   readAt: number;
@@ -661,57 +714,91 @@ interface OpenList {
 let kept: OpenList | null = null;
 let reading: Promise<OpenList> | null = null;
 let restUntil = 0;
+/** The last read's failure, until one caller has been given it. */
+let failed: Error | null = null;
 
-/** Tests only: forget the list. */
+/** Tests only: forget the list, and a pause. */
 export function resetListForTests(): void {
   kept = null;
   reading = null;
   restUntil = 0;
+  failed = null;
 }
 /** Tests only: whether a list is in memory. */
 export const holdsListForTests = () => kept !== null;
 
 /** Read the list, or join the read under way: never two at a time. */
-function refresh(): Promise<OpenList> {
+function readList(): Promise<OpenList> {
   if (reading) return reading;
+  failed = null;
   const read = readOpenList()
     .then(
       (list) => {
         kept = list;
+        failed = null;
         setTimeout(() => { if (kept === list) kept = null; }, list.readAt + MAX_AGE_MS - Date.now()).unref();
         return list;
       },
       (err: unknown) => {
-        restUntil = Date.now() + REST_AFTER_FAILURE_MS;
-        throw err;
+        failed = toFailure(err);
+        restUntil = Date.now() + ((failed as { code?: unknown }).code === "rate_limited" ? REST_AFTER_REFUSAL_S : REST_AFTER_FAILURE_S) * 1000;
+        throw failed;
       },
     )
     .finally(() => { if (reading === read) reading = null; });
-  // Handled here as well: callers may have stopped waiting for it, or never waited.
+  // Handled here as well: callers may have stopped waiting for it.
   read.catch((err: unknown) => logWarn("uk-tender-search.read-failed", "The Contracts Finder open list could not be read", { error: String(err) }));
   reading = read;
   return read;
 }
 
-/** The open list, at most MAX_AGE_MS old, or an unbilled failure. */
+/** Never retried within the call: the source is left alone for a minute first, and the call has a time limit. */
+function toFailure(err: unknown): Error {
+  const e = fetchUnavailable(LABEL, err);
+  if (!(e instanceof UpstreamUnavailableError)) return e;
+  return new UpstreamUnavailableError(LABEL, e.message.replace(`Upstream unavailable: ${LABEL}: `, ""), { code: e.code, retryable: false, cause: e });
+}
+
+/**
+ * What a caller without a list gets. A failed read is handed to one caller, so
+ * it counts against the tool once. Every other caller only came at a bad
+ * moment, and that is no fault of the source or the tool: `ownBudget` keeps it
+ * out of the breaker (lib/execution-outcome.ts).
+ */
+function noList(why: string, code: string, waitSeconds: number): Error {
+  const err = failed ?? new UpstreamUnavailableError(LABEL, `${why} Try again in ${waitSeconds} seconds.`, { code, retryable: false, ownBudget: true });
+  failed = null;
+  return err;
+}
+
+const restSeconds = () => Math.ceil((restUntil - Date.now()) / 1000);
+
+/** The open list, at most MAX_AGE_MS old, or an unbilled failure within CALLER_WAIT_MS. */
 async function openList(): Promise<OpenList> {
-  const now = Date.now();
-  if (kept && now - kept.readAt < MAX_AGE_MS) {
-    if (now - kept.readAt >= FRESH_MS && now >= restUntil) void refresh();
-    return kept;
+  if (kept && Date.now() - kept.readAt < MAX_AGE_MS) return kept;
+  if (reading || restSeconds() <= 0) {
+    let timer: NodeJS.Timeout | undefined;
+    const waited = new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), CALLER_WAIT_MS); });
+    const read = readList().catch(() => {
+      // degraded-ok: readList logged it and kept it in `failed`; noList below throws it, to one caller.
+      return null;
+    });
+    const list = await Promise.race([read, waited]).finally(() => clearTimeout(timer));
+    if (list) return list;
+    if (reading) throw noList("its list of open notices is still being read.", "list_being_read", 10);
   }
-  let timer: NodeJS.Timeout | undefined;
-  const tooSlow = new Promise<never>((_, reject) => {
-    timer = setTimeout(
-      () => reject(new UpstreamUnavailableError(LABEL, "its list of open notices is still being read. Retry in 10 seconds.", { code: "list_being_read", retryable: false })),
-      CALLER_WAIT_MS,
-    );
-  });
-  try {
-    return await Promise.race([refresh(), tooSlow]);
-  } finally {
-    clearTimeout(timer);
-  }
+  throw noList("its list of open notices could not be read just now, so this call did not ask for it.", "source_resting", restSeconds());
+}
+
+/**
+ * For jobs/uk-tender-list.ts: read the list again when it is `ageMs` old.
+ * "resting" when a read failed moments ago; a failed read throws.
+ */
+export async function readListWhenOlderThan(ageMs: number): Promise<"read" | "recent" | "resting"> {
+  if (kept && Date.now() - kept.readAt < ageMs) return "recent";
+  if (!reading && restSeconds() > 0) return "resting";
+  await readList();
+  return "read";
 }
 
 /** Fields every notice carries, null when not stated. A renamed one would sell nulls as "not stated". */
@@ -721,7 +808,6 @@ const EXPECTED_FIELDS = [
 ] as const;
 
 async function readOpenList(): Promise<OpenList> {
-  cooldown.assertOpen();
   const readAt = Date.now();
   let reply: { hitCount?: unknown; noticeList?: unknown };
   try {
@@ -738,7 +824,8 @@ async function readOpenList(): Promise<OpenList> {
     });
     if (res.status === 403 || res.status === 429) {
       await discardBody(res, "uk-tender-search: Contracts Finder rate limit");
-      throw cooldown.start(RATE_LIMIT_WAIT_S);
+      // Without its status: the breaker reads a 403 as a login failure and closes the tool for half an hour (lib/trust-helpers.ts).
+      throw new UpstreamUnavailableError(LABEL, `rate-limited: it refused the request for now. Try again in ${REST_AFTER_REFUSAL_S} seconds.`, { code: "rate_limited" });
     }
     if (!res.ok) {
       await discardBody(res, "uk-tender-search: Contracts Finder error status");
@@ -749,14 +836,15 @@ async function readOpenList(): Promise<OpenList> {
     if (err instanceof SyntaxError) throw unexpected("not JSON");
     throw fetchUnavailable(LABEL, err);
   }
-  return { notices: readNotices(reply), readAt };
+  return { notices: await readNotices(reply), readAt };
 }
 
 /** The notices of a whole list. Anything less than the whole list, or another shape, throws. */
-function readNotices({ hitCount, noticeList }: { hitCount?: unknown; noticeList?: unknown }): ReadNotice[] {
+async function readNotices({ hitCount, noticeList }: { hitCount?: unknown; noticeList?: unknown }): Promise<ReadNotice[]> {
   if (typeof hitCount !== "number" || !Array.isArray(noticeList)) throw unexpected("no notice list");
   if (hitCount > MAX_NOTICES) {
-    throw new UpstreamUnavailableError(LABEL, `it has ${hitCount} open notices and gives ${MAX_NOTICES} at most, so the list would be incomplete.`, {
+    // The count is not in the message: the breaker would read 1,404 as a status code.
+    throw new UpstreamUnavailableError(LABEL, "it has more open notices than it gives in one reply, so the list would be incomplete.", {
       code: "list_capped",
       retryable: false,
     });
@@ -774,7 +862,12 @@ function readNotices({ hitCount, noticeList }: { hitCount?: unknown; noticeList?
   const open = items.filter((i) => i.noticeStatus === "Open");
   if (open.length < MIN_NOTICES) throw unexpected(`only ${open.length} open notices, far fewer than it has`);
 
-  const notices = open.map((item): ReadNotice => ({ words: splitFields(searchableText(item)), fields: toFields(item, noticeTypeOf(item.noticeType)!) }));
+  const notices: ReadNotice[] = [];
+  const pause = pacer();
+  for (const item of open) {
+    notices.push({ words: splitFields(searchableText(item)), fields: toFields(item, noticeTypeOf(item.noticeType)!) });
+    await pause();
+  }
   // The field is there, but no notice has anything in it that can be read.
   const empty = (
     [
@@ -827,6 +920,10 @@ const listed = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).jo
 const WORD_FORMS =
   "Words are matched by rule: as typed, plurals, and forms in -ing and -ed. Other forms are not found, so try them too, such as cleaning as well as cleaner, or car park as well as carpark";
 
+const LONG_NUMBERS_NOTE =
+  "Numbers of eight or more digits in descriptions are not searched, because they can be phone numbers; notice numbers, dates, " +
+  "amounts and common forms of references are. A notice that gives the number only in its description may be missing here.";
+
 type Unstated = "value_not_stated" | "region_not_stated" | "deadline_not_stated";
 type LeftOut = Record<Unstated | "deadline_passed" | "only_some_words", number>;
 
@@ -870,7 +967,9 @@ registerCapability("uk-tender-search", async (input: CapabilityInput) => {
   const byType: Record<NoticeType, number> = { tender: 0, early_engagement: 0, future_opportunity: 0 };
   const matches: Notice[] = [];
   let withoutFilters = 0;
+  const pause = pacer();
   for (const { words, fields } of list.notices) {
+    await pause();
     const cpv = cpvMatch(fields.cpv_codes, q.cpvCode);
     if (cpv === false && q.terms.length === 0) continue;
     const matched = matchNotice(words, q, same);
@@ -913,6 +1012,7 @@ registerCapability("uk-tender-search", async (input: CapabilityInput) => {
   const noWords = n === 0 && !filtered;
   // Joined parts, numbers and IT are matched only as written.
   const isWord = (t: Term) => t.parts.length === 1 && t.parts[0] !== IT && !/\d/.test(t.text);
+  const blankedInDescriptions = q.terms.some((t) => withoutLongNumbers(t.text).includes(GAP));
   const joined = q.match === "exact_phrase" ? undefined : q.terms.find((t) => t.parts.length > 1 && t.parts.every((p) => /^\p{L}+$/u.test(p)) && /^[^&]+$/.test(t.text));
 
   const summary = [
@@ -935,7 +1035,8 @@ registerCapability("uk-tender-search", async (input: CapabilityInput) => {
       : null,
     q.match !== "exact_phrase" && q.terms.some(isWord) && (noWords || otherForms > 0) ? `${WORD_FORMS}.` : null,
     noWords && joined ? `${joined.text} is matched only with its parts side by side; also try it as one word (${joined.parts.join("")}).` : null,
-    noWords && q.match === "exact_phrase" && q.terms.length > 0 ? "A phrase is matched exactly as written; all_words also finds the words apart and in other forms." : null,
+    blankedInDescriptions || (n === 0 && q.terms.some((t) => /\d(?:\D{0,3}\d){3}/.test(t.text))) ? LONG_NUMBERS_NOTE : null,
+    noWords && q.match === "exact_phrase" && q.terms.some((t) => t.parts.filter((p) => !/\d/.test(p)).length > 1) ? "A phrase is matched exactly as written; all_words also finds the words apart and in other forms." : null,
     q.terms.some((t) => t.parts.includes(IT) && !/\d/.test(t.text)) ? "IT is read as information technology and matched only where a notice writes it in capitals." : null,
     ...q.notes,
     q.ignoredWords.length > 0 ? `Common words not searched for: ${q.ignoredWords.join(", ")}.` : null,

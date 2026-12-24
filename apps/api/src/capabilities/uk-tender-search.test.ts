@@ -21,14 +21,16 @@ import {
   holdsListForTests,
   otherCurrency,
   plainText,
+  readListWhenOlderThan,
   readTerms,
-  resetCooldownForTests,
   resetListForTests,
   sameWord,
   searchableText,
   withoutContacts,
 } from "./uk-tender-search.js";
-import { outcomeFromError } from "../lib/execution-outcome.js";
+import { outcomeFromError, shouldCountAgainstCapability } from "../lib/execution-outcome.js";
+import { executeWithTransientRetry } from "../lib/retry.js";
+import { categorizeFailureReason, isRetryableFailure } from "../lib/trust-helpers.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
 type Out = Record<string, any>;
@@ -107,7 +109,7 @@ const NONE_LEFT_OUT = { value_not_stated: 0, region_not_stated: 0, deadline_not_
 const WORD_FORMS = /matched by rule: as typed, plurals, and forms in -ing and -ed.*cleaning as well as cleaner/;
 
 beforeEach(() => {
-  resetCooldownForTests();
+  resetListForTests();
   sent.length = 0;
 });
 afterEach(() => {
@@ -391,6 +393,16 @@ describe("uk-tender-search", () => {
       expect(await left({ max_value_gbp: 10_000_000 })).toEqual([["up to 8m", "from 2m"], 1]);
       expect(await left({ min_value_gbp: 10_000_000 })).toEqual([["up to 12m"], 1]);
       expect(await left({ max_value_gbp: 1_000_000 })).toEqual([[], 2]);
+    });
+
+    it("counts a value that is exactly the limit as within it, at both ends", async () => {
+      serve({ body: list(notice({ valueLow: 50_000, valueHigh: 50_000 })) });
+      const total = async (filter: Out) => (await run({ keywords: "security", ...filter })).output.total_matches;
+      expect([await total({ max_value_gbp: 50_000 }), await total({ max_value_gbp: 49_999 }), await total({ min_value_gbp: 50_000 }), await total({ min_value_gbp: 50_001 })]).toEqual([1, 0, 1, 0]);
+      serve({ body: list(notice({ valueLow: 0, valueHigh: 50_000 })) });
+      expect([await total({ max_value_gbp: 50_000 }), await total({ max_value_gbp: 49_999 })]).toEqual([1, 0]);
+      serve({ body: list(notice({ valueLow: 50_000, valueHigh: 0 })) });
+      expect([await total({ min_value_gbp: 50_000 }), await total({ min_value_gbp: 50_001 })]).toEqual([1, 0]);
     });
 
     it("takes the first and last day whole, by the clock in the UK", async () => {
@@ -684,6 +696,60 @@ describe("uk-tender-search", () => {
     expect((await run({ keywords: "works \uFFFC", match: "exact_phrase" })).output.result).toBe("found");
   });
 
+  describe("numbers in a description", () => {
+    const DESCRIPTION =
+      "Follows 2023/S 000-027917 and 098765-2026. Runs 01/04/2027 - 31/03/2030, or 2027-2032 with 2024/2025 as year one. Built to 1090-2:2018 " +
+      "under 2015/102 for \u00a312,000,000. Portal reference tender_123456/1234567. Stores 12345678901 and 960123 456.";
+    const NOTE = /^No open tender .* Numbers of eight or more digits in descriptions are not searched, because they can be phone numbers/;
+    const find = async (keywords: string, match: string, description = DESCRIPTION) => {
+      serve({ body: list(notice({ title: "Works", description })) });
+      return (await run({ keywords, match })).output;
+    };
+
+    it.each([
+      "2023/S 000-027917", "000-027917", "027917", "098765-2026", "01/04/2027", "31/03/2030", "2027-2032", "2032", "2024/2025", "2025", "1090-2:2018",
+      "2015/102", "\u00a312,000,000", "tender_123456/1234567",
+    ])("%s is found, by phrase and by word", async (keywords) => {
+      for (const match of ["exact_phrase", "all_words", "any_word"]) {
+        const output = await find(keywords, match);
+        expect([match, output.result, output.notices[0]?.matched_words[0].found_in]).toEqual([match, "found", ["description"]]);
+      }
+    });
+
+    it.each(["12345678901", "960123 456", "960123456"])("%s is not searched there, and the answer says so", async (keywords) => {
+      for (const match of ["exact_phrase", "all_words"]) {
+        const output = await find(keywords, match);
+        expect(output.result).toBe("not_found");
+        expect(output.summary).toMatch(NOTE);
+        expect(output.summary).not.toContain("A phrase is matched exactly as written");
+      }
+    });
+
+    it("says so as well when the number is found in a title, and not for words or a year that is found", async () => {
+      serve({ body: list(notice({ title: "Works 12345678901", description: PLAIN })) });
+      expect((await run({ keywords: "12345678901" })).output).toMatchObject({ result: "found", summary: expect.stringContaining("in descriptions are not searched") });
+      expect((await find("zzqxqv", "all_words")).summary).not.toContain("eight or more digits");
+      expect((await find("2032", "all_words")).summary).not.toContain("eight or more digits");
+    });
+
+    it("no part of a number that can be a phone number is matched", async () => {
+      // None of these is caught as a phone number, for want of a 0, a + or a word for calling before it.
+      for (const [number, part] of [["1632 960 123", "1632"], ["1632-960123", "960123"], ["20 7946 0958", "7946"], ["12345678", "12345678"]]) {
+        const output = await find(part, "any_word", `Office ${number} weekdays`);
+        expect([number, output.result, NOTE.test(output.summary)]).toEqual([number, "not_found", true]);
+        expect((await find("office weekdays", "all_words", `Office ${number} weekdays`)).result).toBe("found");
+      }
+    });
+  });
+
+  it("finds a ten-digit notice number that starts with 0 by title and reference", async () => {
+    serve({ body: list(notice({ title: "Works after 098765-2026", noticeIdentifier: "098765-2026", description: PLAIN })) });
+    for (const match of ["exact_phrase", "all_words"]) {
+      const { output } = await run({ keywords: "098765-2026", match });
+      expect(output.notices[0]).toMatchObject({ title: "Works after 098765-2026", reference: "098765-2026", matched_words: [{ found_in: ["reference", "title"] }] });
+    }
+  });
+
   it("[not-found] a whole list without the words is an answer that names what was not searched", async () => {
     serve({ body: list(notice()) });
     const { output } = await run({ keywords: "zzqxqv" });
@@ -707,7 +773,8 @@ describe("uk-tender-search", () => {
     ["notices in another shape", { body: list({ name: "x" }) }, "unexpected_reply"],
     ["notices that all have another status", { body: reply(FILLER.map((n) => ({ ...n, noticeStatus: "Live" }))) }, "unexpected_reply"],
     ["one notice of an unknown type", { body: list(notice(), notice({ noticeType: "Tender" })) }, "unexpected_reply"],
-    ...(["description", "noticeIdentifier", "organisationName", "cpvCodes", "regionText", "valueLow", "valueHigh", "publishedDate", "deadlineDate"] as const).map(
+    ...(["description", "noticeIdentifier", "organisationName", "cpvCodes", "regionText", "valueLow", "valueHigh", "publishedDate", "deadlineDate",
+      "start", "end", "isSuitableForSme", "isSuitableForVco"] as const).map(
       (field): [string, Parameters<typeof serve>[0], string] => [
         `${field} under another name`,
         { body: reply(FILLER.map(({ [field]: value, ...n }) => ({ ...n, [`${field}2`]: value }))) },
@@ -737,25 +804,37 @@ describe("uk-tender-search", () => {
     expect(outcomeFromError(err)).toMatchObject({ billable: false, fault: "provider" });
   });
 
-  it("[upstream-failure] a rate-limit refusal holds calls for the five minutes the source asks for", async () => {
+  it("[upstream-failure] a list too long for one reply is not taken for a status code by the breaker", async () => {
+    for (const hitCount of [1301, 1401, 1403, 1404, 1429, 1502]) {
+      serve({ body: { ...list(), hitCount } });
+      const err = (await failure({ keywords: "security" })) as Error;
+      expect(err).toMatchObject({ code: "list_capped" });
+      expect(isRetryableFailure(categorizeFailureReason(err.message))).toBe(true);
+    }
+  });
+
+  it.each([403, 429])("[upstream-failure] a rate-limit refusal (%i) holds calls for the five minutes the source asks for", async (status) => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    serve({ status: 403, body: {} });
-    const first = await failure({ keywords: "security" });
+    const later = () => search({ keywords: "security" }).then(() => null, (e: unknown) => e as Error);
+    serve({ status, body: {} });
+    const first = (await later())!;
     expect(first).toMatchObject({ code: "rate_limited", retryable: false });
     // The breaker reads a 403 in the message as a login failure.
-    expect((first as Error).message).not.toMatch(/40[13]/);
+    expect(first.message).not.toMatch(/40[13]|429/);
+    expect(first.message).toContain("Try again in 300 seconds.");
     expect(outcomeFromError(first)).toMatchObject({ billable: false, counts_against_capability: true });
 
     serve({ body: list(notice()) });
-    const held = await failure({ keywords: "security" });
-    expect(held).toMatchObject({ code: "rate_budget_spent", ownBudget: true });
+    const held = (await later())!;
+    expect(held).toMatchObject({ code: "source_resting", ownBudget: true });
     expect(outcomeFromError(held)).toMatchObject({ billable: false, counts_against_capability: false });
     vi.setSystemTime(Date.now() + 299_000);
-    await expect(run({ keywords: "security" })).rejects.toThrow(/not sent/);
+    expect((await later())!.message).toContain("Try again in 1 seconds.");
+    expect(await readListWhenOlderThan(0)).toBe("resting");
     expect(sent).toHaveLength(1);
 
     vi.setSystemTime(Date.now() + 2_000);
-    expect((await run({ keywords: "security" })).output.result).toBe("found");
+    expect((await search({ keywords: "security" })).output.result).toBe("found");
   });
 
   const bad: [string, Record<string, unknown>, RegExp][] = [
@@ -854,10 +933,19 @@ describe("uk-tender-search", () => {
       ["the country code and dots", "+44.1632.960001"],
       ["no area code", "7946 0958"],
       ["a short free number", "0800 1111"],
+      ["dashes in pairs, as a date has them", "020-79-46-09-58"],
+      ["dashes that start as a date does", "01-63-29-60-001"],
+      ["Arabic digits", "\u0660\u0667\u0667\u0660\u0660 \u0669\u0660\u0660\u0661\u0662\u0663"],
+      ["Devanagari digits", "\u0966\u0967\u096c\u0969\u0968 \u096f\u096c\u0966\u0966\u0966\u0967"],
+      ["&commat; for @", "a.sample&commat;council.gov.uk"],
+      ["&commat; escaped twice", "a.sample&amp;commat;council&amp;period;gov.uk"],
+      ["spaces around the signs of an address", "sample @ council . gov . uk"],
     ];
     it.each(contacts)("%s: blanked, never matched, refused as a search", async (_name, contact) => {
-      expect(withoutContacts(`Call ${contact} today`)).toMatch(/^Call \[contact removed\](?:\/\[contact removed\])? today$/);
-      const blanked = withoutContacts(`Call ${contact}`);
+      const typed = plainText(contact);
+      // A word or letter written against the number stays: "Tel[contact removed]".
+      expect(withoutContacts(`Call ${typed} today`)).toMatch(/^Call (?:T|Tel)?\[contact removed\](?:\/\[contact removed\])? today$/);
+      const blanked = withoutContacts(`Call ${typed}`);
       serve({
         body: list(
           notice({ title: `Lifts, call ${contact}`, organisationName: `Lifts, call ${contact}`, noticeIdentifier: `Call ${contact}`, description: `Lifts, call ${contact}` }),
@@ -868,7 +956,7 @@ describe("uk-tender-search", () => {
       for (const keywords of ["900123", "0958", "960001", "960002", "1111", "sample council"]) expect((await run({ keywords })).output.total_matches).toBe(0);
 
       sent.length = 0;
-      expect(((await failure({ keywords: `call ${contact}` })) as Error).message).toMatch(/not an email address or phone number/);
+      expect(((await failure({ keywords: `call ${typed}` })) as Error).message).toMatch(/not an email address or phone number/);
       expect(sent).toHaveLength(0);
     });
 
@@ -876,11 +964,15 @@ describe("uk-tender-search", () => {
       expect(withoutContacts("Call 020 7946 0958/020 7946 0959")).toBe("Call [contact removed]/[contact removed]");
     });
 
+    it("blanks a number after a word for calling, also when it is shaped like a notice number", () => {
+      for (const text of ["Tel. no. 960123-2026", "Phone 960123-2026", "Call us on 960123-2026"]) expect(withoutContacts(text)).toContain("[contact removed]");
+    });
+
     it("leaves other text exactly as it was", () => {
       for (const text of [
         "Works \u2013 phase 2 \u00bd", "Opens 01/02/2026 12:00", "2019/S 061-140763", "DN 700/900 pipes", "Meet at St. Mary's", "Care at Home",
         "Apply at www.example.gov.uk", "Lot 44 1234", "ref 2024/0123", "PR012345", "Framework 2026-2030",
-        "Call 2026-2030", "Open call 01/02/2026", "Call for 100000 meals", "09.30 1/2/2026", "Lots 0, 1, 2, 3, 4", "\u00a30 - \u00a3100,000,000", "tender_561623/1634516",
+        "098765-2026", "Notice 098765-2026", "2026/S 000-098765", "Call 2026-2030", "Open call 01/02/2026", "Call for 100000 meals", "09.30 1/2/2026", "Lots 0, 1, 2, 3, 4", "\u00a30 - \u00a3100,000,000", "tender_561623/1634516",
       ]) {
         expect(withoutContacts(text)).toBe(text);
       }
@@ -919,64 +1011,151 @@ describe("uk-tender-search", () => {
       expect(sent).toHaveLength(1);
     });
 
-    it("answers from the list for five minutes, then reads it again behind the answer", async () => {
+    it("answers from memory for sixty minutes, says when the list was read, and starts no read of its own", async () => {
       serve({ body: list(notice()) });
-      await search({ keywords: "security" });
-      await vi.advanceTimersByTimeAsync(5 * MINUTE - 1);
-      expect((await search({ keywords: "other words" })).output.list_read_at).toBe("2026-12-23T12:00:00.000Z");
+      expect(await readListWhenOlderThan(27 * MINUTE)).toBe("read");
+      for (const minutes of [1, 29, 29]) {
+        await vi.advanceTimersByTimeAsync(minutes * MINUTE);
+        const { output, provenance } = await search({ keywords: "security" });
+        expect([output.result, output.list_read_at, provenance.fetched_at]).toEqual(["found", "2026-12-23T12:00:00.000Z", "2026-12-23T12:00:00.000Z"]);
+      }
       expect(sent).toHaveLength(1);
 
-      await vi.advanceTimersByTimeAsync(1);
-      const [a, b] = await Promise.all([search({ keywords: "security" }), search({ keywords: "cyber" })]);
-      expect([a.output.list_read_at, b.output.list_read_at, b.provenance.fetched_at]).toEqual(Array(3).fill("2026-12-23T12:00:00.000Z"));
-      await vi.advanceTimersByTimeAsync(0);
+      // Read again from another place while a list is there: callers get the old one until the new one is in.
+      const answer = serveSlowly();
+      const again = readListWhenOlderThan(27 * MINUTE);
+      expect((await search({ keywords: "security" })).output.list_read_at).toBe("2026-12-23T12:00:00.000Z");
+      answer[0](list(notice()));
+      expect(await again).toBe("read");
+      expect((await search({ keywords: "security" })).output.list_read_at).toBe("2026-12-23T12:59:00.000Z");
+      expect(await readListWhenOlderThan(27 * MINUTE)).toBe("recent");
       expect(sent).toHaveLength(2);
-      expect((await search({ keywords: "security" })).output.list_read_at).toBe("2026-12-23T12:05:00.000Z");
     });
 
-    it("[upstream-failure] sells a list for at most fifteen minutes, then fails unbilled", async () => {
+    it("compares closing times when it answers, not when it read the list", async () => {
+      serve({ body: list(notice({ deadlineDate: "2026-12-23T12:30:00Z" })) });
+      expect((await search({ keywords: "security" })).output.total_matches).toBe(1);
+      await vi.advanceTimersByTimeAsync(31 * MINUTE);
+      expect((await search({ keywords: "security" })).output).toMatchObject({ total_matches: 0, left_out: { deadline_passed: 1 } });
+      expect(sent).toHaveLength(1);
+    });
+
+    it("[upstream-failure] never sells a list older than sixty minutes, and drops it from memory", async () => {
       serve({ body: list(notice()) });
       await search({ keywords: "security" });
       serve({ status: 500, body: {} });
-      await vi.advanceTimersByTimeAsync(6 * MINUTE);
+      await vi.advanceTimersByTimeAsync(30 * MINUTE);
+      await expect(readListWhenOlderThan(27 * MINUTE)).rejects.toMatchObject({ code: "HTTP 500" });
+      await vi.advanceTimersByTimeAsync(30 * MINUTE - 1);
       expect((await search({ keywords: "security" })).output.result).toBe("found");
-      await vi.advanceTimersByTimeAsync(1_000);
-      // One failed read, then the source is left alone for a minute.
-      await search({ keywords: "security" });
-      expect(sent).toHaveLength(2);
-      await vi.advanceTimersByTimeAsync(MINUTE);
-      await search({ keywords: "security" });
-      await vi.advanceTimersByTimeAsync(0);
-      expect(sent).toHaveLength(3);
-
-      vi.setSystemTime(new Date("2026-12-23T12:15:00Z"));
+      expect(holdsListForTests()).toBe(true);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(holdsListForTests()).toBe(false);
       const err = await settle(search({ keywords: "security" }));
       expect(err).toMatchObject({ code: "HTTP 500" });
       expect(outcomeFromError(err)).toMatchObject({ billable: false, fault: "provider" });
     });
 
-    it("drops the list from memory after fifteen minutes, though nobody asks", async () => {
-      serve({ body: list(notice()) });
-      await search({ keywords: "security" });
-      await vi.advanceTimersByTimeAsync(15 * MINUTE - 1);
-      expect(holdsListForTests()).toBe(true);
-      await vi.advanceTimersByTimeAsync(1);
-      expect(holdsListForTests()).toBe(false);
-    });
+    /** As a customer's call runs: the real executor inside the real retry. */
+    const asCustomer = () =>
+      settle(executeWithTransientRetry(getExecutor("uk-tender-search")!, { keywords: "security" }, { slug: "uk-tender-search", capabilityType: "stable_api" }));
 
-    it("[upstream-failure] stops waiting after thirteen seconds, unbilled, and the next call has the list", async () => {
+    it("[upstream-failure] four callers whose wait runs out are unbilled and never counted against the tool", async () => {
       const answer = serveSlowly();
-      const slow = settle(search({ keywords: "security" }));
-      await vi.advanceTimersByTimeAsync(13_000);
-      const err = await slow;
-      expect(err).toMatchObject({ code: "list_being_read", retryable: false });
-      expect((err as Error).message).toContain("Retry in 10 seconds");
-      expect(outcomeFromError(err)).toMatchObject({ billable: false, fault: "provider" });
-      await vi.advanceTimersByTimeAsync(5_000);
+      const started = Date.now();
+      const took: number[] = [];
+      const calls = Promise.all(Array.from({ length: 4 }, () => asCustomer().then((r) => { took.push(Date.now() - started); return r as Error; })));
+      await vi.advanceTimersByTimeAsync(20_000);
+      const errors = await calls;
+      expect(took).toEqual([13_000, 13_000, 13_000, 13_000]);
+      for (const err of errors) {
+        expect(err).toMatchObject({ code: "list_being_read", retryable: false });
+        expect(err.message).toContain("Try again in 10 seconds.");
+        expect(outcomeFromError(err)).toMatchObject({ billable: false });
+        expect(shouldCountAgainstCapability(err)).toBe(false);
+      }
       answer[0](list(notice()));
       await vi.advanceTimersByTimeAsync(0);
-      const { output } = await search({ keywords: "security" });
+      const { output } = (await asCustomer()) as { output: Out };
       expect([output.result, output.list_read_at, sent.length]).toEqual(["found", "2026-12-23T12:00:00.000Z", 1]);
+    });
+
+    it("[upstream-failure] a read that fails counts once, however many callers joined it", async () => {
+      vi.stubGlobal("fetch", async () => {
+        sent.push({ url: "", criteria: {}, size: 0, init: {} });
+        await new Promise((done) => setTimeout(done, 6_000));
+        return new Response("{}", { status: 500 });
+      });
+      const calls = Promise.all(Array.from({ length: 4 }, asCustomer));
+      await vi.advanceTimersByTimeAsync(20_000);
+      const errors = (await calls) as Error[];
+      expect(errors.map((e) => shouldCountAgainstCapability(e)).filter(Boolean)).toHaveLength(1);
+      expect(errors.map((e) => (e as { code?: string }).code).sort()).toEqual(["HTTP 500", "source_resting", "source_resting", "source_resting"]);
+      for (const err of errors) expect(outcomeFromError(err)).toMatchObject({ billable: false });
+      expect(sent).toHaveLength(1);
+    });
+
+    it("[upstream-failure] a read that fails after its callers left is counted by the next caller, once", async () => {
+      const answer = serveSlowly();
+      const early = asCustomer();
+      await vi.advanceTimersByTimeAsync(13_000);
+      expect(shouldCountAgainstCapability(await early)).toBe(false);
+      answer[0]({ hitCount: 0 });
+      await vi.advanceTimersByTimeAsync(0);
+      const next = [await asCustomer(), await asCustomer()] as Error[];
+      expect(next.map((e) => [(e as { code?: string }).code, shouldCountAgainstCapability(e)])).toEqual([["unexpected_reply", true], ["source_resting", false]]);
+    });
+
+    it("[upstream-failure] a caller whose wait runs out during a new read is not given the failure of the last one", async () => {
+      serve({ status: 500, body: {} });
+      await expect(readListWhenOlderThan(0)).rejects.toMatchObject({ code: "HTTP 500" });
+      await vi.advanceTimersByTimeAsync(MINUTE);
+      serveSlowly();
+      const caller = asCustomer();
+      await vi.advanceTimersByTimeAsync(13_000);
+      expect(await caller).toMatchObject({ code: "list_being_read" });
+      expect(shouldCountAgainstCapability(await caller)).toBe(false);
+    });
+
+    it("reads again for a list of exactly sixty minutes, also when the timer is late", async () => {
+      serve({ body: list(notice()) });
+      await search({ keywords: "security" });
+      vi.setSystemTime(Date.now() + 60 * MINUTE);
+      expect((await search({ keywords: "security" })).output.list_read_at).toBe("2026-12-23T13:00:00.000Z");
+    });
+
+    it("[upstream-failure] asks a failing source once per call and once a minute", async () => {
+      serve({ status: 500, body: {} });
+      expect(await asCustomer()).toMatchObject({ code: "HTTP 500" });
+      expect(sent).toHaveLength(1);
+      await vi.advanceTimersByTimeAsync(59_000);
+      const held = (await asCustomer()) as Error;
+      expect(held).toMatchObject({ code: "source_resting" });
+      expect(held.message).toContain("Try again in 1 seconds.");
+      expect(sent).toHaveLength(1);
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(await asCustomer()).toMatchObject({ code: "HTTP 500" });
+      expect(sent).toHaveLength(2);
+    });
+
+    it("[upstream-failure] gives up on a source that never answers, so that a later call can read", async () => {
+      const spy = vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
+        const stop = new AbortController();
+        setTimeout(() => stop.abort(new DOMException("The operation was aborted due to timeout", "TimeoutError")), ms);
+        return stop.signal;
+      });
+      try {
+        vi.stubGlobal("fetch", (_url: string, init: RequestInit) => new Promise((_, fail) => init.signal!.addEventListener("abort", () => fail(init.signal!.reason))));
+        const first = asCustomer();
+        await vi.advanceTimersByTimeAsync(45_000);
+        expect(await first).toMatchObject({ code: "list_being_read" });
+        expect(await asCustomer()).toMatchObject({ code: "timeout" });
+        serve({ body: list(notice()) });
+        await vi.advanceTimersByTimeAsync(MINUTE);
+        expect(((await asCustomer()) as { output: Out }).output.result).toBe("found");
+      } finally {
+        spy.mockRestore();
+      }
     });
 
     it("keeps no contact details in memory", async () => {
@@ -995,8 +1174,25 @@ describe("uk-tender-search", () => {
     }
   });
 
+  it("lets other work through while it reads and searches a long list", async () => {
+    const LONG = Array.from({ length: 900 }, (_, i) => notice({ id: `long-${i}`, noticeIdentifier: `long-${i}`, title: `Works ${i}`, valueLow: 5000, description: `${i} lift repairs for schools and offices, stage ${i % 7}. `.repeat(60) }));
+    serve({ body: reply(LONG) });
+    const turnsDuring = async (work: () => Promise<unknown>) => {
+      let turns = 0;
+      let done = false;
+      const count = () => { if (!done) { turns++; setImmediate(count); } };
+      count();
+      await work();
+      done = true;
+      return turns;
+    };
+    // Without the pauses each is 1 or 2.
+    expect(await turnsDuring(() => readListWhenOlderThan(0))).toBeGreaterThan(5);
+    expect(await turnsDuring(() => search({ keywords: "roof wall floor door window ceiling stair gutter", match: "any_word" }))).toBeGreaterThan(2);
+  });
+
   it("cleans long repeated text quickly", () => {
-    for (const piece of ["a", "a.", "1 ", "+", "(", "0 ", "0", "call ", "0. ", "€ ", "currency ", "a@"]) {
+    for (const piece of ["a", "a.", "1 ", "+", "(", "0 ", "0", "call ", "0. ", "€ ", "currency ", "a@", "\u0660", "a . ", "2026/"]) {
       const long = piece.repeat(100_000 / piece.length);
       const started = performance.now();
       searchableText({ title: long, description: long });

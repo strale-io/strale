@@ -1,0 +1,170 @@
+/**
+ * The loop that keeps the uk-tender-search list warm, with the real list code
+ * and a stubbed source: when it reads, when it does not, and what it reports.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const markJobSuccess = vi.fn();
+const state: { tool: { isActive: boolean; lifecycleState: string } | null; dbDown: boolean; asked: number } = { tool: null, dbDown: false, asked: 0 };
+vi.mock("../lib/job-heartbeats.js", () => ({ markJobSuccess }));
+vi.mock("../db/index.js", () => ({
+  getDb: () => ({
+    select: () => ({
+      from: () => ({
+        where: () => ({
+          limit: async () => {
+            state.asked++;
+            if (state.dbDown) throw new Error("db down");
+            return state.tool ? [state.tool] : [];
+          },
+        }),
+      }),
+    }),
+  }),
+}));
+
+const MINUTE = 60_000;
+const START = new Date("2026-12-23T12:00:00Z").getTime();
+/** Minutes after the start at which the source was asked. */
+const reads: number[] = [];
+const inits: RequestInit[] = [];
+let status = 200;
+let answerAfterMs = 0;
+let body = "";
+let tool: typeof import("../capabilities/uk-tender-search.js");
+let search: (input: Record<string, unknown>) => Promise<{ output: Record<string, any> }>;
+
+beforeEach(async () => {
+  vi.resetModules();
+  tool = await import("../capabilities/uk-tender-search.js");
+  search = (await import("../capabilities/index.js")).getExecutor("uk-tender-search")! as typeof search;
+  body = JSON.stringify({
+    hitCount: tool.MIN_NOTICES,
+    noticeList: Array.from({ length: tool.MIN_NOTICES }, (_, i) => ({
+      item: {
+        id: `n-${i}`, noticeIdentifier: `ref-${i}`, title: "Cleaning", description: "Offices", organisationName: "Example Council", cpvCodes: "90910000",
+        regionText: "Wales", valueLow: 5000, valueHigh: 9000, noticeType: "Contract", noticeStatus: "Open", publishedDate: "2026-12-01T10:00:00Z",
+        deadlineDate: "2029-01-31T12:00:00Z", start: "2029-03-01T00:00:00Z", end: "2030-03-01T00:00:00Z", isSuitableForSme: true, isSuitableForVco: false,
+      },
+    })),
+  });
+  vi.useFakeTimers({ now: START });
+  reads.length = 0;
+  inits.length = 0;
+  markJobSuccess.mockReset();
+  status = 200;
+  answerAfterMs = 0;
+  Object.assign(state, { tool: { isActive: true, lifecycleState: "active" }, dbDown: false, asked: 0 });
+  vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+    reads.push((Date.now() - START) / MINUTE);
+    inits.push(init);
+    if (answerAfterMs) await new Promise((done) => setTimeout(done, answerAfterMs));
+    return new Response(status === 200 ? body : "{}", { status });
+  });
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+const start = async () => (await import("./uk-tender-list.js")).startUkTenderList();
+const minutes = (n: number) => vi.advanceTimersByTimeAsync(n * MINUTE);
+
+describe("uk-tender-list", () => {
+  it("reads two minutes after the start, then every half hour, with one request each", async () => {
+    await start();
+    await minutes(1.9);
+    expect(reads).toEqual([]);
+    await minutes(100);
+    expect(reads).toEqual([2, 32, 62, 92]);
+    expect(new Headers(inits[0].headers).get("User-Agent")).toMatch(/\S/);
+    expect(inits[0].method).toBe("POST");
+    expect(markJobSuccess).toHaveBeenCalledWith("uk-tender-list");
+  });
+
+  it("callers and scheduled tests answer from its list and start no read of their own", async () => {
+    await start();
+    await minutes(2);
+    for (let i = 0; i < 12; i++) {
+      await minutes(5);
+      const { output } = await search({ keywords: "cleaning" });
+      expect(output.result).toBe("found");
+      expect(Date.now() - Date.parse(output.list_read_at)).toBeLessThanOrEqual(30 * MINUTE);
+    }
+    expect(reads).toEqual([2, 32, 62]);
+  });
+
+  it.each([
+    ["is not in the catalogue", null],
+    ["is not active", { isActive: false, lifecycleState: "active" }],
+    ["is suspended", { isActive: true, lifecycleState: "suspended" }],
+    ["is deactivated", { isActive: true, lifecycleState: "deactivated" }],
+  ])("reads nothing while the tool %s, and that is no fault", async (_name, row) => {
+    state.tool = row;
+    await start();
+    await minutes(60);
+    expect(reads).toEqual([]);
+    expect(markJobSuccess).toHaveBeenCalled();
+    state.tool = { isActive: true, lifecycleState: "probation" };
+    await minutes(5);
+    expect(reads).toHaveLength(1);
+  });
+
+  it.each([403, 429, 500, 503])("waits longer after each failure (%i), reports none of them as success, and starts afresh after a good read", async (code) => {
+    status = code;
+    await start();
+    await minutes(300);
+    expect(reads).toEqual([2, 7, 17, 37, 77, 137, 197, 257]);
+    expect(markJobSuccess).not.toHaveBeenCalled();
+    status = 200;
+    await minutes(50);
+    expect(reads.slice(8)).toEqual([317, 347]);
+    expect(markJobSuccess).toHaveBeenCalled();
+    status = code;
+    await minutes(45);
+    expect(reads.slice(10)).toEqual([377, 382, 392]);
+  });
+
+  it("never has two reads under way, also when a caller asks during its read", async () => {
+    answerAfterMs = 20_000;
+    await start();
+    await minutes(2);
+    const caller = expect(search({ keywords: "cleaning" })).rejects.toMatchObject({ code: "list_being_read" });
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(reads).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(10_000);
+    await caller;
+    expect((await search({ keywords: "cleaning" })).output.result).toBe("found");
+    expect(reads).toHaveLength(1);
+  });
+
+  it("stands still while its own tick is not over", async () => {
+    answerAfterMs = 12 * MINUTE;
+    await start();
+    await minutes(13);
+    expect(reads).toEqual([2]);
+    expect(state.asked).toBe(1);
+    expect(markJobSuccess).not.toHaveBeenCalled();
+  });
+
+  it("does not ask, and reports no success, when a caller's read failed moments ago", async () => {
+    status = 500;
+    await start();
+    await minutes(1.5);
+    await expect(search({ keywords: "cleaning" })).rejects.toMatchObject({ code: "HTTP 500" });
+    await minutes(1);
+    expect(reads).toEqual([1.5]);
+    expect(state.asked).toBe(1);
+    expect(markJobSuccess).not.toHaveBeenCalled();
+    await minutes(5);
+    expect(reads).toEqual([1.5, 7]);
+  });
+
+  it("reports no success when the catalogue cannot be read", async () => {
+    state.dbDown = true;
+    await start();
+    await minutes(20);
+    expect(reads).toEqual([]);
+    expect(markJobSuccess).not.toHaveBeenCalled();
+  });
+});

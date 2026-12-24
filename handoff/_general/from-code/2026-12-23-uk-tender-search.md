@@ -2,7 +2,7 @@ Intent: build one new paid tool, `uk-tender-search` (€0.05), up to a draft PR.
 
 ## What it does
 
-It searches the notices open now on Contracts Finder by keyword, reference, CPV code, region, value and deadline. It reads the whole open list in one request (635 notices on 2026-12-23), shares it between callers for minutes, and does all matching itself. Nothing is written to disk.
+It searches the notices open now on Contracts Finder by keyword, reference, CPV code, region, value and deadline. It reads the whole open list in one request (635 notices on 2026-12-23), keeps it in memory, shares it between callers, and does all matching itself. While the tool is active a small job reads the list again about every half hour. Nothing is written to disk.
 
 ## Go-live, in order
 
@@ -11,6 +11,7 @@ It searches the notices open now on Contracts Finder by keyword, reference, CPV 
 3. Dispatch `onboard-capability.yml` for the slug; the founder approves the run in GitHub.
 4. The test harness runs it, because `cost_class` is `free_unlimited`. After a green test week the promotion job lists it. There is no listing block.
 5. Check the served catalogue and one paid call.
+6. Check the job: `GET /health/jobs` shows `uk-tender-list` with `ok: true`, and `list_read_at` in two answers more than half an hour apart moves, though nobody called in between.
 
 One known live input to try (it worked at the source on 2026-12-23): `{"keywords": "cyber security", "match": "exact_phrase"}` gave two open tenders, one of them reference `RM3764.iii.` (Cyber Security Services 3, closes 2029-02-11).
 
@@ -19,17 +20,20 @@ One known live input to try (it worked at the source on 2026-12-23): `{"keywords
 The manifest proposes `processes_personal_data: true` with name, email and phone. The facts:
 
 - Buyers write contact people into the description. On 2026-12-23, of 635 open notices, 27 had an email address there, 35 a phone number, and at least 3 a "contact" followed by a name.
-- The description is read and searched, never returned. Emails and phone numbers are taken out before the list is kept, and a search for one is refused.
+- The description is read and searched, never returned. Emails and phone numbers in the usual ways of writing are taken out before the list is kept, and a search for one is refused. Unusual ones can slip through, such as a number spelled in words or with letters for digits.
 - **A person's name in a description can still be matched.** Searching for that name returns the notices that mention it (title, buyer, reference, dates), not the text around it. `matched_words` repeats only forms of the caller's own words.
 - A person's name in a title, buyer or reference is returned as published. I found no person's name and no contact detail in those fields in the 635 open notices. Emails and phone numbers there would be blanked.
-- The whole open list stays in the server's memory, names in descriptions included, for 15 minutes at most. A timer drops it even when nobody asks. Nothing is written to disk or the database from it.
+- **Changed on 2026-12-24:** the cleaned list, names in descriptions included, is now in the server's memory all the time while the tool is active. Each copy is replaced after about 30 minutes and dropped after 60 at most. Before, it was there for 15 minutes after a call. Still nothing of it is written to disk or the database, and no answer holds a description. While the tool is not active the job reads nothing.
 - The answer and the caller's keywords are stored as for any other tool, and redacted after 90 days.
 - The buying organisation is named. I read "drop buyers' names" as contact people.
 
 ## How it works
 
-- **One list for everyone.** Read in one request, never two at a time in each running instance. After five minutes it is read again behind the answer. After fifteen it is not used any more, and a call that cannot get a new list fails unbilled. `list_read_at` gives the time.
-- **When no list is at hand** the call waits for it, 13 seconds at most, because the wallet path ends a call at 15. After that it fails unbilled with "Retry in 10 seconds" while the read goes on.
+- **One list for everyone, kept warm.** `apps/api/src/jobs/uk-tender-list.ts` reads it two minutes after boot and then about every 30 minutes, only while the tool is active, never two at a time in each running instance. A call answers from memory while the copy is at most 60 minutes old; `list_read_at` gives the time, and closing times are compared when the answer is given. Callers, health checks and known-answer tests start no read while there is such a copy.
+- **When no list is at hand** a call joins or starts the read and waits 13 seconds at most, because the wallet path ends a call at 15. Then it fails unbilled with "Try again in 10 seconds" while the read goes on. That is not counted against the tool. A read that fails is counted once, however many callers joined it.
+- **After a failed read** the source is left alone for a minute, and for five after a 403 or 429. The job waits 5, 10, 20, 40, then 60 minutes between its own tries, and `/health/jobs` goes stale after 90 minutes without a good read.
+- **Why a timer and not the job coordinator.** The list lives in the process. The coordinator remembers across restarts that a job ran and lets one process run it, so a new process could be without a list for half an hour. The timer with a heartbeat is the pattern `async-jobs` uses.
+- **Long numbers.** A run of eight or more digits in a description is blanked, because it can be a phone number. Notice numbers, dates, years, amounts, CPV codes, standards and the reference forms seen at the source stay searchable. A search for any other long number says that descriptions were not searched for it.
 - **A list that is short, capped or in another shape is never sold.** That covers more than 1,000 notices (the source's cap), fewer than 300, a count that does not add up, an unknown notice type, a missing field, and a field in which no notice has a readable value.
 - **One matching rule for every mode.** A notice is a match only when the caller's words are found in its title, description, reference or buyer. The source's own word rules play no part.
 - Word forms: singular and plural, -ing and -ed, by a small rule. Nothing else, so cleaner does not find cleaning. An empty answer, or a match on another form, says so. `as_typed` is false for a match on -ing or -ed, or on "led" for LED.
@@ -55,14 +59,13 @@ Nearly all missed notices come from electric/electrical/electricity, cleaner/cle
 - Find a Tender is not covered. Its API has no keyword search, only a feed by update date of 500 or more releases a day. The feed's `stages=tender` filter returned 4 of 74 tender releases in the sample read on 2026-12-23, and none under the Procurement Act 2023. Covering it needs a stored copy.
 - Values of £1 or less are read as not stated; 17 of 496 open tenders had one.
 - If the source ever has more than 1,000 open notices, every call fails unbilled until the list is read in parts (by notice type is the easy split: 496 tenders, 139 others). The failure code is `list_capped`.
-- A read took 5 to 11 seconds. A tool with few callers mostly pays that on each call, so its measured latency may come near the 10-second limit above which calls run in the background. Look at it after the first test week.
+- Measured on 2026-12-24: two reads took 10.7 and 6.1 seconds here (13 to 20 for the reviewer on 2026-12-23); an answer from memory 2 to 48 milliseconds, and 0.18 seconds for twelve words with `any_word`. One copy takes about 10 MB, for a moment two. Cleaning a new list takes 0.4 to 0.5 seconds of work in steps of 50 to 80 milliseconds, so other calls are not held up. The source is free: about 48 requests of 2 MB a day per running instance.
 - Neither Contracts Finder nor Find a Tender lets users be charged for following a link to its pages without permission, so answers carry references and no link.
-- Contracts Finder answers 403 when asked too often and asks for five minutes without requests. The tool then holds its reads for that long.
-- `apps/api/src/capabilities/lib/upstream-cooldown.ts` is the same file as in #1301. Whichever merges second keeps one copy, and every row of the shared registers.
+- This branch no longer has `lib/upstream-cooldown.ts`; the list keeps its own pause. #1301 adds that file for its own tool. Both add rows to the shared registers: keep every row.
 
 ## Not verified
 
-- Onboarding, the database-backed readiness check and production behaviour.
+- Onboarding, the database-backed readiness check and production behaviour, the job in a running server included.
 - How often Contracts Finder may be asked. Its limit is not published.
 - How many open tenders on Find a Tender are missing from Contracts Finder.
 
@@ -71,4 +74,6 @@ Nearly all missed notices come from electric/electrical/electricity, cleaner/cle
 - `archive/receipts/2026-12-23-check-uk-tender-search-full-list-comparison.json`: the numbers above, from the tool itself, and 1,225 phrases with signs taken from the notices, checked against a separate plain reading.
 - `archive/receipts/2026-12-23-check-uk-tender-search-filter-combinations.json`: 768 combinations of filters against a separate calculation.
 - `archive/receipts/2026-12-23-test-run-uk-tender-search-full-list.json`: the tool's tests, the failure-replay sweep, the source-terms tests, the manifest data-access tests and the two x402 metadata tests.
-- The five earlier receipts of the same day for this tool describe earlier designs.
+- `archive/receipts/2026-12-24-check-uk-tender-search-warm-list.json`: the comparisons and filter combinations run again on the version with the job, the search for numbers in descriptions, and the times above.
+- `archive/receipts/2026-12-24-test-run-uk-tender-search-warm-list.json`: the tests of the tool and the job, the health list, and the sweeps named above.
+- The eight receipts of 2026-12-23 for this tool describe earlier versions.

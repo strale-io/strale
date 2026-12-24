@@ -13,7 +13,7 @@ category: data-extraction
 cost_class: free_unlimited
 quota_window: none
 price_cents: 5
-avg_latency_ms: 8000
+avg_latency_ms: 50
 is_free_tier: false
 input_schema:
   type: object
@@ -25,7 +25,7 @@ input_schema:
     keywords:
       type: string
       maxLength: 200
-      description: "Words to look for in the title, description, buyer and reference (e.g. school cleaning, or RM3764). Plurals and forms in -ing and -ed also match; other forms do not, so search cleaning as well as cleaner. Joined parts such as R&D stay together. IT is read as information technology. Quotation marks, OR, NOT and * do nothing. No email addresses, phone numbers or single letters."
+      description: "Words to look for in the title, description, buyer and reference (e.g. school cleaning, or RM3764). Plurals and forms in -ing and -ed also match; other forms do not, so search cleaning as well as cleaner. Joined parts such as R&D stay together. IT is read as information technology. Quotation marks, OR, NOT and * do nothing. No email addresses, phone numbers or single letters. Most numbers of eight or more digits are not searched in descriptions; notice numbers such as 2023/S 000-027917 and dates are."
     match:
       type: string
       enum: [all_words, any_word, exact_phrase]
@@ -195,7 +195,7 @@ output_schema:
           suitable_for_vcse: { type: [boolean, "null"], description: "The buyer marked it suitable for voluntary and community organisations." }
     list_read_at:
       type: string
-      description: "When the list of open notices was read from Contracts Finder (ISO 8601), at most 15 minutes before the answer."
+      description: "When the list of open notices was read from Contracts Finder (ISO 8601), at most 60 minutes before the answer. Closing times are compared when the answer is given."
     open_notices_searched:
       type: integer
       description: "How many open notices that list held, of every type."
@@ -211,9 +211,11 @@ freshness_category: live-fetch
 maintenance_class: free-stable-api
 # Proposed; awaiting the founder. Not onboarded or listed before that answer.
 # Buyers write contact names, emails and phone numbers into the description,
-# which is read and searched. Emails and phone numbers are taken out before the
-# list is kept (15 minutes at most, in memory only) and are never returned. A person's name there can still be matched, and one
-# written in a title, buyer or reference is returned as published.
+# which is read and searched but never returned. Emails and phone numbers in the
+# usual ways of writing are taken out of every field before the list is kept.
+# While the tool is active the server always holds a list, in memory only, each
+# for 60 minutes at most. A person's name in a description can still be matched,
+# and one written in a title, buyer or reference is returned as published.
 processes_personal_data: true
 personal_data_categories:
   - name
@@ -284,8 +286,9 @@ limitations:
     severity: info
   - title: No description, contact details or link
     text: >-
-      Buyers write names, phone numbers and emails into the description, so it is searched but never returned. The answer
-      gives the reference to look the notice up by, and no link.
+      Buyers write names, phone numbers and emails into the description, so it is searched but never returned. Emails and
+      phone numbers in the usual ways of writing are also taken out of titles, buyers and references. The answer gives the
+      reference to look the notice up by, and no link.
     category: coverage
     severity: info
     workaround: Search for the reference or title on Contracts Finder.
@@ -310,13 +313,21 @@ limitations:
       shown as null, and left out and counted when you filter by value.
     category: accuracy
     severity: info
-  - title: An answer can be 15 minutes old
+  - title: An answer can be up to an hour old
     text: >-
-      The list of open notices is kept for a few minutes and shared between callers, so that Contracts Finder is not asked
-      more than needed. After five minutes it is read again; after fifteen it is no longer used, and a call that cannot get
-      a new one fails and is not charged. list_read_at gives the time.
+      The list of open notices is shared between callers and read again about every 30 minutes. After 60 minutes it is no
+      longer used, and a call that cannot get a new one fails and is not charged. list_read_at gives the time. A notice
+      published or changed since then is missing or out of date; closing times are compared when the answer is given.
     category: freshness
     severity: info
+  - title: Long numbers in descriptions are not searched
+    text: >-
+      A number of eight or more digits in a description can be a person's phone number, so it is not searched. Notice
+      numbers (2023/S 000-027917, 027917-2026), dates, years, amounts, CPV codes and common forms of references are. The
+      answer says so when it matters to a search. Titles, buyers and references are searched whole.
+    category: coverage
+    severity: info
+    workaround: Search for words from the notice, or look the number up on Contracts Finder.
   - title: IT is matched only in capitals
     text: >-
       The word IT, typed in any case, is read as information technology and matched where a notice writes IT or I.T. in
@@ -344,11 +355,12 @@ limitations:
     category: accuracy
     severity: info
     workaround: Set published_from.
-  - title: The first call can be slow or need a retry
+  - title: A call can need a retry when no list is at hand
     text: >-
-      When no recent list is at hand, the call waits for a new one, which took 5 to 11 seconds when tested. After 13 seconds
-      it fails, is not charged and says when to retry; the reading goes on, so the next call usually has it. Contracts
-      Finder refuses requests for five minutes when it is asked too often. No such failure is reported as no tenders.
+      Answers normally come from a list in memory. Just after a restart, or when Contracts Finder has not answered for an
+      hour, there is none, and reading one took 5 to 20 seconds when tested. A call waits 13 seconds at most, then fails, is
+      not charged and says when to retry. After a failed read Contracts Finder is left alone for a minute, and for five when
+      it refuses requests. No such failure is reported as no tenders.
     category: availability
     severity: info
     workaround: Retry after the time given in the error.
