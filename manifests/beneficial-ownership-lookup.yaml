@@ -13,20 +13,44 @@ price_cents: 25
 is_free_tier: false
 input_schema:
   type: object
-  required:
-    - company_name
+  anyOf:
+    - required: [company_number]
+    - required: [company_name]
   properties:
     company_name:
       type: string
-      description: Company name
+      description: Registered company name. Answered only when exactly one of the companies the register's search returns has this name; otherwise the refusal names close companies and their numbers
     jurisdiction:
       type: string
-      description: Country code (ISO 2-letter) for narrowing results (optional)
+      description: Country code (ISO 2-letter, optional). Only gb or uk returns owners; any other code returns a coverage notice
     company_number:
       type: string
-      description: Company registration number if known (optional)
+      description: UK Companies House number (8 characters, including any letter prefix). When sent, it decides which company is looked up
 output_schema:
   type: object
+  # A made-up company.
+  example:
+    company_name: EXAMPLE TRADING LIMITED
+    company_number: "00000000"
+    jurisdiction: gb
+    company_status: active
+    beneficial_owners: []
+    total_beneficial_owners: 0
+    owners_list_complete: true
+    owners_reported_missing: true
+    has_psc_data: false
+    no_owners_reason: statement_filed
+    register_exemptions: []
+    register_statements:
+      - type: psc-exists-but-not-identified
+        description: The company knows or has reasonable cause to believe that there is a registrable person in relation to the company but it has not identified the registrable person
+        notified_on: "2020-01-31"
+    note: >-
+      The register shows no current person with significant control for EXAMPLE TRADING LIMITED. Statement filed for the
+      company: "The company knows or has reasonable cause to believe that there is a registrable person in relation to
+      the company but it has not identified the registrable person". This does not show that nobody owns or controls the
+      company.
+    data_source: UK Companies House PSC Register
   properties:
     company_name:
       type: string
@@ -40,8 +64,25 @@ output_schema:
       type: array
     total_beneficial_owners:
       type: integer
+    owners_list_complete:
+      type: boolean
+      description: True when the register's list was read to the end. It does not say that every owner is known
+    owners_reported_missing:
+      type: [boolean, "null"]
+      description: True when a statement in force on the register says that an owner is missing, unidentified or unconfirmed. False when no such statement is filed, which does not mean that every owner is known. Null when a statement could not be read or understood
     has_psc_data:
       type: boolean
+      description: True when the register lists a current or former person with significant control
+    no_owners_reason:
+      type: string
+      description: "Only when no current owner is listed: exemption_recorded, statement_filed, former_owners_only, nothing_filed, or list_cut when the list was too long to read whole"
+    register_exemptions:
+      type: array
+    register_statements:
+      type: array
+      description: Statements in force that were filed for the company, in the register's words
+    note:
+      type: string
     data_source:
       type: string
     supported_jurisdiction:
@@ -67,7 +108,7 @@ test_fixtures:
       company_name: Tesco PLC
       jurisdiction: GB
     expected_fields:
-      - field: query
+      - field: company_number
         operator: not_null
         reliability: guaranteed
       - field: beneficial_owners
@@ -76,11 +117,11 @@ test_fixtures:
       - field: data_source
         operator: not_null
         reliability: guaranteed
-      - field: lookup_date
+      - field: company_name
         operator: not_null
         reliability: guaranteed
   health_check_input:
-    company_name: Tesco PLC
+    company_number: "00445790"
     jurisdiction: GB
 output_field_reliability:
   company_name: guaranteed
@@ -89,7 +130,13 @@ output_field_reliability:
   company_status: common
   beneficial_owners: common
   total_beneficial_owners: common
+  owners_list_complete: common
+  owners_reported_missing: common
   has_psc_data: common
+  no_owners_reason: rare
+  register_exemptions: rare
+  register_statements: common
+  note: rare
   data_source: common
   supported_jurisdiction: rare
   message: rare
@@ -118,10 +165,11 @@ limitations:
     category: accuracy
     severity: info
     workaround: Cross-reference with other compliance data sources for high-value due diligence.
-  - title: Companies listed on regulated markets are exempt from PSC filing
+  - title: Some listed companies are exempt from PSC filing
     text: >-
-      Companies listed on regulated markets (for example the London Stock Exchange) are exempt from PSC filing
-      requirements, so they return no beneficial owners here.
+      Some companies with shares traded on a stock market are exempt from PSC filing requirements, so they can have no
+      beneficial owners here. When no owner is listed, the answer gives the exemption or statement the register holds,
+      if it holds one.
     category: coverage
     severity: info
     workaround: For listed companies, check shareholder registers and annual reports instead.

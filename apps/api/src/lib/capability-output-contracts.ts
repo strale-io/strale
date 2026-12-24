@@ -39,7 +39,7 @@ export type Reliability = "guaranteed" | "common" | "rare";
 
 export interface OutputContract {
   /** JSON-schema `properties` for the capability's output. */
-  properties: Record<string, { type: string }>;
+  properties: Record<string, { type: string | string[]; description?: string }>;
   /** Per-field reliability, keyed by the same names. */
   reliability: Record<string, Reliability>;
   /**
@@ -221,7 +221,9 @@ export const CAPABILITY_OUTPUT_CONTRACTS: Record<string, OutputContract> = {
 
   // {company_name:"Tesco PLC", jurisdiction:"GB"} ->
   //   {company_name, company_number, jurisdiction, company_status,
-  //    beneficial_owners, total_beneficial_owners, has_psc_data, data_source}
+  //    beneficial_owners, total_beneficial_owners, owners_list_complete,
+  //    has_psc_data, data_source}, and without a current owner also
+  //   {no_owners_reason, register_exemptions, register_statements, note}
   // unsupported jurisdiction ->
   //   {company_name, company_number, jurisdiction, supported_jurisdiction,
   //    message, supported_jurisdictions}
@@ -233,7 +235,22 @@ export const CAPABILITY_OUTPUT_CONTRACTS: Record<string, OutputContract> = {
       company_status: { type: "string" },
       beneficial_owners: { type: "array" },
       total_beneficial_owners: { type: "integer" },
-      has_psc_data: { type: "boolean" },
+      owners_list_complete: {
+        type: "boolean",
+        description: "True when the register's list was read to the end. It does not say that every owner is known",
+      },
+      owners_reported_missing: {
+        type: ["boolean", "null"],
+        description: "True when a statement in force on the register says that an owner is missing, unidentified or unconfirmed. False when no such statement is filed, which does not mean that every owner is known. Null when a statement could not be read or understood",
+      },
+      has_psc_data: { type: "boolean", description: "True when the register lists a current or former person with significant control" },
+      no_owners_reason: {
+        type: "string",
+        description: "Only when no current owner is listed: exemption_recorded, statement_filed, former_owners_only, nothing_filed, or list_cut when the list was too long to read whole",
+      },
+      register_exemptions: { type: "array" },
+      register_statements: { type: "array", description: "Statements in force that were filed for the company, in the register's words" },
+      note: { type: "string" },
       data_source: { type: "string" },
       supported_jurisdiction: { type: "boolean" },
       message: { type: "string" },
@@ -246,7 +263,13 @@ export const CAPABILITY_OUTPUT_CONTRACTS: Record<string, OutputContract> = {
       company_status: "common",
       beneficial_owners: "common",
       total_beneficial_owners: "common",
+      owners_list_complete: "common",
+      owners_reported_missing: "common",
       has_psc_data: "common",
+      no_owners_reason: "rare",
+      register_exemptions: "rare",
+      register_statements: "common",
+      note: "rare",
       data_source: "common",
       supported_jurisdiction: "rare",
       message: "rare",

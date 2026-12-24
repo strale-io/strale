@@ -68,7 +68,7 @@ const LETTER_FOLD: Record<string, string> = {
   ø: "o", æ: "ae", œ: "oe", ß: "ss", ł: "l", đ: "d", ð: "d", þ: "th",
 };
 
-function foldDiacritics(s: string): string {
+export function foldDiacritics(s: string): string {
   return s
     .normalize("NFD")
     .replace(/\p{M}+/gu, "")

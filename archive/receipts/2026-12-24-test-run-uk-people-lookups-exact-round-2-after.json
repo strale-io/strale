@@ -1,0 +1,2816 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "6de895e235a9923478a1191141e364bccc993ec3"
+  },
+  "at": "2026-12-24T16:43:40.658Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r2after.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 12,
+    "numPassedTestSuites": 12,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 226,
+    "numPassedTests": 226,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798130599554,
+    "success": true
+  },
+  "topic": "uk-people-lookups-exact-round-2-after",
+  "raw": {
+    "numTotalTestSuites": 12,
+    "numPassedTestSuites": 12,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 226,
+    "numPassedTests": 226,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798130599554,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company answers the name \"Sample Trading Limited\" with the register's name and number",
+            "status": "passed",
+            "title": "answers the name \"Sample Trading Limited\" with the register's name and number",
+            "duration": 43.535664,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company answers the name \"sample trading ltd\" with the register's name and number",
+            "status": "passed",
+            "title": "answers the name \"sample trading ltd\" with the register's name and number",
+            "duration": 1.6046740000000455,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company answers the name \"SAMPLE TRADING LTD.\" with the register's name and number",
+            "status": "passed",
+            "title": "answers the name \"SAMPLE TRADING LTD.\" with the register's name and number",
+            "duration": 1.9957170000000133,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company answers the name \"Sample Trading\" with the register's name and number",
+            "status": "passed",
+            "title": "answers the name \"Sample Trading\" with the register's name and number",
+            "duration": 1.2790140000000747,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company refuses a company with another name, and names it with its number",
+            "status": "passed",
+            "title": "refuses a company with another name, and names it with its number",
+            "duration": 2.7848630000000867,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company does not take \"Sample Trading Group\" for the company without that word",
+            "status": "passed",
+            "title": "does not take \"Sample Trading Group\" for the company without that word",
+            "duration": 1.0874949999999899,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company does not take \"Sample Trading Holdings\" for the company without that word",
+            "status": "passed",
+            "title": "does not take \"Sample Trading Holdings\" for the company without that word",
+            "duration": 0.6814730000000964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company does not take \"The Sample Trading\" for the company without that word",
+            "status": "passed",
+            "title": "does not take \"The Sample Trading\" for the company without that word",
+            "duration": 0.7153179999999111,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company answers for a dissolved company with the name asked for, not an active one with another name",
+            "status": "passed",
+            "title": "answers for a dissolved company with the name asked for, not an active one with another name",
+            "duration": 2.4356179999999767,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company finds the company beyond the first five hits",
+            "status": "passed",
+            "title": "finds the company beyond the first five hits",
+            "duration": 5.634793000000059,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company a common name with more hits than one page is answered when one company has the name",
+            "status": "passed",
+            "title": "is answered when one company has the name",
+            "duration": 3.521777000000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company a common name with more hits than one page is refused when a second company with the name is further down",
+            "status": "passed",
+            "title": "is refused when a second company with the name is further down",
+            "duration": 4.939961000000039,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company a common name with more hits than one page is found when the company itself is further down",
+            "status": "passed",
+            "title": "is found when the company itself is further down",
+            "duration": 2.012691000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company a common name with more hits than one page asks for equal names too when the search does not say how many hits there are (undefined)",
+            "status": "passed",
+            "title": "asks for equal names too when the search does not say how many hits there are (undefined)",
+            "duration": 6.2719600000000355,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company a common name with more hits than one page asks for equal names too when the search does not say how many hits there are (null)",
+            "status": "passed",
+            "title": "asks for equal names too when the search does not say how many hits there are (null)",
+            "duration": 1.089813999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company a common name with more hits than one page is the register's failure when the search for equal names answers HTTP 500",
+            "status": "passed",
+            "title": "is the register's failure when the search for equal names answers HTTP 500",
+            "duration": 1.657314999999926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company a common name with more hits than one page is the register's failure when the search for equal names answers HTTP 404",
+            "status": "passed",
+            "title": "is the register's failure when the search for equal names answers HTTP 404",
+            "duration": 0.9690739999999778,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company a common name with more hits than one page is the register's failure when the search for equal names answers HTTP 400",
+            "status": "passed",
+            "title": "is the register's failure when the search for equal names answers HTTP 400",
+            "duration": 0.9263210000000299,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company a common name with more hits than one page is the register's failure when the search for equal names answers {}",
+            "status": "passed",
+            "title": "is the register's failure when the search for equal names answers {}",
+            "duration": 0.9411689999999453,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company a common name with more hits than one page is the register's failure when the search for equal names answers null",
+            "status": "passed",
+            "title": "is the register's failure when the search for equal names answers null",
+            "duration": 0.9946220000000494,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company a common name with more hits than one page is the register's failure when the search for equal names answers errors",
+            "status": "passed",
+            "title": "is the register's failure when the search for equal names answers errors",
+            "duration": 0.948423000000048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company searches once when the first page holds every hit",
+            "status": "passed",
+            "title": "searches once when the first page holds every hit",
+            "duration": 4.095036999999934,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company does not answer for SAMPLE TRADING LIMITED when \"Sample + Trading\" was asked for",
+            "status": "passed",
+            "title": "does not answer for SAMPLE TRADING LIMITED when \"Sample + Trading\" was asked for",
+            "duration": 0.7701720000000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company does not answer for SAMPLE TRADING LIMITED when \"$ample Trading\" was asked for",
+            "status": "passed",
+            "title": "does not answer for SAMPLE TRADING LIMITED when \"$ample Trading\" was asked for",
+            "duration": 0.915813000000071,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company does not answer for SAMPLE TRADING LIMITED when \"Sample Trading £\" was asked for",
+            "status": "passed",
+            "title": "does not answer for SAMPLE TRADING LIMITED when \"Sample Trading £\" was asked for",
+            "duration": 0.5371629999999641,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company does not answer for SAMPLE TRADING LIMITED when \"Sample Trading++\" was asked for",
+            "status": "passed",
+            "title": "does not answer for SAMPLE TRADING LIMITED when \"Sample Trading++\" was asked for",
+            "duration": 0.4409329999999727,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company does not answer for SAMPLE TRADING LIMITED when \"Sample Trading #1\" was asked for",
+            "status": "passed",
+            "title": "does not answer for SAMPLE TRADING LIMITED when \"Sample Trading #1\" was asked for",
+            "duration": 0.34712500000000546,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company asks when a dissolved and an active company have the same name",
+            "status": "passed",
+            "title": "asks when a dissolved and an active company have the same name",
+            "duration": 1.267601999999897,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company asks when X LTD and X PLC both exist and no form was sent; a form decides",
+            "status": "passed",
+            "title": "asks when X LTD and X PLC both exist and no form was sent; a form decides",
+            "duration": 1.5625310000000354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company asks when X LTD and X LLP both exist and no form was sent; a form decides",
+            "status": "passed",
+            "title": "asks when X LTD and X LLP both exist and no form was sent; a form decides",
+            "duration": 1.6732479999999441,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company does not answer for X LTD when X PLC was asked for",
+            "status": "passed",
+            "title": "does not answer for X LTD when X PLC was asked for",
+            "duration": 0.5050990000000866,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company names five candidates at most, and none as data when no name is close",
+            "status": "passed",
+            "title": "names five candidates at most, and none as data when no name is close",
+            "duration": 2.946640000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company reads the number \"00000101\" as uk-company-data does, and never searches",
+            "status": "passed",
+            "title": "reads the number \"00000101\" as uk-company-data does, and never searches",
+            "duration": 2.803465000000074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company reads the number \" 0000101 \" as uk-company-data does, and never searches",
+            "status": "passed",
+            "title": "reads the number \" 0000101 \" as uk-company-data does, and never searches",
+            "duration": 1.418724999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company reads the number \"0000 0101\" as uk-company-data does, and never searches",
+            "status": "passed",
+            "title": "reads the number \"0000 0101\" as uk-company-data does, and never searches",
+            "duration": 0.5942349999999124,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company reads a lower-case prefix, and lets the number decide when a name is sent too",
+            "status": "passed",
+            "title": "reads a lower-case prefix, and lets the number decide when a name is sent too",
+            "duration": 5.262113999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company does not take digits in a name for a company number",
+            "status": "passed",
+            "title": "does not take digits in a name for a company number",
+            "duration": 1.0717610000000377,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes the name when the number is empty",
+            "status": "passed",
+            "title": "takes the name when the number is empty",
+            "duration": 0.9204410000000962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company refuses a number that is not on the register, as the caller's input",
+            "status": "passed",
+            "title": "refuses a number that is not on the register, as the caller's input",
+            "duration": 0.46390199999996184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company says that the register did not answer on HTTP 500 from the profile",
+            "status": "passed",
+            "title": "says that the register did not answer on HTTP 500 from the profile",
+            "duration": 0.4134240000000773,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company says that the register did not answer on HTTP 429 from the profile",
+            "status": "passed",
+            "title": "says that the register did not answer on HTTP 429 from the profile",
+            "duration": 0.31336000000010245,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company says that the register did not answer on HTTP 401 from the profile",
+            "status": "passed",
+            "title": "says that the register did not answer on HTTP 401 from the profile",
+            "duration": 0.2740250000000515,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company says so when the search, the people list or the network fails",
+            "status": "passed",
+            "title": "says so when the search, the people list or the network fails",
+            "duration": 1.4335810000000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a search that says {}",
+            "status": "passed",
+            "title": "takes no answer from a search that says {}",
+            "duration": 0.8455549999999903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a search that says null",
+            "status": "passed",
+            "title": "takes no answer from a search that says null",
+            "duration": 0.5788880000000063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a search that says \"text\"",
+            "status": "passed",
+            "title": "takes no answer from a search that says \"text\"",
+            "duration": 0.34635100000002694,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a search that says []",
+            "status": "passed",
+            "title": "takes no answer from a search that says []",
+            "duration": 0.2433130000000574,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a search that says {\"errors\":[{\"error\":\"x\"}]}",
+            "status": "passed",
+            "title": "takes no answer from a search that says {\"errors\":[{\"error\":\"x\"}]}",
+            "duration": 0.25279699999998684,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a search that says {\"items\":null,\"total_results\":0}",
+            "status": "passed",
+            "title": "takes no answer from a search that says {\"items\":null,\"total_results\":0}",
+            "duration": 0.25986199999999826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a search that says {\"items\":{},\"total_results\":1}",
+            "status": "passed",
+            "title": "takes no answer from a search that says {\"items\":{},\"total_results\":1}",
+            "duration": 0.47073999999997795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a search that says {\"items\":[null],\"total_results\":1,\"exemptions\":{\"a\":{}}}",
+            "status": "passed",
+            "title": "takes no answer from a search that says {\"items\":[null],\"total_results\":1,\"exemptions\":{\"a\":{}}}",
+            "duration": 0.34259099999997034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a profile that says {}",
+            "status": "passed",
+            "title": "takes no answer from a profile that says {}",
+            "duration": 0.41093499999999494,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a profile that says null",
+            "status": "passed",
+            "title": "takes no answer from a profile that says null",
+            "duration": 0.3813440000000128,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a profile that says \"text\"",
+            "status": "passed",
+            "title": "takes no answer from a profile that says \"text\"",
+            "duration": 0.3775589999999056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a profile that says []",
+            "status": "passed",
+            "title": "takes no answer from a profile that says []",
+            "duration": 0.30422199999998156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a profile that says {\"errors\":[{\"error\":\"x\"}]}",
+            "status": "passed",
+            "title": "takes no answer from a profile that says {\"errors\":[{\"error\":\"x\"}]}",
+            "duration": 0.3409199999999828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a profile that says {\"items\":null,\"total_results\":0}",
+            "status": "passed",
+            "title": "takes no answer from a profile that says {\"items\":null,\"total_results\":0}",
+            "duration": 0.5040539999999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a profile that says {\"items\":{},\"total_results\":1}",
+            "status": "passed",
+            "title": "takes no answer from a profile that says {\"items\":{},\"total_results\":1}",
+            "duration": 0.5175040000000308,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a profile that says {\"items\":[null],\"total_results\":1,\"exemptions\":{\"a\":{}}}",
+            "status": "passed",
+            "title": "takes no answer from a profile that says {\"items\":[null],\"total_results\":1,\"exemptions\":{\"a\":{}}}",
+            "duration": 0.3891969999999674,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a persons-with-significant-control that says {}",
+            "status": "passed",
+            "title": "takes no answer from a persons-with-significant-control that says {}",
+            "duration": 0.4086459999999761,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a persons-with-significant-control that says null",
+            "status": "passed",
+            "title": "takes no answer from a persons-with-significant-control that says null",
+            "duration": 0.4196959999999308,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a persons-with-significant-control that says \"text\"",
+            "status": "passed",
+            "title": "takes no answer from a persons-with-significant-control that says \"text\"",
+            "duration": 0.32950000000005275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a persons-with-significant-control that says []",
+            "status": "passed",
+            "title": "takes no answer from a persons-with-significant-control that says []",
+            "duration": 0.4055029999999533,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a persons-with-significant-control that says {\"errors\":[{\"error\":\"x\"}]}",
+            "status": "passed",
+            "title": "takes no answer from a persons-with-significant-control that says {\"errors\":[{\"error\":\"x\"}]}",
+            "duration": 0.3814469999999801,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a persons-with-significant-control that says {\"items\":null,\"total_results\":0}",
+            "status": "passed",
+            "title": "takes no answer from a persons-with-significant-control that says {\"items\":null,\"total_results\":0}",
+            "duration": 0.44543099999998503,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a persons-with-significant-control that says {\"items\":{},\"total_results\":1}",
+            "status": "passed",
+            "title": "takes no answer from a persons-with-significant-control that says {\"items\":{},\"total_results\":1}",
+            "duration": 3.558016000000066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a persons-with-significant-control that says {\"items\":[null],\"total_results\":1,\"exemptions\":{\"a\":{}}}",
+            "status": "passed",
+            "title": "takes no answer from a persons-with-significant-control that says {\"items\":[null],\"total_results\":1,\"exemptions\":{\"a\":{}}}",
+            "duration": 0.40568499999994856,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a persons-with-significant-control-statements that says {}",
+            "status": "passed",
+            "title": "takes no answer from a persons-with-significant-control-statements that says {}",
+            "duration": 0.46411299999999756,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a persons-with-significant-control-statements that says null",
+            "status": "passed",
+            "title": "takes no answer from a persons-with-significant-control-statements that says null",
+            "duration": 0.36263099999996484,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a persons-with-significant-control-statements that says \"text\"",
+            "status": "passed",
+            "title": "takes no answer from a persons-with-significant-control-statements that says \"text\"",
+            "duration": 0.4224219999999832,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a persons-with-significant-control-statements that says []",
+            "status": "passed",
+            "title": "takes no answer from a persons-with-significant-control-statements that says []",
+            "duration": 0.4452719999999317,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a persons-with-significant-control-statements that says {\"errors\":[{\"error\":\"x\"}]}",
+            "status": "passed",
+            "title": "takes no answer from a persons-with-significant-control-statements that says {\"errors\":[{\"error\":\"x\"}]}",
+            "duration": 0.4980039999999235,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a persons-with-significant-control-statements that says {\"items\":null,\"total_results\":0}",
+            "status": "passed",
+            "title": "takes no answer from a persons-with-significant-control-statements that says {\"items\":null,\"total_results\":0}",
+            "duration": 0.4621589999999287,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a persons-with-significant-control-statements that says {\"items\":{},\"total_results\":1}",
+            "status": "passed",
+            "title": "takes no answer from a persons-with-significant-control-statements that says {\"items\":{},\"total_results\":1}",
+            "duration": 0.7778240000000096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a persons-with-significant-control-statements that says {\"items\":[null],\"total_results\":1,\"exemptions\":{\"a\":{}}}",
+            "status": "passed",
+            "title": "takes no answer from a persons-with-significant-control-statements that says {\"items\":[null],\"total_results\":1,\"exemptions\":{\"a\":{}}}",
+            "duration": 0.5571079999999711,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a exemptions that says {}",
+            "status": "passed",
+            "title": "takes no answer from a exemptions that says {}",
+            "duration": 0.7973080000000436,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a exemptions that says null",
+            "status": "passed",
+            "title": "takes no answer from a exemptions that says null",
+            "duration": 0.5909970000000158,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a exemptions that says \"text\"",
+            "status": "passed",
+            "title": "takes no answer from a exemptions that says \"text\"",
+            "duration": 0.6103489999999283,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a exemptions that says []",
+            "status": "passed",
+            "title": "takes no answer from a exemptions that says []",
+            "duration": 2.3394460000000663,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a exemptions that says {\"errors\":[{\"error\":\"x\"}]}",
+            "status": "passed",
+            "title": "takes no answer from a exemptions that says {\"errors\":[{\"error\":\"x\"}]}",
+            "duration": 0.6361289999999826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a exemptions that says {\"items\":null,\"total_results\":0}",
+            "status": "passed",
+            "title": "takes no answer from a exemptions that says {\"items\":null,\"total_results\":0}",
+            "duration": 0.6115109999999504,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a exemptions that says {\"items\":{},\"total_results\":1}",
+            "status": "passed",
+            "title": "takes no answer from a exemptions that says {\"items\":{},\"total_results\":1}",
+            "duration": 0.6918130000000247,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes no answer from a exemptions that says {\"items\":[null],\"total_results\":1,\"exemptions\":{\"a\":{}}}",
+            "status": "passed",
+            "title": "takes no answer from a exemptions that says {\"items\":[null],\"total_results\":1,\"exemptions\":{\"a\":{}}}",
+            "duration": 0.9589499999999589,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company does not take a list without a total for an empty one",
+            "status": "passed",
+            "title": "does not take a list without a total for an empty one",
+            "duration": 0.6654290000000174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company takes a 404 from the search for a failure, since a search always has an answer",
+            "status": "passed",
+            "title": "takes a 404 from the search for a failure, since a search always has an answer",
+            "duration": 0.3809559999999692,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company passes over a search hit without a name or a number",
+            "status": "passed",
+            "title": "passes over a search hit without a name or a number",
+            "duration": 0.56125899999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company",
+              "on a slow register"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company on a slow register gives each read ten seconds at most",
+            "status": "passed",
+            "title": "gives each read ten seconds at most",
+            "duration": 1.184806999999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company",
+              "on a slow register"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company on a slow register stops within 25 seconds, with the register's failure",
+            "status": "passed",
+            "title": "stops within 25 seconds, with the register's failure",
+            "duration": 1.2355420000000095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company",
+              "on a slow register"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company on a slow register stops before the caller's own deadline",
+            "status": "passed",
+            "title": "stops before the caller's own deadline",
+            "duration": 1.5833810000000312,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company",
+              "on a slow register"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company on a slow register reads nothing once the caller's deadline has passed",
+            "status": "passed",
+            "title": "reads nothing once the caller's deadline has passed",
+            "duration": 0.7199999999999136,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: which company"
+            ],
+            "fullName": "beneficial-ownership-lookup: which company returns only declared fields, each with a reliability level",
+            "status": "passed",
+            "title": "returns only declared fields, each with a reliability level",
+            "duration": 8.485920999999962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company answers the name \"Sample Trading Limited\" with the register's name and number",
+            "status": "passed",
+            "title": "answers the name \"Sample Trading Limited\" with the register's name and number",
+            "duration": 1.7579000000000633,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company answers the name \"sample trading ltd\" with the register's name and number",
+            "status": "passed",
+            "title": "answers the name \"sample trading ltd\" with the register's name and number",
+            "duration": 1.2365009999999756,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company answers the name \"SAMPLE TRADING LTD.\" with the register's name and number",
+            "status": "passed",
+            "title": "answers the name \"SAMPLE TRADING LTD.\" with the register's name and number",
+            "duration": 1.088117000000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company answers the name \"Sample Trading\" with the register's name and number",
+            "status": "passed",
+            "title": "answers the name \"Sample Trading\" with the register's name and number",
+            "duration": 1.05150900000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company refuses a company with another name, and names it with its number",
+            "status": "passed",
+            "title": "refuses a company with another name, and names it with its number",
+            "duration": 4.373531999999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company does not take \"Sample Trading Group\" for the company without that word",
+            "status": "passed",
+            "title": "does not take \"Sample Trading Group\" for the company without that word",
+            "duration": 0.8076190000000452,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company does not take \"Sample Trading Holdings\" for the company without that word",
+            "status": "passed",
+            "title": "does not take \"Sample Trading Holdings\" for the company without that word",
+            "duration": 0.7372990000000073,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company does not take \"The Sample Trading\" for the company without that word",
+            "status": "passed",
+            "title": "does not take \"The Sample Trading\" for the company without that word",
+            "duration": 0.6159569999999803,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company answers for a dissolved company with the name asked for, not an active one with another name",
+            "status": "passed",
+            "title": "answers for a dissolved company with the name asked for, not an active one with another name",
+            "duration": 0.9907000000000608,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company finds the company beyond the first five hits",
+            "status": "passed",
+            "title": "finds the company beyond the first five hits",
+            "duration": 0.9426670000000286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "uk-companies-house-officers: which company a common name with more hits than one page is answered when one company has the name",
+            "status": "passed",
+            "title": "is answered when one company has the name",
+            "duration": 1.8899059999999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "uk-companies-house-officers: which company a common name with more hits than one page is refused when a second company with the name is further down",
+            "status": "passed",
+            "title": "is refused when a second company with the name is further down",
+            "duration": 1.2625259999999798,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "uk-companies-house-officers: which company a common name with more hits than one page is found when the company itself is further down",
+            "status": "passed",
+            "title": "is found when the company itself is further down",
+            "duration": 1.557058999999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "uk-companies-house-officers: which company a common name with more hits than one page asks for equal names too when the search does not say how many hits there are (undefined)",
+            "status": "passed",
+            "title": "asks for equal names too when the search does not say how many hits there are (undefined)",
+            "duration": 0.7403430000000526,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "uk-companies-house-officers: which company a common name with more hits than one page asks for equal names too when the search does not say how many hits there are (null)",
+            "status": "passed",
+            "title": "asks for equal names too when the search does not say how many hits there are (null)",
+            "duration": 0.8569059999999808,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "uk-companies-house-officers: which company a common name with more hits than one page is the register's failure when the search for equal names answers HTTP 500",
+            "status": "passed",
+            "title": "is the register's failure when the search for equal names answers HTTP 500",
+            "duration": 4.762768000000051,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "uk-companies-house-officers: which company a common name with more hits than one page is the register's failure when the search for equal names answers HTTP 404",
+            "status": "passed",
+            "title": "is the register's failure when the search for equal names answers HTTP 404",
+            "duration": 0.792122000000063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "uk-companies-house-officers: which company a common name with more hits than one page is the register's failure when the search for equal names answers HTTP 400",
+            "status": "passed",
+            "title": "is the register's failure when the search for equal names answers HTTP 400",
+            "duration": 0.6547829999999522,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "uk-companies-house-officers: which company a common name with more hits than one page is the register's failure when the search for equal names answers {}",
+            "status": "passed",
+            "title": "is the register's failure when the search for equal names answers {}",
+            "duration": 0.859004999999911,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "uk-companies-house-officers: which company a common name with more hits than one page is the register's failure when the search for equal names answers null",
+            "status": "passed",
+            "title": "is the register's failure when the search for equal names answers null",
+            "duration": 0.7570100000000366,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company",
+              "a common name with more hits than one page"
+            ],
+            "fullName": "uk-companies-house-officers: which company a common name with more hits than one page is the register's failure when the search for equal names answers errors",
+            "status": "passed",
+            "title": "is the register's failure when the search for equal names answers errors",
+            "duration": 1.4854799999999386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company searches once when the first page holds every hit",
+            "status": "passed",
+            "title": "searches once when the first page holds every hit",
+            "duration": 1.204407999999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company does not answer for SAMPLE TRADING LIMITED when \"Sample + Trading\" was asked for",
+            "status": "passed",
+            "title": "does not answer for SAMPLE TRADING LIMITED when \"Sample + Trading\" was asked for",
+            "duration": 0.626824000000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company does not answer for SAMPLE TRADING LIMITED when \"$ample Trading\" was asked for",
+            "status": "passed",
+            "title": "does not answer for SAMPLE TRADING LIMITED when \"$ample Trading\" was asked for",
+            "duration": 0.6999940000000606,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company does not answer for SAMPLE TRADING LIMITED when \"Sample Trading £\" was asked for",
+            "status": "passed",
+            "title": "does not answer for SAMPLE TRADING LIMITED when \"Sample Trading £\" was asked for",
+            "duration": 1.086259000000041,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company does not answer for SAMPLE TRADING LIMITED when \"Sample Trading++\" was asked for",
+            "status": "passed",
+            "title": "does not answer for SAMPLE TRADING LIMITED when \"Sample Trading++\" was asked for",
+            "duration": 1.3776100000000042,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company does not answer for SAMPLE TRADING LIMITED when \"Sample Trading #1\" was asked for",
+            "status": "passed",
+            "title": "does not answer for SAMPLE TRADING LIMITED when \"Sample Trading #1\" was asked for",
+            "duration": 0.6681999999999562,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company asks when a dissolved and an active company have the same name",
+            "status": "passed",
+            "title": "asks when a dissolved and an active company have the same name",
+            "duration": 0.7637359999999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company asks when X LTD and X PLC both exist and no form was sent; a form decides",
+            "status": "passed",
+            "title": "asks when X LTD and X PLC both exist and no form was sent; a form decides",
+            "duration": 2.2219820000000254,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company asks when X LTD and X LLP both exist and no form was sent; a form decides",
+            "status": "passed",
+            "title": "asks when X LTD and X LLP both exist and no form was sent; a form decides",
+            "duration": 2.584494999999947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company does not answer for X LTD when X PLC was asked for",
+            "status": "passed",
+            "title": "does not answer for X LTD when X PLC was asked for",
+            "duration": 0.5921959999999444,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company names five candidates at most, and none as data when no name is close",
+            "status": "passed",
+            "title": "names five candidates at most, and none as data when no name is close",
+            "duration": 1.403577999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company reads the number \"00000101\" as uk-company-data does, and never searches",
+            "status": "passed",
+            "title": "reads the number \"00000101\" as uk-company-data does, and never searches",
+            "duration": 1.1323039999999764,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company reads the number \" 0000101 \" as uk-company-data does, and never searches",
+            "status": "passed",
+            "title": "reads the number \" 0000101 \" as uk-company-data does, and never searches",
+            "duration": 1.5128190000000359,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company reads the number \"0000 0101\" as uk-company-data does, and never searches",
+            "status": "passed",
+            "title": "reads the number \"0000 0101\" as uk-company-data does, and never searches",
+            "duration": 0.6628600000000233,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company reads a lower-case prefix, and lets the number decide when a name is sent too",
+            "status": "passed",
+            "title": "reads a lower-case prefix, and lets the number decide when a name is sent too",
+            "duration": 0.6708750000000236,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company does not take digits in a name for a company number",
+            "status": "passed",
+            "title": "does not take digits in a name for a company number",
+            "duration": 0.9876239999999825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes the name when the number is empty",
+            "status": "passed",
+            "title": "takes the name when the number is empty",
+            "duration": 1.0396640000000161,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company refuses a number that is not on the register, as the caller's input",
+            "status": "passed",
+            "title": "refuses a number that is not on the register, as the caller's input",
+            "duration": 0.5533169999999927,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company says that the register did not answer on HTTP 500 from the profile",
+            "status": "passed",
+            "title": "says that the register did not answer on HTTP 500 from the profile",
+            "duration": 0.43876799999998184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company says that the register did not answer on HTTP 429 from the profile",
+            "status": "passed",
+            "title": "says that the register did not answer on HTTP 429 from the profile",
+            "duration": 0.45099100000004455,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company says that the register did not answer on HTTP 401 from the profile",
+            "status": "passed",
+            "title": "says that the register did not answer on HTTP 401 from the profile",
+            "duration": 0.43577300000004016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company says so when the search, the people list or the network fails",
+            "status": "passed",
+            "title": "says so when the search, the people list or the network fails",
+            "duration": 2.1485699999999497,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a search that says {}",
+            "status": "passed",
+            "title": "takes no answer from a search that says {}",
+            "duration": 0.26890800000001036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a search that says null",
+            "status": "passed",
+            "title": "takes no answer from a search that says null",
+            "duration": 0.2922960000000785,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a search that says \"text\"",
+            "status": "passed",
+            "title": "takes no answer from a search that says \"text\"",
+            "duration": 0.21612500000003365,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a search that says []",
+            "status": "passed",
+            "title": "takes no answer from a search that says []",
+            "duration": 0.21817999999996118,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a search that says {\"errors\":[{\"error\":\"x\"}]}",
+            "status": "passed",
+            "title": "takes no answer from a search that says {\"errors\":[{\"error\":\"x\"}]}",
+            "duration": 0.19623799999999392,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a search that says {\"items\":null,\"total_results\":0}",
+            "status": "passed",
+            "title": "takes no answer from a search that says {\"items\":null,\"total_results\":0}",
+            "duration": 0.2689060000000154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a search that says {\"items\":{},\"total_results\":1}",
+            "status": "passed",
+            "title": "takes no answer from a search that says {\"items\":{},\"total_results\":1}",
+            "duration": 0.2637489999999616,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a search that says {\"items\":[null],\"total_results\":1,\"exemptions\":{\"a\":{}}}",
+            "status": "passed",
+            "title": "takes no answer from a search that says {\"items\":[null],\"total_results\":1,\"exemptions\":{\"a\":{}}}",
+            "duration": 0.2709469999999783,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a profile that says {}",
+            "status": "passed",
+            "title": "takes no answer from a profile that says {}",
+            "duration": 0.5024969999999485,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a profile that says null",
+            "status": "passed",
+            "title": "takes no answer from a profile that says null",
+            "duration": 0.37411999999994805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a profile that says \"text\"",
+            "status": "passed",
+            "title": "takes no answer from a profile that says \"text\"",
+            "duration": 0.5829420000000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a profile that says []",
+            "status": "passed",
+            "title": "takes no answer from a profile that says []",
+            "duration": 0.5181690000000572,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a profile that says {\"errors\":[{\"error\":\"x\"}]}",
+            "status": "passed",
+            "title": "takes no answer from a profile that says {\"errors\":[{\"error\":\"x\"}]}",
+            "duration": 0.5819469999999001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a profile that says {\"items\":null,\"total_results\":0}",
+            "status": "passed",
+            "title": "takes no answer from a profile that says {\"items\":null,\"total_results\":0}",
+            "duration": 0.38709799999992356,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a profile that says {\"items\":{},\"total_results\":1}",
+            "status": "passed",
+            "title": "takes no answer from a profile that says {\"items\":{},\"total_results\":1}",
+            "duration": 0.39482999999995627,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a profile that says {\"items\":[null],\"total_results\":1,\"exemptions\":{\"a\":{}}}",
+            "status": "passed",
+            "title": "takes no answer from a profile that says {\"items\":[null],\"total_results\":1,\"exemptions\":{\"a\":{}}}",
+            "duration": 0.44576999999992495,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a officers that says {}",
+            "status": "passed",
+            "title": "takes no answer from a officers that says {}",
+            "duration": 0.6506269999999859,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a officers that says null",
+            "status": "passed",
+            "title": "takes no answer from a officers that says null",
+            "duration": 0.657701999999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a officers that says \"text\"",
+            "status": "passed",
+            "title": "takes no answer from a officers that says \"text\"",
+            "duration": 0.7714369999999917,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a officers that says []",
+            "status": "passed",
+            "title": "takes no answer from a officers that says []",
+            "duration": 0.5501380000000609,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a officers that says {\"errors\":[{\"error\":\"x\"}]}",
+            "status": "passed",
+            "title": "takes no answer from a officers that says {\"errors\":[{\"error\":\"x\"}]}",
+            "duration": 0.44147400000008474,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a officers that says {\"items\":null,\"total_results\":0}",
+            "status": "passed",
+            "title": "takes no answer from a officers that says {\"items\":null,\"total_results\":0}",
+            "duration": 0.5277370000000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a officers that says {\"items\":{},\"total_results\":1}",
+            "status": "passed",
+            "title": "takes no answer from a officers that says {\"items\":{},\"total_results\":1}",
+            "duration": 0.4773720000000594,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes no answer from a officers that says {\"items\":[null],\"total_results\":1,\"exemptions\":{\"a\":{}}}",
+            "status": "passed",
+            "title": "takes no answer from a officers that says {\"items\":[null],\"total_results\":1,\"exemptions\":{\"a\":{}}}",
+            "duration": 0.5548619999999573,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company does not take a list without a total for an empty one",
+            "status": "passed",
+            "title": "does not take a list without a total for an empty one",
+            "duration": 0.400841000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company takes a 404 from the search for a failure, since a search always has an answer",
+            "status": "passed",
+            "title": "takes a 404 from the search for a failure, since a search always has an answer",
+            "duration": 0.31088999999997213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company passes over a search hit without a name or a number",
+            "status": "passed",
+            "title": "passes over a search hit without a name or a number",
+            "duration": 0.4867590000000064,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company",
+              "on a slow register"
+            ],
+            "fullName": "uk-companies-house-officers: which company on a slow register gives each read ten seconds at most",
+            "status": "passed",
+            "title": "gives each read ten seconds at most",
+            "duration": 0.7536240000000589,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company",
+              "on a slow register"
+            ],
+            "fullName": "uk-companies-house-officers: which company on a slow register stops within 25 seconds, with the register's failure",
+            "status": "passed",
+            "title": "stops within 25 seconds, with the register's failure",
+            "duration": 0.7751019999999471,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company",
+              "on a slow register"
+            ],
+            "fullName": "uk-companies-house-officers: which company on a slow register stops before the caller's own deadline",
+            "status": "passed",
+            "title": "stops before the caller's own deadline",
+            "duration": 0.47331900000006044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company",
+              "on a slow register"
+            ],
+            "fullName": "uk-companies-house-officers: which company on a slow register reads nothing once the caller's deadline has passed",
+            "status": "passed",
+            "title": "reads nothing once the caller's deadline has passed",
+            "duration": 0.27409799999998086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: which company"
+            ],
+            "fullName": "uk-companies-house-officers: which company returns only declared fields, each with a reliability level",
+            "status": "passed",
+            "title": "returns only declared fields, each with a reliability level",
+            "duration": 3.19820100000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Smith & Jones Limited\" and \"SMITH AND JONES LTD\" are one name",
+            "status": "passed",
+            "title": "\"Smith & Jones Limited\" and \"SMITH AND JONES LTD\" are one name",
+            "duration": 0.35058300000002873,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"J.D. Sample P.L.C.\" and \"JD SAMPLE PLC\" are one name",
+            "status": "passed",
+            "title": "\"J.D. Sample P.L.C.\" and \"JD SAMPLE PLC\" are one name",
+            "duration": 0.16687799999999697,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Café Sample Ltd\" and \"CAFE SAMPLE LIMITED\" are one name",
+            "status": "passed",
+            "title": "\"Café Sample Ltd\" and \"CAFE SAMPLE LIMITED\" are one name",
+            "duration": 0.3677870000000212,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Sample's Ltd.\" and \"SAMPLES LIMITED\" are one name",
+            "status": "passed",
+            "title": "\"Sample's Ltd.\" and \"SAMPLES LIMITED\" are one name",
+            "duration": 0.13365699999997105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Sampl Cyf\" and \"SAMPL LIMITED\" are one name",
+            "status": "passed",
+            "title": "\"Sampl Cyf\" and \"SAMPL LIMITED\" are one name",
+            "duration": 0.10133100000007289,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Sample (UK) Limited\" and \"SAMPLE UK LTD\" are one name",
+            "status": "passed",
+            "title": "\"Sample (UK) Limited\" and \"SAMPLE UK LTD\" are one name",
+            "duration": 0.0985800000000836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Smith + Jones Ltd\" and \"SMITH AND JONES LIMITED\" are one name",
+            "status": "passed",
+            "title": "\"Smith + Jones Ltd\" and \"SMITH AND JONES LIMITED\" are one name",
+            "duration": 0.09133000000008451,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Smith+Jones Ltd\" and \"SMITH & JONES LIMITED\" are one name",
+            "status": "passed",
+            "title": "\"Smith+Jones Ltd\" and \"SMITH & JONES LIMITED\" are one name",
+            "duration": 0.08438400000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"C++ Sample\" and \"c++ SAMPLE\" are one name",
+            "status": "passed",
+            "title": "\"C++ Sample\" and \"c++ SAMPLE\" are one name",
+            "duration": 0.2626510000000053,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Sample/Trading! Ltd\" and \"SAMPLE TRADING LIMITED\" are one name",
+            "status": "passed",
+            "title": "\"Sample/Trading! Ltd\" and \"SAMPLE TRADING LIMITED\" are one name",
+            "duration": 0.20857499999999618,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Sample Group Limited\" and \"Sample Limited\" are two names",
+            "status": "passed",
+            "title": "\"Sample Group Limited\" and \"Sample Limited\" are two names",
+            "duration": 0.5864930000000186,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Sample UK Limited\" and \"Sample Limited\" are two names",
+            "status": "passed",
+            "title": "\"Sample UK Limited\" and \"Sample Limited\" are two names",
+            "duration": 0.3876799999999321,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"The Sample Limited\" and \"Sample Limited\" are two names",
+            "status": "passed",
+            "title": "\"The Sample Limited\" and \"Sample Limited\" are two names",
+            "duration": 0.18307100000004084,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Sample 1 Limited\" and \"Sample 2 Limited\" are two names",
+            "status": "passed",
+            "title": "\"Sample 1 Limited\" and \"Sample 2 Limited\" are two names",
+            "duration": 0.12300100000004477,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Smith + Jones Ltd\" and \"SMITH JONES LIMITED\" are two names",
+            "status": "passed",
+            "title": "\"Smith + Jones Ltd\" and \"SMITH JONES LIMITED\" are two names",
+            "duration": 0.1219740000000229,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"$ample Ltd\" and \"AMPLE LIMITED\" are two names",
+            "status": "passed",
+            "title": "\"$ample Ltd\" and \"AMPLE LIMITED\" are two names",
+            "duration": 0.10259900000005473,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"C++ Sample\" and \"C SAMPLE\" are two names",
+            "status": "passed",
+            "title": "\"C++ Sample\" and \"C SAMPLE\" are two names",
+            "duration": 0.10281499999996413,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"C++ Sample\" and \"C+ SAMPLE\" are two names",
+            "status": "passed",
+            "title": "\"C++ Sample\" and \"C+ SAMPLE\" are two names",
+            "duration": 0.1898239999999305,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Sample £\" and \"SAMPLE\" are two names",
+            "status": "passed",
+            "title": "\"Sample £\" and \"SAMPLE\" are two names",
+            "duration": 0.11301100000002862,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Sample €\" and \"SAMPLE £\" are two names",
+            "status": "passed",
+            "title": "\"Sample €\" and \"SAMPLE £\" are two names",
+            "duration": 2.6353990000000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Sample #1\" and \"SAMPLE 1\" are two names",
+            "status": "passed",
+            "title": "\"Sample #1\" and \"SAMPLE 1\" are two names",
+            "duration": 0.32323199999996177,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"Sample @ Work\" and \"SAMPLE WORK\" are two names",
+            "status": "passed",
+            "title": "\"Sample @ Work\" and \"SAMPLE WORK\" are two names",
+            "duration": 0.20814000000007127,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"100% Sample\" and \"100 SAMPLE\" are two names",
+            "status": "passed",
+            "title": "\"100% Sample\" and \"100 SAMPLE\" are two names",
+            "duration": 0.1840869999999768,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"J C++ Ltd\" and \"JC LIMITED\" are two names",
+            "status": "passed",
+            "title": "\"J C++ Ltd\" and \"JC LIMITED\" are two names",
+            "duration": 0.1634319999999434,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"J C++ Ltd\" and \"JC++ LIMITED\" are two names",
+            "status": "passed",
+            "title": "\"J C++ Ltd\" and \"JC++ LIMITED\" are two names",
+            "duration": 0.18937599999992472,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"!!! Ltd\" and \"??? LTD\" are two names",
+            "status": "passed",
+            "title": "\"!!! Ltd\" and \"??? LTD\" are two names",
+            "duration": 0.22111100000006445,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names \"!!!\" and \"LIMITED\" are two names",
+            "status": "passed",
+            "title": "\"!!!\" and \"LIMITED\" are two names",
+            "duration": 0.16653299999995852,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names does not take a name that is only a legal form apart",
+            "status": "passed",
+            "title": "does not take a name that is only a legal form apart",
+            "duration": 0.2341589999999769,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners lists current owners only, and asks nothing about exemptions then",
+            "status": "passed",
+            "title": "lists current owners only, and asks nothing about exemptions then",
+            "duration": 1.9759389999999257,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners gives a statement that an owner is missing also when owners are listed",
+            "status": "passed",
+            "title": "gives a statement that an owner is missing also when owners are listed",
+            "duration": 1.0441039999999475,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners reads whether the statement psc-details-not-confirmed says that an owner is missing: true",
+            "status": "passed",
+            "title": "reads whether the statement psc-details-not-confirmed says that an owner is missing: true",
+            "duration": 1.0156950000000506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners reads whether the statement psc-contacted-but-no-response-partnership says that an owner is missing: true",
+            "status": "passed",
+            "title": "reads whether the statement psc-contacted-but-no-response-partnership says that an owner is missing: true",
+            "duration": 0.9141929999999547,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners reads whether the statement awaiting-confirmation-from-psc says that an owner is missing: true",
+            "status": "passed",
+            "title": "reads whether the statement awaiting-confirmation-from-psc says that an owner is missing: true",
+            "duration": 0.8710140000000592,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners reads whether the statement all-beneficial-owners-identified says that an owner is missing: false",
+            "status": "passed",
+            "title": "reads whether the statement all-beneficial-owners-identified says that an owner is missing: false",
+            "duration": 1.2873319999999921,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners reads whether the statement no-individual-or-entity-with-signficant-control says that an owner is missing: false",
+            "status": "passed",
+            "title": "reads whether the statement no-individual-or-entity-with-signficant-control says that an owner is missing: false",
+            "duration": 1.4736619999998766,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners reads whether the statement a-new-code says that an owner is missing: null",
+            "status": "passed",
+            "title": "reads whether the statement a-new-code says that an owner is missing: null",
+            "duration": 1.0024869999999737,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners does not say that no owner is missing when not every statement was read",
+            "status": "passed",
+            "title": "does not say that no owner is missing when not every statement was read",
+            "duration": 2.1212990000001355,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners fails when the statements cannot be read, also when owners are listed",
+            "status": "passed",
+            "title": "fails when the statements cannot be read, also when owners are listed",
+            "duration": 0.7820379999998295,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners knows a text for every statement that says an owner is missing",
+            "status": "passed",
+            "title": "knows a text for every statement that says an owner is missing",
+            "duration": 3.336507999999867,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners reads all pages of a long list",
+            "status": "passed",
+            "title": "reads all pages of a long list",
+            "duration": 2.6749939999999697,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners says that a very long list was cut, with and without a current owner in it",
+            "status": "passed",
+            "title": "says that a very long list was cut, with and without a current owner in it",
+            "duration": 4.159746999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners gives the exemption the register holds, in the register's words",
+            "status": "passed",
+            "title": "gives the exemption the register holds, in the register's words",
+            "duration": 1.0525790000001507,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners gives the statement filed, and not one that was withdrawn",
+            "status": "passed",
+            "title": "gives the statement filed, and not one that was withdrawn",
+            "duration": 0.8694090000001324,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners keeps a code it has no text for, without a text of its own",
+            "status": "passed",
+            "title": "keeps a code it has no text for, without a text of its own",
+            "duration": 0.5829639999999472,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners tells former owners only from nothing filed, and never says that nobody owns the company",
+            "status": "passed",
+            "title": "tells former owners only from nothing filed, and never says that nobody owns the company",
+            "duration": 0.8298989999998412,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners does not guess the reason when exemptions cannot be read",
+            "status": "passed",
+            "title": "does not guess the reason when exemptions cannot be read",
+            "duration": 0.5457189999999628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners does not guess the reason when persons-with-significant-control-statements cannot be read",
+            "status": "passed",
+            "title": "does not guess the reason when persons-with-significant-control-statements cannot be read",
+            "duration": 0.46840500000007523,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners does not make up a name or a kind, and prefers the shares held to the votes",
+            "status": "passed",
+            "title": "does not make up a name or a kind, and prefers the shares held to the votes",
+            "duration": 0.9236789999999928,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "beneficial-ownership-lookup: owners"
+            ],
+            "fullName": "beneficial-ownership-lookup: owners answers another country as before, without asking the register",
+            "status": "passed",
+            "title": "answers another country as before, without asking the register",
+            "duration": 0.3956550000000334,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: the list"
+            ],
+            "fullName": "uk-companies-house-officers: the list reads beyond the first hundred",
+            "status": "passed",
+            "title": "reads beyond the first hundred",
+            "duration": 0.9268569999999272,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: the list"
+            ],
+            "fullName": "uk-companies-house-officers: the list counts by the register, and says so, when a very long list was cut",
+            "status": "passed",
+            "title": "counts by the register, and says so, when a very long list was cut",
+            "duration": 4.044349000000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: the list"
+            ],
+            "fullName": "uk-companies-house-officers: the list gives no counts it does not know when a cut list comes without them",
+            "status": "passed",
+            "title": "gives no counts it does not know when a cut list comes without them",
+            "duration": 2.9035230000001775,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: the list"
+            ],
+            "fullName": "uk-companies-house-officers: the list reads a number from the task only when no name was sent",
+            "status": "passed",
+            "title": "reads a number from the task only when no name was sent",
+            "duration": 9.557633000000124,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: the list"
+            ],
+            "fullName": "uk-companies-house-officers: the list says that a short list is complete",
+            "status": "passed",
+            "title": "says that a short list is complete",
+            "duration": 0.7610819999999876,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: the list"
+            ],
+            "fullName": "uk-companies-house-officers: the list refuses a company without officers on the register (undefined)",
+            "status": "passed",
+            "title": "refuses a company without officers on the register (undefined)",
+            "duration": 0.8013149999999314,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers: the list"
+            ],
+            "fullName": "uk-companies-house-officers: the list refuses a company without officers on the register (undefined)",
+            "status": "passed",
+            "title": "refuses a company without officers on the register (undefined)",
+            "duration": 1.0209489999999732,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798130600463,
+        "endTime": 1798130600756.021,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-people-lookups.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "block 0203 against the real schema"
+            ],
+            "fullName": "block 0203 against the real schema turns the live values into what the manifest holds, and writes nothing else",
+            "status": "passed",
+            "title": "turns the live values into what the manifest holds, and writes nothing else",
+            "duration": 2670.2655979999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0203 against the real schema"
+            ],
+            "fullName": "block 0203 against the real schema leaves a value that is not as expected, and names it",
+            "status": "passed",
+            "title": "leaves a value that is not as expected, and names it",
+            "duration": 1820.6887479999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0203 against the real schema"
+            ],
+            "fullName": "block 0203 against the real schema says that the values are there already after a stop before the ledger row",
+            "status": "passed",
+            "title": "says that the values are there already after a stop before the ledger row",
+            "duration": 1830.9508610000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0203 against the real schema"
+            ],
+            "fullName": "block 0203 against the real schema runs once: a value set back later stays",
+            "status": "passed",
+            "title": "runs once: a value set back later stays",
+            "duration": 1703.6088180000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798130602962,
+        "endTime": 1798130610988.609,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/startup-migration-0203.pglite.test.ts"
+      }
+    ]
+  }
+}

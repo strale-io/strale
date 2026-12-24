@@ -635,7 +635,7 @@ const TESTS: TestDef[] = [
     input: { company_number: "00445790" },
     validationRules: checks(notNull("company_name"), notNull("beneficial_owners")) },
   { capabilitySlug: "beneficial-ownership-lookup", testName: "Search by company name", testType: "schema_check",
-    input: { company_name: "Tesco" },
+    input: { company_name: "Tesco PLC" },
     validationRules: checks(notNull("company_number"), notNull("beneficial_owners")) },
   { capabilitySlug: "beneficial-ownership-lookup", testName: "Schema validation", testType: "schema_check",
     input: { company_number: "00445790" },
