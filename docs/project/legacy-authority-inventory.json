@@ -258,7 +258,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "ead65ca1952a59e15a9aa59f3ef3fbc929dc5c9b1c9eeabf4b5660aa08b267fa",
+      "sha256": "a023c353a040f3e8ee85fecaa0f3020c52eeda3771d9ff723f8e047f000ad6b4",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",

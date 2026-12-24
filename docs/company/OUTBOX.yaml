@@ -514,11 +514,11 @@ threads:
       they prefer; how they want to be credited. Their terms allow commercial products with credit
       (CC BY 4.0) and ask commercial users to make contact first.
     unblocks: Rebuilding stablecoin-flow-check on a permitted source
-    sent: null
-    sent_by: petter
-    follow_up_by: null
-    status: draft
-    note: Drafted in petter@strale.io's Outlook 2026-12-23; Petter sends (DEC-20261221-A).
+    sent: 2026-12-23
+    sent_by: petter (drafted by session)
+    follow_up_by: 2027-01-08
+    status: awaiting_reply
+    note: Confirmed in Sent Items, 18:12 CET. No reply by 2026-12-24 08:00 CET.
   - id: alchemy-use-confirmation
     to: legal@alchemy.com
     subject: "Written confirmation of our use under Terms of Service 2.1 and 2.2(v)"
@@ -540,6 +540,33 @@ threads:
     unblocks: A settled supplier-terms record for the screening tools
     sent: 2026-12-23
     sent_by: petter (drafted by session)
-    follow_up_by: 2027-01-08
-    status: awaiting_reply
-    note: Confirmed in Sent Items, 13:37 CET.
+    follow_up_by: null
+    status: closed
+    note: Confirmed in Sent Items, 13:37 CET. Answered the same day; the answer is in the mailbox. The open step is their data processing agreement, which is Petter's to sign.
+  - id: fishmesh-first-tools
+    to: 'Fishmesh (CEO), reply on "Fishmesh: offering selected Strale checks to our users"; address in the petter@strale.io mailbox'
+    subject: "RE: Fishmesh: offering selected Strale checks to our users"
+    asked: >-
+      Nothing to answer; tells them to go ahead with the cleared tools, to wait with one of them until
+      its source answers again, and which of the remaining tools are checked first.
+    unblocks: A reseller channel for the company-data tools
+    sent: null
+    sent_by: petter
+    follow_up_by: null
+    status: draft
+    note: >-
+      They accepted the conditions 2026-12-24 05:32 CET. Reply drafted in petter@strale.io's Outlook the
+      same morning; Petter sends (DEC-20261221-A). Owed to them: a yes or no on each of the five tools
+      they asked for first.
+  - id: openregister-standalone-and-reseller
+    to: "OpenRegister (co-founder), reply on \"API access and embedded KYB usage inquiry\"; address in the petter@strale.io mailbox"
+    subject: "RE: API access and embedded KYB usage inquiry"
+    asked: >-
+      Whether the agreement covers a company lookup sold per call as a tool of its own, and whether a
+      partner may offer the same lookup to its users at its own price with the credit kept, and on which plan.
+    unblocks: A settled supplier-terms record for german-company-data, and the reseller answer for it
+    sent: null
+    sent_by: petter
+    follow_up_by: null
+    status: draft
+    note: Drafted in petter@strale.io's Outlook 2026-12-24; Petter sends (DEC-20261221-A).
