@@ -460,9 +460,10 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
     });
 
     it("a bundle without an Idempotency-Key is refused before anything runs", async () => {
-      const { error } = await send(bundle);
-      expect(error.message).toContain("Nothing ran and you were not charged.");
-      expect(error.data.details.fix).toContain("Idempotency-Key");
+      const { result } = await send(bundle);
+      expect(result.status.state).toBe("failed");
+      expect(result.status.message.parts[0].text).toContain("Nothing ran and you were not charged.");
+      expect(result.status.details.fix).toContain("Idempotency-Key");
       await expectUntouched();
     });
 

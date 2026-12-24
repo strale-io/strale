@@ -106,6 +106,12 @@ async function anonymousPaidRefusal(
   );
 }
 
+/**
+ * Sent by a proxy that stops waiting before a long bundle is done (/a2a): run a
+ * bundle only under an Idempotency-Key. Anyone may send it: it only refuses more.
+ */
+export const BUNDLE_NEEDS_KEY_HEADER = "X-Strale-Bundle-Needs-Key";
+
 /** The answer when a bundle's slug comes from a caller this route does not run it for. */
 export function bundleSlugRefusal(slug: string) {
   return apiError(
@@ -537,6 +543,11 @@ doRoute.post(
     // slug decides: words in `task` never pick a bundle.
     const unknown = capabilitySlug ? await unknownSlugAnswer(db, capabilitySlug) : null;
     if (user && typeof capabilitySlug === "string" && unknown?.bundle) {
+      if (!idempotencyKey && c.req.header(BUNDLE_NEEDS_KEY_HEADER)) {
+        return c.json(apiError("invalid_request",
+          `'${capabilitySlug}' is a bundled check, which can take longer than this endpoint waits. It needs an Idempotency-Key header, so that repeating the call never buys it twice. Nothing ran and you were not charged.`,
+          { fix: "Send an Idempotency-Key header with a new value for each run, and the same value when you repeat a call.", solution_slug: capabilitySlug }), 400);
+      }
       return runBundle(c, capabilitySlug, { dryRun, requireFresh, maxLatencyMs });
     }
 

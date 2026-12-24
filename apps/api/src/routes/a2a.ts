@@ -17,7 +17,7 @@ import { Hono } from "hono";
 import { sanitizeFailureReason } from "../lib/sanitize.js";
 import { X402_PAYABLE_LIFECYCLE_STATES } from "../lib/x402-eligibility.js";
 import { recordDiscoveryHit } from "../lib/attribution.js";
-import { eq, and, inArray, isNull } from "drizzle-orm";
+import { eq, and, isNull } from "drizzle-orm";
 import { createHash } from "node:crypto";
 import { getDb } from "../db/index.js";
 import { capabilities, solutions, transactions } from "../db/schema.js";
@@ -30,7 +30,7 @@ import { computePlatformFacts } from "../lib/platform-facts.js";
 import { sellerRevenueBySlug, rankBySales } from "../lib/seller-rank.js";
 import type { AppEnv } from "../types.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
-import { bundleSlugRefusal } from "./do.js";
+import { BUNDLE_NEEDS_KEY_HEADER, bundleSlugRefusal } from "./do.js";
 
 // ─── Config ─────────────────────────────────────────────────────────────────
 
@@ -490,28 +490,6 @@ a2aRoute.post("/", async (c) => {
 
 // ─── message/send handler ───────────────────────────────────────────────────
 
-/**
- * The slug of the live bundle that `skillId` names, by its slug or by the id
- * the agent card lists it under, or null. A tool with that exact slug wins, as
- * on POST /v1/do.
- */
-async function bundleNamed(skillId: string): Promise<string | null> {
-  const db = getDb();
-  const slugs = skillId.startsWith(CARD_BUNDLE_PREFIX) ? [skillId, skillId.slice(CARD_BUNDLE_PREFIX.length)] : [skillId];
-  const [bundle] = await db
-    .select({ slug: solutions.slug })
-    .from(solutions)
-    .where(and(inArray(solutions.slug, slugs), eq(solutions.isActive, true)))
-    .limit(1);
-  if (!bundle) return null;
-  const [tool] = await db
-    .select({ slug: capabilities.slug })
-    .from(capabilities)
-    .where(and(eq(capabilities.slug, skillId), eq(capabilities.isActive, true)))
-    .limit(1);
-  return tool ? null : bundle.slug;
-}
-
 async function handleMessageSend(
   c: any,
   params: any,
@@ -519,6 +497,8 @@ async function handleMessageSend(
 ) {
   const message = params.message;
   let skillId: string | undefined = params.skillId;
+  // The id the agent card gives a bundle. No tool's slug starts this way.
+  if (typeof skillId === "string" && skillId.startsWith(CARD_BUNDLE_PREFIX)) skillId = skillId.slice(CARD_BUNDLE_PREFIX.length) || skillId;
   // Captured before suggest() can overwrite it: an idempotency guarantee is
   // only meaningful when the caller determined what runs.
   const explicitSkillId: string | undefined = params.skillId;
@@ -632,27 +612,11 @@ async function handleMessageSend(
   if (bearer !== null) {
     headers.Authorization = `Bearer ${bearer}`;
   }
-
-  // Without a key, /v1/do refuses a bundle, so only the card's id is looked up.
-  const bundle = typeof explicitSkillId === "string" && (bearer !== null || explicitSkillId.startsWith(CARD_BUNDLE_PREFIX))
-    ? await bundleNamed(explicitSkillId) : null;
-  if (bundle) skillId = bundle;
-  // A bundle can outlast the wait below and is then still charged, so it only
-  // runs under a key that makes a repeat of the message safe. The message id
-  // is not used for that: a client that sends the same id every time would
+  // A bundle can outlast the wait below and is then still charged, so /v1/do
+  // is asked to run one only under a key that makes a repeat safe. The message
+  // id is not used for that: a client that sends the same id every time would
   // get an old answer to a new question.
-  if (bundle && bearer !== null && !c.req.header("Idempotency-Key")) {
-    return c.json({
-      jsonrpc: "2.0",
-      error: {
-        data: { details: { fix: "Send an Idempotency-Key header with a new value for each run, and the same value when you repeat a message." } },
-        code: -32602,
-        message: `'${bundle}' is a bundled check, which can take longer than this endpoint waits. It needs an Idempotency-Key header, so that repeating the message never buys it twice. Nothing ran and you were not charged.`,
-      },
-      id,
-    });
-  }
-
+  headers[BUNDLE_NEEDS_KEY_HEADER] = "1";
   // WP6: forward the caller's idempotency key. This rail proxies to /v1/do,
   // which supports idempotency — but only Content-Type and Authorization were
   // passed through, so an A2A client had no way to make a retry safe no matter
