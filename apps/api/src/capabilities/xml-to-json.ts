@@ -1,5 +1,9 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
+import { MAX_NESTING } from "../lib/json-shape.js";
+import { withTimeLimit } from "../lib/time-limit.js";
+
+const unreadable = () => inputRefusal("'xml_string' must be a document that can be converted in one call.", "xml_string", "Send 'xml_string' in smaller parts, with less nesting.");
 
 registerCapability("xml-to-json", async (input: CapabilityInput) => {
   const xmlString = ((input.xml_string as string) ?? (input.xml as string) ?? (input.task as string) ?? "").trim();
@@ -10,6 +14,7 @@ registerCapability("xml-to-json", async (input: CapabilityInput) => {
 
   function parseXml(xml: string): unknown {
     let pos = 0;
+    let openElements = 0;
 
     /** The position just after the next `marker`, or a refusal when the document ends first. */
     function after(marker: string, what: string): number {
@@ -56,6 +61,7 @@ registerCapability("xml-to-json", async (input: CapabilityInput) => {
           tagName += xml[pos++];
         }
         elementCount++;
+        if (++openElements > MAX_NESTING) throw unreadable();
 
         // Parse attributes
         const attrs: Record<string, string> = {};
@@ -86,6 +92,7 @@ registerCapability("xml-to-json", async (input: CapabilityInput) => {
         // Self-closing
         if (xml[pos] === "/") {
           pos += 2; // skip />
+          openElements--;
           const result: Record<string, unknown> = {};
           for (const [k, v] of Object.entries(attrs)) result[`@${k}`] = v;
           return { [tagName]: Object.keys(result).length > 0 ? result : null };
@@ -96,10 +103,11 @@ registerCapability("xml-to-json", async (input: CapabilityInput) => {
         // Parse children
         const children: unknown[] = [];
         let textContent = "";
+        const closing = `</${tagName}`;
 
         while (pos < xml.length) {
           skipWhitespace();
-          if (xml.startsWith(`</${tagName}`, pos)) {
+          if (xml[pos] === "<" && xml[pos + 1] === "/" && xml.startsWith(closing, pos)) {
             pos = after(">", "a closing tag");
             break;
           }
@@ -113,6 +121,7 @@ registerCapability("xml-to-json", async (input: CapabilityInput) => {
           }
         }
 
+        openElements--;
         textContent = textContent.trim();
 
         // Text-only element (no children, no attributes)
@@ -170,7 +179,7 @@ registerCapability("xml-to-json", async (input: CapabilityInput) => {
     return result;
   }
 
-  const json = parseXml(xmlString);
+  const json = withTimeLimit(() => parseXml(xmlString), unreadable);
   const rootElement = typeof json === "object" && json !== null ? Object.keys(json as Record<string, unknown>)[0] ?? "root" : "root";
 
   return {

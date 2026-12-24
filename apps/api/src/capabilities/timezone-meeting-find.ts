@@ -9,7 +9,7 @@ registerCapability("timezone-meeting-find", async (input: CapabilityInput) => {
   if (timezones.length < 2) throw new Error("'timezones' must contain at least 2 timezone names.");
 
   if (timezones.length > MAX_TIMEZONES) {
-    throw inputRefusal(`'timezones' must contain at most ${MAX_TIMEZONES} timezone names.`, "timezones", "Send 'timezones' with each timezone once, not once per participant.");
+    throw inputRefusal(`'timezones' must be a list of at most ${MAX_TIMEZONES} timezone names.`, "timezones", "Send 'timezones' with each timezone once, not once per participant.");
   }
 
   const preferredHours = ((input.preferred_hours as string) ?? "09:00-17:00").trim();

@@ -21,6 +21,11 @@ describe("nextCronRuns", () => {
     ["7 as Sunday", "0 0 * * 7", ["2026-12-27T00:00", "2027-01-03T00:00", "2027-01-10T00:00"]],
     ["a stepped range", "0-30/10 12 * * *", ["2026-12-24T12:00", "2026-12-24T12:10", "2026-12-24T12:20"]],
     ["a start with a step", "40/10 12 * * *", ["2026-12-24T12:40", "2026-12-24T12:50", "2026-12-25T12:40"]],
+    ["every other day from Monday, not Sunday", "0 0 * * 1/2", ["2026-12-25T00:00", "2026-12-28T00:00", "2026-12-30T00:00"]],
+    ["every other day of the week", "0 0 * * */2", ["2026-12-26T00:00", "2026-12-27T00:00", "2026-12-29T00:00"]],
+    ["every third day from Thursday", "0 0 * * 4/3", ["2026-12-31T00:00", "2027-01-07T00:00", "2027-01-14T00:00"]],
+    ["7 with a step as Sunday", "0 0 * * 7/2", ["2026-12-27T00:00", "2027-01-03T00:00", "2027-01-10T00:00"]],
+    ["a step longer than the field", "*/1440 12 * * *", ["2026-12-24T12:00", "2026-12-25T12:00", "2026-12-26T12:00"]],
     ["either day field when both are set", "0 0 1 * 1", ["2026-12-28T00:00", "2027-01-01T00:00", "2027-01-04T00:00"]],
     ["both day fields when one starts with *", "0 0 */2 * 1", ["2027-01-11T00:00", "2027-01-25T00:00", "2027-02-01T00:00"]],
     ["29 February only in leap years", "0 0 29 2 *", ["2028-02-29T00:00", "2032-02-29T00:00", "2036-02-29T00:00"]],
@@ -69,12 +74,21 @@ describe("cron-explain", () => {
     });
   });
 
-  it.each(["0 0 L * *", "0 0 15W * *", "0 0 * * 5L", "0 0 * * MON#2", "0 30 9 15 1 ?", "0 30 9 L 1 ? 2027"])(
+  it.each(["0 0 L * *", "0 0 15W * *", "0 0 * * 5L", "0 0 * * MON#2", "0 15 9 1 1 ?", "0 15 9 1 1 ? 2027", "0 30 9 15 1 ?", "0 30 9 L 1 ? 2027"])(
     "still explains another cron dialect, without run times: %s", async (expression) => {
       const output = await explain(expression);
-      expect(output).toMatchObject({ is_valid: true, explanation: expect.any(String) });
+      expect(output).toMatchObject({ is_valid: true, explanation: expect.any(String), next_runs: [] });
       expect((output.field_breakdown as unknown[]).length).toBe(5);
     });
+
+  it.each([
+    ["0 0 1 * 1", "At 0:00, on day 1 of the month or on Monday"],
+    ["0 9 1,15 1 1-5", "At 9:00, on days 1,15 of the month or Monday through Friday, in January"],
+    ["0 0 1 * *", "At 0:00, on day 1 of the month"],
+    ["0 0 * * 7", "At 0:00, on Sunday"],
+  ])("explains the days of %s", async (expression, explanation) => {
+    expect(await explain(expression)).toMatchObject({ explanation });
+  });
 
   it("reads long lists in every field", async () => {
     const list = Array(5_000).fill("1").join(",");

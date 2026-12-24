@@ -1,7 +1,11 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
+import { ErrorList } from "../lib/error-list.js";
+import { jsonShape, MAX_NESTING } from "../lib/json-shape.js";
 import { withTimeLimit } from "../lib/time-limit.js";
 import { extractJsonObject } from "./lib/llm-json.js";
+
+const MAX_INDENTATION = 2_000_000;
 
 registerCapability("llm-output-validate", async (input: CapabilityInput) => {
   const llmOutput = ((input.llm_output as string) ?? (input.output as string) ?? (input.task as string) ?? "").trim();
@@ -10,7 +14,46 @@ registerCapability("llm-output-validate", async (input: CapabilityInput) => {
   const schema = input.expected_schema ?? input.schema;
   const strictMode = (input.strict_mode as boolean) ?? false;
 
-  // Step 1: Attempt JSON parse
+  // Step 1: parse, with repairs
+  const { parsed, parseError, autoFixed } = withTimeLimit(() => parseWithRepairs(llmOutput), unreadable);
+  const { depth, indentation } = jsonShape(parsed);
+  if (depth > MAX_NESTING) throw unreadable();
+
+  const errors = new ErrorList();
+
+  // Step 2: Schema validation if schema provided
+  if (parsed !== null && schema) {
+    withTimeLimit(
+      () => validateSchema(parsed, schema as Record<string, unknown>, "#", errors, strictMode),
+      () => inputRefusal("'expected_schema' must be a schema that can be checked in one call.", "expected_schema", "Send 'expected_schema' with simpler patterns, without repeats inside repeats, with less nesting, or check less data at a time."),
+    );
+  }
+
+  const valid = parsed !== null && errors.count === 0 && parseError === null;
+
+  const output: Record<string, unknown> = {
+    valid,
+    parsed_output: parsed,
+    parse_error: parseError,
+    auto_fixed: autoFixed,
+    error_count: errors.count + (parseError ? 1 : 0),
+    ...errors.toOutput(),
+  };
+
+  if (autoFixed && parsed !== null) {
+    // Indented for reading, unless the spaces would be most of the answer.
+    output.auto_fixed_output = JSON.stringify(parsed, null, indentation > MAX_INDENTATION ? undefined : 2);
+  }
+
+  return {
+    output,
+    provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
+  };
+});
+
+const unreadable = () => inputRefusal("'llm_output' must be text that can be read as JSON in one call.", "llm_output", "Send 'llm_output' as only the JSON part of the text, with less nesting, or in smaller parts.");
+
+function parseWithRepairs(llmOutput: string): { parsed: unknown; parseError: string | null; autoFixed: boolean } {
   let parsed: unknown = null;
   let parseError: string | null = null;
   let autoFixed = false;
@@ -72,42 +115,14 @@ registerCapability("llm-output-validate", async (input: CapabilityInput) => {
     }
   }
 
-  const errors: Array<{ path: string; message: string }> = [];
-
-  // Step 2: Schema validation if schema provided
-  if (parsed !== null && schema) {
-    withTimeLimit(
-      () => validateSchema(parsed, schema as Record<string, unknown>, "#", errors, strictMode),
-      () => inputRefusal("'expected_schema' must be a schema that can be checked in one call.", "expected_schema", "Send 'expected_schema' with simpler patterns, without repeats inside repeats, or check less data at a time."),
-    );
-  }
-
-  const valid = parsed !== null && errors.length === 0 && parseError === null;
-
-  const output: Record<string, unknown> = {
-    valid,
-    parsed_output: parsed,
-    parse_error: parseError,
-    auto_fixed: autoFixed,
-    error_count: errors.length + (parseError ? 1 : 0),
-    errors,
-  };
-
-  if (autoFixed && parsed !== null) {
-    output.auto_fixed_output = JSON.stringify(parsed, null, 2);
-  }
-
-  return {
-    output,
-    provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
-  };
-});
+  return { parsed, parseError, autoFixed };
+}
 
 function validateSchema(
   data: unknown,
   schema: Record<string, unknown>,
   path: string,
-  errors: Array<{ path: string; message: string }>,
+  errors: ErrorList,
   strict: boolean,
 ): void {
   // Type check
@@ -116,11 +131,11 @@ function validateSchema(
     const actualType = Array.isArray(data) ? "array" : data === null ? "null" : typeof data;
     if (schemaType === "integer") {
       if (typeof data !== "number" || !Number.isInteger(data)) {
-        errors.push({ path, message: `Expected integer, got ${actualType}` });
+        errors.add(path, () => `Expected integer, got ${actualType}`);
         return;
       }
     } else if (schemaType !== actualType) {
-      errors.push({ path, message: `Expected type ${schemaType}, got ${actualType}` });
+      errors.add(path, () => `Expected type ${schemaType}, got ${actualType}`);
       return;
     }
   }
@@ -129,7 +144,7 @@ function validateSchema(
   if (schema.required && Array.isArray(schema.required) && typeof data === "object" && data !== null) {
     for (const key of schema.required as string[]) {
       if (!(key in (data as Record<string, unknown>))) {
-        errors.push({ path: `${path}/${key}`, message: `Required field '${key}' is missing` });
+        errors.add(`${path}/${key}`, () => `Required field '${key}' is missing`);
       }
     }
   }
@@ -149,7 +164,7 @@ function validateSchema(
     if (strict && schema.additionalProperties === false) {
       for (const key of Object.keys(obj)) {
         if (!(key in props)) {
-          errors.push({ path: `${path}/${key}`, message: `Unexpected additional property '${key}'` });
+          errors.add(`${path}/${key}`, () => `Unexpected additional property '${key}'`);
         }
       }
     }
@@ -166,22 +181,22 @@ function validateSchema(
   // Enum
   if (schema.enum && Array.isArray(schema.enum)) {
     if (!(schema.enum as unknown[]).includes(data)) {
-      errors.push({ path, message: `Value must be one of: ${(schema.enum as unknown[]).join(", ")}` });
+      errors.add(path, () => `Value must be one of: ${(schema.enum as unknown[]).join(", ")}`);
     }
   }
 
   // String constraints
   if (typeof data === "string") {
     if (schema.minLength !== undefined && data.length < (schema.minLength as number)) {
-      errors.push({ path, message: `String too short (min ${schema.minLength})` });
+      errors.add(path, () => `String too short (min ${schema.minLength})`);
     }
     if (schema.maxLength !== undefined && data.length > (schema.maxLength as number)) {
-      errors.push({ path, message: `String too long (max ${schema.maxLength})` });
+      errors.add(path, () => `String too long (max ${schema.maxLength})`);
     }
     if (schema.pattern) {
       try {
         if (!new RegExp(schema.pattern as string).test(data)) {
-          errors.push({ path, message: `String does not match pattern: ${schema.pattern}` });
+          errors.add(path, () => `String does not match pattern: ${schema.pattern}`);
         }
       } catch { /* invalid regex in schema */ }
     }
@@ -190,10 +205,10 @@ function validateSchema(
   // Number constraints
   if (typeof data === "number") {
     if (schema.minimum !== undefined && data < (schema.minimum as number)) {
-      errors.push({ path, message: `Value ${data} is below minimum ${schema.minimum}` });
+      errors.add(path, () => `Value ${data} is below minimum ${schema.minimum}`);
     }
     if (schema.maximum !== undefined && data > (schema.maximum as number)) {
-      errors.push({ path, message: `Value ${data} is above maximum ${schema.maximum}` });
+      errors.add(path, () => `Value ${data} is above maximum ${schema.maximum}`);
     }
   }
 }

@@ -47,7 +47,7 @@ registerCapability("csv-clean", async (input: CapabilityInput) => {
   const headerCols = rows[0]?.length ?? 0;
   const missingCells = rows.reduce((sum, row) => sum + Math.max(0, headerCols - row.length), 0);
   if (missingCells > MAX_PADDED_CELLS) {
-    throw inputRefusal(`'csv' must have rows that fit its header: filling them up to ${headerCols} columns would add ${missingCells} empty cells.`, "csv", "Send 'csv' with a header that has as many columns as the rows, or in smaller parts.");
+    throw inputRefusal(`'csv' must be rows that fit its header: filling them up to ${headerCols} columns would add ${missingCells} empty cells.`, "csv", "Send 'csv' with a header that has as many columns as the rows, or in smaller parts.");
   }
   let paddedRows = 0;
   let truncatedRows = 0;

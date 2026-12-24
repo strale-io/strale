@@ -24,6 +24,9 @@ const run = async (slug: string, input: Record<string, unknown>) => (await getDi
 const LONG = 200_000;
 const SLOW_PATTERN = "^(a+)+$";
 const SLOW_TEXT = `${"a".repeat(40)}!`;
+/** `value` inside `levels` lists. */
+const nested = (levels: number, value: unknown = 0) => Array.from({ length: levels }).reduce<unknown>((inner) => [inner], value);
+const nestedSchema = (levels: number) => Array.from({ length: levels }).reduce<object>((inner) => ({ items: inner }), {});
 
 describe("refuses input it cannot finish", () => {
   it.each<[string, string, Record<string, unknown>, string]>([
@@ -40,11 +43,14 @@ describe("refuses input it cannot finish", () => {
     ["a slow pattern in a rule", "data-quality-check", { data: [{ a: SLOW_TEXT }], rules: [{ field: "a", check: "pattern", pattern: SLOW_PATTERN }] }, "data"],
     ["a slow pattern in a schema", "json-schema-validate", { data: SLOW_TEXT, schema: { type: "string", pattern: SLOW_PATTERN } }, "schema"],
     ["a slow pattern in an expected schema", "llm-output-validate", { llm_output: JSON.stringify(SLOW_TEXT), expected_schema: { type: "string", pattern: SLOW_PATTERN } }, "expected_schema"],
+    ["very deep nesting in XML", "xml-to-json", { xml_string: "<a>".repeat(LONG) }, "xml_string"],
+    ["very deep nesting in the output to check", "llm-output-validate", { llm_output: `x ${"[".repeat(LONG)}${"]".repeat(LONG)}` }, "llm_output"],
+    ["very deep nesting in data and schema", "json-schema-validate", { data: nested(LONG), schema: nestedSchema(LONG) }, "schema"],
     ["many brackets that never close", "markdown-to-html", { markdown: "[".repeat(LONG) }, "markdown"],
   ])("%s", { timeout: 15_000 }, async (_name, slug, input, field) => {
     await expect(run(slug, input)).rejects.toMatchObject({
       isCapabilityRefusal: true,
-      message: expect.stringMatching(/^'\w+' must /),
+      message: expect.stringMatching(/^'\w+' .{0,40}must be /),
       details: { field, fix: expect.stringMatching(new RegExp(`^Send '${field}' .*\\.$`)) },
     });
   });
@@ -59,8 +65,75 @@ describe("answers long input", () => {
     expect(await run(slug, input)).toMatchObject(expected);
   });
 
+  it.each([["spaces", " "], ["line breaks", "\n"]])("reads output with a fence that never closes, before many %s", { timeout: 15_000 }, async (_name, character) => {
+    const output = await run("llm-output-validate", { llm_output: `\`\`\`${character.repeat(LONG)}{"a": 1} x` });
+    expect(output).toMatchObject({ valid: true, parsed_output: { a: 1 } });
+    expect(await run("llm-output-validate", { llm_output: `\`\`\`${character.repeat(LONG)}x` })).toMatchObject({ valid: false, parsed_output: null });
+  });
+
+  it("reads many children under a very long element name", { timeout: 15_000 }, async () => {
+    const name = "n".repeat(8_000);
+    expect(await run("xml-to-json", { xml_string: `<${name}>${"<b/>".repeat(LONG)}</${name}>` })).toMatchObject({ element_count: LONG + 1 });
+  });
+
+  it("reads XML nested 500 levels deep", async () => {
+    expect(await run("xml-to-json", { xml_string: "<a>".repeat(500) + "</a>".repeat(500) })).toMatchObject({ element_count: 500 });
+  });
+
+  it("prints repaired output without indentation when the spaces would be most of it", async () => {
+    const text = `${"[".repeat(400)}${"1,".repeat(LONG)}1${"]".repeat(400)}`;
+    expect((await run("llm-output-validate", { llm_output: `Here: ${text}` })).auto_fixed_output).toBe(text);
+    expect((await run("llm-output-validate", { llm_output: 'Here: {"a": 1}' })).auto_fixed_output).toBe('{\n  "a": 1\n}');
+  });
+
   it("normalises a very long name of single letters", () => {
     expect(normalizeCompanyName("x ".repeat(LONG))).toHaveLength(2 * LONG - 1);
+  });
+});
+
+describe("a long list of findings", () => {
+  const texts = { items: { type: "string" } };
+  const numbers = Array(LONG).fill(0);
+  const cut = { valid: false, error_count: LONG, errors_note: `Lists the first 200 of ${LONG} errors.` };
+
+  it.each<[string, Record<string, unknown>]>([
+    ["json-schema-validate", { data: numbers, schema: texts }],
+    ["llm-output-validate", { llm_output: JSON.stringify(numbers), expected_schema: texts }],
+  ])("%s counts every error, lists the first 200 and says so", async (slug, input) => {
+    const output = await run(slug, input);
+    expect(output).toMatchObject(cut);
+    expect(output.errors).toHaveLength(200);
+    expect((output.errors as unknown[])[199]).toEqual({ path: "#/199", message: expect.stringMatching(/^Expected type string, got /) });
+  });
+
+  it("data-quality-check counts every issue and lists the first 200", async () => {
+    const output = await run("data-quality-check", { data: Array(1_000).fill({ a: "x" }), rules: [{ field: "a", check: "is_uuid" }] });
+    expect(output).toMatchObject({ issue_count: 1_000, invalid_rows: 1_000, valid_rows: 0 });
+    expect(output.issues).toHaveLength(200);
+  });
+
+  it("does not repeat long values from the input in every finding", async () => {
+    const long = "v".repeat(LONG);
+    const outputs = [
+      await run("json-schema-validate", { data: { [long]: numbers }, schema: { properties: { [long]: { items: { enum: ["x"] } } } } }),
+      await run("json-schema-validate", { data: Array(300).fill(0), schema: { items: { const: long } } }),
+      await run("data-quality-check", { data: [{ a: long, b: [long] }], rules: Array(100).fill([{ field: "a", check: "is_uuid" }, { field: "b", check: "is_uuid" }]).flat() }),
+    ];
+    for (const output of outputs) expect(JSON.stringify(output).length).toBeLessThan(500_000);
+  });
+
+  it("adds no note, and keeps the values, when everything is listed", async () => {
+    expect(await run("json-schema-validate", { data: [0], schema: texts })).toEqual({
+      valid: false, error_count: 1, errors: [{ path: "#/0", message: "Expected type string, got integer" }],
+    });
+    const { issues } = await run("data-quality-check", { data: [{ a: { b: 1 } }], rules: [{ field: "a", check: "is_uuid" }] });
+    expect(issues).toEqual([{ row_index: 0, field: "a", issue_type: "is_uuid", value: { b: 1 }, expected: "is_uuid" }]);
+  });
+
+  it("a schema that must not match still sees every error", async () => {
+    expect(await run("json-schema-validate", { data: 1, schema: { anyOf: [{ type: "string" }, { type: "integer" }], oneOf: [{ type: "string" }, { type: "boolean" }] } })).toMatchObject({
+      errors: [{ message: "Value must match exactly one of oneOf schemas (matched 0)" }],
+    });
   });
 });
 
@@ -90,6 +163,12 @@ describe("withTimeLimit", () => {
 
   it("stops synchronous work at the limit", () => {
     expect(() => withTimeLimit(() => { for (;;); }, limit, 50)).toThrow("limit");
+  });
+
+  it("treats work that nests too deep, or builds too long a text, as over the limit", () => {
+    const deeper = (n: number): number => deeper(n + 1) + 1;
+    expect(() => withTimeLimit(() => deeper(0), limit)).toThrow("limit");
+    expect(() => withTimeLimit(() => "x".repeat(2 ** 29).repeat(4), limit)).toThrow("limit");
   });
 
   it("returns the result, and passes on an error from the work itself", () => {

@@ -4,7 +4,7 @@ import { nextCronRuns, parseCronSchedule } from "../lib/cron-schedule.js";
 
 const FIELD_NAMES = ["minute", "hour", "day of month", "month", "day of week"];
 const MONTH_NAMES = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 registerCapability("cron-explain", async (input: CapabilityInput) => {
   const cronExpression = ((input.cron_expression as string) ?? (input.cron as string) ?? (input.task as string) ?? "").trim();
@@ -33,8 +33,9 @@ registerCapability("cron-explain", async (input: CapabilityInput) => {
   }
 
   // Explain each field
-  const explanation = explainCron(parts);
-  const nextRuns = "schedule" in read ? nextCronRuns(read.schedule, numNext) : [];
+  const schedule = "schedule" in read && parts.length === 5 ? read.schedule : null;
+  const explanation = explainCron(parts, schedule?.eitherDay ?? false);
+  const nextRuns = schedule ? nextCronRuns(schedule, numNext) : [];
 
   return {
     output: {
@@ -71,7 +72,7 @@ function mayBeAnotherDialect(parts: string[]): boolean {
   return parts.length > 5 || parts.some((part) => /(?:^|\d|[A-Z]{3})L|W$|#/i.test(part));
 }
 
-function explainCron(parts: string[]): string {
+function explainCron(parts: string[], eitherDay: boolean): string {
   const [min, hour, dom, month, dow] = parts;
   const pieces: string[] = [];
 
@@ -126,6 +127,12 @@ function explainCron(parts: string[]): string {
     } else {
       pieces.push(`on ${DAY_NAMES[Number(dow)] ?? dow}`);
     }
+  }
+
+  // Both day fields set: cron runs when either one matches.
+  if (eitherDay) {
+    const inWeek = pieces.pop()!;
+    pieces[1] += ` or ${inWeek}`;
   }
 
   return pieces.join(", ");

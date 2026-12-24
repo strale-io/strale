@@ -72,16 +72,19 @@ const isOpen = (field: string) => field.startsWith("*") || field.startsWith("?")
 function parseField(text: string, field: (typeof FIELDS)[number]): Set<number> | null {
   const values = new Set<number>();
   for (const part of text.split(",")) {
-    const match = /^(\*|\?|[A-Z]{3}|\d{1,2})(?:-([A-Z]{3}|\d{1,2}))?(?:\/(\d{1,3}))?$/i.exec(part);
+    const match = /^(\*|\?|[A-Z]{3}|\d+)(?:-([A-Z]{3}|\d+))?(?:\/(\d+))?$/i.exec(part);
     if (!match) return null;
     const [, first, last, stepText] = match;
     const open = first === "*" || first === "?";
     if (open && last !== undefined) return null;
     const step = stepText === undefined ? 1 : Number(stepText);
     const start = open ? field.min : valueOf(first!, field);
-    // "5/15" means from 5 to the end; a bare "5" means 5 only.
-    const end = open || (last === undefined && stepText !== undefined) ? field.max : last === undefined ? start : valueOf(last, field);
-    if (start === null || end === null || start > end || step < 1) return null;
+    if (start === null) return null;
+    // "5/15" means from 5 to the end; a bare "5" means 5 only. A week ends on
+    // Saturday: "1/2" is Monday, Wednesday and Friday, not also Sunday as 7.
+    const lastValue = Math.max(start, field.name === "day of week" ? 6 : field.max);
+    const end = open || (last === undefined && stepText !== undefined) ? lastValue : last === undefined ? start : valueOf(last, field);
+    if (end === null || start > end || step < 1) return null;
     for (let value = start; value <= end; value += step) values.add(value);
   }
   return values;
