@@ -60,7 +60,11 @@ async function callDatastore(params: Record<string, string>): Promise<DatastoreR
   if (!data.success) {
     throw new Error("data.gov.sg returned success=false");
   }
-  return { ...data.result, records: data.result.records ?? [] };
+  // An answer without a list is a fault of the source. It does not say that nothing was found.
+  if (!Array.isArray(data.result?.records)) {
+    throw new Error("data.gov.sg returned an answer without a list of records");
+  }
+  return data.result;
 }
 
 async function lookupByUen(uen: string): Promise<SgRecord> {
@@ -77,23 +81,45 @@ async function lookupByUen(uen: string): Promise<SgRecord> {
 /**
  * The words to search for: without the legal form, which the register writes in
  * several ways ("LIMITED" does not find "LTD."), without accents, and without
- * signs, some of which the search does not accept. Dots stay: "J.D." is one
- * word there.
+ * signs, some of which the search does not accept. "And" and "Company" go too,
+ * as the register may have "&" and "CO.". Dots stay: "J.D." is one word there.
  */
 function searchWords(name: string): string {
-  const words = foldDiacritics(name.toLowerCase()).replace(/[^\p{L}\p{N}.]+/gu, " ").trim();
-  return words.replace(/( (pte|private|ltd|limited|llp|lp)\b\.?)+$/, "");
+  const words = foldDiacritics(name.toLowerCase())
+    .replace(/\b(pte|private)\.(?=(?:ltd|limited)\b)/g, "$1 ")
+    .replace(/[^\p{L}\p{N}.]+/gu, " ").trim()
+    .replace(/( (pte|private|ltd|limited|llp|lp)\b\.?)+$/, "");
+  return words.split(" ").filter((word) => !/^(and|co\.?|company)$/.test(word)).join(" ") || words;
+}
+
+/** The ways the register writes a legal form at the end of a name. */
+const LEGAL_FORM_SPELLINGS = [
+  "", " PTE. LTD.", " PTE LTD", " PTE LTD.", " PTE. LTD", " PTE. LIMITED", " PTE LIMITED", " PRIVATE LIMITED", " PRIVATE LTD.", " PRIVATE LTD",
+  " (PTE) LTD", " (PTE) LTD.", " (PTE.) LTD.", " (PTE) LIMITED", " (PRIVATE) LIMITED", " LTD.", " LTD", " LIMITED", " LLP", " LP",
+];
+
+/** The sent name as the register can have it, for a lookup that needs the exact spelling. */
+function registerSpellings(sent: string): string[] {
+  const name = sent.toUpperCase().replace(/\s+/g, " ");
+  const stem = name.replace(/\b(PTE|PRIVATE)\.(?=(?:LTD|LIMITED)\b)/g, "$1 ").replace(/(?<![ ,(])(?:[ ,(]+(?:PTE|PRIVATE|LTD|LIMITED|LLP|LP)\b[.)]*)+$/, "");
+  const stems = [stem, stem.replace(/ AND /g, " & "), stem.replace(/ & /g, " AND ")];
+  const spellings = stems.flatMap((s) => LEGAL_FORM_SPELLINGS.map((form) => s + form)).filter((s) => isSameName(sent, s));
+  return [...new Set([name, ...spellings])];
 }
 
 /** The companies whose name has all the words, and whether the register has more of them than it returned. */
 async function searchByName(name: string): Promise<{ records: SgRecord[]; hasMore: boolean }> {
+  const words = searchWords(name);
+  if (!/[\p{L}\p{N}]/u.test(words)) return { records: [], hasMore: false };
   // A plain `q` finds every record with any of the words in any field, in no useful order.
-  const q = JSON.stringify({ entity_name: searchWords(name) });
-  const { records, total } = await callDatastore({ q, limit: String(NAME_SEARCH_LIMIT) });
-  if (!records.length) {
-    throw new Error(`No Singapore entity found matching "${name}".`);
-  }
-  return { records, hasMore: typeof total === "number" ? total > records.length : records.length >= NAME_SEARCH_LIMIT };
+  const limit = String(NAME_SEARCH_LIMIT);
+  const { records, total } = await callDatastore({ q: JSON.stringify({ entity_name: words }), limit });
+  const hasMore = typeof total === "number" ? total > records.length : records.length >= NAME_SEARCH_LIMIT;
+  if (!hasMore) return { records, hasMore };
+  // The company can be among the records that were not returned, so ask for its name itself.
+  const named = await callDatastore({ filters: JSON.stringify({ entity_name: registerSpellings(name) }), limit });
+  const uens = new Set(named.records.map((r) => r.uen));
+  return { records: [...named.records, ...records.filter((r) => !uens.has(r.uen))], hasMore };
 }
 
 function clean(s: string | null | undefined): string | null {
@@ -106,12 +132,13 @@ function clean(s: string | null | undefined): string | null {
 const SEPARATORS_RE = /[\s.,'"()\-\u2010-\u2015\u2018-\u201F]+/g;
 const LEGAL_FORM_RE = /( (PTE|LTD|LLP|LP))+$/;
 const nameKey = (s: string) =>
-  s.normalize("NFC").toUpperCase().replace(SEPARATORS_RE, " ").trim().replace(/\bLIMITED\b/g, "LTD").replace(/\bPRIVATE\b/g, "PTE");
+  s.normalize("NFC").toUpperCase().replace(/&/g, " & ").replace(SEPARATORS_RE, " ").trim().replace(/(?<= )AND(?= )/g, "&")
+    .replace(/\bLIMITED\b/g, "LTD").replace(/\bPRIVATE\b/g, "PTE").replace(/\bCOMPANY\b/g, "CO");
 const bareName = (s: string) => nameKey(s).replace(LEGAL_FORM_RE, "");
 
 /**
  * True when a found name is the one sent, give or take a left-out legal form:
- * "DBS Bank" and "DBS BANK LTD.". Stricter than the shared name matcher, which
+ * "DBS Bank" and "DBS BANK LTD.". "And" is "&", and "Company" is "Co". Stricter than the shared name matcher, which
  * also drops words such as Group and Holdings that tell companies apart.
  */
 function isSameName(sent: string, found: string): boolean {
@@ -120,22 +147,30 @@ function isSameName(sent: string, found: string): boolean {
 }
 
 const nameOf = (r: SgRecord) => r.entity_name ?? "";
-const isOneWord = (name: string) => !bareName(name).includes(" ");
+const isLive = (r: SgRecord) => r.uen_status_desc === "Registered";
 const legalForm = (name: string) => LEGAL_FORM_RE.exec(nameKey(name))?.[2]?.replace("PTE", "LTD");
-const initials = (name: string) => (bareName(name).match(/(?<![\p{L}\p{N}])\p{L}(?![\p{L}\p{N}])/gu) ?? []).join("");
+/** The words of a name without its legal form. "(S)" stands for Singapore in the names here. */
+const nameWords = (name: string) => bareName(name.replace(/\(s\)/gi, " Singapore ")).split(" ").filter((word) => word !== "&");
+const isOneWord = (words: string[]) => words.filter((word) => word.length > 1).length < 2;
+/** Initials and numbers, "II" among them: they tell companies with the same words apart. */
+const marks = (words: string[]) => words.filter((word) => /^\p{L}$|\p{N}|^[IVX]+$/u.test(word)).join(" ");
 
 /**
  * How well a found name fits one that is not the same. The shared matcher drops
- * initials and words such as Holdings. In a name of one word that leaves too
- * little ("Microsoft", MICROSOFT HOLDINGS PTE. LTD.), and another initial is
- * another company more often than not ("Tan & Sons", K.H. TAN & SONS).
+ * single letters and digits and words such as Holdings. In a name of one word
+ * that leaves too little ("Microsoft", MICROSOFT HOLDINGS PTE. LTD.), and
+ * another initial or number is another company ("Tan & Sons", K.H. TAN & SONS).
  */
 function matchOf(sent: string, found: string): "exact" | "close" | null {
-  if (isOneWord(sent) || isOneWord(found)) return null;
+  const [sentWords, foundWords] = [nameWords(sent), nameWords(found)];
+  if (isOneWord(sentWords) || isOneWord(foundWords)) return null;
   if (legalForm(sent) && legalForm(sent) !== legalForm(found)) return null;
-  const { match_confidence } = classifyNameMatch(bareName(sent), bareName(found));
+  if (marks(sentWords) !== marks(foundWords)) return null;
+  // The search leaves this word out, so it did not check it.
+  if (sentWords.includes("CO") && !foundWords.includes("CO")) return null;
+  const { match_confidence } = classifyNameMatch(sentWords.join(" "), foundWords.join(" "));
   if (match_confidence === "low") return null;
-  return match_confidence === "exact" && initials(sent) === initials(found) ? "exact" : "close";
+  return match_confidence === "exact" ? "exact" : "close";
 }
 
 /**
@@ -143,26 +178,36 @@ function matchOf(sent: string, found: string): "exact" | "close" | null {
  * register tools: any other company would be sold as the one that was asked for.
  * A company with exactly the name that was sent goes first. Closed businesses
  * often share a name, so among those the only registered one is the answer. A
- * name that only comes near counts when we saw every record it can be.
+ * closed company, or a name that only comes near, counts when we saw every
+ * record it can be: otherwise the registered one can be among the rest.
  */
 function pickByName(sent: string, records: SgRecord[], hasMore: boolean): SgRecord {
-  const same = records.filter((r) => isSameName(sent, nameOf(r)));
-  const live = same.filter((r) => r.uen_status_desc === "Registered");
-  const near = (wanted: "exact" | "close") => hasMore ? [] : records.filter((r) => matchOf(sent, nameOf(r)) === wanted);
-  const exact = same.length > 0 ? (live.length > 0 ? live : same) : near("exact");
-  const found = exact.length > 0 ? exact : near("close");
-  if (found.length === 1) return found[0]!;
+  const same = records.filter((r) => isSameName(sent, nameOf(r))).map((record) => ({ record, match: "exact" as const }));
+  const live = same.filter((c) => isLive(c.record));
+  const near = records.flatMap((record) => { const match = matchOf(sent, nameOf(record)); return match ? [{ record, match }] : []; });
+  const nearest = near.filter((c) => c.match === "exact");
+  let found: typeof near = live;
+  if (live.length === 0 && !hasMore) {
+    // A closed company does not win from others that come near.
+    found = same.length > 0 ? same : nearest.some((c) => isLive(c.record)) ? nearest : near;
+  }
+  if (found.length === 1) return found[0]!.record;
 
   const hint = "Provide the UEN for an exact lookup.";
   if (found.length === 0) {
     const closest = records.slice(0, 3).map(nameOf).filter(Boolean).join(", ");
-    throw nameCandidateRefusal(`No confident Singapore registry match for "${sent}". The search returned only other entities${closest && ` (such as: ${closest})`}. ${hint}`, undefined, []);
+    const reason = records.length === 0
+      ? "No name in the monthly ACRA data has all of its words, which does not show that the company is not registered."
+      : hasMore
+        ? "The register has more names with these words than one search returns, and no Registered company with exactly this name was found."
+        : `The search returned only other entities${closest && ` (such as: ${closest})`}.`;
+    throw nameCandidateRefusal(`No confident Singapore registry match for "${sent}". ${reason} ${hint}`, undefined, []);
   }
-  const match = exact.length > 0 ? "exact" as const : "close" as const;
-  const listing = found.slice(0, 5).map((r) => `${nameOf(r)} (${r.uen})`).join("; ");
+  const match = found.every((c) => c.match === "exact") ? "exact" : "close";
+  const listing = found.slice(0, 5).map(({ record: r }) => `${nameOf(r)} (${r.uen})`).join("; ");
   throw nameCandidateRefusal(
     `Ambiguous Singapore company name "${sent}": ${found.length} entities are ${match} matches — ${listing}. ${hint}`,
-    "uen", found.map((r) => ({ name: r.entity_name, id: r.uen, match })),
+    "uen", found.map(({ record: r, match }) => ({ name: r.entity_name, id: r.uen, match })),
   );
 }
 
@@ -212,14 +257,18 @@ registerCapability("singapore-company-data", async (input: CapabilityInput) => {
   // several with the same name. Then the field is left out and the bundles
   // screen the name the caller sent. When there are matches we did not see, one
   // of them can share a name that was sent without its legal form.
-  const sameName = records.filter((r) => isSameName(trimmed, r.entity_name ?? ""));
+  const sameName = records.filter((r) => isSameName(trimmed, nameOf(r)));
   const sawEveryNamesake = !hasMore || LEGAL_FORM_RE.test(nameKey(trimmed));
   const certain = uen !== null || (sameName.length === 1 && sameName[0] === record && sawEveryNamesake);
   const registeredName = certain ? entityName : null;
+  // As in the other register tools: only for a name search, and "high" when the
+  // found name is not the one that was sent.
+  const matchConfidence = lookedUp ? null : isSameName(trimmed, nameOf(record)) ? "exact" : "high";
 
   const output = {
     entity_name: entityName,
     ...(registeredName && { company_name: registeredName }),
+    ...(matchConfidence && { match_confidence: matchConfidence }),
     uen: clean(record.uen) ?? record.uen,
     entity_type: clean(record.entity_type_desc),
     status: clean(record.uen_status_desc),

@@ -41,6 +41,7 @@ vi.mock("./invocation-facts.js", () => ({ recordPaidInvocation: vi.fn().mockReso
 import "../capabilities/singapore-company-data.js";
 import "../capabilities/sanctions-check.js";
 import { getExecutor } from "../capabilities/index.js";
+import { isCapabilityRefusal, isRefusalMessage } from "./capability-refusal.js";
 import { executeSolution } from "./solution-executor.js";
 
 const UEN = "197200078R";
@@ -210,6 +211,10 @@ describe("singapore-company-data company_name", () => {
     ["Mu\u0308ller", "MÜLLER PTE. LTD.", "same"], ["Müller", "MU\u0308LLER PTE. LTD.", "same"], ["Cafe\u0301", "CAFE PTE. LTD.", "refused"], ["Cafe\u0301 Acme", "CAFE ACME PTE. LTD.", "near"],
     ["Tan & Sons LLP", "TAN & SONS PTE. LTD.", "refused"], ["Tan & Sons Pte Ltd", "TAN & SONS", "refused"], ["Acme Foods Pte Ltd", "ACME FOODS HOLDINGS LTD.", "near"], ["Acme Foods Pte", "ACME FOODS HOLDINGS LTD.", "near"],
     ["Tan Holdings", "TAN LTD.", "refused"], ["Tan Group", "TAN GROUP HOLDINGS LTD.", "near"], ["Tan", "TAN & SONS PTE. LTD.", "refused"],
+    ["Acme Property Pte Ltd", "ACME PROPERTY 2 PTE. LTD.", "refused"], ["Acme Property", "ACME PROPERTY 12 PTE. LTD.", "refused"], ["Acme Property", "ACME PROPERTY II PTE. LTD.", "refused"], ["Acme Property 3", "ACME PROPERTY 2 PTE. LTD.", "refused"],
+    ["Acme Property 2", "ACME PROPERTY 2 PTE. LTD.", "same"], ["Acme Property 2", "ACME PROPERTY 2 HOLDINGS PTE. LTD.", "near"],
+    ["Tan & Sons Pte Ltd", "K.H. TAN & SONS PTE. LTD.", "refused"], ["Tan & Sons", "K.H. TAN & SONS PTE. LTD.", "refused"], ["K.H. Tan & Sons", "K.L. TAN & SONS PTE. LTD.", "refused"], ["K.H. Tan & Sons", "K.H. TAN & SONS HOLDINGS PTE. LTD.", "near"],
+    ["Acme Food", "ACME FOOD (S) PTE. LTD.", "near"], ["AT&T", "AT&T HOLDINGS PTE. LTD.", "refused"], ["Acme Food Company", "ACME FOOD PTE. LTD.", "refused"], ["Tan and Sons", "TAN & SONS PTE. LTD.", "same"],
     ["DBS Group", "DBS GROUP HOLDINGS LTD", "near"], ["Acme Food", "ACME FOOD TRADING PTE. LTD.", "near"], ["Acme Food", "ACME TRADING HOUSE FOOD COURT PTE. LTD.", "refused"],
   ])("a name search for %s that finds only %s: %s", async (sent, found, outcome) => {
     registerAnswers(found);
@@ -226,6 +231,7 @@ describe("singapore-company-data company_name", () => {
   it.each<[string, string, Array<[string, string]>, number]>([
     ["the only registered company of that name", "Acme Food", [["ACME FOOD", "Deregistered"], ["ACME FOOD PTE. LTD.", "Registered"], ["ACME FOOD LLP", "Deregistered"]], 1],
     ["the company of that name, although it is closed", "Acme Food", [["ACME FOOD HOLDINGS LTD.", "Registered"], ["ACME FOOD", "Deregistered"]], 1],
+    ["the closed company that is the only one near", "Acme Food", [["ACME FOOD HOLDINGS LTD.", "Deregistered"], ["UNRELATED LTD.", "Registered"]], 0],
     ["the one with the same initials", "A.B. Acme Food", [["C.D. ACME FOOD HOLDINGS LTD.", "Registered"], ["A.B. ACME FOOD HOLDINGS LTD.", "Registered"]], 1],
   ])("a name search returns %s", async (_label, sent, found, index) => {
     registerRecords(found.map(([entity_name, status], i) => ({ entity_name, uen: `20000000${i}A`, uen_status_desc: status })));
@@ -235,7 +241,8 @@ describe("singapore-company-data company_name", () => {
   it.each<[string, Array<[string, string]>, number[], "exact" | "close"]>([
     ["Acme Food", [["ACME FOOD LLP", "Registered"], ["ACME FOOD", "Deregistered"], ["ACME FOOD PTE. LTD.", "Registered"]], [0, 2], "exact"],
     ["Acme Food", [["ACME FOOD LLP", "Deregistered"], ["ACME FOOD TRADING LTD.", "Registered"], ["ACME FOOD", "Deregistered"]], [0, 2], "exact"],
-    ["Acme Food", [["K.H. ACME FOOD PTE. LTD.", "Deregistered"], ["ACME FOOD COURT PTE. LTD.", "Registered"], ["SUNRISE ACME FOOD LLP", "Registered"], ["UNRELATED PTE. LTD.", "Registered"]], [0, 1, 2], "close"],
+    ["Acme Food", [["K.H. ACME FOOD PTE. LTD.", "Registered"], ["ACME FOOD COURT PTE. LTD.", "Registered"], ["SUNRISE ACME FOOD LLP", "Registered"], ["UNRELATED PTE. LTD.", "Registered"]], [1, 2], "close"],
+    ["Acme Food", [["ACME FOOD HOLDINGS PTE. LTD.", "Registered"], ["ACME FOOD GROUP PTE. LTD.", "Registered"], ["ACME FOOD COURT PTE. LTD.", "Registered"]], [0, 1], "exact"],
   ])("a name search for %s that finds %j is refused, with the matching ones as candidates", async (sent, found, listed, match) => {
     registerRecords(found.map(([entity_name, status], i) => ({ entity_name, uen: `20000000${i}A`, uen_status_desc: status })));
     await expect(run({ company_name: sent })).rejects.toMatchObject({
@@ -244,27 +251,137 @@ describe("singapore-company-data company_name", () => {
     });
   });
 
+  it("does not let a closed company win from a registered one that comes near too", async () => {
+    registerRecords([{ entity_name: "ACME FOOD HOLDINGS PTE. LTD.", uen: "200000000A", uen_status_desc: "Deregistered" }, { entity_name: "ACME FOOD SINGAPORE PTE. LTD.", uen: "200000001A", uen_status_desc: "Registered" }]);
+    await expect(run({ company_name: "Acme Food" })).rejects.toMatchObject({
+      message: expect.stringContaining('Ambiguous Singapore company name "Acme Food": 2 entities are close matches'),
+      details: { candidates: [{ id: "200000000A", match: "exact" }, { id: "200000001A", match: "close" }] },
+    });
+  });
+
   it.each([
     ["DBS BANK LTD.", "dbs bank"], ["Acme Foods Private Limited", "acme foods"], ["Acme (Pte.) Ltd.", "acme"], ["Limited", "limited"], ["Acme-Foods", "acme foods"], ["D'Acme & Sons", "d acme sons"],
     ["J.D. Acme", "j.d. acme"], ["Café Acme", "cafe acme"], ['Acme "Foods"', "acme foods"],
+    ["Acme Foods Pte.Ltd.", "acme foods"], ["Acme and Sons", "acme sons"], ["Acme Foods Company", "acme foods"], ["Acme Foods Co. Pte Ltd", "acme foods"],
+    ["Sandford Coats", "sandford coats"], ["Company", "company"],
   ])("searches the names for all words of %s: %s", async (sent, words) => {
     const fetcher = registerAnswers(null);
-    await expect(run({ company_name: sent })).rejects.toThrow(`No Singapore entity found matching "${sent}".`);
+    await expect(run({ company_name: sent })).rejects.toMatchObject({
+      name: "CapabilityRefusalError", details: undefined,
+      message: `No confident Singapore registry match for "${sent}". No name in the monthly ACRA data has all of its words, which does not show that the company is not registered. Provide the UEN for an exact lookup.`,
+    });
+    expect(fetcher).toHaveBeenCalledTimes(1);
     expect(searched(fetcher)).toEqual({ entity_name: words });
   });
 
-  const page = ["SUNRISE LLP", ...Array.from({ length: 499 }, (_, i) => `SUNRISE TRADING ${i} PTE. LTD.`)];
-  it.each<[string, string, string[], number | null, string | undefined]>([
-    ["the register has more matches than it returned", "Sunrise", page, 501, undefined],
-    ["the register returned a full page and gives no total", "Sunrise", page, null, undefined],
-    ["the legal form was sent", "Sunrise LLP", page, 3400, "SUNRISE LLP"],
-    ["every match was returned", "Sunrise", page, 500, "SUNRISE LLP"],
-    ["the page is not full and there is no total", "Sunrise", page.slice(0, 499), null, "SUNRISE LLP"],
-  ])("a name search when %s: %s", async (_label, sent, found, total, expected) => {
-    registerAnswers(found, UEN, total);
+  it.each(["...", "&&"])("refuses a name without a letter or digit, without a search: %s", async (sent) => {
+    const fetcher = registerAnswers(REGISTERED);
+    await expect(run({ company_name: sent })).rejects.toThrow(`No confident Singapore registry match for "${sent}".`);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  const page: Array<[string, string]> = Array.from({ length: 500 }, (_, i) => [`SUNRISE TRADING ${i} PTE. LTD.`, "Registered"]);
+  /** A register with more matches than one search returns. `all` are the records it has, `seen` those the search returns. */
+  function largeRegister(all: Array<[string, string]>, seen: number[], total: number | null = 3400) {
+    const records = all.map(([entity_name, uen_status_desc], i) => ({ entity_name, uen: `20000000${i}A`, uen_status_desc }));
+    const others = page.map(([entity_name, uen_status_desc], i) => ({ entity_name, uen: `3${String(i).padStart(8, "0")}A`, uen_status_desc }));
+    const fetcher = vi.fn(async (url: unknown) => {
+      const filters = new URL(String(url)).searchParams.get("filters");
+      const wanted = filters && (JSON.parse(filters) as { entity_name: string[] }).entity_name;
+      const found = wanted ? records.filter((r) => wanted.includes(r.entity_name)) : [...seen.map((i) => records[i]!), ...others].slice(0, 500);
+      return new Response(JSON.stringify({ success: true, result: { records: found, ...(wanted ? { total: found.length } : total !== null && { total }) } }));
+    });
+    vi.stubGlobal("fetch", fetcher);
+    return fetcher;
+  }
+
+  it.each<[string, string, Array<[string, string]>, number[], number, string | undefined]>([
+    ["the live one was not returned", "Sunrise", [["SUNRISE", "Deregistered"], ["SUNRISE PTE. LTD.", "Registered"]], [0], 1, undefined],
+    ["the full name was sent, and the live one was not returned", "Sunrise Pte Ltd", [["SUNRISE PTE LTD", "Deregistered"], ["SUNRISE PTE. LTD.", "Registered"]], [0], 1, undefined],
+    ["the full name was sent, and none was returned", "Sunrise Pte Ltd", [["SUNRISE PTE. LTD.", "Registered"]], [], 0, "SUNRISE PTE. LTD."],
+    ["the register writes it out", "Sunrise and Sons Pte.Ltd.", [["SUNRISE & SONS (PRIVATE) LIMITED", "Registered"]], [], 0, "SUNRISE & SONS (PRIVATE) LIMITED"],
+    ["the register has AND", "Sunrise & Sons", [["SUNRISE AND SONS", "Registered"]], [], 0, undefined],
+    ["the register has a comma", "Sunrise Co., Ltd.", [["SUNRISE CO., LTD.", "Registered"]], [], 0, "SUNRISE CO., LTD."],
+    ["the live one was returned", "Sunrise", [["SUNRISE LLP", "Registered"]], [0], 0, undefined],
+  ])("looks the name itself up when the register has more matches than it returned: %s", async (_label, sent, all, seen, index, companyName) => {
+    const fetcher = largeRegister(all, seen);
     const output = await run({ company_name: sent });
-    expect(output.entity_name).toBe("SUNRISE LLP");
-    expect(output.company_name).toBe(expected);
+    expect(output).toMatchObject({ uen: `20000000${index}A`, entity_name: all[index]![0], status: "Registered", match_confidence: "exact" });
+    expect(output.company_name).toBe(companyName);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it.each<[string, Array<[string, string]>, number[]]>([
+    ["Sunrise", [["SUNRISE", "Deregistered"]], [0]],
+    ["Sunrise Pte Ltd", [["SUNRISE PTE LTD", "Deregistered"]], [0]],
+    ["Sunrise Pte Ltd", [["SUNRISE PTE LTD", "Deregistered"]], []],
+    ["Sunrise Food", [["SUNRISE FOOD HOLDINGS LTD.", "Registered"]], [0]],
+    ["Sunrise Pte Ltd", [["SUNRISE LLP", "Registered"]], [0]],
+  ])("refuses %s when the register has more matches than it returned and only %j is known", async (sent, all, seen) => {
+    largeRegister(all, seen);
+    await expect(run({ company_name: sent })).rejects.toMatchObject({
+      name: "CapabilityRefusalError", details: undefined,
+      message: `No confident Singapore registry match for "${sent}". The register has more names with these words than one search returns, and no Registered company with exactly this name was found. Provide the UEN for an exact lookup.`,
+    });
+  });
+
+  it("asks only for spellings of the name that was sent", async () => {
+    const fetcher = largeRegister([["SUNRISE PTE. LTD.", "Registered"]], []);
+    await run({ company_name: "Sunrise Pte Ltd" });
+    const { entity_name } = JSON.parse(new URL(String(fetcher.mock.calls[1]![0])).searchParams.get("filters")!) as { entity_name: string[] };
+    expect(entity_name).toEqual(expect.arrayContaining(["SUNRISE PTE LTD", "SUNRISE PTE. LTD.", "SUNRISE PRIVATE LIMITED"]));
+    for (const other of ["SUNRISE", "SUNRISE LTD.", "SUNRISE LLP"]) expect(entity_name).not.toContain(other);
+  });
+
+  it("lists the live companies of that name, also those the search did not return", async () => {
+    largeRegister([["SUNRISE LLP", "Registered"], ["SUNRISE", "Deregistered"], ["SUNRISE PTE. LTD.", "Registered"]], [0, 1]);
+    await expect(run({ company_name: "Sunrise" })).rejects.toMatchObject({ details: { candidates: [{ id: "200000000A" }, { id: "200000002A" }] } });
+  });
+
+  it("looks the name itself up when a full page comes without a total", async () => {
+    const fetcher = largeRegister([["SUNRISE", "Deregistered"]], [0], null);
+    await expect(run({ company_name: "Sunrise" })).rejects.toThrow("No confident Singapore registry match");
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([500, null])("does not when every match was returned (total %s)", async (total) => {
+    const records = [["SUNRISE LLP", "Registered"] as const, ...page].slice(0, total ?? 499);
+    const fetcher = registerRecords(records.map(([entity_name, uen_status_desc], i) => ({ entity_name, uen: `4${String(i).padStart(8, "0")}A`, uen_status_desc })), total);
+    expect(await run({ company_name: "Sunrise" })).toMatchObject({ entity_name: "SUNRISE LLP", company_name: "SUNRISE LLP" });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it.each<[string, string, "exact" | "high"]>([
+    ["DBS Bank", "DBS BANK LTD.", "exact"], ["DBS Bank Limited", "DBS BANK LTD.", "exact"], ["Procter and Gamble", "PROCTER & GAMBLE PTE. LTD.", "exact"],
+    ["Procter & Gamble", "PROCTER AND GAMBLE PTE. LTD.", "exact"], ["Acme Foods Company", "ACME FOODS CO. PTE. LTD.", "exact"], ["Acme Foods Co", "ACME FOODS COMPANY", "exact"],
+    ["Google Asia Pacific Pte.Ltd.", "GOOGLE ASIA PACIFIC PTE. LTD.", "exact"],
+    ["DBS Group", "DBS GROUP HOLDINGS LTD", "high"], ["Acme Food", "ACME FOOD TRADING PTE. LTD.", "high"], ["Café Acme", "CAFE ACME PTE. LTD.", "high"], ["Acme Foods Ltd", "ACME FOODS PTE. LTD.", "high"],
+  ])("a name search for %s that finds %s says how it matched: %s", async (sent, found, confidence) => {
+    registerAnswers(found);
+    expect(await run({ company_name: sent })).toMatchObject({ entity_name: found, match_confidence: confidence });
+  });
+
+  it.each([[{ uen: UEN }], [{ company_name: UEN }], [{ task: `check ${UEN} please` }]])("a UEN lookup has no match_confidence: %j", async (input) => {
+    registerAnswers(REGISTERED);
+    expect(await run(input)).not.toHaveProperty("match_confidence");
+  });
+
+  // Each input is tried as a name and as a UEN.
+  it.each<[string, () => Response, RegExp]>([
+    ["429", () => new Response("", { status: 429 }), /rate-limited/],
+    ["500", () => new Response(JSON.stringify({ success: true, result: { records: [], total: 0 } }), { status: 500 }), /^data\.gov\.sg returned HTTP 500$/],
+    ["409", () => new Response("{}", { status: 409 }), /^data\.gov\.sg returned HTTP 409$/],
+    ["success=false", () => new Response(JSON.stringify({ success: false, result: { records: [], total: 0 } })), /success=false/],
+    ["no records", () => new Response(JSON.stringify({ success: true, result: { total: 0 } })), /without a list of records/],
+    ["records that are no list", () => new Response(JSON.stringify({ success: true, result: { records: {}, total: 0 } })), /without a list of records/],
+    ["no result", () => new Response(JSON.stringify({ success: true })), /without a list of records/],
+  ])("an answer of the source with %s is an error, not a missing company", async (_label, answer, message) => {
+    vi.stubGlobal("fetch", vi.fn(async () => answer()));
+    for (const input of [{ company_name: "Acme Food" }, { uen: UEN }]) {
+      const error = await run(input).then(() => null, (e: Error) => e);
+      expect(error?.message).toMatch(message);
+      expect(isCapabilityRefusal(error) || isRefusalMessage(error!.message)).toBe(false);
+    }
   });
 
   it.each(["UEN 197200078R", "UEN: 197200078R", "197200078R (SIA)", "197200078R,", "uen:197200078r / 197200078R"])("looks up the one UEN in the uen field: %s", async (uen) => {
