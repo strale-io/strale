@@ -1,0 +1,1510 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "309b6e67a22193e1b287d4b837ab18f2be1b1bc6"
+  },
+  "at": "2026-12-24T08:44:43.301Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/lookup-pdf/r3-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 9,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 116,
+    "numPassedTests": 82,
+    "numFailedTests": 34,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798101842266,
+    "success": false
+  },
+  "topic": "email-auth-bimi-mta-sts-round-3-before",
+  "raw": {
+    "numTotalTestSuites": 9,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 116,
+    "numPassedTests": 82,
+    "numFailedTests": 34,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798101842266,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "[success] reads robots.txt, then the policy",
+            "status": "passed",
+            "title": "[success] reads robots.txt, then the policy",
+            "duration": 51.93476600000031,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "[success] follows a robots.txt that redirects to a host that answers",
+            "status": "passed",
+            "title": "[success] follows a robots.txt that redirects to a host that answers",
+            "duration": 2.6400939999998627,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "[not-found] a policy host with no address is an answer: there is no policy file",
+            "status": "failed",
+            "title": "[not-found] a policy host with no address is an answer: there is no policy file",
+            "duration": 21.706153000000086,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'invalid', …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.policy-host.test.ts:73:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "[upstream-failure] a robots.txt that redirects to a name that does not exist is not the policy host's failure",
+            "status": "failed",
+            "title": "[upstream-failure] a robots.txt that redirects to a name that does not exist is not the policy host's failure",
+            "duration": 12.745308999999907,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'could_not_check', …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.policy-host.test.ts:86:16\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "[upstream-failure] a robots.txt that redirects to a private address is not the policy host's failure",
+            "status": "failed",
+            "title": "[upstream-failure] a robots.txt that redirects to a private address is not the policy host's failure",
+            "duration": 1.9216700000001765,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'could_not_check', …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.policy-host.test.ts:86:16\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "[upstream-failure] a robots.txt that redirects to a name on a private address is not the policy host's failure",
+            "status": "failed",
+            "title": "[upstream-failure] a robots.txt that redirects to a name on a private address is not the policy host's failure",
+            "duration": 4.575139000000036,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'could_not_check', …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.policy-host.test.ts:86:16\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "[upstream-failure] a robots.txt that redirects to itself, without end is not the policy host's failure",
+            "status": "failed",
+            "title": "[upstream-failure] a robots.txt that redirects to itself, without end is not the policy host's failure",
+            "duration": 328.47605999999996,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'could_not_check', …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.policy-host.test.ts:86:16\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "[upstream-failure] a robots.txt that redirects to a site Strale does not read is not the policy host's failure",
+            "status": "failed",
+            "title": "[upstream-failure] a robots.txt that redirects to a site Strale does not read is not the policy host's failure",
+            "duration": 1.6688650000000962,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'could_not_check', …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.policy-host.test.ts:86:16\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "[upstream-failure] a policy host on a private address is never contacted",
+            "status": "failed",
+            "title": "[upstream-failure] a policy host on a private address is never contacted",
+            "duration": 60.09143300000005,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'could_not_check', …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.policy-host.test.ts:93:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "[upstream-failure] a robots.txt that says no: the policy file is not requested, and not named",
+            "status": "failed",
+            "title": "[upstream-failure] a robots.txt that says no: the policy file is not requested, and not named",
+            "duration": 10.234100000000126,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'could_not_check', …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.policy-host.test.ts:99:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "[upstream-failure] a policy file that starts, in whatever type, and stops: did not finish answering",
+            "status": "failed",
+            "title": "[upstream-failure] a policy file that starts, in whatever type, and stops: did not finish answering",
+            "duration": 70.5639769999998,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'could_not_check', …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.policy-host.test.ts:110:27\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798101844657,
+        "endTime": 1798101845223.564,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.policy-host.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "known answers"
+            ],
+            "fullName": "known answers [success] google.com: MTA-STS enforced, TLS-RPT published, BIMI declined",
+            "status": "passed",
+            "title": "[success] google.com: MTA-STS enforced, TLS-RPT published, BIMI declined",
+            "duration": 161.40135600000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "known answers"
+            ],
+            "fullName": "known answers [success] a domain with a logo and a certificate",
+            "status": "passed",
+            "title": "[success] a domain with a logo and a certificate",
+            "duration": 1.353856000000178,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "known answers"
+            ],
+            "fullName": "known answers [not-found] example.com publishes none of the three, and no file is asked for",
+            "status": "passed",
+            "title": "[not-found] example.com publishes none of the three, and no file is asked for",
+            "duration": 3.5259219999998095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "known answers"
+            ],
+            "fullName": "known answers [not-found] a wildcard TXT record of another kind is not a BIMI record (fastmail.com)",
+            "status": "passed",
+            "title": "[not-found] a wildcard TXT record of another kind is not a BIMI record (fastmail.com)",
+            "duration": 0.8383389999999054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' DNS ETIMEOUT on the three lookups leaves the rest of the answer standing",
+            "status": "passed",
+            "title": "DNS ETIMEOUT on the three lookups leaves the rest of the answer standing",
+            "duration": 5.221219999999903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' DNS ESERVFAIL on the three lookups leaves the rest of the answer standing",
+            "status": "passed",
+            "title": "DNS ESERVFAIL on the three lookups leaves the rest of the answer standing",
+            "duration": 4.294232000000193,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' DNS EREFUSED on the three lookups leaves the rest of the answer standing",
+            "status": "passed",
+            "title": "DNS EREFUSED on the three lookups leaves the rest of the answer standing",
+            "duration": 0.6996439999998074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' a silent name is cancelled, and reads could_not_check",
+            "status": "passed",
+            "title": "a silent name is cancelled, and reads could_not_check",
+            "duration": 16.016610000000128,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' a subdomain whose own BIMI lookup failed does not borrow the parent's",
+            "status": "passed",
+            "title": "a subdomain whose own BIMI lookup failed does not borrow the parent's",
+            "duration": 1.0142080000000533,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' a defect in our own code is not reported as a DNS failure",
+            "status": "passed",
+            "title": "a defect in our own code is not reported as a DNS failure",
+            "duration": 9.776494000000184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, HTTP 503",
+            "status": "passed",
+            "title": "MTA-STS policy file, HTTP 503",
+            "duration": 1.133538999999928,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, HTTP 403",
+            "status": "passed",
+            "title": "MTA-STS policy file, HTTP 403",
+            "duration": 0.7054269999998724,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, HTTP 429",
+            "status": "passed",
+            "title": "MTA-STS policy file, HTTP 429",
+            "duration": 0.6209090000002107,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, HTTP 451",
+            "status": "failed",
+            "title": "MTA-STS policy file, HTTP 451",
+            "duration": 58.07237900000018,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'could_not_check', …(6) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:202:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, a timeout",
+            "status": "passed",
+            "title": "MTA-STS policy file, a timeout",
+            "duration": 1.2559430000001157,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, a reset connection",
+            "status": "passed",
+            "title": "MTA-STS policy file, a reset connection",
+            "duration": 0.8052539999998771,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, a bad certificate",
+            "status": "passed",
+            "title": "MTA-STS policy file, a bad certificate",
+            "duration": 65.04335300000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, a connection lost halfway through",
+            "status": "failed",
+            "title": "MTA-STS policy file, a connection lost halfway through",
+            "duration": 2.3335179999999127,
+            "failureMessages": [
+              "AssertionError: expected 'The policy file could not be read (UN…' to match /did not finish answering \\(UND_ERR_SO…/\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:203:28\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, a challenge page",
+            "status": "passed",
+            "title": "MTA-STS policy file, a challenge page",
+            "duration": 0.7376840000001721,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file, a file over 64 KB",
+            "status": "passed",
+            "title": "MTA-STS policy file, a file over 64 KB",
+            "duration": 17.397103000000243,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file never requested, no connection for robots.txt: no policy_url",
+            "status": "failed",
+            "title": "MTA-STS policy file never requested, no connection for robots.txt: no policy_url",
+            "duration": 1.566490000000158,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'could_not_check', …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:218:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file never requested, a broken robots.txt: no policy_url",
+            "status": "failed",
+            "title": "MTA-STS policy file never requested, a broken robots.txt: no policy_url",
+            "duration": 37.375598999999966,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'could_not_check', …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:218:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file never requested, a robots.txt that says no: no policy_url",
+            "status": "failed",
+            "title": "MTA-STS policy file never requested, a robots.txt that says no: no policy_url",
+            "duration": 1.6938720000002832,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'could_not_check', …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:218:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file never requested, our resolver failing: no policy_url",
+            "status": "failed",
+            "title": "MTA-STS policy file never requested, our resolver failing: no policy_url",
+            "duration": 1.4845829999999296,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'could_not_check', …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:218:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file never requested, our resolver failing after the robots.txt check: no policy_url",
+            "status": "failed",
+            "title": "MTA-STS policy file never requested, our resolver failing after the robots.txt check: no policy_url",
+            "duration": 25.379883000000063,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'could_not_check', …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:218:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file never requested, a private address after the robots.txt check: no policy_url",
+            "status": "failed",
+            "title": "MTA-STS policy file never requested, a private address after the robots.txt check: no policy_url",
+            "duration": 1.6589930000000095,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'could_not_check', …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:218:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' MTA-STS policy file never requested, a private address at connection time: no policy_url",
+            "status": "failed",
+            "title": "MTA-STS policy file never requested, a private address at connection time: no policy_url",
+            "duration": 1.161634999999933,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'could_not_check', …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:218:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' a policy host with a private address is not asked",
+            "status": "failed",
+            "title": "a policy host with a private address is not asked",
+            "duration": 20.421172999999726,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'could_not_check', …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:225:50\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' a policy host on a site Strale does not read is not asked",
+            "status": "failed",
+            "title": "a policy host on a site Strale does not read is not asked",
+            "duration": 1.5732199999997647,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'could_not_check', …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:231:51\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' a policy host that never answers is given up on, and the request aborted",
+            "status": "passed",
+            "title": "a policy host that never answers is given up on, and the request aborted",
+            "duration": 1.8970279999998638,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' a policy file that starts and stops is one that did not finish",
+            "status": "failed",
+            "title": "a policy file that starts and stops is one that did not finish",
+            "duration": 12.026193999999577,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'could_not_check', …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:251:37\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "[upstream-failure] no answer is never 'not published'"
+            ],
+            "fullName": "[upstream-failure] no answer is never 'not published' when robots.txt takes all the time, the file is neither named nor asked for afterwards",
+            "status": "failed",
+            "title": "when robots.txt takes all the time, the file is neither named nor asked for afterwards",
+            "duration": 4.989618000000064,
+            "failureMessages": [
+              "Error: no fetch expected\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:69:47\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at wrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:722:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2621:52\n    at run (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1150:20)\n    at limiterFn (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1162:59)\n    at runHook (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2620:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the call's own time limit"
+            ],
+            "fullName": "the call's own time limit with 5 seconds, a policy host that never answers costs neither SPF, DMARC nor DKIM",
+            "status": "passed",
+            "title": "with 5 seconds, a policy host that never answers costs neither SPF, DMARC nor DKIM",
+            "duration": 12.501346999999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the call's own time limit"
+            ],
+            "fullName": "the call's own time limit with 5 seconds, a silent DNS server costs only the lookups it was asked",
+            "status": "passed",
+            "title": "with 5 seconds, a silent DNS server costs only the lookups it was asked",
+            "duration": 47.22786499999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the call's own time limit"
+            ],
+            "fullName": "the call's own time limit without a limit, a slow lookup and a silent policy host together take no more than 8 seconds",
+            "status": "passed",
+            "title": "without a limit, a slow lookup and a silent policy host together take no more than 8 seconds",
+            "duration": 63.77868699999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the call's own time limit"
+            ],
+            "fullName": "the call's own time limit DKIM is asked at once, not after the policy file",
+            "status": "passed",
+            "title": "DKIM is asked at once, not after the policy file",
+            "duration": 1.260584000000108,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "where the answer says it came from"
+            ],
+            "fullName": "where the answer says it came from DNS alone, when no policy file was asked for: no record names one",
+            "status": "passed",
+            "title": "DNS alone, when no policy file was asked for: no record names one",
+            "duration": 37.686097999999674,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "where the answer says it came from"
+            ],
+            "fullName": "where the answer says it came from DNS alone, when no policy file was asked for: robots.txt refuses",
+            "status": "failed",
+            "title": "DNS alone, when no policy file was asked for: robots.txt refuses",
+            "duration": 11.127590000000055,
+            "failureMessages": [
+              "AssertionError: expected { …(5) } to match object { source: 'dns', …(2) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:340:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "where the answer says it came from"
+            ],
+            "fullName": "where the answer says it came from DNS alone, when no policy file was asked for: the policy host is on a private address",
+            "status": "failed",
+            "title": "DNS alone, when no policy file was asked for: the policy host is on a private address",
+            "duration": 1.1731140000001687,
+            "failureMessages": [
+              "AssertionError: expected { …(5) } to match object { source: 'dns', …(2) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:340:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "where the answer says it came from"
+            ],
+            "fullName": "where the answer says it came from DNS and the policy file, when it was read",
+            "status": "passed",
+            "title": "DNS and the policy file, when it was read",
+            "duration": 20.123335000000225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "where the answer says it came from"
+            ],
+            "fullName": "where the answer says it came from DNS and the policy file, when it was refused",
+            "status": "passed",
+            "title": "DNS and the policy file, when it was refused",
+            "duration": 25.158680999999888,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file is asked for once, on the fixed URL, as a page read with no redirects",
+            "status": "passed",
+            "title": "is asked for once, on the fixed URL, as a page read with no redirects",
+            "duration": 7.012112000000343,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file missing is invalid, and says why",
+            "status": "passed",
+            "title": "missing is invalid, and says why",
+            "duration": 1.1422159999997348,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file a redirect is invalid, and says why",
+            "status": "passed",
+            "title": "a redirect is invalid, and says why",
+            "duration": 0.6937709999997423,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file a web page is invalid, and says why",
+            "status": "passed",
+            "title": "a web page is invalid, and says why",
+            "duration": 0.5143279999997503,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file served without a type is invalid, and says why",
+            "status": "passed",
+            "title": "served without a type is invalid, and says why",
+            "duration": 0.5699490000001788,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file on a host that does not exist is invalid, and says why",
+            "status": "failed",
+            "title": "on a host that does not exist is invalid, and says why",
+            "duration": 21.166701000000103,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1; id=1', …(7) } to match object { status: 'invalid', mode: null, …(1) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:382:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file no version is invalid",
+            "status": "passed",
+            "title": "no version is invalid",
+            "duration": 0.3506470000002082,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file an unknown mode is invalid",
+            "status": "passed",
+            "title": "an unknown mode is invalid",
+            "duration": 0.11265199999979814,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file no max_age is invalid",
+            "status": "passed",
+            "title": "no max_age is invalid",
+            "duration": 0.11052899999958754,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file a max_age over a year is invalid",
+            "status": "passed",
+            "title": "a max_age over a year is invalid",
+            "duration": 3.200252999999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file no mx is invalid",
+            "status": "passed",
+            "title": "no mx is invalid",
+            "duration": 0.26946799999996074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file an mx that is not a host is invalid",
+            "status": "passed",
+            "title": "an mx that is not a host is invalid",
+            "duration": 0.09846900000002279,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file a line that is not a pair is invalid",
+            "status": "passed",
+            "title": "a line that is not a pair is invalid",
+            "duration": 0.08169600000019273,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "MTA-STS policy file"
+            ],
+            "fullName": "MTA-STS policy file reads LF files, ignores unknown fields and repeats, and needs no mx when the mode is none",
+            "status": "passed",
+            "title": "reads LF files, ignores unknown fields and repeats, and needs no mx when the mode is none",
+            "duration": 0.15839299999970535,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent mta_sts at _mta-sts: [\"v=STSv1; id=1\",\"v=STSv1; id=2\"]",
+            "status": "passed",
+            "title": "mta_sts at _mta-sts: [\"v=STSv1; id=1\",\"v=STSv1; id=2\"]",
+            "duration": 0.5408309999997982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent mta_sts at _mta-sts: [\"\\\"v=STSv1; id=1\\\"\"]",
+            "status": "failed",
+            "title": "mta_sts at _mta-sts: [\"\\\"v=STSv1; id=1\\\"\"]",
+            "duration": 33.93839100000014,
+            "failureMessages": [
+              "AssertionError: expected { record: null, policy_id: null, …(6) } to match object { status: 'invalid', …(1) }\n(6 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:440:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent tls_rpt at _smtp._tls: [\"\\\"v=TLSRPTv1; rua=mailto:a@example.com\\\"\"]",
+            "status": "failed",
+            "title": "tls_rpt at _smtp._tls: [\"\\\"v=TLSRPTv1; rua=mailto:a@example.com\\\"\"]",
+            "duration": 9.194038000000091,
+            "failureMessages": [
+              "AssertionError: expected { record: null, report_to: [], …(2) } to match object { status: 'invalid', …(1) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:440:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent bimi at default._bimi: [\"\\\"v=BIMI1; l=https://example.com/a.svg\\\"\"]",
+            "status": "failed",
+            "title": "bimi at default._bimi: [\"\\\"v=BIMI1; l=https://example.com/a.svg\\\"\"]",
+            "duration": 0.8062320000003638,
+            "failureMessages": [
+              "AssertionError: expected { record: null, logo_url: null, …(4) } to match object { status: 'invalid', …(1) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:440:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent bimi at default._bimi: [\"\\\\\\\"v=BIMI1; l=https://example.com/a.svg\\\\\\\"\"]",
+            "status": "failed",
+            "title": "bimi at default._bimi: [\"\\\\\\\"v=BIMI1; l=https://example.com/a.svg\\\\\\\"\"]",
+            "duration": 0.5718480000000454,
+            "failureMessages": [
+              "AssertionError: expected { record: null, logo_url: null, …(4) } to match object { status: 'invalid', …(1) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:440:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent mta_sts at _mta-sts: [\"v=STSv1 ; id=1\",\"v=spf1 -all\"]",
+            "status": "passed",
+            "title": "mta_sts at _mta-sts: [\"v=STSv1 ; id=1\",\"v=spf1 -all\"]",
+            "duration": 6.306224999999813,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent tls_rpt at _smtp._tls: [\"v=TLSRPTv1 ; rua=mailto:a@example.com\",\"v=spf1 -all\"]",
+            "status": "passed",
+            "title": "tls_rpt at _smtp._tls: [\"v=TLSRPTv1 ; rua=mailto:a@example.com\",\"v=spf1 -all\"]",
+            "duration": 0.5035830000001624,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent mta_sts at _mta-sts: [\"v=STSv1\"]",
+            "status": "passed",
+            "title": "mta_sts at _mta-sts: [\"v=STSv1\"]",
+            "duration": 0.3772519999997712,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent mta_sts at _mta-sts: [\"v=STSv1; id=2026-12-24\"]",
+            "status": "passed",
+            "title": "mta_sts at _mta-sts: [\"v=STSv1; id=2026-12-24\"]",
+            "duration": 0.4161349999999402,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent mta_sts at _mta-sts: [\"v=STSv1; note=x\"]",
+            "status": "passed",
+            "title": "mta_sts at _mta-sts: [\"v=STSv1; note=x\"]",
+            "duration": 0.3231140000002597,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent mta_sts at _mta-sts: [\"v=STSv1; id=1; stray\"]",
+            "status": "passed",
+            "title": "mta_sts at _mta-sts: [\"v=STSv1; id=1; stray\"]",
+            "duration": 7.520321999999851,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent mta_sts at _mta-sts: [\"v=STSv1; id = 1\"]",
+            "status": "passed",
+            "title": "mta_sts at _mta-sts: [\"v=STSv1; id = 1\"]",
+            "duration": 0.6947260000001734,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent mta_sts at _mta-sts: [\"v=STSv1; id= 1\"]",
+            "status": "passed",
+            "title": "mta_sts at _mta-sts: [\"v=STSv1; id= 1\"]",
+            "duration": 0.335819000000356,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent mta_sts at _mta-sts: [\"v=STSv1; id=1; note=two words\"]",
+            "status": "passed",
+            "title": "mta_sts at _mta-sts: [\"v=STSv1; id=1; note=two words\"]",
+            "duration": 0.6408900000001267,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent tls_rpt at _smtp._tls: [\"v=TLSRPTv1; rua = mailto:a@example.com\"]",
+            "status": "passed",
+            "title": "tls_rpt at _smtp._tls: [\"v=TLSRPTv1; rua = mailto:a@example.com\"]",
+            "duration": 0.39404800000011164,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent tls_rpt at _smtp._tls: [\"v=TLSRPTv1; rua=mailto:a@example.com; stray\"]",
+            "status": "passed",
+            "title": "tls_rpt at _smtp._tls: [\"v=TLSRPTv1; rua=mailto:a@example.com; stray\"]",
+            "duration": 0.2854199999997036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent tls_rpt at _smtp._tls: [\"v=TLSRPTv1; rua=mailto:a@example.com\",\"v=TLSRPTv1; rua=mailto:b@example.com\"]",
+            "status": "passed",
+            "title": "tls_rpt at _smtp._tls: [\"v=TLSRPTv1; rua=mailto:a@example.com\",\"v=TLSRPTv1; rua=mailto:b@example.com\"]",
+            "duration": 5.54174200000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent tls_rpt at _smtp._tls: [\"v=TLSRPTv1;\"]",
+            "status": "passed",
+            "title": "tls_rpt at _smtp._tls: [\"v=TLSRPTv1;\"]",
+            "duration": 0.7166269999997894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent tls_rpt at _smtp._tls: [\"v=TLSRPTv1; rua=ftp://example.com/\"]",
+            "status": "passed",
+            "title": "tls_rpt at _smtp._tls: [\"v=TLSRPTv1; rua=ftp://example.com/\"]",
+            "duration": 9.490827000000081,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent bimi at default._bimi: [\"v=BIMI1; l=https://example.com/a.svg\",\"v=BIMI1; l=https://example.com/b.svg\"]",
+            "status": "passed",
+            "title": "bimi at default._bimi: [\"v=BIMI1; l=https://example.com/a.svg\",\"v=BIMI1; l=https://example.com/b.svg\"]",
+            "duration": 0.3511830000002192,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent bimi at default._bimi: [\"v=bimi1; l=https://example.com/a.svg\"]",
+            "status": "passed",
+            "title": "bimi at default._bimi: [\"v=bimi1; l=https://example.com/a.svg\"]",
+            "duration": 2.45078599999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent bimi at default._bimi: [\"v=BIMI1; a=https://example.com/a.pem\"]",
+            "status": "passed",
+            "title": "bimi at default._bimi: [\"v=BIMI1; a=https://example.com/a.pem\"]",
+            "duration": 0.42776499999990847,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent bimi at default._bimi: [\"v=BIMI1; l=https://example.com/a.svg; stray\"]",
+            "status": "passed",
+            "title": "bimi at default._bimi: [\"v=BIMI1; l=https://example.com/a.svg; stray\"]",
+            "duration": 0.3572439999998096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent bimi at default._bimi: [\"v=BIMI1; l=https://example.com/a.svg; l=https://example.com/b.svg\"]",
+            "status": "passed",
+            "title": "bimi at default._bimi: [\"v=BIMI1; l=https://example.com/a.svg; l=https://example.com/b.svg\"]",
+            "duration": 0.29762699999992037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent bimi at default._bimi: [\"v=BIMI1; l=http://example.com/a.svg\"]",
+            "status": "passed",
+            "title": "bimi at default._bimi: [\"v=BIMI1; l=http://example.com/a.svg\"]",
+            "duration": 0.25246999999990294,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent bimi at default._bimi: [\"v=BIMI1; l=https:a.svg\"]",
+            "status": "passed",
+            "title": "bimi at default._bimi: [\"v=BIMI1; l=https:a.svg\"]",
+            "duration": 0.2674160000001393,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent bimi at default._bimi: [\"v=BIMI1; l=https://logo/a.svg\"]",
+            "status": "passed",
+            "title": "bimi at default._bimi: [\"v=BIMI1; l=https://logo/a.svg\"]",
+            "duration": 4.827528000000257,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent bimi at default._bimi: [\"v=BIMI1; l=https://example.com/a.svg,https://example.com/b.svg\"]",
+            "status": "passed",
+            "title": "bimi at default._bimi: [\"v=BIMI1; l=https://example.com/a.svg,https://example.com/b.svg\"]",
+            "duration": 0.3576319999997395,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent bimi at default._bimi: [\"v=BIMI1; l=https://example.com/a.PNG?v=2\"]",
+            "status": "passed",
+            "title": "bimi at default._bimi: [\"v=BIMI1; l=https://example.com/a.PNG?v=2\"]",
+            "duration": 0.42988500000001295,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent bimi at default._bimi: [\"v=BIMI1; l=https://example.com/a.svg; a=http://example.com/a.pem\"]",
+            "status": "passed",
+            "title": "bimi at default._bimi: [\"v=BIMI1; l=https://example.com/a.svg; a=http://example.com/a.pem\"]",
+            "duration": 0.28314399999999296,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent BIMI allows spaces around the equals sign, and svgz",
+            "status": "passed",
+            "title": "BIMI allows spaces around the equals sign, and svgz",
+            "duration": 0.4258209999998144,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent a logo address without an image suffix is reported, with what it leaves open",
+            "status": "passed",
+            "title": "a logo address without an image suffix is reported, with what it leaves open",
+            "duration": 0.3463719999999739,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent white space around the separators, and a semicolon at the end, are fine everywhere",
+            "status": "passed",
+            "title": "white space around the separators, and a semicolon at the end, are fine everywhere",
+            "duration": 1.1770900000001348,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent white space before the first semicolon is fine in a record that is alone",
+            "status": "failed",
+            "title": "white space before the first semicolon is fine in a record that is alone",
+            "duration": 13.800180000000182,
+            "failureMessages": [
+              "AssertionError: expected { record: 'v=STSv1 ; id=1', …(7) } to match object { status: 'present', …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:467:25\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent TLS-RPT gives the addresses of every rua tag",
+            "status": "failed",
+            "title": "TLS-RPT gives the addresses of every rua tag",
+            "duration": 0.9451500000000124,
+            "failureMessages": [
+              "AssertionError: expected { status: 'present', …(3) } to match object { status: 'present', …(2) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:473:50\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent TLS-RPT names an address it leaves out",
+            "status": "failed",
+            "title": "TLS-RPT names an address it leaves out",
+            "duration": 5.004793000000063,
+            "failureMessages": [
+              "AssertionError: expected { status: 'present', …(3) } to match object { status: 'present', …(2) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:480:50\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent a certificate without a logo address is not a declination: v=BIMI1;l=;a=https://example.com/vmc.pem",
+            "status": "failed",
+            "title": "a certificate without a logo address is not a declination: v=BIMI1;l=;a=https://example.com/vmc.pem",
+            "duration": 1.0103629999998702,
+            "failureMessages": [
+              "AssertionError: expected { …(6) } to match object { status: 'present', …(4) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:489:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent a certificate without a logo address is not a declination: v=BIMI1; l=; a=https://example.com/vmc.pem; lps=news-;",
+            "status": "failed",
+            "title": "a certificate without a logo address is not a declination: v=BIMI1; l=; a=https://example.com/vmc.pem; lps=news-;",
+            "duration": 0.8259330000000773,
+            "failureMessages": [
+              "AssertionError: expected { …(6) } to match object { status: 'present', …(4) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts:489:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent declined: v=BIMI1; l=; a=;",
+            "status": "passed",
+            "title": "declined: v=BIMI1; l=; a=;",
+            "duration": 0.39251999999987675,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent declined: v=BIMI1; l=; lps=;",
+            "status": "passed",
+            "title": "declined: v=BIMI1; l=; lps=;",
+            "duration": 0.3396499999998923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent declined: v=BIMI1; l=; lps=news-;",
+            "status": "passed",
+            "title": "declined: v=BIMI1; l=; lps=news-;",
+            "duration": 0.269090000000233,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "records a mail server would ignore are invalid, not present and not absent"
+            ],
+            "fullName": "records a mail server would ignore are invalid, not present and not absent an unrelated record beside the right one does no harm",
+            "status": "passed",
+            "title": "an unrelated record beside the right one does no harm",
+            "duration": 0.3327279999998609,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "subdomains"
+            ],
+            "fullName": "subdomains take the organizational domain's BIMI record, and only that",
+            "status": "passed",
+            "title": "take the organizational domain's BIMI record, and only that",
+            "duration": 17.858456999999817,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "subdomains"
+            ],
+            "fullName": "subdomains discard a near-miss of their own and use the parent's, saying so",
+            "status": "passed",
+            "title": "discard a near-miss of their own and use the parent's, saying so",
+            "duration": 2.640378000000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "subdomains"
+            ],
+            "fullName": "subdomains with only a near-miss of their own are invalid",
+            "status": "passed",
+            "title": "with only a near-miss of their own are invalid",
+            "duration": 6.061685000000125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "subdomains"
+            ],
+            "fullName": "subdomains with a near-miss of their own and a failed lookup of the parent are not judged",
+            "status": "passed",
+            "title": "with a near-miss of their own and a failed lookup of the parent are not judged",
+            "duration": 0.3769859999997607,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "subdomains"
+            ],
+            "fullName": "subdomains with two records of their own do not fall back to the parent",
+            "status": "passed",
+            "title": "with two records of their own do not fall back to the parent",
+            "duration": 0.42408500000010463,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "subdomains"
+            ],
+            "fullName": "subdomains can decline on their own",
+            "status": "passed",
+            "title": "can decline on their own",
+            "duration": 0.3216770000003635,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "subdomains"
+            ],
+            "fullName": "subdomains on a shared hosting domain do not take the host's record",
+            "status": "passed",
+            "title": "on a shared hosting domain do not take the host's record",
+            "duration": 0.2786620000001676,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "auth_summary is the same whatever the three facts say",
+            "status": "passed",
+            "title": "auth_summary is the same whatever the three facts say",
+            "duration": 5.5180969999996705,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798101844481,
+        "endTime": 1798101845348.518,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/email-auth-check.test.ts"
+      }
+    ]
+  }
+}

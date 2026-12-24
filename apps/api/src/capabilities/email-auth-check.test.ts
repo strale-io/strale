@@ -22,6 +22,8 @@ vi.mock("node:dns/promises", () => {
 });
 const safeFetchMock = vi.hoisted(() => vi.fn());
 vi.mock("../lib/url-validator.js", async (original) => ({ ...(await original<object>()), validateUrl: vi.fn(async () => {}) }));
+const robotsMock = vi.hoisted(() => vi.fn());
+vi.mock("../lib/robots-txt.js", () => ({ assertRobotsAllowed: robotsMock }));
 vi.mock("../lib/safe-fetch.js", () => ({ safeFetch: safeFetchMock, discardBody: vi.fn(async () => {}) }));
 
 import { getDirectExecutor } from "./index.js";
@@ -65,6 +67,7 @@ beforeEach(() => {
   publish({});
   vi.mocked(validateUrl).mockReset().mockResolvedValue(undefined);
   safeFetchMock.mockReset().mockRejectedValue(new Error("no fetch expected"));
+  robotsMock.mockReset().mockResolvedValue(undefined);
 });
 afterEach(() => { vi.useRealTimers(); });
 
@@ -124,6 +127,24 @@ describe("known answers", () => {
   });
 });
 
+const refused = (block: ConstructorParameters<typeof SiteAccessRefusedError>[1]) => siteAccessRefusal(POLICY_URL, block);
+/** The robots.txt check fails; safeFetch, which makes the same check, fails with it. */
+function robotsFails(err: unknown): void {
+  robotsMock.mockRejectedValue(err);
+  safeFetchMock.mockRejectedValue(err);
+}
+/** A policy file that sends its first line and then fails with `err`, or stays silent. */
+const halfAFile = (err?: Error) => {
+  let sent = false;
+  return new Response(new ReadableStream({
+    pull(controller) {
+      if (!sent) { sent = true; controller.enqueue(new TextEncoder().encode("version: STSv1\n")); return undefined; }
+      if (err) { controller.error(err); return undefined; }
+      return new Promise<void>(() => {});
+    },
+  }), { headers: { "content-type": "text/plain" } });
+};
+
 describe("[upstream-failure] no answer is never 'not published'", () => {
   it.each(["ETIMEOUT", "ESERVFAIL", "EREFUSED"])("DNS %s on the three lookups leaves the rest of the answer standing", async (code) => {
     publish({
@@ -163,39 +184,51 @@ describe("[upstream-failure] no answer is never 'not published'", () => {
     await expect(check("example.com")).rejects.toThrow("bug");
   });
 
-  const refused = (block: ConstructorParameters<typeof SiteAccessRefusedError>[1]) => siteAccessRefusal(POLICY_URL, block);
   it.each<[string, () => Promise<Response>, RegExp]>([
     ["HTTP 503", async () => file("", { status: 503 }), /HTTP 503/],
     ["HTTP 403", async () => file("", { status: 403 }), /HTTP 403/],
     ["HTTP 429", async () => file("", { status: 429 }), /HTTP 429/],
+    ["HTTP 451", async () => file("", { status: 451 }), /HTTP 451/],
     ["a timeout", async () => { throw new DOMException("late", "TimeoutError"); }, /timeout/],
     ["a reset connection", async () => { throw new TypeError("fetch failed", { cause: failure("ECONNRESET") }); }, /ECONNRESET/],
     ["a bad certificate", async () => { throw new TypeError("fetch failed", { cause: failure("CERT_HAS_EXPIRED") }); }, /CERT_HAS_EXPIRED/],
-    ["our resolver failing", async () => { throw failure("EAI_AGAIN"); }, /EAI_AGAIN/],
-    ["no connection for robots.txt", async () => { throw refused({ kind: "robots_unavailable", status: 0 }); }, /robots\.txt could not be read \(no answer, or a certificate/],
-    ["a broken robots.txt", async () => { throw refused({ kind: "robots_unavailable", status: 502 }); }, /robots\.txt gave HTTP 502/],
-    ["a robots.txt that says no", async () => { throw refused({ kind: "robots_disallow" }); }, /robots\.txt does not allow/],
+    ["a connection lost halfway through", async () => halfAFile(new TypeError("terminated", { cause: failure("UND_ERR_SOCKET") })), /did not finish answering \(UND_ERR_SOCKET\)/],
     ["a challenge page", async () => { throw refused({ kind: "challenge" }); }, /anti-bot/],
-    ["a private address at connection time", async () => { throw new TypeError("fetch failed", { cause: failure("ESSRFBLOCKED") }); }, /public address/],
     ["a file over 64 KB", async () => file(POLICY + "x: y\n".repeat(20_000)), /64 KB/],
   ])("MTA-STS policy file, %s", async (_name, answer, reason) => {
     publish(STS);
     safeFetchMock.mockImplementation(answer);
     const { mta_sts } = await check("example.com");
-    expect(mta_sts).toMatchObject({ status: "could_not_check", record: "v=STSv1; id=1", policy_id: "1", mode: null, mx_patterns: [], max_age_seconds: null });
+    expect(mta_sts).toMatchObject({ status: "could_not_check", record: "v=STSv1; id=1", policy_id: "1", policy_url: POLICY_URL, mode: null, mx_patterns: [], max_age_seconds: null });
+    expect(mta_sts.reason).toMatch(reason);
+  });
+
+  it.each<[string, () => void, RegExp]>([
+    ["no connection for robots.txt", () => robotsFails(refused({ kind: "robots_unavailable", status: 0 })), /robots\.txt could not be read \(no answer, too many redirects, or a certificate/],
+    ["a broken robots.txt", () => robotsFails(refused({ kind: "robots_unavailable", status: 502 })), /robots\.txt gave HTTP 502/],
+    ["a robots.txt that says no", () => robotsFails(refused({ kind: "robots_disallow" })), /robots\.txt does not allow/],
+    ["our resolver failing", () => robotsFails(failure("EAI_AGAIN")), /EAI_AGAIN/],
+    ["our resolver failing after the robots.txt check", () => { safeFetchMock.mockRejectedValue(new TypeError("fetch failed", { cause: failure("EAI_AGAIN") })); }, /EAI_AGAIN/],
+    ["a private address after the robots.txt check", () => { safeFetchMock.mockRejectedValue(new UrlValidationError("restricted")); }, /policy host does not have a public address/],
+    ["a private address at connection time", () => { safeFetchMock.mockRejectedValue(new TypeError("fetch failed", { cause: failure("ESSRFBLOCKED") })); }, /policy host does not have a public address/],
+  ])("MTA-STS policy file never requested, %s: no policy_url", async (_name, arrange, reason) => {
+    publish(STS);
+    arrange();
+    const { mta_sts } = await check("example.com");
+    expect(mta_sts).toMatchObject({ status: "could_not_check", record: "v=STSv1; id=1", policy_id: "1", policy_url: null });
     expect(mta_sts.reason).toMatch(reason);
   });
 
   it("a policy host with a private address is not asked", async () => {
     publish(STS);
     vi.mocked(validateUrl).mockRejectedValue(new UrlValidationError("restricted"));
-    expect((await check("example.com")).mta_sts).toMatchObject({ status: "could_not_check", reason: expect.stringMatching(/public address/) });
+    expect((await check("example.com")).mta_sts).toMatchObject({ status: "could_not_check", policy_url: null, reason: expect.stringMatching(/public address/) });
     expect(safeFetchMock).not.toHaveBeenCalled();
   });
 
   it("a policy host on a site Strale does not read is not asked", async () => {
     publish({ "_mta-sts.linkedin.com": ["v=STSv1; id=1"] });
-    expect((await check("linkedin.com")).mta_sts).toMatchObject({ status: "could_not_check", reason: expect.stringMatching(/does not read pages from this site/) });
+    expect((await check("linkedin.com")).mta_sts).toMatchObject({ status: "could_not_check", policy_url: null, reason: expect.stringMatching(/does not read pages from this site/) });
     expect(safeFetchMock).not.toHaveBeenCalled();
   });
 
@@ -205,8 +238,27 @@ describe("[upstream-failure] no answer is never 'not published'", () => {
     safeFetchMock.mockImplementation(() => new Promise(() => {}));
     const pending = check("example.com");
     await vi.advanceTimersByTimeAsync(FACT_MS + 1);
-    expect((await pending).mta_sts).toMatchObject({ status: "could_not_check", reason: expect.stringContaining("within the 8.0 seconds") });
+    expect((await pending).mta_sts).toMatchObject({ status: "could_not_check", policy_url: POLICY_URL, reason: expect.stringContaining("did not answer within the 8.0 seconds") });
     expect((safeFetchMock.mock.calls[0]![1] as { signal: AbortSignal }).signal.aborted).toBe(true);
+  });
+
+  it("a policy file that starts and stops is one that did not finish", async () => {
+    vi.useFakeTimers();
+    publish(STS);
+    safeFetchMock.mockResolvedValue(halfAFile());
+    const pending = check("example.com");
+    await vi.advanceTimersByTimeAsync(FACT_MS + 1);
+    expect((await pending).mta_sts).toMatchObject({ status: "could_not_check", policy_url: POLICY_URL, reason: expect.stringContaining("did not finish answering within the 8.0 seconds") });
+  });
+
+  it("when robots.txt takes all the time, the file is neither named nor asked for afterwards", async () => {
+    vi.useFakeTimers();
+    publish(STS);
+    robotsMock.mockImplementation(() => new Promise<void>((resolve) => setTimeout(resolve, FACT_MS + 500)));
+    const pending = check("example.com");
+    await vi.advanceTimersByTimeAsync(FACT_MS + 1_000);
+    expect((await pending).mta_sts).toMatchObject({ status: "could_not_check", policy_url: null, reason: expect.stringContaining("robots.txt could not be checked within the 8.0 seconds") });
+    expect(safeFetchMock).not.toHaveBeenCalled();
   });
 });
 
@@ -278,7 +330,12 @@ describe("the call's own time limit", () => {
 describe("where the answer says it came from", () => {
   const provenance = async () => (await getDirectExecutor("email-auth-check")!({ domain: "example.com" })).provenance as Record<string, unknown>;
 
-  it("DNS alone, when no policy file was asked for", async () => {
+  it.each<[string, () => void]>([
+    ["no record names one", () => {}],
+    ["robots.txt refuses", () => { publish(STS); robotsFails(refused({ kind: "robots_disallow" })); }],
+    ["the policy host is on a private address", () => { publish(STS); vi.mocked(validateUrl).mockRejectedValue(new UrlValidationError("restricted")); }],
+  ])("DNS alone, when no policy file was asked for: %s", async (_name, arrange) => {
+    arrange();
     const from = await provenance();
     expect(from).toMatchObject({ source: "dns", acquisition_method: "primary_source", data_access_lane: "preferred" });
     expect(from).not.toHaveProperty("sources");
@@ -318,11 +375,11 @@ describe("MTA-STS policy file", () => {
     ["a web page", async () => file("<html></html>", { type: "text/html" }), /not served as text\/plain, and mail servers are advised/],
     ["served without a type", async () => file(POLICY, { type: null }), /not served as text\/plain/],
     ["on a host that does not exist", async () => { throw Object.assign(failure("ENOTFOUND"), { hostname: "mta-sts.example.com" }); }, /policy host has no address in DNS/],
-  ])("%s is invalid, and says why", async (_name, answer, reason) => {
+  ])("%s is invalid, and says why", async (name, answer, reason) => {
     publish(STS);
     safeFetchMock.mockImplementation(answer);
     const { mta_sts } = await check("example.com");
-    expect(mta_sts).toMatchObject({ status: "invalid", mode: null });
+    expect(mta_sts).toMatchObject({ status: "invalid", mode: null, policy_url: name === "on a host that does not exist" ? null : POLICY_URL });
     expect(mta_sts.reason).toMatch(reason);
   });
 
@@ -348,6 +405,12 @@ describe("MTA-STS policy file", () => {
 describe("records a mail server would ignore are invalid, not present and not absent", () => {
   it.each<[keyof Pick<Output, "bimi" | "mta_sts" | "tls_rpt">, string, string[], RegExp]>([
     ["mta_sts", "_mta-sts", ["v=STSv1; id=1", "v=STSv1; id=2"], /2 MTA-STS records/],
+    ["mta_sts", "_mta-sts", ['"v=STSv1; id=1"'], /published with quotation marks as part of its text/],
+    ["tls_rpt", "_smtp._tls", ['"v=TLSRPTv1; rua=mailto:a@example.com"'], /published with quotation marks as part of its text/],
+    ["bimi", "default._bimi", ['"v=BIMI1; l=https://example.com/a.svg"'], /published with quotation marks as part of its text/],
+    ["bimi", "default._bimi", ['\\"v=BIMI1; l=https://example.com/a.svg\\"'], /published with quotation marks as part of its text/],
+    ["mta_sts", "_mta-sts", ["v=STSv1 ; id=1", "v=spf1 -all"], /does not begin with "v=STSv1;"/],
+    ["tls_rpt", "_smtp._tls", ["v=TLSRPTv1 ; rua=mailto:a@example.com", "v=spf1 -all"], /does not begin with "v=TLSRPTv1;"/],
     ["mta_sts", "_mta-sts", ["v=STSv1"], /does not begin with "v=STSv1;"/],
     ["mta_sts", "_mta-sts", ["v=STSv1; id=2026-12-24"], /id= tag is not 1 to 32 letters and digits/],
     ["mta_sts", "_mta-sts", ["v=STSv1; note=x"], /no id= tag/],
@@ -395,6 +458,36 @@ describe("records a mail server would ignore are invalid, not present and not ab
     const out = await check("example.com");
     expect([out.mta_sts.status, out.tls_rpt.status]).toEqual(["present", "present"]);
     expect(out.tls_rpt.report_to).toHaveLength(2);
+  });
+
+  it("white space before the first semicolon is fine in a record that is alone", async () => {
+    publish({ "_mta-sts.example.com": ["v=STSv1 ; id=1"], "_smtp._tls.example.com": ["v=TLSRPTv1\t; rua=mailto:a@example.com"] });
+    safeFetchMock.mockResolvedValue(file(POLICY));
+    const out = await check("example.com");
+    expect(out.mta_sts).toMatchObject({ status: "present", policy_id: "1", mode: "enforce" });
+    expect(out.tls_rpt).toMatchObject({ status: "present", report_to: ["mailto:a@example.com"] });
+  });
+
+  it("TLS-RPT gives the addresses of every rua tag", async () => {
+    publish({ "_smtp._tls.example.com": ["v=TLSRPTv1; rua=mailto:a@example.com,mailto:b@example.com; rua=https://example.com/report"] });
+    expect((await check("example.com")).tls_rpt).toMatchObject({
+      status: "present", reason: null, report_to: ["mailto:a@example.com", "mailto:b@example.com", "https://example.com/report"],
+    });
+  });
+
+  it("TLS-RPT names an address it leaves out", async () => {
+    publish({ "_smtp._tls.example.com": ["v=TLSRPTv1; rua=ftp://example.com/,mailto:a@example.com; rua=b@example.com"] });
+    expect((await check("example.com")).tls_rpt).toMatchObject({
+      status: "present", report_to: ["mailto:a@example.com"],
+      reason: 'Left out of report_to, because it is not a complete mailto: or https: address: "ftp://example.com/", "b@example.com".',
+    });
+  });
+
+  it.each(["v=BIMI1;l=;a=https://example.com/vmc.pem", "v=BIMI1; l=; a=https://example.com/vmc.pem; lps=news-;"])("a certificate without a logo address is not a declination: %s", async (record) => {
+    publish({ "default._bimi.example.com": [record] });
+    const own = (await check("example.com")).bimi;
+    expect(own).toMatchObject({ status: "present", logo_url: null, certificate_url: "https://example.com/vmc.pem", inherited_from: null, reason: expect.stringMatching(/names a certificate but no logo address/) });
+    expect((await check("mail.example.com")).bimi).toEqual({ ...own, inherited_from: "example.com" });
   });
 
   it.each<[string, RegExp | null]>([

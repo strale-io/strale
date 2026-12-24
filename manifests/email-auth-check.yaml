@@ -169,7 +169,7 @@ output_schema:
             - not_published
             - invalid
             - could_not_check
-          description: declined means the domain publishes a record that says it shows no logo; invalid means something is published that breaks the standard, so mail servers must not use it or are advised not to; reason says what. could_not_check means the lookup got no answer
+          description: present means a usable record names a logo, a certificate or both; declined means the domain publishes a record with neither, which says it shows no logo; invalid means something is published that breaks the standard, so mail servers must not use it or are advised not to; reason says what. could_not_check means the lookup got no answer
         record:
           type:
             - string
@@ -179,7 +179,7 @@ output_schema:
           type:
             - string
             - "null"
-          description: Address of the logo (SVG) the record names; the file is not opened
+          description: Address of the logo (SVG) the record names; the file is not opened. Null when it names none; reason says so when it names a certificate only
         certificate_url:
           type:
             - string
@@ -207,7 +207,7 @@ output_schema:
             - not_published
             - invalid
             - could_not_check
-          description: present means the DNS record and a valid policy file were both read; invalid means something is published that breaks the standard, so mail servers must not use it or are advised not to; reason says what. could_not_check means the lookup or the file got no answer
+          description: present means the DNS record and a valid policy file were both read; invalid means something is published that breaks the standard, so mail servers must not use it or are advised not to; reason says what. could_not_check means the lookup got no answer or the file could not be read
         record:
           type:
             - string
@@ -222,7 +222,7 @@ output_schema:
           type:
             - string
             - "null"
-          description: The policy file that was asked for; null when none was
+          description: The policy file, when it was requested; null when it was not, for example because the policy host's robots.txt refuses
         mode:
           type:
             - string
@@ -270,12 +270,12 @@ output_schema:
           type: array
           items:
             type: string
-          description: "Where reports are sent (mailto: or https:)"
+          description: "Where reports are sent (mailto: or https:), from every rua= tag"
         reason:
           type:
             - string
             - "null"
-          description: Why the status is invalid or could_not_check
+          description: Why the status is invalid or could_not_check, or which address of a present record is left out of report_to
 test_fixtures:
   known_answer:
     input:
@@ -383,9 +383,9 @@ limitations:
     severity: info
   - title: BIMI, MTA-STS and TLS-RPT can read could_not_check
     text: >-
-      If a DNS lookup or the MTA-STS policy file gets no answer within 8 seconds, or within the call's own time limit
-      when that is shorter, that fact alone reads could_not_check with a reason,
-      and the rest of the answer is returned and charged. could_not_check says nothing about what the domain publishes.
+      A DNS lookup gets 6.5 seconds, and each of the three facts 8 seconds in all, the MTA-STS policy file included, or
+      less when the call's own time limit is shorter. Without an answer in that time, that fact alone reads
+      could_not_check with a reason, and the rest of the answer is returned and charged. could_not_check says nothing about what the domain publishes.
       The policy file is not read when the policy host's robots.txt or a block refuses automated reading, or when its
       certificate is not valid.
     category: availability

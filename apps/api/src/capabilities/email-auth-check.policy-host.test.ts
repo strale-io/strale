@@ -58,7 +58,7 @@ async function mtaSts(): Promise<Record<string, unknown>> {
 }
 
 it("[success] reads robots.txt, then the policy", async () => {
-  expect(await mtaSts()).toMatchObject({ status: "present", mode: "enforce" });
+  expect(await mtaSts()).toMatchObject({ status: "present", mode: "enforce", policy_url: `${HOST}/.well-known/mta-sts.txt` });
   expect(asked).toEqual([`${HOST}/robots.txt`, `${HOST}/.well-known/mta-sts.txt`]);
 });
 
@@ -70,25 +70,43 @@ it("[success] follows a robots.txt that redirects to a host that answers", async
 
 it("[not-found] a policy host with no address is an answer: there is no policy file", async () => {
   delete zone.a["mta-sts.example.com"];
-  expect(await mtaSts()).toMatchObject({ status: "invalid", reason: "The policy host has no address in DNS, so there is no policy file." });
+  expect(await mtaSts()).toMatchObject({ status: "invalid", policy_url: null, reason: "The policy host has no address in DNS, so there is no policy file." });
 });
 
 it.each([
   ["a name that does not exist", "https://gone.example.net/robots.txt", /robots\.txt redirects to a host that has no address in DNS/],
   ["a private address", "http://10.0.0.1/robots.txt", /robots\.txt redirects to an address that Strale does not read/],
   ["a name on a private address", "https://inside.example.net/robots.txt", /robots\.txt redirects to an address that Strale does not read/],
+  ["itself, without end", `${HOST}/robots.txt`, /robots\.txt could not be read \(no answer, too many redirects, or/],
   ["a site Strale does not read", "https://www.linkedin.com/robots.txt", /robots\.txt redirects to an address that Strale does not read/],
 ])("[upstream-failure] a robots.txt that redirects to %s is not the policy host's failure", async (_name, location, reason) => {
   zone.a["inside.example.net"] = "10.0.0.2";
   pages[`${HOST}/robots.txt`] = redirect(location);
   const fact = await mtaSts();
-  expect(fact).toMatchObject({ status: "could_not_check", mode: null });
+  expect(fact).toMatchObject({ status: "could_not_check", policy_url: null, mode: null });
   expect(fact.reason).toMatch(reason);
   expect(asked).not.toContain(`${HOST}/.well-known/mta-sts.txt`);
 });
 
 it("[upstream-failure] a policy host on a private address is never contacted", async () => {
   zone.a["mta-sts.example.com"] = "10.0.0.3";
-  expect(await mtaSts()).toMatchObject({ status: "could_not_check", reason: expect.stringMatching(/policy host does not have a public address/) });
+  expect(await mtaSts()).toMatchObject({ status: "could_not_check", policy_url: null, reason: expect.stringMatching(/policy host does not have a public address/) });
   expect(asked).toEqual([]);
+});
+
+it("[upstream-failure] a robots.txt that says no: the policy file is not requested, and not named", async () => {
+  pages[`${HOST}/robots.txt`] = text("User-agent: *\nDisallow: /\n");
+  expect(await mtaSts()).toMatchObject({ status: "could_not_check", policy_url: null, reason: expect.stringMatching(/robots\.txt does not allow/) });
+  expect(asked).toEqual([`${HOST}/robots.txt`]);
+});
+
+it("[upstream-failure] a policy file that starts, in whatever type, and stops: did not finish answering", async () => {
+  vi.useFakeTimers();
+  try {
+    // Without a type safeFetch reads the start of the body itself, looking for an anti-bot page.
+    pages[`${HOST}/.well-known/mta-sts.txt`] = () => new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode("version: STSv1\n")); } }));
+    const pending = mtaSts();
+    await vi.advanceTimersByTimeAsync(8_001);
+    expect(await pending).toMatchObject({ status: "could_not_check", policy_url: `${HOST}/.well-known/mta-sts.txt`, reason: expect.stringMatching(/did not finish answering within/) });
+  } finally { vi.useRealTimers(); }
 });
