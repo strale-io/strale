@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { requiredInputNotSent, resolveInputRef, parsePath, walkPath } from "./solution-executor.js";
+import { requiredInputNotSent, resolveInputRef, parsePath, walkPath, withInputDefaults } from "./solution-executor.js";
 
 describe("resolveInputRef", () => {
   // ── $input.<field> pattern ──────────────────────────────────────────────
@@ -300,6 +300,29 @@ describe("requiredInputNotSent", () => {
   it.each([[null], [undefined], [{}], [{ required: "licenses" }]])("an input schema of %j requires nothing", (s) => {
     expect(requiredInputNotSent(s, map, { use_case: "x" })).toBeNull();
   });
+});
+
+describe("withInputDefaults", () => {
+  const schema = { type: "object", properties: { target_currency: { type: "string", default: "EUR" }, note: { type: "string" } } };
+  const map = { from: "$steps[0].currency", to: "$input.target_currency", note: "$input.note", mode: "fixed" };
+  const step = (to: unknown) => ({ from: "SEK", to, note: null, mode: "fixed" });
+
+  it.each([[null], [undefined], [""], [" "]])("fills the bundle's default when the input is %j", (to) => {
+    expect(withInputDefaults(schema, map, step(to))).toEqual(step("EUR"));
+  });
+
+  it("never replaces what the caller sent, false and zero included", () => {
+    for (const to of ["USD", false, 0]) expect(withInputDefaults(schema, map, step(to))).toEqual(step(to));
+  });
+
+  it("does not stand in for what an earlier step should have supplied", () => {
+    const own = { properties: { currency: { default: "EUR" } } };
+    expect(withInputDefaults(own, { from: "$steps[0].currency" }, { from: null })).toEqual({ from: null });
+  });
+
+  it.each([[null], [undefined], [{}], [{ properties: {} }], [{ properties: { target_currency: { type: "string" } } }]])(
+    "a bundle schema of %j fills nothing", (s) => expect(withInputDefaults(s, map, step(null))).toEqual(step(null)),
+  );
 });
 
 describe("isSuccessfulStepOutput (the billing boundary)", () => {

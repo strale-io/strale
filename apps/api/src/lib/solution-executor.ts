@@ -16,7 +16,7 @@
 
 import { eq, inArray } from "drizzle-orm";
 import { getDb } from "../db/index.js";
-import { capabilities, solutionSteps } from "../db/schema.js";
+import { capabilities, solutions, solutionSteps } from "../db/schema.js";
 import { getExecutor } from "../capabilities/index.js";
 import { isServableCapability } from "./x402-eligibility.js";
 import {
@@ -115,6 +115,29 @@ export function parsePath(path: string): PathSegment[] {
   return segments;
 }
 
+/** Left out, or sent as nothing but blanks. */
+const isNotSent = (value: unknown) => isAbsentStepInput(value) || (typeof value === "string" && value.trim() === "");
+
+/**
+ * The step's input with the bundle's documented default (`default` in its input
+ * schema) for each input the caller left out or blank. Only inputs taken
+ * straight from the caller; what the caller sent is never replaced.
+ */
+export function withInputDefaults(
+  bundleSchema: unknown,
+  inputMap: Record<string, string>,
+  stepInput: Record<string, unknown>,
+): Record<string, unknown> {
+  const properties = (bundleSchema as { properties?: Record<string, { default?: unknown } | undefined> } | null | undefined)?.properties;
+  const filled = { ...stepInput };
+  for (const [field, sourceExpr] of Object.entries(inputMap)) {
+    const fromCaller = INPUT_REF.exec(sourceExpr);
+    const fallback = fromCaller ? properties?.[fromCaller[1]]?.default : undefined;
+    if (fallback !== undefined && isNotSent(stepInput[field])) filled[field] = fallback;
+  }
+  return filled;
+}
+
 /**
  * The bundle input a step's tool requires and the caller left out or blank,
  * while another input of the step was sent; null otherwise. Only inputs taken
@@ -127,10 +150,7 @@ export function requiredInputNotSent(
   stepInput: Record<string, unknown>,
 ): string | null {
   const required = (inputSchema as { required?: unknown } | null | undefined)?.required;
-  const isEmpty = (field: string) => {
-    const value = stepInput[field];
-    return isAbsentStepInput(value) || (typeof value === "string" && value.trim() === "");
-  };
+  const isEmpty = (field: string) => isNotSent(stepInput[field]);
   if (!Array.isArray(required) || Object.keys(inputMap).every(isEmpty)) return null;
   for (const field of required) {
     const fromCaller = typeof inputMap[field] === "string" ? INPUT_REF.exec(inputMap[field]) : null;
@@ -439,6 +459,8 @@ export async function executeSolution(
     return null;
   }
 
+  const [bundle] = await db.select({ inputSchema: solutions.inputSchema }).from(solutions).where(eq(solutions.id, solutionId));
+
   const startMs = Date.now();
   const stepResults: Record<string, unknown> = {};
   const stepErrors: string[] = [];
@@ -610,7 +632,7 @@ export async function executeSolution(
       let phase: "input" | "executor" | "deliver" | "enrich" = "input";
       try {
         // Map solution inputs to step inputs using seed-data syntax
-        const stepInput: Record<string, unknown> = {};
+        let stepInput: Record<string, unknown> = {};
         const inputMap = step.inputMap as Record<string, string>;
         for (const [stepField, sourceExpr] of Object.entries(inputMap)) {
           stepInput[stepField] = resolveInputRef(sourceExpr, inputs, completedSteps, stepResults);
@@ -643,6 +665,10 @@ export async function executeSolution(
           stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: 0 });
           return;
         }
+
+        // After the all-null check: a default alone is nothing to work on. An
+        // invoice that could not be read must not become a currency conversion.
+        stepInput = withInputDefaults(bundle?.inputSchema, inputMap, stepInput);
 
         // Inject entity context from step 0 as low-priority defaults.
         // Only adds fields that aren't already in the step input and

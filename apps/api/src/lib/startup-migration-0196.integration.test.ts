@@ -21,7 +21,7 @@ describeMaybe("block 0196 through postgres.js", () => {
   const db = drizzle(client);
   afterAll(() => client.end());
 
-  it("repairs the four bundles and the input texts, with objects stored as objects", async () => {
+  it("repairs the five bundles and the input texts, with objects stored as objects", async () => {
     const rolledBack = new Error("rollback");
     await expect(
       db.transaction(async (tx) => {

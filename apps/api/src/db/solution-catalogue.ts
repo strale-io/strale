@@ -1811,7 +1811,7 @@ export const SOLUTIONS: SolutionDef[] = [
       type: "object",
       properties: {
         url: { type: "string", description: "URL of the invoice image or PDF to extract" },
-        target_currency: { type: "string", description: "Convert amounts to this currency (optional)" },
+        target_currency: { type: "string", default: "EUR", description: "Convert the total to this currency (3-letter code). Optional; EUR when left out." },
       },
       required: ["url"],
     },

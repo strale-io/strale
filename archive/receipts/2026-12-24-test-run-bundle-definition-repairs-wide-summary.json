@@ -1,0 +1,976 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "b6f616cefa4dba6e4e47e4ebad13d85b617bc462"
+  },
+  "at": "2026-12-24T10:39:52.197Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/n/widesum.json"
+  },
+  "summary": {
+    "files": 188,
+    "passed": 6917,
+    "failed": 0,
+    "skipped": 4
+  },
+  "topic": "bundle-definition-repairs-wide-summary",
+  "raw": {
+    "summary": {
+      "files": 188,
+      "passed": 6917,
+      "failed": 0,
+      "skipped": 4
+    },
+    "inputs": {
+      "columns": "passed, failed, skipped",
+      "code": "33f1be1d6258dd3f4172733bb5e211b282f04d24",
+      "run_at": "2026-12-24T01:47:23.021Z",
+      "replaces": "archive/receipts/2026-12-24-test-run-bundle-definition-repairs-wide.json",
+      "replaced_sha256": "f61804dc6c738cf0f9963a9affeffc234782cd5eea36997c55bdd444d7404f0d",
+      "note": "per-file counts of the 3.5 MB run receipt, which was removed before the branch reached main"
+    },
+    "raw": {
+      "src/capabilities/risk-narrative-generate.registry-status.test.ts": [
+        225,
+        0,
+        0
+      ],
+      "src/lib/vendor-terms.test.ts": [
+        181,
+        0,
+        0
+      ],
+      "src/lib/wallet-service.guard.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/capabilities/bare-domain-inputs.test.ts": [
+        316,
+        0,
+        0
+      ],
+      "src/capabilities/capability-answers-a2.test.ts": [
+        18,
+        0,
+        0
+      ],
+      "src/capabilities/company-enrich.test.ts": [
+        19,
+        0,
+        0
+      ],
+      "src/capabilities/entity-resolve.test.ts": [
+        76,
+        0,
+        0
+      ],
+      "src/capabilities/free-registry-number-path.test.ts": [
+        24,
+        0,
+        0
+      ],
+      "src/capabilities/keyword-rank-batch.test.ts": [
+        60,
+        0,
+        0
+      ],
+      "src/capabilities/lei-lookup.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/capabilities/llm-json-adoption.test.ts": [
+        13,
+        0,
+        0
+      ],
+      "src/capabilities/offline-contract.test.ts": [
+        82,
+        0,
+        0
+      ],
+      "src/capabilities/package-docs.test.ts": [
+        92,
+        0,
+        0
+      ],
+      "src/capabilities/paid-api-preflight.test.ts": [
+        8,
+        0,
+        0
+      ],
+      "src/capabilities/registry-body-caps.test.ts": [
+        11,
+        0,
+        0
+      ],
+      "src/capabilities/registry-status.consumers.test.ts": [
+        28,
+        0,
+        0
+      ],
+      "src/capabilities/secure-random.test.ts": [
+        79,
+        0,
+        0
+      ],
+      "src/capabilities/site-access-executors.test.ts": [
+        48,
+        0,
+        0
+      ],
+      "src/capabilities/translate-inputs.test.ts": [
+        19,
+        0,
+        0
+      ],
+      "src/capabilities/upstream-failure-replay-unrecorded.test.ts": [
+        1239,
+        0,
+        0
+      ],
+      "src/capabilities/upstream-replay-contract.test.ts": [
+        61,
+        0,
+        0
+      ],
+      "src/capabilities/us-lt-company-status.test.ts": [
+        47,
+        0,
+        0
+      ],
+      "src/capabilities/web-and-lookup.upstream-failures.test.ts": [
+        125,
+        0,
+        0
+      ],
+      "src/capabilities/website-to-company.routes.test.ts": [
+        4,
+        0,
+        0
+      ],
+      "src/capabilities/workflow-security-audit.merge-bomb.test.ts": [
+        10,
+        0,
+        0
+      ],
+      "src/db/seed-solutions.test.ts": [
+        26,
+        0,
+        0
+      ],
+      "src/db/solution-catalogue.integrity.test.ts": [
+        15,
+        0,
+        0
+      ],
+      "src/db/website-launch-check.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/jobs/invariant-checker.broken-solutions-page.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/jobs/invariant-checker.fixture-drift.test.ts": [
+        4,
+        0,
+        0
+      ],
+      "src/jobs/no-boot-relative-timers.test.ts": [
+        18,
+        0,
+        0
+      ],
+      "src/jobs/paid-vendor-suite-cost.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/jobs/quality-floor.test.ts": [
+        26,
+        0,
+        0
+      ],
+      "src/jobs/test-scheduler-stagger.test.ts": [
+        9,
+        0,
+        0
+      ],
+      "src/lib/actionable-errors-round2.test.ts": [
+        182,
+        0,
+        0
+      ],
+      "src/lib/anthropic-dependency-drift.test.ts": [
+        1,
+        0,
+        0
+      ],
+      "src/lib/api-keys.test.ts": [
+        20,
+        0,
+        0
+      ],
+      "src/lib/audit-serve-coverage.test.ts": [
+        9,
+        0,
+        0
+      ],
+      "src/lib/body-reader-ratchet.test.ts": [
+        38,
+        0,
+        0
+      ],
+      "src/lib/browserless-dependency-drift.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/lib/call-cost-settlement.test.ts": [
+        7,
+        0,
+        0
+      ],
+      "src/lib/capability-field-authority.test.ts": [
+        18,
+        0,
+        0
+      ],
+      "src/lib/capability-input.guard.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/lib/capability-manifest-types.test.ts": [
+        13,
+        0,
+        0
+      ],
+      "src/lib/capability-output-contracts.test.ts": [
+        38,
+        0,
+        0
+      ],
+      "src/lib/client-ip.test.ts": [
+        33,
+        0,
+        0
+      ],
+      "src/lib/cost-control-refusal-accounting.test.ts": [
+        7,
+        0,
+        0
+      ],
+      "src/lib/crypto-data-tools-paused.test.ts": [
+        15,
+        0,
+        0
+      ],
+      "src/lib/danish-quota-headroom.test.ts": [
+        5,
+        0,
+        0
+      ],
+      "src/lib/data-access-manifests.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/lib/email-templates.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/lib/execution-outcome.guard.test.ts": [
+        14,
+        0,
+        0
+      ],
+      "src/lib/execution-outcome.test.ts": [
+        76,
+        0,
+        0
+      ],
+      "src/lib/fixture-drift.test.ts": [
+        16,
+        0,
+        0
+      ],
+      "src/lib/free-upstreams.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/lib/idempotency-fingerprint.test.ts": [
+        14,
+        0,
+        0
+      ],
+      "src/lib/invocation-facts.test.ts": [
+        20,
+        0,
+        0
+      ],
+      "src/lib/llm-response.test.ts": [
+        7,
+        0,
+        0
+      ],
+      "src/lib/manifest-completeness.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/lib/manifest-text-sync.test.ts": [
+        15,
+        0,
+        0
+      ],
+      "src/lib/migration-artifact-audit.test.ts": [
+        26,
+        0,
+        0
+      ],
+      "src/lib/no-drizzle-any-array.test.ts": [
+        4,
+        0,
+        0
+      ],
+      "src/lib/onboard-scheduling.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/lib/onboarding-gates-enums.test.ts": [
+        8,
+        0,
+        0
+      ],
+      "src/lib/onboarding-workflow.test.ts": [
+        21,
+        0,
+        0
+      ],
+      "src/lib/ops-read.test.ts": [
+        151,
+        0,
+        0
+      ],
+      "src/lib/platform-facts.test.ts": [
+        24,
+        0,
+        0
+      ],
+      "src/lib/platform-refusal-breaker.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/lib/public-descriptions.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/lib/public-ops-visibility.test.ts": [
+        21,
+        0,
+        0
+      ],
+      "src/lib/refusal-consistency.test.ts": [
+        29,
+        0,
+        0
+      ],
+      "src/lib/schema-validator.test.ts": [
+        4,
+        0,
+        0
+      ],
+      "src/lib/signup-source.test.ts": [
+        19,
+        0,
+        0
+      ],
+      "src/lib/solution-activation.test.ts": [
+        21,
+        0,
+        0
+      ],
+      "src/lib/solution-executor-retry.test.ts": [
+        16,
+        0,
+        0
+      ],
+      "src/lib/solution-executor.test.ts": [
+        28,
+        0,
+        4
+      ],
+      "src/lib/solution-gate.test.ts": [
+        34,
+        0,
+        0
+      ],
+      "src/lib/startup-db-retry.test.ts": [
+        17,
+        0,
+        0
+      ],
+      "src/lib/startup-integrity-index.test.ts": [
+        4,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0142.test.ts": [
+        4,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0143.test.ts": [
+        11,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0144.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0145.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0146.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0147.test.ts": [
+        4,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0148.test.ts": [
+        5,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0149.test.ts": [
+        7,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0150.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0151.test.ts": [
+        4,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0153.test.ts": [
+        15,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0154.test.ts": [
+        11,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0155.test.ts": [
+        13,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0156.test.ts": [
+        7,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0157.test.ts": [
+        4,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0159.test.ts": [
+        5,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0160.test.ts": [
+        9,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0161.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0163.test.ts": [
+        11,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0167.test.ts": [
+        15,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0168.test.ts": [
+        16,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0169.test.ts": [
+        27,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0170.test.ts": [
+        17,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0171.pglite.test.ts": [
+        5,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0171.test.ts": [
+        8,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0172.test.ts": [
+        5,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0176.pglite.test.ts": [
+        15,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0176.test.ts": [
+        18,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0177.pglite.test.ts": [
+        20,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0178.pglite.test.ts": [
+        11,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0179.pglite.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0180.pglite.test.ts": [
+        7,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0181.test.ts": [
+        17,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0183.pglite.test.ts": [
+        4,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0189.pglite.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0189.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0190.pglite.test.ts": [
+        5,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0193.pglite.test.ts": [
+        7,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0196.pglite.test.ts": [
+        11,
+        0,
+        0
+      ],
+      "src/lib/startup-migrations-lock.test.ts": [
+        14,
+        0,
+        0
+      ],
+      "src/lib/startup-migrations.test.ts": [
+        222,
+        0,
+        0
+      ],
+      "src/lib/suggest-badge.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/lib/suggest-ranking.test.ts": [
+        31,
+        0,
+        0
+      ],
+      "src/lib/target-status-accept.test.ts": [
+        25,
+        0,
+        0
+      ],
+      "src/lib/test-input-drift.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/lib/tool-contracts-round2.test.ts": [
+        29,
+        0,
+        0
+      ],
+      "src/lib/tos-blocklist.test.ts": [
+        29,
+        0,
+        0
+      ],
+      "src/lib/unbounded-body-reads.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/lib/user-agent.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/lib/vendor-control-tower-migration.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/lib/vendor-control-tower-state.test.ts": [
+        19,
+        0,
+        0
+      ],
+      "src/lib/vendor-morning-status.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/lib/x402-eligibility.guard.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/lib/x402-example-inputs.test.ts": [
+        379,
+        0,
+        0
+      ],
+      "src/lib/x402-resource-tags.test.ts": [
+        9,
+        0,
+        0
+      ],
+      "src/routes/admin-apply-migrations.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/routes/admin-shared-auth.test.ts": [
+        51,
+        0,
+        0
+      ],
+      "src/routes/agent-surfaces.test.ts": [
+        10,
+        0,
+        0
+      ],
+      "src/routes/audit.test.ts": [
+        10,
+        0,
+        0
+      ],
+      "src/routes/distribution-attribution.test.ts": [
+        19,
+        0,
+        0
+      ],
+      "src/routes/do.core.test.ts": [
+        70,
+        0,
+        0
+      ],
+      "src/routes/internal-auth.test.ts": [
+        13,
+        0,
+        0
+      ],
+      "src/routes/internal-onboarding-run.test.ts": [
+        43,
+        0,
+        0
+      ],
+      "src/routes/mcp-agent-friendliness.test.ts": [
+        8,
+        0,
+        0
+      ],
+      "src/routes/mcp-connector.test.ts": [
+        33,
+        0,
+        0
+      ],
+      "src/routes/pep-check-price.pglite.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/routes/solution-execute.test.ts": [
+        23,
+        0,
+        0
+      ],
+      "src/routes/solution-execute.validation.test.ts": [
+        10,
+        0,
+        0
+      ],
+      "src/routes/x402-gateway-v2.catalog.test.ts": [
+        754,
+        0,
+        0
+      ],
+      "src/routes/x402-money-path.test.ts": [
+        16,
+        0,
+        0
+      ],
+      "src/routes/x402-settlement-characterization.test.ts": [
+        64,
+        0,
+        0
+      ],
+      "src/routes/x402-solution-discovery.test.ts": [
+        27,
+        0,
+        0
+      ],
+      "src/startup-migrations/applied.test.ts": [
+        13,
+        0,
+        0
+      ],
+      "src/test-support/integration-lane.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/capabilities/lib/enrich-company-output.test.ts": [
+        5,
+        0,
+        0
+      ],
+      "src/capabilities/lib/iso-3166.test.ts": [
+        31,
+        0,
+        0
+      ],
+      "src/capabilities/lib/llm-structured.ratchet.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/lib/canonical/fingerprint-stability.test.ts": [
+        18,
+        0,
+        0
+      ],
+      "src/lib/company-status/company-status-routing.test.ts": [
+        51,
+        0,
+        0
+      ],
+      "src/lib/company-status/review-fixes.test.ts": [
+        85,
+        0,
+        0
+      ],
+      "src/lib/do/upgrade.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/lib/invoice-counterparty/compose.test.ts": [
+        142,
+        0,
+        0
+      ],
+      "src/lib/receipt/rail-coverage.test.ts": [
+        8,
+        0,
+        0
+      ],
+      "src/lib/search/eval.test.ts": [
+        3,
+        0,
+        0
+      ],
+      "src/lib/search/smart.test.ts": [
+        38,
+        0,
+        0
+      ],
+      "src/startup-migrations/data/llm-capability-costs.test.ts": [
+        5,
+        0,
+        0
+      ],
+      "src/jobs/quality-floor.integration.test.ts": [
+        10,
+        0,
+        0
+      ],
+      "src/lib/business-summary-bus.integration.test.ts": [
+        5,
+        0,
+        0
+      ],
+      "src/lib/business-summary.integration.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/lib/capability-health-view-drop.integration.test.ts": [
+        9,
+        0,
+        0
+      ],
+      "src/lib/catalogue-copy-0123.integration.test.ts": [
+        1,
+        0,
+        0
+      ],
+      "src/lib/ops-read.integration.test.ts": [
+        12,
+        0,
+        0
+      ],
+      "src/lib/public-descriptions-0124.integration.test.ts": [
+        1,
+        0,
+        0
+      ],
+      "src/lib/source-health-rename.integration.test.ts": [
+        4,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0132.integration.test.ts": [
+        10,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0161.integration.test.ts": [
+        2,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0162.integration.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/lib/startup-migration-0196.integration.test.ts": [
+        1,
+        0,
+        0
+      ],
+      "src/lib/startup-migrations-applied.integration.test.ts": [
+        6,
+        0,
+        0
+      ],
+      "src/lib/startup-migrations-h7-repairs.integration.test.ts": [
+        10,
+        0,
+        0
+      ],
+      "src/routes/account-lifecycle.integration.test.ts": [
+        33,
+        0,
+        0
+      ],
+      "src/routes/api-keys.integration.test.ts": [
+        24,
+        0,
+        0
+      ],
+      "src/routes/bundle-repairs.integration.test.ts": [
+        19,
+        0,
+        0
+      ],
+      "src/routes/bundle-summary.billing.integration.test.ts": [
+        22,
+        0,
+        0
+      ],
+      "src/routes/dns-lookup.billing.integration.test.ts": [
+        26,
+        0,
+        0
+      ],
+      "src/routes/solution-reservations.integration.test.ts": [
+        9,
+        0,
+        0
+      ],
+      "src/lib/receipt/execution-receipt.integration.test.ts": [
+        40,
+        0,
+        0
+      ],
+      "src/lib/receipt/receipt-chain-junction.integration.test.ts": [
+        9,
+        0,
+        0
+      ],
+      "src/lib/receipt/receipt-invariants.integration.test.ts": [
+        30,
+        0,
+        0
+      ]
+    }
+  }
+}

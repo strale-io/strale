@@ -186,7 +186,7 @@ output_schema:
     files:
       type: object
       description: >-
-        Only with include_files. For readme, package_json and requirements_txt: read, not_found, truncated (README longer than 256 KiB, the start was read), too_large (a dependency file longer than 256 KiB, not returned) no_dependencies (a dependency file that names none itself, not returned) or not_checked (requirements.txt when package.json declares dependencies).
+        Only with include_files. For readme, package_json and requirements_txt: read, not_found, truncated (README longer than 256 KiB, the start was read), too_large (a dependency file longer than 256 KiB, not returned), no_dependencies (a dependency file that names none itself, not returned) or not_checked (requirements.txt when package.json declares dependencies).
 data_source: GitHub REST API (repository analysis and metrics)
 data_source_type: api
 transparency_tag: ai_generated

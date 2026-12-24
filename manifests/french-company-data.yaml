@@ -139,6 +139,8 @@ output_field_reliability:
   siren: guaranteed
   siret: guaranteed
   status: guaranteed
+  # Null when the register gives no SIREN.
+  vat_number: common
   address: guaranteed
   directors: guaranteed
   company_name: guaranteed

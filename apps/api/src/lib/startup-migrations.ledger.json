@@ -1732,7 +1732,7 @@
     {
       "id": "M136",
       "function": "runMigration0196_repairBundleInputs",
-      "title": "Repair bundle inputs (four bundles whose steps never got what their tool reads; vat_number input texts)",
+      "title": "Repair bundle inputs (four bundles whose steps never got what their tool reads; the target currency default of invoice-process; vat_number input texts)",
       "added": "2026-12-24",
       "columns_written": [
         "solution_steps.can_parallel",
@@ -1746,7 +1746,7 @@
         "solutions.long_description",
         "solutions.updated_at"
       ],
-      "sha256": "ecc0b5017b0d09dac2d0a57d11208765f78371c496ad899cd5f20f7e9bf92211"
+      "sha256": "2d8d457e8978c3671f16ab88e34ce42d44324888d340a8336f68038ebd635a50"
     }
   ],
   "known_overlaps": [

@@ -1,12 +1,12 @@
 /**
- * The four bundles repaired by startup block 0196, on both rails: every check
+ * The five bundles repaired by startup block 0196, on both rails: every check
  * gets the input it reads, and the caller pays only when a check answered.
  *
  * Real routes, the catalogue's steps, a real database. repo-health-check,
  * pre-merge-check and api-quality-check run their real tools; only the network
  * and the model answer from this file. The invoice-verify bundles run the real
- * invoice-validate; their other tools call paid suppliers and are stubs, which
- * record what each one was sent.
+ * invoice-validate, and invoice-process the real currency-convert; their other
+ * tools call paid suppliers and are stubs, which record what each one was sent.
  */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq, inArray } from "drizzle-orm";
@@ -97,7 +97,7 @@ const DATABASE_URL_TEST = useTestDatabase();
 const describeMaybe = DATABASE_URL_TEST ? describe : describe.skip;
 
 it("these tests cover every bundle the block repairs", () => {
-  expect(BUNDLE_REPAIRS_0196.map((b) => b.slug).sort()).toEqual(["api-quality-check", "invoice-verify-sg", "pre-merge-check", "repo-health-check"]);
+  expect(BUNDLE_REPAIRS_0196.map((b) => b.slug).sort()).toEqual(["api-quality-check", "invoice-process", "invoice-verify-sg", "pre-merge-check", "repo-health-check"]);
 });
 
 describeMaybe("the bundles repaired by block 0196", () => {
@@ -122,8 +122,9 @@ describeMaybe("the bundles repaired by block 0196", () => {
     await import("../capabilities/api-docs-generate.js");
     await import("../capabilities/test-case-generate.js");
     await import("../capabilities/invoice-validate.js");
-    for (const { capabilitySlug } of INVOICE_BUNDLES.flatMap((slug) => product(slug).steps)) {
-      if (capabilitySlug === "invoice-validate") continue;
+    await import("../capabilities/currency-convert.js");
+    for (const { capabilitySlug } of ["invoice-process", ...INVOICE_BUNDLES].flatMap((slug) => product(slug).steps)) {
+      if (["invoice-validate", "currency-convert"].includes(capabilitySlug)) continue;
       registerCapability(capabilitySlug, async (input) => {
         sent[capabilitySlug] = input;
         if (!answers[capabilitySlug]) throw new Error("The register is closed.");
@@ -384,6 +385,41 @@ describeMaybe("the bundles repaired by block 0196", () => {
       modelAnswers = { "Generate API documentation": "no", "Generate test cases": "no" };
       await run("api-quality-check", { ...INPUT, spec: "not a spec" }, {
         status: "failed", steps: { "openapi-validate": FAILED, "api-docs-generate": FAILED, "test-case-generate": FAILED },
+      });
+    }, 60_000);
+  });
+
+  describe("invoice-process", () => {
+    const URL_ONLY = { url: "https://example.com/invoice.pdf" };
+    // An invoice in the target currency needs no exchange rate, so the real tool answers without the network.
+    const read = (currency: string) => ({
+      "invoice-extract": { vendor_name: "Example Seller", vendor_vat: "DE123456789", iban: "DE00 0000", currency, total_amount: 119 },
+      "vat-validate": { valid: true }, "iban-validate": { valid: true },
+    });
+
+    it.each([["left out", URL_ONLY], ["blank", { ...URL_ONLY, target_currency: " " }]])("the total is converted to EUR when the target currency is %s", async (_l, inputs) => {
+      answers = read("EUR");
+      await run("invoice-process", inputs, {
+        status: "completed", steps: { ...answers, "currency-convert": { amount: 119, from: "EUR", to: "EUR", converted_amount: 119 } },
+      });
+    }, 60_000);
+
+    it("a target currency that was sent is used", async () => {
+      answers = read("SEK");
+      await run("invoice-process", { ...URL_ONLY, target_currency: "SEK" }, {
+        status: "completed", steps: { "currency-convert": { amount: 119, from: "SEK", to: "SEK", converted_amount: 119 } },
+      });
+    }, 60_000);
+
+    it("one check failing leaves the others", async () => {
+      answers = read("EUR");
+      delete (answers as Json)["vat-validate"];
+      await run("invoice-process", URL_ONLY, { status: "partial", steps: { "vat-validate": FAILED, "iban-validate": { valid: true }, "currency-convert": { to: "EUR" } } });
+    }, 60_000);
+
+    it("costs nothing when the invoice cannot be read: the default currency alone is nothing to convert", async () => {
+      await run("invoice-process", URL_ONLY, {
+        status: "failed", steps: { "invoice-extract": FAILED, "vat-validate": SKIPPED, "iban-validate": SKIPPED, "currency-convert": SKIPPED },
       });
     }, 60_000);
   });

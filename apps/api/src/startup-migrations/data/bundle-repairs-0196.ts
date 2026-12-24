@@ -825,6 +825,126 @@ export const BUNDLE_REPAIRS_0196: readonly BundleRepair0196[] = [
     }
    }
   ]
+ },
+ {
+  "slug": "invoice-process",
+  "from": {
+   "input_schema": {
+    "type": "object",
+    "required": [
+     "url"
+    ],
+    "properties": {
+     "url": {
+      "type": "string",
+      "description": "URL of the invoice image or PDF to extract"
+     },
+     "target_currency": {
+      "type": "string",
+      "description": "Convert amounts to this currency (optional)"
+     }
+    }
+   }
+  },
+  "to": {
+   "input_schema": {
+    "type": "object",
+    "required": [
+     "url"
+    ],
+    "properties": {
+     "url": {
+      "type": "string",
+      "description": "URL of the invoice image or PDF to extract"
+     },
+     "target_currency": {
+      "type": "string",
+      "default": "EUR",
+      "description": "Convert the total to this currency (3-letter code). Optional; EUR when left out."
+     }
+    }
+   }
+  },
+  "stepsFrom": [
+   {
+    "capability_slug": "invoice-extract",
+    "step_order": 1,
+    "can_parallel": false,
+    "parallel_group": null,
+    "input_map": {
+     "url": "$input.url"
+    }
+   },
+   {
+    "capability_slug": "vat-validate",
+    "step_order": 2,
+    "can_parallel": true,
+    "parallel_group": 1,
+    "input_map": {
+     "vat_number": "$steps[0].vendor_vat"
+    }
+   },
+   {
+    "capability_slug": "iban-validate",
+    "step_order": 3,
+    "can_parallel": true,
+    "parallel_group": 1,
+    "input_map": {
+     "iban": "$steps[0].iban"
+    }
+   },
+   {
+    "capability_slug": "currency-convert",
+    "step_order": 4,
+    "can_parallel": false,
+    "parallel_group": null,
+    "input_map": {
+     "to": "$input.target_currency",
+     "from": "$steps[0].currency",
+     "amount": "$steps[0].total_amount"
+    }
+   }
+  ],
+  "stepsTo": [
+   {
+    "capability_slug": "invoice-extract",
+    "step_order": 1,
+    "can_parallel": false,
+    "parallel_group": null,
+    "input_map": {
+     "url": "$input.url"
+    }
+   },
+   {
+    "capability_slug": "vat-validate",
+    "step_order": 2,
+    "can_parallel": true,
+    "parallel_group": 1,
+    "input_map": {
+     "vat_number": "$steps[0].vendor_vat"
+    }
+   },
+   {
+    "capability_slug": "iban-validate",
+    "step_order": 3,
+    "can_parallel": true,
+    "parallel_group": 1,
+    "input_map": {
+     "iban": "$steps[0].iban"
+    }
+   },
+   {
+    "capability_slug": "currency-convert",
+    "step_order": 4,
+    "can_parallel": false,
+    "parallel_group": null,
+    "input_map": {
+     "to": "$input.target_currency",
+     "from": "$steps[0].currency",
+     "amount": "$steps[0].total_amount"
+    }
+   }
+  ]
  }
 ];
 

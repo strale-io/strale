@@ -1,6 +1,6 @@
 /**
  * Block 0196 against the real schema (drizzle-kit DDL from src/db/schema.ts, in
- * PGlite): four bundles go from their live definition to the catalogue's, in one
+ * PGlite): five bundles go from their live definition to the catalogue's, in one
  * piece each or not at all, and the vat_number text is corrected where the
  * register returns no VAT number. Prices, tools and step order stay.
  */
@@ -179,11 +179,25 @@ describe("block 0196 against the real schema", { timeout: 60_000 }, () => {
     expect(r.rows_affected).toBe(0);
   });
 
+  it("invoice-process keeps its inputs, and says that the target currency is EUR when left out", async () => {
+    const { db, boot } = await production();
+    const before = (await live(db, "invoice-process")).row.input_schema as Record<string, any>;
+    await boot();
+    const after = (await live(db, "invoice-process")).row.input_schema as Record<string, any>;
+    expect(before.properties.target_currency).not.toHaveProperty("default");
+    expect(after.properties.target_currency).toMatchObject({ type: "string", default: "EUR", description: expect.stringContaining("EUR when left out") });
+    expect({ ...after, properties: { ...after.properties, target_currency: null } }).toEqual({ ...before, properties: { ...before.properties, target_currency: null } });
+  });
+
   it("no repair changes which tools a bundle runs or their order", () => {
     const shape = (steps: readonly BundleStep0196[]) => steps.map((s) => [s.step_order, s.capability_slug]);
     for (const r of BUNDLE_REPAIRS_0196) {
       expect(shape(r.stepsTo), r.slug).toEqual(shape(r.stepsFrom));
-      expect(changedSteps(r), r.slug).toBeGreaterThan(0);
+      // invoice-process gets an input default only; the others were sold with steps that could not work.
+      if (r.slug === "invoice-process") {
+        expect(changedSteps(r)).toBe(0);
+        expect(r.to).not.toEqual(r.from);
+      } else expect(changedSteps(r), r.slug).toBeGreaterThan(0);
       expect(Object.keys(r.to)).toEqual(Object.keys(r.from));
     }
   });

@@ -37,20 +37,20 @@ output_schema:
     warnings:
       - field: vendor_vat
         issue: >-
-          Field 'vendor_vat' is missing. It is required on an invoice from a seller in the EU. The invoice does not say
+          Field 'vendor_vat' is missing. It is required on an invoice from a seller in the EU. We could not tell
           which country the seller is in.
       - field: vendor_address
         issue: >-
-          Field 'vendor_address' is missing. It is required on an invoice from a seller in the EU. The invoice does not
-          say which country the seller is in.
+          Field 'vendor_address' is missing. It is required on an invoice from a seller in the EU. We could not tell
+          which country the seller is in.
       - field: buyer_name
         issue: >-
-          Field 'buyer_name' is missing. It is required on an invoice from a seller in the EU. The invoice does not say
+          Field 'buyer_name' is missing. It is required on an invoice from a seller in the EU. We could not tell
           which country the seller is in.
       - field: buyer_address
         issue: >-
-          Field 'buyer_address' is missing. It is required on an invoice from a seller in the EU. The invoice does not
-          say which country the seller is in.
+          Field 'buyer_address' is missing. It is required on an invoice from a seller in the EU. We could not tell
+          which country the seller is in.
       - field: due_date
         issue: Recommended field 'due_date' is missing.
       - field: currency
@@ -61,15 +61,15 @@ output_schema:
       - rule: >-
           Seller VAT number, seller address, buyer name and buyer address are required (Directive 2006/112/EC Art. 226)
         reason: >-
-          The invoice does not say which country the seller is in. If it is in the EU, send 'vendor_country' and these
+          We could not tell which country the seller is in. If it is in the EU, send 'vendor_country' and these
           rules are applied.
       - rule: VAT numbers have an EU format
         reason: >-
-          The invoice does not say which country the seller is in. If it is in the EU, send 'vendor_country' and these
+          We could not tell which country the seller is in. If it is in the EU, send 'vendor_country' and these
           rules are applied.
       - rule: Buyer VAT number for reverse charge and intra-Community supplies (Art. 226(4))
         reason: >-
-          The invoice does not say which country the seller is in. If it is in the EU, send 'vendor_country' and these
+          We could not tell which country the seller is in. If it is in the EU, send 'vendor_country' and these
           rules are applied.
     line_items_check:
       failed: 0
@@ -100,7 +100,7 @@ output_schema:
         - "null"
       description: >-
         ISO 3166-1 alpha-2 code of the seller's country, read from vendor_country, the end of the address or the VAT
-        number's prefix. Null when the invoice does not say.
+        number's prefix. Null when we could not tell.
     skipped_rules:
       type: array
       description: The EU rules that were not applied, each with the reason. Empty for a seller in the EU.
@@ -209,7 +209,7 @@ output_field_reliability:
 limitations:
   - title: EU invoice rules are applied only to sellers in the EU
     text: >-
-      For a seller outside the EU, or one whose country the invoice does not show, only the basic fields and the
+      For a seller outside the EU, or one whose country we could not tell from the invoice, only the basic fields and the
       arithmetic are checked. The EU rules that were left out are listed in skipped_rules, eu_compliant is null, and
       valid does not mean that the invoice meets the seller's own national rules.
     category: coverage

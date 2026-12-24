@@ -6,8 +6,6 @@ import {
   type BundleField0196,
 } from "../data/bundle-repairs-0196.js";
 
-// migration-data: apps/api/src/startup-migrations/data/bundle-repairs-0196.ts
-
 /**
  * Block 0196 — bundle steps that never got the input their tool reads (2026-12-24).
  *
@@ -16,7 +14,8 @@ import {
  * their steps mapped a key the tool does not accept, or read the result of a step
  * that runs at the same time, and so could not do their check. The definitions are
  * now in solution-catalogue.ts; this block moves the live rows to them, because
- * nothing else writes an existing bundle's steps or copy.
+ * nothing else writes an existing bundle's steps or copy. invoice-process gets
+ * the default for its target currency in its input schema; its steps stay.
  *
  *  1. Per bundle, one statement: the columns that change (data file) and the
  *     steps' input maps and grouping. It writes only while every one of those
@@ -26,7 +25,7 @@ import {
  *  2. The vat_number input text of the KYB bundles whose register returns no VAT
  *     number, each only while it still is the old text.
  *
- * Once only (run policy): a later edit is not undone. At most 19 solution rows
+ * Once only (run policy): a later edit is not undone. At most 20 solution rows
  * and 10 step rows, so not a bulk operation (DEC-20260504-B). Only strings are
  * bound; timestamps are now() (DEC-20260504-A).
  */
@@ -44,6 +43,8 @@ const rowsOf = (res: unknown): Array<Record<string, unknown>> =>
   Array.isArray(res) ? (res as Array<Record<string, unknown>>) : [];
 
 export async function runMigration0196_repairBundleInputs(tx: MigrationExecutor): Promise<BlockResult> {
+  // Inside the body, so that the ledger hash covers the data file as well.
+  // migration-data: apps/api/src/startup-migrations/data/bundle-repairs-0196.ts
   const startedAt = Date.now();
   let bundles = 0;
   let steps = 0;

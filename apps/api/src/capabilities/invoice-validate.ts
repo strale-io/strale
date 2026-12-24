@@ -104,9 +104,24 @@ export const EU_REQUIRED_FIELDS = [
 /** What any invoice needs, wherever the seller is. The Directive's other fields bind sellers in the EU. */
 const BASIC_FIELDS: readonly string[] = ["invoice_number", "invoice_date", "vendor_name", "line_items", "amounts"];
 
-/** Outside the EU whose own VAT number form is in VAT_PATTERNS, with the prefix it has there. */
+const UK_FORMAT = { prefix: "GB", expected: "the UK format: GB and 9 or 12 digits" };
+const FRENCH_FORMAT = { prefix: "FR", expected: "the French format: FR, 2 characters and 9 digits" };
+
+/**
+ * Not listed as EU members, but with VAT numbers whose form is in VAT_PATTERNS,
+ * and the prefix they have there. Monaco and the French overseas departments
+ * use French numbers, the Isle of Man UK ones and Åland Finnish ones.
+ */
 const OWN_FORMAT: Record<string, { prefix: string; expected: string }> = {
-  GB: { prefix: "GB", expected: "the UK format: GB and 9 or 12 digits" },
+  GB: UK_FORMAT,
+  IM: UK_FORMAT,
+  MC: FRENCH_FORMAT,
+  GF: FRENCH_FORMAT,
+  GP: FRENCH_FORMAT,
+  MQ: FRENCH_FORMAT,
+  RE: FRENCH_FORMAT,
+  YT: FRENCH_FORMAT,
+  AX: { prefix: "FI", expected: "the Finnish format: FI and 8 digits" },
   CH: { prefix: "CHE", expected: "the Swiss format: CHE, 9 digits and MWST, TVA or IVA" },
   NO: { prefix: "NO", expected: "the Norwegian format: NO, 9 digits and MVA" },
 };
@@ -148,13 +163,13 @@ registerCapability("invoice-validate", async (input: CapabilityInput) => {
   // ── 0. Where the seller is decides which rules apply ──
   // The Directive binds sellers in the EU. An invoice from Singapore or the US
   // is not wrong for having no EU VAT number, so those rules are left out there
-  // and named in `skipped_rules`. So are they when the invoice does not say
-  // where the seller is: guessing could call a correct invoice invalid.
+  // and named in `skipped_rules`. So are they when we cannot tell where
+  // the seller is: guessing could call a correct invoice invalid.
   const country = (party: "vendor" | "buyer") =>
     invoicePartyCountry(invoiceData, party, cleanVat(invoiceData[`${party}_vat`]), validateVatFormat);
   const sellerCountry = country("vendor");
   const euRules = isEuCountry(sellerCountry);
-  const seller = sellerCountry ? `The seller's country is ${countryName(sellerCountry)}, which is not in the EU` : "The invoice does not say which country the seller is in";
+  const seller = sellerCountry ? `The seller's country is ${countryName(sellerCountry)}, which is not in the EU` : "We could not tell which country the seller is in";
   const skippedRules: { rule: string; reason: string }[] = [];
   const isMissing = (value: unknown) => value === undefined || value === null || value === "";
 
@@ -180,8 +195,8 @@ registerCapability("invoice-validate", async (input: CapabilityInput) => {
 
   // ── 2. VAT number format checks ──
   // A number is held against the form it has in its own country: an EU form
-  // only on an EU seller's invoice, the UK, Swiss and Norwegian ones when the
-  // party is there and the number carries that country's prefix.
+  // only on an EU seller's invoice, those in OWN_FORMAT when the party is there
+  // and the number carries that prefix.
   for (const party of ["vendor", "buyer"] as const) {
     const field = `${party}_vat` as const;
     const number = invoiceData[field];
@@ -190,7 +205,8 @@ registerCapability("invoice-validate", async (input: CapabilityInput) => {
     const own = where ? OWN_FORMAT[where] : undefined;
     const ownForm = own !== undefined && cleanVat(number).startsWith(own.prefix);
     if (!(euRules && isEuCountry(where)) && !ownForm) {
-      const why = euRules ? "the invoice does not say that the buyer is in the EU" : `EU formats apply only when the seller is in the EU. ${seller}`;
+      const buyer = where ? `the buyer's country is ${countryName(where)}, which is not in the EU` : "we could not tell which country the buyer is in";
+      const why = euRules ? buyer : `EU formats apply only when the seller is in the EU. ${seller}`;
       warnings.push({ field, issue: `The format of '${number}' was not checked: ${why}.` });
     } else if (!validateVatFormat(number)) {
       errors.push({
