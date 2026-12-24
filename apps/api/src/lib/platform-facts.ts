@@ -250,9 +250,10 @@ export interface PlatformFacts {
  * `<prefix>-company-data`, optionally with a vendor suffix
  * (`us-company-data-cobalt`). The prefix is a country code ("uk", "cz") or an
  * adjective ("swedish", "luxembourgish"); the earlier `{2,12}` bound dropped
- * "luxembourgish" (13 letters), and the `$` anchor dropped suffixed slugs.
+ * "luxembourgish" (13 letters), and the `$` anchor dropped suffixed slugs. A
+ * country of two words has a hyphen in its prefix ("hong-kong").
  */
-const COMPANY_DATA_SLUG_PATTERN = /^([a-z]{2,})-company-data(?:-[a-z0-9-]+)?$/;
+const COMPANY_DATA_SLUG_PATTERN = /^([a-z]{2,}(?:-[a-z]+)*)-company-data(?:-[a-z0-9-]+)?$/;
 
 /**
  * Prefix → ISO code for every company-data prefix in use. Two-letter prefixes
@@ -264,7 +265,7 @@ export const COMPANY_DATA_PREFIX_ISO: Record<string, string> = {
   australian: "AU", austrian: "AT", belgian: "BE", brazilian: "BR", bulgarian: "BG",
   canadian: "CA", croatian: "HR", cypriot: "CY", danish: "DK", dutch: "NL",
   estonian: "EE", finnish: "FI", french: "FR", german: "DE", greek: "GR",
-  hungarian: "HU", indian: "IN", irish: "IE", italian: "IT", japanese: "JP", latvian: "LV",
+  "hong-kong": "HK", hungarian: "HU", indian: "IN", irish: "IE", italian: "IT", japanese: "JP", latvian: "LV",
   lithuanian: "LT", luxembourgish: "LU", maltese: "MT", mexican: "MX", norwegian: "NO", polish: "PL",
   portuguese: "PT", romanian: "RO", singapore: "SG", slovak: "SK", slovenian: "SI",
   spanish: "ES", swedish: "SE", swiss: "CH", uk: "GB",

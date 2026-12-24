@@ -20,6 +20,7 @@ const COUNTRIES: Record<string, string[]> = {
   EE: ["estonia", "estonian"],
   ES: ["spain", "spanish", "borme"],
   GR: ["greece", "greek", "gemi"],
+  HK: ["hong kong", "hongkong", "hk"],
   HR: ["croatia", "croatian", "oib"],
   HU: ["hungary", "hungarian"],
   IT: ["italy", "italian"],

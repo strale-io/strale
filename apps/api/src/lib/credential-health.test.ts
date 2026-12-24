@@ -120,7 +120,6 @@ describe("credential-health's browserless entry — unified with dependency-mani
     const neverExisted = [
       "credit-report-summary",
       "custom-scrape",
-      "hong-kong-company-data",
       "indian-company-data",
     ];
     for (const slug of neverExisted) {

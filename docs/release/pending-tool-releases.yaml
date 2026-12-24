@@ -22,5 +22,8 @@ tools:
   # Not on sale until the founder answers on its personal data and on selling headlines and snippets.
   - slug: google-news-search
     needs: [strale-capabilities]
+  # Not on sale until the founder answers on its personal-data label and the launch.
+  - slug: hong-kong-company-data
+    needs: [strale-capabilities]
   - slug: secure-random
     needs: [strale-capabilities]

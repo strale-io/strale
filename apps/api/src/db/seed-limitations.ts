@@ -677,12 +677,6 @@ export const LIMITATIONS: LimitationDef[] = [
     limitationText: "Returns public profile and repository data only — contribution details for private repositories are not visible",
     workaround: "For organization-level data, use the GitHub API with appropriate org read permissions" },
 
-  // ── hong-kong-company-data ──
-  { capabilitySlug: "hong-kong-company-data", category: "coverage", severity: "info",
-    title: "Extracted from ICRIS via Browserless — detailed filings and annual returns require paid ICRIS access",
-    limitationText: "Extracted from ICRIS via Browserless — detailed filings and annual returns require paid ICRIS access",
-    workaround: "Use the company number from the response to purchase detailed records from the Hong Kong Companies Registry (CR)" },
-
   // ── incoterms-explain ──
   { capabilitySlug: "incoterms-explain", category: "accuracy", severity: "info",
     title: "Incoterms 2020 explanation does not account for contractual modifications or local trade customs",

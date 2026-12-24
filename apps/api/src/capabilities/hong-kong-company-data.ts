@@ -1,0 +1,310 @@
+import { registerCapability, type CapabilityInput } from "./index.js";
+import { remainingCallMs } from "../lib/call-cost.js";
+import { CapabilityRefusalError, inputRefusal } from "../lib/capability-refusal.js";
+import {
+  companiesNamed, narrowerStarts, plainStart, readName, searchStart, theCompanyNamed, type ListedCompany, type NameSearch,
+} from "../lib/hong-kong-company-name.js";
+import { readErrorTextTruncated, readTextWithLimit, MAX_FETCHED_API_RESPONSE_BYTES } from "../lib/resource-limits.js";
+import { fetchUnavailable, httpUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
+
+/**
+ * hong-kong-company-data: one company from the open data of the Hong Kong
+ * Companies Registry, by its number or by its exact name.
+ *
+ * Two lists, no key, updated daily: live local companies, and companies
+ * registered abroad that have a place of business in Hong Kong. Terms, and the
+ * founder's yes to their liability clause (Hong Kong only):
+ * docs/strategy/2026-12-24-hong-kong-register-approval.md.
+ *
+ * What the interface does, tested on 2026-12-24 and not in its documentation:
+ *  - Every request it cannot answer gets the same HTTP 400 page, whether no
+ *    company matches or the service is out of order. So a 400 counts as "no
+ *    match" only when a search with a known answer, sent right after it, works.
+ *  - Names work with "begins_with" only, on the local list only. "equal" on a
+ *    name and every name search on the foreign list fail.
+ *  - A name search shows 100 companies at most and does not say that it cut.
+ *  - It answers in 1 to 7 seconds as a rule and has spells of 40 seconds and more.
+ */
+
+const UPSTREAM = "Hong Kong Companies Registry open data (data.cr.gov.hk)";
+const API = "https://data.cr.gov.hk/cr/api/api/v1/api_builder/json";
+/** A name search never shows more companies than this. */
+const LIST_LIMIT = 100;
+/** All reads of one call together. */
+const CALL_MS = 25_000;
+/** Kept free before the caller's own deadline of 30 seconds, so that the one retry of the platform ends within CALL_MS too. */
+const SPARE_MS = 5_000;
+
+type List = "local" | "foreign";
+type Key = "Brn" | "Comp_name";
+
+/**
+ * Searches with a known answer: CLP Holdings by number and by name, and the
+ * foreign company that the register's documentation has as its example. Should one
+ * of them leave the register, every "no match" becomes a failure: choose another.
+ */
+const KNOWN = {
+  numbers: [["local", "Brn", "21318567", "21318567"], ["foreign", "Brn", "75698252", "75698252"]],
+  names: [["local", "Comp_name", "CLP HOLDINGS LIMITED", "21318567"]],
+} as const satisfies Record<string, ReadonlyArray<readonly [List, Key, string, string]>>;
+
+const ATTRIBUTION =
+  "Source: Companies Registry, the Government of the Hong Kong Special Administrative Region, via DATA.GOV.HK. " +
+  "The Government and the Companies Registry own the intellectual property rights in the data.";
+
+type Row = Record<string, unknown>;
+
+const slow = (cause?: unknown) => new UpstreamUnavailableError(
+  UPSTREAM, "it did not answer in time. This register is sometimes slow for a while; the same call can be sent again.", { code: "timeout", cause },
+);
+const unreadable = (detail: string, cause?: unknown) => new UpstreamUnavailableError(UPSTREAM, detail, { code: "unparseable", retryable: false, cause });
+
+type Search = (list: List, key: Key, value: string) => Promise<Row[] | null>;
+
+/** Reads for one call, within one time limit. A read gives null for the register's HTTP 400 page. */
+function openRegister(): Search {
+  let end = 0;
+  try {
+    end = Date.now() + Math.min(CALL_MS, remainingCallMs(CALL_MS + SPARE_MS) - SPARE_MS);
+  } catch (err) {
+    throw slow(err);
+  }
+  return async (list, key, value) => {
+    const ms = end - Date.now();
+    if (ms <= 0) throw slow();
+    const operator = key === "Brn" ? "equal" : "begins_with";
+    const url = `${API}/${list}/search?query[0][key1]=${key}&query[0][key2]=${operator}&query[0][key3]=${encodeURIComponent(value)}&format=json`;
+    let response: Response;
+    let text: string;
+    try {
+      // unguarded-fetch-ok: the register's own fixed address, never a caller URL
+      response = await fetch(url, {
+        headers: { Accept: "application/json", "User-Agent": STRALE_REGISTRY_USER_AGENT },
+        signal: AbortSignal.timeout(ms),
+      });
+      text = response.ok ? await readTextWithLimit(response, MAX_FETCHED_API_RESPONSE_BYTES) : await readErrorTextTruncated(response);
+    } catch (err) {
+      const failure = fetchUnavailable(UPSTREAM, err);
+      throw failure instanceof UpstreamUnavailableError && failure.code === "timeout" ? slow(err) : failure;
+    }
+    if (response.status === 400 && text.includes("Registered Office Address") && text.includes("400 Error")) return null;
+    if (!response.ok) throw httpUnavailable(UPSTREAM, response.status);
+    let rows: unknown;
+    try {
+      rows = JSON.parse(text);
+    } catch (err) {
+      throw unreadable("the answer was no JSON.", err);
+    }
+    if (!Array.isArray(rows) || !rows.every((row): row is Row => typeof row === "object" && row !== null && typeof (row as Row).Brn === "string")) {
+      throw unreadable("the answer was no list of companies.");
+    }
+    return rows;
+  };
+}
+
+/** The register's 400 page means "no match" only while these searches, which have an answer, get one. */
+async function confirmRegisterAnswers(search: Search, kind: keyof typeof KNOWN): Promise<void> {
+  const answers = await Promise.all(KNOWN[kind].map(async ([list, key, value, number]) =>
+    (await search(list, key, value))?.some((row) => row.Brn === number) ?? false));
+  if (answers.includes(false)) {
+    throw new UpstreamUnavailableError(UPSTREAM, "it answers no search right now, not even one for a company it holds. The same call can be sent again later.", { code: "HTTP 400" });
+  }
+}
+
+// ── input ───────────────────────────────────────────────────────────────────
+
+const isSent = (value: unknown) => value !== undefined && value !== null && !(typeof value === "string" && !value.trim());
+
+/** Values that say "nothing". A closed list, compared with the whole value: "TBC Limited" is a name. */
+const PLACEHOLDER = /^(?:unknown|n a|na|none|null|nil|undefined|tbc|tbd|not available|not applicable|not provided|test)?$/;
+const isPlaceholder = (value: string) => PLACEHOLDER.test(value.toLowerCase().replace(/[\s/\\._\-–—<>()[\]{}"'?*]+/g, " ").trim());
+
+function readNumber(value: unknown): string {
+  const text = typeof value === "string" || typeof value === "number" ? String(value).normalize("NFKC").replace(/\s+/g, "").toUpperCase() : null;
+  if (text !== null && /^(?:\d{8}|C\d{7})$/.test(text)) return text;
+  const shown = text === null ? "a value that is neither text nor a number" : `"${String(value).trim().slice(0, 80)}"`;
+  const digits = text?.replace(/[-/.]/g, "") ?? "";
+  const why = /^\d{9,}[A-Z\d]*$/.test(digits)
+    ? " A longer number is that of a certificate, with the branch and the expiry date added; it is not cut to size here."
+    : /^\d{1,7}$/.test(digits)
+      ? " A shorter number is either the older company number (CR number), which this register cannot be searched by, or a business registration number without its leading zeros."
+      : "";
+  throw inputRefusal(
+    `'business_registration_number' must be the eight digits of a Hong Kong business registration number, or C and seven digits where the register writes it so. It was sent as ${shown}.${why}`,
+    "business_registration_number",
+    "Send 'business_registration_number' as text with all eight digits, leading zeros too, e.g. 21318567, or leave it out and send 'company_name'.",
+  );
+}
+
+function readAskedName(value: unknown): string {
+  const text = typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "";
+  if (isPlaceholder(text) || !/\p{L}/u.test(text) || searchStart(readName(text)).length < 2) {
+    throw inputRefusal(
+      "'company_name' must be the registered name of one Hong Kong company, in English or Chinese, at least two characters long without its legal form.",
+      "company_name",
+      "Send 'company_name' as the full registered name, e.g. CLP Holdings Limited, or send 'business_registration_number' instead.",
+    );
+  }
+  if (text.length > 300) {
+    throw inputRefusal("'company_name' must be 300 characters or less.", "company_name", "Send 'company_name' as the registered name only, without other text.");
+  }
+  return text;
+}
+
+// ── the register's records ──────────────────────────────────────────────────
+
+/** Text as the register gives it. It writes the word NULL where a company has no such name. */
+function textOf(row: Row, key: string): string | null {
+  const value = row[key];
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "string") throw unreadable(`${key} was no text.`);
+  const text = value.trim();
+  return text === "" || text === "NULL" ? null : text;
+}
+
+function dateOf(row: Row, key: string): string | null {
+  const text = textOf(row, key);
+  if (text === null) return null;
+  const [, day, month, year] = /^(\d{2})-(\d{2})-(\d{4})$/.exec(text) ?? [];
+  const iso = `${year}-${month}-${day}`;
+  const time = Date.parse(`${iso}T00:00:00Z`);
+  if (!day || Number.isNaN(time) || new Date(time).toISOString().slice(0, 10) !== iso) throw unreadable(`${key} was no date.`);
+  return iso;
+}
+
+function needed<T>(value: T | null, what: string): T {
+  if (value === null) throw unreadable(`the record gave no ${what}.`);
+  return value;
+}
+
+const listed = (row: Row): ListedCompany => ({
+  number: String(row.Brn),
+  names: [textOf(row, "English_Company_Name"), textOf(row, "Chinese_Company_Name")].filter((n) => n !== null),
+});
+
+const NOTHING = {
+  registered_office_address: null, date_of_incorporation: null, re_domiciliation_date: null, english_name: null, chinese_name: null,
+  other_corporate_name: null, approved_name_in_hong_kong: null, approved_other_name_in_hong_kong: null,
+  principal_place_of_business: null, place_of_incorporation: null, date_of_registration: null,
+};
+
+function localCompany(row: Row) {
+  const english = textOf(row, "English_Company_Name");
+  const chinese = textOf(row, "Chinese_Company_Name");
+  return {
+    ...NOTHING,
+    company_name: needed(english ?? chinese, "name"),
+    english_name: english,
+    chinese_name: chinese,
+    register_list: "live local companies",
+    company_type: needed(textOf(row, "Company_Type"), "company type"),
+    registered_office_address: textOf(row, "Address_of_Registered_Office"),
+    date_of_incorporation: dateOf(row, "Date_of_Incorporation"),
+    re_domiciliation_date: dateOf(row, "Re-domiciliation_Date"),
+  };
+}
+
+function foreignCompany(row: Row) {
+  return {
+    ...NOTHING,
+    company_name: needed(textOf(row, "Corporate_Name") ?? textOf(row, "Other_Corporate_Name_s"), "name"),
+    other_corporate_name: textOf(row, "Other_Corporate_Name_s"),
+    approved_name_in_hong_kong: textOf(row, "Approved_name_for_carrying_on_business_in_H.K._Corporate"),
+    approved_other_name_in_hong_kong: textOf(row, "Approved_name_for_carrying_on_business_in_H.K._Other_Corporate"),
+    register_list: "registered non-Hong Kong companies",
+    company_type: needed(textOf(row, "Company_Type"), "company type"),
+    principal_place_of_business: textOf(row, "Principal_Place_of_Business_in_H.K."),
+    place_of_incorporation: textOf(row, "Place_of_Incorporation"),
+    date_of_registration: dateOf(row, "Date_of_Registration"),
+  };
+}
+
+// ── the two ways to ask ─────────────────────────────────────────────────────
+
+interface Answer {
+  number: string;
+  list: List;
+  company: ReturnType<typeof localCompany> | ReturnType<typeof foreignCompany>;
+}
+
+async function byNumber(search: Search, number: string): Promise<Answer> {
+  for (const list of ["local", "foreign"] as const) {
+    const rows = await search(list, "Brn", number);
+    if (rows === null || rows.length === 0) continue;
+    if (rows.length !== 1 || rows[0].Brn !== number) throw unreadable("the record was not that of the number asked for.");
+    return { number, list, company: list === "local" ? localCompany(rows[0]) : foreignCompany(rows[0]) };
+  }
+  await confirmRegisterAnswers(search, "numbers");
+  throw new CapabilityRefusalError(
+    `No confident Hong Kong company match for number ${number}: it is on neither list of the Companies Registry's open data, live local companies and registered non-Hong Kong companies. ` +
+    "The lists leave out companies that were dissolved or struck off, so this does not show that the company never existed.",
+    { field: "business_registration_number", fix: "Check the number on the company's own papers and send 'business_registration_number' again, or send 'company_name'." },
+  );
+}
+
+async function byName(search: Search, asked: string): Promise<Answer> {
+  const want = readName(asked);
+  const rows: Row[] = [];
+  let answered = false;
+  /** Adds the companies whose name begins so. True when the register held some back. */
+  const read = async (start: string): Promise<boolean> => {
+    const found = await search("local", "Comp_name", start);
+    if (found === null) return false;
+    answered = true;
+    rows.push(...found);
+    return found.length >= LIST_LIMIT;
+  };
+  const found = (cut: boolean): NameSearch => ({ companies: rows.map(listed).filter((c) => c.names.length > 0), cut });
+
+  let cut = await read(searchStart(want));
+  if (cut && want.form !== null) {
+    cut = false;
+    for (const start of narrowerStarts(want)) cut = (await read(start)) || cut;
+  } else if (!cut && companiesNamed(want, found(cut).companies).length === 0) {
+    const start = plainStart(want);
+    if (start !== null) cut = await read(start);
+  }
+  if (!answered) await confirmRegisterAnswers(search, "names");
+  const { number } = theCompanyNamed(asked, found(cut));
+  return { number, list: "local", company: localCompany(rows.find((row) => row.Brn === number)!) };
+}
+
+registerCapability("hong-kong-company-data", async (input: CapabilityInput) => {
+  const hasNumber = isSent(input.business_registration_number);
+  if (!hasNumber && !isSent(input.company_name)) {
+    throw inputRefusal(
+      "'business_registration_number' must be sent, or 'company_name'.",
+      "business_registration_number",
+      "Send 'business_registration_number' with the eight digits, e.g. 21318567, or send 'company_name' with the full registered name.",
+    );
+  }
+  // The number decides when both are sent; the name is then not looked at.
+  const number = hasNumber ? readNumber(input.business_registration_number) : null;
+  const name = number === null ? readAskedName(input.company_name) : "";
+  const search = openRegister();
+  const answer = number !== null ? await byNumber(search, number) : await byName(search, name);
+
+  const retrievedAt = new Date().toISOString();
+  return {
+    output: {
+      business_registration_number: answer.number,
+      ...answer.company,
+      jurisdiction: "HK",
+      matched_by: number !== null ? "business_registration_number" : "company_name",
+      retrieved_at: retrievedAt,
+      attribution: ATTRIBUTION,
+    },
+    provenance: {
+      source: UPSTREAM,
+      source_url: "https://data.gov.hk/en-data/dataset/hk-cr-crdata-list-addr",
+      fetched_at: retrievedAt,
+      acquisition_method: "direct_api" as const,
+      primary_source_reference: `${API}/${answer.list}/search?query[0][key1]=Brn&query[0][key2]=equal&query[0][key3]=${answer.number}&format=json`,
+      license: "DATA.GOV.HK terms and conditions of use, version 1.2",
+      license_url: "https://data.gov.hk/en/terms-and-conditions",
+      attribution: ATTRIBUTION,
+      source_note: "The register updates the data daily. Provided as is, without warranty.",
+    },
+  };
+});

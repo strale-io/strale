@@ -1,0 +1,38 @@
+[
+  {
+    "Brn": "21318567",
+    "Chinese_Company_Name": "中電控股有限公司",
+    "English_Company_Name": "CLP HOLDINGS LIMITED",
+    "Address_of_Registered_Office": "CLP HEADQUARTERS, 43 SHING KAI ROAD, KAI TAK, KOWLOON, HONG KONG",
+    "Company_Type": "Public company limited by shares",
+    "Date_of_Incorporation": "24-10-1997",
+    "Re-domiciliation_Date": null
+  },
+  {
+    "Brn": "30958055",
+    "Chinese_Company_Name": "香港鐵路有限公司",
+    "English_Company_Name": "MTR CORPORATION LIMITED",
+    "Address_of_Registered_Office": "MTR HEADQUARTERS BUILDING, TELFORD PLAZA, KOWLOON BAY KLN, HONG KONG",
+    "Company_Type": "Public company limited by shares",
+    "Date_of_Incorporation": "26-04-2000",
+    "Re-domiciliation_Date": null
+  },
+  {
+    "Brn": "00173611",
+    "Chinese_Company_Name": "NULL",
+    "English_Company_Name": "HONGKONG AND SHANGHAI BANKING CORPORATION LIMITED -THE-",
+    "Address_of_Registered_Office": "1 QUEEN'S RD CENTRAL, HONG KONG",
+    "Company_Type": "Public company limited by shares",
+    "Date_of_Incorporation": "06-10-1989",
+    "Re-domiciliation_Date": null
+  },
+  {
+    "Brn": "00015833",
+    "Chinese_Company_Name": "國泰航空有限公司",
+    "English_Company_Name": "CATHAY PACIFIC AIRWAYS LIMITED",
+    "Address_of_Registered_Office": "31ST FLOOR, ONE PACIFIC PLACE, 88 QUEENSWAY, HONG KONG",
+    "Company_Type": "Public company limited by shares",
+    "Date_of_Incorporation": "18-10-1948",
+    "Re-domiciliation_Date": null
+  }
+]

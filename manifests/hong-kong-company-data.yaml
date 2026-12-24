@@ -1,0 +1,222 @@
+slug: hong-kong-company-data
+name: "Hong Kong Company Data"
+description: "Look up a live Hong Kong company in the Companies Registry's open data by registration number or exact name: names, type, address and dates."
+search_tags:
+  - Hong Kong company lookup
+  - Hong Kong company registry
+  - Hong Kong business registration number
+  - Companies Registry Hong Kong
+  - HK BRN lookup
+category: company-data
+cost_class: free_unlimited
+quota_window: none
+price_cents: 5
+avg_latency_ms: 4000
+is_free_tier: false
+input_schema:
+  type: object
+  required: []
+  anyOf:
+    - required: [business_registration_number]
+    - required: [company_name]
+  properties:
+    business_registration_number:
+      type: string
+      description: "The eight digits of the Hong Kong business registration number (BRN), with leading zeros (e.g. 21318567), or C and seven digits where the register writes it so. Not the longer certificate number and not the older company (CR) number. Decides when company_name is sent too."
+    company_name:
+      type: string
+      description: "Full registered name of a local company, in English or in the Chinese the register uses (e.g. CLP Holdings Limited). Answered only when exactly one live company has exactly this name. Companies registered abroad can only be looked up by number."
+output_schema:
+  type: object
+  example:
+    business_registration_number: "21318567"
+    company_name: CLP HOLDINGS LIMITED
+    english_name: CLP HOLDINGS LIMITED
+    chinese_name: 中電控股有限公司
+    other_corporate_name: null
+    approved_name_in_hong_kong: null
+    approved_other_name_in_hong_kong: null
+    register_list: live local companies
+    company_type: Public company limited by shares
+    registered_office_address: CLP HEADQUARTERS, 43 SHING KAI ROAD, KAI TAK, KOWLOON, HONG KONG
+    principal_place_of_business: null
+    place_of_incorporation: null
+    date_of_incorporation: "1997-10-24"
+    re_domiciliation_date: null
+    date_of_registration: null
+    jurisdiction: HK
+    matched_by: business_registration_number
+    retrieved_at: "2026-12-24T18:53:02.000Z"
+    attribution: "Source: Companies Registry, the Government of the Hong Kong Special Administrative Region, via DATA.GOV.HK. The Government and the Companies Registry own the intellectual property rights in the data."
+  properties:
+    business_registration_number:
+      type: string
+      description: "The number under which the register lists the company"
+    company_name:
+      type: string
+      description: "The name as the register writes it; the English one for a local company that has both"
+    english_name:
+      type: ["string", "null"]
+      description: "Local companies. A leading The is written at the end, as -THE-"
+    chinese_name:
+      type: ["string", "null"]
+      description: "Local companies"
+    other_corporate_name:
+      type: ["string", "null"]
+      description: "Companies registered abroad: the name in another language"
+    approved_name_in_hong_kong:
+      type: ["string", "null"]
+      description: "Companies registered abroad: the name approved for carrying on business in Hong Kong, when it differs"
+    approved_other_name_in_hong_kong:
+      type: ["string", "null"]
+      description: "Companies registered abroad: the approved name in another language, when it differs"
+    register_list:
+      type: string
+      enum: [live local companies, registered non-Hong Kong companies]
+      description: "Which of the register's two lists the record is from"
+    company_type:
+      type: string
+      description: "The company type in the register's words"
+    registered_office_address:
+      type: ["string", "null"]
+      description: "Local companies"
+    principal_place_of_business:
+      type: ["string", "null"]
+      description: "Companies registered abroad: the principal place of business in Hong Kong"
+    place_of_incorporation:
+      type: ["string", "null"]
+      description: "Companies registered abroad"
+    date_of_incorporation:
+      type: ["string", "null"]
+      description: "Local companies, YYYY-MM-DD"
+    re_domiciliation_date:
+      type: ["string", "null"]
+      description: "The register's re-domiciliation date, YYYY-MM-DD, when it gives one"
+    date_of_registration:
+      type: ["string", "null"]
+      description: "Companies registered abroad: when they were registered in Hong Kong, YYYY-MM-DD"
+    jurisdiction:
+      type: string
+      description: "The register's jurisdiction. Always HK, also for a company registered abroad"
+    matched_by:
+      type: string
+      enum: [business_registration_number, company_name]
+    retrieved_at:
+      type: string
+      description: "When the register was read, UTC"
+    attribution:
+      type: string
+      description: "The source credit that the data's terms ask for. Keep it with the data"
+data_source: Hong Kong Companies Registry open data (data.cr.gov.hk, via DATA.GOV.HK)
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: live-fetch
+maintenance_class: free-stable-api
+# Proposed, for the founder to decide before onboarding: the registered office of
+# a small company can be somebody's home. No person is named in the data.
+processes_personal_data: true
+personal_data_categories:
+  - address
+geography: apac
+test_fixtures:
+  known_answer:
+    input:
+      business_registration_number: "21318567"
+    expected_fields:
+      - field: business_registration_number
+        operator: equals
+        reliability: guaranteed
+        value: "21318567"
+      - field: company_name
+        operator: equals
+        reliability: guaranteed
+        value: CLP HOLDINGS LIMITED
+      - field: chinese_name
+        operator: equals
+        reliability: common
+        value: 中電控股有限公司
+      - field: company_type
+        operator: equals
+        reliability: guaranteed
+        value: Public company limited by shares
+      - field: register_list
+        operator: equals
+        reliability: guaranteed
+        value: live local companies
+      - field: date_of_incorporation
+        operator: equals
+        reliability: common
+        value: "1997-10-24"
+  health_check_input:
+    business_registration_number: "21318567"
+output_field_reliability:
+  business_registration_number: guaranteed
+  company_name: guaranteed
+  english_name: common
+  chinese_name: common
+  other_corporate_name: rare
+  approved_name_in_hong_kong: rare
+  approved_other_name_in_hong_kong: rare
+  register_list: guaranteed
+  company_type: guaranteed
+  registered_office_address: common
+  principal_place_of_business: rare
+  place_of_incorporation: rare
+  date_of_incorporation: common
+  re_domiciliation_date: rare
+  date_of_registration: rare
+  jurisdiction: guaranteed
+  matched_by: guaranteed
+  retrieved_at: guaranteed
+  attribution: guaranteed
+limitations:
+  - title: Live companies only
+    text: >-
+      The register's open data lists live local companies and registered non-Hong Kong companies.
+      Companies that were dissolved or struck off are not in it, so an answer that no company was
+      found does not show that the company never existed.
+    category: coverage
+    severity: warning
+  - title: No directors, owners, status or filings
+    text: >-
+      The source gives names, number, company type, address and dates. Directors, shareholders,
+      company secretaries, share capital, a status and filed documents are not part of it. They are
+      sold by the Companies Registry in its own search service.
+    category: coverage
+    severity: info
+  - title: Exact names only, and local companies only
+    text: >-
+      A name is answered only when exactly one live local company has exactly that name, apart from
+      capitals and spacing. Ltd counts as Limited and Co. as Company. A close name, a name that
+      several companies have, or one with more matches than the register shows is refused free of
+      charge, with up to five companies and their numbers. The register's name search does not work
+      for companies registered abroad, so those need their number. Chinese names are compared
+      character by character, without converting simplified to traditional characters.
+    category: coverage
+    severity: warning
+    workaround: Send business_registration_number.
+  - title: The number is the business registration number
+    text: >-
+      The register lists companies by the eight digits of their business registration number, and
+      some by the letter C and seven digits. The older company (CR) number and the longer number of
+      a business registration certificate are refused with the reason.
+    category: coverage
+    severity: info
+  - title: The register is sometimes slow
+    text: >-
+      An answer usually takes a few seconds. At times the register takes 40 seconds or longer. A call
+      ends after 25 seconds at the latest, is then not charged, and can be sent again.
+    category: availability
+    severity: warning
+  - title: Updated daily by the register, without warranty
+    text: >-
+      The Companies Registry states that it updates the data daily. A change filed today can be
+      missing. The government provides the data as it is, without any warranty.
+    category: freshness
+    severity: info
+
+# Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
+data_access:
+  lane: preferred
+  acquisition_method: direct_api
+  upstream_vendor: Hong Kong Companies Registry (data.cr.gov.hk)

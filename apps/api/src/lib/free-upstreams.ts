@@ -44,6 +44,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "gleif-l2-children-lookup": "GLEIF",
   "gleif-l2-ubo-lookup": "GLEIF",
   "greek-company-data": "GEMI open data (free key)",
+  "hong-kong-company-data": "Hong Kong Companies Registry open data (data.cr.gov.hk)",
   "insolvency-check": "Companies House API (free key)",
   "irish-company-data": "CRO open data",
   "japanese-company-data": "National Tax Agency corporate number API (free app ID)",
