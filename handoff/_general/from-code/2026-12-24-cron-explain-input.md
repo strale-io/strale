@@ -16,7 +16,7 @@ Intent: cron-explain and the other tools whose work depends on the size or shape
 ## Checked
 
 - Old and new code gave the same output on 3,000 random inputs each for `company-name-match`, `skill-extract` and the shared name normaliser, and on 300 for `deduplicate`.
-- Old and new code also agreed on 200,000 random texts for the shared JSON reader in `capabilities/lib/llm-json.ts` (used by 18 tools), 20,000 documents or schema pairs each for `xml-to-json`, `json-schema-validate` and `llm-output-validate`, and 4,000 inputs for each of the 13 tools added last.
+- Old and new code also agreed on 200,000 random texts for the shared JSON reader in `capabilities/lib/llm-json.ts`, 20,000 documents or schema pairs each for `xml-to-json`, `json-schema-validate` and `llm-output-validate`, and 4,000 inputs for each of the 13 tools added last.
 - Ordinary files of about 1 MB take the converting tools well under half a second.
 - Receipts: `2026-12-24-test-run-cron-explain-input-r2-before.json` (35 of 129 cases fail on the previous code) and `2026-12-24-test-run-cron-explain-input-r2.json`.
 
