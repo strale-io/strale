@@ -187,7 +187,7 @@ export function parseNameSearchResults(html: string): CaNameCandidate[] {
   for (const block of blocks) {
     const nameMatch = block.match(/<a href="fdrlCrpDtls\.html\?[^"]*corpId=(\d+)[^"]*"[^>]*>([^<]+)<\/a>/);
     if (!nameMatch) continue;
-    const statusMatch = block.match(/Status:\s*([\s\S]*?)<\/span>/);
+    const statusMatch = block.match(/Status:([\s\S]*?)<\/span>/);
     out.push({
       corpId: nameMatch[1],
       name: nameMatch[2].trim(),

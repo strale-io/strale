@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import yaml from 'js-yaml';
 
-const { jobs } = yaml.load(readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8'));
+const { jobs, concurrency } = yaml.load(readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8'));
 const guard = jobs.check.steps[0];
 const RESULTS = { CLASSIFY_RESULT: 'classify', GATES_RESULT: 'gates', SMOKE_RESULT: 'image-boot-smoke', API_TESTS_RESULT: 'api-tests' };
 const CODE_ONLY = new Set(['SMOKE_RESULT', 'API_TESTS_RESULT']);
@@ -45,4 +45,11 @@ test('the api suite is split completely: every shard of the total runs', () => {
   const run = jobs['api-tests'].steps.map((s) => s.run ?? '').find((r) => r.includes('test:code'));
   const total = Number(run.match(/ --shard=\$\{\{ matrix\.shard \}\}\/(\d+)$/)[1]);
   assert.deepEqual(shard, Array.from({ length: total }, (_, i) => i + 1));
+});
+
+test('only a newer push to the same pull request cancels a run', () => {
+  assert.equal(concurrency['cancel-in-progress'], true);
+  // Main and merge-queue runs fall through to the run id, which is unique.
+  assert.equal(concurrency.group,
+    "ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}");
 });

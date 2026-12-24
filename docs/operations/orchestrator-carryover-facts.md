@@ -437,7 +437,7 @@ from the sha, push. `gh pr merge` refuses "head branch is not up to date" -> `gh
 
 **Repo auto-merge is enabled (2026-09-04), `delete_branch_on_merge` is true.** After the independent review PASSes and findings are pushed: `gh pr merge <n> --auto --squash`.
 A failed flaky job blocks auto-merge silently; when a PR sits BLOCKED longer than one CI cycle run `gh pr checks` and `gh run rerun --failed` (known flake
-`codex-backlog.test.mjs` ENOTEMPTY teardown race). Verified 2026-10-31: `gh api repos/strale-io/strale --jq .allow_auto_merge` returns true.
+`codex-backlog.test.mjs` ENOTEMPTY teardown race). Verified 2026-10-31: `gh api repos/strale-io/strale --jq .allow_auto_merge` returns true. Re-run only the newest commit's run: since 2026-12-24 a pull request keeps one CI run at a time, so re-running an older one cancels the current one.
 
 **Verify against `origin/main`, then against open PRs.** 2026-05-13 a "did #89 ship" report was produced from a worktree on a stale feature branch and labelled "partially
 executed" when the deletion had fully shipped. Compare `git rev-parse HEAD` and `origin/main`; `git log --oneline HEAD..origin/main -- <path>`. Also `gh pr list --state open
