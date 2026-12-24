@@ -101,7 +101,7 @@ describe("account-notice workflow", () => {
       "inputs.action", "secrets.ONBOARDING_RUN_SECRET", "secrets.ACCOUNT_NOTICE_TEXT", "vars.STRALE_API_URL || 'https://api.strale.io'", "github.token", "inputs.action", "inputs.cutoff",
     ]);
     expect(yml).not.toMatch(/INPUT_CODE|GITHUB_EVENT_PATH/);
-    expect(client).toContain("code: codeFromEvent(process.env.GITHUB_EVENT_PATH),");
+    expect(client).toMatch(/code: codeFromEvent\(process\.env\.GITHUB_EVENT_PATH\),/);
     expect(client).not.toContain("INPUT_CODE");
     // Inputs and the text reach the script as data, never as shell text.
     expect(yml.split("run: ").slice(1).map((s) => s.split("\n")[0])).toEqual(['echo "This step waits for approval."', "node .github/scripts/account-notice.mjs"]);

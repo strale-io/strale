@@ -23,4 +23,4 @@ Branch `claude/pricing-notice-sender`. Steps for Petter, limits and recovery: `d
 
 Commit the sent text, delete the secret, and remove the workflow, the script, the route and `lib/account-notice.ts`. Keep the table: it is the proof.
 
-Tests: `archive/receipts/2026-12-24-test-run-account-notice-round-3.json` and `archive/receipts/2026-12-24-test-run-account-notice-workflow-round-3.json`.
+Tests: `archive/receipts/2026-12-24-test-run-account-notice-round-3.json` and `archive/receipts/2026-12-24-test-run-account-notice-workflow-round-3b.json`.
