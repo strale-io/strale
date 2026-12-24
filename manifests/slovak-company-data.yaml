@@ -93,7 +93,9 @@ output_schema:
       type: string
     is_branch:
       type: boolean
-      description: True when the entry's name or register section marks it as a branch
+      description: >-
+        True when the entry's name or register section marks it as a branch. False means that nothing marks it as one:
+        some branches of foreign companies carry no such mark
 processes_personal_data: true
 personal_data_categories:
   - name
@@ -159,6 +161,10 @@ test_fixtures:
         operator: equals
         reliability: guaranteed
         value: SK
+      - field: is_branch
+        operator: equals
+        reliability: guaranteed
+        value: false
 limitations:
   - title: Unauthenticated rate limit is 60 requests/minute per IP
     text: >-
@@ -184,8 +190,8 @@ limitations:
       The register can list a company's branches and closed entries under the same IČO. The answer is the entry of
       the company itself. When only branches are listed and one is open, that branch is the answer, with is_branch
       true. When no entry is clearly the one, the call is refused without charge and the entries are listed with
-      their register numbers. Branches are recognised by name and register section, because the search answer does
-      not give the legal form.
+      their register numbers. Branches are recognised by name and register section, because the register does
+      not state them as such. A branch of a foreign company whose name does not say so has is_branch false.
     category: coverage
     severity: info
     workaround: Send registration_number with the register number of the entry you mean, together with ico.

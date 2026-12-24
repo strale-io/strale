@@ -120,14 +120,15 @@ async function searchByAfm(afm: string): Promise<GemiCompany | null> {
   const candidates = current.length > 0 ? current : pool;
   if (candidates.length === 1) return candidates[0];
   const listed = candidates.slice(0, MAX_REFUSAL_CANDIDATES).map((c) => ({
-    name: pickCompanyName(c) ?? "no name",
+    // Without its name: a sole proprietorship is often named after its owner.
+    name: `GEMI ${c.arGemi}`,
     id: String(c.arGemi ?? ""),
     id_field: "gemi_number",
     match: "exact" as const,
   }));
   throw new CapabilityRefusalError(
     `Ambiguous Greek tax number ${afm}: the register has ${candidates.length} entries under it and none is clearly the company itself: ` +
-      `${listed.map((c) => `${c.name} (GEMI ${c.id})`).join("; ")}${candidates.length > listed.length ? `; and ${candidates.length - listed.length} more` : ""}.`,
+      `${listed.map((c) => c.name).join("; ")}${candidates.length > listed.length ? `; and ${candidates.length - listed.length} more` : ""}.`,
     { field: "gemi_number", fix: "Send 'gemi_number' for the entry you mean instead of 'afm'.", candidates: listed },
   );
 }

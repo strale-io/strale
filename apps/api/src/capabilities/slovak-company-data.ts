@@ -12,9 +12,8 @@ import { registerIdentifier } from "./lib/register-record.js";
 // Free, no auth. Documented at https://susrrpo.docs.apiary.io/.
 // Unauthenticated access limited to 60 req/min/IP.
 const RPO_API = "https://api.statistics.sk/rpo/v1";
-/** The register's codes for the registers it takes its entries from. */
+/** The register's code for the commercial register. */
 const COMMERCIAL_REGISTER = "1";
-const TRADE_REGISTER = "2";
 
 interface ValidityWindow {
   validFrom?: string;
@@ -170,29 +169,51 @@ function holdersOf(ico: string, results: RpoSearchResultEntry[]): RpoSearchResul
   return registrations.length > 0 ? registrations : holders;
 }
 
+const registerCode = (entry: RpoSearchResultEntry) => entry.sourceRegister?.value?.code ?? "";
+const isCommercial = (entry: RpoSearchResultEntry) => registerCode(entry) === COMMERCIAL_REGISTER;
+/** Section "Po" of the commercial register holds branches and public bodies alike. */
+const isPo = (entry: RpoSearchResultEntry) => isCommercial(entry) && /^Po\//i.test(entryNumber(entry));
+
 /**
- * A branch is entered under its company's IČO. The search answer has no legal
- * form, so a branch is known by its name. Two signs count only beside another
- * entry: "o.z." is also a civic association and a "filiálka" can be a body of
- * its own, so the name must begin with the other one's; and section "Po" of
- * the commercial register holds branches and public bodies alike, so the
- * company must be in another section.
+ * A branch is entered under its company's IČO, in the commercial register. In
+ * other registers the same words are part of an association's name. The search
+ * answer has no legal form, so a branch is known by its name. Two signs count
+ * only beside another entry: "OZ" without stops and "filiálka", when the name
+ * begins with the other one's; and section "Po", when an open company is in
+ * another section.
  */
 function isBranch(entry: RpoSearchResultEntry, holders: RpoSearchResultEntry[]): boolean {
+  if (!isCommercial(entry)) return false;
   const name = plain(entryName(entry));
-  if (/pobock|odsti?epn|organizacn\w* zlozk/.test(name)) return true;
+  if (/pobock|odsti?epn|organizacn\w* zlozk/.test(name) || /[ ,]o\. ?z(?:\.|$)/i.test(entryName(entry))) return true;
   const others = holders.filter((other) => other !== entry);
   if (/\bo ?z\b|filialk/.test(name)) {
     const names = others.map((other) => plain(entryName(other)).replace(LEGAL_FORM_RE, ""));
     if (names.some((other) => other && name.startsWith(`${other} `))) return true;
   }
-  const isPo = (e: RpoSearchResultEntry) => /^Po\//i.test(entryNumber(e));
-  return isPo(entry) && others.some((e) => e.sourceRegister?.value?.code === COMMERCIAL_REGISTER && !isPo(e));
+  return isPo(entry) && others.some((e) => isCommercial(e) && !isPo(e) && !e.termination);
 }
 
-/** A refusal lists register entries, but does not name the person behind a trade licence. */
-const listedName = (entry: RpoSearchResultEntry) =>
-  entry.sourceRegister?.value?.code === TRADE_REGISTER ? "a sole trader" : entryName(entry) || "no name";
+/**
+ * Registers whose entries are organisations only, by the code and name the
+ * register itself gives with each entry (its code list CL010112): foundations 4,
+ * non-profit organisations 6, civic associations 7, trade unions and employers 8,
+ * organisations with an international element 9, flat owners' associations 13,
+ * associations of legal persons 14, universities 15, bodies set up by law 18.
+ */
+const ORGANISATION_REGISTERS = new Set(["4", "6", "7", "8", "9", "13", "14", "15", "18"]);
+/** Sections of the commercial register for companies, cooperatives and state enterprises. "Firm" holds sole traders. */
+const COMPANY_SECTION_RE = /^(?:Sro|Sa|Sr|Dr|Pšn?)\//i;
+
+/**
+ * A refusal lists register entries, but names no private person. Section "Po"
+ * also holds branches of foreign sole traders, named after them.
+ */
+function listedName(entry: RpoSearchResultEntry): string {
+  if (isPo(entry)) return "a branch or public body";
+  const isOrganisation = isCommercial(entry) ? COMPANY_SECTION_RE.test(entryNumber(entry)) : ORGANISATION_REGISTERS.has(registerCode(entry));
+  return isOrganisation ? entryName(entry) || "no name" : "a private person";
+}
 
 function describeEntry(entry: RpoSearchResultEntry): string {
   const dates = [entry.establishment && `from ${entry.establishment}`, entry.termination ? `ended ${entry.termination}` : "still open"];
@@ -201,13 +222,16 @@ function describeEntry(entry: RpoSearchResultEntry): string {
 
 function entryRefusal(message: string, entries: RpoSearchResultEntry[]): CapabilityRefusalError {
   const more = entries.length - MAX_REFUSAL_CANDIDATES;
-  const listed = entries.slice(0, MAX_REFUSAL_CANDIDATES);
+  const openFirst = [...entries].sort((a, b) => Number(!!a.termination) - Number(!!b.termination));
+  const listed = openFirst.slice(0, MAX_REFUSAL_CANDIDATES);
+  const candidates = listed
+    .filter(entryNumber)
+    .map((e) => ({ name: listedName(e), id: entryNumber(e), id_field: "registration_number", match: "exact" as const }));
   return new CapabilityRefusalError(`${message}: ${listed.map(describeEntry).join("; ")}${more > 0 ? `; and ${more} more` : ""}.`, {
-    field: "registration_number",
-    fix: "Send 'registration_number' with the register number of the entry you mean, together with 'ico'.",
-    candidates: listed
-      .filter(entryNumber)
-      .map((e) => ({ name: listedName(e), id: entryNumber(e), id_field: "registration_number", match: "exact" as const })),
+    ...(candidates.length > 0
+      ? { field: "registration_number", fix: "Send 'registration_number' with the register number of the entry you mean, together with 'ico'." }
+      : { field: "ico", fix: "Send 'ico' of another company. These entries have no register number to choose them by." }),
+    candidates,
   });
 }
 
@@ -221,7 +245,14 @@ function entryRefusal(message: string, entries: RpoSearchResultEntry[]): Capabil
  */
 function pickEntry(ico: string, registrationNumber: string, results: RpoSearchResultEntry[]): { entry: RpoSearchResultEntry; branch: boolean } {
   const holders = holdersOf(ico, results);
-  if (holders.length === 0) throw new Error(`No Slovak entity found with IČO ${ico}.`);
+  if (holders.length === 0) {
+    const former = results.some((e) => e?.identifiers?.some((i) => normalizeIco(String(i?.value)) === ico));
+    throw new Error(
+      former
+        ? `IČO ${ico} was not found under any entry that still holds it: the Slovak register has it only as an earlier number.`
+        : `IČO ${ico} was not found in the Slovak register of legal persons.`,
+    );
+  }
   const answer = (entry: RpoSearchResultEntry) => ({ entry, branch: isBranch(entry, holders) });
 
   if (registrationNumber) {
@@ -235,7 +266,9 @@ function pickEntry(ico: string, registrationNumber: string, results: RpoSearchRe
   const companies = holders.filter((e) => !isBranch(e, holders));
   const open = holders.filter((e) => !e.termination);
   const openCompanies = open.filter((e) => companies.includes(e));
-  const candidates = openCompanies.length > 0 ? openCompanies : open.length > 0 || companies.length === 0 ? holders : companies;
+  // An entry in section Po beside an ended company can be its branch or its successor.
+  const unclear = openCompanies.some(isPo) && companies.some((e) => isCommercial(e) && !isPo(e));
+  const candidates = openCompanies.length > 0 && !unclear ? openCompanies : open.length > 0 || companies.length === 0 ? holders : companies;
   if (candidates.length === 1) return answer(candidates[0]);
   // Every entry is a branch and one is open, such as the branch of a foreign company.
   if (companies.length === 0 && open.length === 1) return answer(open[0]);
