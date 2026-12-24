@@ -79,6 +79,8 @@ The country has its effect only with PR 1357, whichever merges first. During the
 
 ## Tests
 
-Receipts are in `archive/receipts/2026-12-24-test-run-diligence-bundle-records-*.json`; the current ones end in `-round-2`. The two that end in `-before` are from the first round and ran that round's tests against the code of PR 1360: 5 of 22 route tests and 1 of 4 block tests fail there.
+Receipts are in `archive/receipts/2026-12-24-test-run-diligence-bundle-records-*.json`; those of this PR alone end in `-round-2`. The two that end in `-before` are from the first round and ran that round's tests against the code of PR 1360: 5 of 22 route tests and 1 of 4 block tests fail there.
+
+With PR 1331 merged in: `with-1331.json` (the three blocks from the production rows, 6 pass) and `with-1331-routes.json` (the repaired bundles on both rails, 37 pass). 171 related test files and 30 with a database passed too.
 
 35 single changes were made to the code, one at a time, and each made a test fail: three in the executor's skip rule, eleven in the input rule, one in each of the two routes, three in the catalogue's step inputs, and sixteen in the block (each guard, the ledger check and the list of steps). Other lines were not tested this way.
