@@ -15,6 +15,8 @@ it("keeps name disambiguation and country search", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ data: [{ ...record, id: "OTHER", attributes: { ...record.attributes, entity: { ...record.attributes.entity, legalName: { name: "Example Company Subsidiary" } } } }, record] }))));
   const result = await getDirectExecutor("lei-lookup")!({ company_name: "Example Company", jurisdiction: "GB" });
   expect(result.output.lei).toBe("EXAMPLE");
+  // legal_name is the record's name, so the answer also says which name was looked for.
+  expect(result.output.searched_name).toBe("Example Company");
   expect(fetch).toHaveBeenCalledWith(expect.stringContaining("filter[entity.legalAddress.country]=GB"), expect.any(Object));
 });
 it("keeps existing not-found behavior", async () => {

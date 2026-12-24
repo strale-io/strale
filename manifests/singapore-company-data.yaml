@@ -36,10 +36,6 @@ output_schema:
   properties:
     company_name:
       type: string
-    vat_number:
-      type:
-        - string
-        - "null"
     entity_name:
       type: string
     uen:

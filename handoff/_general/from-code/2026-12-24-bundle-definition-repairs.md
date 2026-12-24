@@ -1,0 +1,55 @@
+Intent: every check in a bundle gets the input its tool reads, and a test fails when one does not. Branch `claude/bundle-definition-repairs`, from `main`, independent of the other open bundle PRs.
+
+## What was wrong
+
+Seven bundles were on sale from production rows alone, with no definition in the repository. The catalogue test reads the repository, so it never saw them. Four had steps that could not do their check:
+
+- `repo-health-check` (€0.22): the dependency, license and secret steps ran at the same time as the repository analysis whose result they read, and the analysis did not return what they need.
+- `pre-merge-check` (€0.32): the secret scan, the dependency audit and the license check were sent input names their tools do not read, two of them with a diff that such a check cannot work from.
+- `api-quality-check` (€0.50): the documentation and test case steps were sent input names their tools do not read.
+- `invoice-verify-sg` (€2.77): the invoice format check was sent an input name its tool does not read.
+
+The HTTP log shows no successful purchase of any of the four since 24 November, on either rail.
+
+## What changed
+
+- **Definitions.** All seven bundles are in `apps/api/src/db/solution-catalogue.ts`. `kyb-essentials-sg`, `kyb-complete-sg` and `domain-security-check` are as they were sold (one input text aside); their input names are correct. No tool, step order or price changed in any bundle.
+- **repo-health-check** runs the analysis first, then the other three. The secret scan covers the README only, and the text says so.
+- **pre-merge-check** takes optional `package_json`, `requirements_txt` and `licenses` beside `use_case` and `workflow_yaml`. With only a diff, the review and the secret scan run and the other three say they were skipped. The old optional `lockfile` input is gone: no step could read it.
+- **api-quality-check** takes an optional `endpoint_description`; test cases are written for that endpoint and skipped without it.
+- **`github-repo-analyze`** takes `owner/name`, and with `include_files` also returns the README, `package.json` and `requirements.txt` it already read, the license as a list, and what was found of each file. No extra request. Without `include_files` the answer is as before. A dependency file too large to read whole is not returned, so it cannot be audited as if it were whole.
+- **`lei-lookup`** returns `searched_name` for a search by name.
+- **VAT text.** Nine KYB Complete and six KYB Essentials bundles said the VAT number is derived from the register when it never is, or have no VAT check. The text now says so.
+- **Manifests:** `email-validate` and `french-company-data` declare a field they return; `swiss-company-data` and `singapore-company-data` no longer declare a VAT number they never return.
+- **Website:** `DATABASE_ONLY_BUNDLES` is gone from `apps/web/src/lib/off-sale.ts`.
+
+## The guard (`apps/api/src/db/solution-catalogue.integrity.test.ts`)
+
+It reads every bundle in the repository and fails when:
+
+- a step maps an input its tool does not declare (existing, now over all bundles on sale);
+- a step reads the result of a step that has not finished when it starts, by the executor's own grouping;
+- a step reads a result field the earlier tool's manifest does not declare.
+
+One exception, checked by its own test: the VAT step in Austria, Germany, Ireland, Switzerland and the United Kingdom reads a VAT number the register does not return, and falls back to the number the caller sends. The guard trusts the manifests. It cannot see a field that is declared and never returned.
+
+## Production: startup block 0196 (ledger M136)
+
+Nothing else updates an existing bundle's steps or copy, so the block writes the four repairs and the 15 VAT texts. Each bundle is one statement that writes only while the columns and the whole step list still are what production served on 24 December; otherwise the bundle is left whole and named in the outcome. It runs once (`index.ts` calls `runStartupMigrations` before the server accepts traffic; the block is in `BLOCKS`).
+
+**After the deploy:** read the block's line in the boot log. It must say 4 bundles repaired and 15 texts corrected, with nothing "left alone". Then read the four bundles on the public API. The manifests above need the usual sync to production for the new fields to show.
+
+## Evidence
+
+- `archive/receipts/2026-12-24-test-run-bundle-definition-repairs-before.json`: the route tests and the guard with the four old definitions put back.
+- `archive/receipts/2026-12-24-test-run-bundle-definition-repairs.json`: the same tests on this branch.
+- `archive/receipts/2026-12-24-test-run-bundle-definition-repairs-wide.json`: every test file that reaches the changed files or scans the source.
+
+The route tests (`apps/api/src/routes/bundle-repairs.integration.test.ts`) run the catalogue's steps on both rails: all checks answering, one failing, none answering (free). Three bundles run their real tools with the network and the model replaced; `invoice-verify-sg` runs stubs. No paid or live call was made.
+
+## Next
+
+- **PR 1319 (Singapore):** until it is in, the Singapore register's name does not reach the screening steps and the name the caller typed is screened, as before.
+- **PR 1315:** with only a diff, or an API spec without an endpoint, a bundle reads "completed" with the skipped checks marked in `steps`. PR 1315 decides how skipped checks are listed; its test of which bundles have mixed steps needs a look once both are on `main`.
+- **For Petter or the coordinator:** `pre-merge-check` costs €0.32 also when only a diff is sent (two of five checks), and `api-quality-check` €0.50 without an endpoint (two of three). No price was changed.
+- **Not changed, found on the way:** inputs that no step reads (`invoice-verify-sg`: VAT number, domain, contact and invoice number; `invoice-verify-us`, `-ca` and `-au`: VAT number; `kyb-essentials-sg`: domain and contact); every live KYB Complete example sends a Swedish VAT number; `us-` and `australian-company-data` also declare a VAT number they never return; `domain-security-check`'s example output uses field names the tools do not have; `openapi-validate` reads only the top-level `key: value` lines of a YAML spec, so a valid YAML spec is reported invalid (the bundle asks for JSON); `maintenance_level` of the seven bundles is the usual value of the family, because the public API does not show it.

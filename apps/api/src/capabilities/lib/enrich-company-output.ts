@@ -12,7 +12,7 @@ import { deriveVatNumber } from "./vat-derivation.js";
  * Map from country data capability slugs to their country code and
  * the output field containing the national identifier for VAT derivation.
  */
-const COUNTRY_ID_MAP: Record<string, { countryCode: string; idField: string }> = {
+export const COUNTRY_ID_MAP: Readonly<Record<string, { countryCode: string; idField: string }>> = {
   "swedish-company-data": { countryCode: "SE", idField: "org_number" },
   "danish-company-data": { countryCode: "DK", idField: "cvr_number" },
   "finnish-company-data": { countryCode: "FI", idField: "business_id" },
