@@ -262,7 +262,9 @@ describe("fda-safety-search", () => {
 
   it("[not-found] sends a caller with a one-word firm name to a search of the product text", async () => {
     fetchMock.mockImplementation(async () => none());
-    const { output } = await exec({ query: "Radiometer A/S" });
-    expect(output.summary).toMatch(/Fewer words can find more, such as "Radiometer"\.$/);
+    const { output } = await exec({ query: "3M Company" });
+    expect(output.searched).toEqual({ words: ["3M Company"], firm_names: ["3M"] });
+    expect(output.summary).toMatch(/Fewer words can find more, such as "3M"\.$/);
+    expect((await exec({ query: "DePuy Synthes, Inc." })).output.searched).toEqual({ words: ["DePuy Synthes, Inc.", "DePuy Synthes"], firm_names: [] });
   });
 });

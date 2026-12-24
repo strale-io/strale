@@ -46,4 +46,4 @@ openFDA matches exact phrases, so a firm's full legal name gave a convincing, ch
 - `archive/receipts/2026-12-24-test-run-fda-safety-search-owner-names.json`: the tool's own file after the owner and bracket names were added, 61 tests, all passing.
 - `archive/receipts/2026-12-24-test-run-fda-safety-search-several-words.json`: the same file at the head, 64 tests, all passing.
 - `archive/receipts/2026-12-24-test-run-fda-safety-search-names-fail-before.json`: the tool's first 55 tests on the old code; 43 fail.
-- 37 planted faults: 35 were caught at first, and the two that were not have a test now.
+- 37 planted faults: 33 were caught at first, and the four that were not are caught now.
