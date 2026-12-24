@@ -61,12 +61,16 @@ const BUNDLES: Record<string, Step[]> = {
 };
 const FIELD: Record<string, string> = { "sanctions-check": "name", "adverse-media-check": "entity_name", "lei-lookup": "company_name" };
 
-function registerAnswers(found: string | string[] | null, uen = UEN) {
+/** `total` is how many records match in the register: null when it does not say. */
+function registerAnswers(found: string | string[] | null, uen = UEN, total?: number | null) {
   const records = (found === null ? [] : [found].flat()).map((entity_name) => ({
     uen, entity_name, entity_type_desc: "Local Company", uen_status_desc: "Registered", issuance_agency_desc: "ACRA",
     uen_issue_date: "1972-01-28", reg_street_name: "AIRLINE ROAD", reg_postal_code: "819829",
   }));
-  const fetcher = vi.fn(async (_url: unknown) => new Response(JSON.stringify({ success: true, result: { records } })));
+  const fetcher = vi.fn(async (url: unknown) => new Response(JSON.stringify({ success: true, result: {
+    records: records.slice(0, Number(new URL(String(url)).searchParams.get("limit"))),
+    ...(total !== null && { total: total ?? records.length }),
+  } })));
   vi.stubGlobal("fetch", fetcher);
   return fetcher;
 }
@@ -145,7 +149,7 @@ describe.each(Object.keys(BUNDLES))("%s", (bundle) => {
 describe("singapore-company-data company_name", () => {
   const run = async (input: CapabilityInput) => (await getExecutor("singapore-company-data")!(input)).output as Record<string, unknown>;
 
-  it.each([[{ uen: UEN }], [{ company_name: UEN }], [{ task: UEN }], [{ company_name: " 1972-00078 r " }]])("repeats entity_name for a UEN lookup: %j", async (input) => {
+  it.each([[{ uen: UEN }], [{ company_name: UEN }], [{ task: UEN }], [{ company_name: " 1972-00078 r " }], [{ company_name: `UEN: ${UEN}` }]])("repeats entity_name for a UEN lookup: %j", async (input) => {
     registerAnswers(REGISTERED, " 197200078r ");
     expect(await run(input)).toMatchObject({ entity_name: REGISTERED, company_name: REGISTERED, legal_name: REGISTERED });
   });
@@ -170,7 +174,7 @@ describe("singapore-company-data company_name", () => {
     expect(new URL(String(fetcher.mock.calls[0]![0])).searchParams.has("filters")).toBe(true);
   });
 
-  it.each(["Starbucks", "Acme Foods", "Singapore Airlines", "1972000789"])("searches for %s as a name", async (name) => {
+  it.each(["Starbucks", "Acme Foods", "Singapore Airlines", "1972000789", "F1234567A"])("searches for %s as a name", async (name) => {
     const fetcher = registerAnswers(REGISTERED);
     await run({ company_name: name });
     expect(new URL(String(fetcher.mock.calls[0]![0])).searchParams.get("q")).toBe(name);
@@ -191,10 +195,47 @@ describe("singapore-company-data company_name", () => {
     ["DBS Bank", "DBS BANK LTD.", true], ["Tan & Sons", "TAN & SONS PTE. LTD.", true], ["tan & sons private limited", "TAN & SONS PTE. LTD.", true],
     ["Tan & Sons", "TAN & SONS LLP", true], ["Tan & Sons", "TAN & SONS LP", true],
     ["Tan", "TAN HOLDINGS LTD", false], ["Tan", "TAN GROUP PTE. LTD.", false], ["Tan 陈", "TAN PTE. LTD.", false], ["Tan", "TAN 陈 PTE. LTD.", false], ["Müller", "M LLER PTE. LTD.", false],
+    ["Tan-Go", "TAN GO PTE. LTD.", true], ["Acme (S)", "ACME (S) PTE. LTD.", true], ["Tan’s Food", "TAN'S FOOD PTE. LTD.", true], ["C++", "C++ PTE. LTD.", true],
+    ["C++", "C PTE. LTD.", false], ["Tan", "TAN++ PTE. LTD.", false], ["Acme+ Food", "ACME & FOOD PTE. LTD.", false], ["Tan & Sons", "TAN SONS PTE. LTD.", false], ["กา", "กี PTE. LTD.", false],
+    ["Mu\u0308ller", "MÜLLER PTE. LTD.", true], ["Müller", "MU\u0308LLER PTE. LTD.", true], ["Cafe\u0301", "CAFE PTE. LTD.", false],
     ["Tan & Sons LLP", "TAN & SONS PTE. LTD.", false], ["Tan Holdings", "TAN LTD.", false], ["Tan Group", "TAN GROUP HOLDINGS LTD.", false], ["Tan", "TAN & SONS PTE. LTD.", false],
   ])("a name search for %s that finds %s: repeats the name %s", async (sent, found, same) => {
     registerAnswers(found);
     expect((await run({ company_name: sent })).company_name).toBe(same ? found : undefined);
+  });
+
+  const page = ["SUNRISE LLP", ...Array.from({ length: 19 }, (_, i) => `SUNRISE TRADING ${i} PTE. LTD.`)];
+  it.each<[string, string, string[], number | null, string | undefined]>([
+    ["the register has more matches than it returned", "Sunrise", page, 21, undefined],
+    ["the register returned a full page and gives no total", "Sunrise", page, null, undefined],
+    ["the legal form was sent", "Sunrise LLP", page, 340, "SUNRISE LLP"],
+    ["every match was returned", "Sunrise", page, 20, "SUNRISE LLP"],
+    ["the page is not full and there is no total", "Sunrise", page.slice(0, 19), null, "SUNRISE LLP"],
+  ])("a name search when %s: %s", async (_label, sent, found, total, expected) => {
+    registerAnswers(found, UEN, total);
+    const output = await run({ company_name: sent });
+    expect(output.entity_name).toBe("SUNRISE LLP");
+    expect(output.company_name).toBe(expected);
+  });
+
+  it.each(["UEN 197200078R", "UEN: 197200078R", "197200078R (SIA)", "197200078R,", "uen:197200078r / 197200078R"])("looks up the one UEN in the uen field: %s", async (uen) => {
+    const fetcher = registerAnswers(REGISTERED);
+    expect(await run({ uen })).toMatchObject({ uen: UEN, company_name: REGISTERED });
+    expect(JSON.parse(new URL(String(fetcher.mock.calls[0]![0])).searchParams.get("filters")!)).toEqual({ uen: UEN });
+  });
+
+  it.each(["Microsoft", "Starbucks", "DBS Bank", "197200078", "197200078RX", "197200078R or 200000001A"])("never searches for a name sent as uen: %s", async (uen) => {
+    const fetcher = registerAnswers(REGISTERED);
+    for (const input of [{ uen }, { uen, company_name: "Acme" }, { uen, task: `check ${UEN}` }]) {
+      await expect(run(input)).rejects.toThrow(`No Singapore entity found for UEN ${uen}.`);
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("does not take a UEN out of a company name", async () => {
+    const fetcher = registerAnswers(REGISTERED);
+    await run({ company_name: `Acme Foods ${UEN}`, task: UEN });
+    expect(new URL(String(fetcher.mock.calls[0]![0])).searchParams.get("q")).toBe(`Acme Foods ${UEN}`);
   });
 
   it("treats a record with another UEN, or none, as not found", async () => {

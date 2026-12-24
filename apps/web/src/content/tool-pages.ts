@@ -124,13 +124,13 @@ export const toolPages: Partial<Record<string, ToolPage>> = {
       "Try a short name search such as DBS BANK when you do not know the UEN. Check the returned identity: the tool selects one match.",
     ],
     results: [
-      { label: "uen and entity_name", explanation: "Prefer an exact UEN lookup when you have the identifier. Text in either input field is looked up as a UEN when all of it is one, with or without spaces, dots and hyphens. Anything else is a name search. It selects one record, preferring names containing the search text and then Registered status. Check the returned identity." },
+      { label: "uen and entity_name", explanation: "Prefer an exact UEN lookup when you have the identifier. uen is only looked up as a UEN: without one, or with two, there is no match. company_name is looked up as a UEN when all of it is one, with or without spaces, dots and hyphens. Anything else there is a name search. It selects one record, preferring names containing the search text and then Registered status. Check the returned identity." },
       { label: "status and is_active", explanation: "is_active is true when the source status is Registered. It describes that monthly record, not a current trading, solvency or compliance assessment. A failed request or missing match does not establish that an entity is deregistered." },
       { label: "Address and dates", explanation: "registered_address combines the available street and postal code. It is not a full mailing address. uen_issue_date is the source’s UEN issue date. Source fields can be missing; this lookup does not include directors, beneficial owners, financial statements or GST registration." },
     ],
     inputDescriptions: { uen: "Singapore Unique Entity Number, such as 197200078R. Provide uen or company_name; uen takes priority.", company_name: "Name text, such as DBS BANK. A UEN sent here is looked up as a UEN. Check the selected record’s UEN." },
     outputOverrides: {
-      company_name: { appears: "The registered name, same as entity_name. Left out when a name search found a differently named record, or more than one with that name" }, vat_number: { appears: "Not returned; this lookup does not check GST registration" },
+      company_name: { appears: "The registered name, same as entity_name. Left out when a name search found a differently named record, or when more than one can have that name" }, vat_number: { appears: "Not returned; this lookup does not check GST registration" },
       entity_name: { type: "string or null", appears: "May be null when the source value is missing" }, entity_type: { type: "string or null", appears: "May be null when the source value is missing" },
       status: { type: "string or null", appears: "May be null when the source value is missing" }, issuance_agency: { type: "string or null", appears: "May be null when the source value is missing" },
       uen_issue_date: { type: "string or null", appears: "UEN issue date; may be null" }, registered_street: { type: "string or null" }, registered_postal_code: { type: "string or null" }, registered_address: { type: "string or null" },

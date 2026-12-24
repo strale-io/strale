@@ -20,6 +20,7 @@
  */
 
 import { normalizeIco, isValidIcoChecksum } from "../cz-validation.js";
+import { asUen } from "../singapore-uen.js";
 
 export interface InsolvencySource {
   /**
@@ -182,10 +183,8 @@ export const COUNTRY_ROUTES: readonly CountryRoute[] = [
     iso: "SG",
     registry: { slug: "singapore-company-data", name: "ACRA (Accounting and Corporate Regulatory Authority)", input_field: "uen" },
     identifier_help: "a 9 or 10-character UEN, e.g. 197200078R",
-    normalise_identifier: (raw) => {
-      const c = raw.replace(/[\s.-]/g, "").toUpperCase();
-      return /^[A-Z0-9]{9,10}$/.test(c) ? c : null;
-    },
+    // Nine or ten letters alone ("Microsoft") are a name, not a UEN.
+    normalise_identifier: asUen,
   },
 ];
 

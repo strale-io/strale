@@ -31,13 +31,13 @@ Compare `output.uen` and `output.entity_name` with the supplier or customer deta
 
 Replace the inputs with `{"company_name":"DBS BANK"}`. Supply one lookup input at a time; `uen` takes priority if both are provided. Name search selects one record from the provider’s results, preferring names containing the search text and then Registered status. It does not return a candidate list or establish that the selected entity is the one you intended.
 
-Text in either field is looked up as a UEN when all of it is one, with or without spaces, dots and hyphens. Anything else is a name search, also when a UEN stands next to a name. Use the UEN when you know it, and do not interpret a failed name lookup as evidence that the company is absent.
+`uen` is only looked up as a UEN: a value without one, or with two different ones, gives no match. Text in `company_name` is looked up as a UEN when all of it is one, with or without spaces, dots and hyphens. Anything else there is a name search, also when a UEN stands next to a name. Use the UEN when you know it, and do not interpret a failed name lookup as evidence that the company is absent.
 
 ## Read the source fields
 
 `status` comes from the source; `is_active` is true when that value is Registered. This is not a solvency or compliance assessment. `uen_issue_date` is the source’s UEN issue date. Missing source details can be null.
 
-`registered_address` combines the available street and postal code. It lacks building and unit numbers, so do not treat it as a complete mailing address. The registered name is in `entity_name`. `company_name` repeats it, but is left out when a name search found a company with another name than the one you sent, or more than one company with that name. A missing legal form such as Pte Ltd does not count as another name. The tool does not return a `vat_number` field or check GST registration.
+`registered_address` combines the available street and postal code. It lacks building and unit numbers, so do not treat it as a complete mailing address. The registered name is in `entity_name`. `company_name` repeats it, but is left out when a name search found a company with another name than the one you sent, or when more than one company can have that name. A missing legal form such as Pte Ltd does not count as another name. The tool does not return a `vat_number` field or check GST registration.
 
 The [Entities Registered with ACRA dataset](https://data.gov.sg/datasets/d_3f960c10fed6145404ca7b821f263b87/view) is updated monthly. Fetching the API today does not make every record current today. Directors, beneficial owners and financial statements are outside this lookup.
 

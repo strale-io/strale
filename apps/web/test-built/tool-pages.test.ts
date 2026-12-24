@@ -95,7 +95,7 @@ test("Singapore, page speed and HTTP conversion use consistent examples and comp
     if (slug === "singapore-company-data") {
       assert.equal(output.uen, input.uen);
       assert.match(text, /monthly snapshot/);
-      assert.match(text, /The registered name, same as entity_name\. Left out when a name search found a differently named record, or more than one with that name/);
+      assert.match(text, /The registered name, same as entity_name\. Left out when a name search found a differently named record, or when more than one can have that name/);
       assert.match(text, /not a full mailing address/);
     } else if (slug === "page-speed-test") {
       assert.equal(output.url, input.url); assert.equal(output.strategy, input.strategy);

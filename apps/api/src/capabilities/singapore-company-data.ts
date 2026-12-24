@@ -1,3 +1,4 @@
+import { asUen, uensInText } from "../lib/singapore-uen.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
 /**
@@ -20,19 +21,8 @@ const SG_DATASTORE_API = "https://data.gov.sg/api/action/datastore_search";
 // Resource ID for "Entities Registered with ACRA".
 const SG_RESOURCE_ID = "d_3f960c10fed6145404ca7b821f263b87";
 
-// UEN formats per ACRA:
-//   Old (pre-2009 businesses):  NNNNNNNNX or NNNNNNNNNX  (9-10 chars)
-//   Modern companies:            YYYYNNNNNX                (10 chars)
-//   Trust/Society/Foreign etc.:  TYYxxNNNNX, SYYxxNNNNX, FNNNNNNNNX  (10 chars)
-const UEN = "(?:\\d{8,9}|[A-Z]\\d{2}[A-Z]{2}\\d{4}|[A-Z]\\d{8})[A-Z]";
-const UEN_RE = new RegExp(`^${UEN}$`);
-const UEN_IN_TEXT_RE = new RegExp(`(?<![\\p{L}\\p{N}])${UEN}(?![\\p{L}\\p{N}])`, "u");
-
-/** The UEN when the whole text is one, give or take spaces, dots, hyphens and case. */
-function asUen(text: string): string | null {
-  const cleaned = text.replace(/[\s.-]/g, "").toUpperCase();
-  return UEN_RE.test(cleaned) ? cleaned : null;
-}
+/** How many companies a name search asks for. */
+const NAME_SEARCH_LIMIT = 20;
 
 interface SgRecord {
   uen: string;
@@ -50,7 +40,7 @@ interface DatastoreResponse {
   result: { records: SgRecord[]; total?: number };
 }
 
-async function callDatastore(params: Record<string, string>): Promise<SgRecord[]> {
+async function callDatastore(params: Record<string, string>): Promise<DatastoreResponse["result"]> {
   const qs = new URLSearchParams({ resource_id: SG_RESOURCE_ID, ...params });
   const url = `${SG_DATASTORE_API}?${qs.toString()}`;
   const res = await fetch(url, {
@@ -69,12 +59,12 @@ async function callDatastore(params: Record<string, string>): Promise<SgRecord[]
   if (!data.success) {
     throw new Error("data.gov.sg returned success=false");
   }
-  return data.result.records ?? [];
+  return { ...data.result, records: data.result.records ?? [] };
 }
 
 async function lookupByUen(uen: string): Promise<SgRecord> {
   const filters = JSON.stringify({ uen });
-  const records = await callDatastore({ filters, limit: "1" });
+  const { records } = await callDatastore({ filters, limit: "1" });
   // Only the record with this UEN is an answer; any other company is not.
   const record = records.find((r) => typeof r.uen === "string" && r.uen.trim().toUpperCase() === uen);
   if (!record) {
@@ -83,14 +73,15 @@ async function lookupByUen(uen: string): Promise<SgRecord> {
   return record;
 }
 
-async function searchByName(name: string): Promise<SgRecord[]> {
-  const records = await callDatastore({ q: name, limit: "20" });
+/** The best match first, and whether the register has more matches than it returned. */
+async function searchByName(name: string): Promise<{ records: SgRecord[]; hasMore: boolean }> {
+  const { records, total } = await callDatastore({ q: name, limit: String(NAME_SEARCH_LIMIT) });
   if (!records.length) {
     throw new Error(`No Singapore entity found matching "${name}".`);
   }
   // Full-text search ranks loosely — prefer exact-substring + Registered status.
   const upper = name.toUpperCase();
-  return [...records].sort((a, b) => {
+  records.sort((a, b) => {
     const aSub = (a.entity_name ?? "").toUpperCase().includes(upper) ? 0 : 1;
     const bSub = (b.entity_name ?? "").toUpperCase().includes(upper) ? 0 : 1;
     if (aSub !== bSub) return aSub - bSub;
@@ -98,6 +89,7 @@ async function searchByName(name: string): Promise<SgRecord[]> {
     const bLive = b.uen_status_desc === "Registered" ? 0 : 1;
     return aLive - bLive;
   });
+  return { records, hasMore: typeof total === "number" ? total > records.length : records.length >= NAME_SEARCH_LIMIT };
 }
 
 function clean(s: string | null | undefined): string | null {
@@ -106,16 +98,20 @@ function clean(s: string | null | undefined): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
+/** Punctuation that only separates words. Any other sign can be part of a name: "C++" is not "C". */
+const SEPARATORS_RE = /[\s.,'"()\-\u2010-\u2015\u2018-\u201F]+/g;
+const LEGAL_FORM_RE = /( (PTE|LTD|LLP|LP))+$/;
+const nameKey = (s: string) =>
+  s.normalize("NFC").toUpperCase().replace(SEPARATORS_RE, " ").trim().replace(/\bLIMITED\b/g, "LTD").replace(/\bPRIVATE\b/g, "PTE");
+
 /**
  * True when a found name is the one sent, give or take a left-out legal form:
  * "DBS Bank" and "DBS BANK LTD.". Stricter than the shared name matcher, which
  * also drops words such as Group and Holdings that tell companies apart.
  */
 function isSameName(sent: string, found: string): boolean {
-  const key = (s: string) =>
-    s.toUpperCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/\bLIMITED\b/g, "LTD").replace(/\bPRIVATE\b/g, "PTE");
-  const name = key(found);
-  return key(sent) === name || key(sent) === name.replace(/( (PTE|LTD|LLP|LP))+$/, "");
+  const name = nameKey(found);
+  return nameKey(sent) === name || nameKey(sent) === name.replace(LEGAL_FORM_RE, "");
 }
 
 function formatAddress(record: SgRecord): string | null {
@@ -137,30 +133,36 @@ registerCapability("singapore-company-data", async (input: CapabilityInput) => {
     );
   }
 
-  const trimmed = raw.trim();
+  const trimmed = raw.trim().normalize("NFC");
   if (trimmed.length < 2) {
     throw new Error("Input must be at least 2 characters.");
   }
 
-  // A UEN is the subject only when it is all the caller sent. Beside a name it
-  // may be another company's, so that text is searched for as a name. Free text
-  // (`task`) can hold a UEN among other words.
-  const uen = asUen(trimmed);
-  const uenInTask =
-    uen === null && input.uen == null && input.company_name == null
-      ? (trimmed.toUpperCase().match(UEN_IN_TEXT_RE)?.[0] ?? null)
-      : null;
+  // `uen` is only ever looked up as a UEN: whoever sends a number must not get a
+  // company with a similar name. "UEN: 197200078R" holds one; two are no answer.
+  let uen = asUen(trimmed);
+  if (input.uen != null && uen === null) {
+    const found = uensInText(trimmed);
+    if (found.length !== 1) throw new Error(`No Singapore entity found for UEN ${trimmed}.`);
+    uen = found[0]!;
+  }
+  // In `company_name`, a UEN beside a name may be another company's, so that
+  // text is searched for as a name. Free text (`task`) can hold a UEN among
+  // other words.
+  const uenInTask = uen === null && input.company_name == null ? (uensInText(trimmed)[0] ?? null) : null;
   const lookedUp = uen ?? uenInTask;
-  const records = lookedUp ? [await lookupByUen(lookedUp)] : await searchByName(trimmed);
+  const { records, hasMore } = lookedUp ? { records: [await lookupByUen(lookedUp)], hasMore: false } : await searchByName(trimmed);
   const record = records[0];
   const entityName = clean(record.entity_name);
   // The bundles screen `company_name`. A UEN identifies the record, so its
   // registered name is the one to screen. The name search is loose: it can pick
   // another company, or one of several that share the name (an LLP and a Pte
   // Ltd). Then the field is left out and the bundles screen the name the caller
-  // sent.
+  // sent. When there are matches we did not see, one of them can share a name
+  // that was sent without its legal form.
   const sameName = records.filter((r) => isSameName(trimmed, r.entity_name ?? ""));
-  const certain = uen !== null || (sameName.length === 1 && sameName[0] === record);
+  const sawEveryNamesake = !hasMore || LEGAL_FORM_RE.test(nameKey(trimmed));
+  const certain = uen !== null || (sameName.length === 1 && sameName[0] === record && sawEveryNamesake);
   const registeredName = certain ? entityName : null;
 
   const output = {
