@@ -43,6 +43,11 @@ const JOIN = "[ .:#/-]{1,3}(?:(?:no|nr|n°|number)[ .:#]{1,2})?";
 const PREFIXED_IN_TEXT_RE = new RegExp(`(?<![\\p{L}\\d])(${P})(${JOIN})?(${TAIL})(?![\\p{L}\\d]|[ .\\-/]\\d)`, "giu");
 const SPACED_PREFIX_BEFORE_RE = new RegExp(`(?<![\\p{L}\\d])(${P})${JOIN}$`, "iu");
 
+/** The whole text is one or two letters and six to eight digits, apart from each other: "ZZ 123456". */
+const LETTERS_AND_NUMBER_RE = /^(\p{L}{1,2})[^\p{L}\p{N}°]{1,3}\d(?:[ .-]?\d){5,7}\)?$/u;
+/** Letters that say "this is a UK number" or "number" rather than open one. */
+const LABEL_LETTERS = new Set(["GB", "UK", "NO", "NR"]);
+
 /** Written against a number without being part of it: "GB00445790". */
 const GLUED_LABEL_RE = /^(?:GB|UK|CRN|COH|NUMBER)$/i;
 const OWN_CODES = ["GB", "UK"];
@@ -72,13 +77,20 @@ export function readUkCompanyNumber(value: string): NumberReading {
   const normalised = normaliseSeparators(value);
   const long = readingOfLongText(normalised, 6);
   if (long) return long;
-  // "S.C. 123456", and "R 0000553" for R0000553.
-  const text = withoutClosingMark(normalised).replace(/^([A-Z])\.([A-Z])\.(?= ?\d)/i, "$1$2").replace(/^r (?=0\d{6}$)|(?<![\p{L}\d])R (?=0\d{6}(?!\d))/u, "R");
+  // "S.C. 123456" and "S C 123456", and "R 0000553" for R0000553.
+  const text = withoutClosingMark(normalised).replace(/^([A-Z])[. ]{1,2}([A-Z])\.?(?= ?\d)/i, "$1$2").replace(/^r (?=0\d{6}$)|(?<![\p{L}\d])R (?=0\d{6}(?!\d))/u, "R");
 
   const whole = text.match(WHOLE_PREFIXED_RE);
   // "No. 445790" and "No 445790" say "number"; "NO445790" carries the prefix.
   const isTheWordNo = whole?.[1].toUpperCase() === "NO" && whole[2] !== "" && (whole[1] !== "NO" || /[.:#]/.test(whole[2]));
   if (whole && !isTheWordNo) return { kind: "number", value: `${whole[1]}${whole[3].replace(/[ .-]/g, "")}`.toUpperCase() };
+
+  // "ZZ 123456": no prefix the register has. The digits alone would be another company's number.
+  const opening = text.match(LETTERS_AND_NUMBER_RE)?.[1].toUpperCase();
+  // With eight digits the letters of a prefix are none: "SC 09999999". With six they are, and "SC (123456)" ends here.
+  const isPrefix = opening && (UK_NUMBER_PREFIXES as readonly string[]).includes(opening) && text.replace(/\D/g, "").length > 6;
+  const known = opening && (LABEL_LETTERS.has(opening) || isPrefix || otherLabel(opening, OWN_CODES));
+  if (opening && !known) return { kind: "not_ours", found: normalised };
 
   if (/^\d+(?:[\s.\-/]+\d+)*$/.test(text)) {
     const digits = text.replace(/\D/g, "");

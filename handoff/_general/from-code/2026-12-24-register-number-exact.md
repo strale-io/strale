@@ -46,6 +46,8 @@ The second is for digits that fit when the words around them do not. Both say to
 
 **Also changed:** `R 0000553` gives `R0000553`. `84787 1746` is no longer taken for a US postcode, which has a hyphen. A tab counts as a space. `EN` and `ENG` count as the UK in `uk-company-data`. "Example o/a 1234567 Ontario Inc." is read as a name wherever it stands in the text, when a legal form follows the province.
 
+**One or two letters and a number, UK:** when the whole value is one or two letters that are no known prefix or label, a separator and six to eight digits (`ZZ 123456`), it is refused instead of read as the digits alone. `S C 123456` is read as `SC123456`.
+
 **Left as refused:** `Plan B 00445790`, `T-Mobile 02382161` and `552081317RCS`. `No104547` is read as the prefixed number `NO104547`, as on main.
 
 **Tests:** 49 faults were planted in the readers. The tests catch all but one, which changes nothing a caller can see (the French tool cuts a SIRET to its SIREN anyway).
