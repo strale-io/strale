@@ -1,235 +1,401 @@
 import { readFileSync } from "node:fs";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { brotliDecompressSync } from "node:zlib";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import yaml from "js-yaml";
 import { getExecutor } from "./index.js";
 import "./us-product-recall-search.js";
-import { companyNames, holds, likePattern, spellings } from "./lib/cpsc-names.js";
+import { KINDS, searchCompany } from "./lib/cpsc-match.js";
+import { readCompany, titleCompanies } from "./lib/cpsc-names.js";
+import { getRegister, resetRegister, type Recall } from "./lib/cpsc-register.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
 
+const logWarn = vi.hoisted(() => vi.fn());
+vi.mock("../lib/log.js", async (original) => ({ ...(await original<typeof import("../lib/log.js")>()), logWarn }));
+
 type Row = Record<string, any>;
-const REGISTER: Row[] = JSON.parse(readFileSync(new URL("./__fixtures__/us-product-recall-search.live.json", import.meta.url), "utf8")).recalls;
-const FIELDS: Record<string, string> = { Manufacturer: "Manufacturers", Importer: "Importers", Distributor: "Distributors", Retailer: "Retailers" };
-
-/** The source's own matching: LIKE '%value%', case-insensitive, accent-sensitive, with its wildcards. */
-const RANGES: Record<string, string> = {
-  "[a-å]": "[aà-å]", "[c-ç]": "[cç]", "[e-ë]": "[eè-ë]", "[i-ï]": "[iì-ï]", "[n-ñ]": "[nñ]", "[o-öø]": "[oò-öø]",
-  "[s-š]": "[sš]", "[u-ü]": "[uù-ü]", "[y-ÿ]": "[yýÿ]", "[z-ž]": "[zž]",
-};
-const like = (value: string) => new RegExp(value.replace(/\[[^\]]+\]|%|[^\w[\]%]/g, (m) => (m === "%" ? "[^]*" : RANGES[m] ?? `\\${m}`)), "iu");
-
-function answer(url: string, register = REGISTER): Row[] {
-  let rows = register;
-  for (const [key, value] of new URL(url).searchParams) {
-    if (key === "RecallNumber") rows = rows.filter((r) => r.RecallNumber === value);
-    else if (key === "RecallDateStart") rows = rows.filter((r) => r.RecallDate >= value);
-    else if (key === "RecallDateEnd") rows = rows.filter((r) => r.RecallDate.slice(0, 10) <= value);
-    else if (key === "RecallTitle") rows = rows.filter((r) => like(value).test(r.Title));
-    else if (FIELDS[key]) rows = rows.filter((r) => r[FIELDS[key]].some((e: Row) => like(value).test(e.Name)));
-    else if (key !== "format") throw new Error(`unknown parameter ${key}`);
-  }
-  return rows;
-}
+/**
+ * The real register as the CPSC sent it on 2026-12-23, all 10,144 recalls, so
+ * that the counts below are the ones a buyer gets. Kept: number, dates, title
+ * and the four lists of names; recalls 10467 and 9806 also have the rest.
+ */
+const REGISTER: Row[] = JSON.parse(brotliDecompressSync(readFileSync(new URL("./__fixtures__/cpsc-register-2026-12-23.json.br", import.meta.url))).toString());
+const NOW = Date.parse("2026-12-24T08:00:00Z");
+const HOUR = 3_600_000;
 
 const calls: string[] = [];
-const stub = (reply: (url: string) => Response) =>
-  vi.stubGlobal("fetch", vi.fn(async (url: unknown) => { calls.push(String(url)); return reply(String(url)); }));
 const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
+const between = (url: string, rows: Row[]) => {
+  const { RecallDateStart: from = "", RecallDateEnd: to = "9999" } = Object.fromEntries(new URL(url).searchParams);
+  return rows.filter((r) => String(r.RecallDate).slice(0, 10) >= from && String(r.RecallDate).slice(0, 10) <= to);
+};
+type Reply = (url: string) => Response | Promise<Response>;
+const serve = (reply: Reply) => vi.stubGlobal("fetch", vi.fn(async (url: unknown) => { calls.push(String(url)); return reply(String(url)); }));
+const whole = (rows: Row[]): Reply => (url) => json(between(url, rows));
 const run = async (input: Row) => (await getExecutor("us-product-recall-search")!(input)).output as Row;
+/** Waits with the clock standing still, which vi.waitFor moves on. */
+const until = async (check: () => boolean | Promise<boolean>) => { while (!(await check())) await new Promise((r) => setImmediate(r)); };
 const ids = (out: Row) => out.recalls.map((r: Row) => r.recall_id);
 
-beforeEach(() => { calls.length = 0; stub((url) => json(answer(url))); });
-afterEach(() => vi.unstubAllGlobals());
+beforeEach(() => { calls.length = 0; logWarn.mockClear(); vi.useFakeTimers({ toFake: ["Date"], now: NOW }); });
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
-describe("company names", () => {
-  it.each([
-    // The name sent, and a recall that names the company.
-    ["IKEA North America Services, LLC", 10371],
-    ["IKEA of Sweden AB", 7779],
-    ["Peloton Interactive, Inc.", 10467],
-    ["Black and Decker (U.S.) Inc.", 1719],
-    ["Stanley Black and Decker, Inc.", 10035],
-    ["LG Electronics USA, Inc.", 10152],
-    ["Nestle USA, Inc.", 9899],
-    ["Nestlé Waters North America Inc.", 6504],
-    ["JCPenney", 9074],
-    ["J.C. Penney Company, Inc.", 9074],
-    ["JC Penney", 9074],
-    ["Walmart Inc.", 11009],
-    ["Walmart Inc.", 2422],
-    ["Wal-Mart Stores, Inc.", 11009],
-    ["Kohl’s, Inc.", 10256],
-    ["Kohls", 10256],
-    ["Cervelo USA Inc.", 9393],
-    ["Lands’ End, Inc.", 6352],
-    ["LL Bean", 6550],
-    ["L. L. Bean Inc", 6550],
-    ["Graco Children's Products Inc.", 1867],
-    ["Shark Ninja Operating LLC", 10257],
-    ["Johnson and Johnson", 4880],
-    ["Polaris Industries Inc.", 10455],
-  ])("[success] %s finds recall %i", async (manufacturer, id) => {
-    expect(ids(await run({ manufacturer }))).toContain(id);
+describe("searching the real register", () => {
+  let recalls: Recall[];
+  beforeAll(async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: NOW });
+    resetRegister();
+    serve(whole(REGISTER));
+    recalls = (await getRegister()).recalls;
+  }, 60_000);
+  // Every search below is answered from the copy read once above.
+  beforeEach(() => serve(() => { throw new Error("no search may ask the source"); }));
+  afterAll(() => resetRegister());
+
+  const counts = (name: string) => {
+    const matches = [...searchCompany(name, recalls)!.matches.values()];
+    return KINDS.map((kind) => matches.filter((m) => m.match === kind).length);
+  };
+
+  it("finds, for every company as listed, the recall that lists it", () => {
+    const missed: string[] = [], seen = new Set<string>();
+    for (const recall of recalls) {
+      for (const { name } of recall.parties) {
+        if (seen.has(name)) continue;
+        seen.add(name);
+        if (searchCompany(name, [recall])?.matches.get(recall)?.match !== "company") missed.push(name);
+      }
+    }
+    expect(seen.size).toBe(10_298);
+    // Only a legal form, so it is refused as a name.
+    expect(missed).toEqual(["Limited"]);
+  }, 60_000);
+
+  // [name, company, similar_name, title_only, sales_information]
+  it.each<[string, number, number, number, number]>([
+    // Capitals, "and" for "&", apostrophes and hyphens left out.
+    ["PROCTER AND GAMBLE COMPANY", 5, 0, 0, 0],
+    ["JOHNSON AND JOHNSON", 3, 0, 0, 0],
+    ["MELISSA AND DOUG, LLC", 1, 0, 0, 0],
+    ["H and M", 12, 0, 1, 1],
+    ["H&M", 12, 0, 1, 1],
+    ["J and H International", 1, 0, 0, 0],
+    ["Sams Club", 12, 1, 1, 65],
+    ["BJs", 1, 10, 1, 27],
+    ["Twos Company", 1, 0, 0, 0],
+    ["JCPENNEY", 56, 1, 1, 43],
+    ["J.C. Penney Company, Inc.", 56, 1, 1, 43],
+    ["TJMAXX", 10, 0, 4, 53],
+    ["T.J. Maxx", 10, 0, 4, 53],
+    ["EZGO", 6, 1, 2, 4],
+    ["E-Z-GO", 6, 1, 2, 4],
+    ["FISHERPRICE", 57, 0, 0, 0],
+    ["Fisher-Price, Inc.", 57, 0, 0, 0],
+    ["A&S", 1, 0, 0, 0],
+    // Legal forms before the name or inside it, and group words after it.
+    ["AB Electrolux", 7, 13, 0, 0],
+    ["Koninklijke Philips N.V.", 5, 12, 1, 0],
+    ["ANDREAS STIHL AG & Co. KG", 1, 22, 0, 0],
+    ["Kawasaki Motors Corp., U.S.A.", 43, 17, 1, 0],
+    ["General Electric USA", 0, 23, 3, 0],
+    ["American Standard Holdings", 0, 5, 3, 3],
+    ["IKEA North America Services, LLC", 20, 39, 0, 0],
+    ["LG Electronics USA, Inc.", 3, 38, 0, 0],
+    ["Husqvarna Group", 0, 24, 5, 7],
+    ["Polaris Industries Inc.", 120, 12, 3, 3],
+    // Both sides of a dba, addresses, "a Delaware corporation", brackets.
+    ["Shanxi Yugao E-Commerce Co., Ltd., dba BAYUE-AC, of China", 1, 0, 0, 0],
+    ["Yitahome", 1, 0, 0, 0],
+    ["Yita LLC dba Yitahome", 1, 0, 0, 0],
+    ["Peloton Interactive, Inc., a Delaware corporation", 5, 0, 0, 0],
+    ["Peloton Interactive, Inc., 441 Ninth Avenue, New York, NY 10001", 5, 0, 0, 0],
+    ["Recreational Equipment Inc. (REI)", 13, 0, 0, 70],
+    ["Black and Decker (U.S.) Inc.", 35, 2, 11, 3],
+    // Names that are also a word: what is not the company is counted apart.
+    ["Carrier Corporation", 11, 4, 58, 4],
+    ["Block, Inc.", 0, 0, 21, 3],
+    ["Ring", 1, 0, 34, 0],
+    ["Black", 0, 60, 20, 8],
+    ["Best", 1, 24, 2, 128],
+    ["REI", 12, 0, 0, 71],
+    ["Tractor Supply", 6, 0, 0, 22],
+    ["York International", 3, 2, 1, 0],
+    ["Walmart Inc.", 104, 23, 31, 563],
+    // A town is not a company. Lakewood is one, too: Lakewood Engineering, fans and heaters.
+    ["Medina", 0, 0, 0, 1],
+    ["Lakewood", 4, 1, 0, 1],
+    ["Freeport Company", 0, 0, 0, 2],
+    // Part of a word is not the name, and a shorter name only counts where the register shows it is one.
+    ["Hasbro, Inc.", 13, 1, 0, 0],
+    ["General Motors LLC", 0, 0, 0, 0],
+    ["National Products Inc.", 0, 1, 0, 0],
+    ["Universal Industries", 0, 2, 0, 0],
+    ["Qwzx Nonesuch Ltd", 0, 0, 0, 0],
+  ])("[success] %s: %i as the company, %i similar, %i title, %i sales", (name, ...expected) => {
+    expect(counts(name)).toEqual(expected);
   });
 
-  it("[success] looks beyond the manufacturer field, which half of the recalls leave empty", async () => {
-    const out = await run({ manufacturer: "Peloton Interactive, Inc." });
-    expect(calls.map((u) => [...new URL(u).searchParams.keys()][1])).toEqual(["RecallTitle", "Manufacturer", "Importer", "Distributor", "Retailer"]);
-    expect(out).toMatchObject({ result_count: 2, total_matches: 2, truncated: false });
-    expect(out.query.company_searched).toEqual(["Peloton Interactive", "Peloton"]);
-    expect(out.recalls[0]).toMatchObject({
-      recall_id: 10467, manufacturers: [], importers: ["Peloton Interactive Inc., of New York"],
-      company_match: { name: "Peloton Interactive", named_in: ["title", "importer", "sales_information"], as_listed: "Peloton Interactive Inc." },
-    });
+  it("lists the company's own recalls first and never mixes in baby carriers", async () => {
+    const out = await run({ manufacturer: "Carrier Corporation" });
+    expect(out).toMatchObject({ result_count: 25, total_matches: 77, truncated: true, matches_by_kind: { company: 11, similar_name: 4, title_only: 58, sales_information: 4 } });
+    expect(out.recalls.slice(0, 11).every((r: Row) => /\bCarrier\b/.test(r.company_match.as_listed ?? r.title) && !/bab|infant|child/i.test(r.title))).toBe(true);
+    expect(out.recalls.map((r: Row) => r.company_match.match)).toEqual([...Array(11).fill("company"), ...Array(4).fill("similar_name"), ...Array(10).fill("title_only")]);
+    const dates = out.recalls.slice(0, 11).map((r: Row) => r.recall_date);
+    expect(dates).toEqual([...dates].sort().reverse());
+    expect(out.notes.join("\n")).toMatch(/^11 recalls name a company with exactly a name you sent.*\n4 recalls name a company with a longer or shorter name.*\n58 recalls have the name only as words in the title.*\n4 recalls have the name only in the text on where the product was sold/);
   });
 
-  it("[success] reads a company that is only listed among the sellers, as in recalls from late 2026", async () => {
-    const out = await run({ manufacturer: "Vuly Play Group" });
-    expect(out.recalls).toHaveLength(1);
-    expect(out.recalls[0].company_match).toEqual({ name: "Vuly Play Group", named_in: ["title", "seller", "sales_information"], as_listed: "Vuly Play Group, dba American Play LLC" });
+  it("puts the nearer of two similar names first", async () => {
+    const out = await run({ manufacturer: "LG Electronics USA, Inc." });
+    const names = out.recalls.filter((r: Row) => r.company_match.match === "similar_name").map((r: Row) => r.company_match.name);
+    expect([...new Set(names)]).toEqual(["LG Electronics", "LG"]);
+    expect(names.lastIndexOf("LG Electronics")).toBeLessThan(names.indexOf("LG"));
   });
 
-  it("lists recalls that only name the company as a shop last, and says so", async () => {
-    const out = await run({ manufacturer: "Kohl's, Inc." });
-    expect(ids(out)).toEqual([10256, 11060, 10805]);
-    expect(out.recalls[1].company_match).toEqual({ name: "Kohl's", named_in: ["sales_information"], as_listed: null });
-    expect(out.notes.join(" ")).toContain("2 of the 3 name the company only in the sales information");
+  it("reads a company in the title, as a shop in the title, and among the sellers", async () => {
+    const match = async (manufacturer: string, id: number) =>
+      searchCompany(manufacturer, recalls)!.matches.get(recalls.find((r) => r.id === id)!);
+    const vuly = (await run({ manufacturer: "Vuly Play Group" })).recalls;
+    expect(vuly).toHaveLength(1);
+    expect(vuly[0].company_match).toEqual({ match: "company", name: "Vuly Play Group", named_in: ["seller"], as_listed: expect.stringContaining("Vuly Play Group, dba American Play LLC") });
+    expect(await match("Land of Nod", 837)).toMatchObject({ match: "company", named_in: expect.arrayContaining(["manufacturer", "title_as_seller"]) });
   });
 
-  it("marks recalls that hold only the shorter name", async () => {
-    const out = await run({ manufacturer: "Polaris Industries Inc." });
-    expect(out.recalls.find((r: Row) => r.recall_id === 11085).company_match.name).toBe("Polaris");
-    expect(out.recalls.find((r: Row) => r.recall_id === 10455).company_match.name).toBe("Polaris Industries");
-    expect(out.notes.join(" ")).toContain('hold only the shorter name "Polaris", which another company can also use');
+  it("applies the company, the title phrase and the dates together", async () => {
+    const company = await run({ manufacturer: "IKEA" });
+    const both = await run({ manufacturer: "IKEA", query: "power bank" });
+    expect(company.total_matches).toBe(59);
+    expect(ids(both)).toEqual([10034]);
+    expect((await run({ query: "power bank" })).total_matches).toBeGreaterThan(5);
+    expect((await run({ manufacturer: "Qwzx Nonesuch", query: "power bank" })).total_matches).toBe(0);
+    const year = await run({ manufacturer: "IKEA", date_from: "2025-01-01", date_to: "2025-12-31" });
+    expect(year.total_matches).toBeGreaterThan(0);
+    expect(year.recalls.every((r: Row) => r.recall_date.startsWith("2025"))).toBe(true);
+    // The last day counts.
+    const [day] = year.recalls[0].recall_date.split("T");
+    expect((await run({ manufacturer: "IKEA", date_from: day, date_to: day })).total_matches).toBeGreaterThan(0);
   });
 
-  it("does not take part of a word or a town for the company", async () => {
-    expect(ids(await run({ manufacturer: "IKEA" }))).not.toContain(11047); // Kikea Store
-    expect((await run({ manufacturer: "Hasbro, Inc." })).total_matches).toBe(0); // Hasbrouck Heights, N.J.
-    expect(ids(await run({ manufacturer: "Freeport Company" }))).toEqual([]); // of Freeport, Maine
+  it("[success] a title phrase ignores accents, apostrophes and '&' or 'and', and still finds part of a word", async () => {
+    expect((await run({ query: "cervelo" })).total_matches).toBe(REGISTER.filter((r) => /cerv[eé]lo/i.test(r.Title)).length);
+    expect(ids(await run({ query: "cervelo" }))).toEqual(expect.arrayContaining([9393, 1615]));
+    expect(ids(await run({ query: "lands’ end" }))).toContain(6352);
+    expect(ids(await run({ query: "Stanley Black and Decker" }))).toContain(10035);
+    expect(ids(await run({ query: "Black & Decker" }))).toEqual(ids(await run({ query: "black and decker" })));
+    const whole = await run({ task: "hoverboard" }), part = await run({ query: "overboar" });
+    expect(whole.total_matches).toBe(REGISTER.filter((r) => /hoverboard/i.test(r.Title)).length);
+    expect(part.total_matches).toBeGreaterThanOrEqual(whole.total_matches);
+    expect(whole).not.toHaveProperty("matches_by_kind");
+    expect(whole.recalls[0]).not.toHaveProperty("company_match");
   });
 
-  it.each([
-    ["IKEA of Sweden AB", ["IKEA of Sweden", "IKEA"]],
-    ["Yamaha Motor Corporation, U.S.A.", ["Yamaha Motor", "Yamaha"]],
-    ["S.C. Johnson and Son, Inc.", ["S.C. Johnson and Son", "S.C. Johnson"]],
-    ["Miele & Cie. KG", ["Miele"]],
-    ["Beko A.Ş.", ["Beko"]],
-    ["Pirelli S.p.A.", ["Pirelli"]],
-    ["Ocean Spa", ["Ocean Spa"]],
-    ['Toys "R" Us, Inc.', ["Toys R Us"]],
-    ["Toys R Us", ["Toys R Us"]],
-    ["The Limited, Inc.", ["Limited"]],
-    // The shorter name would only be an everyday word.
-    ["General Motors LLC", ["General Motors"]],
-    ["American Standard Brands", ["American Standard Brands"]],
-    ["Outdoor Products", ["Outdoor Products"]],
-    ["Bank of America", ["Bank of America"]],
-    ["Shanxi Yugao E-Commerce Co., Ltd., dba BAYUE-AC, of China", ["BAYUE-AC"]],
-    ["Acme Tools Co. Ltd. of Shenzhen, China", ["Acme Tools", "Acme"]],
-  ])("reads %s as %j", (raw, names) => expect(companyNames(raw)).toEqual(names));
-
-  it("fetches with a pattern that is never narrower than the comparison", () => {
-    const texts = REGISTER.flatMap((r) => [r.Title, ...Object.values(FIELDS).flatMap((f) => r[f].map((e: Row) => e.Name))]);
-    for (const name of ["IKEA", "Black & Decker", "Nestle", "Nestlé", "JCPenney", "JC Penney", "J.C. Penney", "Walmart", "Wal-Mart", "Kohls", "Kohl's", "Cervelo", "Lands End", "SharkNinja", "Shark Ninja", "L.L. Bean", "LL Bean", "LG", "3T", "Polaris"]) {
-      const held = texts.filter((t) => holds(t, spellings(name)));
-      expect(held.length, name).toBeGreaterThan(0);
-      for (const text of held) expect(text, name).toMatch(like(likePattern(name)));
+  it("finds everything the source's own title search finds", async () => {
+    for (const query of ["recall", "crib", "bike", "e-bike", "Bed Frames", "(Recall Alert)", "50%"]) {
+      expect((await run({ query })).total_matches, query).toBeGreaterThanOrEqual(REGISTER.filter((r) => r.Title.toLowerCase().includes(query.toLowerCase())).length);
     }
   });
 
-  it.each([["3M", "3m"], ["HP", "hp"], ["AT&T", "[a-å]t%&%t"], ["H & M", "h%&%m"], ["E-Z-GO", "[e-ë][^a-z0-9][z-ž][^a-z0-9]g[o-öø]"], ["K2", "k2"]])(
-    "keeps the letters of the short name %s together", (name, pattern) => expect(likePattern(name)).toBe(pattern));
-
-  it("never passes the caller's own wildcards on", () => {
-    expect(likePattern("100% _x_ [a-z]")).not.toMatch(/_|\[a-z\]/);
-    expect(likePattern("%ikea%")).toBe(likePattern("ikea"));
-  });
-});
-
-describe("empty answers", () => {
-  it("[not-found] says what was searched, and never that there are no recalls", async () => {
+  it("[not-found] says what was searched and in which copy, and never that there are no recalls", async () => {
     const out = await run({ manufacturer: "Qwzx Nonesuch Ltd" });
-    expect(out).toMatchObject({ result_count: 0, total_matches: 0, recalls: [] });
+    expect(out).toMatchObject({ result_count: 0, total_matches: 0, truncated: false, recalls: [] });
     expect(out.notes[0]).toBe('No CPSC recall was found under "Qwzx Nonesuch". This does not show that there are none: a recall can be filed under another name or wording.');
+    expect(out.notes.at(-1)).toBe("Searched in a copy of the register read from the CPSC at 2026-12-24T08:00:00.000Z. A recall published after that is not in it.");
+    expect(out.register).toEqual({ read_at: "2026-12-24T08:00:00.000Z", recalls: 10_144, newest_entry: "2026-12-23" });
     expect(JSON.stringify(out)).not.toMatch(/no recalls? (?:exist|for this)|\bsafe\b/i);
   });
 
-  it("[not-found] a company sent as 'query' is told which field to use", async () => {
+  it("[not-found] tells a caller who sent a company as 'query' which field to use", async () => {
     const out = await run({ query: "IKEA of Sweden AB" });
     expect(out.total_matches).toBe(0);
     expect(out.notes.join(" ")).toContain("To search for a company, use 'manufacturer'");
   });
 
-  it("[upstream-failure] an empty answer is not believed when a known recall does not come back", async () => {
-    stub(() => json([]));
-    await expect(run({ manufacturer: "IKEA" })).rejects.toThrow("Upstream unavailable");
-    await expect(run({ query: "hoverboard" })).rejects.toThrow("Upstream unavailable");
+  it("the manifest example is what the tool returns", async () => {
+    const manifest = yaml.load(readFileSync(new URL("../../../../manifests/us-product-recall-search.yaml", import.meta.url), "utf8")) as Row;
+    const example = manifest.output_schema.example;
+    const out = await run({ manufacturer: example.query.manufacturer, date_from: example.query.date_from });
+    const [listed] = out.recalls;
+    // The example shortens the long description.
+    expect(listed.description.startsWith(example.recalls[0].description.replace(/\.$/, ""))).toBe(true);
+    expect({ ...out, recalls: [{ ...listed, description: example.recalls[0].description }] }).toEqual(example);
   });
 });
 
-describe("title search", () => {
-  it("[success] ignores accents, apostrophes and '&' or 'and', and still finds part of a word", async () => {
-    expect(ids(await run({ query: "cervelo" }))).toEqual([9393, 1615]);
-    expect(ids(await run({ query: "lands’ end" }))).toEqual([6352]);
-    expect(ids(await run({ query: "Stanley Black and Decker" }))).toEqual([10035]);
-    expect(ids(await run({ task: "hoverboard" }))).toEqual([9806]);
-    expect(ids(await run({ query: "overboar" }))).toEqual([9806]);
-  });
-
-  it("combines a title phrase with a company in one request", async () => {
-    expect(ids(await run({ query: "power bank", manufacturer: "IKEA of Sweden AB" }))).toEqual([10034]);
-    expect(calls).toHaveLength(1);
-  });
-
-  it("gives the full count when it lists only 25, newest first", async () => {
-    const many = Array.from({ length: 30 }, (_, i) => ({ ...REGISTER[0], RecallID: i + 1, RecallDate: `2026-01-${String(i + 1).padStart(2, "0")}T00:00:00`, Title: `Test ${i}` }));
-    stub((url) => json(answer(url, many)));
-    const out = await run({ query: "test" });
-    expect(out).toMatchObject({ result_count: 25, total_matches: 30, truncated: true });
-    expect(ids(out).slice(0, 2)).toEqual([30, 29]);
-    expect(out.notes.join(" ")).toContain("Showing 25 of 30");
-  });
-});
-
-describe("failures are not charged as answers", () => {
-  // What the source really sends for its own errors, recorded 2026-12-23.
-  const ERROR_RECORD = [{ RecallID: 0, RecallNumber: null, RecallDate: null, Title: "Error retrieving Recalls: An error occurred while reading from the store provider's data reader.", Products: [], Manufacturers: [] }];
+describe("reading a name", () => {
   it.each([
-    ["its error record", () => json(ERROR_RECORD)],
-    ["an object instead of a list", () => json({ message: "busy" })],
-    ["a web page", () => new Response("<html>")],
-    ["HTTP 503", () => new Response("", { status: 503 })],
-    ["one failed field out of five", (url: string) => (url.includes("Importer=") ? new Response("", { status: 500 }) : json(answer(url)))],
-  ])("[upstream-failure] %s", async (_label, reply) => {
-    stub(reply as (url: string) => Response);
-    const error = await run({ manufacturer: "IKEA" }).catch((e) => e);
+    ["IKEA of Sweden AB", ["IKEA of Sweden"], ["IKEA"]],
+    ["Yamaha Motor Corporation, U.S.A.", ["Yamaha Motor Corporation, U.S.A."], ["Yamaha Motor Corporation", "Yamaha Motor", "Yamaha"]],
+    ["Miele & Cie. KG", ["Miele"], []],
+    ["Beko A.Ş.", ["Beko"], []],
+    ["Pirelli S.p.A.", ["Pirelli"], []],
+    ["Ocean Spa", ["Ocean Spa"], ["Ocean"]],
+    ["PIRELLI SPA", ["PIRELLI SPA"], ["PIRELLI"]],
+    ["The Step2 Company, LLC", ["Step2"], []],
+    ["Airwell of France; Danby of Ontario, Canada", ["Airwell of France", "Danby"], ["Airwell"]],
+  ])("reads %s as %j or %j", (raw, full, shorter) => {
+    const read = readCompany(raw);
+    const written = (keys: string[]) => keys.map((k) => read.shown.get(k));
+    expect({ full: written(read.full), shorter: written(read.shorter) }).toEqual({ full, shorter });
+  });
+
+  it.each([
+    ["IKEA Recalls MALM Dressers Due to Tip-Over Hazard", ["IKEA"], []],
+    ["CPSC, York International Announce Recall of Gas Furnaces", ["York International"], []],
+    ["Fans Recalled by Vornado Due to Fire Hazard; Sold Exclusively at Costco", ["Vornado"], ["Costco"]],
+  ])("reads the companies in the title %s", (title, by, soldBy) => expect(titleCompanies(title)).toEqual({ by, soldBy }));
+});
+
+/** A register of the least size that is accepted, with nothing in it but what is asked of one. */
+const PART_DAYS = ["1990-01-01", "2005-01-01", "2012-01-01", "2020-01-01"];
+const small = (n = 10_000): Row[] => Array.from({ length: n }, (_, i) => ({
+  RecallID: i + 1, RecallNumber: String(i), RecallDate: `${PART_DAYS[i % 4]}T00:00:00`, LastPublishDate: "2026-12-20T00:00:00",
+  Title: `Acme Recalls Item ${i}`, Manufacturers: [{ Name: "Acme Inc., of Ohio" }], Retailers: [{ Name: "Stores nationwide from May 2020 through June 2020 for about $10." }],
+}));
+
+describe("the copy of the register", () => {
+  const SMALL = small();
+  const at = (ms: number) => vi.setSystemTime(NOW + ms);
+  beforeEach(() => { resetRegister(); serve(whole(SMALL)); });
+  afterEach(() => resetRegister());
+
+  it("asks for date ranges that leave no day out, under our own name", async () => {
+    await run({ manufacturer: "Acme" });
+    const ranges = calls.map((u) => { const p = new URL(u).searchParams; expect(u).toMatch(/^https:\/\/www\.saferproducts\.gov\/RestWebServices\/Recall\?/); expect(p.get("format")).toBe("json"); return [p.get("RecallDateStart")!, p.get("RecallDateEnd")]; });
+    expect(ranges).toHaveLength(4);
+    expect(ranges.at(-1)![1]).toBeNull();
+    for (let i = 1; i < ranges.length; i++) expect(Date.parse(ranges[i][0]) - Date.parse(ranges[i - 1][1]!)).toBe(24 * HOUR);
+    const init = vi.mocked(fetch).mock.calls[0][1] as RequestInit;
+    expect(JSON.stringify(init.headers)).toMatch(/strale/i);
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("is read once for calls that arrive together, and not again for 12 hours", async () => {
+    const [a, b] = await Promise.all([run({ manufacturer: "Acme" }), run({ query: "item 7" })]);
+    expect(a.total_matches).toBe(10_000);
+    expect(b.total_matches).toBeGreaterThan(0);
+    at(11.9 * HOUR);
+    await run({ query: "recall" });
+    expect(calls).toHaveLength(4);
+  });
+
+  it("[upstream-failure] lets a caller go after 11 seconds, uncharged, and reads on for the next", async () => {
+    vi.useRealTimers();
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"], now: NOW });
+    let open!: () => void;
+    const gate = new Promise<void>((r) => { open = r; });
+    serve(async (url) => { await gate; return whole(SMALL)(url); });
+    const waiting = run({ manufacturer: "Acme" }).catch((e) => e);
+    await vi.advanceTimersByTimeAsync(10_900);
+    expect(await Promise.race([waiting, Promise.resolve("still waiting")])).toBe("still waiting");
+    await vi.advanceTimersByTimeAsync(200);
+    const error = await waiting;
+    expect(error.message).toContain("send the call again in a minute");
+    expect(error.retryable).toBe(false);
+    expect(outcomeFromError(error).fault).toBe("provider");
+    open();
+    expect((await run({ manufacturer: "Acme" })).total_matches).toBe(10_000);
+    expect(calls).toHaveLength(4);
+  });
+
+  it("is refreshed after 12 hours without making the caller wait", async () => {
+    await run({ query: "item" });
+    const longer = small(10_001);
+    serve(whole(longer));
+    at(12.1 * HOUR);
+    expect((await run({ query: "item" })).register).toMatchObject({ recalls: 10_000, read_at: "2026-12-24T08:00:00.000Z" });
+    await until(async () => (await run({ query: "item" })).register.recalls === 10_001);
+    expect((await run({ query: "item" })).register.read_at).toBe("2026-12-24T20:06:00.000Z");
+    expect(calls).toHaveLength(8);
+  });
+
+  it("[upstream-failure] stays in use when a refresh fails, which is logged, and is refused after 48 hours", async () => {
+    await run({ query: "item" });
+    serve(() => new Response("", { status: 503 }));
+    at(13 * HOUR);
+    expect((await run({ query: "item" })).total_matches).toBe(10_000);
+    await until(() => logWarn.mock.calls.length === 1);
+    expect(logWarn.mock.calls[0]).toEqual(["cpsc-register-refresh-failed", expect.any(String), { err: expect.stringContaining("HTTP 503"), read_at: "2026-12-24T08:00:00.000Z" }]);
+    // Not again with every call, but after ten minutes.
+    at(13 * HOUR + 5 * 60_000);
+    await run({ query: "item" });
+    expect(calls).toHaveLength(8);
+    at(13 * HOUR + 11 * 60_000);
+    await run({ query: "item" });
+    expect(calls).toHaveLength(12);
+    await until(() => logWarn.mock.calls.length === 2);
+    at(47.9 * HOUR);
+    expect((await run({ query: "item" })).register.read_at).toBe("2026-12-24T08:00:00.000Z");
+    await until(() => logWarn.mock.calls.length === 3);
+    at(48.1 * HOUR);
+    await expect(run({ query: "item" })).rejects.toThrow("HTTP 503");
+  });
+
+  it("[upstream-failure] is not replaced by one that lost recalls", async () => {
+    serve(whole(small(10_100)));
+    await run({ query: "item" });
+    serve(whole(small(10_040)));
+    at(13 * HOUR);
+    await run({ query: "item" });
+    await until(() => logWarn.mock.calls.length === 1);
+    expect((await run({ query: "item" })).register.recalls).toBe(10_100);
+  });
+
+  it("[upstream-failure] is asked for again by the next call after a failure", async () => {
+    serve(() => new Response("", { status: 503 }));
+    await expect(run({ query: "item" })).rejects.toThrow("HTTP 503");
+    serve(whole(SMALL));
+    expect((await run({ query: "item" })).total_matches).toBe(10_000);
+  });
+
+  // What the source really sends for its own errors, recorded 2026-12-23.
+  const ERROR_RECORD = { RecallID: 0, RecallNumber: null, RecallDate: null, Title: "Error retrieving Recalls: An error occurred while reading from the store provider's data reader.", Products: [], Manufacturers: [] };
+  const last = (reply: (url: string) => Response): Reply => (url) => (url.includes("RecallDateEnd") ? whole(SMALL)(url) : reply(url));
+  const each = (change: (r: Row) => Row): Reply => whole(SMALL.map(change));
+  it.each<[string, Reply]>([
+    ["its error record alone", last(() => json([ERROR_RECORD]))],
+    ["its error record among good ones", last((url) => json([...between(url, SMALL), ERROR_RECORD]))],
+    ["a record without a title", last((url) => json([...between(url, SMALL), { RecallID: 99_999 }]))],
+    ["an object instead of a list", last(() => json({ message: "busy" }))],
+    ["a web page", last(() => new Response("<html>"))],
+    ["HTTP 503 for one part of four", last(() => new Response("", { status: 503 }))],
+    ["an empty part", last(() => json([]))],
+    ["the same recalls twice", (url) => json([...between(url, SMALL), ...between(url, SMALL)])],
+    ["a register that stopped months ago", each((r) => ({ ...r, LastPublishDate: "2026-11-01T00:00:00" }))],
+    ["no publication dates", each(({ LastPublishDate: _, ...r }) => r)],
+    ["the companies under another name", each(({ Manufacturers, ...r }) => ({ ...r, Makers: Manufacturers }))],
+    ["the shops under another name", each(({ Retailers, ...r }) => ({ ...r, Shops: Retailers }))],
+    ["titles without a company", each((r) => ({ ...r, Title: "Item" }))],
+    ["recalls without a date", (url) => json(between(url, SMALL).map((r) => ({ ...r, RecallDate: null })))],
+    ["a lost connection", () => { throw new TypeError("fetch failed"); }],
+    ["no answer in time", () => { throw new DOMException("The operation was aborted due to timeout", "TimeoutError"); }],
+  ])("[upstream-failure] %s is never searched", async (_label, reply) => {
+    serve(reply);
+    const error = await run({ manufacturer: "Acme" }).catch((e) => e);
     expect(error.message).toMatch(/^Upstream unavailable: CPSC/);
+    // Words that the platform reads as the caller's mistake.
+    expect(error.message).not.toMatch(/not found|invalid|missing|required/i);
     expect(outcomeFromError(error).fault).toBe("provider");
   });
+});
 
+describe("refusals", () => {
   it.each([
     [{}, "required"],
     [{ manufacturer: 12 }, "'manufacturer' must be a string"],
-    [{ manufacturer: "&" }, "with at least two Latin letters"],
-    [{ manufacturer: "株式会社" }, "with at least two Latin letters"],
-    [{ query: "x".repeat(151) }, "150 characters"],
+    [{ manufacturer: "&" }, "with at least two letters or digits"],
+    [{ manufacturer: "株式会社" }, "in Latin letters"],
+    [{ manufacturer: "Acme 株式会社" }, "in Latin letters"],
+    [{ manufacturer: "Inc." }, "'manufacturer' must be a company name"],
+    [{ manufacturer: "LLC" }, "'manufacturer' must be a company name"],
+    [{ manufacturer: "The Company, Inc.", query: "crib" }, "'manufacturer' must be a company name"],
+    [{ query: "x".repeat(301) }, "300 characters"],
     [{ query: "tent", date_from: "2026-02-31" }, "ISO date"],
     [{ query: "tent", date_from: "2026-02-01", date_to: "2026-01-01" }, "must be on or before"],
-  ])("refuses %j before calling the source", async (input, message) => {
+  ])("refuses %j before the register is read", async (input, message) => {
+    resetRegister();
+    serve(whole([]));
     const error = await run(input).catch((e) => e);
     expect(error.message).toContain(message);
     expect(outcomeFromError(error).fault).toBe("caller");
     expect(calls).toEqual([]);
   });
-});
-
-it("the manifest example is what the tool returns", async () => {
-  const manifest = yaml.load(readFileSync(new URL("../../../../manifests/us-product-recall-search.yaml", import.meta.url), "utf8")) as Row;
-  const example = manifest.output_schema.example;
-  const out = await run({ manufacturer: example.query.manufacturer, date_from: example.query.date_from });
-  expect(Object.keys(out)).toEqual(Object.keys(example));
-  expect(example.query.company_searched).toEqual(out.query.company_searched);
-  expect(out).toMatchObject({ result_count: example.result_count, total_matches: example.total_matches, notes: example.notes });
-  expect(Object.keys(out.recalls[0])).toEqual(Object.keys(example.recalls[0]));
-  expect(example.recalls[0].company_match).toEqual(out.recalls.find((r: Row) => r.recall_id === example.recalls[0].recall_id).company_match);
 });

@@ -30,7 +30,7 @@ const DESCRIPTIVE = new Set([
   "stores", "store", "retail", "tools", "tool", "brands", "brand", "motor", "motors", "manufacturing", "mfg", "enterprises", "enterprise",
   "worldwide", "global", "technologies", "technology", "systems", "solutions", "trading", "imports", "distribution", "distributors",
   "sales", "marketing", "consumer", "household", "sporting", "goods", "club", "sports", "furniture", "childrens", "son", "sons", "brothers", "bros",
-  "partners", "associates", "ventures", "equipment", "supply", "commerce", "ecommerce", "division", "of", "for",
+  "partners", "associates", "spa", "ventures", "equipment", "supply", "commerce", "ecommerce", "division", "of", "for",
   "usa", "us", "america", "canada", "uk", "europe", "sweden", "germany", "deutschland", "france", "italia", "italy", "japan", "china", "australia", "mexico", "asia",
   "north", "south", "east", "west", "latin",
 ]);
@@ -56,8 +56,8 @@ export const foreignLetters = (text: string): string =>
   (text.normalize("NFKD").toLowerCase().replace(/[øæœßłđðþı]/g, "").match(/[\p{L}\p{N}]/gu) ?? []).filter((c) => !/[a-z0-9]/.test(c)).join("");
 
 const bare = (word: string) => words(word).join("");
-/** "A/S" is one, "A&S" is a name. */
-const isLegal = (word: string) => !word.includes("&") && LEGAL.has(bare(word));
+/** "A/S" is one, "A&S" is a name. "S.p.A." is one, "Ocean Spa" sells hot tubs. */
+const isLegal = (word: string) => !word.includes("&") && LEGAL.has(bare(word)) && (bare(word) !== "spa" || /^(?:[Ss]\.[Pp]\.[Aa]\.?|SpA),?$/.test(word));
 const isJoiner = (word: string) => bare(word) === "";
 const last = <T>(list: T[]): T => list[list.length - 1];
 
@@ -111,7 +111,7 @@ export function readCompany(raw: string): CompanyName & { shown: Map<string, str
     while (list.length > 1 && (LEADING.has(bare(list[0])) || isJoiner(list[0])) && list.slice(1).some((w) => !isLegal(w) && !isJoiner(w))) list = list.slice(1);
     const inside = list.findIndex((w, i) => i > 0 && isLegal(w) && !(list[i - 1] === "&" || isLegal(list[i - 1])));
     while (list.length > 1 && (isLegal(last(list)) || isJoiner(last(list)))) list = list.slice(0, -1);
-    if (list.every(isLegal)) continue;
+    if (list.every((w) => isLegal(w) || bare(w) === "the")) continue;
     add(full, list);
     for (let rest = list; rest.length > 1 && (DESCRIPTIVE.has(bare(last(rest))) || isLegal(last(rest)) || isJoiner(last(rest)));) {
       rest = rest.slice(0, -1);

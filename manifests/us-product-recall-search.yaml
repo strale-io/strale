@@ -42,6 +42,11 @@ output_schema:
       date_to: null
     result_count: 1
     total_matches: 1
+    matches_by_kind:
+      company: 1
+      similar_name: 0
+      title_only: 0
+      sales_information: 0
     truncated: false
     recalls:
       - recall_id: 10467
@@ -55,19 +60,26 @@ output_schema:
           - Peloton Interactive Inc., of New York
         distributors: []
         company_match:
+          match: company
           name: Peloton Interactive
           named_in:
-            - title
             - importer
+            - title
             - sales_information
-          as_listed: Peloton Interactive Inc.
+          as_listed: Peloton Interactive Inc., of New York
         products:
           - name: Peloton Original Series Bike+ Model PL02
             model: null
             units: About 833,000
         url: https://www.cpsc.gov/Recalls/2026/Peloton-Recalls-Original-Series-Bike-Exercise-Bikes-Due-to-Fall-and-Injury-Hazards
     notes:
+      - 1 recall names a company with exactly a name you sent, as maker, importer, distributor or seller. Two companies can share a name.
       - Recalls were searched for "Peloton Interactive" and "Peloton". Other brands, parent companies, subsidiaries and spellings are not included and need their own search.
+      - Searched in a copy of the register read from the CPSC at 2026-12-24T08:00:00.000Z. A recall published after that is not in it.
+    register:
+      read_at: "2026-12-24T08:00:00.000Z"
+      recalls: 10144
+      newest_entry: "2026-12-23"
   properties:
     query:
       type: object
@@ -77,20 +89,29 @@ output_schema:
       description: Number of recalls listed, at most 25
     total_matches:
       type: integer
-      description: Number of recalls found
+      description: Number of recalls found, of every kind. In a company search, read matches_by_kind for how many are the company's
+    matches_by_kind:
+      type: object
+      description: >-
+        Company search only. company: names a company with exactly this name. similar_name: names one with a longer or shorter
+        name, the same group or another company. title_only: the name is only words in the title. sales_information: only in the
+        text on where it was sold
     truncated:
       type: boolean
     recalls:
       type: array
-      description: Newest first. In a company search, company_match says which name was found and where. Recalls that name the company only in the sales information come last
+      description: Newest first. In a company search the kinds come in the order company, similar_name, title_only, sales_information, and company_match says which kind, which name and where
     notes:
       type: array
       items:
         type: string
+    register:
+      type: object
+      description: The copy of the register that was searched. When it was read from the CPSC, how many recalls it holds and the date of its newest entry
 data_source: U.S. Consumer Product Safety Commission (CPSC) Recalls API
 data_source_type: api
 transparency_tag: algorithmic
-freshness_category: live-fetch
+freshness_category: reference-data
 maintenance_class: free-stable-api
 # SA.2b: per-capability PII classification (F-A-003, F-A-009)
 processes_personal_data: false
@@ -135,6 +156,7 @@ output_field_reliability:
   total_matches: guaranteed
   truncated: guaranteed
   notes: guaranteed
+  register: guaranteed
 limitations:
   - title: US recalls only, keyword search is a title substring match
     text: >-
@@ -152,16 +174,28 @@ limitations:
     severity: info
   - title: A company search finds the names it says it searched
     text: >-
-      The name is searched without its legal form, and also in a shorter form where that is distinctive ("Polaris
-      Industries Inc." as "Polaris Industries" and "Polaris"). A shorter name can belong to another company. Recalls
-      filed only under another brand, parent company, subsidiary or spelling are not found. An empty answer does not
-      show that a company has no recalls.
+      Names are compared as whole words, without legal forms, addresses, capitals, accents and punctuation, and "&" as
+      "and". Descriptive words at the end ("Industries", "Holdings", "USA") are also dropped for a shorter name, but only
+      where a recall names a company by that shorter name ("Polaris Industries Inc." as "Polaris Industries" and
+      "Polaris"). Recalls of a company with exactly the name come first and are counted by themselves; longer or shorter
+      names, words in a title and sales texts follow, each counted apart. Two companies can share a name. Recalls filed
+      only under another brand, parent company, subsidiary or spelling are not found. An empty answer does not show that
+      a company has no recalls.
     category: accuracy
     severity: warning
-    workaround: Read query.company_searched and company_match, and search each brand and related company by name
+    workaround: Read query.company_searched, matches_by_kind and company_match, and search each brand and related company by name
+  - title: Searched in a copy of the register, at most 48 hours old
+    text: >-
+      The CPSC's register is read whole and refreshed after 12 hours in use. If the CPSC cannot be reached, the copy is
+      used until it is 48 hours old, and after that the call fails uncharged. register.read_at says when it was read; a
+      recall published later is not in the answer. The first call after a restart can fail uncharged while the register
+      is being read, and works a minute later.
+    category: freshness
+    severity: info
+    workaround: For a recall published today, look at cpsc.gov/Recalls
   - title: Results are capped at 25
     text: >-
-      At most 25 recalls are listed, newest first. total_matches gives the number found, and truncated says when
+      At most 25 recalls are listed. total_matches gives the number found, and truncated says when
       some are left out.
     category: coverage
     severity: info

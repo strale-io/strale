@@ -38,16 +38,19 @@ const EVERYDAY = new Set(["as", "at", "by", "in", "is", "it", "of", "on", "or", 
 
 /**
  * How far a shortened name can be trusted, by the register itself. `known`: a
- * recall names a company with just this name. `telling`: the titles that hold it
- * mostly hold it as a company, so it also counts as part of a longer name or in
- * a title. "Polaris" is telling; "Carrier" is known, but mostly a baby carrier.
+ * recall names a company with just this name, so it is compared with whole
+ * names. `telling`: the titles that hold it hold it as that company, or for one
+ * whose name starts with it ("Bosch Security Systems"), at least as often as
+ * for something else, so it also counts inside a longer name or a title.
+ * "Polaris" is telling; "Carrier" is known, but mostly a baby carrier.
  */
-function weigh(name: string, recalls: Recall[]): "telling" | "known" | null {
-  const inText = finder(name);
+type Weight = "telling" | "known";
+function weigh(name: string, recalls: Recall[]): Weight | null {
+  const inText = finder(name), starts = new RegExp(`(?:^|\\|)${inText.source}`);
   let asCompany = 0, asWords = 0;
   for (const r of recalls) {
     if ([...r.titleNames, ...r.titleSellers].some((c) => meets([name], c.full)) || r.parties.some((p) => meets([name], p.company.full))) asCompany++;
-    else if (inText.test(r.titleText)) asWords++;
+    else if (inText.test(r.titleText) && !r.parties.some((p) => starts.test(p.text))) asWords++;
   }
   return asCompany === 0 ? null : asWords <= asCompany ? "telling" : "known";
 }
@@ -62,7 +65,7 @@ function partOf(written: string, name: string): string | undefined {
 export function searchCompany(raw: string, recalls: Recall[]): Search | null {
   const { full, shorter, shown } = readCompany(raw);
   if (full.length === 0) return null;
-  const short = new Map<string, "telling" | "known">();
+  const short = new Map<string, Weight>();
   const weighed = (names: string[]) => names.forEach((n) => {
     const weight = weigh(n, recalls);
     if (weight) short.set(n, weight);
@@ -83,7 +86,7 @@ export function searchCompany(raw: string, recalls: Recall[]): Search | null {
   return { searched: [...new Set([...full, ...short.keys()].map((k) => shown.get(k)!))], matches };
 }
 
-function find(full: string[], short: Map<string, "telling" | "known">, recalls: Recall[], shown: Map<string, string>): Map<Recall, CompanyMatch> {
+function find(full: string[], short: Map<string, Weight>, recalls: Recall[], shown: Map<string, string>): Map<Recall, CompanyMatch> {
   const known = [...short.keys()];
   const telling = known.filter((n) => short.get(n) === "telling");
   const loose = [...full, ...telling].filter((n) => !EVERYDAY.has(n)).map((name) => ({ name, inText: finder(name) }));
@@ -101,7 +104,7 @@ function find(full: string[], short: Map<string, "telling" | "known">, recalls: 
     const compare = (company: CompanyName, place: string, listed: string | null, text: string | null) => {
       const exact = meets(full, company.full);
       if (exact) return found("company", exact, place, listed);
-      const similar = meets(full, company.shorter) ?? meets(known, company.full) ?? meets(telling, company.shorter) ?? (text === null ? undefined : heldBy(text));
+      const similar = meets(full, company.shorter) ?? meets(known, company.full) ?? meets(telling, company.shorter)  ?? (text === null ? undefined : heldBy(text));
       if (similar) found("similar_name", similar, place, listed);
     };
     for (const p of r.parties) compare(p.company, p.role, p.name, p.text);
