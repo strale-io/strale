@@ -34,7 +34,8 @@ describe("marketplace-fee-calculate", () => {
     const amazon = await run({ marketplace: "amazon", sale_price: 100, category: "Video Games" });
     expect(amazon).toMatchObject({ fees_checked_on: null, rate_basis: "category", total_fees: 16.8 });
     expect(amazon.breakdown_notes.join(" ")).toMatch(/not been compared/);
-    for (const marketplace of ["ebay", "etsy", "shopify"]) {
+    expect((await run({ marketplace: "etsy", sale_price: 100 })).fees_checked_on).toBeNull();
+    for (const marketplace of ["ebay", "shopify"]) {
       expect((await run({ marketplace, sale_price: 100 })).fees_checked_on, marketplace).toMatch(/^2026-/);
     }
   });

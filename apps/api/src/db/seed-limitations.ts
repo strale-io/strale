@@ -1480,7 +1480,7 @@ export const LIMITATIONS: LimitationDef[] = [
   // ── marketplace-fee-calculate ──
   { capabilitySlug: "marketplace-fee-calculate", category: "freshness", severity: "info",
     title: "Amazon rates are not checked",
-    limitationText: "Amazon's rates have not been compared with Amazon's current fee schedule, and rates that depend on the price are left out. fees_checked_on is null for Amazon",
+    limitationText: "Amazon's rates have not been compared with Amazon's current fee schedule, and rates that depend on the price are left out. fees_checked_on is null for Amazon and for Etsy, whose fee page could not be read either",
     workaround: "Check Amazon's own referral fee schedule before a pricing decision." },
 
   // ── payment-reference-generate ──

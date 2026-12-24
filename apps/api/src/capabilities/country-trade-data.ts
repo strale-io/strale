@@ -712,7 +712,7 @@ async function fetchWorldBankIndicator(countryCode: string, indicator: string, d
   let res: Response;
   try {
     res = await fetch(
-      `https://api.worldbank.org/v2/country/${encodeURIComponent(countryCode)}/indicator/${encodeURIComponent(indicator)}?date=${encodeURIComponent(date)}&format=json`,
+      `https://api.worldbank.org/v2/country/${encodeURIComponent(countryCode)}/indicator/${encodeURIComponent(indicator)}?date=${date}&format=json`,
       { signal: AbortSignal.timeout(8000) },
     );
   } catch (err) {

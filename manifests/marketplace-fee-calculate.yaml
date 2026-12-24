@@ -71,7 +71,7 @@ output_schema:
       type:
         - string
         - "null"
-      description: Date the fees were compared with the marketplace's published fees. Null for Amazon, whose rates are not checked
+      description: Date the fees were compared with the marketplace's published fees. Null for Amazon and Etsy, whose pages could not be read
 data_source: "Algorithmic (marketplace fee structures: Amazon, eBay, Etsy, Shopify)"
 data_source_type: computed
 transparency_tag: algorithmic
@@ -134,7 +134,7 @@ limitations:
   - title: Amazon rates are not checked
     text: >-
       Amazon's rates have not been compared with Amazon's current fee schedule, and rates that depend on the price are
-      left out. fees_checked_on is null for Amazon
+      left out. fees_checked_on is null for Amazon and for Etsy, whose fee page could not be read either
     category: accuracy
     severity: warning
     workaround: Check Amazon's own referral fee schedule before a pricing decision.

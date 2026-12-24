@@ -209,6 +209,7 @@ function calculateEtsyFees(salePrice: number, _category: string | null): FeeResu
     `Listing fee: $0.20 per item`,
     `Offsite ads fee (12-15%) may apply if sale came from Etsy ads — not included`,
     `Etsy Plus subscription ($10/month) not included`,
+    "The fees were not compared with Etsy's own page on a recorded date",
   ];
 
   return {
@@ -228,7 +229,7 @@ function calculateEtsyFees(salePrice: number, _category: string | null): FeeResu
     net_revenue: round(salePrice - totalFees),
     fee_percent: round((totalFees / salePrice) * 100),
     rate_basis: "flat",
-    fees_checked_on: FEES_CHECKED_ON,
+    fees_checked_on: null,
     breakdown_notes: notes,
   };
 }
