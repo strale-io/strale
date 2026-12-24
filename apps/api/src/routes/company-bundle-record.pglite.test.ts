@@ -53,12 +53,14 @@ process.env.X402_WALLET_ADDRESS = "0x2222222222222222222222222222222222222222";
 
 const { getExecutor, registerCapability } = await import("../capabilities/index.js");
 const REAL: Record<string, NonNullable<ReturnType<typeof getExecutor>>> = {};
-for (const slug of ["swedish", "au", "greek", "norwegian", "danish", "canadian"].map((c) => `${c}-company-data`)) {
+const REGISTERS = ["swedish", "au", "greek", "norwegian", "danish", "canadian", "uk"].map((c) => `${c}-company-data`);
+for (const slug of [...REGISTERS, "beneficial-ownership-lookup"]) {
   await import(`../capabilities/${slug}.ts`);
   REAL[slug] = getExecutor(slug)!;
 }
 const realTool = async (slug: string, input: Record<string, unknown>) => (await REAL[slug](input)).output;
 process.env.ABN_LOOKUP_GUID ??= "test";
+process.env.COMPANIES_HOUSE_API_KEY ??= "test";
 process.env.GEMI_API_KEY ??= "test";
 const { __resetX402CacheForTests, x402GatewayV2 } = await import("./x402-gateway-v2.js");
 const { solutionExecuteRoute } = await import("./solution-execute.js");
@@ -107,6 +109,9 @@ const down = (): never => {
 };
 type Answer = Record<string, unknown>;
 let register: (slug: string, input: Answer) => Answer | Promise<Answer> = down;
+/** What the owners tool does when it is called. */
+const checked = (): Answer => ({ checked: true });
+let owners: (input: Answer) => Answer | Promise<Answer> = checked;
 let ran: string[] = [];
 const noNetwork = async (..._request: unknown[]): Promise<Response> => {
   throw new Error("no network in this test");
@@ -131,7 +136,7 @@ beforeAll(async () => {
   for (const slug of new Set(SEEDED.flatMap((b) => b.steps.map((s) => s.capabilitySlug)))) {
     registerCapability(slug, async (input) => {
       ran.push(slug);
-      const output = isRegister(slug) ? await register(slug, input) : { checked: true };
+      const output = isRegister(slug) ? await register(slug, input) : slug === "beneficial-ownership-lookup" ? await owners(input) : checked();
       return { output, provenance: { source: "test", fetched_at: new Date().toISOString() } };
     });
     await pg.query(
@@ -169,6 +174,7 @@ beforeEach(() => {
   ran = [];
   network.mockReset().mockImplementation(noNetwork);
   register = down;
+  owners = checked;
 });
 
 const post = (path: string, body: unknown, headers: Record<string, string>) =>
@@ -296,7 +302,7 @@ describe("a register that answers without a company record", { timeout: 300_000 
         ? new Response("<response><businessEntity201408></businessEntity201408></response>")
         : Response.json(String(request[0]).includes("ised-isde") ? [record] : record));
     register = realTool;
-    expect(new Set(real.map((b) => firstStep(b).capabilitySlug)).size).toBe(5);
+    expect(new Set(real.map((b) => firstStep(b).capabilitySlug)).size).toBe(6);
     const wrong: string[] = [];
     for (const b of real) {
       network.mockClear();
@@ -351,6 +357,90 @@ describe("enhanced-due-diligence, where the company number is optional", { timeo
     expect(x402).toMatchObject({ http: 502, settled: 0, body: { failure_class: "gate_tripped" } });
   });
 
+  it("gives the UK register the number with the country the buyer sent", async () => {
+    const asked: unknown[] = [];
+    register = (_slug, input) => {
+      asked.push(input);
+      return { company_number: "00000001" };
+    };
+    await sell(dueDiligence, { company_name: "Example Ltd", country_code: "SE", company_number: "00000001" });
+    expect(asked).toEqual(Array(2).fill({ company_number: "00000001", country_code: "SE" }));
+  });
+
+  it("looks up the owners by name when no number was sent", async () => {
+    const asked: unknown[] = [];
+    owners = (input) => {
+      asked.push(input);
+      return checked();
+    };
+    const { wallet, x402 } = await sell(dueDiligence, named);
+    expect(asked).toEqual(Array(2).fill({ company_name: named.company_name, jurisdiction: named.country_code }));
+    expect(wallet).toMatchObject({ spent: dueDiligence.priceCents, result: { status: "completed" } });
+    expect(x402.settled).toBe(1);
+  });
+
+  it.each([["with a number", { company_number: "00000001" }], ["without one", {}]])(
+    "says that owners are covered for UK companies only, for another country %s",
+    async (_label, number) => {
+      register = () => ({ company_number: "00000001" });
+      owners = (input) => realTool("beneficial-ownership-lookup", input);
+      const { wallet, x402 } = await sell(dueDiligence, { company_name: "Example AB", country_code: "SE", ...number });
+      const steps = { "beneficial-ownership-lookup": { supported_jurisdiction: false, message: expect.stringContaining("UK companies only") } };
+      expect(wallet.result).toMatchObject({ status: "completed", steps });
+      expect(x402.body).toMatchObject({ steps });
+      expect(network).not.toHaveBeenCalled();
+    },
+  );
+
+  it("asks for the owners of the company that the register step found, however the number was written", async () => {
+    register = realTool;
+    owners = (input) => realTool("beneficial-ownership-lookup", input);
+    const asked = new Set<string>();
+    network.mockImplementation(async (...request) => {
+      const { pathname } = new URL(String(request[0]));
+      asked.add(pathname);
+      return pathname.startsWith("/company/00123456")
+        ? Response.json({ company_name: "EXAMPLE LTD", company_number: "00123456", company_status: "active", items: [] })
+        : new Response("", { status: 404 });
+    });
+    const { wallet, x402 } = await sell(dueDiligence, { company_name: "Example", country_code: "GB", company_number: "123456" });
+    const same = { company_name: "EXAMPLE LTD", company_number: "00123456" };
+    const steps = { "uk-company-data": same, "beneficial-ownership-lookup": same };
+    expect(wallet.result).toMatchObject({ status: "completed", steps });
+    expect(x402.body).toMatchObject({ steps });
+    expect([...asked].sort()).toEqual(["", "/officers", "/persons-with-significant-control"].map((path) => `/company/00123456${path}`));
+  });
+
+  it.each(["org_number", "registration_number", "companyNumber", "number"])(
+    "refuses a number sent as %s before any check, and names the field it reads",
+    async (name) => {
+      const inputs = { ...named, [name]: "00000001" };
+      const error = `You sent '${name}'; this check reads 'company_number' (UK company number). Send a UK company number there, or leave '${name}' out to run without the company register check.`;
+      await pg.query(`UPDATE wallets SET balance_cents = 1000`);
+      const wallet = await post(`/v1/solutions/${dueDiligence.slug}/execute`, { inputs }, { authorization: `Bearer ${KEY}` });
+      expect(wallet.status).toBe(400);
+      expect(await wallet.json()).toMatchObject({ error_code: "invalid_request", message: error, details: { charged: false } });
+      expect((await pg.query(`SELECT balance_cents FROM wallets`)).rows).toEqual([{ balance_cents: 1000 }]);
+      expect(await byX402(dueDiligence, inputs)).toMatchObject({ http: 400, settled: 0, body: { error, charged: false } });
+      expect(ran).toEqual([]);
+    },
+  );
+
+  it.each<[string, () => Response | Promise<Response>]>([
+    ["the first x402 path", () => post(`/x402/solutions/${dueDiligence.slug}`, { ...named, org_number: "00000001" }, { "x-payment": "placeholder" })],
+    ["x402 with GET", () => app.request(
+      `/x402/v2/solutions/${dueDiligence.slug}?${new URLSearchParams({ ...named, org_number: "00000001" })}`,
+      { headers: { "x-payment": "placeholder" } },
+    )],
+  ])("refuses a misnamed number on %s too", async (_label, call) => {
+    settle.mockClear();
+    const res = await call();
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error: expect.stringMatching(/^You sent 'org_number'; this check reads 'company_number'/), charged: false });
+    expect(settle).not.toHaveBeenCalled();
+    expect(ran).toEqual([]);
+  });
+
   it("a required number that cannot be used is not a number left out", async () => {
     const { wallet, x402 } = await sell(vendor, { company_name: "Example AB", org_number: [] });
     expect(ran).toEqual([]);
@@ -359,11 +449,17 @@ describe("enhanced-due-diligence, where the company number is optional", { timeo
   });
 });
 
-describe("prospect-profile, where the register is one of four equal checks", { timeout: 300_000 }, () => {
-  it("marks the answer partial and names the register check as failed", async () => {
+describe("prospect-profile, where three of the four checks read the website", { timeout: 300_000 }, () => {
+  it("gives the three website checks without an SEC record, at its price, and names the SEC check as failed", async () => {
     const { wallet, x402 } = await sell(bundle("prospect-profile"), { company: "Example Inc", url: "https://example.com" });
     const failed = ["us-company-data: The register is not answering."];
-    expect(wallet.result).toMatchObject({ status: "partial", errors: failed, steps: { "us-company-data": { error: "The register is not answering." } } });
-    expect(x402).toMatchObject({ http: 200, body: { errors: failed, steps: { "us-company-data": { error: "The register is not answering." } } } });
+    const steps = {
+      "us-company-data": { error: "The register is not answering." },
+      "tech-stack-detect": { checked: true },
+      "seo-audit": { checked: true },
+      "domain-reputation": { checked: true },
+    };
+    expect(wallet).toMatchObject({ spent: bundle("prospect-profile").priceCents, result: { status: "partial", errors: failed, steps } });
+    expect(x402).toMatchObject({ http: 200, settled: 1, body: { errors: failed, steps } });
   });
 });

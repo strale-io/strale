@@ -323,8 +323,8 @@ const hasNoValue = (stepInput: Record<string, unknown>) =>
  *
  * Its inputs are optional one by one, so a missing one is left out. Two gaps
  * would make the tool answer from its own defaults instead of the caller's
- * values: every referenced input is missing, or one that an earlier step was to
- * supply is, and no value left names what to check. A sanctions check with a
+ * values: every referenced input is missing, or the ones that name what to check
+ * are, and only settings such as a country are left. A sanctions check with a
  * name but no birth date from the register still runs. An empty list counts as
  * missing: a registry that lists no officers returns [] where another omits the
  * field, and the officer screen in KYB Complete must skip on both rather than
@@ -336,9 +336,12 @@ export function missingInputReason(inputMap: Record<string, string>, stepInput: 
   const referenced = Object.entries(inputMap).filter(([, ref]) => isReference(ref));
   const missing = referenced.filter(([field]) => isAbsentStepInput(stepInput[field]));
   const fromSteps = missing.filter(([, ref]) => STEP_REF.test(ref)).map(([field]) => `'${field}'`);
-  const subjectLeft = referenced.some(([field, ref]) => namesSubject(ref) && !isAbsentStepInput(stepInput[field]));
+  const subjects = referenced.filter(([, ref]) => namesSubject(ref));
+  const subjectLeft = subjects.some(([field]) => !isAbsentStepInput(stepInput[field]));
   if (fromSteps.length > 0 && !subjectLeft) return `An earlier step returned no value for ${fromSteps.join(", ")}`;
-  return referenced.length > 0 && missing.length === referenced.length ? nothing : null;
+  // A country without the company number it goes with leaves nothing to look up.
+  const settingsOnly = subjects.length > 0 && !subjectLeft;
+  return settingsOnly || (referenced.length > 0 && missing.length === referenced.length) ? nothing : null;
 }
 
 /**

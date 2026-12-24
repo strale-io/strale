@@ -152,4 +152,5 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0190_freeRegistryScheduledTests: { policy: "once", reason: "reclassifies seven registers guarded on the old class, sets their suites eligible and adds missing known-answer suites; a database without the rows gets the same values from the manifests at onboarding, and a re-run must not undo a later class or suite decision" },
   runMigration0193_repricePepCheck: { policy: "once", reason: "moves one price, guarded on the exact old value, and ledgered (0193_repricePepCheck); a re-run must not undo a later price change, back to the old value included" },
   runMigration0198_companyRecordGate: { policy: "once", reason: "writes a gate on the register step of named bundles that have none and is ledgered (0198_companyRecordGate); a re-run must not put back a gate that was removed or changed on purpose" },
+  runMigration0199_diligenceBundleRecords: { policy: "once", reason: "guarded copy, example and step-input updates of five named bundles, ledgered (0199_diligenceBundleRecords); a re-run must not undo a value that was set back on purpose" },
 };

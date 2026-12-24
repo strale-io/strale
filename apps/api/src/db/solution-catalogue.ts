@@ -90,7 +90,7 @@ export const DELISTED_SOLUTIONS: Readonly<Record<string, string>> = {
 export const BUNDLES_WITHOUT_RECORD_GATE: ReadonlyMap<string, string> = new Map([
   [
     "prospect-profile",
-    "a sales profile of a website; its register runs at the same time as the other steps, so a gate could not stop them",
+    "a sales profile of a website: three of its four checks read the website the buyer sent and need no register, and the register holds only companies that file with the SEC, so a gate would refuse most prospects",
   ],
 ]);
 
@@ -1367,9 +1367,9 @@ export const SOLUTIONS: SolutionDef[] = [
     name: "Prospect Company Profile",
     marketingName: "Prospect Company Profile",
     description:
-      "Everything your sales agent researches before a call: SEC data, tech stack, web presence, and domain credibility — delivered in seconds.",
+      "Everything your sales agent researches before a call: tech stack, web presence and domain credibility, plus SEC data when the company is registered with the SEC — delivered in seconds.",
     longDescription:
-      "Given a company name and URL: pulls SEC EDGAR filing data, detects their technology stack, audits their SEO and web presence strength, and scores their domain credibility. The complete pre-call research package that would take a human 30 minutes, delivered to your agent in seconds.",
+      "Given a company name and URL: detects their technology stack, audits their SEO and web presence strength, scores their domain credibility, and pulls SEC EDGAR filing data when the company is registered with the SEC. Without an SEC record the other three checks still run, the answer names the SEC check as failed, and the price is the same. The complete pre-call research package that would take a human 30 minutes, delivered to your agent in seconds.",
     agentDescription:
       "research this prospect, company profile for sales call, what does this company do, pre-call research, prospect intelligence, account research before meeting",
     category: "sales-outreach",
@@ -1634,11 +1634,11 @@ export const SOLUTIONS: SolutionDef[] = [
     name: "Enhanced Due Diligence",
     marketingName: "Enhanced Due Diligence",
     description:
-      "Comprehensive due diligence on a company: registry verification, beneficial ownership, sanctions screening and adverse media analysis. Returns everything a compliance officer needs in one call.",
+      "Due diligence on a company in one call: beneficial ownership (UK companies), sanctions screening and adverse media analysis. The company register check runs only when you send a UK company number in company_number; without one it does not run, and the answer says so.",
     longDescription:
-      "Runs a full Enhanced Due Diligence (EDD) workflow: fetches official company registry data, looks up beneficial owners via Companies House for UK companies, screens against international sanctions lists, and searches for adverse media coverage. All steps run in parallel where possible for fast results.",
+      "Runs an Enhanced Due Diligence (EDD) workflow: looks up beneficial owners via Companies House for UK companies, screens against international sanctions lists, and searches for adverse media coverage. When you send a UK company number, it first fetches the company record from the UK company register. Without one, there is no company record in the answer. All steps run in parallel where possible for fast results.",
     agentDescription:
-      "full company due diligence, EDD check, enhanced due diligence company, KYC AML company check, compliance screening company, beneficial ownership sanctions adverse media",
+      "company due diligence, EDD check, enhanced due diligence company, KYC AML company check, compliance screening company, beneficial ownership sanctions adverse media",
     category: "compliance",
     priceCents: 300,
     componentSumCents: 145,
@@ -1653,7 +1653,7 @@ export const SOLUTIONS: SolutionDef[] = [
       properties: {
         company_name: { type: "string", description: "Company name to investigate" },
         country_code: { type: "string", description: "ISO 2-letter country code" },
-        company_number: { type: "string", description: "Company registration number (optional)" },
+        company_number: { type: "string", description: "UK company number (optional). The company register check runs only when you send it." },
       },
       required: ["company_name", "country_code"],
     },
@@ -1670,7 +1670,8 @@ export const SOLUTIONS: SolutionDef[] = [
         stepOrder: 1,
         canParallel: false,
         parallelGroup: null,
-        inputMap: { company_number: "$input.company_number" },
+        // The UK tool refuses a plain-digit number that comes with another country.
+        inputMap: { company_number: "$input.company_number", country_code: "$input.country_code" },
         gateCondition: {
           ...recordGate("company_number"),
           reason:
@@ -1684,7 +1685,9 @@ export const SOLUTIONS: SolutionDef[] = [
         stepOrder: 2,
         canParallel: true,
         parallelGroup: 1,
-        inputMap: { company_name: "$input.company_name", jurisdiction: "$input.country_code" },
+        // The number of the company that the register step found, so that both
+        // answers are about the same company. Without one, the name is looked up.
+        inputMap: { company_name: "$input.company_name", jurisdiction: "$input.country_code", company_number: "$steps[0].company_number" },
       },
       {
         capabilitySlug: "sanctions-check",

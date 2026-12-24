@@ -77,7 +77,7 @@ import { getProcessingLocation } from "../lib/processing-location.js";
 import { getShareableUrl } from "../lib/audit-token.js";
 import { AUDIT_REGULATION_TEXT } from "../lib/audit-regulation-text.js";
 import { TRANSACTION_RETENTION_DAYS } from "../lib/data-retention.js";
-import { validateX402Input } from "../lib/x402-input-validation.js";
+import { validateBundleInput, validateX402Input } from "../lib/x402-input-validation.js";
 import { recordX402Miss } from "../lib/x402-demand.js";
 import { executeWithTransientRetry } from "../lib/retry.js";
 import { createHash } from "node:crypto";
@@ -1430,7 +1430,7 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
     const failure = validateDispatchInput(sol.slug, "x402", sol.inputSchema, inputs);
     if (failure) return c.json(failure, failure.error_code === "capability_unavailable" ? 503 : 400);
   }
-  const solValidation = validateX402Input(inputs, sol.inputSchema);
+  const solValidation = validateBundleInput(sol.slug, inputs, sol.inputSchema);
   if (!solValidation.ok) {
     return schemaBadRequest(c, solValidation.error, sol.inputSchema, "invalid_request", undefined, { kind: "solution", slug: sol.slug });
   }

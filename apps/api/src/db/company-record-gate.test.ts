@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import { parseGateCondition } from "../lib/solution-executor.js";
+import { parseGateCondition, SETTING_INPUTS } from "../lib/solution-executor.js";
 import { COMPANY_RECORD_FIELD, NO_COMPANY_RECORD, buildAllKybSolutions, companyRecordGate } from "./kyb-solution-builders.js";
 import { BUNDLES_WITHOUT_RECORD_GATE, SOLUTIONS } from "./solution-catalogue.js";
 
@@ -42,7 +42,9 @@ describe("bundles that start with a company register", () => {
   it("may run without a record only where the buyer may leave out what the register needs", () => {
     const optional = bundles.filter(({ inputSchema, steps }) => {
       const { required = [] } = inputSchema as { required?: string[] };
-      return !Object.values(steps[0].inputMap).some((ref) => required.includes(ref.replace("$input.", "")));
+      // A required country does not count: the register needs a number.
+      const needed = Object.values(steps[0].inputMap).map((ref) => ref.replace("$input.", "")).filter((field) => !SETTING_INPUTS.has(field));
+      return !needed.some((field) => required.includes(field));
     });
     expect(bundles.filter((b) => withoutInput(b.steps[0])).map((b) => b.slug)).toEqual(optional.map((b) => b.slug));
     expect(optional.map((b) => b.slug)).toEqual(["enhanced-due-diligence"]);

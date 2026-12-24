@@ -20,6 +20,9 @@
         },
         "company_name": {
           "type": "string"
+        },
+        "country_code": {
+          "type": "string"
         }
       }
     },

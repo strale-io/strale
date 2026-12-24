@@ -37,7 +37,7 @@ import { apiError } from "../lib/errors.js";
 import { keyCapError } from "../lib/api-keys.js";
 import { spendCapWouldExceed } from "./do.js";
 import { validateDispatchInput } from "../lib/input-validation.js";
-import { validateX402Input } from "../lib/x402-input-validation.js";
+import { validateBundleInput } from "../lib/x402-input-validation.js";
 import { stepsThatRan, executeSolution } from "../lib/solution-executor.js";
 import { anyStepRetryable, stepFailureEntries } from "../lib/solution-step-failure.js";
 import {
@@ -154,7 +154,7 @@ solutionExecuteRoute.post(
     if (dispatchFailure) {
       return c.json(dispatchFailure, dispatchFailure.error_code === "capability_unavailable" ? 503 : 400);
     }
-    const inputCheck = validateX402Input(inputs as Record<string, unknown>, solSchema);
+    const inputCheck = validateBundleInput(sol.slug, inputs as Record<string, unknown>, solSchema);
     if (!inputCheck.ok) {
       return c.json(
         apiError("invalid_request", inputCheck.error ?? "Inputs do not match the solution input schema.", {
