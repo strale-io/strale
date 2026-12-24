@@ -1,6 +1,4 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { inputRefusal } from "../lib/capability-refusal.js";
-import { quoteFound } from "../lib/register-number.js";
 
 /**
  * Singapore company data via the data.gov.sg CKAN datastore_search API.
@@ -26,25 +24,14 @@ const SG_RESOURCE_ID = "d_3f960c10fed6145404ca7b821f263b87";
 //   Old (pre-2009 businesses):  NNNNNNNNX or NNNNNNNNNX  (9-10 chars)
 //   Modern companies:            YYYYNNNNNX                (10 chars)
 //   Trust/Society/Foreign etc.:  TYYxxNNNNX, SYYxxNNNNX, FNNNNNNNNX  (10 chars)
-// All end in a letter and hold at least six digits. The API resolves real UENs.
-const UEN_RE = /^(?=(?:[A-Z]*\d){6})[A-Z0-9]{8,9}[A-Z]$/;
+// We accept any 9-10 char alphanumeric uppercase token; the API resolves real UENs.
+const UEN_RE = /^[A-Z0-9]{9,10}$/;
 
 function findUen(input: string): string | null {
   const cleaned = input.replace(/[\s.-]/g, "").toUpperCase();
   if (UEN_RE.test(cleaned)) return cleaned;
-  // Whole words only: a UEN is never cut out of something longer.
-  const words = input.toUpperCase().match(/[\p{L}\d]+/gu) ?? [];
-  const uen = words.find((w) => UEN_RE.test(w));
-  if (uen) return uen;
-  const otherNumber = /^\d{6,}$/.test(cleaned) ? input : words.find((w) => /(?:\D*\d){8}/.test(w));
-  if (otherNumber) {
-    throw inputRefusal(
-      `'uen' must be a Singapore UEN (e.g. 197200078R), and "${quoteFound(otherNumber)}" is not one.`,
-      "uen",
-      "Send 'uen' as a Singapore UEN (9-10 characters, ending in a letter), or 'company_name' as an entity name.",
-    );
-  }
-  return null;
+  const match = input.toUpperCase().match(/[A-Z0-9]{9,10}/);
+  return match && UEN_RE.test(match[0]) ? match[0] : null;
 }
 
 interface SgRecord {

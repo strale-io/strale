@@ -63,9 +63,9 @@ export function digitClusters(text: string): DigitCluster[] {
  * Groupings that belong to another kind of number although the digit count can
  * match: dates (4-2-2, 2-2-4), Finnish (7-1) and Swedish (6-4) company numbers,
  * US EIN (2-7), D-U-N-S (2-3-4), Latvian personal codes (6-5), local phone
- * numbers (3-4).
+ * numbers (3-4), US postcodes (5-4).
  */
-const OTHER_NUMBER_SHAPES = new Set(["4-2-2", "2-2-4", "7-1", "6-4", "2-7", "2-3-4", "6-5", "3-4"]);
+const OTHER_NUMBER_SHAPES = new Set(["4-2-2", "2-2-4", "7-1", "6-4", "2-7", "2-3-4", "6-5", "3-4", "5-4"]);
 
 /** True for digits grouped like a date or another country's number. */
 export function hasOtherNumberShape(value: string): boolean {
@@ -192,10 +192,11 @@ export const REGISTER_CHECKS = {
   lithuanian: (d: string) => d.length !== 9 || twoRoundCheck(d),
   /** No check digit, but KRS numbers are a running number, filled up with zeros. */
   polish: (d: string) => d.startsWith("000"),
-  /** Only the short form is held to it: one active company's full number does not follow the rule. */
+  /** One active company's number does not follow the rule, so the full form of a main entity (000 last) passes without it. */
   slovenian: (d: string) => {
+    if (d.length === 10 && d.endsWith("000")) return true;
     const rest = (11 - (weighted(d, [7, 6, 5, 4, 3, 2]) % 11)) % 11;
-    return d.length !== 7 || (rest !== 0 && rest % 10 === Number(d[6]));
+    return rest !== 0 && rest % 10 === Number(d[6]);
   },
   /** ABN: modulus 89 with 1 taken from the first digit. ACN: modulus 10. https://abr.business.gov.au/Help/AbnFormat */
   australian: (d: string) =>

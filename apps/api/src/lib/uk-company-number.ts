@@ -34,8 +34,10 @@ const GLUED_IN_TEXT_RE = new RegExp(`(?<![\\p{L}\\d])(?:${P})(?:${TAIL})(?![\\p{
 const SPACED_IN_TEXT_RE = new RegExp(`(?<![\\p{L}\\d])(${P}) (${TAIL})(?![\\p{L}\\d]|[ .\\-/]\\d)`, "u");
 const SPACED_PREFIX_BEFORE_RE = new RegExp(`(?<![\\p{L}\\d])(${P}) $`, "u");
 
-/** Written against an 8-digit number without being part of it: "GB00445790". */
-const GLUED_LABEL_RE = /^(?:GB|UK|CRN|COH|NO|NR|NUMBER)$/i;
+/** Written against a number without being part of it: "GB00445790". */
+const GLUED_LABEL_RE = /^(?:GB|UK|CRN|COH|NUMBER)$/i;
+/** With six digits these are prefixes, so only a full number says that they are a word here. */
+const GLUED_BEFORE_EIGHT_RE = /^(?:NO|NR)$/i;
 /** Ways of spacing out eight digits. Not 2-2-2-2: that is how Danish numbers and phone numbers are written. */
 const SPACED_SHAPES = new Set(["4-4", "2-3-3", "2-6"]);
 
@@ -76,7 +78,8 @@ export function readUkCompanyNumber(value: string): NumberReading {
       prefix !== undefined && !(PREFIXES_THAT_ARE_WORDS.has(prefix) && c.digits.length === 8);
     const standsAlone =
       !c.shape.includes("-") && !c.gluedAfter && !unclearPrefix && !hasOtherLabel(c.before) &&
-      (c.gluedBefore === "" || (c.digits.length === 8 && GLUED_LABEL_RE.test(c.gluedBefore)));
+      (c.gluedBefore === "" || GLUED_LABEL_RE.test(c.gluedBefore) ||
+        (c.digits.length === 8 && GLUED_BEFORE_EIGHT_RE.test(c.gluedBefore)));
     // A number written in full wins over one that needs leading zeros.
     if (standsAlone && c.digits.length === 8) return { kind: "number", value: c.digits };
     if (standsAlone && c.digits.length < 8) short ??= c.digits.padStart(8, "0");
