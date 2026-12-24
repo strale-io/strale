@@ -30,3 +30,23 @@ export function looksLikeNumber(value: string, hasLegalForm: boolean): boolean {
   if (digits === 0 || hasLegalForm || /\p{L}{4}/u.test(value)) return false;
   return letters < 3 || letters < digits;
 }
+
+/** Words that say the digits after them are another number than a company's. */
+const OTHER_USE_RE = new RegExp(
+  "(?<![\\p{L}\\d])(?:acc|acct|accounts?|a ?/ ?c|utr|vat|paye|tax|customer|client|order|p\\.?o\\.?|invoice|inv|ref|reference|job|policy|sort ?code|phone|telephone|tel|mobile|fax)" +
+    "[ .:#()-]*(?:(?:registration|registered|reg|reference|ref|number|nummer|no|nr|n°|id|code|is)[ .:#()-]*){0,3}$",
+  "iu",
+);
+/** Whether the text right before some digits says that they are a bank account, a tax reference, a phone number and the like. */
+export const saysOtherNumber = (before: string): boolean => OTHER_USE_RE.test(before);
+
+/** Whether eight digits are a day of the years 1800 to 2099, written ddmmyyyy or yyyymmdd. */
+export function isDayInDigits(digits: string): boolean {
+  const [, d, m, y] = digits.match(/^(\d\d)(\d\d)((?:1[89]|20)\d\d)$/) ?? [];
+  const [, y2, m2, d2] = digits.match(/^((?:1[89]|20)\d\d)(\d\d)(\d\d)$/) ?? [];
+  return ([[y, m, d], [y2, m2, d2]] as const).some(([year, month, day]) => {
+    if (!year) return false;
+    const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+    return date.getUTCMonth() === Number(month) - 1 && date.getUTCDate() === Number(day);
+  });
+}

@@ -11,9 +11,10 @@
 import { remainingCallMs } from "./call-cost.js";
 import { inputRefusal, MAX_REFUSAL_CANDIDATES } from "./capability-refusal.js";
 import { classifyNameMatch, foldDiacritics, nameCandidateRefusal } from "./company-name-match.js";
-import { digitClusters, hasOwnLabel, normaliseSeparators, REGISTRATION_NUMBER } from "./register-number.js";
+import { isDayInDigits, saysOtherNumber } from "./name-in-number-field.js";
+import { digitClusters, hasOwnLabel, normaliseSeparators, quoteFound, REGISTRATION_NUMBER } from "./register-number.js";
 import { readJsonWithLimit } from "./resource-limits.js";
-import { UK_NUMBER_PREFIXES, ukCompanyNumberFrom } from "./uk-company-number.js";
+import { otherCountry, UK_NUMBER_PREFIXES, ukCompanyNumberFrom } from "./uk-company-number.js";
 import { fetchUnavailable, httpUnavailable, UpstreamUnavailableError } from "./upstream-result.js";
 
 const API = "https://api.company-information.service.gov.uk";
@@ -167,7 +168,7 @@ export function readUkCompanyName(name: string): { base: string; form: string | 
 }
 
 /** The most words a legal form in LEGAL_FORMS has. */
-const FORM_WORDS = 4;
+const FORM_WORDS = 3;
 
 /** Whether a legal form stands anywhere in a text: "Holdings Limited", "(UK) Ltd, London". */
 function holdsLegalForm(text: string): boolean {
@@ -186,32 +187,61 @@ const PREFIXES: ReadonlySet<string> = new Set(UK_NUMBER_PREFIXES.map((prefix) =>
 const OWN_NAMES = ["CRN", "COH", "Companies House", REGISTRATION_NUMBER];
 const isNumberWord = (word: string) => NUMBER_WORDS.has(word) || PREFIXES.has(word);
 
+/** A prefix that belongs to the digits after it: "SC", "SC no. ". NO and NR say "number" just as well. */
+const PREFIX_AT_END = new RegExp(`(?<![\\p{L}\\d])(?:${UK_NUMBER_PREFIXES.filter((prefix) => !/^N[OR]$/.test(prefix)).join("|")})[ .:#/-]*(?:(?:no|nr|n°|number)[ .:#]*)?$`, "iu");
+/** What sets a number apart from the name after it: "02010123 - Sample Ltd", "(02010123) Sample Ltd". */
+const SEPARATOR_AT_START = /^ ?(?:[,;:|)\n]| -|-(?=\s))/;
+
+/** Whether a text is one company name with its legal form at the end, and no other number: not "Sample Ltd, London" or "Sample Ltd and Other Ltd". */
+function isOneName(text: string): boolean {
+  const { base, form } = readUkCompanyName(text);
+  return form !== null && !holdsLegalForm(base) && !digitClusters(text).some((c) => c.digits.length >= 6);
+}
+
 /**
  * The company number in a text, or null when it holds none or when the digits
  * belong to a name: "Sample 2010123 (UK) Ltd" is not company 02010123.
  *
  * Digits are the number when only words such as "company no." stand with them,
  * or when the register's own name for the number stands right before them. In a
- * text with other words they are it only when no legal form follows, and they
- * are written in full ("SC999999", eight digits from 0) or come right after a
- * company name that ends in its legal form ("Example Ltd 9999999").
+ * text with other words they are it when they come right after a company name
+ * that ends in its legal form ("Example Ltd 9999999"), or when they are written
+ * in full ("SC999999", eight digits from 0) and do not stand in the middle of
+ * a name. A legal form after them makes them part of a name, unless a number in
+ * full opens the text and a separator and one name follow. A day ("05112024")
+ * and digits after "account", "VAT" and the like are never it.
  */
 export function companyNumberIn(raw: string, input: Record<string, unknown>): string | null {
+  const plain = raw.replace(/[０-９]/g, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0xfee0));
   // First, since it also refuses a text that is too long to hold a number.
-  const number = ukCompanyNumberFrom(raw, input);
+  const number = ukCompanyNumberFrom(plain, input);
   if (number === null) return null;
-  const text = normaliseSeparators(raw);
+  const text = normaliseSeparators(plain);
   if ((text.toLowerCase().match(/\p{L}+/gu) ?? []).every(isNumberWord)) return number;
 
   const significant = (digits: string) => digits.replace(/^0+/, "");
   const wanted = significant(number.replace(/\D/g, ""));
-  return digitClusters(text).filter((c) => significant(c.digits).startsWith(wanted)).some((c) => {
+  return digitClusters(text).some((c) => {
+    // "CRN 09999999 10115 Berlin": the eight digits that open a longer group.
+    const digits = [c.digits, c.text.match(/^\d{8}(?= )/)?.[0]].find((d) => d !== undefined && significant(d) === wanted);
+    if (digits === undefined) return false;
+    const before = text.slice(0, c.index);
+    const after = text.slice(c.index + c.text.length);
+    const beforeNumber = before.replace(PREFIX_AT_END, "");
+    if (saysOtherNumber(beforeNumber)) return false;
     if (hasOwnLabel(c.before, OWN_NAMES)) return true;
-    if (holdsLegalForm(text.slice(c.index + c.text.length))) return false;
-    if (/\D/.test(number) || /^0\d{7}$/.test(c.digits)) return true;
-    const before = text.slice(0, c.index).split(/[\s,;:()#.-]+/).filter(Boolean);
-    while (before.length > 0 && isNumberWord(before[before.length - 1].toLowerCase())) before.pop();
-    return readUkCompanyName(before.join(" ")).form !== null;
+    if (isDayInDigits(digits)) return false;
+
+    const inFull = /\D/.test(number) || /^0\d{7}$/.test(digits);
+    const words = beforeNumber.split(/[\s,;:()#.-]+/).filter(Boolean);
+    const name = [...words];
+    while (name.length > 0 && isNumberWord(name[name.length - 1].toLowerCase())) name.pop();
+    if (name.length === 0 && inFull && SEPARATOR_AT_START.test(after) && isOneName(after.replace(SEPARATOR_AT_START, ""))) return true;
+    if (holdsLegalForm(after)) return false;
+    if (readUkCompanyName(name.join(" ")).form !== null) return true;
+    // "Sample 08001234 Taxis": words on both sides, and nothing that sets the digits apart from them.
+    const inside = name.length > 0 && name.length === words.length && /[\p{L}\p{N}] $/u.test(beforeNumber) && /^ \p{L}/u.test(after);
+    return inFull && !inside;
   }) ? number : null;
 }
 
@@ -311,6 +341,17 @@ function numberSent(value: unknown, input: Record<string, unknown>): string | nu
   );
 }
 
+/** Refuses, before any read, a name that was sent with another country: this register can hold another company with that name. */
+function refuseOtherCountry(input: Record<string, unknown>): void {
+  const country = otherCountry(input);
+  if (!country) return;
+  throw inputRefusal(
+    `'company_name' must be the name of a company on the UK register, but it was sent with the country "${quoteFound(country)}". Only the UK register is searched here.`,
+    "company_name",
+    "Send 'company_name' as the name of a company on the UK register, without another country, or send its 'company_number'.",
+  );
+}
+
 /**
  * The company meant, from the register's own record. A company_number decides
  * when it is sent. Digits in a `name` with words are part of the name:
@@ -323,7 +364,10 @@ export async function findUkCompany(register: Register, asked: UkCompanyAsked, i
     const text = asked.name || asked.text || "";
     const isName = Boolean(asked.name) && /\p{L}{3}/u.test(text);
     number = isName ? null : companyNumberIn(text, input);
-    if (!number) ({ number, title: foundAs } = await companyByName(register, text));
+    if (!number) {
+      refuseOtherCountry(input);
+      ({ number, title: foundAs } = await companyByName(register, text));
+    }
   }
   const profile = await register.read<UkRecord>(
     `/company/${encodeURIComponent(number)}`, "company profile",

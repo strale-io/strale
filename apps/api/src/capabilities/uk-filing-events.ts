@@ -29,6 +29,18 @@ const FILING_CATEGORIES: Record<string, string> = {
 
 const MAX_EVENTS = 30;
 
+/**
+ * The codes of filing_history_status that stand for a history the register has:
+ * https://github.com/companieshouse/api-enumerations/blob/master/filing_history_exceptions.yml
+ * Its other codes start with "filing-history-not-available". For such a company 0 filings says nothing.
+ */
+const HISTORY_AVAILABLE: ReadonlySet<string> = new Set([
+  "filing-history-available",
+  "filing-history-available-no-images-limited-partnership-from-1988",
+  "filing-history-available-limited-partnership-from-2014",
+  "filing-history-available-assurance-company-before-2004",
+]);
+
 interface Filing {
   date?: string;
   type?: string;
@@ -48,7 +60,7 @@ registerCapability("uk-filing-events", async (input: CapabilityInput) => {
 
   const register = openRegister();
   const company = await findUkCompany(register, { number: input.company_number, name }, input);
-  const history = await register.read<{ items: Filing[]; total_count: number }>(
+  const history = await register.read<{ items: Filing[]; total_count: number; filing_history_status: string }>(
     `/company/${encodeURIComponent(company.number)}/filing-history?items_per_page=${maxEvents}`, "filing history",
   );
   if (!history) {
@@ -63,6 +75,14 @@ registerCapability("uk-filing-events", async (input: CapabilityInput) => {
   if (!Array.isArray(items) || typeof total !== "number") throw unreadable("filing history", "the answer has no list of filings or no total.");
   if (items.length < Math.min(maxEvents, total)) {
     throw unreadable("filing history", `the answer has ${items.length} filings, and the register counts ${total}.`);
+  }
+  const status = history.filing_history_status;
+  if (total === 0 && status && !HISTORY_AVAILABLE.has(status)) {
+    throw inputRefusal(
+      `'company_number' must be a company whose filings Companies House holds, and for ${company.name} (${company.number}) it lists none and answers "${status}".`,
+      "company_number",
+      "Send 'company_number' as the Companies House number of a company with filings on the register.",
+    );
   }
   // Companies House gives every filing these three.
   if (!items.every((item) => isObject(item) && item.date && item.type && item.description)) {

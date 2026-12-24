@@ -10,6 +10,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import yaml from "js-yaml";
+import "./beneficial-ownership-lookup.js";
+import "./uk-companies-house-officers.js";
 import "./uk-company-data.js";
 import "./uk-filing-events.js";
 import { getExecutor } from "./index.js";
@@ -55,6 +57,8 @@ function answer(url: URL): Response {
   if (!register[number]) return json({ errors: [{ error: "company-profile-not-found" }] }, 404);
   if (resource === "officers") return officers ? page(officers, resigned === undefined ? {} : { resigned_count: resigned }) : json({}, 404);
   if (resource === "filing-history") return filings ? json(filings) : json({}, 404);
+  if (resource === "persons-with-significant-control") return page([{ name: "SAMPLE, Alex", kind: "individual-person-with-significant-control", natures_of_control: [] }]);
+  if (resource === "persons-with-significant-control-statements") return page([]);
   return json({ company_name: register[number], company_number: number, company_status: "active", ...profile });
 }
 
@@ -146,6 +150,12 @@ describe.each(TOOLS)("%s: a company_name", (slug) => {
     await refusal(slug, { company_name: "Sample 2010123 Limited" });
     register["00000103"] = "SAMPLE 2010123 LIMITED";
     expect(await run(slug, { company_name: "Sample 2010123 Limited" })).toMatchObject({ company_number: "00000103" });
+    // These would be a number in company_number.
+    for (const company_name of ["Sample Ltd 02010123", "Sample Trading (company number 02010123)", "Sample SC201012"]) {
+      requests = [];
+      await refusal(slug, { company_name });
+      expect(requests.every((r) => r.startsWith("/search/")), company_name).toBe(true);
+    }
   });
 
   it("reads the short Welsh forms as legal forms and as words", async () => {
@@ -162,6 +172,32 @@ describe.each(TOOLS)("%s: a company_name", (slug) => {
   it("is used when company_number is empty or null", async () => {
     for (const company_number of ["", "  ", null]) {
       expect(await run(slug, { company_number, company_name: "Sample Trading" })).toMatchObject({ company_number: "00000101" });
+    }
+  });
+});
+
+describe.each([...TOOLS, "uk-companies-house-officers", "beneficial-ownership-lookup"])("%s: the country sent with a name", (slug) => {
+  const NAME = "Sample Trading Limited";
+
+  it.each([["country_code", "IE"], ["country_code", "ie"], ["country", "Ireland"], ["country", "SE"], ["jurisdiction", "US-DE"]])(
+    "is refused before any read when it is another one: %s %s",
+    async (field, country) => {
+      // The owners tool answers a jurisdiction it does not cover with "not supported".
+      if (slug === "beneficial-ownership-lookup" && field === "jurisdiction") {
+        expect(await run(slug, { company_name: NAME, jurisdiction: country })).toMatchObject({ supported_jurisdiction: false });
+        return readsNothing();
+      }
+      const inputs: Item[] = [{ company_name: NAME }];
+      if (slug === "uk-company-data") inputs.push({ company_number: NAME });
+      if (slug === "uk-companies-house-officers") inputs.push({ task: NAME });
+      for (const input of inputs) expect((await refusal(slug, { ...input, [field]: country })).message).toContain(`with the country "${country}"`);
+      readsNothing();
+    },
+  );
+
+  it.each(["GB", "gb", "UK", "GBR", "United Kingdom", "England", "Scotland", "england-wales", "GB-SCT", "", "  ", null, undefined])("is accepted when it is the UK or empty: %j", async (country) => {
+    for (const field of ["country_code", "country", "jurisdiction"]) {
+      expect(await run(slug, { company_name: NAME, [field]: country }), field).toMatchObject({ company_number: "00000101" });
     }
   });
 });
@@ -205,6 +241,11 @@ const NAMES_WITH_DIGITS: Array<[string, string]> = [
   ["Sample 2010123 Holdings Limited", "02010123"], ["Sample (2010123) Limited", "02010123"], ["Sample 2010123 (UK) Ltd", "02010123"],
   ["Sample 201012 Trading Ltd", "00201012"], ["Sample 20101234 Limited", "20101234"], ["Sample 2010123", "02010123"], ["Sample 2010123 Holdings", "02010123"],
   ["2010123 Holdings Ltd", "02010123"], ["2010123 Sample", "02010123"], ["Sample No. 2010123 Limited", "02010123"], ["Sample UK 2010123", "02010123"], ["Sample 2010123 Cyf", "02010123"],
+  ["Sample 2010123 Community Interest Company", "02010123"], ["Sample 2010123 Public Limited Company", "02010123"], ["Sample 2010123 Limited Liability Partnership", "02010123"],
+  ["Sample 05112024 Events", "05112024"], ["Sample 08001234 Taxis", "08001234"], ["Sample SC201012 Parts", "SC201012"], ["Sample 05112024", "05112024"],
+  ["02010123 Sample Ltd", "02010123"], ["2010123 - Sample Ltd", "02010123"], ["05112024 - Sample Ltd", "05112024"], ["02010123 - Sample Ltd, London", "02010123"],
+  ["02010123 - Sample Ltd and Other Ltd", "02010123"], ["02010123 Community Interest Company", "02010123"], ["02010123 Cwmni Cyfyngedig Cyhoeddus", "02010123"],
+  ["Sample Ltd 12 Other 2010123", "02010123"], ["Sample 201012 Example Ltd 201012345", "00201012"],
   ["Limited 2010123", "02010123"], ["Limited Edition 2010123", "02010123"], ["Sample 02010123 Limited", "02010123"], ["Sample SC201012 Limited", "SC201012"],
 ];
 
@@ -224,10 +265,27 @@ describe.each(TOOLS)("%s: digits in company_number", (slug) => {
     ["GB2010123", "02010123"], ["(2010123)", "02010123"], ["no 20101234", "20101234"], ["S.C. 201012", "SC201012"], ["IP20101R", "IP20101R"],
     ["Sample Ltd 2010123", "02010123"], ["Sample Ltd (company 2010123), London", "02010123"], ["Sample 2010123 Ltd, company number 3010123", "03010123"],
     ["Sample Ltd, UK 02010123", "02010123"], ["Sample Society IP-20101R", "IP20101R"], ["Sample Ltd (SC201012), Glasgow", "SC201012"], ["CRN 02010123 10115 Berlin", "02010123"], ["Sample Society 02010123", "02010123"],
+    ["02010123 - Sample Ltd", "02010123"], ["02010123, Sample Holdings Limited", "02010123"], ["02010123: Sample & Partner LLP", "02010123"], ["(02010123) Sample Ltd", "02010123"], ["SC201012 - Sample Ltd", "SC201012"],
+    ["02010123\nSample Ltd", "02010123"], ["０２０１０１２３", "02010123"], ["０２０１０１２３ - Sample Ltd", "02010123"], ["Sample Ltd ２０１０１２３", "02010123"],
+    ["Sample Ltd, company number 05112024", "05112024"], ["05112024", "05112024"], ["Sample Ltd 31022024", "31022024"], ["Sample 02010123, London", "02010123"], ["Sample no. 02010123 London", "02010123"],
+    ["Sample Tax Ltd 02010123", "02010123"], ["Sample Ltd 02010123, account 12345678", "02010123"],
   ])("are the number in %j", async (company_number, number) => {
     register = { [number]: "SAMPLE TRADING LIMITED" };
     expect(await run(slug, { company_number })).toMatchObject({ company_number: number });
     expect(requests.some((r) => r.startsWith("/search/"))).toBe(false);
+  });
+});
+
+describe.each(TOOLS)("%s: digits that are another number", (slug) => {
+  it.each([
+    "Sample Ltd acc no 02010123", "Sample Ltd a/c 02010123", "Sample Ltd UTR 02010123", "Sample Ltd VAT 02010123", "Sample Ltd account 02010123", "Sample Ltd tax ref. 02010123", "Sample Ltd customer no. 02010123",
+    "Sample Ltd customer ID: 02010123", "Sample Ltd order 02010123", "Sample Ltd invoice 02010123", "Sample Ltd ref 02010123", "Sample Ltd job 02010123", "Sample Ltd policy number 02010123", "Sample Ltd sort code 02010123",
+    "Sample Ltd phone 02010123", "Sample Ltd tel 02010123", "Sample Ltd job SC201012", "Sample Ltd sort code 201012 account 02010123", "Sample Ltd sort code 201012", "Sample Ltd 05112024", "Sample Ltd 20051124",
+    "Sample 201012 account 02010123",
+  ])("are not the company number: %j", async (company_number) => {
+    register = Object.fromEntries(["02010123", "00201012", "SC201012", "05112024", "20051124"].map((number) => [number, "UNRELATED LIMITED"]));
+    await refusal(slug, { company_number });
+    expect(requests.filter((r) => !r.startsWith("/search/"))).toEqual([]);
   });
 });
 
@@ -258,6 +316,11 @@ describe("uk-company-data: a name in company_number", () => {
     expect(await run(slug, { company_number })).toMatchObject({
       company_number: "00000101", company_name: "SAMPLE TRADING LIMITED", match_confidence: "exact", matched_registry_name: "SAMPLE TRADING LIMITED",
     });
+  });
+
+  it.each(["name", "company"])("is refused when another name stands in %s", async (field) => {
+    expect((await refusal(slug, { company_number: "Sample Trading Ltd", [field]: "Other Example Ltd" })).field).toBe("company_number");
+    readsNothing();
   });
 
   it("can hold digits", async () => {
@@ -338,6 +401,30 @@ describe("uk-company-data: officers", () => {
     for (resigned of [601, 700]) expect(await run(slug, byNumber)).toMatchObject({ total_legal_representatives: null });
   });
 
+  it("does not call the list complete when its entries and the register's counts differ", async () => {
+    // Somebody left between two pages.
+    officers = [...times(100, DIRECTOR), DIRECTOR];
+    resigned = 1;
+    const output = await run(slug, byNumber);
+    expect(output).toMatchObject({ total_legal_representatives: null, legal_representatives_complete: false, tier_2_available: true });
+    expect(output.tier_2_available_reason).toContain("The list may not be complete: the register counts 100 officers who have not resigned, and its entries show 101.");
+    officers = [{ ...DIRECTOR, resigned_on: "2021-01-01" }, DIRECTOR];
+    resigned = 0;
+    expect(await run(slug, byNumber)).toMatchObject({ total_legal_representatives: 2, legal_representatives_complete: false });
+    resigned = 1;
+    expect(await run(slug, byNumber)).toMatchObject({ total_legal_representatives: 1, legal_representatives_complete: true });
+    officers = [DIRECTOR, DIRECTOR];
+    expect(await run("uk-companies-house-officers", byNumber)).toMatchObject({ active_count: 1, resigned_count: 1, active_list_complete: false, resigned_list_complete: false });
+  });
+
+  it("takes only a number for the register's count of those who left", async () => {
+    officers = times(600, DIRECTOR);
+    for (const resigned_count of ["0", null, {}, true]) {
+      instead.officers = () => json({ items: times(100, DIRECTOR), total_results: 600, resigned_count });
+      expect(await run(slug, byNumber), JSON.stringify(resigned_count)).toMatchObject({ total_legal_representatives: null, legal_representatives_complete: false });
+    }
+  });
+
   it("does not count a page twice", async () => {
     const items = times(100, DIRECTOR);
     instead.officers = () => json({ items, total_results: 700, start_index: 0 });
@@ -391,6 +478,22 @@ describe("uk-filing-events: filings", () => {
     const document_metadata = "https://document-api.company-information.service.gov.uk/document/example";
     filings = { items: [{ ...FILING, transaction_id: "EXAMPLE1", links: { self: "/company/00000101/filing-history/EXAMPLE1", document_metadata } }], total_count: 1 };
     expect((await run(slug, byNumber)).filings).toEqual([expect.objectContaining({ filing_url: null })]);
+  });
+
+  it("gives the type of the company, and what the register says with a description", async () => {
+    filings = { items: [{ ...FILING, description_values: { made_up_date: "2025-12-31" } }], total_count: 1 };
+    expect(await run(slug, byNumber)).toMatchObject({ company_type: "ltd", filings: [{ description_values: { made_up_date: "2025-12-31" } }] });
+  });
+
+  it("counts none only when the register has a history for the company", async () => {
+    for (const filing_history_status of [undefined, null, "filing-history-available", "filing-history-available-limited-partnership-from-2014"]) {
+      filings = { items: [], total_count: 0, filing_history_status };
+      expect(await run(slug, byNumber), String(filing_history_status)).toMatchObject({ total_filings: 0 });
+    }
+    for (const filing_history_status of ["filing-history-not-available-royal-charter", "filing-history-not-available-industrial-and-provident-society", "something-new"]) {
+      filings = { items: [], total_count: 0, filing_history_status };
+      expect((await refusal(slug, byNumber)).message).toContain(`"${filing_history_status}"`);
+    }
   });
 
   it("is refused when the register has no filing history for the company", async () => {

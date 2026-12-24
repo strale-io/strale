@@ -115,13 +115,15 @@ registerCapability("uk-company-data", async (input: CapabilityInput) => {
     ?? { items: [], total: 0, ended: null };
   if (!list.items.every((o) => typeof o.name === "string" && o.name)) throw unreadable("officers", "an entry has no name.");
   const officers = list.items.filter((o) => !o.resigned_on);
-  // When the list was cut, only the register's own counts cover all of it.
+  // The register's own counts cover the whole list, also when it was cut or changed between two pages.
   const read = list.items.length;
   const cut = read < list.total;
   const byRegister = list.ended === null ? null : list.total - list.ended;
-  const total = !cut ? officers.length : byRegister !== null && byRegister >= officers.length ? byRegister : null;
+  const total = byRegister === null ? (cut ? null : officers.length) : byRegister >= officers.length ? byRegister : null;
   const complete = officers.length === total;
-  const notRead = ` The list is not complete: ${read} of the register's ${list.total} officer entries were read.`;
+  const notRead = cut
+    ? ` The list is not complete: ${read} of the register's ${list.total} officer entries were read.`
+    : ` The list may not be complete: the register counts ${byRegister} officers who have not resigned, and its entries show ${officers.length}.`;
   const noneFound = complete
     ? "No active officers returned by Companies House for this company."
     : "None of the officer entries that were read is an active officer.";

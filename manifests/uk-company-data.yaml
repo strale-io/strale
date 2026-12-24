@@ -83,7 +83,7 @@ output_schema:
       description: Current officers on the register, null when the register gives no count for a list that was cut
     legal_representatives_complete:
       type: boolean
-      description: Whether legal_representatives holds every current officer. False when a very long list was cut
+      description: Whether legal_representatives holds every current officer. False when a very long list was cut, or when the register's own count is another one
     match_confidence:
       type: string
       description: Only when the company was found by name. Always "exact"
