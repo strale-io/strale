@@ -46,6 +46,8 @@ calls `strale_execute`. You can also add the tools one at a time with
 
 1. **API key.** Pass `apiKey`, or set `STRALE_API_KEY`. Calls are debited from your
    Strale wallet and refused above `maxPriceCents` (default 200, i.e. €2.00).
+   Free tools are free within your account's monthly free calls; after that they
+   are charged like any other tool, under the same `maxPriceCents`.
    Get a key at [strale.io/signup](https://strale.io/signup?src=npm-ai-sdk).
 2. **x402.** With no key, pass `x402Fetch`: a fetch that settles x402 payment
    challenges in USDC on Base, such as `wrapFetchWithPayment` from

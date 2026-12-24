@@ -84,8 +84,8 @@ Sign up at [strale.io](https://strale.io?src=pypi-readme&utm_source=pypi-readme&
 ## Try for Free
 
 `StraleToolkit` always needs an API key. With a key, these free-tier
-capabilities are free within your account's monthly allowance, then cost their
-normal price:
+capabilities are free within your account's monthly allowance. After that each
+is charged at its normal price, which the tool sends as its maximum:
 
 - `email-validate` — verify email deliverability
 - `dns-lookup` — DNS record lookup

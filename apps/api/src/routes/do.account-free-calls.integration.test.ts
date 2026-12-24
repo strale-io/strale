@@ -32,6 +32,25 @@ if (process.env.DATABASE_URL_TEST) {
 }
 
 const DATABASE_URL_TEST = useTestDatabase();
+
+// Hooks into the counter: run something after a free call was asked for, or
+// make reading the counter fail from a given moment.
+const counter = vi.hoisted(() => ({ afterReserve: null as (() => void) | null, readFails: null as (() => Promise<boolean>) | null }));
+vi.mock("../lib/account-free-calls.js", async (original) => {
+  const real = await original<typeof import("../lib/account-free-calls.js")>();
+  return {
+    ...real,
+    reserveAccountFreeCall: async (...args: Parameters<typeof real.reserveAccountFreeCall>) => {
+      const slot = await real.reserveAccountFreeCall(...args);
+      counter.afterReserve?.();
+      return slot;
+    },
+    readAccountFreeCalls: async (...args: Parameters<typeof real.readAccountFreeCalls>) => {
+      if (await counter.readFails?.()) throw new Error("connection terminated unexpectedly");
+      return real.readAccountFreeCalls(...args);
+    },
+  };
+});
 const describeMaybe = DATABASE_URL_TEST ? describe : describe.skip;
 
 const LIMIT = STATIC_FACTS.free_tier_monthly_limit;
@@ -121,6 +140,8 @@ describeMaybe("an account's monthly free calls", () => {
   });
 
   afterEach(async () => {
+    vi.useRealTimers();
+    counter.afterReserve = counter.readFails = null;
     vi.unstubAllEnvs();
     await db.delete(rateLimitCounters).where(like(rateLimitCounters.bucketKey, `%${userId}%`));
     await db.delete(walletReservations).where(eq(walletReservations.userId, userId));
@@ -156,6 +177,12 @@ describeMaybe("an account's monthly free calls", () => {
     const [row] = await db.select({ b: wallets.balanceCents }).from(wallets).where(eq(wallets.id, walletId));
     return row!.b;
   }
+  /** Fix the clock the code reads (Date only), so a test does not depend on the day it runs. */
+  const setClock = (at: Date) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(at);
+  };
+  const midMonth = () => new Date(monthStart().getTime() + 14 * 86_400_000);
   const rows = () => db.select().from(transactions).where(eq(transactions.userId, userId));
 
   it("runs free and shows what is left, one allowance for all free tools", async () => {
@@ -272,16 +299,62 @@ describeMaybe("an account's monthly free calls", () => {
     expect([await used(lastMonth), await used()]).toEqual([6, 3]);
   });
 
+  it("a call that fails after the month turned gives its free call back to the month it began in", async () => {
+    const began = monthStart();
+    const next = nextMonth();
+    setClock(new Date(next.getTime() - 1000));
+    await setUsed(7, began);
+    await setUsed(3, next);
+    let open!: () => void;
+    gate = new Promise((r) => { open = r; });
+    const failing = call({ inputs: { fail: true } });
+    await expect.poll(() => runs, { timeout: 10_000 }).toBe(1);
+    expect([await used(began), await used(next)]).toEqual([8, 3]);
+    vi.setSystemTime(new Date(next.getTime() + 1000));
+    open();
+    const res = await failing;
+    expect(res.status).toBeGreaterThanOrEqual(400);
+    expect(res.body.details.free_calls).toMatchObject({ used: 7, resets_at: next.toISOString() });
+    expect([await used(began), await used(next)]).toEqual([7, 3]);
+  });
+
+  it("a call refused its free call as the month turns is told about that month, not the next", async () => {
+    const next = nextMonth();
+    const lastSecond = new Date(next.getTime() - 1000);
+    const turn = () => { vi.setSystemTime(new Date(next.getTime() + 1000)); };
+    setClock(lastSecond);
+    await setUsed(LIMIT);
+    counter.afterReserve = turn;
+    const refused = await call({ max_price_cents: 1 });
+    expect(refused.status).toBe(402);
+    expect(refused.body.details.free_calls).toMatchObject({ used: LIMIT, remaining: 0, resets_at: next.toISOString() });
+    vi.setSystemTime(lastSecond);
+    const charged = await call({});
+    expect(charged.body.result.price_cents).toBe(PRICE);
+    expect(charged.body.free_calls).toMatchObject({ used: LIMIT, remaining: 0, resets_at: next.toISOString() });
+  });
+
+  it("once the money is taken, a failing counter read cannot turn the answer into an error", async () => {
+    await setUsed(LIMIT);
+    counter.readFails = async () => (await balance()) < START;
+    for (const [n, slug] of [[1, free], [2, slow]] as const) {
+      const res = await call({ capability_slug: slug });
+      expect(res.status).toBe(slug === slow ? 202 : 200);
+      expect(res.body.free_calls).toMatchObject({ used: LIMIT, remaining: 0 });
+      expect(await balance()).toBe(START - n * PRICE);
+    }
+    expect(await rows()).toHaveLength(2);
+  });
+
   it("last month's use does not count this month", async () => {
     await setUsed(LIMIT, monthStart(new Date(monthStart().getTime() - 1)));
     expect((await call({})).body.free_calls.used).toBe(1);
   });
 
   it("free calls held by a process that died come back before anyone is charged", async () => {
+    setClock(midMonth());
     await setUsed(LIMIT);
     const old = new Date(Date.now() - 20 * 60_000);
-    // On the first minutes of a month there is no 20-minute-old row this month.
-    if (old < monthStart()) return;
     const stuck = [randomUUID(), randomUUID()];
     await db.insert(transactions).values(stuck.map((id) => ({
       id, userId, capabilityId: capIds[free], status: "executing", input: {}, priceCents: 0, createdAt: old,
@@ -295,8 +368,8 @@ describeMaybe("an account's monthly free calls", () => {
   });
 
   it("a call that fails after its free call was reclaimed does not give back a second one", async () => {
+    setClock(midMonth());
     const old = new Date(Date.now() - 20 * 60_000);
-    if (old < monthStart()) return;
     await setUsed(LIMIT - 1);
     let open!: () => void;
     gate = new Promise((r) => { open = r; });

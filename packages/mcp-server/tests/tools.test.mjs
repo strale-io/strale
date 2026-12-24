@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {registerStraleTools,stralePost,executeBatch,TOPUP_PAGE_URL,readPackageVersion,mentionsSignupUrl,closestSlugs,STRALE_MCP_INSTRUCTIONS} from '../dist/tools.js';
+import {registerStraleTools,maxPriceChosen,stralePost,executeBatch,TOPUP_PAGE_URL,readPackageVersion,mentionsSignupUrl,closestSlugs,STRALE_MCP_INSTRUCTIONS} from '../dist/tools.js';
 import {readFileSync} from 'node:fs';
 test('every shared tool has a title and complete safety annotations',()=>{
   const tools=[];
@@ -146,4 +146,7 @@ test('a free tool with a key is never paid for under a default maximum, and its 
   await run({apiKey:''},'iban-validate');
   assert.deepEqual(sent,[1,3,50,200,200]);
   assert.match(answer.content.map(c=>c.text).join('\n'),/"free_calls":\s*\{\s*"monthly_limit":\s*10/);
+});
+test('only a STRALE_MAX_PRICE_CENTS other than the default counts as a maximum somebody chose',()=>{
+  assert.deepEqual([undefined,'',' ','200',' 200 ','50','2000'].map(v=>maxPriceChosen(v,'200')),[false,false,false,false,false,true,true]);
 });

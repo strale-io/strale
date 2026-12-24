@@ -32,7 +32,7 @@ const prompt = `Use Strale to run ${tool.slug} on ${JSON.stringify(inputs)}.`;
 
 const metaTools = [
   ["strale_search", "Finds tools by keyword or category. Returns slug, price and input fields.", "No"],
-  ["strale_execute", `Runs a tool by slug with its inputs. Takes an optional max_price_cents, default ${MCP_DEFAULT_MAX_PRICE_CENTS} (${formatEur(MCP_DEFAULT_MAX_PRICE_CENTS)}).`, "Free tools: no. Paid tools: yes"],
+  ["strale_execute", `Runs a tool by slug with its inputs. Takes an optional max_price_cents. The default is ${MCP_DEFAULT_MAX_PRICE_CENTS} (${formatEur(MCP_DEFAULT_MAX_PRICE_CENTS)}), except for free tools called with a key on the hosted server.`, "Free tools: no. Paid tools: yes"],
   ["strale_execute_batch", "Runs one paid tool over up to 100 inputs in one call, with one quote. Failed and unstarted items are not charged. Not in the Claude connector yet.", "Yes"],
   ["strale_getting_started", "Lists the free tools with example inputs, and the ways to pay.", "No"],
   ["strale_trust_profile", "Returns a tool’s trust badge, whether it has been tested, when it was last tested and its pass rate.", "No"],
@@ -92,7 +92,7 @@ const toc = [
         <tbody>
           <tr><th scope="row"><code>STRALE_API_KEY</code></th><td>none</td><td>Your API key. Needed for paid tools and <code>strale_balance</code>.</td></tr>
           <tr><th scope="row"><code>STRALE_BASE_URL</code></th><td><code set:text={API_BASE} /></td><td>The API the server calls.</td></tr>
-          <tr><th scope="row"><code>STRALE_MAX_PRICE_CENTS</code></th><td><code set:text={String(MCP_DEFAULT_MAX_PRICE_CENTS)} /></td><td>The price ceiling, in euro cents, sent with every <code>strale_execute</code> call that does not set its own.</td></tr>
+          <tr><th scope="row"><code>STRALE_MAX_PRICE_CENTS</code></th><td><code set:text={String(MCP_DEFAULT_MAX_PRICE_CENTS)} /></td><td>The price ceiling, in euro cents, sent with every <code>strale_execute</code> call that does not set its own, free tools included.</td></tr>
         </tbody>
       </table>
     </div>
@@ -119,7 +119,7 @@ const toc = [
         <h3 class="t-subhead">Read the result</h3>
         <p class="t-body">{output ? <>The result carries the tool’s output, the price charged (<code>0</code> for a free call), the latency and the provenance. The tool’s published example:</> : <>The result carries the tool’s output, the price charged (<code>0</code> for a free call), the latency and the provenance.</>}</p>
         {output && <CodeBlock id="mcp-out" title="Output" wrap panels={[{ label: "Output", lang: "json", code: json(output) }]} />}
-        <p class="t-compact muted">Without a key, free tools allow {FREE_TIER_MONTHLY_LIMIT} calls a month per IP address across all free tools. With a key, your account gets {FREE_TIER_MONTHLY_LIMIT} free calls a month. After that a free tool costs its normal price, and runs only when the call sets <code>max_price_cents</code>.</p>
+        <p class="t-compact muted">Without a key, free tools allow {FREE_TIER_MONTHLY_LIMIT} calls a month per IP address across all free tools. With a key, your account gets {FREE_TIER_MONTHLY_LIMIT} free calls a month. After that a free tool costs its normal price. On the hosted server it then runs only when the call sets <code>max_price_cents</code>. The installed <code>{PACKAGES.mcp}</code> package sends a {formatEur(MCP_DEFAULT_MAX_PRICE_CENTS)} maximum with each call that sets none, so there free tools past the allowance are charged.</p>
       </li>
     </ol>
   </section>
@@ -165,7 +165,7 @@ const toc = [
       </li>
       <li>
         <h3 class="t-subhead">Cap what the agent can spend</h3>
-        <p class="t-body">Every <code>strale_execute</code> call carries a price ceiling, {formatEur(MCP_DEFAULT_MAX_PRICE_CENTS)} unless you set <code>max_price_cents</code> or <code>STRALE_MAX_PRICE_CENTS</code>. A tool that costs more is refused before it runs. Account-wide limits are in <a class="link" href="/docs#safety">Retry safely and cap spend</a>.</p>
+        <p class="t-body">A <code>strale_execute</code> call to a paid tool carries a price ceiling, {formatEur(MCP_DEFAULT_MAX_PRICE_CENTS)} unless you set <code>max_price_cents</code>, or <code>STRALE_MAX_PRICE_CENTS</code> on the local server. A tool that costs more is refused before it runs. The local server sends the same ceiling for free tools; the hosted server does not, and refuses a free tool past your free calls until the call sets <code>max_price_cents</code>. Account-wide limits are in <a class="link" href="/docs#safety">Retry safely and cap spend</a>.</p>
       </li>
     </ol>
     <p class="t-body">With no key, a paid tool answers with the ways to pay: an API key, or a pay-per-request x402 payment with no signup. See <a class="link" href="/docs/x402">x402</a>.</p>

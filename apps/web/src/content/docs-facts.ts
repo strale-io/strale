@@ -41,7 +41,7 @@ export const ASYNC_THRESHOLD_SECONDS = grab("apps/api/src/lib/execution-routing.
 export const HOURLY_SPEND_CAP_CENTS = grab("apps/api/src/db/schema.ts", /max_spend_per_hour_cents"\)\s*\.notNull\(\)\s*\.default\((\d+)\)/, "the default hourly spend limit");
 
 /** The price ceiling the MCP server sends when a strale_execute call sets none, in EUR cents (packages/mcp-server/src/server.ts). */
-export const MCP_DEFAULT_MAX_PRICE_CENTS = grab("packages/mcp-server/src/server.ts", /STRALE_MAX_PRICE_CENTS \?\? "(\d+)"/, "the STRALE_MAX_PRICE_CENTS default");
+export const MCP_DEFAULT_MAX_PRICE_CENTS = grab("packages/mcp-server/src/server.ts", /DEFAULT_MAX_PRICE_CENTS = "(\d+)"/, "the STRALE_MAX_PRICE_CENTS default");
 
 /** The catalogue slugs a narrow MCP server registers as tools, in its order (packages/mcp-server/src/entry-points.ts). */
 export function narrowServerSlugs(id: string): string[] {

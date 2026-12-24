@@ -124,7 +124,7 @@ off is not offered.
 |----------|----------|---------|-------------|
 | `STRALE_API_KEY` | Yes (for execution) | — | Your Strale API key |
 | `STRALE_BASE_URL` | No | `https://api.strale.io` | API base URL |
-| `STRALE_MAX_PRICE_CENTS` | No | `200` | Default max price per execution (€2.00) |
+| `STRALE_MAX_PRICE_CENTS` | No | `200` | Default max price per execution (€2.00). A free tool past your monthly free calls is charged under it only when you set another value than the default |
 
 ## Available Tools
 
@@ -149,7 +149,7 @@ Before your agent pays for any external API call, use `paid-api-preflight` to ve
 | `strale_ping` | No | Checks the MCP server is running. Returns server status, tool count, and the capability and solution counts loaded at start. It makes no API call, so it does not show the API is reachable right now. |
 | `strale_getting_started` | No | Onboarding guide. Returns free capabilities available without an API key, usage steps, and signup link. |
 | `strale_search` | No | Search capabilities and bundles by keyword or category. Returns input fields where available, geography, the price per call in `price_cents` (for a free-tier capability, the price once your account's monthly free calls are used up; `null` only when the price is unknown, which does not mean free) and an explicit `is_free_tier` flag for capabilities. |
-| `strale_execute` | No* | Execute any capability or solution by slug. Returns output data, cost, latency, and data provenance; a solution returns its per-step results. Takes an optional `idempotency_key`, only for a retry. *Free-tier capabilities work without an API key. With one, calls after your account's monthly free calls are charged only when the call sets `max_price_cents`, or `STRALE_MAX_PRICE_CENTS` is set. Solutions need an API key or an x402 payment. |
+| `strale_execute` | No* | Execute any capability or solution by slug. Returns output data, cost, latency, and data provenance; a solution returns its per-step results. Takes an optional `idempotency_key`, only for a retry. *Free-tier capabilities work without an API key. With one, calls after your account's monthly free calls are charged only when the call sets `max_price_cents`, or you set `STRALE_MAX_PRICE_CENTS` to another value than the default. Version 0.2.13 and earlier send a €2.00 maximum with each call that sets none, so there those calls are charged. Solutions need an API key or an x402 payment. |
 | `strale_execute_batch` | Yes | Runs one paid capability over up to 100 inputs in one request, with one quote. Every input is validated first; completed items are charged, failed and unstarted items are not. Takes `max_total_price_cents`, an optional `idempotency_key` and `dry_run`. Not offered by the Claude connector. |
 | `strale_methodology` | No | Explains testing modes, source context and transaction retrieval. |
 | `strale_trust_profile` | No | Reads current public test results for a tool or bundle: badge, tested flag, recent pass rate and last-tested time where available. Use the catalogue for inputs, limitations and sources. |

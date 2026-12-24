@@ -114,8 +114,8 @@ export interface StraleClientOptions {
   apiKey: string;
   maxPriceCents: number;
   /**
-   * The person set maxPriceCents themselves (STRALE_MAX_PRICE_CENTS). Unless
-   * they did, a free tool is called with FREE_ONLY_MAX_PRICE_CENTS: see there.
+   * The person set maxPriceCents themselves (maxPriceChosen). Unless they did,
+   * a free tool is called with FREE_ONLY_MAX_PRICE_CENTS: see there.
    */
   maxPriceSetByUser?: boolean;
   clientIp?: string;
@@ -355,6 +355,14 @@ export function buildInputSchema(
  * caller never chose for a tool they know as free.
  */
 export const FREE_ONLY_MAX_PRICE_CENTS = 1;
+
+/**
+ * Whether a STRALE_MAX_PRICE_CENTS value is a maximum somebody chose. An empty
+ * value is not, and neither is the default itself: example configurations fill
+ * it in, so it says nothing about paying for a free tool.
+ */
+export const maxPriceChosen = (value: string | undefined, defaultCents: string): boolean =>
+  !!value?.trim() && value.trim() !== defaultCents;
 
 /** How a free tool's price reads next to it, for callers with and without an account. */
 const FREE_TOOL_PRICE_NOTE =

@@ -641,6 +641,8 @@ type ExecuteFreeTierAuthenticatedOptions = {
   freshness: FreshnessInfo | null;
   /** Counts towards the account's free calls (isMeteredFreeTool). */
   metered: boolean;
+  /** Decides which month the free call is taken from; the caller's refusal names the same month. */
+  now: Date;
 };
 
 /** Rolls back the slot of a call whose Idempotency-Key already has a row. */
@@ -655,19 +657,18 @@ class KeyAlreadyUsed extends Error {
  * the account's free calls this month; returns null, having run and recorded
  * nothing, when none is left, and the caller goes on to the paid path.
  */
-export async function executeFreeTierAuthenticated({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, metered }: ExecuteFreeTierAuthenticatedOptions): Promise<Response | null> {
+export async function executeFreeTierAuthenticated({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, metered, now }: ExecuteFreeTierAuthenticatedOptions): Promise<Response | null> {
   const startTime = Date.now();
   const marker = getTransparencyMarker(capability.transparencyTag);
 
   // One transaction: take a free call, then record the call (for usage history;
   // no wallet lock or debit). Whatever stops the insert gives the slot back.
-  const startedAt = new Date(startTime);
   let started: { id: string; slot: { used: number; month: Date } | null } | null;
   try {
     started = await db.transaction(async (tx) => {
-      let slot = metered ? await reserveAccountFreeCall(tx, user.id, startedAt) : null;
-      if (metered && !slot && (await reclaimInterruptedFreeCalls(tx, user.id, startedAt)) > 0) {
-        slot = await reserveAccountFreeCall(tx, user.id, startedAt);
+      let slot = metered ? await reserveAccountFreeCall(tx, user.id, now) : null;
+      if (metered && !slot && (await reclaimInterruptedFreeCalls(tx, user.id, now)) > 0) {
+        slot = await reserveAccountFreeCall(tx, user.id, now);
       }
       // The preflight lookup can race: the same key may have been used while
       // this call waited for the counter. A retry uses no slot and never moves

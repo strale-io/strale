@@ -14,7 +14,7 @@ import { hasMissingRequiredCredential } from "../lib/dependency-manifest.js";
 import { apiError } from "../lib/errors.js";
 import { shouldExecuteAsync } from "../lib/execution-routing.js";
 import { fireAndForget } from "../lib/fire-and-forget.js";
-import { isMeteredFreeTool, priceAboveMaximum, readAccountFreeCalls, withFreeCalls } from "../lib/account-free-calls.js";
+import { freeCallsUsedUp, isMeteredFreeTool, priceAboveMaximum, readAccountFreeCalls, withFreeCalls, type FreeCalls } from "../lib/account-free-calls.js";
 import { enforceFreeTierAllowance } from "../lib/free-tier-allowance.js";
 import { getFreeTierSlugs } from "../lib/free-tier.js";
 import { computeIdempotencyFingerprint } from "../lib/idempotency-fingerprint.js";
@@ -956,11 +956,15 @@ doRoute.post(
   // Free tool with an account: no wallet operations, but still a transaction
   // row, while the account has free calls left this month. After that it is an
   // ordinary paid call, if the caller's maximum covers the price.
+  let allowanceUsed: FreeCalls | null = null;
   if (user && isFreeTier) {
-    const free = await executeFreeTierAuthenticated({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, metered: meteredFree });
+    const now = new Date();
+    const free = await executeFreeTierAuthenticated({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, metered: meteredFree, now });
     if (free) return free;
-    const calls = await readAccountFreeCalls(db, user.id);
-    const refusal = priceAboveMaximum(capability, effectiveMaxPrice, calls);
+    // Known from the refused slot, so nothing is read once the money is taken:
+    // an error there would answer a paid call with a retryable 500.
+    allowanceUsed = freeCallsUsedUp(now);
+    const refusal = priceAboveMaximum(capability, effectiveMaxPrice, allowanceUsed);
     if (refusal) return c.json(refusal, 402);
   }
 
@@ -968,7 +972,7 @@ doRoute.post(
   const paid = shouldExecuteAsync(capability.avgLatencyMs)
     ? await executeAsync({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, callbackUrl })
     : await executeSync({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, timeoutMs: timeoutSeconds * 1000 });
-  return isFreeTier && paid ? withFreeCalls(c, paid, capability, await readAccountFreeCalls(db, user.id)) : paid;
+  return allowanceUsed && paid ? withFreeCalls(c, paid, capability, allowanceUsed) : paid;
 });
 
 

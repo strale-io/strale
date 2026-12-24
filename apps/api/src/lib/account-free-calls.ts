@@ -79,6 +79,9 @@ export function freeCalls(used: number, now = new Date()): FreeCalls {
   };
 }
 
+/** The allowance as it stands for a call that reserveAccountFreeCall refused at `now`. */
+export const freeCallsUsedUp = (now: Date): FreeCalls => freeCalls(STATIC_FACTS.free_tier_monthly_limit, now);
+
 /** Take one of this month's free calls; null when none is left. Call inside the transaction that inserts the call's row. */
 export async function reserveAccountFreeCall(tx: Executor, userId: string, now = new Date()): Promise<{ used: number; month: Date } | null> {
   const month = freeTierMonth(now).start;

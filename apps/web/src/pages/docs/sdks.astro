@@ -191,7 +191,7 @@ const toc = [
 
   <section id="frameworks" aria-labelledby="frameworks-title">
     <h2 id="frameworks-title" class="t-section">Framework packages</h2>
-    <p class="t-body">Each package turns Strale’s tools into the tool type its framework already uses. Every package takes an API key.</p>
+    <p class="t-body">Each package turns Strale’s tools into the tool type its framework already uses. Every package takes an API key. It also sends a maximum price with each call, either the tool’s own price or €2.00 unless you set another, so free tools past your monthly free calls are charged.</p>
     {frameworks.map((f) => (
       <div class="stack-tight" id={f.id}>
         <h3 class="t-subhead">{f.name}</h3>
