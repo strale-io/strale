@@ -7,11 +7,12 @@ import yaml from 'js-yaml';
 const { jobs, concurrency } = yaml.load(readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8'));
 const guard = jobs.check.steps[0];
 const RESULTS = { CLASSIFY_RESULT: 'classify', GATES_RESULT: 'gates', SMOKE_RESULT: 'image-boot-smoke', API_TESTS_RESULT: 'api-tests' };
+const NOT_REPEAT = "needs.classify.outputs.tested_in_queue != 'true'";
 const CODE_ONLY = new Set(['SMOKE_RESULT', 'API_TESTS_RESULT']);
 const gate = (docs, results) => spawnSync('bash', ['-c', guard.run], { env: { ...process.env, DOCS_ONLY: docs, ...results } });
 
 test('the required check reads the real result of every job it stands for, and does nothing else', () => {
-  assert.equal(jobs.check.if, '${{ !cancelled() }}');
+  assert.equal(jobs.check.if, `\${{ !cancelled() && ${NOT_REPEAT} }}`);
   assert.equal(jobs.check.steps.length, 1);
   assert.equal(guard.if, undefined);
   assert.equal(guard['continue-on-error'], undefined);
@@ -20,10 +21,13 @@ test('the required check reads the real result of every job it stands for, and d
   for (const [name, job] of Object.entries(RESULTS)) assert.equal(guard.env[name], `\${{ needs.${job}.result }}`);
   for (const job of Object.values(RESULTS)) {
     assert.equal(jobs[job]['continue-on-error'], undefined, job);
-    // Only a documentation-only change may skip a job, and only these two.
-    const codeOnly = job === 'image-boot-smoke' || job === 'api-tests';
-    assert.equal(jobs[job].if, codeOnly ? "needs.classify.outputs.docs_only == 'false'" : undefined, job);
   }
+  // Only a documentation-only change may skip the image boot and api tests on
+  // a pull request. NOT_REPEAT is always true there and in the merge queue.
+  assert.equal(jobs.classify.if, undefined);
+  assert.equal(jobs.gates.if, NOT_REPEAT);
+  assert.equal(jobs['image-boot-smoke'].if, "needs.classify.outputs.docs_only == 'false'");
+  assert.equal(jobs['api-tests'].if, `needs.classify.outputs.docs_only == 'false' && ${NOT_REPEAT}`);
 });
 
 for (const docs of ['true', 'false', '']) {

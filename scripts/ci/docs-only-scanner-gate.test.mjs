@@ -84,7 +84,7 @@ const steps = [...runSteps('gates'), ...runSteps('api-tests')];
 // A docs-only gate on the job skips its steps exactly as a gate on each step would.
 const gated = [
   ...runSteps('gates').filter((s) => s.if === DOCS_ONLY_GATE),
-  ...(jobs['api-tests']?.if === DOCS_ONLY_GATE ? runSteps('api-tests') : []),
+  ...(jobs['api-tests']?.if?.includes(DOCS_ONLY_GATE) ? runSteps('api-tests') : []),
 ];
 
 test('the gates job still has a docs-only gate to get wrong', () => {
