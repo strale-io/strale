@@ -41,6 +41,9 @@ output_schema:
       type: boolean
     is_role_address:
       type: boolean
+    domain:
+      type: string
+      description: The part of the address after the @. Not present when the address is not well formed.
 data_source: Algorithmic (syntax) + DNS protocol (MX record verification)
 data_source_type: api
 transparency_tag: algorithmic

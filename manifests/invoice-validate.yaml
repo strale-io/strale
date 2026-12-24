@@ -3,7 +3,7 @@
 
 slug: invoice-validate
 name: "Invoice Validation"
-description: "Check an invoice's data: VAT number format, line item arithmetic, tax calculations and EU invoice requirements."
+description: "Check an invoice's data: VAT number format, line item arithmetic, tax calculations and, for sellers in the EU, EU invoice requirements."
 category: validation
 cost_class: free_unlimited
 quota_window: none
@@ -16,7 +16,9 @@ input_schema:
   properties:
     invoice:
       type: object
-      description: Invoice JSON with vendor_vat, buyer_vat, amounts, line_items
+      description: >-
+        Invoice JSON with vendor_vat, buyer_vat, amounts, line_items. Send vendor_country when the address or the VAT
+        number does not show it; EU rules are applied only to sellers in the EU
 output_schema:
   type: object
   example:
@@ -26,31 +28,49 @@ output_schema:
         issue: Required field 'invoice_number' is missing.
       - field: invoice_date
         issue: Required field 'invoice_date' is missing.
-      - field: vendor_vat
-        issue: Required field 'vendor_vat' is missing.
       - field: vendor_name
         issue: Required field 'vendor_name' is missing.
-      - field: vendor_address
-        issue: Required field 'vendor_address' is missing.
-      - field: buyer_name
-        issue: Required field 'buyer_name' is missing.
-      - field: buyer_address
-        issue: Required field 'buyer_address' is missing.
       - field: line_items
         issue: Required field 'line_items' is missing.
       - field: amounts
         issue: Required field 'amounts' is missing.
     warnings:
-      - field: buyer_vat
+      - field: vendor_vat
         issue: >-
-          Recommended field 'buyer_vat' is missing. Art. 226(4) of Directive 2006/112/EC requires the customer's VAT
-          number only where the customer is liable for the VAT (reverse charge) or receives an intra-Community supply
-          of goods.
+          Field 'vendor_vat' is missing. It is required on an invoice from a seller in the EU. We could not tell
+          which country the seller is in.
+      - field: vendor_address
+        issue: >-
+          Field 'vendor_address' is missing. It is required on an invoice from a seller in the EU. We could not tell
+          which country the seller is in.
+      - field: buyer_name
+        issue: >-
+          Field 'buyer_name' is missing. It is required on an invoice from a seller in the EU. We could not tell
+          which country the seller is in.
+      - field: buyer_address
+        issue: >-
+          Field 'buyer_address' is missing. It is required on an invoice from a seller in the EU. We could not tell
+          which country the seller is in.
       - field: due_date
-        issue: Recommended field 'due_date' is missing for full EU compliance.
+        issue: Recommended field 'due_date' is missing.
       - field: currency
-        issue: Recommended field 'currency' is missing for full EU compliance.
-    eu_compliant: false
+        issue: Recommended field 'currency' is missing.
+    eu_compliant: null
+    seller_country: null
+    skipped_rules:
+      - rule: >-
+          Seller VAT number, seller address, buyer name and buyer address are required (Directive 2006/112/EC Art. 226)
+        reason: >-
+          We could not tell which country the seller is in. If it is in the EU, send 'vendor_country' and these
+          rules are applied.
+      - rule: VAT numbers have an EU format
+        reason: >-
+          We could not tell which country the seller is in. If it is in the EU, send 'vendor_country' and these
+          rules are applied.
+      - rule: Buyer VAT number for reverse charge and intra-Community supplies (Art. 226(4))
+        reason: >-
+          We could not tell which country the seller is in. If it is in the EU, send 'vendor_country' and these
+          rules are applied.
     line_items_check:
       failed: 0
       passed: 0
@@ -68,7 +88,22 @@ output_schema:
     warnings:
       type: array
     eu_compliant:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: >-
+        Whether the invoice meets the EU rules checked here. Null when they were not applied, because the seller is
+        outside the EU or its country is unknown.
+    seller_country:
+      type:
+        - string
+        - "null"
+      description: >-
+        ISO 3166-1 alpha-2 code of the seller's country, read from vendor_country, the end of the address or the VAT
+        number's prefix. Null when we could not tell.
+    skipped_rules:
+      type: array
+      description: The EU rules that were not applied, each with the reason. Empty for a seller in the EU.
 data_source: Algorithmic (invoice field validation, cross-check calculations)
 data_source_type: computed
 transparency_tag: algorithmic
@@ -133,10 +168,10 @@ test_fixtures:
         value: array
       - field: eu_compliant
         operator: not_null
-        reliability: guaranteed
+        reliability: common
       - field: eu_compliant
         operator: type
-        reliability: guaranteed
+        reliability: common
         value: boolean
   health_check_input:
     invoice:
@@ -168,8 +203,18 @@ output_field_reliability:
   valid: guaranteed
   errors: guaranteed
   warnings: guaranteed
-  eu_compliant: guaranteed
+  eu_compliant: common
+  seller_country: common
+  skipped_rules: guaranteed
 limitations:
+  - title: EU invoice rules are applied only to sellers in the EU
+    text: >-
+      For a seller outside the EU, or one whose country we could not tell from the invoice, only the basic fields and the
+      arithmetic are checked. The EU rules that were left out are listed in skipped_rules, eu_compliant is null, and
+      valid does not mean that the invoice meets the seller's own national rules.
+    category: coverage
+    severity: warning
+    workaround: Send vendor_country for a seller in the EU; check other invoices against the rules of the seller's country
   - title: Delivery and contract prices are not verified
     text: >-
       Validates invoice structure and arithmetic — cannot verify that billed items were actually delivered or that
