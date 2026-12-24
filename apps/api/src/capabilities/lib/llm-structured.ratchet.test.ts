@@ -23,7 +23,6 @@ const NOT_YET_MIGRATED = [
   "receipt-categorize.ts",
   "resume-parse.ts",
   "structured-scrape.ts",
-  "us-company-data.ts",
   "website-to-company.ts",
 ];
 

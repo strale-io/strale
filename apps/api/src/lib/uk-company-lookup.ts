@@ -10,8 +10,9 @@
  */
 import { remainingCallMs } from "./call-cost.js";
 import { inputRefusal, MAX_REFUSAL_CANDIDATES } from "./capability-refusal.js";
-import { classifyNameMatch, foldDiacritics, nameCandidateRefusal } from "./company-name-match.js";
-import { isDayInDigits, saysOtherNumber } from "./name-in-number-field.js";
+import { classifyNameMatch, nameCandidateRefusal } from "./company-name-match.js";
+import { joinInitials, wordsOf } from "./exact-company-name.js";
+import { isDayInDigits, isSent, saysOtherNumber, shownValue } from "./name-in-number-field.js";
 import { digitClusters, hasOwnLabel, normaliseSeparators, quoteFound, REGISTRATION_NUMBER } from "./register-number.js";
 import { readJsonWithLimit } from "./resource-limits.js";
 import { otherCountry, UK_NUMBER_PREFIXES, ukCompanyNumberFrom } from "./uk-company-number.js";
@@ -142,16 +143,6 @@ const LEGAL_FORMS: ReadonlyArray<[RegExp, string]> = [
 
 /** Short forms that other names end in as well: "Sample PAC" can be SAMPLE LLP and SAMPLE PAC LIMITED. */
 const FORM_OR_WORD = / (?:ccc|pac|cbc|lp)$/;
-
-/** The words of a text in small letters, without punctuation and accents, after one space. */
-const wordsOf = (text: string) =>
-  ` ${foldDiacritics(text.toLowerCase())}`
-    .replace(/['’‘`´]/g, "")
-    .replace(/&|(?<=[\p{L}\p{N}])\+(?=[\p{L}\p{N}])|(?<=\s)\+(?=\s)/gu, " and ")
-    .replace(/[^\p{L}\p{N}\p{S}#%@*]+/gu, " ")
-    .trimEnd();
-/** "J.D. Example" and "JD Example": initials are written with and without dots. */
-const joinInitials = (words: string) => words.replace(/(?<!\S)\p{L}(?: \p{L})+(?!\S)/gu, (letters) => letters.replace(/ /g, ""));
 
 /**
  * A company name without case, punctuation, accents and legal form, and the
@@ -319,9 +310,6 @@ async function companyByName(register: Register, asked: string): Promise<{ numbe
  */
 export interface UkCompanyAsked { number?: unknown; name?: string; text?: string }
 
-/** Null and blank text are how clients send a field they have nothing for. */
-const isSent = (value: unknown) => value !== undefined && value !== null && !(typeof value === "string" && !value.trim());
-
 /**
  * The number in company_number, or null when none was sent. A value without a
  * number is refused before any read. As a name, "N/A" or "unknown" would find a
@@ -332,9 +320,8 @@ function numberSent(value: unknown, input: Record<string, unknown>): string | nu
   const text = typeof value === "string" || typeof value === "number" ? String(value).trim() : null;
   const number = text === null ? null : companyNumberIn(text, input);
   if (number) return number;
-  const shown = text === null ? "a value that is neither text nor a number" : `"${text.length > 80 ? `${text.slice(0, 80)}…` : text}"`;
   throw inputRefusal(
-    `'company_number' must be a UK company number, and it was sent as ${shown}. ` +
+    `'company_number' must be a UK company number, and it was sent as ${shownValue(value)}. ` +
       "Send a UK company number (8 digits with the leading zeros, or a two-letter prefix and 6 digits), or leave 'company_number' out and send 'company_name'.",
     "company_number",
     "Send 'company_number' as a UK Companies House number, or leave it out and send 'company_name' as the registered company name.",

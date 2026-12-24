@@ -348,6 +348,12 @@
         "legal_representatives": {
           "type": "array"
         },
+        "match_confidence": {
+          "type": "string"
+        },
+        "matched_registry_name": {
+          "type": "string"
+        },
         "total_legal_representatives": {
           "type": "integer"
         },

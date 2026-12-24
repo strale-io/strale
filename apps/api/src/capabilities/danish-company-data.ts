@@ -1,8 +1,13 @@
-import { extractCompanyName as extractSharedCompanyName } from "./lib/browserless-extract.js";
+import { companyNameInText, plainCompanyName } from "./lib/company-name-input.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { ORG_NR, REGISTER_CHECKS, registerNumberFrom } from "../lib/register-number.js";
 import { deriveVatDK } from "../lib/vat-derivation.js";
 import { firstString } from "./lib/input-aliases.js";
-import { assertSingleResultMatch } from "../lib/company-name-match.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { refuseOtherCountry } from "../lib/country-sent.js";
+import { canBeName, holdsWords, isMeantAsNumber, nameRules, nameWithoutForm, quoteName, readCompanyName, theCompanyNamed } from "../lib/exact-company-name.js";
+import { isSent, shownValue } from "../lib/name-in-number-field.js";
+import { unreadable } from "../lib/register-read.js";
 import { danishLegalSituation, statusFromSituation, whenClosed } from "./lib/registry-legal-situation.js";
 
 // CVR API — Danish Central Business Register
@@ -13,25 +18,91 @@ import { danishLegalSituation, statusFromSituation, whenClosed } from "./lib/reg
 const CVR_API = "https://cvrapi.dk/api";
 
 // Danish CVR numbers: 8 digits
-const CVR_RE = /^\d{8}$/;
-
-function isCvrNumber(input: string): string | null {
-  const cleaned = input.replace(/[\s.-]/g, "");
-  return CVR_RE.test(cleaned) ? cleaned : null;
-}
 
 function findCvrNumber(input: string): string | null {
-  const match = input.match(/\d{8}/);
-  if (!match) return null;
-  return isCvrNumber(match[0]);
+  // A Danish VAT number is DK and the CVR number. The check digit is not tested:
+  // no official source says that every new number still follows modulus 11. It
+  // only tells phone numbers apart inside a sentence.
+  return registerNumberFrom(input, { lengths: [8], names: ["CVR"], labels: ["DK", "VAT", ORG_NR], groups: ["2-2-2-2", "4-4"], usualRule: REGISTER_CHECKS.danish }, "cvr_number", "a Danish CVR number (8 digits)");
 }
 
-async function extractCompanyName(naturalLanguage: string): Promise<string> {
-  // Shared helper: asks for NONE when no single company is named and refuses
-  // (unbilled, not counted by the breaker) when the model answers in prose.
-  // It reads ANTHROPIC_API_KEY; named here so check-cost-class-coherence still sees it.
-  // cost-class-coherence-exempt: ANTHROPIC_API_KEY (fuzzy-name fallback only)
-  return extractSharedCompanyName(naturalLanguage, "Danish");
+/** Legal forms as they end a Danish company name: selskabsloven § 2, https://www.retsinformation.dk/eli/lta/2023/1168. */
+const DANISH_NAMES = nameRules([
+  { form: "A/S", written: ["a/s", "aktieselskab"] },
+  { form: "ApS", written: ["aps", "anpartsselskab"] },
+]);
+const CVR_LABELS = { names: ["CVR", ORG_NR], words: ["cvr", "cvrnr", "dk", "nummer"], isVatNumber: true };
+const DENMARK = { adjective: "Danish", own: ["DK", "DNK", "DENMARK", "DANMARK"], idField: "cvr_number" };
+
+/** The company a call asks for: its CVR number, or a name. */
+async function companyAsked(input: CapabilityInput): Promise<{ cvr: string } | { name: string }> {
+  refuseOtherCountry(input, DENMARK);
+  const nameSent = ["company_name", "name", "query", "task"].some((field) => isSent(input[field]));
+  for (const field of ["cvr_number", "org_number", "company_number"]) {
+    const sent = input[field];
+    if (!isSent(sent)) continue;
+    const text = typeof sent === "string" || typeof sent === "number" ? String(sent).trim() : "";
+    const isName = canBeName(text, DANISH_NAMES);
+    const cvr = isName || /\d/.test(text) ? findCvrNumber(text) : null;
+    if (cvr !== null && isMeantAsNumber(text, cvr, CVR_LABELS, DANISH_NAMES)) return { cvr };
+    if (isName && !nameSent) return { name: text };
+    throw inputRefusal(
+      `'cvr_number' must be a Danish CVR number (8 digits), and '${field}' was sent as ${shownValue(sent)}.`,
+      "cvr_number", "Send 'cvr_number' as the 8-digit CVR number of the company.",
+    );
+  }
+  const name = firstString(input, "company_name", "name");
+  if (name) {
+    const cvr = holdsWords(name, DANISH_NAMES) ? null : findCvrNumber(name);
+    return cvr ? { cvr } : { name: plainCompanyName(name) };
+  }
+  const text = firstString(input, "query", "task").trim();
+  if (!text) {
+    throw new Error(
+      "A Danish company identifier or name is required. Provide 'cvr_number' (8 digits) " +
+        "or 'company_name'. Aliases accepted: org_number, company_number, name, query, task.",
+    );
+  }
+  const cvr = findCvrNumber(text);
+  if (cvr !== null && isMeantAsNumber(text, cvr, CVR_LABELS, DANISH_NAMES, true)) return { cvr };
+  // The model that picks the name reads ANTHROPIC_API_KEY; named here so check-cost-class-coherence still sees it.
+  // cost-class-coherence-exempt: ANTHROPIC_API_KEY (free text only; a CVR number or a name field skips it)
+  return { name: await companyNameInText(text, "Danish", DANISH_NAMES) };
+}
+
+/** A company or an association. Anything else, a sole trader for one, can have a person's name. */
+const isOrganisation = (name: string, legalForm: unknown) =>
+  readCompanyName(name, DANISH_NAMES).form !== null || /selskab|forening|fond/i.test(String(legalForm ?? ""));
+
+/**
+ * A name is never answered with a company. cvrapi.dk gives one company for a
+ * name and does not say if there are more (https://cvrapi.dk/documentation).
+ * The company it gives is a candidate, with its number.
+ */
+async function refuseName(name: string): Promise<never> {
+  const found = await fetchCompany({ name: nameWithoutForm(name, DANISH_NAMES) });
+  const company = { id: String(found.cvr_number ?? ""), name: String(found.company_name ?? "") };
+  if (!company.id || !company.name) throw unreadable("cvrapi.dk", "the company has no name or no CVR number.");
+  if (!isOrganisation(company.name, found.business_type)) {
+    throw inputRefusal(
+      `No confident Danish registry match for ${quoteName(name)}: the source shows one company for a name and does not say if there are more, so a name is not enough. Send 'cvr_number' with the 8-digit CVR number.`,
+      "cvr_number", "Send 'cvr_number' as the 8-digit CVR number of the company.",
+    );
+  }
+  theCompanyNamed(
+    name,
+    { companies: [{ ...company, organisation: true }], incomplete: "the source shows one company for a name and does not say if there are more" },
+    DANISH_NAMES,
+    { country: "Danish", register: "cvrapi.dk", idField: "cvr_number", sendId: "Send 'cvr_number' with the 8-digit CVR number of the intended company." },
+  );
+  throw new Error("A Danish company name was not refused.");
+}
+
+function notFound(query: { cvr?: string; name?: string }): Error {
+  return inputRefusal(
+    `No Danish company found for ${query.cvr ? `CVR number ${query.cvr}` : quoteName(query.name ?? "")}.`,
+    "cvr_number", "Send 'cvr_number' as the 8-digit number of a company in the Danish register.",
+  );
 }
 
 async function fetchCompany(
@@ -39,7 +110,7 @@ async function fetchCompany(
 ): Promise<Record<string, unknown>> {
   const params = new URLSearchParams({ country: "dk" });
   if (query.cvr) params.set("vat", query.cvr);
-  else if (query.name) params.set("search", query.name);
+  else if (query.name) params.set("name", query.name);
 
   const url = `${CVR_API}?${params}`;
   const response = await fetch(url, {
@@ -50,9 +121,7 @@ async function fetchCompany(
     signal: AbortSignal.timeout(10000),
   });
 
-  if (response.status === 404) {
-    throw new Error(`No Danish company found for query: ${JSON.stringify(query)}.`);
-  }
+  if (response.status === 404) throw notFound(query);
   if (response.status === 429) {
     throw new Error("The Danish business registry (cvrapi.dk) is temporarily rate-limiting requests. Please try again in a few minutes.");
   }
@@ -72,7 +141,11 @@ async function fetchCompany(
     if (/quota/i.test(rawErr) || /limit/i.test(rawErr)) {
       throw new Error("The Danish business registry API quota has been temporarily exceeded. Please try again in a few hours.");
     }
-    throw new Error(rawErr || `No Danish company found for query: ${JSON.stringify(query)}.`);
+    if (rawErr === "NOT_FOUND") throw notFound(query);
+    throw new Error(rawErr || "The Danish business registry (cvrapi.dk) gave an empty answer.");
+  }
+  if (query.cvr && String(data.vat) !== query.cvr) {
+    throw unreadable("cvrapi.dk", "the answer is not the record of the CVR number that was asked for.");
   }
 
   const address = [data.address, [data.zipcode, data.city].filter(Boolean).join(" ")]
@@ -106,50 +179,8 @@ async function fetchCompany(
 }
 
 registerCapability("danish-company-data", async (input: CapabilityInput) => {
-  // `company_name` is accepted because the error below has always promised it
-  // and the name path beneath already works — the field simply was never read,
-  // so every {"company_name": "LEGO"} call was rejected by a capability fully
-  // able to answer it. Four such calls were lost in the 90 days to 2026-08-09
-  // (LEGO, Novo Nordisk x2, Maersk).
-  const rawInput = firstString(
-    input,
-    "cvr_number", "org_number", "company_number",
-    "company_name", "name", "query", "task",
-  );
-  if (!rawInput) {
-    throw new Error(
-      "A Danish company identifier or name is required. Provide 'cvr_number' (8 digits) " +
-        "or 'company_name'. Aliases accepted: org_number, company_number, name, query, task.",
-    );
-  }
-
-  const trimmed = rawInput.trim();
-  const cvrNumber = isCvrNumber(trimmed) ?? findCvrNumber(trimmed);
-
-  let output: Record<string, unknown>;
-  if (cvrNumber) {
-    output = await fetchCompany({ cvr: cvrNumber });
-  } else {
-    const companyName = await extractCompanyName(trimmed);
-    output = await fetchCompany({ name: companyName });
-
-    // Name path: unlike the other registries in this catalog, cvrapi.dk's
-    // `search=` parameter returns a single best-guess object, not a ranked
-    // candidate list — there is no pool to score. A generic query still
-    // returns SOME company with no signal it isn't the intended one
-    // (verified live 2026-08-13: "Consulting" resolves to "Redmark
-    // Consulting ApS", an arbitrary single hit — the #161 wrong-company
-    // class). Classify what came back against what was asked and refuse
-    // when it doesn't genuinely match, same discipline as the sibling
-    // registries that do get a candidate pool.
-    const returnedName = typeof output.company_name === "string" ? output.company_name : "";
-    output.match_confidence = assertSingleResultMatch(companyName, returnedName, {
-      jurisdictionLabel: "Danish",
-      sourceDescription: "cvrapi.dk",
-      extraClause: " with no ranked alternatives to fall back on",
-      disambiguationHint: "Provide the CVR number (8 digits) for an exact lookup.",
-    });
-  }
+  const asked = await companyAsked(input);
+  const output = "cvr" in asked ? await fetchCompany({ cvr: asked.cvr }) : await refuseName(asked.name);
 
   const cvrForRef = (output.cvr_number as string) || "";
   const primarySourceUrl = cvrForRef

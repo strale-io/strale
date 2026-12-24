@@ -152,7 +152,7 @@ export const COUNTRY_ROUTES: readonly CountryRoute[] = [
     identifier_help: "a 9-digit Norwegian organisation number, e.g. 923609016",
     numeric_ok: true, // Brreg organisation numbers begin with 8 or 9.
     normalise_identifier: (raw) => {
-      // Mirror brreg-fetch.ts normalizeOrgNumber / BRREG_ORG_NUMBER_RE without importing its HTTP client.
+      // The number alone. brreg-fetch.ts reads it again; it is not imported here, since it holds the HTTP client.
       const org = raw.replace(/[\s.-]/g, "").trim();
       return /^\d{9}$/.test(org) ? org : null;
     },

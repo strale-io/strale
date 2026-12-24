@@ -45,6 +45,10 @@ export const LIMITATIONS: LimitationDef[] = [
     title: "Financial data comes from annual reports and can be up to 12 months old",
     limitationText: "Financial data from annual reports — can be up to 12 months old",
     workaround: "Check the report_date field and query Brønnøysundregistrene's regnskapsregisteret for the latest filing" },
+  { capabilitySlug: "norwegian-company-data", category: "coverage", severity: "info",
+    title: "A name must be the registered name",
+    limitationText: "A company name is matched exactly. When no company has the name, or several have it, the call is refused without charge, with up to five candidates and their numbers when the register has names close to it. The same goes for a name that the register has too many entries for to list them all",
+    workaround: "Send org_number, for example the number of one of the candidates" },
 
   // ── danish-company-data ──
   { capabilitySlug: "danish-company-data", category: "coverage", severity: "info",
@@ -56,6 +60,10 @@ export const LIMITATIONS: LimitationDef[] = [
     title: "Financial data comes from annual reports and can be up to 12 months old",
     limitationText: "Financial data from annual reports — can be up to 12 months old",
     workaround: "Check the report_date field and retrieve the latest filing from the Danish Business Authority (erhvervsstyrelsen.dk)" },
+  { capabilitySlug: "danish-company-data", category: "coverage", severity: "warning",
+    title: "A company name is not enough",
+    limitationText: "The source shows one company for a name and does not say if there are more. A call with a name is therefore refused without charge. The refusal names that company and its CVR number, unless it is a sole trader",
+    workaround: "Send cvr_number, for example the number of the candidate when it is the company you mean" },
 
   // ── finnish-company-data ──
   { capabilitySlug: "finnish-company-data", category: "coverage", severity: "info",
@@ -81,6 +89,10 @@ export const LIMITATIONS: LimitationDef[] = [
     title: "Private company financial data is not included — public filings only",
     limitationText: "Does not include privately held financial data — only publicly filed information",
     workaround: "Request financials directly from the company or use a commercial data provider like D&B for private company data" },
+  { capabilitySlug: "us-company-data", category: "accuracy", severity: "warning",
+    title: "A name must be the registered name",
+    limitationText: "A company name is matched exactly, first in the SEC ticker list and then in the companies named in annual, quarterly and current reports since 2001. When no company has the name, several have it, or too many filings mention it to read them all, the call is refused without charge, with up to five candidates and their CIK numbers when there are names close to it. A name in the ticker list is answered from that list, so another company with the same name that has no ticker is not seen",
+    workaround: "Send cik, for example the number of one of the candidates. With allow_low_confidence=true the likeliest company is returned as a guess, with match_confidence \"low\"" },
 
   // ── iban-validate ──
   { capabilitySlug: "iban-validate", category: "coverage", severity: "info",
@@ -612,6 +624,10 @@ export const LIMITATIONS: LimitationDef[] = [
     title: "Estonian e-Business Register (ariregister) may block requests from certain external IP ranges",
     limitationText: "Estonian e-Business Register (ariregister) may block requests from certain IP ranges",
     workaround: "If lookup fails, use the registry code to search directly at ariregister.rik.ee" },
+  { capabilitySlug: "estonian-company-data", category: "coverage", severity: "info",
+    title: "A name must be the registered name",
+    limitationText: "A company name is matched exactly. When no company has the name, or several have it, the call is refused without charge, with up to five candidates and their numbers when the register has names close to it. The register's search shows ten names at most, so a name that fills that list is refused as well, unless the legal form that was sent narrows it",
+    workaround: "Send registry_code, for example the number of one of the candidates" },
 
   // ── eu-court-case-search ──
   { capabilitySlug: "eu-court-case-search", category: "coverage", severity: "info",
@@ -894,6 +910,10 @@ export const LIMITATIONS: LimitationDef[] = [
     title: "Extracted from Zefix/Handelsregister via Browserless — detailed financial data is not publicly available in Switzerland",
     limitationText: "Extracted from Zefix/Handelsregister via Browserless — detailed financial data not publicly available in Switzerland",
     workaround: "Use the CHE number from the response to order a certified extract from the cantonal Handelsregisteramt" },
+  { capabilitySlug: "swiss-company-data", category: "coverage", severity: "info",
+    title: "A name must be the registered name",
+    limitationText: "A company name is matched exactly. When no company has the name, or several have it, the call is refused without charge, with up to five candidates and their numbers when the register has names close to it. Zefix does not list the names when there are too many, so such a name needs its legal form",
+    workaround: "Send uid, for example the number of one of the candidates" },
 
   // ── ted-procurement ──
   { capabilitySlug: "ted-procurement", category: "coverage", severity: "info",

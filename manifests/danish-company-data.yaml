@@ -11,8 +11,8 @@ slug: danish-company-data
 visible: false
 name: Danish Company Data
 description: >-
-  Look up Danish company data from the Central Business Register (CVR). Accepts CVR number (8 digits) or fuzzy company
-  name.
+  Look up a Danish company in the Central Business Register (CVR) by its 8-digit CVR number. A company name is refused
+  without charge.
 category: data-extraction
 price_cents: 5
 is_free_tier: false
@@ -53,7 +53,7 @@ input_schema:
   properties:
     cvr_number:
       type: string
-      description: Danish CVR number (8 digits)
+      description: Danish CVR number (8 digits). Needed for an answer
     org_number:
       type: string
       description: Alias for cvr_number
@@ -62,16 +62,18 @@ input_schema:
       description: Alias for cvr_number
     company_name:
       type: string
-      description: Danish company name (resolved via scored registry search)
+      description: >-
+        Danish company name. Not answered with a company: the call is refused without charge, and names the company that
+        the source shows for the name, with its CVR number. The source shows one company for a name and does not say if there are more
     name:
       type: string
       description: Alias for company_name
     query:
       type: string
-      description: Free-text alias — CVR number or company name
+      description: Free text with a CVR number. A company name in it is refused like company_name
     task:
       type: string
-      description: Free-text alias — CVR number or company name
+      description: Free text with a CVR number. A company name in it is refused like company_name
   anyOf:
     - required: [cvr_number]
     - required: [org_number]
@@ -188,10 +190,6 @@ output_field_reliability:
   business_type: guaranteed
   industry_code: guaranteed
   employee_range: guaranteed
-  # Only set on the name-search path (never on the cvr_number identifier
-  # path) — mirrors finnish-company-data's convention. See #161 wrong-company
-  # class fix, 2026-08-14.
-  match_confidence: rare
 limitations:
   - title: Liquidation is read from the company name
     text: >-
@@ -220,6 +218,13 @@ limitations:
       company. It is public-register data, returned per request as the source publishes it. Treat it as personal data.
     category: legal
     severity: warning
+  - title: A company name is not enough
+    text: >-
+      The source shows one company for a name and does not say if there are more. A call with a name is therefore refused without
+      charge. The refusal names that company and its CVR number, unless it is a sole trader
+    category: coverage
+    severity: warning
+    workaround: Send cvr_number, for example the number of the candidate when it is the company you mean
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

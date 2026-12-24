@@ -45,8 +45,8 @@ paragraph is its short listing description; the paragraph beginning “Use a
 Strale checking step” is its long description. Copy is narrowed from the integration listing draft to
 match the actual schemas; name screening has no numerical match score.
 
-A name lookup in GB finds only a company with exactly that registered name; the
-legal form can be left out. Name lookups in NO and FI return the closest match;
+A name lookup in GB and NO finds only a company with exactly that registered
+name; the legal form can be left out. A name lookup in FI returns the closest match;
 check the returned `registration_number` before relying on the result. Company lookup returns
 name, status and address where supplied. VAT returns validity, country and
 available company details. IBAN returns validity, country and the reason

@@ -161,7 +161,7 @@ export function classifyNameMatch(
 export function nameCandidateRefusal(
   message: string,
   idField: string | undefined,
-  candidates: Array<{ name: string | null | undefined; id: string | null | undefined; match: RefusalCandidate["match"] }>,
+  candidates: Array<{ name: string | null | undefined; id: string | null | undefined; match: RefusalCandidate["match"]; ticker?: string }>,
 ): CapabilityRefusalError {
   if (!idField) return new CapabilityRefusalError(message);
   const seen = new Set<string>();
@@ -169,7 +169,7 @@ export function nameCandidateRefusal(
   for (const c of candidates) {
     if (!c.name || !c.id || seen.has(c.id)) continue;
     seen.add(c.id);
-    list.push({ name: c.name, id: c.id, id_field: idField, match: c.match });
+    list.push({ name: c.name, id: c.id, id_field: idField, match: c.match, ...(c.ticker ? { ticker: c.ticker } : {}) });
     if (list.length >= MAX_REFUSAL_CANDIDATES) break;
   }
   if (list.length === 0) return new CapabilityRefusalError(message);

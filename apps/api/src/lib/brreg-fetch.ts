@@ -8,11 +8,15 @@
  * Source: data.brreg.no, NLOD 2.0 license, free, no auth.
  */
 
-import { classifyNameMatch } from "./company-name-match.js";
+import { inputRefusal } from "./capability-refusal.js";
+import { holdsWords, isMeantAsNumber, nameRules, nameWithoutForm, theCompanyNamed, type FoundCompany, type NameRules } from "./exact-company-name.js";
+import { shownValue } from "./name-in-number-field.js";
+import { ORG_NR, readRegisterNumber, registerNumberFrom, type RegisterNumberSpec } from "./register-number.js";
+import { openRegisterReads, unreadable, type RegisterRead } from "./register-read.js";
+import { httpUnavailable } from "./upstream-result.js";
 import { STRALE_REGISTRY_USER_AGENT } from "./user-agent.js";
 
 export const BRREG_API = "https://data.brreg.no/enhetsregisteret/api";
-export const BRREG_ORG_NUMBER_RE = /^\d{9}$/;
 
 export type BrregEntity = Record<string, unknown> & {
   organisasjonsnummer?: string | number;
@@ -32,86 +36,128 @@ export type BrregEntity = Record<string, unknown> & {
   antallAnsatte?: number;
 };
 
-export function normalizeOrgNumber(input: string): string {
-  return input.replace(/[\s.-]/g, "").trim();
+const REGISTER = "Brønnøysundregistrene";
+const HEADERS = { Accept: "application/json", "User-Agent": STRALE_REGISTRY_USER_AGENT };
+
+/** A Norwegian VAT number is the organisation number with NO before it or MVA after it. */
+const ORG_NUMBER: RegisterNumberSpec = { lengths: [9], names: ["organisasjonsnummer", ORG_NR], labels: ["NO", "VAT"], groups: ["3-3-3"] };
+const withoutMva = (value: string) => value.replace(/(?<=\d)[ .]*MVA(?!\p{L})\.?/giu, "");
+
+const LABELS = { names: ORG_NUMBER.names!, words: ["organisasjonsnummer", "orgnummer", "foretaksregisteret", "mva"], isVatNumber: true };
+export const NORWAY = { adjective: "Norwegian", own: ["NO", "NOR", "NORWAY", "NORGE"], idField: "org_number" };
+
+/** The organisation number in free text, or null when it holds none or the digits belong to a name. Refuses digits that are another number; never cuts one out of a longer one. */
+export function orgNumberIn(text: string): string | null {
+  const plain = withoutMva(text);
+  const number = registerNumberFrom(plain, ORG_NUMBER, "org_number", "a Norwegian organisation number (9 digits)");
+  return number !== null && isMeantAsNumber(plain, number, LABELS, NORWEGIAN_NAMES, true) ? number : null;
 }
 
-export function isOrgNumber(input: string): string | null {
-  const cleaned = normalizeOrgNumber(input);
-  return BRREG_ORG_NUMBER_RE.test(cleaned) ? cleaned : null;
+/** The number that a name field holds instead of a name. */
+export function orgNumberAsName(name: string): string | null {
+  const text = withoutMva(name);
+  if (holdsWords(text, NORWEGIAN_NAMES)) return null;
+  const reading = readRegisterNumber(text, ORG_NUMBER);
+  return reading.kind === "number" ? reading.value : null;
 }
 
-export function findOrgNumberInText(input: string): string | null {
-  const match = input.match(/\d{9}/);
-  if (!match) return null;
-  return isOrgNumber(match[0]);
-}
-
-/**
- * Resolve a Norwegian company name to an org number via Brreg's
- * name search endpoint. Returns the first hit (Brreg's relevance
- * ordering). Throws on no results.
- */
-export async function searchBrregByName(name: string): Promise<string> {
-  // Brreg's `navn=` search is fuzzy and ordered ALPHABETICALLY, not by
-  // relevance. Taking the first hit returns the wrong legal entity for most
-  // real queries: "Telenor" yields NITO TELENOR (a union chapter) ahead of
-  // TELENOR ASA, "Norsk Hydro" yields NORSK HYDROGENBILFORENING, and
-  // "Statoil" yields NEGOTIA STATOIL. EQUINOR ASA resolved correctly only by
-  // alphabetical luck.
-  //
-  // A wrong company from a KYB lookup is undetectable by the caller, so pull a
-  // page of candidates and accept one only if its name actually matches.
-  const url = `${BRREG_API}/enheter?navn=${encodeURIComponent(name)}&size=25`;
-  const res = await fetch(url, {
-    headers: { Accept: "application/json", "User-Agent": STRALE_REGISTRY_USER_AGENT },
-    signal: AbortSignal.timeout(10000),
-  });
-  if (!res.ok) {
-    throw new Error(`Brønnøysundregistrene search returned HTTP ${res.status}`);
-  }
-  const data = (await res.json()) as {
-    _embedded?: { enheter?: Array<{ organisasjonsnummer?: string | number; navn?: string }> };
-  };
-  const entities = data?._embedded?.enheter ?? [];
-  if (entities.length === 0) {
-    throw new Error(`No Norwegian company found matching "${name}".`);
-  }
-
-  // Ties are refused, not first-hit-resolved: two distinct entities scoring
-  // equally means the bare name cannot identify one legal entity, and the
-  // manifest promises "an ambiguous name is refused rather than resolved to
-  // the wrong legal entity". Same doctrine as finnish-company-data.
-  const exact = new Map<string, string>();
-  const high = new Map<string, string>();
-  for (const e of entities) {
-    if (!e.organisasjonsnummer || !e.navn) continue;
-    const { match_confidence } = classifyNameMatch(name, e.navn);
-    if (match_confidence === "exact") exact.set(String(e.organisasjonsnummer), e.navn);
-    else if (match_confidence === "high") high.set(String(e.organisasjonsnummer), e.navn);
-  }
-  const refuseTie = (bucket: Map<string, string>, label: string): string => {
-    if (bucket.size === 1) return bucket.keys().next().value!;
-    const listing = [...bucket.entries()].slice(0, 5).map(([id, n]) => `${n} (${id})`).join("; ");
-    throw new Error(
-      `Ambiguous Norwegian company name "${name}": ${bucket.size} distinct registered ` +
-        `entities are ${label} matches — ${listing}. Provide the org number (9 digits) to disambiguate.`,
-    );
-  };
-  if (exact.size > 0) return refuseTie(exact, "exact");
-  if (high.size > 0) return refuseTie(high, "close");
-
-  const closest = entities.slice(0, 3).map((e) => e.navn).filter(Boolean).join(", ");
-  throw new Error(
-    `No confident Norwegian registry match for "${name}". Brønnøysundregistrene's name search ` +
-      `is fuzzy and alphabetically ordered, and returned only unrelated entities` +
-      `${closest ? ` (closest: ${closest})` : ""}. Provide the org number (9 digits) for an exact lookup.`,
+/** The value of a number field. Anything else in it is refused before any read, also when a name was sent beside it. */
+export function orgNumberSent(value: unknown, field: string): string {
+  const text = typeof value === "string" || typeof value === "number" ? withoutMva(String(value).trim()) : "";
+  const reading = readRegisterNumber(text, ORG_NUMBER);
+  if (reading.kind === "number" && isMeantAsNumber(text, reading.value, LABELS, NORWEGIAN_NAMES)) return reading.value;
+  throw inputRefusal(
+    `'${field}' must be a Norwegian organisation number (9 digits), and it was sent as ${shownValue(value)}. ` +
+      `Send the number, or leave '${field}' out and send 'company_name'.`,
+    field,
+    `Send '${field}' as the 9-digit organisation number, or leave it out and send 'company_name' as the registered company name.`,
   );
 }
 
 /**
+ * Legal forms as they end a Norwegian company name: foretaksnavneloven § 2-2,
+ * https://lovdata.no/dokument/NL/lov/1985-06-21-79. An old name can open with "A/S".
+ */
+export const NORWEGIAN_NAMES: NameRules = nameRules([
+  { form: "AS", written: ["as", "aksjeselskap", "aksjeselskapet"] },
+  { form: "ASA", written: ["asa", "allmennaksjeselskap"] },
+  { form: "ANS", written: ["ans", "ansvarlig selskap"] },
+  { form: "DA", written: ["da", "selskap med delt ansvar", "ansvarlig selskap med delt ansvar"] },
+  { form: "KS", written: ["ks", "kommandittselskap"] },
+  { form: "SE", written: ["se", "europeisk selskap"] },
+  { form: "BA", written: ["ba", "selskap med begrenset ansvar"] },
+  { form: "SA", written: ["sa", "samvirkeforetak"] },
+  { form: "SCE", written: ["sce", "europeisk samvirkeforetak"] },
+  { form: "STI", written: ["sti", "stiftelse"] },
+  { form: "SF", written: ["sf", "statsforetak"] },
+  { form: "IKS", written: ["iks", "interkommunalt selskap"] },
+  { form: "KF", written: ["kf", "kommunalt foretak"] },
+  { form: "FKF", written: ["fkf", "fylkeskommunalt foretak"] },
+  { form: "RHF", written: ["rhf", "regionalt helseforetak"] },
+  { form: "HF", written: ["hf", "helseforetak"] },
+  { form: "NUF", written: ["nuf"] },
+], /^A\/S\s/i);
+
+/** 100 names a page, three pages at most. Brreg would give up to 10,000. */
+const PAGE_SIZE = 100;
+const MAX_PAGES = 3;
+
+async function searchNames(read: RegisterRead, name: string, method: string): Promise<{ companies: FoundCompany[]; total: number }> {
+  const upstream = `${REGISTER} name search`;
+  const companies: FoundCompany[] = [];
+  for (let page = 0; ; page += 1) {
+    const { ok, status, body } = await read(
+      `${BRREG_API}/enheter?navn=${encodeURIComponent(name)}${method}&size=${PAGE_SIZE}${page > 0 ? `&page=${page}` : ""}`, { headers: HEADERS },
+    );
+    if (!ok) throw httpUnavailable(upstream, status);
+    const answer = body as { page?: { totalElements?: unknown }; _embedded?: { enheter?: unknown } } | null;
+    const total = answer?.page?.totalElements;
+    const hits = answer?._embedded?.enheter ?? [];
+    if (typeof total !== "number" || !Array.isArray(hits)) throw unreadable(upstream, "the answer has no list or no total.");
+    for (const hit of hits as Array<BrregEntity | null>) {
+      if (!hit?.navn || !hit.organisasjonsnummer) throw unreadable(upstream, "an entry has no name or no number.");
+      // ENK is a sole trader (enkeltpersonforetak): its name is a person's.
+      const form = hit.organisasjonsform?.kode;
+      companies.push({ id: String(hit.organisasjonsnummer), name: hit.navn, organisation: Boolean(form) && form !== "ENK" });
+    }
+    if (companies.length >= total || total > PAGE_SIZE * MAX_PAGES) return { companies, total };
+    if (hits.length === 0) throw unreadable(upstream, `the list ends after ${companies.length} of ${total} entries.`);
+  }
+}
+
+/**
+ * The one company in the register with this name. Refuses, uncharged, when none
+ * or more than one has it. Brreg says how many names a search has. When they are
+ * too many to read, it is asked again for the words in this order only.
+ * https://data.brreg.no/enhetsregisteret/api/dokumentasjon/no/index.html
+ */
+export async function findBrregByName(name: string): Promise<{ orgNumber: string; registryName: string }> {
+  const read = openRegisterReads(`${REGISTER} name search`);
+  const query = nameWithoutForm(name, NORWEGIAN_NAMES);
+  let found = await searchNames(read, query, "");
+  if (found.companies.length < found.total) {
+    const inOrder = await searchNames(read, query, "&navnMetodeForSoek=FORTLOEPENDE");
+    found = { companies: [...inOrder.companies, ...found.companies], total: inOrder.companies.length < inOrder.total ? inOrder.total : 0 };
+  }
+  const company = theCompanyNamed(
+    name,
+    {
+      companies: found.companies,
+      incomplete: found.companies.length < found.total ? `the register has ${found.total} names for this search, too many to read` : null,
+    },
+    NORWEGIAN_NAMES,
+    { country: "Norwegian", register: REGISTER, idField: "org_number", sendId: "Send 'org_number' with the 9-digit organisation number of the intended company." },
+  );
+  return { orgNumber: company.id, registryName: company.name };
+}
+
+/** How a company was found by name. Only a company with exactly the name asked for is answered for. */
+export const foundByName = (registryName: string | null) =>
+  registryName === null ? {} : { match_confidence: "exact" as const, matched_registry_name: registryName };
+
+/**
  * Fetch a Brreg entity record by org number.
- * Throws on 404 (not found) or other non-OK responses.
+ * Refuses a number that the register does not have; throws on other non-OK responses.
  */
 export async function fetchBrregEntity(orgNumber: string): Promise<BrregEntity> {
   const res = await fetch(`${BRREG_API}/enheter/${orgNumber}`, {
@@ -119,12 +165,19 @@ export async function fetchBrregEntity(orgNumber: string): Promise<BrregEntity> 
     signal: AbortSignal.timeout(10000),
   });
   if (res.status === 404) {
-    throw new Error(`Norwegian company with org number ${orgNumber} not found.`);
+    throw inputRefusal(
+      `Norwegian company with org number ${orgNumber} not found.`,
+      "org_number", "Send 'org_number' as the 9-digit number of a unit in the Norwegian register.",
+    );
   }
   if (!res.ok) {
     throw new Error(`Brønnøysundregistrene returned HTTP ${res.status}`);
   }
-  return (await res.json()) as BrregEntity;
+  const entity = (await res.json()) as BrregEntity;
+  if (String(entity?.organisasjonsnummer) !== orgNumber) {
+    throw unreadable(REGISTER, "the answer is not the record of the number that was asked for.");
+  }
+  return entity;
 }
 
 /**

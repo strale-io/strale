@@ -28,7 +28,7 @@ curl -X POST https://api.strale.io/v1/do \
   -H "Authorization: Bearer sk_live_YOUR_KEY" \
   -d '{
     "capability_slug": "norwegian-company-data",
-    "inputs": { "company_name": "Equinor" },
+    "inputs": { "company_name": "Equinor ASA" },
     "max_price_cents": 10
   }'
 ```
@@ -50,7 +50,7 @@ A sample answer, with every field the tool returns, is on the [Norway page](/com
 
 ## Organisation number or company name
 
-An `org_number` goes straight to Brreg, which is the fastest and most predictable route. A `company_name`, or a phrase such as "the Norwegian oil company Equinor", first goes through a short language-model step that pulls out a clean name, and Brreg is then searched by that name. Both work. Use the number when you have it.
+An `org_number` goes straight to Brreg, which is the fastest and most predictable route. A `company_name` is searched in Brreg and must be the registered name: capitals, punctuation and accents do not matter, and the legal form can be left out when one company has the name. When no company has the name, or several have it, the call is refused without charge, with candidates and their numbers when there are close names. An answer found by name carries `match_confidence` and `matched_registry_name`. A phrase such as "the Norwegian oil company Equinor" goes in `query`, where a short language-model step first picks out the name. Use the number when you have it.
 
 ## What the roles merge adds
 
@@ -74,7 +74,7 @@ If you need only the raw entity record and are happy to write a Brreg client, ca
 
 ### Do I need the exact legal name?
 
-No. A `company_name` goes through a name-extraction step before Brreg is searched, so reasonably close input works. An `org_number` is exact and skips that step.
+Yes, except that the legal form (AS, ASA and so on) can be left out when only one company has the name. A name that is only close is refused without charge, with the closest companies and their organisation numbers as candidates.
 
 ### Does this cover sole proprietorships?
 

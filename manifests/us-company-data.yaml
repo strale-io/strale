@@ -25,27 +25,25 @@ input_schema:
     company:
       type: string
       description: >-
-        CIK number, ticker symbol, or company name. Resolution order: exact CIK match, then exact ticker
-        match, then exact company-name match (both via the SEC ticker/title map — no LLM call), then a
-        best-effort LLM name extraction + SEC full-text filing search as a last resort (gated by
-        match_confidence / allow_low_confidence below).
+        CIK number, ticker symbol in capitals, or registered company name. From other text a language model picks the
+        name, which must be the exact name of one company
     cik:
       type: string
-      description: SEC CIK number. Alternate to 'company' — same resolution rules apply.
+      description: SEC CIK number (up to 10 digits). company_name is the field for names
     company_name:
       type: string
-      description: US company name. Alternate to 'company' — same resolution rules apply.
+      description: >-
+        Registered company name. Only a company with exactly this name is returned; capitals, punctuation and accents do
+        not matter, and the legal form can be left out when one company has the name
     ticker:
       type: string
-      description: Stock ticker symbol. Alternate to 'company' — same resolution rules apply.
+      description: Stock ticker symbol
     allow_low_confidence:
       type: boolean
       description: >-
-        If true, return the best-effort match even when the name could not be confidently resolved
-        (match_confidence "low"). Default false — a low-confidence name lookup errors instead of returning
-        a possibly-wrong company identity, so it can't silently feed downstream screening. Only relevant to
-        the LLM+full-text-search fallback path; exact CIK/ticker/title-map resolutions are always
-        match_confidence "exact" and are never gated by this flag.
+        If true, and not exactly one company has the name, the likeliest company found is returned as a guess with
+        match_confidence "low". It may be another company. Default false: the call is refused without charge, with the
+        candidates
   # Either/or contract: exactly one identifying field is needed. Same anyOf
   # pattern as tech-stack-detect / image-to-text so validateX402Input's
   # required-group branch names the alternatives precisely — without this,
@@ -78,7 +76,8 @@ output_schema:
     company_name: Apple Hospitality REIT, Inc.
     fiscal_year_end: "1231"
     sic_description: Real Estate Investment Trusts
-    searched_name: null
+    searched_name: APLE
+    matched_registry_name: Apple Hospitality REIT, Inc.
     match_confidence: exact
     is_exact_match: true
     resolution_method: ticker
@@ -140,12 +139,27 @@ output_schema:
       type: string
       enum:
         - exact
-        - high
         - low
-      description: Confidence that the returned entity is the one asked for. "low" means the name search may have matched a different filer that merely mentions the name
+      description: >-
+        "exact" for a CIK, a ticker or a name that one company has. "low" is a guess that may be another company, only
+        with allow_low_confidence
+    matched_registry_name:
+      type:
+        - string
+        - "null"
+      description: The name of the company as found; null when a CIK was supplied directly
+    resolution_method:
+      type: string
+      enum: [cik, ticker, title, title_in_text, search]
+    match_note:
+      type: string
+      description: Only for a guess. Says that this may be another company
+    other_candidates:
+      type: array
+      description: Only for a guess. Up to five other companies found, with company_name, cik and ticker
     is_exact_match:
       type: boolean
-      description: True only when the resolved company name matches the queried name after normalization (or a CIK was supplied directly)
+      description: True when match_confidence is "exact"
 data_source: SEC EDGAR (US Securities and Exchange Commission)
 data_source_type: api
 transparency_tag: ai_generated
@@ -184,6 +198,11 @@ output_field_reliability:
   reporting_end_notice_form: rare
   reporting_end_notice_date: rare
   searched_name: common
+  # Null when a CIK was sent.
+  matched_registry_name: common
+  # Only for a guess (allow_low_confidence).
+  match_note: rare
+  other_candidates: rare
 limitations:
   - title: Legal status is not available from this source
     text: >-
@@ -198,17 +217,18 @@ limitations:
     category: coverage
     severity: warning
     workaround: Use the Secretary of State register of the company's home state for a company that does not file with the SEC.
-  - title: Name searches can match filings by another company
+  - title: A name must be the registered name
     text: >-
-      Name and ticker searches find SEC filings mentioning the query, which can belong to another
-      company, particularly for private companies without filings. Low-confidence matches return an
-      error by default; accepted matches report exact or high `match_confidence`.
+      A company name is matched exactly, first in the SEC ticker list and then in the companies named in annual, quarterly
+      and current reports since 2001. When no company has the name, several have it, or too many filings mention it
+      to read them all, the call is refused without charge, with up to five candidates and their CIK numbers when there
+      are names close to it. A name in the ticker
+      list is answered from that list, so another company with the same name that has no ticker is not seen
     category: accuracy
     severity: warning
     workaround: >-
-      Supply the CIK directly for an exact, unambiguous lookup. To receive the best-effort match for an
-      unresolved name anyway, pass allow_low_confidence=true and gate on the returned is_exact_match /
-      match_confidence fields yourself.
+      Send cik, for example the number of one of the candidates. With allow_low_confidence=true the likeliest company is
+      returned as a guess, with match_confidence "low"
   - title: Private company financial information is not included
     text: Does not include privately held financial data — only publicly filed information
     category: coverage

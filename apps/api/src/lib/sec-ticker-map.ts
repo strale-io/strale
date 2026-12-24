@@ -14,14 +14,12 @@
  * caused common words ("Apple") to resolve to the wrong filer
  * ("Apple Hospitality REIT, Inc.").
  *
- * `resolveByTicker` and `resolveByTitle` are deliberately conservative:
- * exact match only, never a "closest" guess. Ambiguous title matches (e.g. a
- * name that matches 2+ entries once a trailing corporate suffix is ignored)
- * return null rather than picking one — the caller falls through to the
- * existing LLM+EFTS path with its low-confidence gate.
+ * `resolveByTicker` gives the holder of exactly this ticker. `listedCompanies`
+ * gives the companies a name could mean; the caller decides by the exact rule
+ * of `exact-company-name.ts`.
  */
 
-import { normalizeCompanyName } from "./company-name-match.js";
+import { joinInitials, nameRules, readCompanyName, wordsOf, type FoundCompany } from "./exact-company-name.js";
 import { logWarn } from "./log.js";
 
 export interface SecTickerEntry {
@@ -52,14 +50,29 @@ let cachedAt = 0;
 let inFlight: Promise<SecTickerMap> | null = null;
 let lastFailureAt = 0;
 const FAILURE_COOLDOWN_MS = 60_000;
-// Lookup indexes built once per cache refresh (24h) so resolveByTicker /
-// resolveByTitle are O(1) per call instead of a ~10k-entry linear scan —
-// resolveByTitle previously re-ran the normalizeCompanyName regex pipeline
-// against every entry's title on every lookup (~30k regex ops per call).
-// titleIndex maps normalizedTitle → ALL entries sharing that form, so the
-// "exactly one candidate or null" ambiguity rule is preserved.
+// Lookup indexes built once per cache refresh (24h) instead of a ~10k-entry
+// linear scan per call. nameIndex holds the companies under their name without
+// its legal form, wordIndex under each word of it.
 let tickerIndex: Map<string, SecTickerEntry> | null = null;
-let titleIndex: Map<string, SecTickerEntry[]> | null = null;
+let nameIndex: Map<string, FoundCompany[]> | null = null;
+let wordIndex: Map<string, FoundCompany[]> | null = null;
+
+/**
+ * Legal forms as they end a US company name: Delaware Code title 8 § 102(a)(1)
+ * (corporations, https://delcode.delaware.gov/title8/c001/sc01/index.html),
+ * title 6 §§ 18-102 (LLC), 17-102 (LP) and 15-108 (LLP). PLC, for the British
+ * and Irish companies that file with the SEC, is not from there.
+ */
+export const SEC_NAMES = nameRules([
+  { form: "Inc", written: ["inc", "incorporated"] },
+  { form: "Corp", written: ["corp", "corporation"] },
+  { form: "Co", written: ["co", "company", "& co", "& company"] },
+  { form: "Ltd", written: ["ltd", "limited"] },
+  { form: "LLC", written: ["llc", "l.l.c.", "limited liability company"] },
+  { form: "LP", written: ["lp", "l.p.", "limited partnership"] },
+  { form: "LLP", written: ["llp", "l.l.p.", "limited liability partnership"] },
+  { form: "PLC", written: ["plc", "p.l.c.", "public limited company"] },
+]);
 
 function padCik(cikStr: number | string): string {
   return String(cikStr).padStart(10, "0");
@@ -100,24 +113,26 @@ export function stripSecTitleAnnotation(title: string): string {
 
 function buildIndexes(map: SecTickerMap): void {
   tickerIndex = new Map();
-  titleIndex = new Map();
+  nameIndex = new Map();
+  wordIndex = new Map();
+  const add = (index: Map<string, FoundCompany[]>, key: string, company: FoundCompany) => {
+    const bucket = index.get(key);
+    if (!bucket) index.set(key, [company]);
+    // The file has one row per ticker, not per company: ORACLE CORP is there
+    // as ORCL and as ORCL-PD. The first row is the primary listing.
+    else if (!bucket.some((c) => c.id === company.id)) bucket.push(company);
+  };
   for (const entry of Object.values(map)) {
     if (entry.ticker) tickerIndex.set(entry.ticker.toUpperCase(), entry);
     const title = entry.title ?? "";
     // A depositary-receipt facility is not the company; never a title match.
     if (isAdrFacilityTitle(title)) continue;
-    const norm = normalizeCompanyName(stripSecTitleAnnotation(title));
-    if (norm) {
-      const bucket = titleIndex.get(norm);
-      if (!bucket) titleIndex.set(norm, [entry]);
-      // The file has one row per ticker, not per company: a registrant with
-      // two share classes or a listed preferred appears twice under one CIK
-      // (ORACLE CORP as ORCL and ORCL-PD). Those rows are the same entity, so
-      // they must not count as two candidates, or the "exactly one" rule
-      // below reads every such company as ambiguous. Keep the first row, which
-      // is the primary listing in SEC's ordering.
-      else if (!bucket.some((e) => padCik(e.cik_str) === padCik(entry.cik_str))) bucket.push(entry);
-    }
+    const name = stripSecTitleAnnotation(title);
+    if (!name) continue;
+    const company = { id: padCik(entry.cik_str), name, organisation: true, ...(entry.ticker ? { ticker: entry.ticker } : {}) };
+    const { base } = readCompanyName(name, SEC_NAMES);
+    add(nameIndex, base, company);
+    for (const word of base.split(" ")) add(wordIndex, word, company);
   }
 }
 
@@ -126,7 +141,7 @@ function buildIndexes(map: SecTickerMap): void {
  * `fetchImpl` is injectable for tests; defaults to global fetch.
  *
  * Never throws for callers that want a soft-fail: pass through and catch,
- * or use `resolveByTicker`/`resolveByTitle` which already swallow load
+ * or use `resolveByTicker`/`listedCompanies` which already swallow load
  * failures and return null.
  */
 export async function loadSecTickerMap(
@@ -181,7 +196,8 @@ export function _resetSecTickerMapCacheForTests(): void {
   cache = null;
   cachedAt = 0;
   tickerIndex = null;
-  titleIndex = null;
+  nameIndex = null;
+  wordIndex = null;
   inFlight = null;
   lastFailureAt = 0;
 }
@@ -223,36 +239,19 @@ export async function resolveByTicker(
   return { cik: padCik(entry.cik_str), title: entry.title, ticker: entry.ticker };
 }
 
+/** Words that more companies have than this say too little about the name. */
+const COMMON_WORD = 400;
+
 /**
- * Match on normalized title (reuses `normalizeCompanyName` from
- * company-name-match.ts, the same normalizer every other registry lookup
- * uses).
- *
- * `normalizeCompanyName` already lowercases, strips punctuation, and strips
- * trailing corporate suffixes (Inc/Corp/Co/Ltd/LLC/PLC/... — see
- * `CORP_SUFFIX_RE`), so a single normalized-equality pass over both sides
- * already gives "exact normalized equality, suffix-agnostic": "Apple",
- * "Apple Inc", and "Apple Inc." all normalize to "apple" and compare equal.
- * ONLY returns a hit when it is unambiguous (exactly one registrant, by CIK,
- * matches that normalized form) — two different registrants → null, never a
- * guess. Titles are compared without SEC's trailing registrant annotation
- * (see `stripSecTitleAnnotation`); the returned `title` is SEC's own, intact.
+ * The companies in the ticker list that `name` could mean: every one with
+ * exactly this name, and those that share a word with it. Null when the list
+ * did not load. A company without a ticker is not in the list.
  */
-export async function resolveByTitle(
-  name: string,
-  fetchImpl: typeof fetch = fetch,
-): Promise<SecTickerMatch | null> {
-  const raw = name.trim();
-  if (!raw) return null;
-
-  const target = normalizeCompanyName(raw);
-  if (!target) return null;
-
-  if (!(await safeLoadMap("resolveByTitle", fetchImpl))) return null;
-
-  const matches = titleIndex?.get(target);
-  if (!matches || matches.length !== 1) return null; // 0 = no match, >1 = ambiguous — never guess
-
-  const hit = matches[0];
-  return { cik: padCik(hit.cik_str), title: hit.title, ticker: hit.ticker };
+export async function listedCompanies(name: string, fetchImpl: typeof fetch = fetch): Promise<FoundCompany[] | null> {
+  if (!(await safeLoadMap("listedCompanies", fetchImpl))) return null;
+  const { base, whole } = readCompanyName(name, SEC_NAMES);
+  const sharing = joinInitials(wordsOf(base)).trim().split(" ")
+    .map((word) => wordIndex?.get(word) ?? [])
+    .filter((bucket) => bucket.length <= COMMON_WORD);
+  return [...new Set([...(nameIndex?.get(base) ?? []), ...(nameIndex?.get(whole) ?? []), ...sharing.flat()])];
 }
