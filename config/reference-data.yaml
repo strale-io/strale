@@ -1319,3 +1319,33 @@ datasets:
     as_of: null
     review_days: 365
     first_review_by: 2027-06-30
+  - id: google-structured-data-required-properties
+    harm: D
+    file: apps/api/src/capabilities/lib/page-metadata/google-required-properties.ts
+    symbol: PAGES_BY_TYPE
+    tools:
+      - meta-extract
+    active: true
+    holds: Which properties Google's documentation lists as required for Organization, Article, Product, BreadcrumbList, FAQPage, LocalBusiness and Event, and schema.org's kinds of the last two. The rules of each list are in required-properties.ts beside it
+    source: Google Search Central structured data pages (last updated 2026-09-08 by their own date); schema.org vocabulary version 30
+    recheck_against: The same pages, linked in GOOGLE_PAGES
+    trigger: When Google changes a page (https://developers.google.com/search/updates); semi-annually
+    as_of: 2026-12-24
+    evidence: "https://developers.google.com/search/docs/appearance/structured-data/product-snippet, merchant-listing, breadcrumb, local-business, event, organization and article under the same path, and https://developers.google.com/search/updates#removing-faq-rich-result, read 2026-12-24"
+    review_days: 180
+    as_of_symbol: GOOGLE_REQUIRED_AS_OF
+  - id: hreflang-language-and-script-codes
+    harm: D
+    file: apps/api/src/capabilities/lib/page-metadata/language-codes.ts
+    symbol: ISO_639_1
+    tools:
+      - meta-extract
+    active: true
+    holds: The ISO 639-1 language codes and ISO 15924 script codes that hreflang values are checked against
+    source: Library of Congress ISO 639-2 code table; Unicode ISO 15924 registry file (latest entry 2025-04-24)
+    recheck_against: The same two files
+    trigger: Annually
+    as_of: 2026-12-24
+    evidence: "https://www.loc.gov/standards/iso639-2/ISO-639-2_utf-8.txt and https://www.unicode.org/iso15924/iso15924.txt read 2026-12-24"
+    review_days: 365
+    as_of_symbol: LANGUAGE_CODES_AS_OF

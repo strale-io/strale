@@ -3,7 +3,7 @@
 
 slug: meta-extract
 name: "Metadata Extraction"
-description: "Get a page's metadata: Open Graph, Twitter Card tags, JSON-LD, favicon, canonical URL, RSS feeds and robots directives."
+description: "Read a page's metadata: title, Open Graph and Twitter tags, canonical, robots, feeds, hreflang alternates, and JSON-LD with parse errors."
 category: web-scraping
 cost_class: free_unlimited
 quota_window: none
@@ -69,6 +69,62 @@ output_schema:
       Your agent calls strale.do() and gets company data, compliance checks, financial validation — structured JSON with
       audit trails. 233+ capabilities, one API key.
     canonical_url: null
+    hreflang:
+      count: 2
+      alternates:
+        - language: en
+          url: https://example.com/
+          issues: []
+        - language: en-UK
+          url: https://example.com/uk/
+          issues:
+            - region_not_iso_3166_1
+      alternates_with_issues: 1
+      x_default: false
+      duplicates: []
+      self_reference:
+        found: true
+        matches: page_address
+      not_checked: >-
+        Only link tags in the page's HTML are read. The HTTP Link header and the sitemap can state alternates too, and
+        those are not read. The alternates are not fetched, so whether each one links back is not checked.
+    structured_data:
+      block_count: 2
+      parsed_count: 1
+      invalid_count: 1
+      blocks:
+        - number: 1
+          parsed: true
+          size_characters: 212
+          types:
+            - LocalBusiness
+          schema_org_context: true
+          error: null
+        - number: 2
+          parsed: false
+          size_characters: 148
+          types: []
+          schema_org_context: null
+          error:
+            reason: There is a comma before a closing bracket.
+            line: 5
+            column: 3
+      items:
+        - block: 1
+          path: $
+          types:
+            - LocalBusiness
+          compared_with:
+            - page: Local business
+              url: https://developers.google.com/search/docs/appearance/structured-data/local-business
+              lists_required_properties: true
+              missing:
+                - address
+      google_lists_read_on: "2026-12-24"
+      not_checked: >-
+        Values are not checked, only whether a property is there. A complete item says nothing about whether Google will
+        show a rich result.
+    limits_reached: []
   properties:
     og:
       type: object
@@ -82,6 +138,24 @@ output_schema:
       type: object
     description:
       type: string
+    hreflang:
+      type: object
+      description: >-
+        Every language or region alternate in the page's link tags, with its code, address and issues (codes outside ISO
+        639-1, ISO 15924 or ISO 3166-1, a missing or relative address, a tag outside the head), duplicate codes, whether
+        x-default is there, and whether the page lists itself (null when there are no alternates).
+    structured_data:
+      type: object
+      description: >-
+        Every JSON-LD block with its types and, when it does not parse, the reason, line and column. For Organization,
+        Article, Product, BreadcrumbList, FAQPage, LocalBusiness and Event, the properties that Google's public
+        documentation lists as required and the page does not have, with a link to that documentation.
+        lists_required_properties is false where Google lists none.
+    limits_reached:
+      type: array
+      items:
+        type: string
+      description: What was cut or left out because the page is very large. Empty for an ordinary page.
 data_source: HTTP fetch + HTML parsing (meta tag extraction)
 data_source_type: api
 transparency_tag: algorithmic
@@ -132,12 +206,44 @@ output_field_reliability:
   json_ld: guaranteed
   twitter: guaranteed
   description: guaranteed
+  hreflang: guaranteed
+  structured_data: guaranteed
+  limits_reached: guaranteed
 limitations:
   - title: JavaScript-generated meta tags are not captured
     text: Extracts meta tags from the initial HTML response — dynamically injected meta tags via JavaScript are not captured
     category: coverage
     severity: info
     workaround: Inspect the page in a browser for meta tags added by JavaScript.
+  - title: Language alternates are read from the page's link tags only
+    text: >-
+      The HTTP Link header and the sitemap can also state hreflang alternates, and those are not read. The alternates are
+      not fetched, so whether each one exists or links back is not checked.
+    category: coverage
+    severity: info
+    workaround: Call the tool on an alternate to see whether it lists the first page.
+  - title: Missing properties are compared with Google's published lists, not with Google's decision
+    text: >-
+      Only the presence of a property is checked, not its value, and only for Organization, Article, NewsArticle,
+      BlogPosting, Product, BreadcrumbList, FAQPage, LocalBusiness and Event with schema.org's more specific kinds of the
+      last two. Google lists no required properties for Organization and Article, and has removed its FAQ documentation.
+      The result does not say whether Google will show a rich result. The answer gives the date the lists were read.
+    category: accuracy
+    severity: info
+    workaround: Use Google's Rich Results Test for Google's own verdict.
+  - title: Very large pages are cut, and the answer says where
+    text: >-
+      Hreflang and JSON-LD details are read from the first 4,194,304 characters of the page. At most 500 alternates, 200
+      JSON-LD blocks and 200 compared items are returned, and at most 1,000 blocks or 2,000,000 characters in json_ld.
+      limits_reached names every limit that applied.
+    category: coverage
+    severity: info
+  - title: Bundles return the original fields only
+    text: >-
+      As a step in a bundle, the tool returns its original fields without hreflang, structured_data and limits_reached.
+      Call it on its own to get them.
+    category: coverage
+    severity: info
   - title: Pages are limited to 16 MiB of HTML
     text: >-
       Pages with more than 16 MiB of HTML are refused with a caller_input error naming the input

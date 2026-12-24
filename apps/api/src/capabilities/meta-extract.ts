@@ -6,6 +6,10 @@ import { assertNotBlockStatus } from "../lib/site-access.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { targetUnavailable } from "../lib/upstream-result.js";
 import { UrlValidationError } from "../lib/url-validator.js";
+import { METADATA_SCAN_LIMIT, stripHtmlComments, stripScriptAndStyleBlocks } from "../lib/company-enrich/structured-metadata.js";
+import { pageText, readHeadValues } from "./lib/page-metadata/head-values.js";
+import { readHreflang } from "./lib/page-metadata/hreflang.js";
+import { readJsonLd, readStructuredData } from "./lib/page-metadata/structured-data.js";
 
 // Extract metadata via HTTP GET — no Browserless needed
 registerCapability("meta-extract", async (input: CapabilityInput) => {
@@ -49,105 +53,45 @@ registerCapability("meta-extract", async (input: CapabilityInput) => {
     throw targetUnavailable(site, err);
   }
 
-  const output: Record<string, unknown> = { url: fullUrl };
+  const limitsReached: string[] = [];
+  const page = pageText(html);
+  const values = readHeadValues(page, fullUrl, limitsReached);
+  await turn();
+  const jsonLd = await readJsonLd(page, limitsReached);
 
-  // Title
-  const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-  output.title = titleMatch ? decode(titleMatch[1].trim()) : null;
-
-  // Meta description
-  output.description = extractMeta(html, "description");
-
-  // Canonical URL
-  const canonical = html.match(/<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)/i);
-  output.canonical_url = canonical ? canonical[1] : null;
-
-  // Language
-  const lang = html.match(/<html[^>]*lang=["']([^"']+)/i);
-  output.language = lang ? lang[1] : null;
-
-  // Favicon
-  const favicon = html.match(/<link[^>]*rel=["'](?:shortcut )?icon["'][^>]*href=["']([^"']+)/i)
-    ?? html.match(/<link[^>]*href=["']([^"']+)["'][^>]*rel=["'](?:shortcut )?icon["']/i);
-  output.favicon = favicon ? resolveUrl(favicon[1], fullUrl) : null;
-
-  // Open Graph
-  output.og = {
-    title: extractMeta(html, "og:title", "property"),
-    description: extractMeta(html, "og:description", "property"),
-    image: extractMeta(html, "og:image", "property"),
-    url: extractMeta(html, "og:url", "property"),
-    type: extractMeta(html, "og:type", "property"),
-    site_name: extractMeta(html, "og:site_name", "property"),
-  };
-
-  // Twitter Card
-  output.twitter = {
-    card: extractMeta(html, "twitter:card"),
-    title: extractMeta(html, "twitter:title"),
-    description: extractMeta(html, "twitter:description"),
-    image: extractMeta(html, "twitter:image"),
-    site: extractMeta(html, "twitter:site"),
-    creator: extractMeta(html, "twitter:creator"),
-  };
-
-  // Schema.org JSON-LD
-  const jsonLdBlocks: unknown[] = [];
-  const jsonLdRegex = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
-  let jsonLdMatch: RegExpExecArray | null;
-  while ((jsonLdMatch = jsonLdRegex.exec(html)) !== null) {
-    try {
-      jsonLdBlocks.push(JSON.parse(jsonLdMatch[1]));
-    } catch { /* skip invalid JSON-LD */ }
+  // Read as a browser would: without comments, and links not from scripts.
+  if (html.length > METADATA_SCAN_LIMIT) {
+    limitsReached.push(`hreflang and structured_data: only the first ${METADATA_SCAN_LIMIT.toLocaleString("en-US")} characters of the page are read.`);
   }
-  output.json_ld = jsonLdBlocks;
-
-  // RSS/Atom feeds
-  const feeds: Array<{ type: string; url: string; title: string | null }> = [];
-  const feedRegex = /<link[^>]*type=["'](application\/(?:rss|atom)\+xml)["'][^>]*>/gi;
-  let feedMatch: RegExpExecArray | null;
-  while ((feedMatch = feedRegex.exec(html)) !== null) {
-    const tag = feedMatch[0];
-    const href = tag.match(/href=["']([^"']+)/i);
-    const feedTitle = tag.match(/title=["']([^"']+)/i);
-    if (href) {
-      feeds.push({
-        type: feedMatch[1].includes("atom") ? "atom" : "rss",
-        url: resolveUrl(href[1], fullUrl),
-        title: feedTitle ? decode(feedTitle[1]) : null,
-      });
-    }
-  }
-  output.feeds = feeds;
-
-  // Robots
-  output.robots = extractMeta(html, "robots");
+  const live = stripHtmlComments(html.slice(0, METADATA_SCAN_LIMIT));
+  await turn();
+  const hreflang = readHreflang(pageText(stripScriptAndStyleBlocks(live)), response.url || fullUrl, values.canonical_url, limitsReached);
+  await turn();
+  const structuredData = await readStructuredData(pageText(live), limitsReached);
 
   return {
-    output,
+    output: {
+      url: fullUrl,
+      title: values.title,
+      description: values.description,
+      canonical_url: values.canonical_url,
+      language: values.language,
+      favicon: values.favicon,
+      og: values.og,
+      twitter: values.twitter,
+      json_ld: jsonLd,
+      feeds: values.feeds,
+      robots: values.robots,
+      hreflang,
+      structured_data: structuredData,
+      limits_reached: limitsReached,
+    },
     provenance: { source: "http-get", fetched_at: new Date().toISOString() },
   };
 });
 
-function extractMeta(html: string, name: string, attr: string = "name"): string | null {
-  const re1 = new RegExp(`<meta[^>]*${attr}=["']${name}["'][^>]*content=["']([^"']+)`, "i");
-  const re2 = new RegExp(`<meta[^>]*content=["']([^"']+)["'][^>]*${attr}=["']${name}["']`, "i");
-  const m = html.match(re1) ?? html.match(re2);
-  return m ? decode(m[1]) : null;
-}
-
-function decode(s: string): string {
-  return s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-    .replace(/&nbsp;/g, " ").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-}
-
-function resolveUrl(href: string, base: string): string {
-  try {
-    return new URL(href, base).href;
-  } catch {
-    return href;
-  }
-}
+/** Lets other requests go on between two passes over a large page. */
+const turn = () => new Promise<void>((resolve) => setImmediate(resolve));
 
 function hostOf(url: string): string {
   return URL.canParse(url) ? new URL(url).hostname.replace(/^www\./, "") : "unknown";

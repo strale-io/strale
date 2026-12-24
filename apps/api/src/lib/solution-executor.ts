@@ -35,6 +35,7 @@ import {
 } from "./execution-outcome.js";
 import { recordPaidInvocation } from "./invocation-facts.js";
 import { enrichCompanyOutput } from "../capabilities/lib/enrich-company-output.js";
+import { bundleStepOutput } from "./bundle-step-fields.js";
 import { executeWithTransientRetry } from "./retry.js";
 import { assertNoFilesOffAsyncPath, FileOutputError } from "./jobs/files.js";
 import { logWarn } from "./log.js";
@@ -650,10 +651,10 @@ export async function executeSolution(
         assertNoFilesOffAsyncPath(step.capabilitySlug, result.files);
         phase = "enrich";
         // Enrich company data outputs with derived fields (e.g., vat_number)
-        const output = enrichCompanyOutput(
+        const output = bundleStepOutput(step.capabilitySlug, enrichCompanyOutput(
           step.capabilitySlug,
           result.output as Record<string, unknown>,
-        );
+        ));
         // WP9 — the defect this package exists to close. A bundle writes ONE
         // transaction with `capability_id = NULL`, so before this line a
         // capability invoked only inside solutions produced no per-capability
