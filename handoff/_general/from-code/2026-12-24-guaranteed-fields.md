@@ -33,3 +33,5 @@ When this and PR 1321 are both on main: `KNOWN` in `apps/api/src/capabilities/gu
 Seen and not fixed: `age-verify` accepts 30 February; `credit-score-band` crashes on a fractional score between two bands; `incoterms-explain` matches part of a word and can pick a wrong term; `date-parse` returns impossible ISO dates as parsed; the nine-digit check in `cz-birth-number-validate` always passes.
 
 Evidence: `archive/receipts/2026-12-24-test-run-guaranteed-fields-before.json` (source of main: 26 of 34 fail) and `archive/receipts/2026-12-24-test-run-guaranteed-fields.json` (0 of 2144). Three planted faults, all caught. Nothing was called live.
+
+`flight-status` no longer holds a list of airline names, so its row `flight-status-airlines` is gone from `config/reference-data.yaml`.

@@ -1073,20 +1073,6 @@ datasets:
     as_of: null
     review_days: 365
     first_review_by: 2027-06-30
-  - id: flight-status-airlines
-    harm: D
-    file: apps/api/src/capabilities/flight-status.ts
-    symbol: airlines
-    tools:
-      - flight-status
-    active: false
-    holds: IATA airline codes to names
-    source: null
-    recheck_against: IATA airline codes
-    trigger: On reactivation
-    as_of: null
-    review_days: 365
-    first_review_by: 2027-06-30
   - id: crypto-price-symbol-map
     harm: D
     file: apps/api/src/capabilities/crypto-price.ts
