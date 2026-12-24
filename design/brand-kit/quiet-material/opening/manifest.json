@@ -10,7 +10,7 @@
     "design/brand-kit/quiet-material/hero-comparison/tokens.css": "279b4e89cfc9edaad468a56783fd8e4cd27a63ec6c362529a6e38f5ff92327ba",
     "manifests/swedish-company-data.yaml": "01200647bfa4186512aea34c9db92535a811d2c7436aeddc284709381d26f153",
     "manifests/invoice-extract.yaml": "b80afdfe4825dacdf3c302a3c038c3adcd1a34c2b75d112e6e3191e79099b782",
-    "manifests/email-validate.yaml": "332b92a516dfa629898498c519ab65ee50740bf3c3f45f3b77a8e8e64c9087fd"
+    "manifests/email-validate.yaml": "ec2ebdf43636df173ef02ac7210b0e58f799e1a8d9877b2881f9d7dcd8ed47bf"
   },
   "outputs": {
     "index.html": "d496cad976d1911fcbc94e391931c846f3156f404747b13e27903fe293f60533",
