@@ -10,7 +10,8 @@ import { withinOneCall } from "../lib/time-limit.js";
  * Returns first match or null.
  */
 function getTagValue(xml: string, tag: string): string | null {
-  const regex = new RegExp(`<${tag}[^>]*>([^<]*)</${tag}>`, "s");
+  // The whole tag name, not a longer one starting the same way; not self-closing.
+  const regex = new RegExp(`<${tag}(?:\\s[^<>]*)?(?<!/)>([^<]*)</${tag}\\s*>`, "s");
   const match = xml.match(regex);
   return match ? match[1].trim() : null;
 }
@@ -28,6 +29,17 @@ function getAllTagValues(xml: string, tag: string): string[] {
   return results;
 }
 
+/** Where `lead` (`<Name` or `</Name`) next appears as a whole tag name. */
+function findTag(xml: string, lead: string, followedBy: RegExp, from: number): number {
+  let at = xml.indexOf(lead, from);
+  while (at !== -1) {
+    followedBy.lastIndex = at + lead.length;
+    if (followedBy.test(xml)) return at;
+    at = xml.indexOf(lead, at + lead.length);
+  }
+  return -1;
+}
+
 /**
  * Extract all blocks matching an XML element (including nested content).
  * Uses a simple depth-tracking approach.
@@ -35,34 +47,44 @@ function getAllTagValues(xml: string, tag: string): string[] {
 function getAllBlocks(xml: string, tag: string): string[] {
   const blocks: string[] = [];
   const openTag = `<${tag}`;
-  const closeTag = `</${tag}>`;
+  const closeTag = `</${tag}`;
+  const afterOpen = /[\s/>]/y;
+  const afterClose = /\s*>/y;
 
   let searchFrom = 0;
   while (searchFrom < xml.length) {
-    const startIdx = xml.indexOf(openTag, searchFrom);
+    const startIdx = findTag(xml, openTag, afterOpen, searchFrom);
     if (startIdx === -1) break;
 
     // Find the end of the opening tag
     const openEnd = xml.indexOf(">", startIdx);
     if (openEnd === -1) break;
 
+    if (xml[openEnd - 1] === "/") {
+      blocks.push(xml.slice(startIdx, openEnd + 1));
+      searchFrom = openEnd + 1;
+      continue;
+    }
+
     // Track depth to handle nested same-name tags
     let depth = 1;
     let pos = openEnd + 1;
     while (depth > 0 && pos < xml.length) {
-      const nextOpen = xml.indexOf(openTag, pos);
-      const nextClose = xml.indexOf(closeTag, pos);
+      const nextOpen = findTag(xml, openTag, afterOpen, pos);
+      const nextClose = findTag(xml, closeTag, afterClose, pos);
 
       if (nextClose === -1) break; // Malformed
       if (nextOpen !== -1 && nextOpen < nextClose) {
-        depth++;
-        pos = nextOpen + openTag.length;
+        const nestedEnd = xml.indexOf(">", nextOpen);
+        if (xml[nestedEnd - 1] !== "/") depth++;
+        pos = nestedEnd + 1;
       } else {
+        const closeEnd = xml.indexOf(">", nextClose) + 1;
         depth--;
         if (depth === 0) {
-          blocks.push(xml.slice(startIdx, nextClose + closeTag.length));
+          blocks.push(xml.slice(startIdx, closeEnd));
         }
-        pos = nextClose + closeTag.length;
+        pos = closeEnd;
       }
     }
 
@@ -89,14 +111,11 @@ function isValidBicFormat(bic: string): boolean {
 }
 
 /**
- * Validate that an amount is positive and has at most 2 decimal places.
+ * Validate that an amount is a plain decimal number (no comma, exponent or
+ * other text), positive, with at most 2 decimal places.
  */
 function isValidAmount(amountStr: string): boolean {
-  const num = parseFloat(amountStr);
-  if (isNaN(num) || num <= 0) return false;
-  // Check decimal places (SEPA allows max 2)
-  if (amountStr.includes(".") && amountStr.split(".")[1].length > 2) return false;
-  return true;
+  return /^\+?(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(amountStr) && Number(amountStr) > 0;
 }
 
 interface ValidationError {
@@ -160,10 +179,12 @@ function validate(input: CapabilityInput) {
   }
 
   // ── 2. Extract Group Header (GrpHdr) fields ──
-  const messageId = getTagValue(xml, "MsgId");
-  const creationDate = getTagValue(xml, "CreDtTm");
-  const nbOfTxsStr = getTagValue(xml, "NbOfTxs");
-  const ctrlSumStr = getTagValue(xml, "CtrlSum");
+  // Read from GrpHdr only: PmtInf blocks have their own NbOfTxs and CtrlSum.
+  const groupHeader = getAllBlocks(xml, "GrpHdr")[0] ?? "";
+  const messageId = getTagValue(groupHeader, "MsgId");
+  const creationDate = getTagValue(groupHeader, "CreDtTm");
+  const nbOfTxsStr = getTagValue(groupHeader, "NbOfTxs");
+  const ctrlSumStr = getTagValue(groupHeader, "CtrlSum");
 
   if (!messageId) {
     errors.push({ path: "GrpHdr/MsgId", message: "Missing MsgId (Message Identification)." });
@@ -182,7 +203,11 @@ function validate(input: CapabilityInput) {
   }
   const declaredTxCount = nbOfTxsStr ? parseInt(nbOfTxsStr, 10) : null;
 
-  const declaredCtrlSum = ctrlSumStr ? parseFloat(ctrlSumStr) : null;
+  let declaredCtrlSum: number | null = null;
+  if (ctrlSumStr) {
+    if (/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(ctrlSumStr)) declaredCtrlSum = parseFloat(ctrlSumStr);
+    else errors.push({ path: "GrpHdr/CtrlSum", message: `Invalid CtrlSum: '${ctrlSumStr}'. Must be a plain decimal number.` });
+  }
 
   // ── 3. Extract initiating party ──
   const initiatingPartyName = getTagValue(xml, "InitgPty") !== null
@@ -211,8 +236,12 @@ function validate(input: CapabilityInput) {
       errors.push({ path: `${path}/PmtInfId`, message: "Missing PmtInfId (Payment Information Identification)." });
     }
 
-    // Execution date
-    const reqExecDate = getTagValue(pmtBlock, "ReqdExctnDt");
+    // Execution date. pain.001.001.09 nests it in <Dt> or <DtTm>.
+    let reqExecDate = getTagValue(pmtBlock, "ReqdExctnDt");
+    if (reqExecDate === null) {
+      const block = getAllBlocks(pmtBlock, "ReqdExctnDt")[0] ?? "";
+      reqExecDate = getTagValue(block, "Dt") ?? getTagValue(block, "DtTm");
+    }
     const reqCollDate = getTagValue(pmtBlock, "ReqdColltnDt");
     const executionDate = reqExecDate ?? reqCollDate;
     if (!executionDate) {
@@ -245,7 +274,7 @@ function validate(input: CapabilityInput) {
       }
       const dbtrAgtBlocks = getAllBlocks(pmtBlock, "DbtrAgt");
       if (dbtrAgtBlocks.length > 0) {
-        const bic = getTagValue(dbtrAgtBlocks[0], "BIC");
+        const bic = getTagValue(dbtrAgtBlocks[0], "BIC") ?? getTagValue(dbtrAgtBlocks[0], "BICFI");
         if (bic && !debtorInfo.bic) {
           debtorInfo.bic = bic;
           if (!isValidBicFormat(bic)) {
@@ -301,10 +330,10 @@ function validate(input: CapabilityInput) {
 
       if (amtBlock) {
         // Extract amount value and currency
-        const amtMatch = amtBlock.match(/<InstdAmt[^>]*Ccy="([^"]*)"[^>]*>([^<]*)<\/InstdAmt>/);
+        const amtMatch = amtBlock.match(/<InstdAmt[^>]*Ccy=(["'])([^"'>]*)\1[^>]*>([^<]*)<\/InstdAmt\s*>/);
         if (amtMatch) {
-          const currency = amtMatch[1];
-          const amountStr = amtMatch[2].trim();
+          const currency = amtMatch[2];
+          const amountStr = amtMatch[3].trim();
 
           if (currency !== "EUR") {
             errors.push({
@@ -323,11 +352,16 @@ function validate(input: CapabilityInput) {
           }
         } else {
           // Try to extract just the value
-          const valMatch = amtBlock.match(/>([0-9.]+)<\/InstdAmt>/);
+          const valMatch = amtBlock.match(/>([^<]*)<\/InstdAmt\s*>/);
           if (valMatch) {
             const amountStr = valMatch[1].trim();
             if (isValidAmount(amountStr)) {
               totalAmount += parseFloat(amountStr);
+            } else {
+              errors.push({
+                path: `${txPath}/InstdAmt`,
+                message: `Invalid amount: '${amountStr}'. Must be positive with at most 2 decimal places.`,
+              });
             }
             warnings.push({
               path: `${txPath}/InstdAmt`,
@@ -352,7 +386,7 @@ function validate(input: CapabilityInput) {
           errors.push({ path: `${txPath}/CdtrAcct/IBAN`, message: `Invalid creditor IBAN format: '${cdtrIban}'.` });
         }
 
-        const cdtrBic = getTagValue(txBlock, "BIC");
+        const cdtrBic = getTagValue(txBlock, "BIC") ?? getTagValue(txBlock, "BICFI");
         if (cdtrBic && !isValidBicFormat(cdtrBic)) {
           errors.push({ path: `${txPath}/CdtrAgt/BIC`, message: `Invalid creditor BIC format: '${cdtrBic}'.` });
         }
