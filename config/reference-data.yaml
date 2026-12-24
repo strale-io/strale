@@ -1305,6 +1305,31 @@ datasets:
     evidence: "https://cvrapi.dk/documentation, https://www.jusline.at/gesetz/io/paragraf/77a, the KRS Act (https://api.sejm.gov.pl/eli/acts/DU/1997/769, articles 41 and 44), the Bankruptcy Law (https://api.sejm.gov.pl/eli/acts/DU/2003/535, articles 13, 361 and 368) and the Restructuring Law (https://api.sejm.gov.pl/eli/acts/DU/2015/978, articles 324 to 326) read 2026-12-23; over 200 live KRS extracts read the same day"
     review_days: 365
     as_of_symbol: REGISTRY_LEGAL_SITUATIONS_AS_OF
+  - id: provider-company-status-de-openapi
+    harm: A
+    file: apps/api/src/capabilities/lib/provider-company-status.ts
+    symbol: OPENAPI
+    tools:
+      - german-company-data
+      - dutch-company-data
+      - portuguese-company-data
+      - hungarian-company-data
+      - luxembourgish-company-data
+      - maltese-company-data
+      - romanian-company-data
+      - bulgarian-company-data
+      - cypriot-company-data
+      - italian-company-data
+      - risk-narrative-generate
+    active: true
+    holds: The company-status and insolvency values of two data providers, OpenRegister (Germany) and Openapi.com (nine other countries), and the status each gives
+    source: OpenRegister company documentation and Openapi.com's company OpenAPI file; the meaning of the German insolvency values follows the Insolvenzordnung
+    recheck_against: The value lists in the same two documents
+    trigger: When a provider changes its value list; annually
+    as_of: 2026-12-23
+    evidence: "https://docs.openregister.de/endpoint/company.md and https://console.openapi.com/oas/en/company.openapi.json read 2026-12-23; every listed value is pinned in provider-company-status.test.ts. Neither provider defines its values one by one. The liquidator and administrator offices are listed at https://docs.openregister.de/roles.md, and that a final refusal for lack of assets dissolves a GmbH in GmbHG § 60(1) no. 5 at https://www.gesetze-im-internet.de/gmbhg/__60.html, both read 2026-12-23."
+    review_days: 365
+    as_of_symbol: PROVIDER_COMPANY_STATUS_AS_OF
   - id: eurostat-data-eurostat-allowed-datasets
     harm: D
     file: apps/api/src/capabilities/eurostat-data.ts
