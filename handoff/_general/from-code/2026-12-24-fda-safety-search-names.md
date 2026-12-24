@@ -20,16 +20,28 @@ openFDA matches exact phrases, so a firm's full legal name gave a convincing, ch
 | Dr Reddys (drug) | 1 in firm names | 186 |
 | Covidien LP, Mansfield, MA | 0 | 573 |
 | The Kroger Co., Cincinnati, OH (food) | 0 | 123 |
+| Covidien Sarl, Neuhausen, Switzerland | 0 | 573 |
+| DiaSorin S.r.l., Saluggia, Italy | 0 | 14 |
+| Covidien LP - Mansfield | 0 | 573 |
+| Medtronic, Minneapolis, MN | 0 | 1,290 |
+| Medtronic, Inc.; Minneapolis, MN | HTTP 400 | 1,290 |
+| 3M Company - Health Care Business | 39 | 61 |
+| I Can't Believe It's Not Butter! (food) | HTTP 400 | 0 |
+| Peanut Corporation of America, `firm_only` (food) | 25, all other firms | 0 |
 | Diagnostics Division of Abbott Laboratories | 0 | 0, and the answer suggests "Abbott" |
+
+"Medtronic, Minneapolis, MN" gives fewer than "Medtronic" alone (1,752), which is looked for in product texts and reasons too.
 
 ## What it does now
 
 - The words are searched as given in product descriptions, recall reasons and firm names.
 - A firm's name is also searched **in firm names only** without its legal form, a leading "The", "Holding" or "Group", an address or the other side of "dba". Several words are searched in product texts too, but only when they stood before Inc., LLC, Ltd, Corp. or GmbH, or before an owner: "DePuy Synthes" is in 70 device reports and never as the firm, while "SARS-CoV-2" (from "SARS-CoV-2 Ag") is in many products of other firms.
-- After every cut, what is left must still tell a firm from others. "Hospital Corporation of America", "Medical (Smiths)" and "The Ice Cream Company" are searched as typed. Short forms such as Co., LP, ApS and AG end a name only before a comma or bracket.
+- After every cut, what is left must still tell a firm from others. "Hospital Corporation of America", "Peanut Corporation of America", "Medical (Smiths)" and "The Ice Cream Company" are searched as typed. Short forms such as Co., LP, ApS and AG end a name only before a comma, semicolon, bracket or spaced hyphen.
+- An address goes when it follows any legal form in the shared list and a comma, semicolon, bracket or spaced hyphen. The tool has no list of its own for this. Without a legal form it goes only when it follows a comma or semicolon and the last part is a US state or a country: "Medtronic, Minneapolis, MN". "Turkey" and two-letter country codes do not count as places, because lists of ingredients end that way. Any other address is searched as typed, and the manifest says so.
+- The symbols openFDA answers with HTTP 400 inside a phrase (! # $ ; ? ^ | ~, each tried live) become a space.
 - An owner is cut only behind a comma or bracket ("DePuy Synthes, a business unit of Johnson & Johnson"). The owner is not looked up too, or all its recalls would count as answers about the firm.
 - "BD (Becton Dickinson)": with a short form outside, the name in brackets is searched too.
-- New input `firm_only`: true looks in firm names only, so `total_results` counts a firm's own reports. "DePuy Synthes, Inc." is 70 without it and 0 with it.
+- New input `firm_only`: true counts only reports whose firm name has these words, which can include other firms that share them. "DePuy Synthes, Inc." is 70 without it and 0 with it.
 - "&" and "and", initials, accents and a possessive s are tried in each spelling. Numbers keep their comma: "10,000" is one word in openFDA's index.
 - New output: `searched` (the phrases), `summary`, and `matched_in` on each recall (which of the three fields holds the words). Recalls come newest report first.
 - An empty answer says which one of the three domains was searched and that it does not show that there has been no recall. The default domain is still drug, so a device maker searched without `domain` gives 0 with that sentence.
@@ -53,8 +65,10 @@ openFDA matches exact phrases, so a firm's full legal name gave a convincing, ch
 
 ## Evidence
 
-- `archive/receipts/2026-12-24-test-run-fda-safety-search-round-2.json`: four related files at the head's code, 279 tests, all passing (110 in the tool's own file).
-- `archive/receipts/2026-12-24-test-run-fda-safety-search-round-2-before.json`: the tool's own file on the code before this round (82c69e6e); 42 of 110 fail.
+- `archive/receipts/2026-12-24-test-run-fda-safety-search-addresses.json`: six related files at the head's code, 573 tests, all passing (230 in the tool's own file).
+- `archive/receipts/2026-12-24-test-run-fda-safety-search-addresses-before.json`: the tool's own file on the code before this round (5ddc7ce9); 109 of 230 fail. 88 of these are one test per legal form, made from the shared list.
+- `archive/receipts/2026-12-24-test-run-fda-safety-search-round-2.json`: the round before, four related files, 279 tests, all passing (110 in the tool's own file).
+- `archive/receipts/2026-12-24-test-run-fda-safety-search-round-2-before.json`: the tool's own file on the code before that round (82c69e6e); 42 of 110 fail.
 - `archive/receipts/2026-12-24-test-run-fda-safety-search-names-fail-before.json`: the tool's first 55 tests on the code before this pull request; 43 fail.
 - Earlier rounds: `2026-12-24-test-run-fda-safety-search-names.json`, `-owner-names.json` and `-several-words.json` in the same folder.
-- 74 planted faults, 37 of them in this round. Seven survived at first and are caught now.
+- 103 planted faults, 29 of them in this round. Twelve survived at first, five of them in this round. Eleven are caught now, and one showed a needless check, which is gone.
