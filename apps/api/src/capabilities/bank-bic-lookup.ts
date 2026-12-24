@@ -1,4 +1,4 @@
-import { BANK_LIST_CREDIT, bankNameByBic, isListCountry } from "../lib/bank-lists.js";
+import { BANK_LIST_CREDIT, bankByBic } from "../lib/bank-lists.js";
 import { BANK_NOT_LISTED_PREFIX, CapabilityRefusalError } from "../lib/capability-refusal.js";
 import { GLEIF_BIC_LEI_CREDIT, NOT_FROM_A_LIST } from "../lib/gleif-bic-lei.js";
 import { ALL_ISO_IDENTIFIERS } from "./lib/iso-3166.js";
@@ -101,7 +101,8 @@ registerCapability("bank-bic-lookup", async (input: CapabilityInput) => {
   }
 
   const knownName = KNOWN_BICS[raw.slice(0, 8)] ?? KNOWN_BICS[bankCode + countryCode] ?? null;
-  const bankName = knownName ?? bankNameByBic(raw);
+  const listed = knownName ? null : bankByBic(raw);
+  const bankName = knownName ?? listed?.name;
 
   // A well-formed BIC whose bank we do not know is not an answer to "which
   // bank?". Thrown, so it is not charged; "not found" keeps it out of the
@@ -126,7 +127,7 @@ registerCapability("bank-bic-lookup", async (input: CapabilityInput) => {
     provenance: {
       source: "algorithmic",
       fetched_at: new Date().toISOString(),
-      ...(!knownName && isListCountry(countryCode) ? BANK_LIST_CREDIT[countryCode]
+      ...(listed ? BANK_LIST_CREDIT[listed.country]
         : NOT_FROM_GLEIF.has(raw.slice(0, 8)) ? NOT_FROM_A_LIST : GLEIF_BIC_LEI_CREDIT),
     },
   };

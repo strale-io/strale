@@ -12,6 +12,8 @@ import { describe, expect, it } from "vitest";
 import * as yaml from "js-yaml";
 
 import { getExecutor } from "./index.js";
+import { SOLUTIONS } from "../db/solution-catalogue.js";
+import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
 import { NBB_BANKS_AS_OF, OENB_BANKS_AS_OF, bankByCode } from "../lib/bank-lists.js";
 import LISTS from "../lib/bank-lists.data.json" with { type: "json" };
 import { CapabilityRefusalError, isCapabilityRefusal, isRefusalMessage, refusalDetails } from "../lib/capability-refusal.js";
@@ -131,7 +133,7 @@ describe("Austria and Belgium, from their central banks' lists", () => {
 
   it("answers every listed code with the listed bank", async () => {
     expect(rows.filter((r) => r.country === "AT")).toHaveLength(875);
-    expect(rows.filter((r) => r.country === "BE")).toHaveLength(783);
+    expect(rows.filter((r) => r.country === "BE")).toHaveLength(781);
     for (const { country, code, name, bic } of rows) {
       const { output } = await ibanToBank({ iban: ibanFor(country, code) });
       expect(output, `${country} ${code}`).toMatchObject({ bank_code: code, bank_name: name, bic });
@@ -142,6 +144,8 @@ describe("Austria and Belgium, from their central banks' lists", () => {
     ["BE", "112"], // "VRIJ": free
     ["BE", "154"], // "VRIJ", with N/A as its BIC
     ["BE", "539"], // "Onbeschikbaar": not available. The best-known Belgian example IBAN has it.
+    ["BE", "102"], // the clearing centre, which holds no accounts
+    ["BE", "139"],
     ["AT", "99999"],
   ])("names no bank for %s %s, which no bank holds", async (country, code) => {
     await expect(ibanToBank({ iban: ibanFor(country, code) })).rejects.toThrow("Bank not found in our list");
@@ -160,6 +164,9 @@ describe("Austria and Belgium, from their central banks' lists", () => {
     ["RZOOAT2L", "Raiffeisenlandesbank Oberösterreich Aktiengesellschaft"], // 8 characters mean the head office
     ["GEBABEBB36A", "BNP Paribas Fortis"], // an unlisted branch of a BIC with one bank
     ["CMCIBEB1BTB", "Banque Transatlantique Belgium"],
+    ["NBBEBEBB", "Nationale Bank van België"], // two rows, one institution
+    ["NBBEBEBBHCC", "Nationale Bank van België (Hoofdkas)"],
+    ["TEAMDE71TAT", "TeamBank Österreich - Niederlassung der TeamBank AG Nürnberg"],
     ["GIBAATWWXXX", "Erste Bank"], // the short name we had before
   ])("bank-bic-lookup: %s is %s", async (bic, bank_name) => {
     expect((await bicLookup({ bic })).output).toMatchObject({ valid: true, bank_name });
@@ -169,6 +176,9 @@ describe("Austria and Belgium, from their central banks' lists", () => {
     "RZOOAT2L999", // 64 banks share the first 8 characters, and none has this branch
     "CMCIBEB1", // two banks, neither of them the head office
     "DEGRBEBB", // one BIC, two banks
+    "TEAMDE71", // the German head office: only its Austrian branch is in a list
+    "TEAMDE71XXX",
+    "TEAMDE71999",
   ])("bank-bic-lookup names no bank for %s", async (bic) => {
     await expect(bicLookup({ bic })).rejects.toThrow("Bank not found in our list");
   });
@@ -176,13 +186,20 @@ describe("Austria and Belgium, from their central banks' lists", () => {
   it("never names two different banks for one BIC", async () => {
     const short: Record<string, string> = { "UniCredit Bank Austria AG": "UniCredit Bank Austria", "Erste Bank der oesterreichischen Sparkassen AG": "Erste Bank", "Wise Europe SA": "Wise" };
     const refused: string[] = [];
-    for (const { name, bic } of rows) {
+    let foreign = 0;
+    for (const { country, name, bic } of rows) {
       if (!bic) continue;
       const answer = await bicLookup({ bic }).catch(() => null);
       if (answer) expect([name, short[name]], bic).toContain(answer.output.bank_name);
       else refused.push(bic);
+      // A BIC of another country names its own row only: the list does not know the head office behind it.
+      if (bic.slice(4, 6) === country) continue;
+      foreign++;
+      expect(bic).toHaveLength(11);
+      for (const other of [bic.slice(0, 8), `${bic.slice(0, 8)}XXX`]) await expect(bicLookup({ bic: other }), other).rejects.toThrow("Bank not found in our list");
     }
     expect([...new Set(refused)]).toEqual(["DEGRBEBB"]);
+    expect(foreign).toBe(1);
   });
 
   it("credits the list, and says the Belgian one is free", async () => {
@@ -190,6 +207,8 @@ describe("Austria and Belgium, from their central banks' lists", () => {
     const belgium = { upstream_vendor: "nbb", attribution: expect.stringMatching(new RegExp(`National Bank of Belgium.*${NBB_BANKS_AS_OF}.*also available free of charge on the NBB's website`)) };
     expect((await ibanToBank({ iban: ibanFor("AT", "12000") })).provenance).toMatchObject(austria);
     expect((await bicLookup({ bic: "RZOOAT2L770" })).provenance).toMatchObject(austria);
+    // A German BIC, but the Austrian list is what names it.
+    expect((await bicLookup({ bic: "TEAMDE71TAT" })).provenance).toMatchObject(austria);
     expect((await ibanToBank({ iban: ibanFor("BE", "001") })).provenance).toMatchObject(belgium);
     expect((await bicLookup({ bic: "GEBABEBB" })).provenance).toMatchObject(belgium);
   });
@@ -198,6 +217,14 @@ describe("Austria and Belgium, from their central banks' lists", () => {
   it.each(["iban-to-bank", "bank-bic-lookup"])("%s says so in the text a buyer sees first", (slug) => {
     const { description } = yaml.load(readFileSync(resolve(import.meta.dirname, `../../../../manifests/${slug}.yaml`), "utf8")) as { description: string };
     expect(description).toMatch(/Belgian list also free at nbb\.be/);
+  });
+
+  it("every bundle that runs one of them says so within the part the x402 402 shows", () => {
+    const bundles = [...SOLUTIONS, ...buildAllKybSolutions()].filter((s) => s.steps.some((step) => ["iban-to-bank", "bank-bic-lookup"].includes(step.capabilitySlug)));
+    expect(bundles.length).toBeGreaterThan(17);
+    for (const { slug, description } of bundles) {
+      expect(description.slice(0, 255), slug).toMatch(/Belgian bank names come from the National Bank of Belgium's list, which is also free of charge at www\.nbb\.be\./);
+    }
   });
 
   it("does not read a code off the prototype", () => {

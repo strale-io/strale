@@ -7,7 +7,8 @@ Run by hand when config/reference-data.yaml says the lists are due:
      https://www.nbb.be/doc/be/be/protocol/full_list_current.xlsx
   2. python3 -I apps/api/scripts/build-bank-lists.py <csv> <xlsx>
   3. Put the two dates it prints in apps/api/src/lib/bank-lists.ts and in
-     config/reference-data.yaml, and run bank-names.test.ts.
+     config/reference-data.yaml, and run bank-names.test.ts. When a file still
+     has the date we hold, set checked_on there instead and leave the dates.
 
 Only the bank code, the bank's name and its BIC are kept. The Austrian file
 also holds phone numbers and e-mail addresses; they are never read.
@@ -19,13 +20,18 @@ import json
 import re
 import sys
 import zipfile
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[1] / "src/lib/bank-lists.data.json"
 BIC = re.compile(r"[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?")
-# What the National Bank of Belgium prints for a code that no bank holds.
-NOT_ASSIGNED = {"VRIJ", "LIBRE", "Onbeschikbaar", "Indisponible"}
+# What the National Bank of Belgium prints for a code that no bank holds, and
+# for a code without a BIC. Compared without regard to case.
+NOT_ASSIGNED = {"VRIJ", "LIBRE", "ONBESCHIKBAAR", "INDISPONIBLE"}
+NO_BIC = {"", "N/A", "NAV", "NYA", "-"}
+# The clearing centre (codes 102 and 139) holds no accounts.
+CLEARING_CENTRE = "UITWISSELINGSCENTRUM EN VERREKENING"
 
 
 def austria(path: str) -> tuple[str, dict[str, list]]:
@@ -60,11 +66,10 @@ def belgium(path: str) -> tuple[str, dict[str, list]]:
     for row in rows[2:]:
         # The English name where the list has one, else the first it has.
         name = next((row[c].strip() for c in "FCDE" if row.get(c, "").strip()), "")
-        if name in NOT_ASSIGNED:
+        if name.upper() in NOT_ASSIGNED or name.upper().startswith(CLEARING_CENTRE):
             continue
-        # A code without a BIC has "N/A", "NAV", "NYA" or "-" there.
-        bic = row["B"].replace(" ", "")
-        add(banks, row["A"], r"\d{3}", name, bic if BIC.fullmatch(bic) else "")
+        bic = row.get("B", "").replace(" ", "")
+        add(banks, row["A"], r"\d{3}", name, "" if bic.upper() in NO_BIC else bic)
     return datetime.strptime(dated[1], "%d/%m/%Y").date().isoformat(), banks
 
 
@@ -76,11 +81,23 @@ def add(banks: dict[str, list], code: str, form: str, name: str, bic: str) -> No
     banks[code] = [name, bic or None]
 
 
+def check(country: str, banks: dict[str, list], last: dict[str, list]) -> None:
+    """Stop when a file reads differently from the last one, before it is written."""
+    if len(banks) < 0.95 * len(last):
+        raise SystemExit(f"{country}: {len(banks)} bank codes, the last list had {len(last)}")
+    # A real bank without a BIC has one code or two; a new word for "free" has more.
+    for name, codes in Counter(name for name, bic in banks.values() if not bic).items():
+        if codes > 2:
+            raise SystemExit(f"{country}: {name!r} stands on {codes} codes without a BIC; is it a placeholder?")
+
+
 def main() -> None:
     if len(sys.argv) != 3:
         raise SystemExit(__doc__)
+    last = json.loads(OUT.read_text(encoding="utf-8"))
     lists = {}
     for country, (dated, banks) in {"AT": austria(sys.argv[1]), "BE": belgium(sys.argv[2])}.items():
+        check(country, banks, last[country])
         lists[country] = dict(sorted(banks.items()))
         print(country, "list dated", dated, "-", len(banks), "bank codes,", sum(1 for b in banks.values() if b[1]), "with a BIC")
     line = lambda item: f"    {json.dumps(item[0])}: {json.dumps(item[1], ensure_ascii=False)}"

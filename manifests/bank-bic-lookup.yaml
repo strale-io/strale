@@ -65,7 +65,7 @@ output_schema:
     error:
       type: string
       description: Why the BIC is not valid. Absent when it is valid
-data_source: "Built-in table of major-bank BIC prefixes and ISO 3166 country codes (not the SWIFT BIC directory)"
+data_source: "Dated copies of the Austrian and Belgian central banks' bank-code lists, and a built-in table of about 50 large banks checked against GLEIF's BIC-to-LEI file (not the SWIFT BIC directory)"
 data_source_type: computed
 transparency_tag: algorithmic
 freshness_category: computed
@@ -99,7 +99,8 @@ limitations:
   - title: Austria, Belgium and a limited list of large banks
     text: >-
       Austrian and Belgian BICs are matched against the bank-code lists of the two central banks. Where several banks share
-      the first 8 characters, only the full 11 characters name one. Elsewhere the list holds about 50 large banks, matched on the first 8 characters of the BIC or on bank and
+      the first 8 characters, the full BIC must be on the list (8 characters count as the head office, XXX), and a BIC
+      that the list gives to two banks is not named. Elsewhere the list holds about 50 large banks, matched on the first 8 characters of the BIC or on bank and
       country together. A bank's BICs in other countries are mostly not covered. For any other bank, a BIC in the right
       format gets a "not found" error, which is not charged.
     category: coverage
@@ -114,7 +115,7 @@ limitations:
     text: >-
       Belgian answers come from the National Bank of Belgium's list of bank identification codes, which is also available
       free of charge on its website, www.nbb.be. Austrian answers come from the Oesterreichische Nationalbank's list
-      (CC BY 4.0), which is free too. Each answer names its source.
+      (used under CC BY 4.0), which is free too. Each answer names its source.
     category: coverage
     severity: info
   - title: The lists are dated copies, not live

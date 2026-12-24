@@ -575,7 +575,9 @@ export function buildInvoiceVerify(c: Country): SolutionDef {
     slug: `invoice-verify-${c.code}`,
     name: `Invoice Verify — ${c.name}`,
     marketingName: `Invoice Verify — ${c.name}`,
-    description: `Fraud detection for invoices from ${c.adjective} companies. Verifies the invoicing company exists, validates payment details (IBAN, BIC${c.isEU ? ", VAT" : ""}), screens for sanctions and adverse media, analyzes sender domain trustworthiness, and produces a plain-language fraud assessment.`,
+    // The second sentence is the notice the Belgian list's terms ask for before a sale
+    // (block 0202). It stays within the first 256 characters, which is all the x402 402 shows.
+    description: `Fraud detection for invoices from ${c.adjective} companies. Belgian bank names come from the National Bank of Belgium's list, which is also free of charge at www.nbb.be. Verifies the invoicing company exists, validates payment details (IBAN, BIC${c.isEU ? ", VAT" : ""}), screens for sanctions and adverse media, analyzes sender domain trustworthiness, and produces a plain-language fraud assessment.`,
     longDescription: `Performs ${checkCount} automated checks for invoices from ${c.adjective} companies: company registry verification, ${c.isEU ? "VAT validation, " : ""}IBAN and BIC validation, sanctions screening, adverse media search, invoice format validation, domain reputation, WHOIS, email validation, DNS check, and redirect tracing. Returns a dual-output response with structured checks and a human-readable fraud assessment.`,
     agentDescription: `verify ${c.name.toLowerCase()} invoice, invoice fraud check ${c.code}, is this ${c.name.toLowerCase()} invoice legitimate, validate ${c.name.toLowerCase()} payment, ${c.code} invoice verification`,
     category: "compliance-verification",
