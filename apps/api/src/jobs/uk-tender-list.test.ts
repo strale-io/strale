@@ -2,10 +2,14 @@
  * The loop that keeps the uk-tender-search list warm, with the real list code
  * and a stubbed source: when it reads, when it does not, and what it reports.
  */
+import { setImmediate as realTurn } from "node:timers/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const markJobSuccess = vi.fn();
-const state: { tool: { isActive: boolean; lifecycleState: string } | null; dbDown: boolean; asked: number } = { tool: null, dbDown: false, asked: 0 };
+const state: { tool: { isActive: boolean; lifecycleState: string } | null; dbDown: boolean; asked: number; stopping: boolean } = {
+  tool: null, dbDown: false, asked: 0, stopping: false,
+};
+vi.mock("../lib/shutdown.js", async (original) => ({ ...(await original<typeof import("../lib/shutdown.js")>()), isShuttingDown: () => state.stopping }));
 vi.mock("../lib/job-heartbeats.js", () => ({ markJobSuccess }));
 vi.mock("../db/index.js", () => ({
   getDb: () => ({
@@ -54,7 +58,7 @@ beforeEach(async () => {
   markJobSuccess.mockReset();
   status = 200;
   answerAfterMs = 0;
-  Object.assign(state, { tool: { isActive: true, lifecycleState: "active" }, dbDown: false, asked: 0 });
+  Object.assign(state, { tool: { isActive: true, lifecycleState: "active" }, dbDown: false, asked: 0, stopping: false });
   vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
     reads.push((Date.now() - START) / MINUTE);
     inits.push(init);
@@ -68,7 +72,12 @@ afterEach(() => {
 });
 
 const start = async () => (await import("./uk-tender-list.js")).startUkTenderList();
-const minutes = (n: number) => vi.advanceTimersByTimeAsync(n * MINUTE);
+/** Then two real turns: the tool hands the thread back while it reads a list, and that is not on the test's clock. */
+const minutes = async (n: number) => {
+  await vi.advanceTimersByTimeAsync(n * MINUTE);
+  await realTurn();
+  await realTurn();
+};
 
 describe("uk-tender-list", () => {
   it("reads two minutes after the start, then every half hour, with one request each", async () => {
@@ -158,6 +167,17 @@ describe("uk-tender-list", () => {
     expect(markJobSuccess).not.toHaveBeenCalled();
     await minutes(5);
     expect(reads).toEqual([1.5, 7]);
+  });
+
+  it("asks nothing, of the catalogue or the source, once the server is shutting down", async () => {
+    await start();
+    await minutes(3);
+    expect([reads, state.asked]).toEqual([[2], 1]);
+    markJobSuccess.mockReset();
+    state.stopping = true;
+    await minutes(60);
+    expect([reads, state.asked]).toEqual([[2], 1]);
+    expect(markJobSuccess).not.toHaveBeenCalled();
   });
 
   it("reports no success when the catalogue cannot be read", async () => {

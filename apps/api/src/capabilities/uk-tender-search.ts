@@ -363,8 +363,8 @@ function splitFields(texts: Texts): Words {
   return Object.fromEntries(FIELDS.map((f) => { const raw = rawWords(texts[f]); return [f, { raw, low: raw.map(comparable) }]; })) as Words;
 }
 
-/** Where a term stands in the notice, and in which forms; null when nowhere. Parts side by side are taken as written. */
-function findTerm(notice: Words, term: Term, same: (word: string, part: string) => boolean): MatchedWord | null {
+/** Where a term stands in the notice, and in which forms; null when nowhere. A phrase, of one word too, and parts side by side are taken as written. */
+function findTerm(notice: Words, term: Term, literal: boolean, same: (word: string, part: string) => boolean): MatchedWord | null {
   const forms = new Set<string>();
   const where: Field[] = [];
   let asTyped = false;
@@ -375,7 +375,7 @@ function findTerm(notice: Words, term: Term, same: (word: string, part: string) 
     const { raw, low } = notice[field];
     let hit = false;
     for (let at = 0; at + term.parts.length <= low.length; at++) {
-      if (!term.parts.every((part, i) => (alone ? same(low[at + i], part) : low[at + i] === part))) continue;
+      if (!term.parts.every((part, i) => (alone && !literal ? same(low[at + i], part) : low[at + i] === part))) continue;
       hit = true;
       const words = raw.slice(at, at + term.parts.length);
       forms.add((term.capitals ? words : words.map(lower)).join(" "));
@@ -390,6 +390,8 @@ function findTerm(notice: Words, term: Term, same: (word: string, part: string) 
 function rememberedSameWord() {
   const known = new Map<string, Map<string, boolean>>();
   return (word: string, part: string): boolean => {
+    // Every form of a word starts with the same letter (see sameWord). Most words stop here, which makes a search several times faster.
+    if (word[0] !== part[0]) return false;
     const forPart = known.get(part) ?? known.set(part, new Map()).get(part)!;
     const hit = forPart.get(word) ?? sameWord(word, part);
     forPart.set(word, hit);
@@ -400,7 +402,7 @@ function rememberedSameWord() {
 /** The words found in a notice, or how it falls short. */
 function matchNotice(notice: Words, q: TenderQuery, same: ReturnType<typeof rememberedSameWord>): MatchedWord[] | "some" | "none" {
   if (q.terms.length === 0) return [];
-  const found = q.terms.map((t) => findTerm(notice, t, same)).filter((h) => h !== null);
+  const found = q.terms.map((t) => findTerm(notice, t, q.match === "exact_phrase", same)).filter((h) => h !== null);
   if (q.match === "any_word" ? found.length > 0 : found.length === q.terms.length) return found;
   return found.length > 0 ? "some" : "none";
 }
@@ -477,6 +479,8 @@ const NOTICE_NUMBERS = alone(NOTICE_NUMBER);
 const PHONE_WORD = "(?:tel|telephone|phone|mob|mobile|cell|fax|call|ring|t|m|p|f|ph)";
 /** A second number or an extension after the first: "/ 960002", "or 960002", "ext 12", "x12". */
 const MORE = `(?:\\s?(?:/|,|&|\\bor\\b|\\band\\b|\\bext(?:ension)?\\b\\.?|\\bx)\\s?\\d{2,6}(?!${SEP}\\d))*`;
+/** Not what follows "on" in "call Jo on": years, or an amount such as 100,000. */
+const NO_NUMBER_TO_CALL = `(?!${YEAR}(?!\\d)|\\d{1,3}(?:,\\d{3})+(?!\\d))`;
 const PHONES: RegExp[] = [
   // With a country code: +44 …, (+44) …, +33 ….
   new RegExp(`\\(?\\+${SEP}${digits(8, 15)}${MORE}`, "gu"),
@@ -489,6 +493,16 @@ const PHONES: RegExp[] = [
   /(?<!\d)(?:(?:00)?44|0)7\d{9}(?!\d)/gu,
   // Shorter, after a word for calling: "Call 7946 0958", "tel 960001", "Phone 0800 1111". Not "Call 2026-2030".
   new RegExp(`(?<=(?<![\\p{L}\\p{N}])${CALLING}${SEP})(?!${YEAR}(?!\\d))${digits(6, 11)}${MORE}`, "giu"),
+  // "call Jo on 960001". Not "call for", "call off" or "contact centre", which are about something else.
+  new RegExp(
+    `(?<=(?<![\\p{L}\\p{N}])(?:tel|telephone|phone|call|ring|contact)\\s(?!(?:for|off|out|to|cent(?:re|er)s?)\\s)(?:[\\p{L}.'-]{1,20}\\s){1,4}on:?\\s)${NO_NUMBER_TO_CALL}${digits(6, 11)}${MORE}`,
+    "giu",
+  ),
+  // "T: 960001". Not the end of a reference: "IT-379-1798-T: 2024 - 001".
+  new RegExp(`(?<=(?<![\\p{L}\\p{N}-])[tmpf]\\s?:\\s?)${NO_NUMBER_TO_CALL}${digits(6, 11)}${MORE}`, "giu"),
+  // A UK number written against a word: "Smith02079460958". A word has four letters or more here, because references start
+  // with fewer: ccs01234567890.
+  /(?<=\p{L}\p{Ll}{3})0[1-35789](?:[\s-]?\d){8,9}(?!\d)/gu,
 ];
 /** A day or a day and a time, which can hold as many digits as a phone number: "01/02/2026 12:00". Not the middle of "020-79-46-09-58". */
 const DATE = /(?<!\d[/.-]?)(?:\d{1,2}([/.-])\d{1,2}\1(?:\d{4}|\d{2})|\d{4}-\d{2}-\d{2})(?![/.-]?\d)/;
@@ -696,13 +710,30 @@ function unexpected(what: string): UpstreamUnavailableError {
   });
 }
 
-/** Hand the thread back every 20 ms, so that a whole list does not hold up other calls. */
-function pacer(): () => Promise<void> | undefined {
-  let since = performance.now();
-  return () => {
-    if (performance.now() - since < 20) return undefined;
-    return nextTurn().then(() => { since = performance.now(); });
-  };
+/** How long this tool may hold the thread before other work gets its turn: one limit for all its calls and the read together. */
+const SLICE_MS = 20;
+let sliceEnds = 0;
+const waiting: (() => void)[] = [];
+
+const sliceUsedUp = () => performance.now() >= sliceEnds;
+
+/** Wait in line for a slice. One waiter is woken in each turn of the event loop, so slices never add up to one long stall. */
+function nextSlice(): Promise<void> {
+  return new Promise((resolve) => {
+    waiting.push(resolve);
+    if (waiting.length === 1) void giveSlices();
+  });
+}
+
+async function giveSlices(): Promise<void> {
+  while (waiting.length > 0) {
+    await nextTurn();
+    sliceEnds = performance.now() + SLICE_MS;
+    waiting[0]();
+    // Still in line until the next turn, so that a waiter who comes back meanwhile does not start a second loop.
+    await nextTurn();
+    waiting.shift();
+  }
 }
 
 interface OpenList {
@@ -723,6 +754,7 @@ export function resetListForTests(): void {
   reading = null;
   restUntil = 0;
   failed = null;
+  sliceEnds = 0;
 }
 /** Tests only: whether a list is in memory. */
 export const holdsListForTests = () => kept !== null;
@@ -858,15 +890,16 @@ async function readNotices({ hitCount, noticeList }: { hitCount?: unknown; notic
     if (gone) throw unexpected(`a notice without the field ${gone}`);
     return item;
   });
-  if (new Set(items.map((i) => i.id)).size !== hitCount) throw unexpected("fewer notices than it counted");
-  const open = items.filter((i) => i.noticeStatus === "Open");
+  // A repeated notice is kept once. What is left has to be as many as the source counted, or some are missing.
+  const once = [...new Map(items.map((i) => [str(i.id), i])).values()];
+  if (once.length !== hitCount) throw unexpected("not as many notices as it counted");
+  const open = once.filter((i) => i.noticeStatus === "Open");
   if (open.length < MIN_NOTICES) throw unexpected(`only ${open.length} open notices, far fewer than it has`);
 
   const notices: ReadNotice[] = [];
-  const pause = pacer();
   for (const item of open) {
+    if (sliceUsedUp()) await nextSlice();
     notices.push({ words: splitFields(searchableText(item)), fields: toFields(item, noticeTypeOf(item.noticeType)!) });
-    await pause();
   }
   // The field is there, but no notice has anything in it that can be read.
   const empty = (
@@ -967,9 +1000,8 @@ registerCapability("uk-tender-search", async (input: CapabilityInput) => {
   const byType: Record<NoticeType, number> = { tender: 0, early_engagement: 0, future_opportunity: 0 };
   const matches: Notice[] = [];
   let withoutFilters = 0;
-  const pause = pacer();
   for (const { words, fields } of list.notices) {
-    await pause();
+    if (sliceUsedUp()) await nextSlice();
     const cpv = cpvMatch(fields.cpv_codes, q.cpvCode);
     if (cpv === false && q.terms.length === 0) continue;
     const matched = matchNotice(words, q, same);
@@ -1036,7 +1068,7 @@ registerCapability("uk-tender-search", async (input: CapabilityInput) => {
     q.match !== "exact_phrase" && q.terms.some(isWord) && (noWords || otherForms > 0) ? `${WORD_FORMS}.` : null,
     noWords && joined ? `${joined.text} is matched only with its parts side by side; also try it as one word (${joined.parts.join("")}).` : null,
     blankedInDescriptions || (n === 0 && q.terms.some((t) => /\d(?:\D{0,3}\d){3}/.test(t.text))) ? LONG_NUMBERS_NOTE : null,
-    noWords && q.match === "exact_phrase" && q.terms.some((t) => t.parts.filter((p) => !/\d/.test(p)).length > 1) ? "A phrase is matched exactly as written; all_words also finds the words apart and in other forms." : null,
+    noWords && q.match === "exact_phrase" && q.terms.some((t) => isWord(t) || t.parts.filter((p) => !/\d/.test(p)).length > 1) ? "A phrase is matched exactly as written; all_words also finds the words apart and in other forms." : null,
     q.terms.some((t) => t.parts.includes(IT) && !/\d/.test(t.text)) ? "IT is read as information technology and matched only where a notice writes it in capitals." : null,
     ...q.notes,
     q.ignoredWords.length > 0 ? `Common words not searched for: ${q.ignoredWords.join(", ")}.` : null,

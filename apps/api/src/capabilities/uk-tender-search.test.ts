@@ -307,6 +307,17 @@ describe("uk-tender-search", () => {
       expect(ids((await run({ keywords: "fire doors", match: "exact_phrase" })).output)).toEqual(["doors"]);
     });
 
+    it("exact_phrase takes one word literally too, in any case, and says where other forms are found", async () => {
+      serve({ body: list(say("roof", "Roof repairs"), say("roofs", "Repairs to roofs"), say("roofing", "Roofing works"), say("roofed", "Roofed areas")) });
+      const { output } = await run({ keywords: "ROOF", match: "exact_phrase" });
+      expect(ids(output)).toEqual(["roof"]);
+      expect(output.notices[0].matched_words).toEqual([{ word: "roof", as_typed: true, found_as: ["roof"], found_in: ["reference", "title"] }]);
+      expect((await run({ keywords: "roof" })).output.total_matches).toBe(4);
+      const none = (await run({ keywords: "repair", match: "exact_phrase" })).output;
+      expect(none.result).toBe("not_found");
+      expect(none.summary).toContain("all_words also finds the words apart and in other forms");
+    });
+
     it.each([
       ["school cleaner", "School cleaning", { only_some_words: 1 }],
       ["cleaners", "School cleaning", {}],
@@ -769,6 +780,8 @@ describe("uk-tender-search", () => {
     ["an empty list, which the source never has", { body: { hitCount: 0, noticeList: [], maxHits: 1000 } }, "unexpected_reply"],
     ["far fewer notices than it has", { body: reply(FILLER.slice(1)) }, "unexpected_reply"],
     ["the same notice twice", { body: reply([...FILLER, FILLER[0]]) }, "unexpected_reply"],
+    ["fewer notices than it counted", { body: { ...list(), hitCount: MIN_NOTICES + 1 } }, "unexpected_reply"],
+    ["more notices than it counted", { body: { ...list(notice()), hitCount: MIN_NOTICES } }, "unexpected_reply"],
     ["more notices than one reply holds", { body: { ...list(), hitCount: MAX_NOTICES + 1 } }, "list_capped"],
     ["notices in another shape", { body: list({ name: "x" }) }, "unexpected_reply"],
     ["notices that all have another status", { body: reply(FILLER.map((n) => ({ ...n, noticeStatus: "Live" }))) }, "unexpected_reply"],
@@ -802,6 +815,13 @@ describe("uk-tender-search", () => {
     expect(err).toBeInstanceOf(UpstreamUnavailableError);
     expect((err as UpstreamUnavailableError).code).toBe(code);
     expect(outcomeFromError(err)).toMatchObject({ billable: false, fault: "provider" });
+  });
+
+  it("returns and counts a repeated notice once when the list is otherwise whole", async () => {
+    serve({ body: { ...reply([notice(), ...FILLER, notice({ id: ` ${notice().id} ` })]), hitCount: MIN_NOTICES + 1 } });
+    const { output } = await run({ keywords: "cyber security" });
+    expect([output.total_matches, output.notices.length, output.open_notices_searched]).toEqual([1, 1, MIN_NOTICES + 1]);
+    expect(output.matches_by_type.tender).toBe(1);
   });
 
   it("[upstream-failure] a list too long for one reply is not taken for a status code by the breaker", async () => {
@@ -940,11 +960,12 @@ describe("uk-tender-search", () => {
       ["&commat; for @", "a.sample&commat;council.gov.uk"],
       ["&commat; escaped twice", "a.sample&amp;commat;council&amp;period;gov.uk"],
       ["spaces around the signs of an address", "sample @ council . gov . uk"],
+      ["a letter and a colon before a short number", "T: 960001"],
     ];
     it.each(contacts)("%s: blanked, never matched, refused as a search", async (_name, contact) => {
       const typed = plainText(contact);
       // A word or letter written against the number stays: "Tel[contact removed]".
-      expect(withoutContacts(`Call ${typed} today`)).toMatch(/^Call (?:T|Tel)?\[contact removed\](?:\/\[contact removed\])? today$/);
+      expect(withoutContacts(`Call ${typed} today`)).toMatch(/^Call (?:T|Tel|T: )?\[contact removed\](?:\/\[contact removed\])? today$/);
       const blanked = withoutContacts(`Call ${typed}`);
       serve({
         body: list(
@@ -960,6 +981,23 @@ describe("uk-tender-search", () => {
       expect(sent).toHaveLength(0);
     });
 
+    it("blanks a short number after a word for calling and a name, and refuses it as a search", async () => {
+      for (const start of ["Call Jo on", "phone Jo O'Sample-Smith on", "contact the site office on:"]) {
+        for (const number of ["960001", "960 001", "960001 or 960002"]) {
+          expect(withoutContacts(`${start} ${number} today`)).toBe(`${start} [contact removed] today`);
+          expect(searchableText(notice({ description: `${start} ${number} today` })).description).not.toMatch(/\d/);
+          expect(((await failure({ keywords: `${start} ${number}` })) as Error).message).toMatch(/not an email address or phone number/);
+        }
+      }
+    });
+
+    it("blanks a UK number written against a name, and keeps the name", () => {
+      for (const number of ["02079460958", "0163296001", "020 7946 0958", "01632960001", "01632-960-001"]) {
+        expect(withoutContacts(`Ask Smith${number} today`)).toBe("Ask Smith[contact removed] today");
+        expect(searchableText(notice({ description: `Ask Smith${number} today` })).description).not.toMatch(/\d/);
+      }
+    });
+
     it("blanks both of two numbers with a slash between them", () => {
       expect(withoutContacts("Call 020 7946 0958/020 7946 0959")).toBe("Call [contact removed]/[contact removed]");
     });
@@ -973,6 +1011,9 @@ describe("uk-tender-search", () => {
         "Works \u2013 phase 2 \u00bd", "Opens 01/02/2026 12:00", "2019/S 061-140763", "DN 700/900 pipes", "Meet at St. Mary's", "Care at Home",
         "Apply at www.example.gov.uk", "Lot 44 1234", "ref 2024/0123", "PR012345", "Framework 2026-2030",
         "098765-2026", "Notice 098765-2026", "2026/S 000-098765", "Call 2026-2030", "Open call 01/02/2026", "Call for 100000 meals", "09.30 1/2/2026", "Lots 0, 1, 2, 3, 4", "\u00a30 - \u00a3100,000,000", "tender_561623/1634516",
+        "ccs0123456789-001", "ABC0123456789", "ccs01234567890", "Smith0207", "Smith012345678901", "IT-379-1798-T: 1234 - 567", "T: 100,000 items", "P: 2026-2030", "Part T: 01/02/2026", "T: 12345",
+        "Call off contract on 960001", "Call for bids on 960001", "Contact centre on 960001", "Call opens on 01/02/2026", "Call closes on 2026-2030",
+        "Call Jo on 2023/S 000-027917", "Recall Jo on 960001", "Call us about spending on 100,000 homes",
       ]) {
         expect(withoutContacts(text)).toBe(text);
       }
@@ -1191,8 +1232,38 @@ describe("uk-tender-search", () => {
     expect(await turnsDuring(() => search({ keywords: "roof wall floor door window ceiling stair gutter", match: "any_word" }))).toBeGreaterThan(2);
   });
 
+  it("holds the thread for one slice at a time in all, however many searches run at once", async () => {
+    serve({ body: list() });
+    await readListWhenOlderThan(0);
+    // A clock that ticks once each time it is read, so that the slices do not depend on the machine.
+    let ticks = Math.ceil(performance.now()) + 1000;
+    const clock = vi.spyOn(performance, "now").mockImplementation(() => ++ticks);
+    try {
+      let longest = 0;
+      let last = ticks;
+      let turns = 0;
+      let done = false;
+      const watch = () => {
+        // Not the first turns, in which every search starts.
+        if (turns > 1) longest = Math.max(longest, ticks - last);
+        last = ticks;
+        turns++;
+        if (!done) setImmediate(watch);
+      };
+      watch();
+      const found = await Promise.all(Array.from({ length: 20 }, () => search({ keywords: "filler", limit: 1 })));
+      done = true;
+      expect(found.map((f) => f.output.total_matches)).toEqual(Array(20).fill(MIN_NOTICES / 3));
+      // One slice of 20 between two turns. If all who wait were woken together it would be 40, and with a slice for each search 400.
+      expect(longest).toBeLessThan(30);
+      expect(turns).toBeGreaterThan((20 * MIN_NOTICES) / 30);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
   it("cleans long repeated text quickly", () => {
-    for (const piece of ["a", "a.", "1 ", "+", "(", "0 ", "0", "call ", "0. ", "€ ", "currency ", "a@", "\u0660", "a . ", "2026/"]) {
+    for (const piece of ["a", "a.", "1 ", "+", "(", "0 ", "0", "call ", "0. ", "€ ", "currency ", "a@", "\u0660", "a . ", "2026/", "call a ", "call a on ", "t: ", "t: 0 ", "Smith0"]) {
       const long = piece.repeat(100_000 / piece.length);
       const started = performance.now();
       searchableText({ title: long, description: long });
