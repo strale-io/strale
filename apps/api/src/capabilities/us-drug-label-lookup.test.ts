@@ -9,7 +9,7 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import yaml from "js-yaml";
 import "./us-drug-label-lookup.js";
 import { getExecutor } from "./index.js";
-import { ATTRIBUTION, NOT_MEDICAL_ADVICE, brandNameMatch, ingredientsBeyondName, mapLabel, ndcForms, readQuery, searches, section } from "./us-drug-label-lookup.js";
+import { ATTRIBUTION, NOT_MEDICAL_ADVICE, addedSalts, brandNameMatch, ingredientsBeyondName, mapLabel, ndcForms, readQuery, searches, section } from "./us-drug-label-lookup.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
 import { getNestedValue } from "../lib/nested-value.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
@@ -39,6 +39,7 @@ async function run(input: Record<string, unknown>) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   calls.length = 0;
 });
 
@@ -138,7 +139,12 @@ describe("us-drug-label-lookup", () => {
 
     const all = (await run({ generic_name: "dextromethorphan + acetaminophen/chlorpheniramine", limit: 1 })).output;
     expect(all.query.generic_name_parts).toEqual(["dextromethorphan", "acetaminophen", "chlorpheniramine"]);
-    expect(all.labels[0]).toMatchObject({ ingredients_not_named: [], notes: [] });
+    expect(all.labels[0]).toMatchObject({
+      ingredients_not_named: [],
+      notes: [
+        "The FDA's name adds HYDROBROMIDE, MALEATE to the generic name you gave (DEXTROMETHORPHAN HYDROBROMIDE; CHLORPHENIRAMINE MALEATE). Salts and esters can differ in dose and use.",
+      ],
+    });
     expect(all.summary).not.toMatch(/does not cover/);
   });
 
@@ -239,6 +245,7 @@ describe("a longer name than the one given", () => {
     ["estrogens", "ESTROGENS, CONJUGATED"],
     ["tenofovir", "TENOFOVIR ALAFENAMIDE FUMARATE"],
     ["penicillin G", "PENICILLIN G BENZATHINE"],
+    ["fenofibrate", "CHOLINE FENOFIBRATE"],
     ["vitamin", "VITAMIN D"],
     // The name given is itself only a salt word.
     ["zinc", "ZINC SULFATE"],
@@ -270,6 +277,29 @@ describe("a longer name than the one given", () => {
     ["insulin glargine", "INSULIN GLARGINE-YFGN"],
   ])("%s: %s is not", (generic_name, substance) => {
     expect(ingredientsBeyondName([substance], readQuery({ generic_name }))).toEqual({ not_named: [], longer: [] });
+  });
+
+  it.each<[string, string[], string[]]>([
+    ["haloperidol", ["HALOPERIDOL DECANOATE"], ["DECANOATE"]],
+    ["paliperidone", ["PALIPERIDONE PALMITATE"], ["PALMITATE"]],
+    ["edetate", ["EDETATE CALCIUM DISODIUM", "EDETATE DISODIUM"], ["CALCIUM", "DISODIUM"]],
+    ["thiamine", ["THIAMINE HCL"], ["HCL"]],
+    ["hydrocodone and acetaminophen", ["HYDROCODONE BITARTRATE", "ACETAMINOPHEN"], ["BITARTRATE"]],
+    // The caller gave the word, in short or in full.
+    ["haloperidol decanoate", ["HALOPERIDOL DECANOATE"], []],
+    ["thiamine hydrochloride", ["THIAMINE HCL"], []],
+    // Not a salt or ester, or not an ingredient the caller named.
+    ["magnesium sulfate", ["MAGNESIUM SULFATE HEPTAHYDRATE"], []],
+    ["acetaminophen", ["ACETAMINOPHEN", "HYDROCODONE BITARTRATE"], []],
+    ["trastuzumab", ["TRASTUZUMAB EMTANSINE"], []],
+  ])("%s against %j: the FDA's name adds the salts or esters %j", (generic_name, substances, words) => {
+    expect(addedSalts(substances, readQuery({ generic_name })).words).toEqual(words);
+  });
+
+  it("a salt or ester that the caller did not give is named on the label", () => {
+    const notes = (generic_name: string) => mapLabel({ openfda: { brand_name: ["EXAMPLE"], substance_name: ["HALOPERIDOL DECANOATE"] } }, readQuery({ generic_name }), 200).notes;
+    expect(notes("haloperidol")).toEqual(["The FDA's name adds DECANOATE to the generic name you gave (HALOPERIDOL DECANOATE). Salts and esters can differ in dose and use."]);
+    expect(notes("haloperidol decanoate")).toEqual([]);
   });
 
   it("is not claimed for an ingredient that another one on the label has", () => {
@@ -312,7 +342,7 @@ describe("a longer name than the one given", () => {
     expect(output.labels[2].notes).toEqual([
       "The FDA's data names a drug on this label with more words than the generic name you gave: TRASTUZUMAB EMTANSINE. It can be another drug, or a form of the one you meant.",
     ]);
-    expect(output.summary).toContain("Labels for the ingredient as you named it come first");
+    expect(output.summary).toContain("Labels for the ingredient as you named it, its salts and esters included, come first");
     expect(output.summary).toContain("1 of the 3 shown names a drug with more words than the generic name you gave, which can be another drug; see ingredients_with_longer_name.");
     expect(output).toMatchObject({ labels_total: 10, labels_from_original_packager: 9 });
 
@@ -354,8 +384,90 @@ describe("a longer name than the one given", () => {
     const { output } = await run({ generic_name: "insulin", limit: 1 });
     expect(output.labels[0]).toMatchObject({ set_id: "Lantus", ingredients_with_longer_name: ["INSULIN GLARGINE"] });
     expect(output.summary).toContain("1 of the 1 shown names a drug with more words");
-    expect(output.summary).not.toContain("as you named it come first");
+    expect(output.summary).not.toContain("as you named it");
     expect(calls).toHaveLength(3);
+  });
+
+  it("leaves the order, and says so, when every ingredient has its own name but never on one label", async () => {
+    const both = (id: string, ...substance_name: string[]) => record(id, { substance_name });
+    const pages = [both("A", "ESTRADIOL", "NORGESTREL EXAMPLE"), both("B", "ETHINYL ESTRADIOL", "NORGESTREL")];
+    const text = { id: "C", set_id: "C", effective_time: "20260101", spl_product_data_elements: ["Estradiol norgestrel"] };
+    const usual = "marks as an original packager's (2) come first, newest first.";
+
+    serveNames({ original: page(2, ...pages), other: page(1, text) });
+    const all = (await run({ generic_name: "estradiol and norgestrel" })).output;
+    expect(all.labels.map((l: any) => l.set_id)).toEqual(["A", "B", "C"]);
+    expect(all.summary).toContain(usual);
+    expect(all.summary).not.toContain("as you named it");
+
+    // The same when the FDA has to be asked for the names and finds no such label.
+    serveNames({ original: page(3, ...pages), other: page(1, text), names: names("ESTRADIOL", "NORGESTREL"), exactOriginal: NONE });
+    const more = (await run({ generic_name: "estradiol and norgestrel" })).output;
+    expect(more.labels.map((l: any) => l.set_id)).toEqual(["A", "B", "C"]);
+    expect(more.summary).not.toContain("as you named it");
+  });
+
+  it("keeps a label of the first page that has the name itself, once, when the further request does not return it", async () => {
+    const [longer, own, found] = [drug("Kadcyla", "TRASTUZUMAB EMTANSINE"), drug("Own", "TRASTUZUMAB"), drug("Found", "TRASTUZUMAB")];
+    const ids = async (...exact: unknown[]) => {
+      serveNames({ original: page(9, longer, own), other: NONE, names: names("TRASTUZUMAB"), exactOriginal: page(exact.length, ...exact) });
+      return (await run({ generic_name: "trastuzumab" })).output.labels.map((l: any) => l.set_id);
+    };
+    expect(await ids(found)).toEqual(["Found", "Own", "Kadcyla"]);
+    expect(await ids(own, found)).toEqual(["Own", "Found", "Kadcyla"]);
+  });
+
+  it("asks for no more labels once there are enough with the name itself", async () => {
+    // Without a reply for the other leg's exact request, sending it would fail the call.
+    serveNames({
+      original: page(9, drug("Kadcyla", "TRASTUZUMAB EMTANSINE")),
+      other: page(9, drug("Kadcyla 2", "TRASTUZUMAB EMTANSINE")),
+      names: names("TRASTUZUMAB"),
+      exactOriginal: page(1, drug("Herceptin", "TRASTUZUMAB")),
+    });
+    expect((await run({ generic_name: "trastuzumab", limit: 1 })).output.labels[0].set_id).toBe("Herceptin");
+    expect(calls).toHaveLength(4);
+  });
+
+  it("fits the FDA's names to the room in the address, and leaves the order when that is not all of them", async () => {
+    const many = Array.from({ length: 20 }, (_, i) => `TRASTUZUMAB${" SODIUM".repeat(60)}${" CALCIUM".repeat(i)}`);
+    const leg = { original: page(9, drug("Kadcyla", "TRASTUZUMAB EMTANSINE")), other: NONE, names: names(...many) };
+    serveNames({ ...leg, exactOriginal: page(1, drug("Herceptin", "TRASTUZUMAB")) });
+    const enough = (await run({ generic_name: "trastuzumab", limit: 1 })).output;
+    expect(enough.labels[0].set_id).toBe("Herceptin");
+    const asked = calls[3].searchParams.get("search")!.match(/substance_name\.exact/g)!.length;
+    expect(asked).toBeGreaterThan(1);
+    expect(asked).toBeLessThan(20);
+    expect(calls[3].href.length).toBeLessThanOrEqual(8_000);
+
+    calls.length = 0;
+    const few = (await run({ generic_name: "trastuzumab", limit: 2 })).output;
+    expect(few.labels.map((l: any) => l.set_id)).toEqual(["Kadcyla"]);
+    expect(few.summary).not.toContain("as you named it");
+
+    // No room for one name: the request is not sent.
+    calls.length = 0;
+    serveNames({ ...leg, names: names(`TRASTUZUMAB${" SODIUM".repeat(1_000)}`) });
+    expect((await run({ generic_name: "trastuzumab", limit: 1 })).output.summary).not.toContain("as you named it");
+    expect(calls).toHaveLength(3);
+  });
+
+  it("[upstream-failure] all requests of a call share one time limit", async () => {
+    const total = new AbortController();
+    vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => (ms === 20_000 ? total.signal : new AbortController().signal));
+    serveNames({ original: page(9, drug("Kadcyla", "TRASTUZUMAB EMTANSINE")), other: NONE });
+    const first = globalThis.fetch;
+    vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
+      if (!new URL(String(input)).searchParams.has("count")) return first(input, init);
+      // The time is used up while the third request waits.
+      total.abort(new DOMException("timed out", "TimeoutError"));
+      init!.signal!.throwIfAborted();
+      return new Response(JSON.stringify({ results: [] }));
+    });
+    const err = await run({ generic_name: "trastuzumab", limit: 1 }).then(() => null, (e: unknown) => e);
+    expect(err).toBeInstanceOf(UpstreamUnavailableError);
+    expect((err as UpstreamUnavailableError).code).toBe("timeout");
+    expect(outcomeFromError(err)).toMatchObject({ billable: false, fault: "provider" });
   });
 
   it("costs no further request when the labels shown already have the name itself", async () => {
@@ -468,6 +580,40 @@ describe("input", () => {
 
   it.each(["123", "abc", "0003-0894-2-1", "12345-6789-21", ""])("refuses the NDC %j before any request", (raw) => {
     expect(() => ndcForms(raw)).toThrow(/National Drug Code/);
+  });
+
+  it.each<[string, number]>([["ndc", 40], ["brand_name", 120], ["generic_name", 120]])("refuses a %s over %i characters at once, before any request", async (field, max) => {
+    serve(NONE, NONE);
+    const start = performance.now();
+    for (const filler of [" ", "-", "/", "a", " -"]) {
+      const err = await run({ [field]: `1${filler.repeat(500_000)}1` }).then(() => null, (e: unknown) => e);
+      expect((err as Error).message).toBe(`'${field}' must be at most ${max} characters.`);
+      expect(err).not.toBeInstanceOf(UpstreamUnavailableError);
+      expect(outcomeFromError(err)).toMatchObject({ billable: false });
+    }
+    expect(performance.now() - start).toBeLessThan(1_000);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("does not count the spaces around a value", () => {
+    expect(readQuery({ ndc: `${" ".repeat(200)}0003-0894 `, brand_name: `Eliquis${" ".repeat(200)}` })).toMatchObject({ brand_name: "Eliquis", ndc: { products: ["0003-0894"] } });
+  });
+
+  it("refuses more than eight joined names, and a search too long for openFDA, before any request", async () => {
+    serve(NONE, NONE);
+    expect(readQuery({ generic_name: "a1, b2, c3, d4, e5, f6, g7 and h8" }).generic_parts).toHaveLength(8);
+    await expect(run({ generic_name: "a1, b2, c3, d4, e5, f6, g7, h8 and i9" })).rejects.toThrow("'generic_name' can join at most 8 names, and this one joins 9.");
+    const err = await run({ generic_name: "A.B. Smith's hcl & C.D. Jones' hbr and E.F. Example's" }).then(() => null, (e: unknown) => e);
+    expect((err as Error).message).toMatch(/too long for openFDA/);
+    expect(err).not.toBeInstanceOf(UpstreamUnavailableError);
+    expect(outcomeFromError(err)).toMatchObject({ billable: false });
+    expect(calls).toHaveLength(0);
+  });
+
+  it("does not take a name for a word of the language the tool is written in", () => {
+    expect(searches(readQuery({ generic_name: "constructor" })).original).toBe(
+      '(openfda.generic_name:"constructor" OR openfda.substance_name:"constructor") AND openfda.is_original_packager:true',
+    );
   });
 
   it("needs a name or a code", async () => {

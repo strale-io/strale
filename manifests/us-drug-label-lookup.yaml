@@ -35,10 +35,10 @@ input_schema:
   properties:
     brand_name:
       type: string
-      description: "Brand name as sold in the US (e.g. Eliquis). Matched as a phrase, not by similarity; a name that joins several (Tylenol Cold & Flu) also by its parts."
+      description: "Brand name as sold in the US (e.g. Eliquis). Matched as a phrase, not by similarity; a name that joins several (Tylenol Cold & Flu) also by its parts. At most 120 characters and eight joined names."
     generic_name:
       type: string
-      description: "US generic name or active ingredient (e.g. apixaban, acetaminophen). Matched as a phrase, not by similarity. HCl and hydrochloride, and HBr and hydrobromide, are searched as the same. Join a combination with \"and\", \"plus\", \"/\", \"+\", a comma or a semicolon (hydrocodone and acetaminophen): every part must then match, in any order."
+      description: "US generic name or active ingredient (e.g. apixaban, acetaminophen). Matched as a phrase, not by similarity. HCl and hydrochloride, and HBr and hydrobromide, are searched as the same. Join a combination with \"and\", \"plus\", \"/\", \"+\", a comma or a semicolon (hydrocodone and acetaminophen): every part must then match, in any order. At most 120 characters and eight joined names."
     ndc:
       type: string
       description: "US National Drug Code, with hyphens (0003-0894 or 0003-0894-21) or as the 10 or 11 digits of a full code. A name and a code given together must both match."
@@ -338,8 +338,9 @@ limitations:
       A label matches when it has the name, so acetaminophen also finds products that combine it with other drugs,
       trastuzumab also finds trastuzumab emtansine, which is another drug, and a brand name also finds longer names of the
       same brand. ingredients_not_named, ingredients_with_longer_name and brand_name_match show this as far as the FDA's
-      name data does. Salts and esters of the drug you named are not marked, though they can differ in dose and use. For
-      labels without name data the label's own text must be read.
+      name data does. A salt or ester you did not name, such as haloperidol decanoate for haloperidol, counts as the drug
+      you named, though it can differ in dose and use; a note on the label says so. For labels without name data the
+      label's own text must be read.
     category: accuracy
     severity: warning
     workaround: Name every ingredient of a combination, or search by NDC.
