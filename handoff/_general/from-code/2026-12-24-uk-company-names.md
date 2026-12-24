@@ -11,12 +11,14 @@ Branch `claude/uk-company-data-names`, stacked on `claude/uk-people-lookups-exac
 - `uk-company-data` keeps the promise that `company_number` also takes a name, when it is sent alone. Placeholders (a closed list, compared as the whole value) and badly written numbers are refused; `lib/name-in-number-field.ts` holds both rules, so that other registers can use them. `uk-filing-events` never made that promise and takes numbers only.
 - Six or seven digits between a word and a legal form belong to a name, not to a number.
 - `uk-company-data` calls the model only for free text in `task`. The name it gives is used only when the text holds it, with the legal form the text has.
+- The manifest texts, limitations included, reach the catalogue at the first start after the merge. There is no startup block.
 - Officers are read up to 500 entries. `legal_representatives_complete` (new) says whether every current officer is listed. An answer without a list, a total or a name is the register's failure.
 
 ## Merge
 
 - After PR 1365. `lib/register-number.ts` and `lib/uk-company-number.ts` come from PR 1357.
-- After, or together with, PR 1343: it stops a company bundle without a charge when the register step gives no company. Before that, a bundle whose register step refused is still charged when another step answers. In `uk-company-data.ts` this branch wins over the two lines PR 1343 changes; the import of `registerIdentifier` goes.
+- After, or together with, PR 1343: it stops a company bundle without a charge when the register step gives no company. Before that, a bundle whose register step refused is still charged when another step answers. In `uk-company-data.ts` this branch wins over the two lines PR 1343 changes; the import of `registerIdentifier` goes. Its test `register-record.test.ts` has a case for a UK record without a name ("gives the register's own number and no invented name"); such a record is now the register's failure, so the UK row goes from that list.
+- With PR 1364: `manifests/uk-company-data.yaml` conflicts beside the `company_name` text; keep this text and PR 1364's `country_code`. In `company-bundle-record.pglite.test.ts` the changes named in the note on PR 1365 also cover the officers read.
 
 ## Open
 
