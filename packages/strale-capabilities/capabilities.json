@@ -3470,7 +3470,7 @@
     {
       "slug": "email-reputation-score",
       "name": "Email Reputation Score",
-      "description": "Score an email address from 0 to 100 for risk, from domain age, mail server setup, disposable domains and the provider's reputation.",
+      "description": "Score an email address from 0 to 100 for risk, from mail server setup, disposable domains, the provider and the form of the address.",
       "category": "validation",
       "price_cents": 3,
       "input_schema": {

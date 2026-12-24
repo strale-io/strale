@@ -758,20 +758,22 @@ datasets:
     as_of: null
     review_days: 365
     first_review_by: 2027-03-31
-  - id: email-reputation-score-disposable-domains
+  - id: disposable-email-domains
     harm: C
-    file: apps/api/src/capabilities/email-reputation-score.ts
+    file: apps/api/src/lib/disposable-domains.ts
     symbol: DISPOSABLE_DOMAINS
     tools:
+      - email-validate
       - email-reputation-score
     active: true
-    holds: Disposable domains and provider reputation scores
-    source: null
-    recheck_against: disposable-email-domains community list
-    trigger: Monthly
-    as_of: null
+    holds: Disposable email domains (apps/api/src/lib/disposable-domains.txt)
+    source: disposable-email-domains community list (CC0)
+    recheck_against: github.com/disposable-email-domains/disposable-email-domains
+    trigger: Quarterly
+    as_of: 2026-04-11
+    evidence: "File header: updated 2026-04-11"
     review_days: 365
-    first_review_by: 2027-03-31
+    note: The community list has grown to more than twice the size since. email-reputation-score adds ten domains of its own
   - id: domain-age-check-tld-servers
     harm: C
     file: apps/api/src/capabilities/domain-age-check.ts
