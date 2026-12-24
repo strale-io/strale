@@ -1,0 +1,353 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "8da392f884b137e7935b35a795bd16a8665196a9"
+  },
+  "at": "2026-12-24T11:34:05.270Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/ra1.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 24,
+    "numPassedTests": 24,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798112014189,
+    "success": true
+  },
+  "topic": "register-entries",
+  "raw": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 24,
+    "numPassedTests": 24,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798112014189,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data answers with the open company behind an ended branch",
+            "status": "passed",
+            "title": "answers with the open company behind an ended branch",
+            "duration": 74.59024299999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data answers with the open company before an ended branch",
+            "status": "passed",
+            "title": "answers with the open company before an ended branch",
+            "duration": 1.6997949999999946,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data answers with the open company behind an ended predecessor",
+            "status": "passed",
+            "title": "answers with the open company behind an ended predecessor",
+            "duration": 1.3058369999998831,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data answers with the open company behind an open branch",
+            "status": "passed",
+            "title": "answers with the open company behind an open branch",
+            "duration": 1.12499600000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data answers with the open company behind an open branch known only by its register section",
+            "status": "passed",
+            "title": "answers with the open company behind an open branch known only by its register section",
+            "duration": 1.8729510000002847,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data answers with the open company behind an open branch with a short form",
+            "status": "passed",
+            "title": "answers with the open company behind an open branch with a short form",
+            "duration": 0.8468490000000202,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data answers with the open company behind an open branch of the foreign kind",
+            "status": "passed",
+            "title": "answers with the open company behind an open branch of the foreign kind",
+            "duration": 4.95535000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data answers with the open company behind an entry with another number",
+            "status": "passed",
+            "title": "answers with the open company behind an entry with another number",
+            "duration": 0.5871870000000854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data answers with the only open entry when all of them are branches",
+            "status": "passed",
+            "title": "answers with the only open entry when all of them are branches",
+            "duration": 1.2222209999999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data answers with the ended company, by its last name, when nothing is open",
+            "status": "passed",
+            "title": "answers with the ended company, by its last name, when nothing is open",
+            "duration": 1.3457899999998517,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data refuses several open companies and lists them",
+            "status": "passed",
+            "title": "refuses several open companies and lists them",
+            "duration": 6.007944999999836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data refuses several ended companies",
+            "status": "passed",
+            "title": "refuses several ended companies",
+            "duration": 0.6554940000000897,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data refuses several ended branches",
+            "status": "passed",
+            "title": "refuses several ended branches",
+            "duration": 0.5816820000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data refuses an ended company with an open branch",
+            "status": "passed",
+            "title": "refuses an ended company with an open branch",
+            "duration": 0.5749650000002475,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data refuses several open branches",
+            "status": "passed",
+            "title": "refuses several open branches",
+            "duration": 9.368135000000166,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data lists five entries at most and counts the rest",
+            "status": "passed",
+            "title": "lists five entries at most and counts the rest",
+            "duration": 0.9536559999996825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data finds nothing when no entry carries the number",
+            "status": "passed",
+            "title": "finds nothing when no entry carries the number",
+            "duration": 6.557565999999952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data by tax number"
+            ],
+            "fullName": "greek-company-data by tax number answers with the company behind a branch",
+            "status": "passed",
+            "title": "answers with the company behind a branch",
+            "duration": 1.7870739999998477,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data by tax number"
+            ],
+            "fullName": "greek-company-data by tax number answers with the company behind an ended entry",
+            "status": "passed",
+            "title": "answers with the company behind an ended entry",
+            "duration": 0.4936640000000807,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data by tax number"
+            ],
+            "fullName": "greek-company-data by tax number answers with the company on its own",
+            "status": "passed",
+            "title": "answers with the company on its own",
+            "duration": 0.4264570000000276,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data by tax number"
+            ],
+            "fullName": "greek-company-data by tax number answers with the company ended, behind a branch",
+            "status": "passed",
+            "title": "answers with the company ended, behind a branch",
+            "duration": 4.531416000000263,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data by tax number"
+            ],
+            "fullName": "greek-company-data by tax number refuses several current companies and names their GEMI numbers",
+            "status": "passed",
+            "title": "refuses several current companies and names their GEMI numbers",
+            "duration": 1.040298000000348,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data by tax number"
+            ],
+            "fullName": "greek-company-data by tax number refuses several ended companies and names their GEMI numbers",
+            "status": "passed",
+            "title": "refuses several ended companies and names their GEMI numbers",
+            "duration": 0.6492119999998067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data by tax number"
+            ],
+            "fullName": "greek-company-data by tax number refuses several branches without their company and names their GEMI numbers",
+            "status": "passed",
+            "title": "refuses several branches without their company and names their GEMI numbers",
+            "duration": 0.6076699999998709,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798112016834,
+        "endTime": 1798112016958.6492,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-entries.test.ts"
+      }
+    ]
+  }
+}
