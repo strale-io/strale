@@ -25,7 +25,7 @@ describe("manifests", () => {
   const mt = "{1:F01BCITITMMAXXX0012000123}{2:I103VBOEATWWXXXXN}{4:\n:20:1\n:32A:010605GBP45000,\n-}";
   it.each<[string, Record<string, unknown>[]]>([
     ["shipping-track", [{ tracking_number: "RR473124829SE" }, { tracking_number: "123456789" }]],
-    ["timezone-lookup", [{ query: "SE" }, { query: "US" }, { query: "CN" }]],
+    ["timezone-lookup", [{ query: "SE" }, { query: "US" }, { query: "CN" }, { query: "CET" }, { query: "UTC+5:45" }]],
     ["company-id-detect", [{ id: "559395-7979" }, { id: "24256790" }]],
     ["swift-message-parse", [{ message: mt }, { message: "{4:\n:20:1\n-}" }]],
     ["swift-validate", [{ swift: "DEUTDEFF500" }, { swift: "BANKZZ22" }, { swift: "X" }]],

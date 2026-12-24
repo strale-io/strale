@@ -5,7 +5,8 @@ import { isTimeZone, timeZoneAt } from "./lib/time-zone-at.js";
 
 // Zones, offsets and daylight saving all come from the IANA time zone database
 // that ships with Node.js, so they follow its updates. The tables below hold
-// only what that copy does not: current spellings, Kosovo and city names.
+// only what that copy does not: current spellings, Kosovo, city names and
+// abbreviations.
 export const TIMEZONE_NAMES_CHECKED_ON = "2026-12-24";
 
 // Node.js still lists these zones under their earlier IANA names (tz database
@@ -170,6 +171,67 @@ const LONG_NAMES: Record<string, string> = {
   "republic of korea": "KR",
 };
 
+// Abbreviations with one meaning in use today, with their fixed offset in
+// minutes. Read on 2026-12-24 in the tz database's theory.html and in
+// Wikipedia's "List of time zone abbreviations"; one that either source gives a
+// second current meaning is in SEVERAL_MEANINGS instead. A third entry marks
+// summer time, or a standard time whose places also have a summer time.
+export const FIXED_ABBREVIATIONS: Record<string, [name: string, minutes: number, summer?: "is" | "has"]> = {
+  UTC: ["Coordinated Universal Time", 0],
+  Z: ["Coordinated Universal Time", 0],
+  ZULU: ["Coordinated Universal Time", 0],
+  GMT: ["Greenwich Mean Time", 0],
+  WET: ["Western European Time", 0, "has"],
+  WEST: ["Western European Summer Time", 60, "is"],
+  CET: ["Central European Time", 60, "has"],
+  CEST: ["Central European Summer Time", 120, "is"],
+  EET: ["Eastern European Time", 120, "has"],
+  EEST: ["Eastern European Summer Time", 180, "is"],
+  MSK: ["Moscow Time", 180],
+  WAT: ["West Africa Time", 60],
+  CAT: ["Central Africa Time", 120],
+  SAST: ["South African Standard Time", 120],
+  EAT: ["East Africa Time", 180],
+  PKT: ["Pakistan Standard Time", 300],
+  HKT: ["Hong Kong Time", 480],
+  SGT: ["Singapore Time", 480],
+  JST: ["Japan Standard Time", 540],
+  KST: ["Korea Standard Time", 540],
+  AWST: ["Australian Western Standard Time", 480],
+  ACST: ["Australian Central Standard Time", 570, "has"],
+  ACDT: ["Australian Central Daylight Time", 630, "is"],
+  AEST: ["Australian Eastern Standard Time", 600, "has"],
+  AEDT: ["Australian Eastern Daylight Time", 660, "is"],
+  NZST: ["New Zealand Standard Time", 720, "has"],
+  NZDT: ["New Zealand Daylight Time", 780, "is"],
+  NST: ["Newfoundland Standard Time", -210, "has"],
+  NDT: ["Newfoundland Daylight Time", -150, "is"],
+  ADT: ["Atlantic Daylight Time", -180, "is"],
+  EDT: ["Eastern Daylight Time", -240, "is"],
+  MDT: ["Mountain Daylight Time", -360, "is"],
+  PDT: ["Pacific Daylight Time", -420, "is"],
+  AKST: ["Alaska Standard Time", -540, "has"],
+  AKDT: ["Alaska Daylight Time", -480, "is"],
+  HST: ["Hawaii-Aleutian Standard Time", -600, "has"],
+};
+
+// Abbreviations that are refused because they mean several things; same sources.
+export const SEVERAL_MEANINGS: Record<string, string> = {
+  AMT: "Amazon Time (UTC-4) or Armenia Time (UTC+4)",
+  AST: "Atlantic Standard Time (UTC-4) or Arabia Standard Time (UTC+3)",
+  BST: "British Summer Time (UTC+1), Bangladesh Standard Time (UTC+6) or Bougainville Standard Time (UTC+11)",
+  CDT: "Central Daylight Time in North America (UTC-5) or Cuba Daylight Time (UTC-4)",
+  CST: "Central Standard Time in North America (UTC-6), China Standard Time (UTC+8) or Cuba Standard Time (UTC-5)",
+  ECT: "Ecuador Time (UTC-5) or Eastern Caribbean Time (UTC-4)",
+  EST: "Eastern Standard Time in North America (UTC-5), or Estonia by its country code",
+  GST: "Gulf Standard Time (UTC+4) or South Georgia Time (UTC-2)",
+  IST: "India Standard Time (UTC+5:30), Irish Standard Time (UTC+1) or Israel Standard Time (UTC+2)",
+  MST: "Mountain Standard Time in North America (UTC-7) or Malaysian Standard Time (UTC+8)",
+  PST: "Pacific Standard Time in North America (UTC-8) or Philippine Standard Time (UTC+8)",
+};
+// Abbreviations that are also words are read only in capitals, and Z only as a capital letter.
+const ONLY_IN_CAPITALS = new Set(["Z", "CAT", "EAT", "WAT", "WEST"]);
+
 const currentName = (zone: string) => CURRENT_ZONE_NAMES[zone] ?? zone;
 
 /** Every IANA zone of a country; empty for the uninhabited territories that have none. */
@@ -208,7 +270,73 @@ function countryCode(text: string): string | null {
 
 const COORDINATES = /^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/;
 
-interface Resolved { zones: string[]; country: string | null }
+interface Fixed { minutes: number; abbreviation: string; isSummer: boolean }
+interface Resolved { zones: string[]; country: string | null; note?: string; fixed?: Fixed }
+
+/** "UTC+5:30"; an offset in hours and minutes, as people write it. */
+function offsetText(minutes: number): string {
+  const [hours, rest] = [Math.floor(Math.abs(minutes) / 60), Math.abs(minutes) % 60];
+  return `UTC${minutes < 0 ? "-" : "+"}${hours}${rest ? `:${String(rest).padStart(2, "0")}` : ""}`;
+}
+
+/** The IANA zone that always keeps this offset. The database has them for whole hours only, with the sign reversed. */
+const fixedZone = (minutes: number): string | null =>
+  minutes % 60 !== 0 ? null : minutes === 0 ? "UTC" : `Etc/GMT${minutes > 0 ? "-" : "+"}${Math.abs(minutes) / 60}`;
+
+const NO_FIXED_ZONE = "The IANA database has no zone fixed at this offset, so timezone is null.";
+
+/** An offset ("UTC+1", "GMT-3:30", "+02:00") or an abbreviation ("CET"), which hold no place and never change. */
+function resolveFixed(query: string): Resolved | null {
+  const name = query.toUpperCase();
+  if (Object.hasOwn(SEVERAL_MEANINGS, name)) {
+    throw inputRefusal(`'query' must name one time zone. ${name} can mean ${SEVERAL_MEANINGS[name]}.`, "query", "Send 'query' as a city or country, such as 'Dublin', or as an offset, such as 'UTC+1'.");
+  }
+  if (Object.hasOwn(FIXED_ABBREVIATIONS, name) && (query === name || !ONLY_IN_CAPITALS.has(name))) {
+    const [longName, minutes, summer] = FIXED_ABBREVIATIONS[name];
+    const isUtc = longName === FIXED_ABBREVIATIONS.UTC[0];
+    const notes = [`${name} is read as the abbreviation for ${longName}, ${offsetText(minutes)} on every date.`];
+    if (name === "GMT") notes.push("It is not the time in the United Kingdom, which is an hour ahead in summer.");
+    // These three are also names of IANA zones, and those do change.
+    if (["CET", "EET", "WET"].includes(name)) notes.push(`The IANA zone with the name ${name} was not used: it changes to summer time.`);
+    if (summer === "has") notes.push("Places that use it can be on summer time; send a city for the time there.");
+    if (summer === "is") notes.push("Places that use it are on it only in summer; send a city for the time there.");
+    if (fixedZone(minutes) === null) notes.push(NO_FIXED_ZONE);
+    return {
+      zones: [], country: null, note: isUtc ? undefined : notes.join(" "),
+      fixed: { minutes, abbreviation: isUtc ? "UTC" : name, isSummer: summer === "is" },
+    };
+  }
+
+  const text = query.replace(/[\u2010-\u2015\u2212]/g, "-");
+  const offset = /^(?:utc|gmt) ?([+\-±]) ?(\d{1,2})(?::?([0-5]\d)|\.(\d{1,2}))?$/i.exec(text) ?? /^([+-])(\d{2}):([0-5]\d)$/.exec(text)
+    ?? /^(?:utc|gmt) ?()(0)$/i.exec(text);
+  if (!offset) return null;
+  const [, sign, hours, clockMinutes, decimals] = offset;
+  const size = Number(hours) * 60 + (decimals ? Number(`0.${decimals}`) * 60 : Number(clockMinutes ?? 0));
+  const minutes = sign === "-" && size > 0 ? -size : size;
+  if (minutes < -12 * 60 || minutes > 14 * 60 || minutes % 15 !== 0 || (sign === "±" && size > 0)) {
+    throw inputRefusal("'query' must be an offset from UTC-12 to UTC+14, in steps of a quarter of an hour.", "query", "Send 'query' as an offset such as 'UTC+1' or 'UTC+5:30', or as a city or country.");
+  }
+  const zone = fixedZone(minutes);
+  const ahead = `${offsetText(Math.abs(minutes)).slice(4)} ${Math.abs(minutes) === 60 ? "hour" : "hours"} ${minutes < 0 ? "behind" : "ahead of"} UTC`;
+  return {
+    zones: [], country: null,
+    note: minutes === 0
+      ? undefined
+      : `Read as ${ahead} on every date. ${zone === null ? NO_FIXED_ZONE : `The IANA name for it is ${zone}: names of that kind have the sign reversed.`}`,
+    fixed: { minutes, abbreviation: minutes === 0 ? "UTC" : offsetText(minutes).replace("UTC", "GMT"), isSummer: false },
+  };
+}
+
+/** "Etc/GMT+1" is behind UTC, not ahead of it. */
+function reversedSignNote(zone: string): string | undefined {
+  const [, sign, hours] = /^Etc\/GMT([+-])([1-9]\d?)$/.exec(zone) ?? [];
+  if (!sign) return undefined;
+  const is = sign === "+" ? "behind" : "ahead of";
+  // No clock is more than 12 hours behind UTC.
+  const other = sign === "+" || Number(hours) <= 12 ? ` For the other direction, send UTC${sign}${hours}.` : "";
+  return `${zone} is ${hours} ${hours === "1" ? "hour" : "hours"} ${is} UTC: IANA names of this kind have the sign reversed.${other}`;
+}
 
 /** A listed city with nothing but its own region, postcode or country around it. */
 function cityIn(text: string): { name: string; zone: string; country: string } | null {
@@ -260,6 +388,9 @@ function resolve(query: string): Resolved | null {
     return { zones: [currentName(timeZoneAt(latitude, longitude))], country: null };
   }
 
+  const fixed = resolveFixed(query);
+  if (fixed) return fixed;
+
   const country = countryCode(query);
   if (country) return { zones: zonesOfCountry(country), country };
 
@@ -268,7 +399,7 @@ function resolve(query: string): Resolved | null {
 
   if (/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)+$/.test(query) && isTimeZone(query)) {
     const zone = currentName(new Intl.DateTimeFormat("en-US", { timeZone: query }).resolvedOptions().timeZone);
-    return { zones: [zone], country: countryOfZone(zone) };
+    return { zones: [zone], country: countryOfZone(zone), note: reversedSignNote(zone) };
   }
   return null;
 }
@@ -304,6 +435,24 @@ const NAMED_OFFSETS: Record<string, number> = {
   AST: -4, ADT: -3, EST: -5, EDT: -4, CST: -6, CDT: -5, MST: -7, MDT: -6, PST: -8, PDT: -7, AKST: -9, AKDT: -8, HST: -10, HDT: -9, UTC: 0, GMT: 0,
 };
 
+const LOCAL_TIME = {
+  year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", second: "2-digit",
+  hourCycle: "h23", timeZoneName: "short",
+} as const;
+
+function describeFixed({ minutes, abbreviation, isSummer }: Fixed, now: Date) {
+  const parts = new Intl.DateTimeFormat("en-US", { ...LOCAL_TIME, timeZone: "UTC" }).formatToParts(new Date(now.getTime() + minutes * 60_000));
+  return {
+    timezone: fixedZone(minutes),
+    utc_offset: `UTC${minutes >= 0 ? "+" : ""}${minutes / 60}`,
+    utc_offset_hours: minutes / 60,
+    is_dst: isSummer,
+    current_local_time: parts.map((p) => (p.type === "timeZoneName" ? abbreviation : p.value)).join(""),
+    abbreviation,
+  };
+}
+
 function describeZone(zone: string, now: Date) {
   const coming = offsetsAt(zone, yearFrom(now, 1));
   const past = offsetsAt(zone, yearFrom(now, -1));
@@ -312,12 +461,7 @@ function describeZone(zone: string, now: Date) {
   // went forward, as Vancouver's did in 2026, keeps a new standard time.
   const isDst = coming[0] > Math.min(...coming) && coming[0] > Math.min(...past);
 
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: zone,
-    year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", second: "2-digit",
-    hourCycle: "h23", timeZoneName: "short",
-  }).formatToParts(now);
+  const parts = new Intl.DateTimeFormat("en-US", { ...LOCAL_TIME, timeZone: zone }).formatToParts(now);
   // Node.js can keep an old name after a clock change was abolished, such as
   // "PDT" for Vancouver. Such a name is replaced by the plain offset.
   const name = parts.find((p) => p.type === "timeZoneName")!.value;
@@ -348,16 +492,16 @@ registerCapability("timezone-lookup", async (input: CapabilityInput) => {
   const asked = /^.*\bin\s+(.+)$/i.exec(query)?.[1];
   const found = resolve(query) ?? resolve(placeIn(query)) ?? (asked ? resolve(placeIn(asked)) : null);
   if (!found) {
-    throw inputRefusal("'query' must be a country, a major city, coordinates or an IANA time zone that this tool knows. No time zone was found for this one.", "query", "Send 'query' as a country name or code ('SE'), a major city ('Stockholm'), coordinates ('59.33, 18.07') or an IANA zone ('Europe/Stockholm').");
+    throw inputRefusal("'query' must be a country, a major city, coordinates, an IANA time zone, a UTC offset or an abbreviation that this tool knows. No time zone was found for this one.", "query", "Send 'query' as a country name or code ('SE'), a major city ('Stockholm'), coordinates ('59.33, 18.07'), an IANA zone ('Europe/Stockholm') or an offset ('UTC+1').");
   }
-  if (found.zones.length === 0) {
+  if (found.zones.length === 0 && !found.fixed) {
     throw inputRefusal("'query' must be a place with a time zone. The IANA time zone database lists none for this uninhabited territory.", "query", "Send 'query' as a country name or code ('SE'), a major city ('Stockholm'), coordinates ('59.33, 18.07') or an IANA zone ('Europe/Stockholm').");
   }
 
   const now = new Date();
   const described = found.zones.map((zone) => describeZone(zone, now));
-  const timezones = described.map((d) => d.zone);
-  const sameTime = new Set(described.map((d) => d.clock)).size === 1;
+  const timezones = found.fixed ? [describeFixed(found.fixed, now)] : described.map((d) => d.zone);
+  const sameTime = new Set(described.map((d) => d.clock)).size <= 1;
   const general = found.country ? GENERAL_ZONE[found.country] : undefined;
   // The single fields hold the one time a country keeps, or the one in general use.
   const single = (sameTime ? timezones[0] : timezones.find((z) => z.timezone === general))
@@ -371,7 +515,7 @@ registerCapability("timezone-lookup", async (input: CapabilityInput) => {
       timezone_count: timezones.length,
       timezones,
       note: sameTime
-        ? null
+        ? found.note ?? null
         : `This country has more than one time. Every zone is in timezones; send a city or coordinates to get one.${general ? ` The one in general use is ${general}, and the single fields show it.` : ""}`,
     },
     provenance: { source: "iana-tz-database", fetched_at: now.toISOString() },
