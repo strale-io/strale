@@ -129,6 +129,11 @@ limitations:
     category: coverage
     severity: info
     workaround: Send a city or coordinates to get one zone
+  - title: Cuba one hour behind until the next time zone update
+    text: Answers use IANA time zone release 2026e, which puts Cuba at UTC-5 from November 2026. Release 2026f keeps Cuba at UTC-4 until 7 November 2027
+    category: accuracy
+    severity: warning
+    workaround: Until this tool runs on release 2026f or later, add one hour to its times for Cuba
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
