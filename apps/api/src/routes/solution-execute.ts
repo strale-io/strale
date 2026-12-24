@@ -39,6 +39,7 @@ import { spendCapWouldExceed } from "./do.js";
 import { validateDispatchInput } from "../lib/input-validation.js";
 import { validateX402Input } from "../lib/x402-input-validation.js";
 import { stepsThatRan, executeSolution } from "../lib/solution-executor.js";
+import { storedBundleProvenance } from "../lib/source-notices.js";
 import { anyStepRetryable, stepFailureEntries } from "../lib/solution-step-failure.js";
 import {
   aggregateSolutionOutcome,
@@ -370,6 +371,7 @@ solutionExecuteRoute.post(
             transaction_id: prior.id,
             solution_slug: sol.slug,
             status: prior.status,
+            provenance: storedBundleProvenance(prior.provenance),
             steps: (prior.output as { steps?: unknown } | null)?.steps ?? prior.output,
             // A failed run was not charged; showing its list price next to
             // status:"failed" would read as a charge or a success.
@@ -619,6 +621,7 @@ solutionExecuteRoute.post(
           .set({
             status: txStatus,
             output: execResult.steps,
+            provenance: execResult.provenance,
             latencyMs,
             completedAt: new Date(),
             priceCents: chargedPrice,
@@ -727,6 +730,7 @@ solutionExecuteRoute.post(
         transaction_id: transactionId,
         solution_slug: sol.slug,
         status: responseStatus,
+        provenance: execResult.provenance,
         steps: execResult.steps,
         errors: execResult.errors.length > 0 ? execResult.errors : undefined,
         // Also without a failed step: a run can be refunded because its steps

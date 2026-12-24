@@ -38,6 +38,7 @@ import { enrichCompanyOutput } from "../capabilities/lib/enrich-company-output.j
 import { executeWithTransientRetry } from "./retry.js";
 import { assertNoFilesOffAsyncPath, FileOutputError } from "./jobs/files.js";
 import { logWarn } from "./log.js";
+import { bundleProvenance, type BundleProvenance } from "./source-notices.js";
 
 /**
  * True iff a step's recorded value is real capability output — not an error,
@@ -233,6 +234,8 @@ export interface StepTiming {
 
 export interface SolutionExecutionResult {
   steps: Record<string, unknown>;
+  /** The source notices the steps owe (lib/source-notices.ts). Absent when none does. */
+  provenance?: BundleProvenance;
   errors: string[];
   /**
    * One entry per entry of `errors`, in the same order: the step's own
@@ -417,6 +420,7 @@ export async function executeSolution(
 
   const startMs = Date.now();
   const stepResults: Record<string, unknown> = {};
+  const stepProvenance: Record<string, unknown> = {};
   const stepErrors: string[] = [];
   const stepFailures: StepFailure[] = [];
   let gated: SolutionExecutionResult["gated"] = undefined;
@@ -675,6 +679,7 @@ export async function executeSolution(
           outcome: outcomeFromOutput(step.capabilitySlug, output),
         });
         stepResults[step.capabilitySlug] = output;
+        stepProvenance[step.capabilitySlug] = result.provenance;
         // F-B-016: index by step position, not completion order.
         completedSteps[stepIndex.get(step)!] = output;
         stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: Date.now() - stepStartMs });
@@ -747,9 +752,11 @@ export async function executeSolution(
   }
 
   const latencyMs = Date.now() - startMs;
+  const provenance = bundleProvenance(steps.map((s) => s.capabilitySlug), stepProvenance);
 
   return {
     steps: stepResults,
+    ...(provenance ? { provenance } : {}),
     errors: stepErrors,
     failures: stepFailures,
     latency_ms: latencyMs,
