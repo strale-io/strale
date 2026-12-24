@@ -11,6 +11,15 @@ GitHub's pages for this repository are public. The number of accounts, the
 addresses and the text are therefore never shown there. You get the number by
 email, at petter@strale.io.
 
+## When
+
+- **Run `test` as soon as this is live,** with a draft of the text if it is not
+  approved yet. It writes to nobody but you. Only the
+  test email says how many accounts there are, which Resend plan we have, and
+  whether one day is enough.
+- **The last day to send is 1 January 2027.** On the free plan a run sends at
+  most about 70 a day, so with more accounts than that it needs several days.
+
 ## Before the first run (once)
 
 1. **Approval.** Open <https://github.com/strale-io/strale/settings/environments>.
@@ -46,14 +55,17 @@ email, at petter@strale.io.
 | `send` | Needs the code. Emails the account holders. You get one email when it starts and one when it stops. |
 
 So: `test`, read both emails, then `send` with the code. To stop there, do
-nothing. The code stops working if the text, the date or the number of accounts
-has changed; then run `test` again.
+nothing. The code works for seven days, and only for that text, date and number
+of accounts. If one of them has changed, run `test` again.
 
-The date must be the one in `apps/api/src/lib/free-calls-notice-period.ts`
-(`LIMIT_LIVE_AT`), midnight UTC. Run `test` and `send` after that moment, 01:00
-Swedish time on 29 December, and one round covers everyone. If you start
-earlier, do another round after it: only those who signed up in between get the
-email.
+Always start a new run. **Re-run** on an old one is refused, because it would
+not ask for your approval again.
+
+The date is the day the limit on free calls starts, planned for 29 December. It
+means midnight UTC, 01:00 Swedish time. If the start moves, use the new date. An
+account created before it gets the email. If you send earlier than that, run
+`test` and `send` once more after it: only those who signed up in between get
+the email.
 
 ## Time and Resend's limits
 
@@ -62,7 +74,7 @@ It sends one email a second, so 100 accounts take a little under two minutes.
 - See the plan and the use this month: <https://resend.com/settings/usage>.
   Change plan: <https://resend.com/settings/billing>.
 - The free plan allows 100 emails a day and 3,000 a month, over everything we
-  send. The day starts at midnight UTC, 01:00 Swedish time in winter. Paid plans
+  send. The day starts at midnight UTC, 01:00 Swedish time. Paid plans
   have no daily limit.
 - When the quota is used up, Resend refuses the email and does not send it later.
   Our welcome and key recovery emails would then be lost, not delayed.
@@ -70,22 +82,37 @@ It sends one email a second, so 100 accounts take a little under two minutes.
   2,700 of the month's 3,000. Run `send` again the next day with the same code.
   The test email says how many fit today.
 
-## If something goes wrong
+## The email you get when it stops
 
-- **No second email.** The server was probably restarted. Run `test`: it says how
-  far it got. Then run `send` again. Nobody gets it twice.
-- **"Unclear".** We do not know whether Resend sent it, and a day has passed. It
-  is not sent again. A session compares those accounts with
-  <https://resend.com/emails>, where Resend keeps 30 days.
-- **An address that bounces** counts as sent here. Resend shows it as bounced.
+Its subject says what to do:
+
+- **finished** — everyone has it. Nothing more to do.
+- **finished, except … that Resend refused** — Resend does not take those
+  addresses. The next run tries them again, last. Nothing more to do.
+- **stopped, … left** — the email says why. Run `send` again with the same code.
+- **… unclear, run send again before …** — we got no clear answer from Resend.
+  Run `send` again before that time with the same code. It settles them without a
+  second email to anyone.
+- **… unclear, look them up in Resend** — it is too late for that. The email
+  lists the addresses. Look each one up at <https://resend.com/emails>, which
+  keeps 30 days. If the notice is there, it was sent. If it is not, forward the
+  notice to that person yourself. These stay listed as unclear in later emails.
+
+If no such email comes, the server was probably restarted. Run `test`: it says
+how far it got. Then run `send` again. Nobody gets it twice.
+
+An address that bounces, or that Resend has on its own stop list, counts as sent
+here. Resend shows it as bounced or suppressed.
 
 ## For sessions
 
 - A session never starts, approves or repeats a run, and never sets the text.
 - Record: table `account_notices` (account id, fingerprint of the text, time,
   Resend's message id). `sent_at` and `refusal` both empty means "unclear".
+- Codes: table `account_notice_codes`, hashed. Only `test` makes one.
 - Once it has been sent, commit the text to the repository so that the
-  fingerprint can be checked later, and delete the secret `ACCOUNT_NOTICE_TEXT`.
-- Verify after deploy: the same request as in `run-onboarding.md`, to
+  fingerprint can be checked later (white space at the ends and in empty lines is
+  removed first), and delete the secret `ACCOUNT_NOTICE_TEXT`.
+- Verify after deploy: both tables exist, and the same request as in `run-onboarding.md`, to
   `/v1/internal/account-notice`, answers 401 and not 404.
 - Code: `apps/api/src/lib/account-notice.ts`.

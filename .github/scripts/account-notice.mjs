@@ -16,10 +16,10 @@ const DONE = {
 const REFUSALS = {
   date_invalid: "The date must be written as YYYY-MM-DD.",
   text_missing: "The secret ACCOUNT_NOTICE_TEXT is missing in the environment production-onboarding.",
-  text_invalid: 'The text must start with a line "Subject: ...", then an empty line, then the message, with no square or curly brackets and no TODO left in it.',
   mail_not_configured: "The server has no key for the mail service.",
   mail_refused: "The mail service did not take the test email. The reason is in the server log.",
   busy: "A run is already going on. Wait for the email that says it stopped.",
+  code_unknown: "This is not a code from a test email of the last seven days. Check it, or run test again.",
   code_missing: "send needs the code from the test email. Run test first.",
   text_or_date_changed: "The text or the date is not the one in the test email. Nothing was sent. Run test again.",
   accounts_changed: "The number of accounts has changed since the test email. Nothing was sent. Run test again.",
@@ -29,7 +29,23 @@ const REFUSALS = {
   invalid_body: "The server refused the request.",
   failed: "The action failed on the server. The reason is in the server log.",
 };
+const TEXT_CAUSES = {
+  subject: 'it must be the subject, written "Subject: ..."',
+  subject_too_long: "the subject is longer than 200 characters",
+  no_empty_line: "it must be empty, between the subject and the message",
+  no_message: "the message must start here",
+  bracket: "it has a square or curly bracket, which looks like something left to fill in",
+  todo: "it has TODO or TBD in it",
+  too_long: "the message is longer than 20,000 characters",
+};
 const known = (table, key) => (typeof key === "string" && Object.hasOwn(table, key) ? table[key] : undefined);
+
+/** Names the line and the cause; nothing of the text itself. */
+function textProblem(error) {
+  const cause = known(TEXT_CAUSES, error?.cause);
+  if (error?.code !== "text_invalid" || !cause || !Number.isInteger(error.line) || error.line < 1 || error.line > 999) return undefined;
+  return `The text in ACCOUNT_NOTICE_TEXT is not right. Line ${error.line}: ${cause}.`;
+}
 
 /** GitHub creates a missing environment without any approval rule, so the approval is checked, not assumed. */
 export function wasApproved(approvals) {
@@ -37,7 +53,7 @@ export function wasApproved(approvals) {
     a?.state === "approved" && Array.isArray(a.environments) && a.environments.some((e) => e?.name === ENVIRONMENT));
 }
 
-/** `config`: action, cutoff, code, text, secretLength, summaryPath. */
+/** `config`: action, cutoff, code, text, secretLength, attempt, summaryPath. */
 export async function runNotice(config, { approvals, request }, print = console.log) {
   const say = (line) => {
     print(line);
@@ -46,13 +62,15 @@ export async function runNotice(config, { approvals, request }, print = console.
   try {
     const { action, cutoff, code, text } = config;
     if (!Object.hasOwn(DONE, action)) throw new Error("Choose check, test or send.");
+    // "Re-run" keeps the first approval, so it would act without a new one.
+    if (config.attempt !== "1") throw new Error("This is a re-run. Start a new run with Run workflow instead.");
     if (!(config.secretLength >= 32)) throw new Error("ONBOARDING_RUN_SECRET is missing in the environment production-onboarding.");
     if (!wasApproved(await approvals().catch(() => null)))
       throw new Error(`Nobody approved this run. In GitHub: Settings, Environments, ${ENVIRONMENT}, tick Required reviewers and add Petter.`);
     if (!text) throw new Error(REFUSALS.text_missing);
     const { http, body } = await request("POST", "/v1/internal/account-notice", { action, cutoff, text, ...(action === "send" ? { code } : {}) });
     const done = http === 200 || http === 202 ? known(DONE[action], body?.state) : undefined;
-    if (!done) throw new Error(known(REFUSALS, body?.error?.code) ?? "Unexpected answer from the server.");
+    if (!done) throw new Error(known(REFUSALS, body?.error?.code) ?? textProblem(body?.error) ?? "Unexpected answer from the server.");
     say(done);
     return 0;
   } catch (error) {
@@ -74,6 +92,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       code: process.env.INPUT_CODE,
       text: process.env.ACCOUNT_NOTICE_TEXT,
       secretLength: secret.length,
+      attempt: process.env.GITHUB_RUN_ATTEMPT,
       summaryPath: process.env.GITHUB_STEP_SUMMARY,
     },
     {

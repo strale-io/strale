@@ -1,8 +1,8 @@
 /**
  * POST /v1/internal/account-notice: check, test or send the notice in
  * lib/account-notice.ts. Called by .github/workflows/account-notice.yml, whose
- * log is public: an answer holds a fixed word and never a number, an address
- * or a reason from the mail service.
+ * log is public: an answer holds a fixed word and never a figure, an address
+ * or a reason from the mail service. The one number is the line of a faulty text.
  *
  * Same guard as the onboarding run route. Mounted before the /v1/internal/*
  * admin wall (app.ts); not in OpenAPI.
@@ -11,7 +11,7 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { getDb } from "../db/index.js";
 import {
-  checkCode, confirmationCode, figures, liveDeps, parseCutoff, parseText, sendNotice, sendTest, type Deps,
+  checkCode, figures, liveDeps, parseCutoff, parseText, sendNotice, sendTest, type Deps,
 } from "../lib/account-notice.js";
 import { log, logError } from "../lib/log.js";
 import { onboardingRunAuth } from "../lib/onboarding-run-auth.js";
@@ -32,25 +32,24 @@ export function createAccountNoticeRoute(options: { secret?: () => string | unde
     if (action !== "check" && action !== "test" && action !== "send") return refuse("invalid_body", 400);
     const cutoff = parseCutoff(body!.cutoff);
     if (!cutoff) return refuse("date_invalid", 400);
-    if (!body!.text) return refuse("text_missing", 400);
+    if (typeof body!.text !== "string" || !body!.text.trim()) return refuse("text_missing", 400);
     const text = parseText(body!.text);
-    if (!text) return refuse("text_invalid", 400);
+    if ("cause" in text) return c.json({ error: { code: "text_invalid", ...text } }, 400);
     if (!options.deps && !process.env.RESEND_API_KEY) return refuse("mail_not_configured", 503);
     if (running) return refuse("busy", 409);
 
     running = true;
     let inBackground = false;
     try {
-      const secret = secretOf()!;
       const deps = options.deps?.() ?? liveDeps(getDb() as unknown as Deps["db"]);
       const f = await figures(deps, cutoff, text.sha256);
       // The server log is private; the caller's log is not.
       log.info({ label: "account-notice", action, cutoff, ...f, text_sha256: text.sha256 }, "account-notice");
       if (action === "check") return c.json({ action, state: "ready" });
       if (action === "test") {
-        return (await sendTest(deps, secret, cutoff, text)) ? c.json({ action, state: "sent_to_petter" }) : refuse("mail_refused", 502);
+        return (await sendTest(deps, cutoff, text)) ? c.json({ action, state: "sent_to_petter" }) : refuse("mail_refused", 502);
       }
-      const problem = checkCode(body!.code, confirmationCode(secret, cutoff, text.sha256, f.accounts));
+      const problem = await checkCode(deps, body!.code, cutoff, text.sha256, f.accounts);
       if (problem) return refuse(problem, 409);
       inBackground = true;
       trackBackgroundTask("account-notice", sendNotice(deps, cutoff, text))

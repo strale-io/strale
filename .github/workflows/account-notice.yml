@@ -6,6 +6,7 @@
 # Everything this prints is public, inputs included: no number of recipients,
 # no address and no text. Those go to Petter by email.
 name: Account notice
+run-name: "Account notice: ${{ inputs.action }}"
 on:
   workflow_dispatch:
     inputs:
@@ -26,9 +27,8 @@ on:
 permissions:
   contents: read
   actions: read
-concurrency:
-  group: account-notice
-  cancel-in-progress: false
+# No concurrency group: a run waiting for approval would block the next one. The
+# server refuses a second run while one is going on.
 jobs:
   approve:
     if: github.ref == 'refs/heads/main'

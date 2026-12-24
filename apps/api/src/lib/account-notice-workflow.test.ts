@@ -12,7 +12,7 @@ async function run(config: Record<string, unknown>, answer: { http: number; body
   const printed: string[] = [];
   const sent: unknown[] = [];
   const code = await runNotice(
-    { action: "check", cutoff: "2026-12-29", code: "", text: TEXT, secretLength: 40, ...config },
+    { action: "check", cutoff: "2026-12-29", code: "", text: TEXT, secretLength: 40, attempt: "1", ...config },
     { approvals: async () => approvals, request: async (...args: unknown[]) => { sent.push(args); return answer; } },
     (t: string) => printed.push(t),
   );
@@ -37,7 +37,7 @@ describe("account-notice client", () => {
       expect([r.code, r.sent]).toEqual([1, []]);
       expect(r.text).toContain("Nobody approved this run");
     }
-    for (const bad of [{ action: "constructor" }, { secretLength: 8 }, { text: "" }]) {
+    for (const bad of [{ action: "constructor" }, { secretLength: 8 }, { text: "" }, { attempt: "2" }, { attempt: undefined }]) {
       const r = await run(bad, ok);
       expect([r.code, r.sent]).toEqual([1, []]);
     }
@@ -51,9 +51,13 @@ describe("account-notice client", () => {
         { http: 409, body: { error: { code: "accounts_changed", message: leak } } },
         { http: 500, body: { error: { code: leak, message: leak } } },
         { http: 200, body: leak },
+        { http: 400, body: { error: { code: "text_invalid", line: leak, cause: "bracket" } } },
+        { http: 400, body: { error: { code: "text_invalid", line: 1234, cause: "bracket" } } },
+        { http: 400, body: { error: { code: "text_invalid", line: 1, cause: leak } } },
       ]) expect((await run({}, answer)).text).not.toContain(leak);
     }
     expect((await run({ action: "send" }, { http: 409, body: { error: { code: "accounts_changed" } } })).text).toContain("Run test again");
+    expect((await run({}, { http: 400, body: { error: { code: "text_invalid", line: 4, cause: "bracket" } } })).text).toContain("Line 4: it has a square or curly bracket");
   });
 });
 
@@ -61,6 +65,9 @@ describe("account-notice workflow", () => {
   const yml = readFileSync(resolve(import.meta.dirname, "../../../../.github/workflows/account-notice.yml"), "utf8");
   it("starts only by hand, from main, after the approval, and defaults to the action that sends nothing", () => {
     expect(yml).not.toMatch(/schedule:|push:|pull_request|upload-artifact|workflow_call/);
+    // Petter sees the action when approving, and a waiting run holds up no other.
+    expect(yml).toContain('run-name: "Account notice: ${{ inputs.action }}"');
+    expect(yml).not.toMatch(/^\s*concurrency:/m);
     expect(yml).toMatch(/options: \[check, test, send\]\n {8}default: check\n/);
     expect(yml.match(/if: github\.ref == 'refs\/heads\/main'/g)).toHaveLength(2);
     expect(yml).toMatch(/approve:\n[^]*environment: account-notice\n[^]*notice:\n {4}needs: approve\n[^]*environment: production-onboarding\n/);

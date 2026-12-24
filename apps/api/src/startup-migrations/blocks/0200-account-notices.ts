@@ -3,9 +3,10 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
 
 // ─── Block 0200: who got a notice by email ─────────────────
 //
-// One new, empty table; no existing row is read or rewritten, so there is no
-// backlog (DEC-20260504-B does not apply). Only lib/account-notice.ts uses it.
-// The primary key is what keeps a second run from writing to anyone twice.
+// Two new, empty tables; no existing row is read or rewritten, so there is no
+// backlog (DEC-20260504-B does not apply). Only lib/account-notice.ts uses them.
+// The primary key of account_notices is what keeps a second run from writing to
+// anyone twice. account_notice_codes holds the codes a test run issued.
 export async function runMigration0200_accountNotices(tx: MigrationExecutor): Promise<BlockResult> {
   const startedAt = Date.now();
   await tx.execute(sql`
@@ -20,5 +21,15 @@ export async function runMigration0200_accountNotices(tx: MigrationExecutor): Pr
       PRIMARY KEY (notice, user_id)
     )
   `);
-  return { block: "0200_accountNotices", outcome: "table ensured", duration_ms: Date.now() - startedAt };
+  await tx.execute(sql`
+    CREATE TABLE IF NOT EXISTS account_notice_codes (
+      code_sha256 varchar(64) PRIMARY KEY,
+      notice varchar(64) NOT NULL,
+      text_sha256 varchar(64) NOT NULL,
+      cutoff timestamptz NOT NULL,
+      accounts integer NOT NULL,
+      issued_at timestamptz NOT NULL
+    )
+  `);
+  return { block: "0200_accountNotices", outcome: "tables ensured", duration_ms: Date.now() - startedAt };
 }

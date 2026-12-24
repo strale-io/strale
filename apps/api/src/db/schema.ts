@@ -1897,3 +1897,14 @@ export const accountNotices = pgTable(
   },
   (table) => [primaryKey({ columns: [table.notice, table.userId] })],
 );
+
+// The codes a test run issued (hashed). A real run needs one that fits its
+// text, cut-off date and number of accounts. No personal data.
+export const accountNoticeCodes = pgTable("account_notice_codes", {
+  codeSha256: varchar("code_sha256", { length: 64 }).primaryKey(),
+  notice: varchar("notice", { length: 64 }).notNull(),
+  textSha256: varchar("text_sha256", { length: 64 }).notNull(),
+  cutoff: timestamp("cutoff", { withTimezone: true }).notNull(),
+  accounts: integer("accounts").notNull(),
+  issuedAt: timestamp("issued_at", { withTimezone: true }).notNull(),
+});

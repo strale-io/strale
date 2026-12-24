@@ -2,17 +2,20 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { realSchemaDb, recordingExecutor } from "../test-helpers/real-schema-pglite.js";
+import { createHash, createHmac } from "node:crypto";
+import { buildClosureSummary } from "./account-closure.js";
 import { createAccountNoticeRoute } from "../routes/internal-account-notice.js";
 import { runMigration0200_accountNotices } from "../startup-migrations/blocks/0200-account-notices.js";
 import {
-  NOTICE, PACE_MS, PETTER, RESERVE, confirmationCode, figures, parseCutoff, parseText, sendNotice, sendTest,
-  type Deps, type MailAnswer, type Message,
+  NOTICE, PACE_MS, PETTER, RESERVE, figures, parseCutoff, parseText, sendNotice, sendTest,
+  type Deps, type MailAnswer, type Message, type NoticeText,
 } from "./account-notice.js";
 import { log } from "./log.js";
 
 const SECRET = "s".repeat(40);
 const RAW = "Subject: A change to free calls\n\nHello,\n\nThis is the approved text.\n";
-const TEXT = parseText(RAW)!;
+const text = (raw: string) => parseText(raw) as NoticeText;
+const TEXT = text(RAW);
 const DATE = "2026-12-29";
 const CUTOFF = parseCutoff(DATE)!;
 const HOUR = 3_600_000;
@@ -21,21 +24,26 @@ let db: PGlite;
 /** Every bound parameter of every test (DEC-20260504-A). */
 const params: unknown[] = [];
 
-/** `answers` scripts the replies to account holders, in order; undefined means accepted. */
+/** Resend never takes an address that starts with "bad". `answers` scripts the replies to account holders, in order; undefined means accepted. */
 async function setup(emails: string[], answers: Array<MailAnswer | "accepted, then the answer is lost" | undefined> = [], quota?: { daily: number; monthly?: number }) {
-  await db.exec("TRUNCATE users CASCADE");
-  for (const [i, email] of emails.entries()) await addUser(email, `2026-0${1 + (i % 9)}-01T00:00:00Z`);
+  await db.exec("TRUNCATE users, account_notice_codes CASCADE");
+  await db.query(
+    `INSERT INTO users (email, api_key_hash, key_prefix, created_at)
+     SELECT e, 'h-' || e, 'sk', timestamptz '2026-01-01T00:00:00Z' + n * interval '1 hour' FROM unnest($1::text[]) WITH ORDINALITY AS t(e, n)`, [emails]);
   const exec = recordingExecutor(db);
   const inbox: Message[] = [];
   // Worst case: a refusal is remembered under its key too.
   const remembered = new Map<string, { answer: MailAnswer; at: number }>();
   let clock = Date.parse("2026-12-30T09:00:00Z");
   let daily = quota?.daily ?? 0;
+  let down = false;
   const deps: Deps = {
     db: { execute: async (q) => { const n = exec.params.length; const r = await exec.tx.execute(q); params.push(...exec.params.slice(n)); return r; } },
     mail: async (message, key) => {
       clock += 200;
       const headers: Record<string, string> = quota ? { "x-resend-daily-quota": String(++daily), "x-resend-monthly-quota": String(quota.monthly ?? daily) } : {};
+      if (down && message.to !== PETTER) return { error: { name: "application_error", status: null } };
+      if (message.to.startsWith("bad")) return { error: { name: "validation_error", status: 422 } };
       const before = remembered.get(key);
       if (before && clock - before.at < 24 * HOUR) return { ...before.answer, headers };
       const answer = message.to === PETTER ? undefined : answers.shift();
@@ -51,7 +59,8 @@ async function setup(emails: string[], answers: Array<MailAnswer | "accepted, th
   };
   const holders = () => inbox.filter((m) => m.to !== PETTER).map((m) => m.to);
   const petter = () => inbox.filter((m) => m.to === PETTER);
-  return { deps, inbox, holders, petter, later: (ms: number) => { clock += ms; }, now: () => clock };
+  return { deps, inbox, holders, petter, later: (ms: number) => { clock += ms; }, now: () => clock,
+    nextDay: () => { clock += 24 * HOUR; daily = 0; }, down: (v: boolean) => { down = v; } };
 }
 async function addUser(email: string, createdAt: string, deletedAt: string | null = null) {
   await db.query("INSERT INTO users (email, api_key_hash, key_prefix, created_at, deleted_at) VALUES ($1, $2, 'sk', $3, $4)", [email, `h-${email}`, createdAt, deletedAt]);
@@ -79,6 +88,7 @@ function api(deps: Deps) {
     return { http: res.status, text: await res.text() };
   };
 }
+const quiet = () => { for (const level of ["info", "warn", "error"] as const) vi.spyOn(log, level).mockImplementation((() => {}) as never); };
 const codeIn = (m: Message) => /^Code: (\S+)$/m.exec(m.text)![1]!;
 
 describe("what the route lets through", () => {
@@ -99,7 +109,10 @@ describe("what the route lets through", () => {
     expect(t.petter()[0]).toEqual({ to: PETTER, subject: "A change to free calls", text: "Hello,\n\nThis is the approved text." });
     expect(t.petter()[1]!.text).toContain("Accounts the email is for: 3");
     expect(t.petter()[1]!.text).toContain("counted 12 of 100 emails today");
-    expect(codeIn(t.petter()[1]!)).toBe(confirmationCode(SECRET, CUTOFF, TEXT.sha256, 3));
+    expect(codeIn(t.petter()[1]!)).toMatch(/^[0-9a-f]{8}-[0-9a-f]{8}$/);
+    expect(t.petter()[1]!.text).toContain("It works until 6 January at 10:00 Swedish time");
+    // The code itself is not in the database.
+    expect(JSON.stringify((await db.query("SELECT * FROM account_notice_codes")).rows)).not.toContain(codeIn(t.petter()[1]!));
     expect(await rows()).toEqual([]);
   });
 
@@ -113,38 +126,67 @@ describe("what the route lets through", () => {
     expect(t.holders().sort()).toEqual(people(3));
   });
 
-  it("send refuses another text, another date, another number of accounts, and no code", async () => {
+  it("send refuses another text, another date, another number of accounts, an old code and no code", async () => {
     const t = await setup(people(3));
     const call = api(t.deps);
-    const code = confirmationCode(SECRET, CUTOFF, TEXT.sha256, 3);
+    await call({ action: "test" });
+    const code = codeIn(t.petter()[1]!);
     const refused = async (body: Record<string, unknown>) => (JSON.parse((await call({ action: "send", ...body })).text) as { error: { code: string } }).error.code;
     expect(await refused({})).toBe("code_missing");
     expect(await refused({ code, text: RAW.replace("approved", "changed") })).toBe("text_or_date_changed");
     expect(await refused({ code, cutoff: "2026-12-30" })).toBe("text_or_date_changed");
-    expect(await refused({ code: confirmationCode("x".repeat(40), CUTOFF, TEXT.sha256, 3) })).toBe("text_or_date_changed");
     await addUser("fourth@customer.test", "2026-11-01T00:00:00Z");
     expect(await refused({ code })).toBe("accounts_changed");
-    expect(t.inbox).toEqual([]);
+    await db.exec("DELETE FROM users WHERE email = 'fourth@customer.test'");
+    t.later(7 * 24 * HOUR);
+    expect(await refused({ code })).toBe("code_unknown");
+    expect(t.holders()).toEqual([]);
     expect(await rows()).toEqual([]);
+  });
+
+  it("whoever holds the run secret cannot make or guess a code", async () => {
+    quiet();
+    const t = await setup(people(3));
+    const call = api(t.deps);
+    // How the first version made its codes, for every plausible number of accounts.
+    const part = (v: string) => createHmac("sha256", SECRET).update(`account-notice|${NOTICE}|${CUTOFF}|${TEXT.sha256}|${v}`).digest("hex").slice(0, 8);
+    for (let n = 0; n < 40; n++) expect((await call({ action: "send", code: `${part("text")}-${part(`accounts=${n}`)}` })).http).toBe(409);
+    // The right shape, and the stored hash itself, but never issued.
+    await call({ action: "test" });
+    const stored = (await db.query<{ h: string }>("SELECT code_sha256 AS h FROM account_notice_codes")).rows[0]!.h;
+    for (const code of ["0123abcd-0123abcd", stored, createHash("sha256").update(SECRET).digest("hex")])
+      expect((await call({ action: "send", code })).text).toContain("code_unknown");
+    // A test run for a text of their own puts its code in Petter's mailbox, not in the answer.
+    const own = await call({ action: "test", text: "Subject: Anything\n\nNot the approved text." });
+    expect(own.text).toBe('{"action":"test","state":"sent_to_petter"}');
+    expect(t.holders()).toEqual([]);
   });
 
   it("refuses a wrong secret, a bad date, and a text that is missing or unfinished", async () => {
     const t = await setup(people(1));
     const call = api(t.deps);
     expect((await call({ action: "test" }, "y".repeat(40))).http).toBe(401);
-    for (const bad of [{ cutoff: "29/12/2026" }, { cutoff: "2026-02-30" }, { text: "" }, { text: "Hello" }, { text: "Subject: x\n\nFrom [DATE]" }, { action: "go" }])
+    for (const bad of [{ cutoff: "29/12/2026" }, { cutoff: "2026-02-30" }, { text: "" }, { text: " \n" }, { text: 5 }, { text: "Hello" }, { action: "go" }])
       expect((await call({ action: "test", ...bad })).http, JSON.stringify(bad)).toBe(400);
     expect(t.inbox).toEqual([]);
   });
 
+  it("names the line and the cause of a faulty text, and takes any white space for an empty line", () => {
+    const wrong = { "Hello\n\nx": [1, "subject"], "Subject:\n\nx": [1, "subject"], "Subject: a\nBcc: x@y.test\n\nx": [2, "no_empty_line"], "Subject: a": [3, "no_message"],
+      "Subject: a\n\nHi\nfrom [DATE]": [4, "bracket"], "Subject: a\n\nTODO": [3, "todo"], [`Subject: ${"a".repeat(201)}\n\nx`]: [1, "subject_too_long"], [`Subject: a\n\n${"x".repeat(20_001)}`]: [3, "too_long"] };
+    for (const [raw, [line, cause]] of Object.entries(wrong)) expect(parseText(raw), raw.slice(0, 40)).toEqual({ line, cause });
+    for (const gap of ["", " ", "\t", "\u00a0", "\u200b", "\u2003 "]) expect(parseText(`\ufeffSubject:\u00a0a\r\n${gap}\r\nbody\r\n`), JSON.stringify(gap)).toMatchObject({ subject: "a", body: "body" });
+  });
+
   it("refuses a second run while one is going on", async () => {
     const t = await setup(people(2));
+    const call = api(t.deps);
+    await sendTest(t.deps, CUTOFF, TEXT);
+    const code = codeIn(t.petter()[1]!);
     let release = () => {};
     const held = new Promise<void>((r) => { release = r; });
     const mail = t.deps.mail;
     t.deps.mail = async (m, k) => { await held; return mail(m, k); };
-    const call = api(t.deps);
-    const code = confirmationCode(SECRET, CUTOFF, TEXT.sha256, 2);
     expect((await call({ action: "send", code })).http).toBe(202);
     expect(await call({ action: "send", code })).toMatchObject({ http: 409 });
     release();
@@ -162,7 +204,7 @@ describe("who gets it", () => {
     await addUser("redacted-1@deleted.local", early);
     await addUser("later@customer.test", "2026-12-29T00:00:00Z");
     await addUser("justbefore@customer.test", "2026-12-28T23:59:59Z");
-    expect(await figures(t.deps, CUTOFF, TEXT.sha256)).toEqual({ accounts: 2, sent: 0, unresolved: 0, left: 2 });
+    expect(await figures(t.deps, CUTOFF, TEXT.sha256)).toEqual({ accounts: 2, sent: 0, left: 2, refused: 0, unclear: 0, unclearUntil: null, unresolved: 0 });
     await sendNotice(t.deps, CUTOFF, TEXT);
     expect(t.holders()).toEqual(["one@customer.test", "justbefore@customer.test"]);
   });
@@ -192,7 +234,7 @@ describe("the run", () => {
     }
     // Three days on, with a corrected text: still nobody.
     t.later(72 * HOUR);
-    const other = parseText(RAW.replace("approved", "corrected"))!;
+    const other = text(RAW.replace("approved", "corrected"));
     expect((await sendNotice(t.deps, CUTOFF, other)).sentNow).toBe(0);
     expect(t.holders().sort()).toEqual(people(4));
     expect(t.petter().at(-1)!.text).toContain("Already sent: 4");
@@ -215,10 +257,10 @@ describe("the run", () => {
   });
 
   it("stops after three failures in a row, and tries refused people again next time", async () => {
-    const no = refusal("validation_error", 422);
+    const no = refusal("restricted_api_key", 403);
     const t = await setup(people(6), [no, undefined, no, no, no]);
     expect(await sendNotice(t.deps, CUTOFF, TEXT)).toEqual({ ending: "failures", sentNow: 1, refusedNow: 4, unknownNow: 0 });
-    expect((await rows()).filter((r) => r.refusal === "validation_error")).toHaveLength(4);
+    expect((await rows()).filter((r) => r.refusal === "restricted_api_key")).toHaveLength(4);
     await sendNotice(t.deps, CUTOFF, TEXT);
     expect(t.holders().sort()).toEqual(people(6));
   });
@@ -229,6 +271,56 @@ describe("the run", () => {
     t.deps.mail = async (m, k) => (m.to === PETTER ? refusal("daily_quota_exceeded", 429) : mail(m, k));
     expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "quota", sentNow: 0 });
     expect(t.holders()).toEqual([]);
+  });
+
+  describe("addresses Resend never takes, the oldest first and spread out", () => {
+    const mixed = (n: number, bad: number[]) => Array.from({ length: n }, (_, i) => `${bad.includes(i) ? "bad" : "person"}${i}@customer.test`);
+    const good = (all: string[]) => all.filter((e) => !e.startsWith("bad")).sort();
+
+    it("free plan: everyone else is reached in as many days as the room asks for", async () => {
+      quiet();
+      const all = mixed(150, [0, 1, 2, 3, 25, 45, 99]);
+      const t = await setup(all, [], { daily: 0 });
+      const perDay: number[] = [];
+      for (let day = 0; day < 4; day++) {
+        perDay.push((await sendNotice(t.deps, CUTOFF, TEXT)).sentNow);
+        t.nextDay();
+      }
+      // 70 of the day's 100, less the email to Petter and the refusals, which this stand-in counts too.
+      expect(perDay).toEqual([63, 68, 12, 0]);
+      expect(t.holders().sort()).toEqual(good(all));
+      expect(t.petter().at(-1)!.subject).toBe("The account notice: finished, except 7 that Resend refused");
+    }, 60_000);
+
+    it("paid plan, with a restart halfway", async () => {
+      quiet();
+      const all = mixed(60, [0, 1, 2, 9, 15, 31]);
+      const t = await setup(all);
+      t.deps.stopping = () => t.holders().length >= 30;
+      expect((await sendNotice(t.deps, CUTOFF, TEXT)).ending).toBe("restart");
+      t.deps.stopping = () => false;
+      expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "done", sentNow: 24 });
+      expect(t.holders().sort()).toEqual(good(all));
+    }, 60_000);
+
+    it("many in a row stop the run, but the next one goes on behind them", async () => {
+      quiet();
+      const all = mixed(16, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+      const t = await setup(all);
+      expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "failures", refusedNow: 10, sentNow: 0 });
+      expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "done", sentNow: 4 });
+    });
+  });
+
+  it("a mail service that is down stops the run after three, and never the same three twice", async () => {
+    quiet();
+    const t = await setup(people(8));
+    t.down(true);
+    expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "failures", unknownNow: 3 });
+    expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "failures", unknownNow: 6 });
+    t.down(false);
+    expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "done", sentNow: 8 });
+    expect(t.holders().sort()).toEqual(people(8));
   });
 
   it("stops before a restart", async () => {
@@ -266,22 +358,34 @@ describe("a crash between the send and the record", () => {
     t.later(23 * HOUR);
     expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "done", sentNow: 1 });
     expect(t.holders().sort()).toEqual(people(2));
-    expect(t.petter().at(-1)!.text).toContain("Unclear, not sent again automatically: 1.");
+    const last = t.petter().at(-1)!;
+    expect(last.subject).toBe("The account notice: 1 unclear, look them up in Resend");
+    expect(last.text).toContain("forward the notice to them yourself:\nperson0@customer.test\n");
   });
 
   it("with a changed text: never sent again, because the key would not cover it", async () => {
     const t = await crashed();
-    await sendNotice(t.deps, CUTOFF, parseText(RAW.replace("approved", "corrected"))!);
+    await sendNotice(t.deps, CUTOFF, text(RAW.replace("approved", "corrected")));
     expect(t.holders().sort()).toEqual(people(2));
     // The record still says which text that person may have got.
     expect((await rows())[0]).toMatchObject({ sent_at: null, text_sha256: TEXT.sha256 });
   });
 
   it("a lost answer counts as unknown, and the retry does not deliver twice", async () => {
-    const t = await setup(people(2), ["accepted, then the answer is lost"]);
-    expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ sentNow: 1, unknownNow: 1 });
-    await sendNotice(t.deps, CUTOFF, TEXT);
+    const t = await setup(people(2), ["accepted, then the answer is lost"], { daily: 0 });
+    expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "done", sentNow: 1, unknownNow: 1 });
+    // Not "finished": the subject says what to do, and by when.
+    expect(t.petter().at(-1)!.subject).toBe("The account notice: 1 unclear, run send again before 31 December at 09:00");
+    // It goes first, and may use the room kept for other emails.
+    await addUser("new@customer.test", "2026-01-01T00:00:00Z");
+    for (let i = 0; i < 70; i++) await t.deps.mail({ to: PETTER, subject: "", text: "" }, `other-${i}`);
+    expect(await sendNotice(t.deps, CUTOFF, TEXT)).toMatchObject({ ending: "daily_room", sentNow: 1 });
     expect(t.holders().sort()).toEqual(people(2));
+    expect(t.petter().at(-1)!.subject).toBe("The account notice: stopped, 1 left");
+    t.nextDay();
+    await sendNotice(t.deps, CUTOFF, TEXT);
+    expect(t.holders().sort()).toEqual(["new@customer.test", ...people(2)]);
+    expect(t.petter().at(-1)!.subject).toBe("The account notice: finished");
   });
 
   it("a conflict about the key is unknown, never a refusal to try again later", async () => {
@@ -300,19 +404,26 @@ it("logs no address, no account id and no text, also when a send fails", async (
   const t = await setup(people(3), [refusal("validation_error", 422)]);
   const call = api(t.deps);
   await call({ action: "test" });
-  await sendTest(t.deps, SECRET, CUTOFF, TEXT);
+  await sendTest(t.deps, CUTOFF, TEXT);
   await sendNotice(t.deps, CUTOFF, TEXT);
   const ids = (await db.query<{ id: string }>("SELECT id FROM users")).rows.map((r) => r.id);
   expect(lines.length).toBeGreaterThan(2);
   for (const secret of [...ids, "customer.test", "approved text", PETTER]) expect(lines.join("\n")).not.toContain(secret);
 });
 
-it("block 0200 creates the same table as the schema, and can run twice", async () => {
+it("closing an account mentions the notice only to someone we tried to write to", () => {
+  const kept = (accountNotices: number) => buildClosureSummary({ contentRedacted: 0, legalHoldSkipped: 0, accountNotices });
+  expect(JSON.stringify(kept(0))).not.toContain("notice");
+  expect(kept(1).retained).toContain("account_notices (user_id, provider_message_id, refusal)");
+});
+
+it("block 0200 creates the same tables as the schema, and can run twice", async () => {
   await db.exec("TRUNCATE users CASCADE");
   const shape = async () => (await db.query(
-    `SELECT column_name, data_type, character_maximum_length, is_nullable FROM information_schema.columns WHERE table_name = 'account_notices' ORDER BY column_name`)).rows;
+    `SELECT table_name, column_name, data_type, character_maximum_length, is_nullable FROM information_schema.columns WHERE table_name LIKE 'account_notice%' ORDER BY 1, 2`)).rows;
   const fromSchema = await shape();
-  await db.exec("DROP TABLE account_notices");
+  expect(fromSchema).toHaveLength(13);
+  await db.exec("DROP TABLE account_notices, account_notice_codes");
   const { tx } = recordingExecutor(db);
   await runMigration0200_accountNotices(tx);
   await runMigration0200_accountNotices(tx);
