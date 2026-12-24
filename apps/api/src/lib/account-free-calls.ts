@@ -30,11 +30,15 @@ import type { Context } from "hono";
 import { apiError } from "./errors.js";
 import { freeTierMonth, reserveCounter } from "./free-tier-allowance.js";
 import { STATIC_FACTS } from "./platform-facts.js";
+import { MAX_FETCHED_HTML_BYTES, readJsonWithLimit } from "./resource-limits.js";
 
 type Executor = { execute(query: SQL): PromiseLike<unknown> };
 
 /** Longer than any tool runs; a row older than this is not coming back. */
 export const INTERRUPTED_AFTER_MINUTES = 15;
+
+/** Room for the largest page url-to-markdown reads. A bigger answer goes out without `free_calls`. */
+const MAX_OWN_ANSWER_BYTES = 2 * MAX_FETCHED_HTML_BYTES;
 
 /** What an account is shown, in every answer and in GET /v1/wallet/balance. */
 export interface FreeCalls {
@@ -167,7 +171,7 @@ export function priceAboveMaximum(tool: { slug: string; priceCents: number }, ma
  * free tool has a price. A replay is the recorded answer and stays as it is.
  */
 export async function withFreeCalls(c: Context, res: Response, tool: { priceCents: number }, calls: FreeCalls): Promise<Response> {
-  const body = (await res.clone().json().catch(() => null)) as Record<string, any> | null;
+  const body = await readJsonWithLimit<Record<string, any>>(res.clone(), MAX_OWN_ANSWER_BYTES).catch(() => null);
   if (!body || body.meta?.idempotency_replay || body.error_code === "idempotency_key_reused" || body.error_code === "request_in_progress") return res;
   const status = res.status as 200;
   if (!body.error_code) return c.json({ ...body, free_calls: calls }, status);

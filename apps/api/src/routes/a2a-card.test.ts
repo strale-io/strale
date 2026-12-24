@@ -46,7 +46,7 @@ describe("the card itself, built against a stubbed catalogue", () => {
         category: "web", priceCents: 5, isFreeTier: false,
         x402Enabled: true, lifecycleState: "active" },
       { slug: "email-validate", name: "Email Validation", description: "Validate email.",
-        category: "validation", priceCents: 0, isFreeTier: true,
+        category: "validation", priceCents: 3, isFreeTier: true,
         x402Enabled: false, lifecycleState: "active" },
       { slug: "rare-lookup", name: "Rare Lookup", description: "Rarely bought.",
         category: "data", priceCents: 10, isFreeTier: false,
