@@ -487,9 +487,9 @@ calls.
 
 ## 7. CI and checks
 
-**Run the whole CI `check` job locally in one non-aborting pass.** It is ~47 steps under `bash -e` and stops at the first failure, hiding the rest (2026-09-05: three pushes,
+**Run the whole CI `gates` job locally in one non-aborting pass** (`check` until 2026-12-24; the apps/api suite is now the `api-tests` job). It is ~47 steps under `bash -e` and stops at the first failure, hiding the rest (2026-09-05: three pushes,
 each fixing the one gate CI surfaced: `lint:no-unguarded-user-fetch`, `check-cost-class-coherence`, `generate-archive-index --check`). Extract the commands with `awk '/^
-check:/{f=1} f && /^  [a-z-]+:/ && !/^  check:/{f=0} f' .github/workflows/ci.yml | grep -E "^\s+(- )?run: " | sed 's/^\s*- run: //;s/^\s*run: //'`. Derive the list every time
+gates:/{f=1} f && /^  [a-z-]+:/ && !/^  gates:/{f=0} f' .github/workflows/ci.yml | grep -E "^\s+(- )?run: " | sed 's/^\s*- run: //;s/^\s*run: //'`. Derive the list every time
 (a hand-kept runner fell behind twice; main adds `vendors:*`, `scheduled:*`, `distribution:*`, `candidates:test`) and merge `origin/main` first. Local-vs-CI disagreements:
 `npm run typecheck` fails on a phantom missing module until `packages/mcp-server` and `packages/sdk-typescript` are built (CI builds them as steps 1-2); generated files need
 `context:generate` and `archive:index` re-run after adding receipts, handoffs or manifests. Also in CI: `guard-production-write- access.mjs` refuses any textual reference to

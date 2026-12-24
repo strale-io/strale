@@ -5,7 +5,7 @@ name: CI
 # A pull request whose every changed file (against the PR's base) falls
 # under docs/**, archive/**, handoff/**, or one of the root pointer files
 # (CLAUDE.md, AGENTS.md, WORKTREES.md, README.md, top-level *.md) changes no
-# code the `check` job's CODE steps or the `integration-db` job could ever
+# code the `gates` job's CODE steps or the `integration-db` job could ever
 # disagree with. Those M2-closure-style batches were paying the full ~10
 # minute apps/api suite plus the ephemeral-Postgres integration lane for
 # zero code change.
@@ -28,10 +28,11 @@ name: CI
 # `docs_only=false` and runs everything — `main` is where the gate must
 # never be soft.
 #
-# The `check` job keeps its name so branch protection's required-check list
-# does not need to change; only individual steps inside it are skipped.
-# `integration-db` is gated at the job level since every one of its steps is
-# CODE (DB schema, migrations, integration suite).
+# `check` keeps its name so branch protection's required-check list does not
+# need to change. It passes only when `gates`, `api-tests` and
+# `image-boot-smoke` do. In `gates` only individual steps are skipped;
+# `api-tests` and `integration-db` are gated at the job level, since every one
+# of their steps is CODE.
 #
 # Two narrower verdicts sit beside docs_only (DEC-20261024-A, way-of-working
 # review step 1). `briefs_changed` gates the CEO-brief lint to PRs that touch
@@ -386,12 +387,9 @@ jobs:
           docker rm -f strale-boot-smoke || true
           docker network rm boot-smoke || true
 
-  check:
-    needs: [classify, image-boot-smoke]
-    # A skipped required job can count as successful. Always run check and
-    # explicitly fail its first step when a required dependency did not pass.
-    # !cancelled() rather than always(): a cancelled run stays cancelled.
-    if: ${{ !cancelled() }}
+  # ─── Static gates and registers ─────────────────────────────────────────
+  gates:
+    needs: classify
     runs-on: ubuntu-latest
     env:
       # Required by apps/api/src/lib/audit-token.ts (F-0-001). Not secret —
@@ -404,22 +402,6 @@ jobs:
       # request-level test) fails at module load.
       FRONTEND_URL: https://strale.io
     steps:
-      - name: Require successful image boot (or intentional docs-only skip)
-        env:
-          CLASSIFY_RESULT: ${{ needs.classify.result }}
-          DOCS_ONLY: ${{ needs.classify.outputs.docs_only }}
-          SMOKE_RESULT: ${{ needs.image-boot-smoke.result }}
-        run: |
-          set -euo pipefail
-          if [[ "$CLASSIFY_RESULT" != success ]]; then
-            echo "::error::Change classification did not succeed"
-            exit 1
-          fi
-          if [[ "$SMOKE_RESULT" == success || ( "$DOCS_ONLY" == true && "$SMOKE_RESULT" == skipped ) ]]; then
-            exit 0
-          fi
-          echo "::error::Image boot smoke did not succeed ($SMOKE_RESULT)"
-          exit 1
       - uses: actions/checkout@v4
         with:
           # The project-context checks compare against origin/main (operator-action
@@ -864,17 +846,88 @@ jobs:
       - run: npm run context:check
       - run: npm run context:test
 
-      # CODE — the apps/api suite minus the tests that read documentation.
-      # Skipped on a documentation-only PR, and run under
-      # run-without-docs-reads.mjs, which fails it if any test reads a path
-      # such a PR can change: that test belongs in DOCS_READERS
-      # (apps/api/vitest.config.ts) instead.
-      - if: needs.classify.outputs.docs_only == 'false'
-        run: node scripts/ci/run-without-docs-reads.mjs npm run test:code --workspace=apps/api
       # The apps/api tests that read docs/, archive/, a root *.md or the whole
       # tree (DOCS_READERS). Always runs: a documentation-only PR can break
       # them. No build needed.
       - run: npm run test:docs --workspace=apps/api
+
+  # ─── apps/api suite ─────────────────────────────────────────────────────
+  #
+  # The suite minus the tests that read documentation (those run in `gates`
+  # on every PR), split over two runners. It runs under
+  # run-without-docs-reads.mjs, which fails it if any test reads a path a
+  # documentation-only PR can change: that test belongs in DOCS_READERS
+  # (apps/api/vitest.config.ts) instead.
+  #
+  # Entirely CODE — gated at the job level on the documentation-only fast path.
+  api-tests:
+    needs: classify
+    if: needs.classify.outputs.docs_only == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      # One run reports every failing test, as the unsplit suite did.
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    env:
+      # Placeholders; see the `gates` job.
+      AUDIT_HMAC_SECRET: ci-placeholder-secret-at-least-32-chars-long-0123456789
+      FRONTEND_URL: https://strale.io
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      # apps/api imports from strale-mcp/tools.
+      - run: npm --workspace=packages/mcp-server run build
+      - run: node scripts/ci/run-without-docs-reads.mjs npm run test:code --workspace=apps/api -- --shard=${{ matrix.shard }}/2
+
+  # ─── Required check ─────────────────────────────────────────────────────
+  #
+  # Branch protection requires `check` by name. It does no work of its own:
+  # it passes only when the jobs that used to run inside it, or before it,
+  # all passed. They run side by side.
+  check:
+    needs: [classify, image-boot-smoke, gates, api-tests]
+    # A skipped required job can count as successful. Always run check and
+    # explicitly fail when a required dependency did not pass.
+    # !cancelled() rather than always(): a cancelled run stays cancelled.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every job this check stands for
+        env:
+          CLASSIFY_RESULT: ${{ needs.classify.result }}
+          DOCS_ONLY: ${{ needs.classify.outputs.docs_only }}
+          GATES_RESULT: ${{ needs.gates.result }}
+          SMOKE_RESULT: ${{ needs.image-boot-smoke.result }}
+          API_TESTS_RESULT: ${{ needs.api-tests.result }}
+        run: |
+          set -euo pipefail
+          failed=0
+          for job in CLASSIFY GATES; do
+            result="${job}_RESULT"
+            if [[ "${!result}" != success ]]; then
+              echo "::error::$job did not succeed (${!result})"
+              failed=1
+            fi
+          done
+          # These two are skipped on purpose on a documentation-only PR.
+          for job in SMOKE API_TESTS; do
+            result="${job}_RESULT"
+            if [[ "${!result}" == success || ( "$DOCS_ONLY" == true && "${!result}" == skipped ) ]]; then
+              continue
+            fi
+            echo "::error::$job did not succeed (${!result})"
+            failed=1
+          done
+          exit "$failed"
 
   # ─── Website (apps/web, DEC-20260902-A) ─────────────────────────────────
   #
