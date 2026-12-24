@@ -137,12 +137,8 @@ export interface SafeFetchOptions extends Omit<RequestInit, "redirect"> {
    * SSRF, ToS and honest identification still apply on every hop.
    */
   purpose?: "availability_probe";
-  /**
-   * Per-hop network time, including failures, measured after robots policy
-   * checks, and what that hop asked: a redirect can change both address and
-   * method, so the last call says what the answer is an answer to.
-   */
-  onRequestTiming?: (durationMs: number, asked: { method: string; url: string }) => void;
+  /** Per-hop network time, including failures, measured after robots policy checks. */
+  onRequestTiming?: (durationMs: number, asked: HopRequest) => void;
   /** Maximum number of redirects to follow. Default: 3. Set to 0 to refuse. */
   maxRedirects?: number;
   /**
@@ -300,6 +296,9 @@ function headersAfterRedirect(headers: HeadersInit | undefined, from: string, to
   if (!headers || sameAddress(new URL(from), new URL(to))) return headers;
   return [...new Headers(headers)].filter(([name]) => HEADERS_FOR_ANY_ADDRESS.has(name));
 }
+
+/** What one hop asked. A redirect can change both, so the last hop's says what the response is an answer to. */
+export interface HopRequest { method: string; url: string }
 
 /** Headers that describe a body, dropped together with it (the fetch standard's request-body-header names). */
 const BODY_HEADERS: ReadonlySet<string> = new Set(["content-encoding", "content-language", "content-length", "content-location", "content-type"]);

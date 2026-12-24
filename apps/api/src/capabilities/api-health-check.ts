@@ -2,7 +2,7 @@ import { inputRefusal, isCapabilityRefusal } from "../lib/capability-refusal.js"
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { UrlValidationError } from "../lib/url-validator.js";
 import { ssrfBlocked } from "../lib/upstream-result.js";
-import { safeFetch, unfollowedRedirect, type SafeFetchOptions } from "../lib/safe-fetch.js";
+import { safeFetch, unfollowedRedirect, type HopRequest, type SafeFetchOptions } from "../lib/safe-fetch.js";
 import { toFetchUrl } from "../lib/target-input.js";
 import {
   MAX_FETCHED_API_RESPONSE_BYTES,
@@ -35,7 +35,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
   // DNS-rebinding. The old `redirect: "follow"` path was the classic
   // SSRF bypass (validateUrl on the first URL, then follow to private IP).
   let networkMs = 0;
-  let last = { method, url: fullUrl };
+  let last: HopRequest = { method, url: fullUrl };
   const fetchOptions: SafeFetchOptions & { body?: BodyInit; headers: Record<string, string> } = {
     method,
     onRequestTiming: (ms, asked) => { networkMs += ms; last = asked; },
@@ -161,7 +161,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
 });
 
 /** Says so when the answer is to another method than the caller's: after some redirects a request goes on as GET. */
-function afterRedirect(method: string, last: { method: string; url: string }) {
+function afterRedirect(method: string, last: HopRequest) {
   if (last.method === method) return {};
   return {
     final_method: last.method,
