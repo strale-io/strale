@@ -634,6 +634,13 @@ export async function executeSolution(
       .where(inArray(capabilities.slug, groupSlugs));
     const freshBySlug = new Map(freshRows.map((r) => [r.slug, r]));
 
+    // What a step of this group may read: the results of earlier groups. Its
+    // siblings run beside it, and each waits for a database check before it reads
+    // its inputs, so reading the live results let chance decide whether a
+    // sibling's answer was there yet.
+    const earlierSteps = [...completedSteps];
+    const earlierResults = { ...stepResults };
+
     const executions = groupSteps.map(async (step) => {
       // WP8: is this capability fit to run at all? Checked BEFORE the executor
       // lookup, because a registered executor for a quarantined capability is
@@ -730,7 +737,7 @@ export async function executeSolution(
         const stepInput: Record<string, unknown> = {};
         const inputMap = step.inputMap as Record<string, string>;
         for (const [stepField, sourceExpr] of Object.entries(inputMap)) {
-          stepInput[stepField] = resolveInputRef(sourceExpr, inputs, completedSteps, stepResults);
+          stepInput[stepField] = resolveInputRef(sourceExpr, inputs, earlierSteps, earlierResults);
         }
 
         const missingInput = missingInputReason(inputMap, stepInput);
@@ -743,7 +750,7 @@ export async function executeSolution(
           return;
         }
 
-        const restsOn = stepBasis(inputMap, stepInput, completedSteps, basisOfSteps);
+        const restsOn = stepBasis(inputMap, stepInput, earlierSteps, basisOfSteps);
         const ownBasis = restsOn === "general" && !hasSubject ? "subject" : restsOn;
 
         // A step that only summarises the others has nothing to work on when
@@ -751,7 +758,7 @@ export async function executeSolution(
         // describe a list of failures that the caller is not charged for.
         if (
           ownBasis === "summary" &&
-          !Object.entries(stepResults).some(([slug, output]) => basis[slug] === "subject" && outcomeFromOutput(slug, output).success)
+          !Object.entries(earlierResults).some(([slug, output]) => basis[slug] === "subject" && outcomeFromOutput(slug, output).success)
         ) {
           stepResults[step.capabilitySlug] = { skipped: true, reason: "No other step returned a result to summarise" };
           completedSteps[stepIndex.get(step)!] = {};
