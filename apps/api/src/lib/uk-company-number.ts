@@ -106,7 +106,7 @@ export function readUkCompanyNumber(value: string): NumberReading {
     const hasName = other === null && hasOwnLabel(before, OWN_NAMES);
     if (join && isAlsoAWord(prefix) && (!hasName || /^n[or]$/i.test(prefix))) continue;
     taken.push([m.index, m.index + found.length]);
-    if (other === null) candidates.push({ value: `${prefix}${digits}`.toUpperCase(), rank: hasName ? 2 : 0 });
+    if (other === null) candidates.push({ value: `${prefix}${digits}`.toUpperCase(), hasName });
     else notOurs ??= { found: `${other}${found}`, fits: true };
   }
 
@@ -122,9 +122,15 @@ export function readUkCompanyNumber(value: string): NumberReading {
     // Six digits follow a prefix, so with eight the letters are no prefix: "Example FC 09999999".
     const afterPrefix = prefix !== undefined && c.digits.length !== 8;
     if (hasForm && other === null && !(afterPrefix && c.digits.length === 7)) {
-      candidates.push({ value: c.digits.padStart(8, "0"), rank: hasName ? 2 : 0 });
+      candidates.push({ value: c.digits.padStart(8, "0"), hasName });
       // "Example FC 123456" can mean FC123456 or 00123456.
-      if (afterPrefix) candidates.push({ value: `${prefix}${c.digits}`.toUpperCase(), rank: 0 });
+      if (afterPrefix) candidates.push({ value: `${prefix}${c.digits}`.toUpperCase(), hasName: false });
+      continue;
+    }
+    // "CRN 09999999 10115 Berlin": the name says where the number starts, and eight digits where it ends.
+    const start = c.text.match(/^\d{8}(?= )/)?.[0];
+    if (hasName && isWhole && start) {
+      candidates.push({ value: start, hasName });
       continue;
     }
     const found: NotOurs = hasForm && other !== null
@@ -133,7 +139,7 @@ export function readUkCompanyNumber(value: string): NumberReading {
     if (hasName && c.digits.length >= 3) named ??= found;
     if (c.longestRun >= 6) notOurs ??= found;
   }
-  if (named && candidates.length > 0 && !candidates.some((c) => c.rank === 2)) return { kind: "not_ours", ...named };
+  if (named && candidates.length > 0 && !candidates.some((c) => c.hasName)) return { kind: "not_ours", ...named };
   return choose(candidates) ?? (notOurs ? { kind: "not_ours", ...notOurs } : { kind: "none" });
 }
 

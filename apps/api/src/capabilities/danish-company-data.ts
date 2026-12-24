@@ -17,9 +17,9 @@ const CVR_API = "https://cvrapi.dk/api";
 
 function findCvrNumber(input: string): string | null {
   // A Danish VAT number is DK and the CVR number. The check digit is not tested:
-  // no official source says that every new number still follows modulus 11. Only
-  // digits in groups inside a sentence need it: phone numbers look the same.
-  return registerNumberFrom(input, { lengths: [8], names: ["CVR"], labels: ["DK", "VAT", ORG_NR], groups: ["2-2-2-2", "4-4"], validInGroups: REGISTER_CHECKS.danish }, "cvr_number", "a Danish CVR number (8 digits)");
+  // no official source says that every new number still follows modulus 11. It
+  // only tells phone numbers apart inside a sentence.
+  return registerNumberFrom(input, { lengths: [8], names: ["CVR"], labels: ["DK", "VAT", ORG_NR], groups: ["2-2-2-2", "4-4"], usualRule: REGISTER_CHECKS.danish }, "cvr_number", "a Danish CVR number (8 digits)");
 }
 
 async function extractCompanyName(naturalLanguage: string): Promise<string> {

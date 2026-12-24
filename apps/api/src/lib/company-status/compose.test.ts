@@ -280,6 +280,10 @@ describe("input validation happens before any upstream call", () => {
     expect(CASES.map((c) => c[0]).sort()).toEqual([...SUPPORTED_COUNTRIES].sort());
   });
 
+  it.each([["GB", "Example Ltd 09999999"], ["EE", "9999-99-94"], ["FR", "99999-9998"]])("%s: refuses %j, a sentence or a number written another way", (iso, raw) => {
+    expect(COUNTRY_ROUTES.find((r) => r.iso === iso)!.normalise_identifier(raw)).toBeNull();
+  });
+
   it.each(CASES)("%s: accepts a valid identifier and refuses a malformed one", async (iso, valid, normalised, invalid) => {
     const route = COUNTRY_ROUTES.find((r) => r.iso === iso)!;
     expect(route.normalise_identifier(valid)).toBe(normalised);

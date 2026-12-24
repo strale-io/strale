@@ -85,7 +85,7 @@ export function textBefore(text: string, index: number): string {
 
 const CURRENCY = "[£$€]|(?<!\\p{L})(?:GBP|EUR|USD|DKK|SEK|NOK|PLN|CAD|AUD|CHF|kr)(?!\\p{L})\\.?";
 const AMOUNT_BEFORE_RE = new RegExp(`(?:${CURRENCY})\\s?$`, "u");
-const AMOUNT_AFTER_RE = new RegExp(`^\\s?(?:%|${CURRENCY})`, "u");
+const AMOUNT_AFTER_RE = new RegExp(`^\\s?(?:%|(?:${CURRENCY})(?!\\s?\\d))`, "u");
 
 /** Digit runs, with runs joined by one space, dot, hyphen or slash kept together. */
 export function digitClusters(text: string): DigitCluster[] {
@@ -180,17 +180,18 @@ export function isCompactDate(before: string, digits: string): boolean {
   );
 }
 
-/** A number in a text that can be the one meant. `rank`: 2 after the register's own name, 1 after a code it shares, 0 without. */
+/** A number in a text that can be the one meant. */
 export interface Candidate {
   value: string;
-  rank: 0 | 1 | 2;
+  /** It stands right after the register's own name for it. */
+  hasName: boolean;
 }
 
 /** The number meant, or all that could be. `same`: what two ways of writing one company's number have in common. */
 export function choose(candidates: readonly Candidate[], same: (value: string) => string = (v) => v): NumberReading | null {
-  const best = Math.max(...candidates.map((c) => c.rank));
+  const named = candidates.filter((c) => c.hasName);
   const values = new Map<string, string>();
-  for (const c of candidates) if (c.rank === best && !values.has(same(c.value))) values.set(same(c.value), c.value);
+  for (const c of named.length > 0 ? named : candidates) if (!values.has(same(c.value))) values.set(same(c.value), c.value);
   if (values.size === 0) return null;
   const [first] = values.values();
   return values.size === 1 ? { kind: "number", value: first } : { kind: "several", found: [...values.values()] };
@@ -211,8 +212,11 @@ export interface RegisterNumberSpec {
   holder?: RegExp;
   /** The register's check digit, or another rule that all its numbers follow. */
   valid?: (digits: string) => boolean;
-  /** A stricter rule for digits in groups inside a sentence without the register's name: phone numbers are grouped too. */
-  validInGroups?: (digits: string) => boolean;
+  /**
+   * A stricter rule for a register whose check digit is not used to refuse. It tells phone numbers apart inside a
+   * sentence: digits in groups without the register's name, and plain digits beside a number that carries a label.
+   */
+  usualRule?: (digits: string) => boolean;
   /** What two ways of writing one company's number have in common. */
   same?: (digits: string) => string;
 }
@@ -229,7 +233,7 @@ export function readRegisterNumber(value: string, spec: RegisterNumberSpec): Num
   const candidates: Candidate[] = [];
   for (const [, held] of spec.holder ? text.matchAll(new RegExp(spec.holder, `${spec.holder.flags}g`)) : []) {
     const digits = held.replace(/\D/g, "");
-    if (valid(digits)) candidates.push({ value: digits, rank: 1 });
+    if (valid(digits)) candidates.push({ value: digits, hasName: false });
   }
   // "CVRnr24256790", and "nr24256790" in "Reģ.nr24256790". Not "NO": that is Norway.
   const ownGlued = new RegExp(`^(?:(?:${labels.join("|") || "nr"})(?:no|nr|number|nummer)?|nr|number|nummer)?$`, "i");
@@ -249,6 +253,8 @@ export function readRegisterNumber(value: string, spec: RegisterNumberSpec): Num
   }
 
   let notOurs: NotOurs | null = null;
+  const unusual: Candidate[] = [];
+  let hasLabelled = false;
   /** Digits after the register's own name that are no number of it: no other number may take their place. */
   let named: NotOurs | null = null;
   for (const c of digitClusters(text)) {
@@ -257,10 +263,23 @@ export function readRegisterNumber(value: string, spec: RegisterNumberSpec): Num
     const hasName = other === null && hasOwnLabel(c.before, names);
     const whole = !c.gluedAfter && ownGlued.test(c.gluedBefore);
     const hasForm = whole && (!c.shape.includes("-") || spec.groups?.includes(c.shape)) && spec.lengths.includes(c.digits.length);
-    const rule = c.shape.includes("-") && !hasName ? (spec.validInGroups ?? valid) : valid;
+    const rule = c.shape.includes("-") && !hasName ? (spec.usualRule ?? valid) : valid;
     const isNumber = hasForm && rule(c.digits);
     if (isNumber && other === null) {
-      candidates.push({ value: c.digits, rank: hasName ? 2 : hasOwnLabel(c.before, labels) ? 1 : 0 });
+      const hasLabel = hasName || hasOwnLabel(c.before, labels);
+      hasLabelled ||= hasLabel;
+      (hasLabel || !spec.usualRule || spec.usualRule(c.digits) ? candidates : unusual).push({ value: c.digits, hasName });
+      continue;
+    }
+    // "CVR 99999993 8000 Aarhus": the name says where the number starts, and its full length where it ends.
+    const start = c.text.split(" ")[0];
+    const startDigits = start.replace(/\D/g, "");
+    if (
+      hasName && whole && start !== c.text && startDigits.length >= 7 && spec.lengths.includes(startDigits.length) &&
+      (start === startDigits || spec.groups?.includes(start.split(/\D/).map((r) => r.length).join("-"))) &&
+      (spec.valid ? valid(startDigits) : startDigits.length === Math.max(...spec.lengths))
+    ) {
+      candidates.push({ value: startDigits, hasName });
       continue;
     }
     const found: NotOurs = isNumber
@@ -269,8 +288,8 @@ export function readRegisterNumber(value: string, spec: RegisterNumberSpec): Num
     if (hasName && c.digits.length >= shortest / 2) named ??= found;
     if (hasForm || c.longestRun >= shortest) notOurs ??= found;
   }
-  if (named && !candidates.some((c) => c.rank === 2)) return { kind: "not_ours", ...named };
-  return choose(candidates, spec.same) ?? (notOurs ? { kind: "not_ours", ...notOurs } : { kind: "none" });
+  if (named && !candidates.some((c) => c.hasName)) return { kind: "not_ours", ...named };
+  return choose(hasLabelled ? candidates : [...candidates, ...unusual], spec.same) ?? (notOurs ? { kind: "not_ours", ...notOurs } : { kind: "none" });
 }
 
 /** What was sent, short enough to repeat in a refusal. */
