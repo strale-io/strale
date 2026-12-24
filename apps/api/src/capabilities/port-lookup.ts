@@ -365,7 +365,13 @@ function searchPorts(query: string): PortEntry[] {
 
   const name = plain(query);
   if (!name) return [];
-  return PORTS.filter((p) => plain(p.name).includes(name) || plain(p.country).includes(name));
+  const byName = PORTS.filter((p) => plain(p.name).includes(name) || plain(p.country).includes(name));
+  if (byName.length > 0) return byName;
+
+  // "Port of Hamburg, Germany"
+  const [place, country = ""] = name.replace(/\bport of\b|\bport$/, "").split(",").map((part) => part.trim());
+  if (place.length < 3) return [];
+  return PORTS.filter((p) => plain(p.name).includes(place) && (plain(p.country).includes(country) || plain(p.country_code) === country));
 }
 
 registerCapability("port-lookup", async (input: CapabilityInput) => {

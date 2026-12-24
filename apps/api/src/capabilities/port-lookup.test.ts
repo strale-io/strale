@@ -30,6 +30,15 @@ describe("port-lookup", () => {
     expect(await codes("nl rtm")).toEqual(["NLRTM"]);
   });
 
+  it("reads a port written with its country or with the word port", async () => {
+    expect(await codes("Port of Hamburg, Germany")).toEqual(["DEHAM"]);
+    expect(await codes("Rotterdam port")).toEqual(["NLRTM"]);
+    expect(await codes("Cartagena, Colombia")).toEqual(["COCTG"]);
+    expect(await codes("Cartagena, ES")).toEqual(["ESCAR"]);
+    expect(await codes("Port Said")).toEqual(["EGPSD"]);
+    await expect(run("Hamburg, France")).rejects.toSatisfy(isCapabilityRefusal);
+  });
+
   it("reads a short country name as the country", async () => {
     for (const [query, country] of [["USA", "US"], ["UK", "GB"], ["UAE", "AE"], ["SE", "SE"]] as const) {
       expect(new Set((await run(query)).matches.map((m: any) => m.country_code)), query).toEqual(new Set([country]));
