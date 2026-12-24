@@ -74,9 +74,11 @@ registerCapability("github-repo-analyze", async (input: CapabilityInput) => {
   }
   const contributorsListed = contributorsReply !== UNLISTED;
 
-  // Also try requirements.txt if no package.json
+  // Also try requirements.txt if no package.json. A package.json that declares nothing
+  // (tooling in a Python repository, say) leaves a dependency check nothing to read either.
   let requirementsTxt: RepoFile | null = null;
-  if (!packageJson?.text) {
+  const emptyPackageJson = includeFiles && declaresNoPackages(packageJson);
+  if (!packageJson?.text || emptyPackageJson) {
     requirementsTxt = await ghFetchText(raw("requirements.txt"));
   }
 
@@ -164,12 +166,15 @@ Return JSON:
     // A cut dependency file would be audited as if it were whole, so it is not returned.
     // A cut README is still text worth reading; `files` says it is only the start.
     output.readme = textOf(readme);
-    output.package_json = packageJson?.cut ? null : textOf(packageJson);
-    output.requirements_txt = requirementsTxt?.cut ? null : textOf(requirementsTxt);
+    // Nor is one that declares nothing: there is nothing in it to audit.
+    const emptyRequirements = declaresNoRequirements(requirementsTxt);
+    output.package_json = packageJson?.cut || emptyPackageJson ? null : textOf(packageJson);
+    output.requirements_txt = requirementsTxt?.cut || emptyRequirements ? null : textOf(requirementsTxt);
     output.files = {
       readme: fileState(readme, "truncated"),
-      package_json: fileState(packageJson, "too_large"),
-      requirements_txt: packageJson?.text ? "not_checked" : fileState(requirementsTxt, "too_large"),
+      package_json: emptyPackageJson ? "no_dependencies" : fileState(packageJson, "too_large"),
+      requirements_txt: packageJson?.text && !emptyPackageJson ? "not_checked"
+        : emptyRequirements ? "no_dependencies" : fileState(requirementsTxt, "too_large"),
     };
   }
 
@@ -191,6 +196,24 @@ interface RepoFile {
 /** The file's text, or null when it is missing or blank. */
 function textOf(file: RepoFile | null): string | null {
   return file?.text.trim() ? file.text : null;
+}
+
+/** A package.json with no dependencies and no devDependencies. One that does not parse, or was cut, is left for the audit to refuse. */
+function declaresNoPackages(file: RepoFile | null): boolean {
+  if (!file) return false;
+  try {
+    const pkg = JSON.parse(file.text) as { dependencies?: object; devDependencies?: object } | null;
+    return Object.keys({ ...pkg?.dependencies, ...pkg?.devDependencies }).length === 0;
+  } catch {
+    // degraded-ok: not JSON, so nothing is known about it; the text goes on as it is and dependency-audit says what is wrong with it.
+    return false;
+  }
+}
+
+/** A whole requirements.txt with no requirement of its own: blank lines, comments and options such as "-r other.txt". */
+function declaresNoRequirements(file: RepoFile | null): boolean {
+  if (!file || file.cut) return false;
+  return file.text.split("\n").every((line) => /^\s*($|[#-])/.test(line));
 }
 
 /** What `files` says about one file: read, not there, or longer than we read. */

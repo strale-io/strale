@@ -4,18 +4,23 @@
  *
  * Real routes, the catalogue's steps, a real database. repo-health-check,
  * pre-merge-check and api-quality-check run their real tools; only the network
- * and the model answer from this file. invoice-verify-sg runs stubs, because its
- * tools call paid suppliers; the stubs record what each one was sent.
+ * and the model answer from this file. The invoice-verify bundles run the real
+ * invoice-validate; their other tools call paid suppliers and are stubs, which
+ * record what each one was sent.
  */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import yaml from "js-yaml";
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 import { useTestDatabase } from "../test-support/integration-db.js";
 import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
-import { SOLUTIONS } from "../db/solution-catalogue.js";
+import { SOLUTIONS, type SolutionDef } from "../db/solution-catalogue.js";
+import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
 import { BUNDLE_REPAIRS_0196 } from "../startup-migrations/data/bundle-repairs-0196.js";
 import {
   capabilities, solutions, solutionSteps, transactions, users, walletReservations, wallets, walletTransactions, x402SettlementIntents,
@@ -46,7 +51,13 @@ vi.mock("../lib/x402-gateway.js", async (importOriginal) => ({
 
 type Json = Record<string, any>;
 const START = 1000;
-const example = (slug: string) => SOLUTIONS.find((s) => s.slug === slug)!.exampleInput as Json;
+const CATALOGUE = [...SOLUTIONS, ...(buildAllKybSolutions() as SolutionDef[])];
+const product = (slug: string) => CATALOGUE.find((s) => s.slug === slug)!;
+const example = (slug: string) => product(slug).exampleInput as Json;
+const INVOICE_BUNDLES = ["sg", "us", "ca", "au", "de"].map((c) => `invoice-verify-${c}`);
+/** What the tool says it takes: the executor reads which inputs it requires from here. */
+const inputSchemaOf = (slug: string) =>
+  (yaml.load(readFileSync(resolve(import.meta.dirname, `../../../../manifests/${slug}.yaml`), "utf8")) as Json).input_schema;
 
 /** What the world outside answers. A test changes one entry to make that part fail. */
 let web: Record<string, (url: string, init?: RequestInit) => Response> = {};
@@ -78,7 +89,7 @@ function resetWorld() {
   };
 }
 
-/** What each invoice-verify-sg stub was sent, and what it answers. */
+/** What each stub of the invoice-verify bundles was sent, and what it answers. */
 let sent: Record<string, Json> = {};
 let answers: Record<string, Json> = {};
 
@@ -110,7 +121,9 @@ describeMaybe("the bundles repaired by block 0196", () => {
     await import("../capabilities/openapi-validate.js");
     await import("../capabilities/api-docs-generate.js");
     await import("../capabilities/test-case-generate.js");
-    for (const { capabilitySlug } of SOLUTIONS.find((s) => s.slug === "invoice-verify-sg")!.steps) {
+    await import("../capabilities/invoice-validate.js");
+    for (const { capabilitySlug } of INVOICE_BUNDLES.flatMap((slug) => product(slug).steps)) {
+      if (capabilitySlug === "invoice-validate") continue;
       registerCapability(capabilitySlug, async (input) => {
         sent[capabilitySlug] = input;
         if (!answers[capabilitySlug]) throw new Error("The register is closed.");
@@ -142,26 +155,26 @@ describeMaybe("the bundles repaired by block 0196", () => {
 
   /** The catalogue's steps, under a slug of its own. */
   async function seed(slug: string) {
-    const product = SOLUTIONS.find((s) => s.slug === slug)!;
+    const def = product(slug);
     bundle = `bundle-repairs-${randomUUID().slice(0, 8)}`;
-    stepSlugs = product.steps.map((s) => s.capabilitySlug);
+    stepSlugs = def.steps.map((s) => s.capabilitySlug);
     [userId, solutionId] = [randomUUID(), randomUUID()];
     apiKey = `sk_live_${randomUUID().replace(/-/g, "")}`;
     await db.insert(capabilities).values(stepSlugs.map((s) => ({
       slug: s, name: s, description: "Seeded by the bundle repairs test.", category: "security", priceCents: 5,
-      isActive: true, visible: true, lifecycleState: "active", avgLatencyMs: 50, inputSchema: { type: "object" }, outputSchema: { type: "object" },
+      isActive: true, visible: true, lifecycleState: "active", avgLatencyMs: 50, inputSchema: inputSchemaOf(s), outputSchema: { type: "object" },
     })));
     await db.insert(solutions).values({
-      id: solutionId, slug: bundle, name: product.name, description: product.description, category: product.category, priceCents: product.priceCents,
-      componentSumCents: product.componentSumCents, valueTier: product.valueTier, maintenanceLevel: product.maintenanceLevel, geography: product.geography,
-      inputSchema: product.inputSchema, isActive: true, x402Enabled: true,
+      id: solutionId, slug: bundle, name: def.name, description: def.description, category: def.category, priceCents: def.priceCents,
+      componentSumCents: def.componentSumCents, valueTier: def.valueTier, maintenanceLevel: def.maintenanceLevel, geography: def.geography,
+      inputSchema: def.inputSchema, isActive: true, x402Enabled: true,
     });
-    await db.insert(solutionSteps).values(product.steps.map((step) => ({ solutionId, ...step })));
+    await db.insert(solutionSteps).values(def.steps.map((step) => ({ solutionId, ...step })));
     await db.insert(users).values({ id: userId, email: `bundle-repairs-${userId}@example.test`, apiKeyHash: hashApiKey(apiKey), keyPrefix: getKeyPrefix(apiKey) });
     const { openWallet } = await import("../lib/wallet-service.js");
     walletId = (await db.transaction((tx) => openWallet(tx, { userId, grantCents: START, type: "trial_credit", description: "bundle repairs test" }))).id;
     (await import("./x402-gateway-v2.js")).__resetX402CacheForTests();
-    return product.priceCents;
+    return def.priceCents;
   }
   afterEach(async () => {
     vi.unstubAllGlobals();
@@ -227,6 +240,27 @@ describeMaybe("the bundles repaired by block 0196", () => {
       expect(steps["dependency-audit"].dependencies.map((d: Json) => d.name)).toEqual(["accepts", "hono"]);
     }, 60_000);
 
+    it("a package.json that declares nothing sends the audit to requirements.txt", async () => {
+      web["raw.githubusercontent.com"] = (url) => new Response(url.endsWith("/package.json") ? '{"name":"docs","scripts":{}}' : "flask==2.0\n");
+      web["pypi.org"] = () => json({ info: { version: "3.0" } });
+      await run("repo-health-check", INPUT, {
+        status: "completed",
+        steps: {
+          "github-repo-analyze": { files: { package_json: "no_dependencies", requirements_txt: "read" } },
+          "dependency-audit": { ecosystem: "pypi", declared_dependencies: 1 },
+        },
+      });
+    }, 60_000);
+
+    it("a package.json that declares nothing, alone, gets no audit rather than a failed one", async () => {
+      const files = web["raw.githubusercontent.com"]!;
+      web["raw.githubusercontent.com"] = (url) => (url.endsWith("/package.json") ? new Response('{"name":"docs"}') : files(url));
+      await run("repo-health-check", INPUT, {
+        status: "completed",
+        steps: { "github-repo-analyze": { files: { package_json: "no_dependencies", requirements_txt: "not_found" } }, "dependency-audit": SKIPPED },
+      });
+    }, 60_000);
+
     it("one check failing leaves the others, and says which failed", async () => {
       web["api.osv.dev"] = down;
       await run("repo-health-check", INPUT, {
@@ -288,6 +322,14 @@ describeMaybe("the bundles repaired by block 0196", () => {
       });
     }, 60_000);
 
+    it("a use case without licenses gives the license check nothing to judge, so it is skipped and nothing failed", async () => {
+      const steps = await run("pre-merge-check", { diff: INPUT.diff, use_case: "commercial" }, {
+        status: "completed",
+        steps: { "diff-review": { risk_level: "high" }, "secret-scan": { clean: true }, "dependency-audit": SKIPPED, "license-compatibility-check": SKIPPED },
+      });
+      expect(steps["license-compatibility-check"].reason).toBe("The input 'licenses' was not provided");
+    }, 60_000);
+
     it("requirements_txt is audited too", async () => {
       web["pypi.org"] = () => json({ info: { version: "3.0" } });
       await run("pre-merge-check", { diff: INPUT.diff, requirements_txt: "flask==2.0\n" }, {
@@ -346,21 +388,58 @@ describeMaybe("the bundles repaired by block 0196", () => {
     }, 60_000);
   });
 
+  /** One correct invoice per seller country. Every name and number is made up; the ABN is the tax office's example. */
+  const invoice = (over: Json): Json => ({
+    invoice_number: "INV-1", invoice_date: "2026-12-01", due_date: "2026-12-31", vendor_name: "Example Seller", buyer_name: "Example Buyer", buyer_address: "2 Example Street",
+    line_items: [{ description: "Work", quantity: 1, unit_price: 100, line_total: 100 }], ...over,
+  });
+  const taxed = (rate: number) => ({ subtotal: 100, tax_rate: rate, tax_amount: rate * 100, total: 100 + rate * 100 });
+  const INVOICES: Record<string, Json> = {
+    sg: invoice({ currency: "SGD", vendor_address: "1 Example Road, Singapore 048616", vendor_vat: "M90000001A", amounts: taxed(0.09) }),
+    us: invoice({ currency: "USD", vendor_address: "1 Example Street, Austin, TX 78701, USA", amounts: { subtotal: 100, total: 100 } }),
+    ca: invoice({ currency: "CAD", vendor_address: "1 Example Street, Toronto, ON M5V 2T6, Canada", vendor_vat: "123456789RT0001", amounts: taxed(0.13) }),
+    au: invoice({ currency: "AUD", vendor_address: "1 Example Street, Sydney NSW 2000, Australia", vendor_vat: "51 824 753 556", amounts: taxed(0.1) }),
+    de: invoice({ currency: "EUR", vendor_address: "Hauptstr. 1, 10115 Berlin, Germany", vendor_vat: "DE12", amounts: taxed(0.19) }),
+  };
+  const allStubsAnswer = (slug: string) =>
+    Object.fromEntries(product(slug).steps.filter((s) => s.capabilitySlug !== "invoice-validate").map((s) => [s.capabilitySlug, { answered: true }]));
+
+  describe("the invoice check of the invoice-verify bundles, with the real tool", () => {
+    const send = (code: string) => ({ ...example(`invoice-verify-${code}`), invoice_data: INVOICES[code] });
+    const seen = () => sent["risk-narrative-generate"]!.check_results["invoice-validate"] as Json;
+
+    it.each(["sg", "us", "ca", "au"])("a correct invoice from %s is valid, also to the step that sums up the risk", async (code) => {
+      answers = allStubsAnswer(`invoice-verify-${code}`);
+      const invoiceStep = { valid: true, errors: [], eu_compliant: null, seller_country: code.toUpperCase() };
+      const steps = await run(`invoice-verify-${code}`, send(code), { status: "completed", steps: { "invoice-validate": invoiceStep } });
+      expect(steps["invoice-validate"].skipped_rules).toHaveLength(3);
+      expect(seen()).toMatchObject(invoiceStep);
+    }, 60_000);
+
+    it("an invoice from Germany with a bad VAT number still fails the check", async () => {
+      answers = allStubsAnswer("invoice-verify-de");
+      const steps = await run("invoice-verify-de", send("de"), {
+        status: "completed", steps: { "invoice-validate": { valid: false, eu_compliant: false, seller_country: "DE", skipped_rules: [] } },
+      });
+      expect(steps["invoice-validate"].errors).toEqual([{ field: "vendor_vat", issue: "Invalid VAT number format: 'DE12'. Expected EU format with 2-letter country prefix." }]);
+      expect(seen().valid).toBe(false);
+    }, 60_000);
+  });
+
   describe("invoice-verify-sg", () => {
     const REGISTERED = "EXAMPLE TRADING PTE. LTD.";
-    const INPUT = { ...example("invoice-verify-sg"), company_name: "Example Trading", sender_email: "billing@example.com", sender_url: "https://example.com", invoice_data: { total: 1 } };
-    const allAnswer = () => Object.fromEntries(SOLUTIONS.find((s) => s.slug === "invoice-verify-sg")!.steps.map((s) => [s.capabilitySlug, { answered: true }]));
+    const INPUT = { ...example("invoice-verify-sg"), company_name: "Example Trading", sender_email: "billing@example.com", sender_url: "https://example.com", invoice_data: INVOICES.sg };
+    const allAnswer = () => allStubsAnswer("invoice-verify-sg");
 
     it("every check gets the input it reads, and the screening gets the registered name", async () => {
       answers = { ...allAnswer(), "singapore-company-data": { company_name: REGISTERED, status: "Registered" } };
-      await run("invoice-verify-sg", INPUT, { status: "completed", steps: answers });
+      await run("invoice-verify-sg", INPUT, { status: "completed", steps: { ...answers, "invoice-validate": { valid: true, seller_country: "SG" } } });
       expect(sent).toMatchObject({
         "singapore-company-data": { company_name: "Example Trading" },
         "iban-validate": { iban: INPUT.iban },
         "bank-bic-lookup": { bic: INPUT.bic },
         "sanctions-check": { name: REGISTERED },
         "adverse-media-check": { entity_name: REGISTERED },
-        "invoice-validate": { invoice: { total: 1 } },
         "domain-reputation": { domain: "example.com" },
         "whois-lookup": { domain: "example.com" },
         "email-validate": { email: "billing@example.com" },
@@ -378,7 +457,7 @@ describeMaybe("the bundles repaired by block 0196", () => {
     }, 60_000);
 
     it("costs nothing when no check answered", async () => {
-      await run("invoice-verify-sg", INPUT, { status: "failed", steps: { "singapore-company-data": FAILED, "bank-bic-lookup": FAILED, "risk-narrative-generate": SKIPPED } });
+      await run("invoice-verify-sg", { ...INPUT, invoice_data: undefined }, { status: "failed", steps: { "singapore-company-data": FAILED, "bank-bic-lookup": FAILED, "risk-narrative-generate": SKIPPED } });
     }, 60_000);
   });
 });

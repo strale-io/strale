@@ -75,7 +75,7 @@ export const BUNDLE_REPAIRS_0196: readonly BundleRepair0196[] = [
   },
   "to": {
    "description": "Check a public GitHub repository: activity and maintenance analysis, known vulnerabilities in the dependencies its root package.json or requirements.txt declares, license compatibility with your use, and a scan of its README for leaked secrets.",
-   "long_description": "Four checks on a public GitHub repository: (1) Repository analysis: stars, forks, open issues, recent commits, contributors and documentation, with an AI-written maintenance assessment. (2) Dependency audit: known vulnerabilities (OSV.dev), outdated and deprecated packages among the first 50 dependencies declared in the root package.json, or in the root requirements.txt when there is no package.json; skipped when the repository has neither. (3) License check: whether the license GitHub reports for the repository fits your use case. (4) Secret scan of the README text only; the rest of the code is not scanned.",
+   "long_description": "Four checks on a public GitHub repository: (1) Repository analysis: stars, forks, open issues, recent commits, contributors and documentation, with an AI-written maintenance assessment. (2) Dependency audit: known vulnerabilities (OSV.dev), outdated and deprecated packages among the first 50 dependencies declared in the root package.json, or in the root requirements.txt when there is no package.json or it declares none; skipped when neither declares any. (3) License check: whether the license GitHub reports for the repository fits your use case. (4) Secret scan of the README text only; the rest of the code is not scanned.",
    "agent_description": "repo health check, GitHub repository audit, dependency scan, is this repo maintained, known vulnerabilities in a repo's dependencies, open source risk assessment",
    "input_schema": {
     "type": "object",
@@ -853,7 +853,7 @@ export const VAT_INPUT_TEXTS_0196: readonly { slug: string; from: string; to: st
  {
   "slug": "kyb-essentials-uk",
   "from": "EU VAT number with country prefix (e.g. ATU14189108). Optional — used for VIES validation when the registry lookup does not return one (e.g. AT, SK); auto-derived from registry data where possible.",
-  "to": "VAT number with its GB prefix. Optional. The company register does not return one, so the VAT check runs only when you send it."
+  "to": "UK VAT numbers cannot be checked at present, so leave this out. If you send one, the VAT check returns an error and the other checks still run."
  },
  {
   "slug": "kyb-essentials-sg",
@@ -883,7 +883,7 @@ export const VAT_INPUT_TEXTS_0196: readonly { slug: string; from: string; to: st
  {
   "slug": "kyb-complete-uk",
   "from": "EU VAT number with country prefix (e.g. DE811128135). Auto-derived from registry data when possible.",
-  "to": "VAT number with its GB prefix. Optional. The company register does not return one, so the VAT check runs only when you send it."
+  "to": "UK VAT numbers cannot be checked at present, so leave this out. If you send one, the VAT check returns an error and the other checks still run."
  },
  {
   "slug": "kyb-complete-us",

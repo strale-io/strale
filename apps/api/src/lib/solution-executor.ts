@@ -116,6 +116,30 @@ export function parsePath(path: string): PathSegment[] {
 }
 
 /**
+ * The bundle input a step's tool requires and the caller left out or blank,
+ * while another input of the step was sent; null otherwise. Only inputs taken
+ * straight from the caller: a value an earlier step should have supplied is
+ * that step's result, not something the caller left out.
+ */
+export function requiredInputNotSent(
+  inputSchema: unknown,
+  inputMap: Record<string, string>,
+  stepInput: Record<string, unknown>,
+): string | null {
+  const required = (inputSchema as { required?: unknown } | null | undefined)?.required;
+  const isEmpty = (field: string) => {
+    const value = stepInput[field];
+    return isAbsentStepInput(value) || (typeof value === "string" && value.trim() === "");
+  };
+  if (!Array.isArray(required) || Object.keys(inputMap).every(isEmpty)) return null;
+  for (const field of required) {
+    const fromCaller = typeof inputMap[field] === "string" ? INPUT_REF.exec(inputMap[field]) : null;
+    if (fromCaller && isEmpty(field)) return fromCaller[1];
+  }
+  return null;
+}
+
+/**
  * Walk a parsed path against a root value, returning the resolved value.
  * Throws descriptive errors identifying which segment failed.
  */
@@ -487,6 +511,7 @@ export async function executeSolution(
         isActive: capabilities.isActive,
         lifecycleState: capabilities.lifecycleState,
         visible: capabilities.visible,
+        inputSchema: capabilities.inputSchema,
       })
       .from(capabilities)
       .where(inArray(capabilities.slug, groupSlugs));
@@ -628,6 +653,17 @@ export async function executeSolution(
               stepInput[ctxKey] = ctxVal;
             }
           }
+        }
+
+        // The caller left out an input this tool cannot run without, although
+        // another of its inputs was sent (a use case, but no licenses). The
+        // tool would only refuse, and the bundle would read as partly failed.
+        const missing = requiredInputNotSent(fresh?.inputSchema, inputMap, stepInput);
+        if (missing) {
+          stepResults[step.capabilitySlug] = { skipped: true, reason: `The input '${missing}' was not provided` };
+          completedSteps[stepIndex.get(step)!] = {};
+          stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: 0 });
+          return;
         }
 
         // Remove null entries so capabilities only see fields the user

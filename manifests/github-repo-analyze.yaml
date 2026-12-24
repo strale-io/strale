@@ -177,16 +177,16 @@ output_schema:
       type:
         - string
         - "null"
-      description: Only with include_files. Root package.json text; null when there is none or it is too large to read whole (see files).
+      description: Only with include_files. Root package.json text; null when there is none, it declares no dependencies or it is too large to read whole (see files).
     requirements_txt:
       type:
         - string
         - "null"
-      description: Only with include_files. Root requirements.txt text, read only when there is no package.json; null otherwise (see files).
+      description: Only with include_files. Root requirements.txt text, read only when there is no package.json or it declares no dependencies; null when it names none itself (see files).
     files:
       type: object
       description: >-
-        Only with include_files. For readme, package_json and requirements_txt: read, not_found, truncated (README longer than 256 KiB, the start was read), too_large (a dependency file longer than 256 KiB, not returned) or not_checked (requirements.txt when there is a package.json).
+        Only with include_files. For readme, package_json and requirements_txt: read, not_found, truncated (README longer than 256 KiB, the start was read), too_large (a dependency file longer than 256 KiB, not returned) no_dependencies (a dependency file that names none itself, not returned) or not_checked (requirements.txt when package.json declares dependencies).
 data_source: GitHub REST API (repository analysis and metrics)
 data_source_type: api
 transparency_tag: ai_generated

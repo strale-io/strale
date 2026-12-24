@@ -352,6 +352,15 @@ describe("bundle catalogue integrity", () => {
     expect(Object.keys(REGISTER_WITHOUT_VAT).sort()).toEqual(without.sort());
   });
 
+  it("the UK bundles say that a UK VAT number cannot be checked, for as long as the UK check refuses", () => {
+    const uk = readFileSync(resolve(import.meta.dirname, "../capabilities/lib/vat-providers/hmrc.ts"), "utf8");
+    expect(uk, "UK VAT validation now answers: UK_VAT_TEXT in kyb-solution-builders.ts is out of date").toContain("not yet enabled");
+    for (const slug of ["kyb-essentials-uk", "kyb-complete-uk"]) {
+      const text = (live.find((s) => s.slug === slug)!.inputSchema as any).properties.vat_number.description;
+      expect(text, slug).toContain("UK VAT numbers cannot be checked at present");
+    }
+  });
+
   it("each excused manifest `required` entry is really not enforced by its executor", () => {
     for (const [slug, entries] of Object.entries(REQUIRED_NOT_ENFORCED)) {
       const src = readFileSync(resolve(import.meta.dirname, `../capabilities/${slug}.ts`), "utf8");

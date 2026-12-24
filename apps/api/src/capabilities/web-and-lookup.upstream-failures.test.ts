@@ -521,6 +521,36 @@ describe("github-repo-analyze negative: what GitHub says is absent keeps its out
       expect(out.files).toEqual({ readme: "read", package_json: "not_found", requirements_txt: "read" });
     });
 
+    it.each(['{"name":"docs"}', '{"dependencies":{},"devDependencies":{}}'])("a package.json that declares nothing (%s) sends the reader to requirements.txt", async (pkg) => {
+      github((u) => (u.endsWith("/package.json") ? () => status(200, pkg) : u.endsWith("/requirements.txt") ? () => status(200, "flask==3.0.0") : undefined));
+      const out = await withFiles();
+      expect(out).toMatchObject({ package_json: null, requirements_txt: "flask==3.0.0" });
+      expect(out.files).toEqual({ readme: "read", package_json: "no_dependencies", requirements_txt: "read" });
+    });
+
+    it.each([
+      ["development dependencies alone", '{"devDependencies":{"vitest":"4.0.0"}}'],
+      ["text that is not JSON", "{"],
+    ])("a package.json with %s is returned as it is", async (_l, pkg) => {
+      github(file("/package.json", () => status(200, pkg)));
+      const out = await withFiles();
+      expect(out.package_json).toBe(pkg);
+      expect(out.files).toEqual({ readme: "read", package_json: "read", requirements_txt: "not_checked" });
+    });
+
+    it("a requirements.txt of comments and options names nothing to audit", async () => {
+      github(file("/requirements.txt", () => status(200, "# tools\n\n  -r other.txt\n")));
+      const out = await withFiles();
+      expect(out.requirements_txt).toBeNull();
+      expect(out.files).toEqual({ readme: "read", package_json: "not_found", requirements_txt: "no_dependencies" });
+    });
+
+    it("without include_files, an empty package.json costs no extra request", async () => {
+      github(file("/package.json", () => status(200, "{}")));
+      await billed("github-repo-analyze", exec("github-repo-analyze")({ url: "https://github.com/o/r" }));
+      expect(fetchMock.mock.calls.some(([u]) => String(u).includes("requirements.txt"))).toBe(false);
+    });
+
     it("says a missing file is missing, and makes no more requests than without include_files", async () => {
       github(file("/readme", () => status(404)));
       await billed("github-repo-analyze", exec("github-repo-analyze")({ url: "https://github.com/o/r" }));
