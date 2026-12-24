@@ -35,7 +35,7 @@ They are algorithmic or protocol-level checks, such as format validation, DNS lo
 
 Anonymous callers get {{fact:free_limit}} calls per calendar month (UTC) per IP address, counted in a database, so retries and different user agents do not reset it. The allowance is shared by every free tool, not set per tool, and an hourly guard stops bursts. Each anonymous free-tool response carries `X-RateLimit-*` headers and a `usage` block with `calls_this_month`, `monthly_limit` and `resets_at`.
 
-With an API key you get {{fact:free_limit}} free calls per calendar month per account, shared by every free tool. After that each call costs the tool's normal price, and is refused uncharged if your `max_price_cents` is lower. `free_calls` in the answer shows how many are left. Paid tools need a funded wallet, or an x402 payment with no signup on the tools that accept it: see [x402](/docs/x402).
+With an API key you get {{fact:free_limit}} free calls per calendar month per account, shared by every free tool. After that each call costs the tool's normal price, and is refused uncharged if your `max_price_cents` is lower. `free_calls` in the answer shows how many are left. {{fact:free_calls_notice}} Paid tools need a funded wallet, or an x402 payment with no signup on the tools that accept it: see [x402](/docs/x402).
 
 ## Limits
 

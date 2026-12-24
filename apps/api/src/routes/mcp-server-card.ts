@@ -11,6 +11,7 @@ import { web3AssuranceEnabled } from "../web3-assurance/enabled.js";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { capabilities } from "../db/schema.js";
+import { NOTICE_SENTENCE } from "../lib/free-calls-notice-period.js";
 import { computePlatformFacts } from "../lib/platform-facts.js";
 import { scopedMcpServers } from "../lib/scoped-mcp-servers.js";
 
@@ -62,7 +63,7 @@ async function buildCard(): Promise<object> {
     authentication: {
       type: "bearer",
       description:
-        `Strale API key (sk_live_...). strale_search works without authentication, and so does strale_execute on free-tier tools, within ${freeLimit} calls per calendar month (UTC) per IP; the current free list is at ${FACTS_URL}. With an API key the allowance is per account, and each call after it costs the tool's price. Paid tools take an API key from https://strale.io?src=mcp-card&utm_source=mcp-card&utm_medium=listing&utm_campaign=distribution-d0-d1, or an x402 payment per call.`,
+        `Strale API key (sk_live_...). strale_search works without authentication, and so does strale_execute on free-tier tools, within ${freeLimit} calls per calendar month (UTC) per IP; the current free list is at ${FACTS_URL}. With an API key the allowance is per account, and each call after it costs the tool's price. ${NOTICE_SENTENCE} Paid tools take an API key from https://strale.io?src=mcp-card&utm_source=mcp-card&utm_medium=listing&utm_campaign=distribution-d0-d1, or an x402 payment per call.`,
     },
     // The narrow hosted servers (strale-mcp/entry-points), each one job.
     scoped_servers: scopedMcpServers("mcp-card"),
@@ -100,6 +101,7 @@ async function buildCard(): Promise<object> {
         slugs: facts.capability_counts.free_tier_slugs,
         monthly_limit_per_ip: freeLimit,
         monthly_limit_per_account: freeLimit,
+        account_limit_note: NOTICE_SENTENCE,
         facts_url: FACTS_URL,
       },
       trust_model:

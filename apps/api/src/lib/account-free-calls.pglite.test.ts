@@ -110,9 +110,14 @@ it("the notice period: accounts from before go-live, until their start date", ()
   expect(freeCallsNotice(old, at(EARLIER_ACCOUNTS_LIMITED_FROM, -1))).toMatchObject({ limit_starts_at: EARLIER_ACCOUNTS_LIMITED_FROM });
   expect(freeCallsNotice(old, at(EARLIER_ACCOUNTS_LIMITED_FROM))).toBeNull();
   expect(freeCallsNotice({ createdAt: at(LIMIT_LIVE_AT) }, at(LIMIT_LIVE_AT))).toBeNull();
-  expect(NOTICE_SENTENCE).toBe("For accounts created before 27 December 2026, the limit starts on 1 February 2027; until then their calls to free tools are not counted or charged.");
-  // The quickstart is prose, so it carries a copy.
-  expect(readFileSync(new URL("../../../../docs/api-quickstart.md", import.meta.url), "utf8")).toContain(NOTICE_SENTENCE);
+  // The texts give only the day, so both dates are midnight UTC.
+  for (const iso of [LIMIT_LIVE_AT, EARLIER_ACCOUNTS_LIMITED_FROM]) expect(iso).toMatch(/^\d{4}-\d\d-\d\dT00:00:00\.000Z$/);
+  expect(NOTICE_SENTENCE).toBe("For accounts created before 29 December 2026 (UTC), the limit starts on 1 February 2027 (UTC); until then their calls to free tools are not counted or charged.");
+});
+
+it.each(["docs/api-quickstart.md", "docs/claude-connector.md", "README.md"])("%s carries the notice sentence", (file) => {
+  const text = readFileSync(new URL(`../../../../${file}`, import.meta.url), "utf8");
+  expect(text.replace(/\s+/g, " ")).toContain(NOTICE_SENTENCE);
 });
 
 describe("what a caller is told", () => {

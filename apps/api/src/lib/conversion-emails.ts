@@ -7,7 +7,6 @@
  */
 
 import { Resend } from "resend";
-import { NOTICE_SENTENCE } from "./free-calls-notice-period.js";
 import { log, logError } from "./log.js";
 
 let _resend: Resend | null = null;
@@ -71,8 +70,11 @@ export async function sendLowBalanceEmail(
   balanceCents: number,
   usage: UsageSummary,
   daysLeft: number | null = null,
+  /** `note` of freeCallsNotice(): the account's limit on free calls has not started. */
+  notice?: string,
 ): Promise<void> {
   if (isInternal(email)) return;
+  const free = notice ? `are free. ${notice}` : "are free within your account's monthly free calls, then cost their normal price.";
 
   const resend = getResend();
   if (!resend) {
@@ -91,7 +93,7 @@ Your agent has ${balanceStr} remaining on Strale.${pace}
 
 ${formatUsageSummary(usage)}
 
-Free-tier capabilities (url-to-markdown, email-validate, etc.) are free within your account's monthly free calls, then cost their normal price. ${NOTICE_SENTENCE} Paid capabilities need a top-up.
+Free-tier capabilities (url-to-markdown, email-validate, etc.) ${free} Paid capabilities need a top-up.
 
 Add credits at https://strale.io/topup
 
@@ -103,7 +105,7 @@ Founder, Strale`;
     `<p>Hey,</p>`,
     `<p>Your agent has <strong>${balanceStr}</strong> remaining on Strale.${pace}</p>`,
     formatUsageSummaryHtml(usage),
-    `<p>Free-tier capabilities are free within your account's monthly free calls, then cost their normal price. ${NOTICE_SENTENCE} Paid capabilities need a top-up.</p>`,
+    `<p>Free-tier capabilities ${free} Paid capabilities need a top-up.</p>`,
     topUpButtons(""),
     '<p>— Petter<br>Founder, Strale</p>',
     "</div>",
@@ -129,8 +131,11 @@ Founder, Strale`;
 export async function sendZeroBalanceEmail(
   email: string,
   usage: UsageSummary,
+  /** As in sendLowBalanceEmail. */
+  notice?: string,
 ): Promise<void> {
   if (isInternal(email)) return;
+  const free = notice ? `still work. ${notice}` : "still work until your account's free calls this month are used up.";
 
   const resend = getResend();
   if (!resend) {
@@ -144,7 +149,7 @@ Your agent can't make paid calls on Strale anymore — the wallet is empty.
 
 ${formatUsageSummary(usage)}
 
-Free-tier capabilities (url-to-markdown, email-validate, dns-lookup, iban-validate, json-repair) still work until your account's free calls this month are used up. ${NOTICE_SENTENCE}
+Free-tier capabilities (url-to-markdown, email-validate, dns-lookup, iban-validate, json-repair) ${free}
 
 Add credits at https://strale.io/topup — takes 30 seconds.
 
@@ -156,7 +161,7 @@ Founder, Strale`;
     `<p>Hey,</p>`,
     `<p>Your agent can't make paid calls on Strale anymore — the wallet is empty.</p>`,
     formatUsageSummaryHtml(usage),
-    `<p>Free-tier capabilities still work until your account's free calls this month are used up. ${NOTICE_SENTENCE} Paid capabilities need a top-up.</p>`,
+    `<p>Free-tier capabilities ${free} Paid capabilities need a top-up.</p>`,
     topUpButtons(""),
     '<p>— Petter<br>Founder, Strale</p>',
     "</div>",

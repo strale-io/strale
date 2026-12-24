@@ -16,6 +16,7 @@ import artScreening from "../../assets/illustrations/screening.webp";
 import artBalance from "../../assets/illustrations/pay-balance.webp";
 import artDeveloper from "../../assets/illustrations/developer-jobs.webp";
 import { getSiteData, tools as allTools } from "../../lib/site-data.ts";
+import { FREE_CALLS_NOTICE } from "../../lib/code-facts.ts";
 import { formatEur, formatUsd, json, plural } from "../../lib/format.ts";
 import { toolSnippets, solutionSnippets, type Snippet } from "../../lib/snippets.ts";
 import { USE_CASES, resolveUseCases, type Illustration, type ResolvedStep } from "../../content/use-cases.ts";
@@ -172,7 +173,7 @@ const calls = u.steps.map(call);
               {u.totalCents !== null ? <span class="t-stat">{u.totalCents === 0 ? "Free" : formatEur(u.totalCents)}</span> : <span class="muted">Shown on the live site, once the bundled check’s price is read</span>}
             </div>
             <p class="small muted">
-              {hasFree && "Free tools cost nothing within your account’s monthly free calls, then their normal price. "}
+              {hasFree && `Free tools cost nothing within your account’s monthly free calls, then their normal price. ${FREE_CALLS_NOTICE} `}
               Each tool is charged only when its call succeeds.
               {hasBundle && " A bundled check is charged once at its own price when its steps return results, and refunded when every step fails or the check stops early."}
             </p>

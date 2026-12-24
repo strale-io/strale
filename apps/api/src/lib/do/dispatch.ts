@@ -3,7 +3,7 @@ import { type Context } from "hono";
 import { getDb } from "../../db/index.js";
 import { LOW_BALANCE_CEILING_CENTS, daysLeftAtRecentRate, shouldSendLowBalance } from "../low-balance.js";
 import { transactions, users, wallets } from "../../db/schema.js";
-import { freeCalls, type FreeCallsNotice, reclaimInterruptedFreeCalls, reserveAccountFreeCall, returnAccountFreeCalls } from "../account-free-calls.js";
+import { freeCalls, freeCallsNotice, type FreeCallsNotice, reclaimInterruptedFreeCalls, reserveAccountFreeCall, returnAccountFreeCalls } from "../account-free-calls.js";
 import { keyCapError } from "../api-keys.js";
 import { getShareableUrl } from "../audit-token.js";
 import { noteUnknownCost, setCostDeadline } from "../call-cost.js";
@@ -880,7 +880,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
 type ExecuteSyncOptions = {
   c: Context<AppEnv>;
   db: ReturnType<typeof getDb>;
-  user: { id: string; maxSpendPerHourCents?: number | null; email?: string | null };
+  user: { id: string; createdAt: Date; maxSpendPerHourCents?: number | null; email?: string | null };
   capability: CapabilityInfo;
   executor: (input: Record<string, unknown>) => Promise<any>;
   executionInput: Record<string, unknown>;
@@ -1298,7 +1298,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
       async () => {
         const { sendZeroBalanceEmail } = await import("../conversion-emails.js");
         const usage = await buildUsageSummaryForUser(db, user.id);
-        return sendZeroBalanceEmail(userEmail, usage);
+        return sendZeroBalanceEmail(userEmail, usage, freeCallsNotice(user)?.note);
       },
       { label: "conversion-email-zero-balance", context: { userId: user.id } },
     );
@@ -1311,7 +1311,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
         if (!decision.send) return;
         const { sendLowBalanceEmail } = await import("../conversion-emails.js");
         const usage = await buildUsageSummaryForUser(db, user.id);
-        return sendLowBalanceEmail(userEmail, result.balanceAfter, usage, daysLeftAtRecentRate(result.balanceAfter, decision.spentLastWeekCents));
+        return sendLowBalanceEmail(userEmail, result.balanceAfter, usage, daysLeftAtRecentRate(result.balanceAfter, decision.spentLastWeekCents), freeCallsNotice(user)?.note);
       },
       { label: "conversion-email-low-balance", context: { userId: user.id } },
     );
