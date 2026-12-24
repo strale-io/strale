@@ -536,7 +536,7 @@ doRoute.post(
     // exact slug runs that bundle, by the solutions route's own code. Only the
     // slug decides: words in `task` never pick a bundle.
     const unknown = capabilitySlug ? await unknownSlugAnswer(db, capabilitySlug) : null;
-    if (user && capabilitySlug && unknown?.bundle) {
+    if (user && typeof capabilitySlug === "string" && unknown?.bundle) {
       return runBundle(c, capabilitySlug, { dryRun, requireFresh, maxLatencyMs });
     }
 

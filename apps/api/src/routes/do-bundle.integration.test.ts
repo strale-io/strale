@@ -453,8 +453,9 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
     const send = async (skillId: string, key?: string) =>
       (await post("/a2a", { jsonrpc: "2.0", id: 1, method: "message/send", params: { skillId, message: { messageId: "m-1", parts: [{ kind: "data", data: { probe: "a" } }] } } }, { key })).body;
 
-    it("a skill id that is not text never reaches a bundle", async () => {
+    it("a slug that is not text never runs a bundle, here or on /v1/do", async () => {
       await send([bundle] as never);
+      expect((await viaDo({ capability_slug: [bundle] })).status).toBe(400);
       await expectUntouched();
     });
 
