@@ -56,6 +56,8 @@ export function readUkCompanyNumber(value: string): NumberReading {
     // A few digits alone can be a company name ("3663"); six or more are a number.
     return digits.length >= 6 ? { kind: "not_ours", found: text } : { kind: "none" };
   }
+  // "+44 …" is a phone number.
+  if (/^\+[\d\s.\-/()]{6,}$/.test(text)) return { kind: "not_ours", found: text };
   // A UK VAT number: GB or XI and nine digits or more, however it is spaced.
   if (/^(?:GB|XI)[ -]?\d/i.test(text) && /^\D{2}[\d -]+$/.test(text) && text.replace(/\D/g, "").length >= 9) {
     return { kind: "not_ours", found: text };

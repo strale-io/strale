@@ -106,6 +106,8 @@ export function readRegisterNumber(value: string, spec: RegisterNumberSpec): Num
   const unlabelled = labels.length
     ? text.replace(new RegExp(`^(?:${labels.join("|")})[\\s.:#-]*(?=\\d)`, "i"), "")
     : text;
+  // "+47 …" is a phone number.
+  if (/^\+[\d\s.\-/()]{6,}$/.test(text)) return { kind: "not_ours", found: text };
   if (/^\d+(?:[\s.\-/]+\d+)*$/.test(unlabelled)) {
     const digits = unlabelled.replace(/\D/g, "");
     const shape = unlabelled.split(/\D+/).map((r) => r.length).join("-");
