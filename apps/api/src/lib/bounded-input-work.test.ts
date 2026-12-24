@@ -76,7 +76,7 @@ describe("refuses input it cannot finish", () => {
     ["very deep nesting in a header", "http-to-curl", { url: "https://example.com", headers: { a: nested(4_000) } }, "headers"],
     ["many conflicting licences", "license-compatibility-check", { licenses: Array(2_000).fill(["GPL-2.0-only", "GPL-3.0-only"]).flat() }, "licenses"],
   ])("%s", { timeout: 15_000 }, async (_name, slug, input, field) => {
-    await expect(run(slug, input)).rejects.toMatchObject({
+    await expect(run(slug, input).then(() => "answered")).rejects.toMatchObject({
       isCapabilityRefusal: true,
       message: expect.stringMatching(/^'\w+' .{0,40}must be /),
       details: { field, fix: expect.stringMatching(new RegExp(`^Send '${field}' .*\\.$`)) },
@@ -93,13 +93,13 @@ describe("answers long input", () => {
     expect(await run(slug, input)).toMatchObject(expected);
   });
 
-  it.each([["spaces", " "], ["line breaks", "\n"]])("reads output with a fence that never closes, before many %s", { timeout: 15_000 }, async (_name, character) => {
+  it.each([["spaces", " "], ["line breaks", "\n"]])("reads output with a fence that never closes, before many %s", { timeout: 3_000 }, async (_name, character) => {
     const output = await run("llm-output-validate", { llm_output: `\`\`\`${character.repeat(LONG)}{"a": 1} x` });
     expect(output).toMatchObject({ valid: true, parsed_output: { a: 1 } });
     expect(await run("llm-output-validate", { llm_output: `\`\`\`${character.repeat(LONG)}x` })).toMatchObject({ valid: false, parsed_output: null });
   });
 
-  it("reads many children under a very long element name", { timeout: 15_000 }, async () => {
+  it("reads many children under a very long element name", { timeout: 3_000 }, async () => {
     const name = "n".repeat(8_000);
     expect(await run("xml-to-json", { xml_string: `<${name}>${"<b/>".repeat(LONG)}</${name}>` })).toMatchObject({ element_count: LONG + 1 });
   });
@@ -120,7 +120,7 @@ describe("answers long input", () => {
 
   it("prints repaired output without indentation when the spaces would be most of it", async () => {
     const text = `${"[".repeat(400)}${"1,".repeat(LONG)}1${"]".repeat(400)}`;
-    expect((await run("llm-output-validate", { llm_output: `Here: ${text}` })).auto_fixed_output).toBe(text);
+    expect((await run("llm-output-validate", { llm_output: `Here: ${text}` })).auto_fixed_output === text).toBe(true);
     expect((await run("llm-output-validate", { llm_output: 'Here: {"a": 1}' })).auto_fixed_output).toBe('{\n  "a": 1\n}');
   });
 
@@ -191,6 +191,9 @@ describe("ordinary input is answered as before", () => {
         { original_index: 0, duplicate_index: 2, score: 0.95, fields: { n: { original: "Acme AB", duplicate: "AB Acme", score: 0.95 } } },
       ],
     }],
+    ["skill-gap-analyze", { required_skills: ["React", "Go"], candidate_skills: ["ReactJS", "React"] }, { matched: [{ required: "React", found: "ReactJS", exact: false }], missing: ["Go"], extra: [] }],
+    ["csv-to-json", { csv_string: "a,b\n1,x" }, { data: [{ a: 1, b: "x" }], row_count: 1 }],
+    ["flatten-json", { data: { a: { b: [1] } } }, { flattened: { "a.b.0": 1 } }],
   ])("%s", async (slug, input, expected) => {
     expect(await run(slug, input)).toMatchObject(expected);
   });
