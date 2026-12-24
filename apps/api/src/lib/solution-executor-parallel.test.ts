@@ -29,6 +29,7 @@ vi.mock("../capabilities/guarded-executor.js", async (importOriginal) => ({
     do await new Promise((resolve) => setImmediate(resolve)); while (!siblings.every((s) => state.finished.includes(s)));
   },
 }));
+import { aggregateSolutionOutcome, outcomeFromOutput } from "./execution-outcome.js";
 import { executeSolution } from "./solution-executor.js";
 
 const run = (steps: Step[], slow: string, inputs: Record<string, unknown> = {}) => {
@@ -63,6 +64,29 @@ describe.each([["last", true], ["at once", false]])("a step whose own check answ
     expect(state.calls["summary"]).toEqual({ check_results: { first: { found: true } } });
     // A later group reads all of them.
     expect(state.calls["last"]).toEqual({ check_results: { first: { found: true }, analysis: { license: "MIT" }, summary: { risk: "low" } }, license: "MIT" });
+  });
+
+  it("is charged for the caller's own value, whatever a sibling answered", async () => {
+    // The sibling returns general information, on which an answer is not charged.
+    state.answers = { rules: { company_name: "Authority" }, screen: { hit: false } };
+    const result = (await run([
+      { capabilitySlug: "rules", parallelGroup: 1, inputMap: { country_code: "$input.country_code" } },
+      { capabilitySlug: "screen", parallelGroup: 1, inputMap: { name: "$steps[0].company_name" } },
+      { capabilitySlug: "other", parallelGroup: null, inputMap: { email: "$input.email" } },
+    ], late ? "screen" : "", { country_code: "SE", company_name: "Example" }))!;
+    expect(state.calls["screen"]).toEqual({ name: "Example" });
+    expect(result.basis["screen"]).toBe("subject");
+    const outcomes = Object.entries(result.steps).map(([slug, output]) => outcomeFromOutput(slug, output, undefined, result.basis[slug]));
+    expect(aggregateSolutionOutcome(outcomes).billable).toBe(true);
+  });
+
+  it("gives the next group all results in step order", async () => {
+    state.answers = { analysis: { license: "MIT" }, second: { found: true }, summary: { risk: "low" } };
+    await run([
+      analysis, { capabilitySlug: "second", parallelGroup: 1, inputMap: { repo: "$input.repo" } },
+      { capabilitySlug: "summary", parallelGroup: null, inputMap: { check_results: "$all_results" } },
+    ], late ? "analysis" : "");
+    expect(JSON.stringify(state.calls["summary"])).toBe('{"check_results":{"analysis":{"license":"MIT"},"second":{"found":true}}}');
   });
 
   it("does not summarise when only a sibling returned something", async () => {

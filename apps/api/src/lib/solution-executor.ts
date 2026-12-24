@@ -639,7 +639,10 @@ export async function executeSolution(
     // its inputs, so reading the live results let chance decide whether a
     // sibling's answer was there yet.
     const earlierSteps = [...completedSteps];
-    const earlierResults = { ...stepResults };
+    // In step order, not in the order in which the steps finished.
+    const earlierResults = Object.fromEntries(steps
+      .filter((step) => step.capabilitySlug in stepResults)
+      .map((step) => [step.capabilitySlug, stepResults[step.capabilitySlug]]));
 
     const executions = groupSteps.map(async (step) => {
       // WP8: is this capability fit to run at all? Checked BEFORE the executor
