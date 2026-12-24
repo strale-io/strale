@@ -21,14 +21,15 @@ vi.mock("node:dns/promises", () => {
   return { default: all, ...all };
 });
 const safeFetchMock = vi.hoisted(() => vi.fn());
+vi.mock("../lib/url-validator.js", async (original) => ({ ...(await original<object>()), validateUrl: vi.fn(async () => {}) }));
 vi.mock("../lib/safe-fetch.js", () => ({ safeFetch: safeFetchMock, discardBody: vi.fn(async () => {}) }));
 
 import { getDirectExecutor } from "./index.js";
 import "./email-auth-check.js";
-import { POLICY_FILE_MS, parseMtaStsPolicy } from "./lib/mail-domain-records.js";
+import { withCallCost, setCostDeadline } from "../lib/call-cost.js";
+import { FACT_MS, parseMtaStsPolicy } from "./lib/mail-domain-records.js";
 import { SiteAccessRefusedError, siteAccessRefusal } from "../lib/site-access.js";
-import { assertTargetAllowed } from "../lib/tos-blocklist.js";
-import { UrlValidationError } from "../lib/url-validator.js";
+import { validateUrl, UrlValidationError } from "../lib/url-validator.js";
 
 type Fact = Record<string, unknown> & { status: string; reason: string | null };
 type Output = Record<string, unknown> & { bimi: Fact; mta_sts: Fact; tls_rpt: Fact };
@@ -62,6 +63,7 @@ beforeEach(() => {
   dns.resolveTxt.mockReset();
   dns.cancelled = 0;
   publish({});
+  vi.mocked(validateUrl).mockReset().mockResolvedValue(undefined);
   safeFetchMock.mockReset().mockRejectedValue(new Error("no fetch expected"));
 });
 afterEach(() => { vi.useRealTimers(); });
@@ -94,7 +96,7 @@ describe("known answers", () => {
       status: "present", record: "v=TLSRPTv1;rua=mailto:sts-reports@google.com", report_to: ["mailto:sts-reports@google.com"], reason: null,
     });
     expect(out.bimi).toMatchObject({ status: "declined", logo_url: null, certificate_url: null });
-    expect(out.bimi.reason).toMatch(/default selector only/);
+    expect(out.bimi.reason).toMatch(/default selector only: with lps=, some sender/);
   });
 
   it("[success] a domain with a logo and a certificate", async () => {
@@ -170,13 +172,11 @@ describe("[upstream-failure] no answer is never 'not published'", () => {
     ["a reset connection", async () => { throw new TypeError("fetch failed", { cause: failure("ECONNRESET") }); }, /ECONNRESET/],
     ["a bad certificate", async () => { throw new TypeError("fetch failed", { cause: failure("CERT_HAS_EXPIRED") }); }, /CERT_HAS_EXPIRED/],
     ["our resolver failing", async () => { throw failure("EAI_AGAIN"); }, /EAI_AGAIN/],
-    ["no connection for robots.txt", async () => { throw refused({ kind: "robots_unavailable", status: 0 }); }, /valid https connection/],
-    ["a broken robots.txt", async () => { throw refused({ kind: "robots_unavailable", status: 502 }); }, /HTTP 502 for its robots\.txt/],
+    ["no connection for robots.txt", async () => { throw refused({ kind: "robots_unavailable", status: 0 }); }, /robots\.txt could not be read \(no answer, or a certificate/],
+    ["a broken robots.txt", async () => { throw refused({ kind: "robots_unavailable", status: 502 }); }, /robots\.txt gave HTTP 502/],
     ["a robots.txt that says no", async () => { throw refused({ kind: "robots_disallow" }); }, /robots\.txt does not allow/],
     ["a challenge page", async () => { throw refused({ kind: "challenge" }); }, /anti-bot/],
-    ["a private address", async () => { throw new UrlValidationError("restricted"); }, /public address/],
     ["a private address at connection time", async () => { throw new TypeError("fetch failed", { cause: failure("ESSRFBLOCKED") }); }, /public address/],
-    ["a site Strale does not read", async () => { assertTargetAllowed("https://mta-sts.linkedin.com/x"); throw new Error("not refused"); }, /does not read pages from this site/],
     ["a file over 64 KB", async () => file(POLICY + "x: y\n".repeat(20_000)), /64 KB/],
   ])("MTA-STS policy file, %s", async (_name, answer, reason) => {
     publish(STS);
@@ -186,14 +186,118 @@ describe("[upstream-failure] no answer is never 'not published'", () => {
     expect(mta_sts.reason).toMatch(reason);
   });
 
+  it("a policy host with a private address is not asked", async () => {
+    publish(STS);
+    vi.mocked(validateUrl).mockRejectedValue(new UrlValidationError("restricted"));
+    expect((await check("example.com")).mta_sts).toMatchObject({ status: "could_not_check", reason: expect.stringMatching(/public address/) });
+    expect(safeFetchMock).not.toHaveBeenCalled();
+  });
+
+  it("a policy host on a site Strale does not read is not asked", async () => {
+    publish({ "_mta-sts.linkedin.com": ["v=STSv1; id=1"] });
+    expect((await check("linkedin.com")).mta_sts).toMatchObject({ status: "could_not_check", reason: expect.stringMatching(/does not read pages from this site/) });
+    expect(safeFetchMock).not.toHaveBeenCalled();
+  });
+
   it("a policy host that never answers is given up on, and the request aborted", async () => {
     vi.useFakeTimers();
     publish(STS);
     safeFetchMock.mockImplementation(() => new Promise(() => {}));
     const pending = check("example.com");
-    await vi.advanceTimersByTimeAsync(POLICY_FILE_MS + 1);
-    expect((await pending).mta_sts).toMatchObject({ status: "could_not_check", reason: expect.stringContaining("within 8 seconds") });
+    await vi.advanceTimersByTimeAsync(FACT_MS + 1);
+    expect((await pending).mta_sts).toMatchObject({ status: "could_not_check", reason: expect.stringContaining("within the 8.0 seconds") });
     expect((safeFetchMock.mock.calls[0]![1] as { signal: AbortSignal }).signal.aborted).toBe(true);
+  });
+});
+
+describe("the call's own time limit", () => {
+  const silent = () => new Promise<string[][]>((_, reject) => {
+    const poll = setInterval(() => { if (dns.cancelled > 0) { clearInterval(poll); reject(failure("ECANCELLED")); } }, 50);
+  });
+  /** Runs one call under `seconds`, and gives how long it took on the fake clock. */
+  async function timed(domain: string, seconds: number): Promise<{ out: Output; ms: number }> {
+    vi.useFakeTimers();
+    const start = Date.now();
+    let done: { out: Output; ms: number } | undefined;
+    void withCallCost(async () => {
+      setCostDeadline(seconds * 1000);
+      const out = await check(domain);
+      done = { out, ms: Date.now() - start };
+    });
+    for (let i = 0; i < 400 && !done; i++) await vi.advanceTimersByTimeAsync(50);
+    return done!;
+  }
+  const answered = {
+    "example.com": ["v=spf1 -all"],
+    "_dmarc.example.com": ["v=DMARC1; p=reject"],
+    "google._domainkey.example.com": ["v=DKIM1; p=abc"],
+  };
+
+  it("with 5 seconds, a policy host that never answers costs neither SPF, DMARC nor DKIM", async () => {
+    publish({ ...answered, ...STS });
+    safeFetchMock.mockImplementation(() => new Promise(() => {}));
+    const { out, ms } = await timed("example.com", 5);
+    expect(ms).toBeLessThanOrEqual(4_600);
+    expect(out).toMatchObject({ auth_summary: "enforced", dkim_found: [{ selector: "google", record_present: true }] });
+    expect(out.mta_sts).toMatchObject({ status: "could_not_check", record: "v=STSv1; id=1", policy_url: POLICY_URL, reason: expect.stringContaining("within the 4.5 seconds") });
+  });
+
+  it("with 5 seconds, a silent DNS server costs only the lookups it was asked", async () => {
+    publish(answered);
+    const published = dns.resolveTxt.getMockImplementation()!;
+    dns.resolveTxt.mockImplementation((name: string) => /_bimi|_mta-sts|_tls/.test(name) ? silent() : published(name));
+    const { out, ms } = await timed("example.com", 5);
+    expect(ms).toBeLessThanOrEqual(4_600);
+    expect(out.auth_summary).toBe("enforced");
+    expect([out.bimi.status, out.mta_sts.status, out.tls_rpt.status]).toEqual(["could_not_check", "could_not_check", "could_not_check"]);
+  });
+
+  it("without a limit, a slow lookup and a silent policy host together take no more than 8 seconds", async () => {
+    publish(answered);
+    const published = dns.resolveTxt.getMockImplementation()!;
+    dns.resolveTxt.mockImplementation((name: string) => name.startsWith("_mta-sts.")
+      ? new Promise((resolve) => setTimeout(() => resolve([["v=STSv1; id=1"]]), 6_000)) : published(name));
+    safeFetchMock.mockImplementation(() => new Promise(() => {}));
+    const { out, ms } = await timed("example.com", 60);
+    expect(ms).toBeLessThanOrEqual(FACT_MS + 50);
+    expect(out.mta_sts.reason).toContain("within the 2.0 seconds");
+  });
+
+  it("DKIM is asked at once, not after the policy file", async () => {
+    vi.useFakeTimers();
+    publish({ ...answered, ...STS });
+    safeFetchMock.mockImplementation(() => new Promise(() => {}));
+    const pending = check("example.com");
+    await vi.advanceTimersByTimeAsync(10);
+    expect(dns.resolveTxt.mock.calls.flat()).toContain("google._domainkey.example.com");
+    await vi.advanceTimersByTimeAsync(FACT_MS);
+    await pending;
+  });
+});
+
+describe("where the answer says it came from", () => {
+  const provenance = async () => (await getDirectExecutor("email-auth-check")!({ domain: "example.com" })).provenance as Record<string, unknown>;
+
+  it("DNS alone, when no policy file was asked for", async () => {
+    const from = await provenance();
+    expect(from).toMatchObject({ source: "dns", acquisition_method: "primary_source", data_access_lane: "preferred" });
+    expect(from).not.toHaveProperty("sources");
+  });
+
+  it.each<[string, () => Promise<Response>]>([
+    ["read", async () => file(POLICY)],
+    ["refused", async () => file("", { status: 403 })],
+  ])("DNS and the policy file, when it was %s", async (_name, answer) => {
+    publish(STS);
+    safeFetchMock.mockImplementation(answer);
+    expect(await provenance()).toMatchObject({
+      acquisition_method: "customer_directed_fetch",
+      data_access_lane: "allowed_with_checks",
+      sources: [
+        { source: "dns", acquisition_method: "primary_source", data_access_lane: "preferred" },
+        { source: POLICY_URL, acquisition_method: "customer_directed_fetch", data_access_lane: "allowed_with_checks" },
+      ],
+    });
   });
 });
 
@@ -211,9 +315,9 @@ describe("MTA-STS policy file", () => {
   it.each<[string, () => Promise<Response>, RegExp]>([
     ["missing", async () => file("", { status: 404 }), /HTTP 404/],
     ["a redirect", async () => file("", { status: 301, headers: { location: "https://example.net/" } }), /redirects \(HTTP 301\)/],
-    ["a web page", async () => file("<html></html>", { type: "text/html" }), /not served as text\/plain/],
+    ["a web page", async () => file("<html></html>", { type: "text/html" }), /not served as text\/plain, and mail servers are advised/],
     ["served without a type", async () => file(POLICY, { type: null }), /not served as text\/plain/],
-    ["on a host that does not exist", async () => { throw failure("ENOTFOUND"); }, /does not exist in DNS/],
+    ["on a host that does not exist", async () => { throw Object.assign(failure("ENOTFOUND"), { hostname: "mta-sts.example.com" }); }, /policy host has no address in DNS/],
   ])("%s is invalid, and says why", async (_name, answer, reason) => {
     publish(STS);
     safeFetchMock.mockImplementation(answer);
@@ -245,21 +349,64 @@ describe("records a mail server would ignore are invalid, not present and not ab
   it.each<[keyof Pick<Output, "bimi" | "mta_sts" | "tls_rpt">, string, string[], RegExp]>([
     ["mta_sts", "_mta-sts", ["v=STSv1; id=1", "v=STSv1; id=2"], /2 MTA-STS records/],
     ["mta_sts", "_mta-sts", ["v=STSv1"], /does not begin with "v=STSv1;"/],
-    ["mta_sts", "_mta-sts", ["v=STSv1; id=2026-12-24"], /no id=/],
+    ["mta_sts", "_mta-sts", ["v=STSv1; id=2026-12-24"], /id= tag is not 1 to 32 letters and digits/],
+    ["mta_sts", "_mta-sts", ["v=STSv1; note=x"], /no id= tag/],
+    ["mta_sts", "_mta-sts", ["v=STSv1; id=1; stray"], /not a name=value pair: "stray"/],
+    ["mta_sts", "_mta-sts", ["v=STSv1; id = 1"], /space beside the "=" of id/],
+    ["mta_sts", "_mta-sts", ["v=STSv1; id= 1"], /space beside the "=" of id/],
+    ["mta_sts", "_mta-sts", ["v=STSv1; id=1; note=two words"], /note field is not written/],
+    ["tls_rpt", "_smtp._tls", ["v=TLSRPTv1; rua = mailto:a@example.com"], /space beside the "=" of rua/],
+    ["tls_rpt", "_smtp._tls", ["v=TLSRPTv1; rua=mailto:a@example.com; stray"], /not a name=value pair/],
     ["tls_rpt", "_smtp._tls", ["v=TLSRPTv1; rua=mailto:a@example.com", "v=TLSRPTv1; rua=mailto:b@example.com"], /2 TLS-RPT records/],
     ["tls_rpt", "_smtp._tls", ["v=TLSRPTv1;"], /no rua=/],
     ["tls_rpt", "_smtp._tls", ["v=TLSRPTv1; rua=ftp://example.com/"], /no rua=/],
     ["bimi", "default._bimi", ["v=BIMI1; l=https://example.com/a.svg", "v=BIMI1; l=https://example.com/b.svg"], /2 BIMI records/],
     ["bimi", "default._bimi", ["v=bimi1; l=https://example.com/a.svg"], /does not begin with "v=BIMI1;"/],
     ["bimi", "default._bimi", ["v=BIMI1; a=https://example.com/a.pem"], /no l= tag/],
-    ["bimi", "default._bimi", ["v=BIMI1; l=http://example.com/a.svg"], /not an https address/],
-    ["bimi", "default._bimi", ["v=BIMI1; l=https://example.com/a.svg; a=http://example.com/a.pem"], /a= tag is not an https/],
+    ["bimi", "default._bimi", ["v=BIMI1; l=https://example.com/a.svg; stray"], /not a name=value pair/],
+    ["bimi", "default._bimi", ["v=BIMI1; l=https://example.com/a.svg; l=https://example.com/b.svg"], /l= more than once/],
+    ["bimi", "default._bimi", ["v=BIMI1; l=http://example.com/a.svg"], /l= tag is not one complete https address/],
+    ["bimi", "default._bimi", ["v=BIMI1; l=https:a.svg"], /not one complete https address/],
+    ["bimi", "default._bimi", ["v=BIMI1; l=https://logo/a.svg"], /not one complete https address/],
+    ["bimi", "default._bimi", ["v=BIMI1; l=https://example.com/a.svg,https://example.com/b.svg"], /not one complete https address/],
+    ["bimi", "default._bimi", ["v=BIMI1; l=https://example.com/a.PNG?v=2"], /not an SVG file/],
+    ["bimi", "default._bimi", ["v=BIMI1; l=https://example.com/a.svg; a=http://example.com/a.pem"], /a= tag is not one complete https/],
   ])("%s at %s: %j", async (fact, name, records, reason) => {
     publish({ [`${name}.example.com`]: records });
     const out = await check("example.com");
     expect(out[fact]).toMatchObject({ status: "invalid", record: records[0] });
     expect(out[fact].reason).toMatch(reason);
     expect(safeFetchMock).not.toHaveBeenCalled();
+  });
+
+  it("BIMI allows spaces around the equals sign, and svgz", async () => {
+    publish({ "default._bimi.example.com": ["v = BIMI1 ; l = https://example.com/a.svgz ; a = "] });
+    expect((await check("example.com")).bimi).toMatchObject({ status: "present", logo_url: "https://example.com/a.svgz", certificate_url: null, reason: null });
+  });
+
+  it("a logo address without an image suffix is reported, with what it leaves open", async () => {
+    publish({ "default._bimi.example.com": ["v=BIMI1; l=https://example.com/logo?id=7"] });
+    expect((await check("example.com")).bimi).toMatchObject({ status: "present", reason: expect.stringMatching(/does not end in \.svg/) });
+  });
+
+  it("white space around the separators, and a semicolon at the end, are fine everywhere", async () => {
+    publish({ "_mta-sts.example.com": ["v=STSv1; id=1 ; "], "_smtp._tls.example.com": ["v=TLSRPTv1; rua=mailto:a@example.com , mailto:b@example.com ;"] });
+    safeFetchMock.mockResolvedValue(file(POLICY));
+    const out = await check("example.com");
+    expect([out.mta_sts.status, out.tls_rpt.status]).toEqual(["present", "present"]);
+    expect(out.tls_rpt.report_to).toHaveLength(2);
+  });
+
+  it.each<[string, RegExp | null]>([
+    ["v=BIMI1; l=; a=;", null],
+    ["v=BIMI1; l=; lps=;", /each sender address may have a record of its own/],
+    ["v=BIMI1; l=; lps=news-;", /some sender addresses may have records of their own/],
+  ])("declined: %s", async (record, reason) => {
+    publish({ "default._bimi.example.com": [record] });
+    const { bimi } = await check("example.com");
+    expect(bimi.status).toBe("declined");
+    if (reason) expect(bimi.reason).toMatch(reason);
+    else expect(bimi.reason).toBeNull();
   });
 
   it("an unrelated record beside the right one does no harm", async () => {
@@ -280,6 +427,29 @@ describe("subdomains", () => {
     const out = await check("news.mail.example.co.uk");
     expect(out.bimi).toMatchObject({ status: "present", inherited_from: "example.co.uk" });
     expect([out.mta_sts.status, out.tls_rpt.status]).toEqual(["not_published", "not_published"]);
+  });
+
+  it("discard a near-miss of their own and use the parent's, saying so", async () => {
+    publish({ ...parent, "default._bimi.mail.example.co.uk": ["v=bimi1; l=https://example.co.uk/other.svg"] });
+    expect((await check("mail.example.co.uk")).bimi).toMatchObject({
+      status: "present", logo_url: "https://example.co.uk/logo.svg", inherited_from: "example.co.uk",
+      reason: expect.stringMatching(/mail\.example\.co\.uk has a record of its own that mail servers ignore/),
+    });
+  });
+
+  it("with only a near-miss of their own are invalid", async () => {
+    publish({ "default._bimi.mail.example.com": ["v=bimi1; l=https://example.com/a.svg"] });
+    expect((await check("mail.example.com")).bimi).toMatchObject({ status: "invalid", record: "v=bimi1; l=https://example.com/a.svg", inherited_from: null });
+  });
+
+  it("with a near-miss of their own and a failed lookup of the parent are not judged", async () => {
+    publish({ "default._bimi.mail.example.com": ["v=bimi1; l="], "default._bimi.example.com": "ESERVFAIL" });
+    expect((await check("mail.example.com")).bimi.status).toBe("could_not_check");
+  });
+
+  it("with two records of their own do not fall back to the parent", async () => {
+    publish({ ...parent, "default._bimi.mail.example.co.uk": ["v=BIMI1; l=", "v=BIMI1; l="] });
+    expect((await check("mail.example.co.uk")).bimi).toMatchObject({ status: "invalid", inherited_from: null });
   });
 
   it("can decline on their own", async () => {

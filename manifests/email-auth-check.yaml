@@ -77,8 +77,8 @@ output_schema:
       certificate_url: null
       inherited_from: null
       reason: >-
-        Declined for the default selector only: lps= sends some sender addresses to other selectors, which are not
-        checked.
+        Declined for the default selector only: with lps=, some sender addresses may have records of their own, which are
+        not checked.
     mta_sts:
       status: present
       record: v=STSv1; id=20210803T010101;
@@ -169,7 +169,7 @@ output_schema:
             - not_published
             - invalid
             - could_not_check
-          description: declined means the domain publishes a record that says it shows no logo; could_not_check means the lookup got no answer
+          description: declined means the domain publishes a record that says it shows no logo; invalid means something is published that breaks the standard, so mail servers must not use it or are advised not to; reason says what. could_not_check means the lookup got no answer
         record:
           type:
             - string
@@ -194,7 +194,7 @@ output_schema:
           type:
             - string
             - "null"
-          description: Why the status is invalid or could_not_check, or what a declined record leaves open
+          description: Why the status is invalid or could_not_check, or what a present or declined record leaves open
     mta_sts:
       type: object
       description: >-
@@ -207,7 +207,7 @@ output_schema:
             - not_published
             - invalid
             - could_not_check
-          description: present means the DNS record and a valid policy file were both read; could_not_check means the lookup or the file got no answer
+          description: present means the DNS record and a valid policy file were both read; invalid means something is published that breaks the standard, so mail servers must not use it or are advised not to; reason says what. could_not_check means the lookup or the file got no answer
         record:
           type:
             - string
@@ -222,7 +222,7 @@ output_schema:
           type:
             - string
             - "null"
-          description: The policy file that was asked for; null when no valid DNS record names one
+          description: The policy file that was asked for; null when none was
         mode:
           type:
             - string
@@ -260,7 +260,7 @@ output_schema:
             - not_published
             - invalid
             - could_not_check
-          description: could_not_check means the lookup got no answer
+          description: invalid means something is published that breaks the standard, so mail servers must not use it or are advised not to; reason says what. could_not_check means the lookup got no answer
         record:
           type:
             - string
@@ -383,7 +383,8 @@ limitations:
     severity: info
   - title: BIMI, MTA-STS and TLS-RPT can read could_not_check
     text: >-
-      If a DNS lookup or the MTA-STS policy file gets no answer, that fact alone reads could_not_check with a reason,
+      If a DNS lookup or the MTA-STS policy file gets no answer within 8 seconds, or within the call's own time limit
+      when that is shorter, that fact alone reads could_not_check with a reason,
       and the rest of the answer is returned and charged. could_not_check says nothing about what the domain publishes.
       The policy file is not read when the policy host's robots.txt or a block refuses automated reading, or when its
       certificate is not valid.
@@ -399,5 +400,8 @@ limitations:
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
-  lane: preferred
-  acquisition_method: primary_source
+  # The MTA-STS policy file, read from a host of the domain the caller named.
+  # Everything else is DNS, and an answer from DNS alone is labelled primary_source.
+  lane: allowed_with_checks
+  acquisition_method: customer_directed_fetch
+  checks: pending

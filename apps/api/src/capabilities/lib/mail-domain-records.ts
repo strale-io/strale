@@ -8,7 +8,8 @@
  * Each is reported as its own fact with its own status:
  *
  *   not_published    the DNS answered, and there is no such record
- *   invalid          something is published that a mail server must not use
+ *   invalid          something is published that breaks the standard, so mail
+ *                    servers must not use it, or are advised not to
  *   could_not_check  no answer was obtained, so nothing is known
  *
  * could_not_check does not fail the call: SPF, DMARC and DKIM are the tool's
@@ -16,26 +17,42 @@
  */
 import { Resolver } from "node:dns/promises";
 import { getDomain } from "tldts";
+import { remainingCallMs } from "../../lib/call-cost.js";
 import { isCapabilityRefusal } from "../../lib/capability-refusal.js";
 import { MAX_MTA_STS_POLICY_BYTES, readTextWithLimit, ResourceLimitError } from "../../lib/resource-limits.js";
 import { discardBody, safeFetch } from "../../lib/safe-fetch.js";
 import { SiteAccessRefusedError } from "../../lib/site-access.js";
+import { assertTargetAllowed } from "../../lib/tos-blocklist.js";
 import { fetchUnavailable, isDnsNegative, ssrfBlocked, UpstreamUnavailableError } from "../../lib/upstream-result.js";
-import { UrlValidationError } from "../../lib/url-validator.js";
+import { UrlValidationError, validateUrl } from "../../lib/url-validator.js";
 
 /** c-ares would otherwise hold a silent name for 20 seconds and more. */
 const QUERY = { timeout: 2000, tries: 2 };
 const DNS_MS = 6_500;
-/** The policy file, its robots.txt check included. */
-export const POLICY_FILE_MS = 8_000;
+/** The most one fact may take, all its DNS lookups and the policy file together. */
+export const FACT_MS = 8_000;
+/** Kept back from the caller's time limit: SPF, DMARC and DKIM must not be lost to a slow policy host. */
+const RESERVE_MS = 500;
 /** RFC 8461 section 3.2. */
 const MAX_MAX_AGE = 31_557_600;
 
 type Lookup = { records: string[] } | { failed: string };
 
-async function lookUpTxt(name: string): Promise<Lookup> {
+/** When the fact that starts now must be done: FACT_MS from now, or sooner when the call has less time left. */
+function deadline(): number {
+  try {
+    return Date.now() + Math.min(FACT_MS, remainingCallMs(FACT_MS + RESERVE_MS) - RESERVE_MS);
+  } catch {
+    // degraded-ok: no time left, so every lookup below reads could_not_check.
+    return Date.now();
+  }
+}
+
+async function lookUpTxt(name: string, until: number): Promise<Lookup> {
+  const ms = Math.min(DNS_MS, until - Date.now());
+  if (ms <= 0) return { failed: `There was no time left to look up ${name}. Retry later.` };
   const resolver = new Resolver(QUERY);
-  const timer = setTimeout(() => resolver.cancel(), DNS_MS);
+  const timer = setTimeout(() => resolver.cancel(), ms);
   try {
     return { records: (await resolver.resolveTxt(name)).map((chunks) => chunks.join("")) };
   } catch (err) {
@@ -50,17 +67,31 @@ async function lookUpTxt(name: string): Promise<Lookup> {
   }
 }
 
-/** `name=value` pairs of a semicolon-separated record; the first of a repeated name wins. Null when a part has no `=`. */
-function tagsOf(record: string): Map<string, string> | null {
+/**
+ * The `name=value` parts of a semicolon-separated record.
+ *
+ * MTA-STS (RFC 8461 section 3.1) and TLS-RPT (RFC 8460 section 3) allow no
+ * white space around the "=", and the first of a repeated name counts. BIMI
+ * takes DKIM's tag list (RFC 6376 section 3.2): white space is allowed there,
+ * a repeated name is not. An empty part, such as a doubled semicolon, is
+ * skipped in all three.
+ */
+function tagsOf(record: string, syntax: "bimi" | "strict"): { tags: Map<string, string> } | { problem: string } {
   const tags = new Map<string, string>();
-  for (const part of record.split(";")) {
-    if (part.trim() === "") continue;
+  for (const raw of record.split(";")) {
+    const part = raw.trim();
+    if (part === "") continue;
     const at = part.indexOf("=");
-    if (at === -1) return null;
-    const name = part.slice(0, at).trim();
-    if (!tags.has(name)) tags.set(name, part.slice(at + 1).trim());
+    if (at < 1) return { problem: `The record has a part that is not a name=value pair: "${part.slice(0, 60)}".` };
+    const name = part.slice(0, at).trimEnd();
+    const value = part.slice(at + 1).trimStart();
+    if (syntax === "strict" && name.length + 1 + value.length !== part.length) {
+      return { problem: `The record has a space beside the "=" of ${name}, which the standard does not allow.` };
+    }
+    if (!tags.has(name)) tags.set(name, value);
+    else if (syntax === "bimi") return { problem: `The record has the tag ${name}= more than once.` };
   }
-  return tags;
+  return { tags };
 }
 
 /**
@@ -70,20 +101,24 @@ function tagsOf(record: string): Map<string, string> | null {
  */
 function pickRecord(records: string[], label: string, prefix: string, exact: RegExp, like: RegExp):
   | { found: string }
-  | { found: null; record: string | null; reason: string | null } {
+  | { found: null; several: boolean; record: string | null; reason: string | null } {
   const usable = records.filter((r) => exact.test(r));
   if (usable.length === 1) return { found: usable[0]! };
   if (usable.length > 1) {
-    return { found: null, record: usable[0]!, reason: `${usable.length} ${label} records are published; mail servers ignore them all unless there is exactly one.` };
+    return { found: null, several: true, record: usable[0]!, reason: `${usable.length} ${label} records are published; mail servers ignore them all unless there is exactly one.` };
   }
   const near = records.find((r) => like.test(r));
-  if (near === undefined) return { found: null, record: null, reason: null };
-  return { found: null, record: near, reason: `The record does not begin with "${prefix}", so mail servers ignore it.` };
+  if (near === undefined) return { found: null, several: false, record: null, reason: null };
+  return { found: null, several: false, record: near, reason: `The record does not begin with "${prefix}", so mail servers ignore it.` };
 }
 
+/** Written out in full, on a host with a dot. URL parsing alone would accept "https:logo.svg" and two addresses joined by a comma. */
 function isHttpsUrl(value: string): boolean {
-  return URL.canParse(value) && new URL(value).protocol === "https:";
+  return /^https:\/\/[^\s,]+$/i.test(value) && URL.canParse(value) && new URL(value).hostname.includes(".");
 }
+
+/** Section 4.3.2: an l= address with another image suffix is an error. Only SVG and SVGZ are allowed. */
+const OTHER_IMAGE = /\.(?:a?png|jpe?g|jfif|gif|webp|avif|bmp|ico|tiff?|hei[cf]|jxl|eps|pdf)$/i;
 
 // ─── BIMI ───────────────────────────────────────────────────────────────────
 
@@ -98,34 +133,57 @@ export interface BimiFact {
 
 export async function checkBimi(domain: string): Promise<BimiFact> {
   const none = { record: null, logo_url: null, certificate_url: null, inherited_from: null, reason: null };
-  // Discovery step 5: with no record of its own, a subdomain uses its
-  // organizational domain's. Private suffixes count: a site on a shared
-  // hosting domain does not speak for the host.
+  const until = deadline();
+  // Section 7.2: a record that does not start with this version's tag is
+  // discarded, and a subdomain left without one uses its organizational
+  // domain's. Private suffixes count: a site on a shared hosting domain does
+  // not speak for the host.
   const parent = getDomain(domain, { allowPrivateDomains: true });
+  let discarded: { name: string; record: string; reason: string } | null = null;
   for (const name of parent && parent !== domain ? [domain, parent] : [domain]) {
-    const answer = await lookUpTxt(`default._bimi.${name}`);
+    const answer = await lookUpTxt(`default._bimi.${name}`, until);
     if ("failed" in answer) return { ...none, status: "could_not_check", reason: answer.failed };
     const picked = pickRecord(answer.records, "BIMI", "v=BIMI1;", /^v\s*=\s*BIMI1\s*(;|$)/, /^\s*v\s*=\s*BIMI1/i);
-    if (picked.found === null && picked.record === null) continue;
-    const at = { ...none, inherited_from: name === domain ? null : name };
-    if (picked.found === null) return { ...at, status: "invalid", record: picked.record, reason: picked.reason };
-
-    const record = picked.found;
-    const tags = tagsOf(record);
-    const logo = tags?.get("l");
-    const certificate = tags?.get("a") || null;
-    if (logo === undefined) return { ...at, status: "invalid", record, reason: "The record has no l= tag, which must name the logo." };
-    if (certificate !== null && !isHttpsUrl(certificate)) return { ...at, status: "invalid", record, reason: "The a= tag is not an https address." };
-    if (logo === "") {
-      return {
-        ...at, status: "declined", record, certificate_url: certificate,
-        reason: tags!.get("lps") ? "Declined for the default selector only: lps= sends some sender addresses to other selectors, which are not checked." : null,
-      };
+    if (picked.found === null) {
+      if (picked.several) return { ...none, inherited_from: name === domain ? null : name, status: "invalid", record: picked.record, reason: picked.reason };
+      if (picked.record !== null) discarded ??= { name, record: picked.record, reason: picked.reason! };
+      continue;
     }
-    if (!isHttpsUrl(logo)) return { ...at, status: "invalid", record, reason: "The l= tag is not an https address." };
-    return { ...at, status: "present", record, logo_url: logo, certificate_url: certificate };
+    const fact = readBimi(picked.found);
+    if (name === domain) return { ...none, ...fact };
+    const note = discarded && `${domain} has a record of its own that mail servers ignore, because it does not begin with "v=BIMI1;".`;
+    return { ...none, ...fact, inherited_from: name, reason: [fact.reason, note].filter(Boolean).join(" ") || null };
+  }
+  if (discarded) {
+    return { ...none, status: "invalid", record: discarded.record, inherited_from: discarded.name === domain ? null : discarded.name, reason: discarded.reason };
   }
   return { ...none, status: "not_published" };
+}
+
+function readBimi(record: string): Pick<BimiFact, "status" | "record" | "reason"> & Partial<BimiFact> {
+  const invalid = (reason: string) => ({ status: "invalid" as const, record, reason });
+  const parsed = tagsOf(record, "bimi");
+  if ("problem" in parsed) return invalid(parsed.problem);
+  const { tags } = parsed;
+  const logo = tags.get("l");
+  const certificate = tags.get("a") || null;
+  if (logo === undefined) return invalid("The record has no l= tag, which must name the logo.");
+  if (certificate !== null && !isHttpsUrl(certificate)) return invalid("The a= tag is not one complete https address.");
+  if (logo === "") {
+    // Section 4.4: lps= sends sender addresses to selectors of their own, all of them when it is empty.
+    const others = tags.get("lps") === "" ? "each sender address may have a record of its own" : "some sender addresses may have records of their own";
+    return {
+      status: "declined", record, certificate_url: certificate,
+      reason: tags.has("lps") ? `Declined for the default selector only: with lps=, ${others}, which are not checked.` : null,
+    };
+  }
+  if (!isHttpsUrl(logo)) return invalid("The l= tag is not one complete https address.");
+  const { pathname } = new URL(logo);
+  if (OTHER_IMAGE.test(pathname)) return invalid("The logo is not an SVG file (.svg or .svgz), the only format BIMI allows.");
+  return {
+    status: "present", record, logo_url: logo, certificate_url: certificate,
+    reason: /\.svgz?$/i.test(pathname) ? null : "The logo's address does not end in .svg or .svgz. BIMI allows only SVG, and the file was not opened.",
+  };
 }
 
 // ─── TLS-RPT ────────────────────────────────────────────────────────────────
@@ -139,13 +197,15 @@ export interface TlsRptFact {
 
 export async function checkTlsRpt(domain: string): Promise<TlsRptFact> {
   const none = { record: null, report_to: [], reason: null };
-  const answer = await lookUpTxt(`_smtp._tls.${domain}`);
+  const answer = await lookUpTxt(`_smtp._tls.${domain}`, deadline());
   if ("failed" in answer) return { ...none, status: "could_not_check", reason: answer.failed };
   const picked = pickRecord(answer.records, "TLS-RPT", "v=TLSRPTv1;", /^v=TLSRPTv1;/, /^\s*v\s*=\s*TLSRPTv1/i);
   if (picked.found === null) {
     return { ...none, status: picked.record === null ? "not_published" : "invalid", record: picked.record, reason: picked.reason };
   }
-  const targets = (tagsOf(picked.found)?.get("rua") ?? "").split(",").map((uri) => uri.trim()).filter((uri) => /^(mailto:|https:\/\/)\S+$/i.test(uri));
+  const parsed = tagsOf(picked.found, "strict");
+  if ("problem" in parsed) return { ...none, status: "invalid", record: picked.found, reason: parsed.problem };
+  const targets = (parsed.tags.get("rua") ?? "").split(",").map((uri) => uri.trim()).filter((uri) => /^(mailto:|https:\/\/)\S+$/i.test(uri));
   if (targets.length === 0) {
     return { ...none, status: "invalid", record: picked.found, reason: "The record has no rua= tag with a mailto: or https: address to send reports to." };
   }
@@ -197,10 +257,23 @@ export function parseMtaStsPolicy(text: string): { policy: Policy } | { invalid:
   return { policy: { mode, mx_patterns: mx, max_age_seconds: Number(maxAge) } };
 }
 
+const NOT_PUBLIC = "The policy host does not have a public address, so the policy file was not read.";
+
 /** Statuses that say nothing about the file: the server failed, or refused this reader. */
 const NOT_AN_ANSWER = new Set([401, 403, 407, 408, 425, 429]);
 
 async function readPolicyFile(url: string, signal: AbortSignal): Promise<PolicyFile> {
+  // Checked here first: if safeFetch then refuses an address, it is one that
+  // the host's robots.txt redirects to, and the reason must not blame the host.
+  try {
+    assertTargetAllowed(url);
+    await validateUrl(url);
+  } catch (err) {
+    // degraded-ok: both refusals are reported as could_not_check; anything else is rethrown.
+    if (err instanceof UrlValidationError) return { failed: NOT_PUBLIC };
+    if (isCapabilityRefusal(err)) return { failed: "Strale does not read pages from this site, so the policy file was not read." };
+    throw err;
+  }
   const response = await safeFetch(url, {
     signal,
     headers: { Accept: "text/plain" },
@@ -222,48 +295,57 @@ async function readPolicyFile(url: string, signal: AbortSignal): Promise<PolicyF
   }
   if (!/^\s*text\/plain\s*(;|$)/i.test(response.headers.get("content-type") ?? "")) {
     await discardBody(response, "MTA-STS policy file type");
-    return { invalid: "The policy file is not served as text/plain." };
+    // Section 3.2: senders SHOULD check the type.
+    return { invalid: "The policy file is not served as text/plain, and mail servers are advised to refuse any other type." };
   }
   return parseMtaStsPolicy(await readTextWithLimit(response, MAX_MTA_STS_POLICY_BYTES, "domain"));
 }
 
-function policyFileFailure(err: unknown): PolicyFile {
-  // ENOTFOUND, bare from the robots.txt check or wrapped by fetch: an answer about the domain.
-  const code = (err as { code?: unknown } | null)?.code ?? (err as { cause?: { code?: unknown } } | null)?.cause?.code;
-  if (code === "ENOTFOUND") return { invalid: "The policy host does not exist in DNS, so there is no policy file." };
+function policyFileFailure(err: unknown, host: string): PolicyFile {
+  // Bare from the robots.txt check, or wrapped by fetch.
+  const failure = ((err as { code?: unknown } | null)?.code ? err : (err as { cause?: unknown } | null)?.cause) as { code?: unknown; hostname?: unknown } | null | undefined;
+  if (failure?.code === "ENOTFOUND" && failure.hostname === host) {
+    // An answer about the domain, not a failure to get one.
+    return { invalid: "The policy host has no address in DNS, so there is no policy file." };
+  }
+  if (failure?.code === "ENOTFOUND" && typeof failure.hostname === "string") {
+    return { failed: "The policy host's robots.txt redirects to a host that has no address in DNS, so the policy file was not read." };
+  }
   if (err instanceof ResourceLimitError) return { failed: "The policy file is larger than 64 KB and was not read." };
-  if (err instanceof UrlValidationError || ssrfBlocked(err)) return { failed: "The policy host does not have a public address, so the policy file was not read." };
+  if (ssrfBlocked(err)) return { failed: NOT_PUBLIC };
   if (err instanceof SiteAccessRefusedError) {
     switch (err.block.kind) {
       case "robots_disallow": return { failed: "The policy host's robots.txt does not allow automated reading, so the policy file was not read." };
       case "challenge": return { failed: "The policy host answered with an anti-bot page, so the policy file could not be read." };
       case "robots_unavailable":
-        if (err.block.status !== 0) return { failed: `The policy host answered HTTP ${err.block.status} for its robots.txt, so the policy file was not read. Retry later.` };
-        return { failed: "The policy host did not answer over a valid https connection (no answer, or a certificate that is not valid), so the policy file could not be read." };
+        if (err.block.status !== 0) return { failed: `The policy host's robots.txt gave HTTP ${err.block.status}, so the policy file was not read. Retry later.` };
+        return { failed: "The policy host's robots.txt could not be read (no answer, or a certificate that is not valid), so the policy file was not read." };
       case "http": return { failed: `The policy host answered HTTP ${err.block.status}, so the policy file could not be read.` };
     }
   }
-  if (isCapabilityRefusal(err)) return { failed: "Strale does not read pages from this site, so the policy file was not read." };
+  if (err instanceof UrlValidationError || isCapabilityRefusal(err)) {
+    return { failed: "The policy host's robots.txt redirects to an address that Strale does not read, so the policy file was not read." };
+  }
   const known = fetchUnavailable("the policy host", err);
   if (!(known instanceof UpstreamUnavailableError)) throw known;
   return { failed: `The policy file could not be read (${known.code ?? "network error"}). Retry later.` };
 }
 
 /** One bound for the robots.txt check and the file together. */
-async function policyFile(url: string): Promise<PolicyFile> {
+async function policyFile(url: string, ms: number): Promise<PolicyFile> {
   const controller = new AbortController();
   let timer: NodeJS.Timeout | undefined;
   const late = new Promise<PolicyFile>((resolve) => {
     timer = setTimeout(() => {
-      resolve({ failed: `The policy host did not answer within ${POLICY_FILE_MS / 1000} seconds. Retry later.` });
+      resolve({ failed: `The policy host did not answer within the ${(ms / 1000).toFixed(1)} seconds left for it. Retry later.` });
       controller.abort();
-    }, POLICY_FILE_MS);
+    }, ms);
   });
   try {
     return await Promise.race([readPolicyFile(url, controller.signal), late]);
   } catch (err) {
     // degraded-ok: every failure is reported with its reason, as invalid or could_not_check; a defect of ours is rethrown.
-    return policyFileFailure(err);
+    return policyFileFailure(err, new URL(url).hostname);
   } finally {
     clearTimeout(timer);
   }
@@ -271,21 +353,28 @@ async function policyFile(url: string): Promise<PolicyFile> {
 
 export async function checkMtaSts(domain: string): Promise<MtaStsFact> {
   const none = { record: null, policy_id: null, policy_url: null, mode: null, mx_patterns: [], max_age_seconds: null, reason: null };
+  const until = deadline();
   // No parent lookup: a policy covers its own domain only (section 3).
-  const answer = await lookUpTxt(`_mta-sts.${domain}`);
+  const answer = await lookUpTxt(`_mta-sts.${domain}`, until);
   if ("failed" in answer) return { ...none, status: "could_not_check", reason: answer.failed };
   const picked = pickRecord(answer.records, "MTA-STS", "v=STSv1;", /^v=STSv1;/, /^\s*v\s*=\s*STSv1/i);
   if (picked.found === null) {
     return { ...none, status: picked.record === null ? "not_published" : "invalid", record: picked.record, reason: picked.reason };
   }
   const record = picked.found;
-  const id = tagsOf(record)?.get("id") ?? "";
-  if (!/^[a-z0-9]{1,32}$/i.test(id)) {
-    return { ...none, status: "invalid", record, reason: "The record has no id= tag of 1 to 32 letters and digits." };
-  }
+  const parsed = tagsOf(record, "strict");
+  if ("problem" in parsed) return { ...none, status: "invalid", record, reason: parsed.problem };
+  // The extension fields: section 3.1 allows no "=", space or control character in them.
+  const odd = [...parsed.tags].find(([name, value]) => name !== "id" && !(/^[a-z0-9][\w.-]{0,31}$/i.test(name) && /^[\x21-\x3a\x3c\x3e-\x7e]+$/.test(value)));
+  if (odd) return { ...none, status: "invalid", record, reason: `The record's ${odd[0].slice(0, 60)} field is not written the way the standard allows.` };
+  const id = parsed.tags.get("id");
+  if (id === undefined) return { ...none, status: "invalid", record, reason: "The record has no id= tag." };
+  if (!/^[a-z0-9]{1,32}$/i.test(id)) return { ...none, status: "invalid", record, reason: "The id= tag is not 1 to 32 letters and digits." };
   const policy_url = `https://mta-sts.${domain}/.well-known/mta-sts.txt`;
+  const ms = until - Date.now();
+  if (ms <= 0) return { ...none, record, policy_id: id, status: "could_not_check", reason: "There was no time left to read the policy file. Retry later." };
   const found = { ...none, record, policy_id: id, policy_url };
-  const file = await policyFile(policy_url);
+  const file = await policyFile(policy_url, ms);
   if ("failed" in file) return { ...found, status: "could_not_check", reason: file.failed };
   if ("invalid" in file) return { ...found, status: "invalid", reason: file.invalid };
   return { ...found, ...file.policy, status: "present" };

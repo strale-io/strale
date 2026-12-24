@@ -25,6 +25,10 @@ import { checkBimi, checkMtaSts, checkTlsRpt } from "./lib/mail-domain-records.j
 // selectors", never "domain has no DKIM".
 const COMMON_DKIM_SELECTORS = ["default", "google", "selector1", "selector2", "k1", "s1", "dkim"];
 
+const DNS_SOURCE = { source: "dns", acquisition_method: "primary_source", data_access_lane: "preferred" } as const;
+/** One file on a host of the domain the caller named, read through safeFetch. */
+const POLICY_SOURCE = { acquisition_method: "customer_directed_fetch", data_access_lane: "allowed_with_checks" } as const;
+
 const DOMAIN_RE = /^(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))+$/i;
 
 // A name with no TXT record reads as empty; a resolver that could not answer
@@ -126,10 +130,19 @@ registerCapability("email-auth-check", async (input: CapabilityInput) => {
 
   const dkimSelector = ((input.dkim_selector as string) ?? "").trim();
 
-  const [rootTxt, dmarc, mx, bimi, mtaSts, tlsRpt] = await Promise.all([
+  // DKIM: explicit selector if given, else probe the common list. Asked beside
+  // the rest: after them, a slow policy host would leave it no time.
+  const selectorsToProbe = dkimSelector ? [dkimSelector] : COMMON_DKIM_SELECTORS;
+  const [rootTxt, dmarc, mx, dkimResults, bimi, mtaSts, tlsRpt] = await Promise.all([
     txtRecords(domain),
     resolveDmarc(domain),
     dnsOrEmpty(() => dns.resolveMx(domain), "DNS MX query"),
+    Promise.all(
+      selectorsToProbe.map(async (sel) => {
+        const recs = await txtRecords(`${sel}._domainkey.${domain}`);
+        return recs.some(isLiveDkimRecord) ? { selector: sel, record_present: true as const } : null;
+      }),
+    ),
     checkBimi(domain),
     checkMtaSts(domain),
     checkTlsRpt(domain),
@@ -138,14 +151,6 @@ registerCapability("email-auth-check", async (input: CapabilityInput) => {
   const spfRecords = rootTxt.filter((r) => /^v=spf1(\s|$)/i.test(r));
   const spfStatus = spfRecords.length === 1 ? "present" : spfRecords.length === 0 ? "missing" : "invalid_multiple";
 
-  // DKIM: explicit selector if given, else probe the common list.
-  const selectorsToProbe = dkimSelector ? [dkimSelector] : COMMON_DKIM_SELECTORS;
-  const dkimResults = await Promise.all(
-    selectorsToProbe.map(async (sel) => {
-      const recs = await txtRecords(`${sel}._domainkey.${domain}`);
-      return recs.some(isLiveDkimRecord) ? { selector: sel, record_present: true as const } : null;
-    }),
-  );
   const dkimFound = dkimResults.filter((r): r is { selector: string; record_present: true } => r !== null);
 
   // Verdict. "enforced" requires an enforcing policy at (effectively) full
@@ -190,10 +195,16 @@ registerCapability("email-auth-check", async (input: CapabilityInput) => {
       mta_sts: mtaSts,
       tls_rpt: tlsRpt,
     },
-    provenance: {
-      source: "dns",
-      fetched_at: new Date().toISOString(),
-      acquisition_method: "primary_source" as const,
-    },
+    // The manifest declares the stricter of the two lanes. An answer from DNS
+    // alone says so; one that asked the policy host names both sources.
+    provenance: mtaSts.policy_url === null
+      ? { source: "dns", fetched_at: new Date().toISOString(), acquisition_method: DNS_SOURCE.acquisition_method, data_access_lane: DNS_SOURCE.data_access_lane }
+      : {
+          source: "dns-and-mta-sts-policy-file",
+          fetched_at: new Date().toISOString(),
+          acquisition_method: POLICY_SOURCE.acquisition_method,
+          data_access_lane: POLICY_SOURCE.data_access_lane,
+          sources: [DNS_SOURCE, { source: mtaSts.policy_url, ...POLICY_SOURCE }],
+        },
   };
 });
