@@ -7,7 +7,7 @@ import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
 import { SOLUTIONS } from "../db/solution-catalogue.js";
 import type { StepBasis } from "./execution-outcome.js";
 import * as log from "./log.js";
-import { missingInputReason, resolveInputRef, SETTING_INPUTS, stepBasis, stepsWithoutValue, SUBJECT_INPUTS, takesSubject, warnUnsortedInputs } from "./solution-executor.js";
+import { lacksSubject, missingInputReason, resolveInputRef, SETTING_INPUTS, stepBasis, stepsWithoutValue, SUBJECT_INPUTS, takesSubject, warnUnsortedInputs } from "./solution-executor.js";
 
 const BUNDLES = [...SOLUTIONS, ...buildAllKybSolutions()];
 type Done = Array<Record<string, unknown> | null>;
@@ -105,6 +105,22 @@ describe("missingInputReason", () => {
     ["the other steps' results", { context: "kyb", check_results: "$all_results" }, {}],
   ])("a step with %s runs", (_label, map, inputs) => {
     expect(skips(map, inputs, [{ total_amount: 100, currency: "EUR" }])).toBeNull();
+  });
+});
+
+describe("lacksSubject", () => {
+  const UK = { company_number: "$input.company_number", country_code: "$input.country_code" };
+
+  it.each<[string, Record<string, string>, Record<string, unknown>, boolean]>([
+    ["a country without a number", UK, { country_code: "GB" }, true],
+    ["a country and null for the number", UK, { country_code: "GB", company_number: null }, true],
+    ["a number", UK, { company_number: "00000001" }, false],
+    ["an empty text as the number, which the tool refuses", UK, { country_code: "GB", company_number: "" }, false],
+    ["one of two things to look up", { ...UK, name: "$input.company_name" }, { company_name: "Example Ltd" }, false],
+    ["a step that only takes a setting", { country_code: "$input.country_code" }, {}, false],
+  ])("%s", (_label, map, inputs, expected) => {
+    const stepInput = Object.fromEntries(Object.entries(map).map(([field, ref]) => [field, resolveInputRef(ref, inputs, [], {})]));
+    expect(lacksSubject(map, stepInput)).toBe(expected);
   });
 });
 

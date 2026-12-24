@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { validateX402Input } from "./x402-input-validation.js";
+import { validateBundleInput, validateX402Input } from "./x402-input-validation.js";
 
 /**
  * Regression coverage for the x402 gateway's empty-body discovery gap
@@ -209,5 +209,43 @@ describe("validateX402Input", () => {
   it("accepts when schema.properties is an empty object", () => {
     const schema = { type: "object", properties: {} };
     expect(validateX402Input({}, schema).ok).toBe(true);
+  });
+});
+
+describe("validateBundleInput", () => {
+  const slug = "enhanced-due-diligence";
+  const schema = {
+    type: "object",
+    properties: { company_name: {}, country_code: {}, company_number: {} },
+    required: ["company_name", "country_code"],
+  };
+  const named = { company_name: "Example Ltd", country_code: "GB" };
+  const refused = (name: string) => ({ ok: false, error: expect.stringMatching(`^You sent '${name}'; this check reads 'company_number'`) });
+
+  it.each(["org_number", "orgNumber", "registration_number", "company-registration-number", "companyNumber", "NUMBER"])(
+    "refuses a number sent as %s",
+    (name) => expect(validateBundleInput(slug, { ...named, [name]: "00000001" }, schema)).toEqual(refused(name)),
+  );
+
+  it.each([null, ""])("also when company_number is sent as %j", (company_number) => {
+    expect(validateBundleInput(slug, { ...named, company_number, org_number: "00000001" }, schema)).toEqual(refused("org_number"));
+  });
+
+  it.each<[string, string, Record<string, unknown>, Record<string, unknown> | null]>([
+    ["company_number is there too", slug, { ...named, company_number: "00000001", org_number: "00000002" }, schema],
+    ["the other name holds nothing", slug, { ...named, org_number: "" }, schema],
+    ["the extra field is no number", slug, { ...named, reference: "00000001", vat_number: "GB000000001" }, schema],
+    ["the schema declares the other name", slug, { ...named, org_number: "00000001" }, { ...schema, properties: { ...schema.properties, org_number: {} } }],
+    ["it is another bundle", "vendor-onboard", { ...named, org_number: "00000001" }, schema],
+    ["there is no schema and nothing misnamed", slug, named, null],
+  ])("says nothing when %s", (_label, bundle, inputs, inputSchema) => {
+    expect(validateBundleInput(bundle, inputs, inputSchema)).toEqual({ ok: true });
+  });
+
+  it("reports a missing required field first, and takes a body that is not an object", () => {
+    const missing = { ok: false, error: "Missing required fields: company_name, country_code" };
+    expect(validateBundleInput(slug, { org_number: "00000001" }, schema)).toEqual(missing);
+    expect(validateBundleInput(slug, null as never, schema)).toEqual(missing);
+    expect(validateBundleInput(slug, null as never, null)).toEqual({ ok: true });
   });
 });

@@ -1582,6 +1582,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0190_freeRegistryScheduledTests",
       "runMigration0193_repricePepCheck",
       "runMigration0198_companyRecordGate",
+      "runMigration0199_diligenceBundleRecords",
     ]);
   });
 });

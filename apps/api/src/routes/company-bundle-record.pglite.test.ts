@@ -351,6 +351,31 @@ describe("enhanced-due-diligence, where the company number is optional", { timeo
     expect(x402).toMatchObject({ http: 502, settled: 0, body: { failure_class: "gate_tripped" } });
   });
 
+  it("gives the UK register the number with the country the buyer sent", async () => {
+    const asked: unknown[] = [];
+    register = (_slug, input) => {
+      asked.push(input);
+      return { company_number: "00000001" };
+    };
+    await sell(dueDiligence, { company_name: "Example Ltd", country_code: "SE", company_number: "00000001" });
+    expect(asked).toEqual(Array(2).fill({ company_number: "00000001", country_code: "SE" }));
+  });
+
+  it.each(["org_number", "registration_number", "companyNumber", "number"])(
+    "refuses a number sent as %s before any check, and names the field it reads",
+    async (name) => {
+      const inputs = { ...named, [name]: "00000001" };
+      const error = `You sent '${name}'; this check reads 'company_number' (UK company number). Send a UK company number there, or leave '${name}' out to run without the company register check.`;
+      await pg.query(`UPDATE wallets SET balance_cents = 1000`);
+      const wallet = await post(`/v1/solutions/${dueDiligence.slug}/execute`, { inputs }, { authorization: `Bearer ${KEY}` });
+      expect(wallet.status).toBe(400);
+      expect(await wallet.json()).toMatchObject({ error_code: "invalid_request", message: error, details: { charged: false } });
+      expect((await pg.query(`SELECT balance_cents FROM wallets`)).rows).toEqual([{ balance_cents: 1000 }]);
+      expect(await byX402(dueDiligence, inputs)).toMatchObject({ http: 400, settled: 0, body: { error, charged: false } });
+      expect(ran).toEqual([]);
+    },
+  );
+
   it("a required number that cannot be used is not a number left out", async () => {
     const { wallet, x402 } = await sell(vendor, { company_name: "Example AB", org_number: [] });
     expect(ran).toEqual([]);
@@ -359,11 +384,17 @@ describe("enhanced-due-diligence, where the company number is optional", { timeo
   });
 });
 
-describe("prospect-profile, where the register is one of four equal checks", { timeout: 300_000 }, () => {
-  it("marks the answer partial and names the register check as failed", async () => {
+describe("prospect-profile, where three of the four checks read the website", { timeout: 300_000 }, () => {
+  it("gives the three website checks without an SEC record, at its price, and names the SEC check as failed", async () => {
     const { wallet, x402 } = await sell(bundle("prospect-profile"), { company: "Example Inc", url: "https://example.com" });
     const failed = ["us-company-data: The register is not answering."];
-    expect(wallet.result).toMatchObject({ status: "partial", errors: failed, steps: { "us-company-data": { error: "The register is not answering." } } });
-    expect(x402).toMatchObject({ http: 200, body: { errors: failed, steps: { "us-company-data": { error: "The register is not answering." } } } });
+    const steps = {
+      "us-company-data": { error: "The register is not answering." },
+      "tech-stack-detect": { checked: true },
+      "seo-audit": { checked: true },
+      "domain-reputation": { checked: true },
+    };
+    expect(wallet).toMatchObject({ spent: bundle("prospect-profile").priceCents, result: { status: "partial", errors: failed, steps } });
+    expect(x402).toMatchObject({ http: 200, settled: 1, body: { errors: failed, steps } });
   });
 });

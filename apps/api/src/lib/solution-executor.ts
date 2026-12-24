@@ -314,6 +314,8 @@ export function stepBasis(
 const namesSubject = (ref: string) =>
   isSubjectInput(INPUT_REF.exec(ref)?.[1]) || SUBJECT_INPUTS.has(topField(STEP_REF.exec(ref)?.[2] ?? ""));
 
+const NO_INPUT = "All required inputs were not provided";
+
 /** Every mapped value is missing. There must be one: a step that maps nothing runs as it is. */
 const hasNoValue = (stepInput: Record<string, unknown>) =>
   Object.keys(stepInput).length > 0 && Object.values(stepInput).every(isAbsentStepInput);
@@ -331,14 +333,23 @@ const hasNoValue = (stepInput: Record<string, unknown>) =>
  * fail the bundle.
  */
 export function missingInputReason(inputMap: Record<string, string>, stepInput: Record<string, unknown>): string | null {
-  const nothing = "All required inputs were not provided";
-  if (hasNoValue(stepInput)) return nothing;
+  if (hasNoValue(stepInput)) return NO_INPUT;
   const referenced = Object.entries(inputMap).filter(([, ref]) => isReference(ref));
   const missing = referenced.filter(([field]) => isAbsentStepInput(stepInput[field]));
   const fromSteps = missing.filter(([, ref]) => STEP_REF.test(ref)).map(([field]) => `'${field}'`);
   const subjectLeft = referenced.some(([field, ref]) => namesSubject(ref) && !isAbsentStepInput(stepInput[field]));
   if (fromSteps.length > 0 && !subjectLeft) return `An earlier step returned no value for ${fromSteps.join(", ")}`;
-  return referenced.length > 0 && missing.length === referenced.length ? nothing : null;
+  return referenced.length > 0 && missing.length === referenced.length ? NO_INPUT : null;
+}
+
+/**
+ * Did the caller leave out what this step looks up? A country may still be there,
+ * but a country is no company. Asked only of a step whose gate has
+ * `without_input`: its bundle runs on without it and says so.
+ */
+export function lacksSubject(inputMap: Record<string, string>, stepInput: Record<string, unknown>): boolean {
+  const subjects = Object.entries(inputMap).filter(([, ref]) => namesSubject(ref));
+  return subjects.length > 0 && subjects.every(([field]) => isAbsentStepInput(stepInput[field]));
 }
 
 /**
@@ -752,7 +763,9 @@ export async function executeSolution(
           stepInput[stepField] = resolveInputRef(sourceExpr, inputs, completedSteps, stepResults);
         }
 
-        const missingInput = missingInputReason(inputMap, stepInput);
+        const mayRunWithout = parseGateCondition(step.gateCondition)?.without_input !== undefined;
+        const missingInput = missingInputReason(inputMap, stepInput)
+          ?? (mayRunWithout && lacksSubject(inputMap, stepInput) ? NO_INPUT : null);
         if (missingInput) {
           stepResults[step.capabilitySlug] = { skipped: true, reason: missingInput };
           starved[stepIndex.get(step)!] = { reason: missingInput, by: stepsWithoutValue(inputMap, stepInput) };

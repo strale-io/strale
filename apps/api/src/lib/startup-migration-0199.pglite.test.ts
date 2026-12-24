@@ -1,0 +1,141 @@
+/**
+ * Block 0199 against the real schema (drizzle-kit DDL from src/db/schema.ts, in
+ * PGlite): the named values become what the definitions hold, nothing else is
+ * written, the outcome names each value, and a value set back later stays.
+ */
+import { beforeAll, describe, expect, it } from "vitest";
+import type { PGlite } from "@electric-sql/pglite";
+import {
+  DESCRIPTIONS_0199, GREEK_EXAMPLES_0199, LEDGER_KEY_0199, LONG_DESCRIPTIONS_0199, NUMBER_FIELD_0199, REGISTER_INPUT_0199,
+  runMigration0199_diligenceBundleRecords,
+} from "../startup-migrations/blocks/0199-diligence-bundle-records.js";
+import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
+import { BLOCKS } from "./startup-migrations.js";
+import { SOLUTIONS } from "../db/solution-catalogue.js";
+import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
+import { realSchemaDb, realSchemaDdl, recordingExecutor } from "../test-helpers/real-schema-pglite.js";
+
+beforeAll(async () => {
+  await realSchemaDdl();
+}, 60_000);
+
+const EDD = "enhanced-due-diligence";
+const CATALOGUE = [...SOLUTIONS, ...buildAllKybSolutions()];
+const NAMED = [EDD, "prospect-profile", ...GREEK_EXAMPLES_0199.map((g) => g.slug)];
+/** The named bundles, and three that look like them and are not named. */
+const BUNDLES = CATALOGUE.filter((b) => [...NAMED, "kyb-essentials-uk", "vendor-onboard", "customer-risk-screen"].includes(b.slug));
+const before = (changes: ReadonlyArray<{ slug: string; from: string }>, slug: string, value: unknown) =>
+  changes.find((c) => c.slug === slug)?.from ?? value;
+
+/** Rows as production has them once block 0198 has run: the definitions, with the old values. */
+async function production() {
+  const db = await realSchemaDb();
+  for (const slug of new Set(BUNDLES.flatMap((b) => b.steps.map((s) => s.capabilitySlug)))) {
+    await db.query(
+      `INSERT INTO capabilities (slug, name, description, category, input_schema, output_schema, price_cents)
+       VALUES ($1, $1, 'd', 'compliance', '{}', '{}', 20)`,
+      [slug],
+    );
+  }
+  for (const b of BUNDLES) {
+    const schema = structuredClone(b.inputSchema) as { properties: Record<string, { description: string }> };
+    const example = { ...(b.exampleInput as Record<string, unknown>) };
+    if (b.slug === EDD) schema.properties.company_number.description = NUMBER_FIELD_0199.from;
+    if (GREEK_EXAMPLES_0199.some((g) => g.slug === b.slug)) example.gemi_number = "000237954001";
+    const { rows } = await db.query<{ id: string }>(
+      `INSERT INTO solutions (slug, name, description, long_description, category, price_cents, component_sum_cents, value_tier,
+                              maintenance_level, geography, input_schema, example_input, is_active)
+       VALUES ($1, $1, $2, $3, 'compliance', 54, 140, 'compliance', 'low', 'nordic', $4, $5, true) RETURNING id`,
+      [b.slug, before(DESCRIPTIONS_0199, b.slug, b.description), before(LONG_DESCRIPTIONS_0199, b.slug, b.longDescription),
+        JSON.stringify(schema), JSON.stringify(example)],
+    );
+    for (const s of b.steps) {
+      const map = b.slug === EDD && s.capabilitySlug === REGISTER_INPUT_0199.capability ? REGISTER_INPUT_0199.from : s.inputMap;
+      const gate = (s as { gateCondition?: unknown }).gateCondition;
+      await db.query(
+        `INSERT INTO solution_steps (solution_id, capability_slug, step_order, can_parallel, parallel_group, input_map, gate_condition)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [rows[0].id, s.capabilitySlug, s.stepOrder, s.canParallel, s.parallelGroup, JSON.stringify(map), gate ? JSON.stringify(gate) : null],
+      );
+    }
+  }
+  const { tx, params } = recordingExecutor(db);
+  return { db, params, boot: () => runMigration0199_diligenceBundleRecords(tx) };
+}
+
+type Row = Record<string, unknown> & { slug: string };
+const solutionsOf = async (db: PGlite) => (await db.query<Row>(`SELECT * FROM solutions ORDER BY slug`)).rows;
+const stepsOf = async (db: PGlite) =>
+  (await db.query<Row>(
+    `SELECT s.slug, st.* FROM solution_steps st JOIN solutions s ON s.id = st.solution_id ORDER BY s.slug, st.step_order`,
+  )).rows;
+
+const ALL =
+  "enhanced-due-diligence description, prospect-profile description, enhanced-due-diligence long description, " +
+  "prospect-profile long description, enhanced-due-diligence company_number text, enhanced-due-diligence register step input, " +
+  "kyb-essentials-gr example, kyb-complete-gr example, invoice-verify-gr example";
+
+// Each test builds a PGlite database, which passes the 10 s default on a busy machine.
+describe("block 0199 against the real schema", { timeout: 60_000 }, () => {
+  it("turns the named live values into what the definitions hold, and writes nothing else", async () => {
+    const { db, boot, params } = await production();
+    const [oldRows, oldSteps] = [await solutionsOf(db), await stepsOf(db)];
+    expect(await boot()).toMatchObject({ rows_affected: 9, outcome: `changed: ${ALL}` });
+
+    const defined = (slug: string) => CATALOGUE.find((b) => b.slug === slug)!;
+    expect(await solutionsOf(db)).toEqual(oldRows.map((row) => ({
+      ...row,
+      description: defined(row.slug).description,
+      long_description: defined(row.slug).longDescription,
+      input_schema: defined(row.slug).inputSchema,
+      example_input: defined(row.slug).exampleInput,
+    })));
+    const stepOf = (row: Row) => defined(row.slug).steps.find((s) => s.stepOrder === row.step_order)!;
+    expect(await stepsOf(db)).toEqual(oldSteps.map((row) => ({ ...row, input_map: stepOf(row).inputMap })));
+
+    const touched = (a: Row[], b: Row[]) => a.filter((row, i) => JSON.stringify(row) !== JSON.stringify(b[i])).map((row) => row.slug);
+    expect(touched(await solutionsOf(db), oldRows)).toEqual([...NAMED].sort());
+    expect(touched(await stepsOf(db), oldSteps)).toEqual([EDD]);
+    expect((await db.query(`SELECT block, rows_affected FROM startup_migration_ledger`)).rows).toEqual([{ block: LEDGER_KEY_0199, rows_affected: 9 }]);
+    // DEC-20260504-A: no Date or Buffer reaches a sql template.
+    for (const p of params) expect(["string", "number"]).toContain(typeof p);
+  });
+
+  it("leaves a value that is not as expected, and names it", async () => {
+    const { db, boot } = await production();
+    await db.query(`UPDATE solutions SET description = 'Edited since', input_schema = '{"properties":{}}' WHERE slug = $1`, [EDD]);
+    await db.query(`UPDATE solutions SET example_input = '{"gemi_number":"1"}' WHERE slug = 'kyb-complete-gr'`);
+    await db.query(`UPDATE solution_steps SET gate_condition = NULL`);
+    await db.query(`DELETE FROM solution_steps WHERE solution_id = (SELECT id FROM solutions WHERE slug = 'invoice-verify-gr')`);
+    await db.query(`DELETE FROM solutions WHERE slug = 'invoice-verify-gr'`);
+    const r = await boot();
+    expect(r).toMatchObject({
+      rows_affected: 4,
+      outcome:
+        "changed: prospect-profile description, enhanced-due-diligence long description, prospect-profile long description, kyb-essentials-gr example; " +
+        "left alone (absent, or not as expected): enhanced-due-diligence description, enhanced-due-diligence company_number text, " +
+        "enhanced-due-diligence register step input, kyb-complete-gr example, invoice-verify-gr example",
+    });
+    const edd = (await solutionsOf(db)).find((s) => s.slug === EDD)!;
+    expect(edd).toMatchObject({ description: "Edited since", input_schema: { properties: {} } });
+    expect((await stepsOf(db)).find((s) => s.slug === EDD)!.input_map).toEqual(REGISTER_INPUT_0199.from);
+  });
+
+  it("says that the values are there already after a stop before the ledger row", async () => {
+    const { db, boot } = await production();
+    await boot();
+    await db.query(`DELETE FROM startup_migration_ledger`);
+    expect(await boot()).toMatchObject({ rows_affected: 0, outcome: `changed: nothing; already so: ${ALL}` });
+  });
+
+  it("runs once: a value set back later stays", async () => {
+    const { db, boot } = await production();
+    await boot();
+    const old = DESCRIPTIONS_0199[0].from;
+    await db.query(`UPDATE solutions SET description = $1 WHERE slug = $2`, [old, EDD]);
+    expect(await boot()).toMatchObject({ rows_affected: 0, outcome: expect.stringContaining("already applied once") });
+    expect((await solutionsOf(db)).find((s) => s.slug === EDD)!.description).toBe(old);
+    expect(BLOCK_RUN_POLICY.runMigration0199_diligenceBundleRecords.policy).toBe("once");
+    expect(BLOCKS).toContain(runMigration0199_diligenceBundleRecords);
+  });
+});
