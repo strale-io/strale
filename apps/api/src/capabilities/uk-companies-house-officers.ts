@@ -1,6 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
-import { findUkCompany, firstText, openRegister } from "../lib/uk-company-lookup.js";
+import { anySent, findUkCompany, firstText, openRegister } from "../lib/uk-company-lookup.js";
 
 /** Pages of 100. Longer lists are cut, and the answer says so. */
 const MAX_PAGES = 5;
@@ -32,13 +32,13 @@ const answerFor = (o: Officer) => ({
 });
 
 registerCapability("uk-companies-house-officers", async (input: CapabilityInput) => {
-  // `task` is free text and may hold a number.
   const name = firstText(input.company_name);
-  const number = firstText(input.company_number, name ? "" : input.task);
-  if (!number && !name) throw new Error("'company_number' or 'company_name' is required.");
+  // Free text, which may hold a number or a name.
+  const text = firstText(input.task);
+  if (!anySent(input.company_number) && !name && !text) throw new Error("'company_number' or 'company_name' is required.");
 
   const register = openRegister();
-  const company = await findUkCompany(register, { number, name }, input);
+  const company = await findUkCompany(register, { number: input.company_number, name, text }, input);
   const list = await register.list<Officer>(`/company/${encodeURIComponent(company.number)}/officers`, "officers", MAX_PAGES);
   if (!list || list.total === 0) {
     throw inputRefusal(

@@ -98,7 +98,8 @@ export function openRegister(): Register {
       items.push(...data.items);
       total = data.total_results;
       ended = data.resigned_count ?? null;
-      if (items.length >= total || data.items.length === 0) break;
+      if (items.length >= total) break;
+      if (data.items.length === 0) throw unreadable(label, `the list ends after ${items.length} of ${total} entries.`);
     }
     return { items, total, ended };
   };
@@ -143,16 +144,14 @@ const listed = (hits: SearchHit[]) =>
     .join("; ");
 const SEND_NUMBER = "Send 'company_number' with the Companies House number of the intended company.";
 
-/** The first hits of the company search, and whether they are all of them. A search always has an answer, so a 404 is a failure too. */
+/** The first hits of the company search, and whether they are all of them, each with a name and a number. A search always has an answer, so a 404 is a failure too. */
 async function search(register: Register, query: string): Promise<{ hits: SearchHit[]; all: boolean }> {
   const found = await register.read<{ items: SearchHit[]; total_results: number }>(
     `/search/companies?${query}&items_per_page=${PAGE_SIZE}`, "search",
   );
-  if (!Array.isArray(found?.items)) throw unreadable("search", "the answer has no list of companies.");
-  return {
-    hits: found.items.filter((h) => h?.title && h.company_number),
-    all: typeof found.total_results === "number" && found.items.length >= found.total_results,
-  };
+  if (!Array.isArray(found?.items) || !found.items.every(isObject)) throw unreadable("search", "the answer has no list of companies.");
+  const hits = found.items.filter((h) => h.title && h.company_number);
+  return { hits, all: typeof found.total_results === "number" && hits.length >= found.total_results };
 }
 
 /**
@@ -168,6 +167,8 @@ async function numberByName(register: Register, asked: string): Promise<string> 
   if (!all) {
     const seen = new Set(hits.map((h) => h.company_number));
     const equal = await search(register, `${q}&restrictions=legally-equivalent-company-name`);
+    // Nothing is left to ask: a second company with the name could be in the part that was not given.
+    if (!equal.all) throw unreadable("search for equal names", "the answer does not show every company it counts.");
     hits.push(...equal.hits.filter((h) => !seen.has(h.company_number)));
   }
   const want = readUkCompanyName(asked);
@@ -202,16 +203,46 @@ async function numberByName(register: Register, asked: string): Promise<string> 
 }
 
 /**
- * The company meant, from the register's own record. `number` decides when it is
- * sent; like uk-company-data it may hold a name. Digits in a `name` with words
- * are part of the name: "Sample 2010123 Limited" is not company 02010123.
+ * What the caller sent about the company. `number` is the value of
+ * company_number as it came; `name` a company name; `text` free text that may
+ * hold either.
  */
-export async function findUkCompany(
-  register: Register, asked: { number: string; name: string }, input: Record<string, unknown>,
-): Promise<UkCompany> {
-  const text = asked.number || asked.name;
-  const isName = !asked.number && /\p{L}{3}/u.test(text);
-  const number = (isName ? null : ukCompanyNumberFrom(text, input)) ?? (await numberByName(register, text));
+export interface UkCompanyAsked { number?: unknown; name?: string; text?: string }
+
+/** Null and blank text are how clients send a field they have nothing for. */
+const isSent = (value: unknown) => value !== undefined && value !== null && !(typeof value === "string" && !value.trim());
+
+/**
+ * The number in company_number, or null when none was sent. A value without a
+ * number is refused before any read. As a name, "N/A" or "unknown" would find a
+ * company that is called so, and the name sent beside it would be passed over.
+ */
+export function numberSent(value: unknown, input: Record<string, unknown>): string | null {
+  if (!isSent(value)) return null;
+  const text = typeof value === "string" || typeof value === "number" ? String(value).trim() : null;
+  const number = text === null ? null : ukCompanyNumberFrom(text, input);
+  if (number) return number;
+  const shown = text === null ? "a value that is neither text nor a number" : `"${text.length > 80 ? `${text.slice(0, 80)}…` : text}"`;
+  throw inputRefusal(
+    `'company_number' must be a UK company number, and it was sent as ${shown}. ` +
+      "Send a UK company number (8 digits with the leading zeros, or a two-letter prefix and 6 digits), or leave 'company_number' out and send 'company_name'.",
+    "company_number",
+    "Send 'company_number' as a UK Companies House number, or leave it out and send 'company_name' as the registered company name.",
+  );
+}
+
+/**
+ * The company meant, from the register's own record. A company_number decides
+ * when it is sent. Digits in a `name` with words are part of the name:
+ * "Sample 2010123 Limited" is not company 02010123.
+ */
+export async function findUkCompany(register: Register, asked: UkCompanyAsked, input: Record<string, unknown>): Promise<UkCompany> {
+  let number = numberSent(asked.number, input);
+  if (!number) {
+    const text = asked.name || asked.text || "";
+    const isName = Boolean(asked.name) && /\p{L}{3}/u.test(text);
+    number = (isName ? null : ukCompanyNumberFrom(text, input)) ?? (await numberByName(register, text));
+  }
   const profile = await register.read<{ company_name: string; company_number: string; company_status: string }>(
     `/company/${encodeURIComponent(number)}`, "company profile",
   );
@@ -225,8 +256,14 @@ export async function findUkCompany(
   if (!profile.company_name) {
     throw unreadable("company profile", "the answer has no company name.");
   }
-  return { number: profile.company_number ?? number, name: profile.company_name, status: profile.company_status ?? null };
+  if (profile.company_number !== number) {
+    throw unreadable("company profile", "the answer is not the record of the company number that was asked for.");
+  }
+  return { number, name: profile.company_name, status: profile.company_status ?? null };
 }
+
+/** Whether any of these fields was sent with content. */
+export const anySent = (...values: unknown[]): boolean => values.some(isSent);
 
 /** The first input field that holds text or a number. */
 export function firstText(...values: unknown[]): string {

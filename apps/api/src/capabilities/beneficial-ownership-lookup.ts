@@ -1,5 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { findUkCompany, firstText, isObject, openRegister, unreadable, type Register, type UkCompany } from "../lib/uk-company-lookup.js";
+import { anySent, findUkCompany, firstText, isObject, openRegister, unreadable, type Register, type UkCompany } from "../lib/uk-company-lookup.js";
 import { PSC_EXEMPTIONS, PSC_STATEMENTS, PSC_STATEMENTS_OF_MISSING_OWNERS, PSC_WITHHELD } from "../lib/uk-psc-texts.js";
 
 /** Pages of 100. Longer lists are cut, and the answer says so. */
@@ -50,7 +50,7 @@ registerCapability("beneficial-ownership-lookup", async (input: CapabilityInput)
   const companyNumber = firstText(input.company_number);
   const jurisdiction = ((input.jurisdiction as string) ?? "gb").trim().toLowerCase();
 
-  if (!companyName && !companyNumber) {
+  if (!companyName && !anySent(input.company_number)) {
     throw new Error("At least one of 'company_name' or 'company_number' is required.");
   }
 
@@ -74,7 +74,7 @@ registerCapability("beneficial-ownership-lookup", async (input: CapabilityInput)
   }
 
   const register = openRegister();
-  const company = await findUkCompany(register, { number: companyNumber, name: companyName }, input);
+  const company = await findUkCompany(register, { number: input.company_number, name: companyName }, input);
   const base = `/company/${encodeURIComponent(company.number)}`;
   const [list, statementList] = await Promise.all([
     register.list<Psc>(`${base}/persons-with-significant-control`, "register of people with significant control", MAX_PAGES),

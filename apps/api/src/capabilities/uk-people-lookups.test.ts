@@ -190,6 +190,21 @@ describe.each([OWNERS, OFFICERS])("%s: which company", (slug) => {
       instead["equal names"] = response;
       expect(await failure(slug, { company_name: "Sample Trading Limited" })).toBeInstanceOf(UpstreamUnavailableError);
     });
+
+    const HIT = { title: "SAMPLE TRADING LIMITED", company_number: "00000101" };
+    it.each([
+      ["100 of 900", { items: Array.from({ length: 100 }, (_, i) => ({ ...HIT, company_number: String(101 + i).padStart(8, "0") })), total_results: 900 }],
+      ["1 of 2", { items: [HIT], total_results: 2 }],
+      ["none of 3", { items: [], total_results: 3 }],
+      ["no total", { items: [HIT] }],
+      ["a total that is no number", { items: [HIT], total_results: null }],
+      ["a company without a name", { items: [HIT, { company_number: "00000199" }], total_results: 2 }],
+      ["something that is no company", { items: [HIT, null], total_results: 2 }],
+    ])("is the register's failure when the search for equal names gives %s", async (_label, body) => {
+      instead["equal names"] = () => json(body);
+      expect(await failure(slug, { company_name: "Sample Trading Limited" })).toBeInstanceOf(UpstreamUnavailableError);
+      expect(requests.some((u) => u.startsWith("/company/"))).toBe(false);
+    });
   });
 
   it("searches once when the first page holds every hit", async () => {
@@ -247,8 +262,46 @@ describe.each([OWNERS, OFFICERS])("%s: which company", (slug) => {
     expect(await run(slug, { company_name: "02010123" })).toMatchObject({ company_name: "SAMPLE BAKERY LIMITED" });
   });
 
-  it("takes the name when the number is empty", async () => {
-    expect(await run(slug, { company_number: " ", company_name: "Sample Trading Limited" })).toMatchObject({ company_number: "00000101" });
+  it.each([" ", "", null, undefined])("takes the name when the number is empty (%j)", async (company_number) => {
+    expect(await run(slug, { company_number, company_name: "Sample Trading Limited" })).toMatchObject({ company_number: "00000101" });
+  });
+
+  describe("a company_number without a number in it", () => {
+    const VALUES = ["unknown", "N/A", "none", "null", "TBC", "-", "0", "SC1234", "2065", 2065, 0, true, {}, ["00000101"], "Sample Trading Limited"];
+    beforeEach(() => {
+      // A company that is called what was sent.
+      VALUES.forEach((v, i) => { if (typeof v === "string") register[`0000040${i.toString(16).toUpperCase()}`] = { name: `${v} LIMITED`.toUpperCase(), ...people }; });
+    });
+
+    it.each(VALUES)("is refused before any read, with and without a name: %j", async (company_number) => {
+      for (const more of [{}, { company_name: "Sample Trading Limited" }, { task: "Look up Sample Trading Limited" }]) {
+        const r = await refused(slug, { company_number, ...more });
+        expect(r.message).toMatch(/^'company_number' must be a UK company number/);
+        expect(r.message).toContain("leave 'company_number' out and send 'company_name'");
+        expect(r.field).toBe("company_number");
+        expect(r.candidates).toBeUndefined();
+      }
+      expect(requests).toEqual([]);
+    });
+
+    it("is a name all the same when it is sent as one", async () => {
+      expect(await run(slug, { company_name: "2065" })).toMatchObject({ company_name: "2065 LIMITED" });
+    });
+  });
+
+  it.each([["another company's", "00000102"], ["the same number without its zeros", "101"], ["no", undefined], ["an empty", ""]])(
+    "takes no answer from a profile with %s number", async (_label, company_number) => {
+      instead.profile = () => json({ company_name: "SAMPLE TRADING LIMITED", company_number, company_status: "active" });
+      for (const input of [{ company_number: "00000101" }, { company_name: "Sample Trading Limited" }]) {
+        expect(await failure(slug, input)).toBeInstanceOf(UpstreamUnavailableError);
+      }
+      expect(requests.some((u) => /officers|significant/.test(u))).toBe(false);
+    });
+
+  it("takes a short number for the register's number with its zeros", async () => {
+    register["00445790"] = { name: "SAMPLE BAKERY LIMITED", ...people };
+    expect(await run(slug, { company_number: "445790" })).toMatchObject({ company_number: "00445790" });
+    expect(await run(slug, { company_number: 445790 })).toMatchObject({ company_number: "00445790" });
   });
 
   it("refuses a number that is not on the register, as the caller's input", async () => {
@@ -280,15 +333,23 @@ describe.each([OWNERS, OFFICERS])("%s: which company", (slug) => {
     register["00000101"].psc = [];
     instead[resource] = () => new Response(body);
     const error = await failure(slug, { company_name: "Sample Trading" });
-    // A search hit without a name is no company; the search itself did answer.
-    if (resource === "search" && body.includes("[null]")) expect(isCapabilityRefusal(error)).toBe(true);
-    else expect(error).toBeInstanceOf(UpstreamUnavailableError);
+    expect(error).toBeInstanceOf(UpstreamUnavailableError);
   });
 
   it("does not take a list without a total for an empty one", async () => {
     const list = () => json({ items: [] });
     Object.assign(instead, { officers: list, "persons-with-significant-control": list });
     expect(await failure(slug, { company_number: "00000101" })).toBeInstanceOf(UpstreamUnavailableError);
+  });
+
+  it.each([0, 100])("takes a list that ends after %i entries, before its total, for a failure", async (given) => {
+    const list = lists.filter((l) => l !== "exemptions");
+    for (const resource of list) {
+      let page = 0;
+      const items = Array(given).fill(slug === OWNERS ? OWNER : DIRECTOR);
+      instead = { [resource]: () => json({ items: page++ === 0 ? items : [], total_results: 130, resigned_count: 0 }) };
+      expect(await failure(slug, { company_number: "00000101" }), resource).toBeInstanceOf(UpstreamUnavailableError);
+    }
   });
 
   it("takes a 404 from the search for a failure, since a search always has an answer", async () => {
@@ -418,9 +479,27 @@ describe("beneficial-ownership-lookup: owners", () => {
     expect(out).not.toHaveProperty("no_owners_reason");
   });
 
+  /** Every code the tool has a text for, by what it says about owners who are not on the list. */
+  const SAYS_MISSING = [
+    ...["psc-exists-but-not-identified", "psc-details-not-confirmed", "steps-to-find-psc-not-yet-completed", "psc-contacted-but-no-response",
+      "psc-has-failed-to-confirm-changed-details", "restrictions-notice-issued-to-psc"].flatMap((code) => [code, `${code}-partnership`]),
+    "no-beneficial-owner-identified", "at-least-one-beneficial-owner-unidentified", "information-not-provided-for-at-least-one-beneficial-owner",
+    "at-least-one-beneficial-owner-unidentified-and-information-not-provided-for-at-least-one-beneficial-owner", "awaiting-confirmation-from-psc",
+  ];
+  const SAYS_NONE_MISSING = [
+    "no-individual-or-entity-with-signficant-control", "no-individual-or-entity-with-signficant-control-partnership", "all-beneficial-owners-identified",
+    "nobody-has-become-or-ceased-to-be-a-beneficial-owner", "somebody-has-become-or-ceased-to-be-a-beneficial-owner",
+    "no-change-beneficial-owner-relevant-period", "change-beneficial-owner-relevant-period", "no-trust-involved-relevant-period",
+    "trust-involved-relevant-period", "no-change-beneficiary-relevant-period", "change-beneficiary-relevant-period",
+  ];
+
+  it("has an expected value below for every statement it knows", () => {
+    expect([...SAYS_MISSING, ...SAYS_NONE_MISSING].sort()).toEqual(Object.keys(PSC_STATEMENTS).sort());
+    expect([...PSC_STATEMENTS_OF_MISSING_OWNERS].sort()).toEqual([...SAYS_MISSING].sort());
+  });
+
   it.each([
-    ["psc-details-not-confirmed", true], ["psc-contacted-but-no-response-partnership", true], ["awaiting-confirmation-from-psc", true],
-    ["all-beneficial-owners-identified", false], ["no-individual-or-entity-with-signficant-control", false], ["a-new-code", null],
+    ...SAYS_MISSING.map((code) => [code, true] as const), ...SAYS_NONE_MISSING.map((code) => [code, false] as const), ["a-new-code", null] as const,
   ])("reads whether the statement %s says that an owner is missing: %s", async (statement, missing) => {
     for (const psc of [[OWNER], []]) {
       expect(await owners({ psc, statements: [{ statement, notified_on: "2023-01-01" }] })).toMatchObject({ owners_reported_missing: missing });
@@ -435,10 +514,6 @@ describe("beneficial-ownership-lookup: owners", () => {
   it("fails when the statements cannot be read, also when owners are listed", async () => {
     register["00000101"] = { name: "SAMPLE TRADING LIMITED", psc: [OWNER], fail: { "persons-with-significant-control-statements": 503 } };
     expect(await failure(OWNERS, { company_number: "00000101" })).toBeInstanceOf(UpstreamUnavailableError);
-  });
-
-  it("knows a text for every statement that says an owner is missing", () => {
-    for (const code of PSC_STATEMENTS_OF_MISSING_OWNERS) expect(PSC_STATEMENTS).toHaveProperty(code);
   });
 
   it("reads all pages of a long list", async () => {
