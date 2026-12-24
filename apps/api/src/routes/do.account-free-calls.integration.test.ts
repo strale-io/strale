@@ -136,7 +136,7 @@ describeMaybe("an account's monthly free calls", () => {
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}`, ...headers },
       body: JSON.stringify({ capability_slug: free, inputs: { probe: "x" }, max_price_cents: 100, ...body }),
     });
-    return { status: res.status, body: (await res.json()) as any };
+    return { status: res.status, headers: res.headers, body: (await res.json()) as any };
   }
   const key = (k: string) => ({ "Idempotency-Key": k });
   const counterKey = () => `free-tier:month:acct:${userId}`;
@@ -196,6 +196,7 @@ describeMaybe("an account's monthly free calls", () => {
     expect(charged.status).toBe(200);
     expect(charged.body.result.price_cents).toBe(PRICE);
     expect(charged.body.result.wallet_balance_cents).toBe(START - PRICE);
+    expect(charged.headers.get("X-Cost-Cents")).toBe(String(PRICE));
     expect(charged.body.free_calls).toMatchObject({ used: LIMIT, remaining: 0 });
     expect(await balance()).toBe(START - PRICE);
 
