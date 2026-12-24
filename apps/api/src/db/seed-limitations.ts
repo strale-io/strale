@@ -930,6 +930,10 @@ export const LIMITATIONS: LimitationDef[] = [
     title: "Companies House API includes LLPs but sole traders and unregistered partnerships are not covered",
     limitationText: "Data from Companies House API — LLPs and Scottish LPs included, but sole traders and partnerships are not registered",
     workaround: "For sole traders, check HMRC's contractor verification or use the business name with google-search" },
+  { capabilitySlug: "uk-company-data", category: "coverage", severity: "info",
+    title: "A name must be the registered name",
+    limitationText: "A company name is matched exactly. When no company has the name, or several have it, the call is refused without charge, with up to five candidates and their numbers when the register has names close to it",
+    workaround: "Send company_number, for example the number of one of the candidates" },
 
   // ── vat-rate-lookup ──
   { capabilitySlug: "vat-rate-lookup", category: "freshness", severity: "info",

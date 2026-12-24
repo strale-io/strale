@@ -25,7 +25,7 @@ input_schema:
       description: "Companies House number (e.g. 00445790)"
     company_name:
       type: "string"
-      description: "Company name for search (e.g. Rolls-Royce Holdings)"
+      description: "Registered company name (e.g. Rolls-Royce Holdings). Only a company with exactly this name is returned; capitals, punctuation and accents do not matter, and the legal form can be left out when one company has the name"
     max_events:
       type: "number"
       description: "Maximum filings to return (default 15, max 30)"
@@ -81,6 +81,11 @@ limitations:
     text: "Filing checks require a configured Companies House connection."
     category: "dependency"
     severity: "info"
+  - title: "A name must be the registered name"
+    text: "A company name is matched exactly. When no company has the name, or several have it, the call is refused without charge, with up to five candidates and their numbers when the register has names close to it."
+    category: "coverage"
+    severity: "info"
+    workaround: "Send company_number, for example the number of one of the candidates."
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

@@ -41,7 +41,7 @@ const REAL_NOT_FOUND: Array<[string, string]> = [
   ["EE", 'No Estonian company found for registry code "10137025". The code is well-formed but is not in the Business Register — it may belong to a deregistered entity, or be a typo.'],
   ["FI", "Finnish company with business ID 0112038-9 not found."],
   ["FR", 'No French company found matching "542051180".'],
-  ["GB", "UK company with number 00445790 not found."],
+  ["GB", "'company_number' must be a company on the UK register, and Companies House has no company with the number 00445790."],
   ["HR", "No Croatian entity found for OIB '81793146560'."],
   ["IE", "No Irish company found for CRO number 513174."],
   ["LV", "No Latvian company found for registration number 40003245752."],

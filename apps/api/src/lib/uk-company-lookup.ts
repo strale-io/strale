@@ -1,6 +1,7 @@
 /**
- * Finds one company on the UK register for the tools that tie named people to
- * it (beneficial-ownership-lookup, uk-companies-house-officers).
+ * Finds one company on the UK register for the tools that answer about it
+ * (beneficial-ownership-lookup, uk-companies-house-officers, uk-company-data,
+ * uk-filing-events).
  *
  * By number the lookup is exact. By name it answers only when one company has
  * the name asked for, legal form, case and punctuation aside. A company whose
@@ -28,7 +29,25 @@ export interface UkCompany {
   name: string;
   /** Companies House's own status word, or null when the record has none. */
   status: string | null;
+  /** The register's whole record of the company. */
+  record: UkRecord;
+  /** The company's name in the search, when it was found by name; null when it was found by number. */
+  foundAs: string | null;
 }
+
+/** The fields of a company profile that the tools read. Any of them can be left out by the register. */
+export type UkRecord = Partial<{
+  company_name: string;
+  company_number: string;
+  company_status: string;
+  type: string;
+  jurisdiction: string;
+  date_of_creation: string;
+  date_of_cessation: string;
+  sic_codes: string[];
+  has_charges: boolean;
+  registered_office_address: Partial<Record<"address_line_1" | "address_line_2" | "locality" | "postal_code" | "country", string>>;
+}>;
 
 export const unreadable = (label: string, detail: string) =>
   new UpstreamUnavailableError(`Companies House ${label}`, detail, { code: "unparseable", retryable: false });
@@ -117,24 +136,54 @@ const LEGAL_FORMS: ReadonlyArray<[RegExp, string]> = [
   [/ (?:limited|ltd|l t d|cyfyngedig|cyf)$/, "ltd"],
 ];
 
+/** The words of a text in small letters, without punctuation and accents, after one space. */
+const wordsOf = (text: string) =>
+  ` ${foldDiacritics(text.toLowerCase())}`
+    .replace(/['’‘`´]/g, "")
+    .replace(/&|(?<=[\p{L}\p{N}])\+(?=[\p{L}\p{N}])|(?<=\s)\+(?=\s)/gu, " and ")
+    .replace(/[^\p{L}\p{N}\p{S}#%@*]+/gu, " ")
+    .trimEnd();
+/** "J.D. Example" and "JD Example": initials are written with and without dots. */
+const joinInitials = (words: string) => words.replace(/(?<!\S)\p{L}(?: \p{L})+(?!\S)/gu, (letters) => letters.replace(/ /g, ""));
+
 /**
  * A company name without case, punctuation, accents and legal form, and the
  * form it had. Symbols are part of the name ("$ample" is not "Ample", "C++" is
  * not "C"), except that "&", and a "+" between two words, stand for AND.
  */
 export function readUkCompanyName(name: string): { base: string; form: string | null } {
-  const text = ` ${foldDiacritics(name.toLowerCase())}`
-    .replace(/['’‘`´]/g, "")
-    .replace(/&|(?<=[\p{L}\p{N}])\+(?=[\p{L}\p{N}])|(?<=\s)\+(?=\s)/gu, " and ")
-    .replace(/[^\p{L}\p{N}\p{S}#%@*]+/gu, " ")
-    .trimEnd();
+  const text = wordsOf(name);
   const found = LEGAL_FORMS.find(([ending]) => ending.test(text));
-  const base = (found ? text.replace(found[0], "") : text).trim()
-    // "J.D. Example" and "JD Example": initials are written with and without dots.
-    .replace(/(?<!\S)\p{L}(?: \p{L})+(?!\S)/gu, (letters) => letters.replace(/ /g, ""));
+  const base = joinInitials((found ? text.replace(found[0], "") : text).trim());
   // Punctuation or a legal form is the whole name ("!!! Ltd"): compared as it was written.
   if (!base) return { base: name.trim().toLowerCase(), form: null };
   return { base, form: found ? found[1] : null };
+}
+
+/** The most words a legal form in LEGAL_FORMS has. */
+const FORM_WORDS = 4;
+
+/**
+ * The company name a model `picked` out of `text`, as the text has it: with the
+ * legal form written after it there, and without one the model added. Null when
+ * the text does not hold the name, so that no other company is looked up.
+ */
+export function nameAsWritten(picked: string, text: string): string | null {
+  const { base, form } = readUkCompanyName(picked);
+  // "Sample's filings" holds "Sample"; "Sample's Limited" is a name with an s.
+  for (const version of [text, text.replace(/['’]s(?!\p{L})/giu, "")]) {
+    const words = `${joinInitials(wordsOf(version))} `;
+    const start = words.indexOf(` ${base} `);
+    if (start < 0) continue;
+    const after = words.slice(start + base.length + 2).trim().split(" ");
+    for (let n = Math.min(FORM_WORDS, after.length); n > 0; n -= 1) {
+      const written = `${base} ${after.slice(0, n).join(" ")}`;
+      const read = readUkCompanyName(written);
+      if (read.base === base && read.form !== null) return read.form === form ? picked : written;
+    }
+    return form === null ? picked : base;
+  }
+  return null;
 }
 
 interface SearchHit { title?: string; company_number?: string; company_status?: string }
@@ -155,13 +204,13 @@ async function search(register: Register, query: string): Promise<{ hits: Search
 }
 
 /**
- * The number of the one company called `asked`. Refuses, uncharged, when there
+ * The one company called `asked`. Refuses, uncharged, when there
  * is none or more than one. A common name has more hits than one page. A second
  * company with the name could then be further down, so the search is asked again
  * for the names the register holds as equal to this one:
  * https://developer-specs.company-information.service.gov.uk/companies-house-public-data-api/reference/search/search-companies
  */
-async function numberByName(register: Register, asked: string): Promise<string> {
+async function companyByName(register: Register, asked: string): Promise<{ number: string; title: string }> {
   const q = `q=${encodeURIComponent(asked)}`;
   const { hits, all } = await search(register, q);
   if (!all) {
@@ -178,7 +227,7 @@ async function numberByName(register: Register, asked: string): Promise<string> 
     // The form decides when the caller gave one: X LTD and X PLC are two companies.
     return has.base === want.base && (want.form === null || has.form === want.form);
   });
-  if (same.length === 1) return same[0].company_number!;
+  if (same.length === 1) return { number: same[0].company_number!, title: same[0].title! };
 
   const asCandidates = (list: SearchHit[], match: "exact" | "close") => list.map((h) => ({ name: h.title, id: h.company_number, match }));
   if (same.length > 1) {
@@ -238,12 +287,14 @@ export function numberSent(value: unknown, input: Record<string, unknown>): stri
  */
 export async function findUkCompany(register: Register, asked: UkCompanyAsked, input: Record<string, unknown>): Promise<UkCompany> {
   let number = numberSent(asked.number, input);
+  let foundAs: string | null = null;
   if (!number) {
     const text = asked.name || asked.text || "";
     const isName = Boolean(asked.name) && /\p{L}{3}/u.test(text);
-    number = (isName ? null : ukCompanyNumberFrom(text, input)) ?? (await numberByName(register, text));
+    number = isName ? null : ukCompanyNumberFrom(text, input);
+    if (!number) ({ number, title: foundAs } = await companyByName(register, text));
   }
-  const profile = await register.read<{ company_name: string; company_number: string; company_status: string }>(
+  const profile = await register.read<UkRecord>(
     `/company/${encodeURIComponent(number)}`, "company profile",
   );
   if (!profile) {
@@ -259,7 +310,7 @@ export async function findUkCompany(register: Register, asked: UkCompanyAsked, i
   if (profile.company_number !== number) {
     throw unreadable("company profile", "the answer is not the record of the company number that was asked for.");
   }
-  return { number, name: profile.company_name, status: profile.company_status ?? null };
+  return { number, name: profile.company_name, status: profile.company_status ?? null, record: profile, foundAs };
 }
 
 /** Whether any of these fields was sent with content. */

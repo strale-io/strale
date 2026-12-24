@@ -65,7 +65,7 @@ const REGISTERS: Record<string, unknown> = {
     company_name: "TESCO PLC", company_number: "00445790", company_status: "active", type: "plc",
     registered_office_address: { address_line_1: "Tesco House", locality: "Welwyn Garden City", postal_code: "AL7 1GA" },
   },
-  [`${CH}/officers?items_per_page=100`]: { items: [] },
+  [`${CH}/officers?items_per_page=100`]: { items: [], total_results: 0 },
   [`${ARES}/00177041`]: {
     ico: "00177041", obchodniJmeno: "Škoda Auto a.s.", sidlo: { textovaAdresa: "tř. Václava Klementa 869, Mladá Boleslav" },
     pravniForma: "121", dic: "CZ00177041", czNace2008: ["29100"], datumVzniku: "1990-11-20", datumAktualizace: "2026-12-01",

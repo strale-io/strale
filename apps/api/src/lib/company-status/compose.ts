@@ -183,8 +183,7 @@ const NOT_FOUND_PATTERNS: readonly RegExp[] = [
   /^Finnish company with business ID .+ not found\.$/, // finnish-company-data
   /^No Finnish company found /,
   /^No French company found /, // french-company-data
-  /^UK company with number .+ not found\.$/, // uk-company-data
-  /^No UK company found /,
+  /^'company_number' must be a company on the UK register, and Companies House has no company with the number .+\.$/, // uk-company-data
   /^No Croatian entity found /, // croatian-company-data
   /^No Irish company found /, // irish-company-data
   /^No Latvian company found /, // latvian-company-data
