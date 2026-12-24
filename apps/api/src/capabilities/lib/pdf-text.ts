@@ -36,6 +36,8 @@ export interface PdfTextLimits {
   softMs: number;
   /** Folder of the standard character maps, with a trailing slash. */
   cMapDir: string;
+  /** Regular expression for characters that show some of a page's text could not be decoded. */
+  unreadable: string;
 }
 
 export type PdfTextReply =
@@ -47,8 +49,10 @@ export type PdfTextReply =
       pageCount: number;
       pagesRead: number;
       pagesWithoutText: number;
-      /** Pages on which some or all of the text is known to be missing. */
+      /** Pages on which some or all of the text is known to be missing, undecodable or out of order. */
       pagesIncomplete: number;
+      /** The document is an XFA form, alone or beside an ordinary one. */
+      xfa: boolean;
       title: string | null;
       language: string | null;
     }
@@ -72,6 +76,18 @@ export const PDF_TEXT_LIMITS = {
   /** Longer than timeoutMs, so one heavy document cannot turn away the next in line. */
   maxQueueWaitMs: 8_000,
 };
+
+/** What a font without a usable character map leaves behind: private-use and unassigned characters, U+FFFD and control characters. */
+const UNMAPPED = "\\p{Co}\\p{Cn}\\ufffd\\u0000-\\u0008\\u000e-\\u001f";
+/**
+ * One of those makes a page incomplete. A single U+F000-F0FF does not: that is
+ * how the bullets and ticks of Symbol and Wingdings arrive from an ordinary
+ * word-processor file. Two in a row are lost words.
+ */
+const UNREADABLE = `(?![\\uf000-\\uf0ff])[${UNMAPPED}]|[\\uf000-\\uf0ff]{2}`;
+
+/** What Adobe's forms software prints on the only page of a form that other readers cannot open. */
+const XFA_PLACEHOLDER = /^\s*please wait\b/i;
 
 /** Fewer letters and digits than this in the whole text is a scanner's stamp or nothing. A refusal is free, so lean to it. */
 const MIN_TEXT_CHARS = 10;
@@ -146,7 +162,7 @@ export function spawnReader(entry = childEntry()): ChildProcessWithoutNullStream
     `--max-old-space-size=${maxHeapMb}`,
     "--permission", `--allow-fs-read=${join(installRoot, "*")}`,
     "--disallow-code-generation-from-strings",
-    entry, JSON.stringify({ maxPages, maxChars, softMs, cMapDir: CMAP_DIR } satisfies PdfTextLimits),
+    entry, JSON.stringify({ maxPages, maxChars, softMs, cMapDir: CMAP_DIR, unreadable: UNREADABLE } satisfies PdfTextLimits),
   ], { env: CHILD_ENV, stdio: ["pipe", "pipe", "pipe"], ...(childIdentity() ?? {}) });
 }
 
@@ -194,10 +210,10 @@ function runChild(data: Buffer): Promise<PdfTextReply> {
   });
 }
 
-/** Letters and digits, against characters a font without a usable character map leaves behind. */
+/** Letters and digits, against characters that could not be decoded. */
 function hasTextLayer(text: string): boolean {
   const readable = text.match(/[\p{L}\p{N}]/gu)?.length ?? 0;
-  const unmapped = text.match(/[\p{Co}\p{Cn}\ufffd\u0000-\u0008\u000e-\u001f]/gu)?.length ?? 0;
+  const unmapped = text.match(new RegExp(`[${UNMAPPED}]`, "gu"))?.length ?? 0;
   return readable >= MIN_TEXT_CHARS && readable > unmapped;
 }
 
@@ -218,6 +234,13 @@ export async function readPdfText(data: Buffer): Promise<Extract<PdfTextReply, {
       throw inputRefusal("'url' must be a PDF whose author allows copying its text; this one does not.", "url", "Send 'url' as the address of a PDF without copy protection.");
     }
     throw inputRefusal("'url' must be a readable PDF; this file is damaged or incomplete.", "url", "Check that the address returns a complete PDF file.");
+  }
+  if (reply.xfa && XFA_PLACEHOLDER.test(reply.text)) {
+    throw inputRefusal(
+      "'url' must be a PDF that holds its own text; this one is an interactive (XFA) form that only Adobe's software can show.",
+      "url",
+      "Open the form in Adobe Acrobat, print it to a new PDF, and send the address of that file.",
+    );
   }
   if (!hasTextLayer(reply.text)) {
     if (reply.pagesIncomplete > 0) {

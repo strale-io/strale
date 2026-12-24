@@ -48,7 +48,7 @@ output_schema:
       description: Pages read that hold no text, for example scanned pages
     pages_incomplete:
       type: integer
-      description: Pages read on which some or all of the text is known to be missing, because the page is damaged or a font could not be read
+      description: Pages read on which some or all of the text is known to be missing, undecodable or out of order
     truncated:
       type: boolean
       description: True when the text is known not to cover the whole PDF, because of the limits or an incomplete page
@@ -81,25 +81,25 @@ test_fixtures:
         value: string
       - field: language
         operator: not_null
-        reliability: guaranteed
+        reliability: common
       - field: language
         operator: type
-        reliability: guaranteed
+        reliability: common
         value: string
       - field: meta_description
         operator: not_null
-        reliability: guaranteed
+        reliability: common
       - field: meta_description
         operator: type
-        reliability: guaranteed
+        reliability: common
         value: string
   health_check_input:
     url: https://strale.dev
 output_field_reliability:
   text: guaranteed
   title: guaranteed
-  language: guaranteed
-  meta_description: guaranteed
+  language: common
+  meta_description: common
   source_type: rare
   page_count: rare
   pages_read: rare
@@ -125,14 +125,32 @@ limitations:
     text: >-
       A PDF, whatever content type the server sends, is read for the text stored in it: at most the
       first 100 pages and 50,000 characters, with truncated set to true when that is not all of it.
-      Tables and columns come out as plain lines, and text in images is not read. A page with a part
-      or a font that cannot be read is counted in pages_incomplete and sets truncated to true. Not
-      all damage shows: a page with damaged data can come back incomplete without being counted, and
-      a font without a character map can give unreadable text. A PDF in which the pages read hold
-      little or no readable text, one that needs a password or forbids copying its text, a damaged
-      one, one over 16 MiB, and one that takes too much time or memory to read are refused with an
-      error naming the url field. PDFs are read one at a time, so a call can also be refused as
-      busy, with a time to retry. No refused call is charged.
+      The values of filled text and choice fields and the text of free-text notes follow the text of
+      their page. Check boxes, password fields, stamps, comments and text in images are not read. Tables and columns
+      come out as plain lines. A scan that carries a few printed words, such as a scanner's stamp or
+      page numbers, passes as text: the answer then holds those words and not the scanned page.
+      Arabic and Hebrew can come out in the wrong order, letter by letter, when the file stores them
+      that way.
+    category: coverage
+    severity: info
+    workaround: Use document-ocr for a scanned PDF, or pdf-extract for fields shaped by your instructions
+  - title: Pages of a PDF with missing text are counted when it shows
+    text: >-
+      A page is counted in pages_incomplete, which sets truncated to true, when a part, a font or a
+      form field cannot be read, when characters could not be decoded, when Arabic or Hebrew letters
+      were stored in reverse order one by one, and when the form exists only in Adobe's XFA format.
+      Not all of it shows: a page with damaged data can come back incomplete without being counted,
+      and a font without a character map can give unreadable text.
+    category: coverage
+    severity: info
+    workaround: Use document-ocr, which reads the page as an image
+  - title: Some PDFs are refused
+    text: >-
+      A PDF in which the pages read hold little or no readable text, one that needs a password or
+      forbids copying its text, a damaged one, one over 16 MiB, an XFA form that only Adobe's
+      software can show, and one that takes too much time or memory to read are refused with an error
+      naming the url field. PDFs are read one at a time, so a call can also be refused as busy, with
+      a time to retry. No refused call is charged.
     category: coverage
     severity: info
     workaround: Use document-ocr for a scanned PDF, or pdf-extract for fields shaped by your instructions

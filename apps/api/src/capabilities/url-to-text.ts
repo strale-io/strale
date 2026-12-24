@@ -24,8 +24,10 @@ const TEXT_SUFFIX_RE = /\+(?:json|xml)$/i;
 const MAX_STRAY_NULS = 16;
 
 const PDF_TYPE_RE = /^application\/(?:x-)?pdf$/i;
-/** The first bytes of a PDF, after a UTF-8 byte-order mark if a server added one. */
-const PDF_START_RE = /^(?:\xef\xbb\xbf)?%PDF-/;
+/** How a PDF starts, after a UTF-8 byte-order mark or white space if a server added one. */
+const PDF_START_RE = /^(?:\xef\xbb\xbf)?[\0\t\n\f\r ]*%PDF-/;
+/** PDF readers look for that start in the first kilobyte. */
+const PDF_START_BYTES = 1024;
 
 // Lightweight text extraction — HTTP GET only, no Browserless
 registerCapability("url-to-text", async (input: CapabilityInput) => {
@@ -82,7 +84,7 @@ registerCapability("url-to-text", async (input: CapabilityInput) => {
     throw isCapabilityRefusal(err) ? err : targetUnavailable(site, err);
   });
   // Servers also send PDFs as text/plain, octet-stream or with no type at all.
-  if (typedAsPdf || PDF_START_RE.test(body.subarray(0, 8).toString("latin1"))) {
+  if (typedAsPdf || PDF_START_RE.test(body.subarray(0, PDF_START_BYTES).toString("latin1"))) {
     return pdfResult(body, fullUrl);
   }
   const raw = new TextDecoder("utf-8").decode(body);
