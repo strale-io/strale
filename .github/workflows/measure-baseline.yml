@@ -1,0 +1,59 @@
+# Temporary: ten runs of the full suite on one commit, to find flaky tests.
+# Lives only on this measuring branch and is never merged.
+name: Measure baseline
+on:
+  push:
+    branches: [claude/project-thread-2yr8ia-measure]
+permissions:
+  contents: read
+jobs:
+  suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: strale_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      AUDIT_HMAC_SECRET: ci-placeholder-secret-at-least-32-chars-long-0123456789
+      FRONTEND_URL: https://strale.io
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm --workspace=packages/mcp-server run build
+      - name: Unit suite
+        if: always()
+        working-directory: apps/api
+        run: npx vitest run --reporter=json --outputFile=$RUNNER_TEMP/out/unit.json
+      - name: Integration suite
+        if: always()
+        working-directory: apps/api
+        env:
+          ADMIN_SECRET: ci-placeholder-admin-secret-at-least-32-chars-0123456789
+          DATABASE_URL_TEST: postgresql://postgres:test@localhost:5432/strale_test
+          STRALE_REQUIRE_INTEGRATION_DB: "1"
+        run: |
+          npx drizzle-kit push --force
+          DATABASE_URL="$DATABASE_URL_TEST" npx tsx scripts/apply-startup-migrations.ts
+          npx vitest run --no-file-parallelism --reporter=json --outputFile=$RUNNER_TEMP/out/integration.json integration.test.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: suite-${{ matrix.run }}
+          path: ${{ runner.temp }}/out
+          retention-days: 14
