@@ -278,10 +278,10 @@ const isReference = (ref: string) => INPUT_REF.test(ref) || STEP_REF.test(ref) |
 export const SUBJECT_INPUTS: ReadonlySet<string> = new Set([
   "abn", "address", "bic", "birth_date", "brand_username", "business_id", "city", "company", "company_name",
   "company_number", "competitor_url", "contact_email", "contact_name", "contract_address", "cvr_number",
-  "description", "diff", "domain", "email", "enterprise_number", "entity_name", "entity_website", "gemi_number",
-  "huisnummer", "iban", "invoice_data", "keyword", "krs_number", "lockfile", "name", "oib", "org_number",
-  "phone_number", "postcode", "project_domain", "protocol", "protocol_domain", "protocol_name", "protocol_url",
-  "repo", "resume_text", "sender_domain", "sender_email", "sender_url", "siren", "spec", "token_id", "url",
+  "description", "diff", "domain", "email", "endpoint_description", "enterprise_number", "entity_name", "entity_website", "gemi_number",
+  "huisnummer", "iban", "invoice_data", "keyword", "krs_number", "licenses", "lockfile", "name", "oib", "org_number",
+  "package_json", "phone_number", "postcode", "project_domain", "protocol", "protocol_domain", "protocol_name", "protocol_url",
+  "repo", "requirements_txt", "resume_text", "sender_domain", "sender_email", "sender_url", "siren", "spec", "token_id", "url",
   "vat_number", "wallet_address", "website", "workflow_yaml",
 ]);
 

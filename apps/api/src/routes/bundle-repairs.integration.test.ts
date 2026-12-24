@@ -213,6 +213,7 @@ describeMaybe("the bundles repaired by block 0196", () => {
     const result = await byWallet(inputs);
     expect(result.steps, JSON.stringify(result.errors)).toMatchObject(expected.steps);
     expect(result).toMatchObject({ status: expected.status, price_cents: charged ? price : 0 });
+    if (expected.status === "completed") expect(result.errors ?? []).toEqual([]);
     expect(await balance()).toBe(charged ? START - price : START);
     const paid = await byX402(inputs);
     expect(paid.status, JSON.stringify(paid.body)).toBe(charged ? 200 : 502);
@@ -251,6 +252,21 @@ describeMaybe("the bundles repaired by block 0196", () => {
           "dependency-audit": { ecosystem: "pypi", declared_dependencies: 1 },
         },
       });
+    }, 60_000);
+
+    it.each([
+      ["package.json alone", ["package.json"], { ecosystem: "npm", declared_dependencies: 2 }],
+      ["requirements.txt alone", ["requirements.txt"], { ecosystem: "pypi", declared_dependencies: 1 }],
+      ["both files", ["package.json", "requirements.txt"], { ecosystem: "npm", declared_dependencies: 2 }],
+      ["neither file", [], SKIPPED],
+    ])("with %s, nothing is listed as missing", async (_l, files, audit) => {
+      const content: Record<string, string> = { "package.json": PACKAGE, "requirements.txt": "flask==2.0\n" };
+      web["raw.githubusercontent.com"] = (url) => {
+        const file = files.find((name) => url.endsWith(`/${name}`));
+        return file ? new Response(content[file]) : new Response("", { status: 404 });
+      };
+      web["pypi.org"] = () => json({ info: { version: "3.0" } });
+      await run("repo-health-check", INPUT, { status: "completed", steps: { "dependency-audit": audit, "license-compatibility-check": { compatible: true } } });
     }, 60_000);
 
     it("a package.json that declares nothing, alone, gets no audit rather than a failed one", async () => {
