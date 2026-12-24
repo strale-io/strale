@@ -37,7 +37,7 @@ When every result was `page_unavailable`, `robots_unavailable` or `time_limit`, 
 
 ## Limits
 
-One search and at most 10 results opened per call, 3 pages per site and one at a time, up to 3 redirects each (plus robots.txt). A site is a registrable domain with all its subdomains; a hosting service's customers (`someone.github.io`) are sites of their own. 2 MiB per page and 6 MiB per call. 7 seconds for the search, 6 per page, 12.5 in all or the caller's own shorter limit, 10,000 characters per page.
+One search and at most 10 results opened per call, 3 pages per site and one at a time, up to 3 redirects each (plus robots.txt). A site is a registrable domain with all its subdomains; a hosting service's customers (`someone.github.io`) are sites of their own. 2 MiB per page and 6 MiB per call; a page that would pass the 6 MiB has been downloaded, but is not read. 7 seconds for the search, 6 per page, 12.5 in all or the caller's own shorter limit, 10,000 characters per page.
 
 A search that fails is tried once more inside the tool, within the same 7 seconds. The payment path does not run the tool again for it, which could take a call past the 15-second limit.
 

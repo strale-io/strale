@@ -186,7 +186,8 @@ limitations:
     text: >-
       A page is read only when the site allows robots. Pages behind a login, paywall or anti-bot check, pages that ask not to
       be copied, social networks, people search, known company databases, web archives, PDF files and pages over 2 MiB are
-      listed with the reason. One search reads at most 6 MiB of pages in all.
+      listed with the reason. One search reads at most 6 MiB of pages in all, and a page
+      that would pass that is listed with the reason too.
       The next result is tried instead, so fewer pages than asked for can come back. If no page can be read, the call fails and
       is not charged.
     category: coverage
@@ -200,8 +201,8 @@ limitations:
     severity: warning
   - title: At most three pages from one site
     text: >-
-      One search requests up to three pages of the same site, one after the other, and none after the site refuses or stops
-      answering. All subdomains of a domain are one site, so a search limited to one site can return three texts at most.
+      One search requests up to three pages of the same site, one after the other, and none after the site refuses or does
+      not answer in time. All subdomains of a domain are one site, so a search limited to one site can return three texts at most.
       Addresses that a hosting service gives its customers, such as someone.github.io, are sites of their own.
     category: coverage
     severity: info
@@ -248,4 +249,4 @@ data_access:
   acquisition_method: vendor_api
   upstream_vendor: serper
   checks: pending
-  checks_note: "Search: Serper.dev, one search per request, returned in Strale's own schema; Serper confirmed in writing on 2026-10-27 that this is permitted (DQ-39; apps/api/src/lib/vendor-terms.ts), and its published terms were read again on 2026-12-24. Google's own rights are not granted by Serper. Pages: the results of that one search, at most 10, are opened in order until the 1 to 5 pages asked for (3 by default) have been read. Only public pages, without a login. At most 3 pages of one site and one request at a time to it, where a site is a registrable domain with all its subdomains; at most 3 redirects per result, 2 MiB per page, 6 MiB of pages per search and 10,000 characters of text returned per page. Each is requested through safeFetch as public_page_read: honest user agent, robots.txt at every hop, the blocklist, and no further page of a site that refused, sent an anti-bot page or did not answer. Pages behind a login or paywall that the tool recognises, and pages that ask not to be copied, are not returned. News, magazines, social networks, people search, known company databases, and archive, cache and translated copies are not opened when a list or the address shows what they are, and not returned when a page marks itself as news or a profile; the lists are not complete, so a site that is not on them is read. The rule's page lanes cover a page the customer names or a source whose terms were checked; a page picked by the customer's search is neither, so the checks stay pending until the founder has decided on it."
+  checks_note: "Search: Serper.dev, one search per request, returned in Strale's own schema; Serper confirmed in writing on 2026-10-27 that this is permitted (DQ-39; apps/api/src/lib/vendor-terms.ts), and its published terms were read again on 2026-12-24. Google's own rights are not granted by Serper. Pages: the results of that one search, at most 10, are opened in order until the 1 to 5 pages asked for (3 by default) have been read. Only public pages, without a login. At most 3 pages of one site and one request at a time to it, where a site is a registrable domain with all its subdomains; at most 3 redirects per result, 2 MiB per page, and 10,000 characters of text returned per page. At most 6 MiB of pages per search is read; a page that would pass that has been downloaded, but is not read or returned. Up to 5 different sites are asked at the same time. Each is requested through safeFetch as public_page_read: honest user agent, robots.txt at every hop, the blocklist, and no further page of a site that refused, sent an anti-bot page or did not answer in time. Pages behind a login or paywall that the tool recognises, and pages that ask not to be copied, are not returned. News, magazines, social networks, people search, known company databases, and archive, cache and translated copies are not opened when a list or the address shows what they are, and not returned when a page marks itself as news or a profile; the lists are not complete, so a site that is not on them is read. The rule's page lanes cover a page the customer names or a source whose terms were checked; a page picked by the customer's search is neither, so the checks stay pending until the founder has decided on it."
