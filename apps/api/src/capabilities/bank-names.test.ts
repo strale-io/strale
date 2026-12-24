@@ -87,9 +87,9 @@ describe("iban-to-bank names the right bank", () => {
   // Stored test suites in production use these two inputs (the defaults of
   // lib/test-input-generator.ts), so their answers must not change.
   it.each([
-    ["DE89370400440532013000", { country_code: "DE", country_name: "Germany", bank_code: "37040044", bank_name: "Commerzbank", bic: "COBADEFFXXX" }],
-    ["GB29NWBK60161331926819", { country_code: "GB", country_name: "United Kingdom", bank_code: "NWBK", bank_name: "NatWest", bic: "NWBKGB2L" }],
-  ])("still answers the test generators' default input %s", async (iban, expected) => {
+    ["DE", "DE89370400440532013000", { country_code: "DE", country_name: "Germany", bank_code: "37040044", bank_name: "Commerzbank", bic: "COBADEFFXXX" }],
+    ["GB", "GB29NWBK60161331926819", { country_code: "GB", country_name: "United Kingdom", bank_code: "NWBK", bank_name: "NatWest", bic: "NWBKGB2L" }],
+  ])("still answers the test generators' default %s input", async (_country, iban, expected) => {
     expect((await ibanToBank({ iban })).output).toEqual({ valid_iban: true, iban, branch: null, ...expected });
   });
 

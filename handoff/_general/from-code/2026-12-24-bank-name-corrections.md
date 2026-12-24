@@ -6,7 +6,7 @@ Intent: stop `iban-to-bank` and `bank-bic-lookup` from naming the wrong bank, st
 - `iban-validate` and `iban-to-bank` read the bank code through one helper, `ibanBankCode` in `apps/api/src/lib/iban-registry.ts`. Slovenia and Kosovo return null, because the registry copies disagree on the length.
 - A valid IBAN or BIC whose bank is not in the list is refused with "Bank not found in our list", and is not charged. An invalid IBAN or BIC is still answered and charged, as before.
 
-**Bank code 37040044:** the best-known German example IBAN, `DE89370400440532013000`, has this code, and the test generators use it by default. Commerzbank's own pages do not show it, so the row rests on four account holders' own pages, named in the code comment. Its answer is the same as before, so stored test suites with that IBAN need no data change and there is no startup-migration block. Production's stored rows were not read.
+**Bank code 37040044:** the best-known German example IBAN (the one in `manifests/iban-validate.yaml`) has this code, and the test generators use it by default. Commerzbank's own pages do not show it, so the row rests on four account holders' own pages, named in the code comment. Its answer is the same as before, so stored test suites with that IBAN need no data change and there is no startup-migration block. Production's stored rows were not read.
 
 **Next:** the wider coverage (Austria, Belgium, GLEIF names) is a second pull request, branch `claude/bank-name-sources`, stacked on this one.
 
