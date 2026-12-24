@@ -1,5 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { readJsonWithLimit } from "../lib/resource-limits.js";
+import { ResourceLimitError, readJsonWithLimit } from "../lib/resource-limits.js";
 import { readBoundedInt } from "../lib/capability-input.js";
 import { UpstreamUnavailableError, fetchUnavailable, httpUnavailable } from "../lib/upstream-result.js";
 import { cleanPhrase, companyPhrases, onlyLegalForm, shorterName, spellings, straight, tellsAFirm } from "./lib/openfda-phrase.js";
@@ -19,6 +19,11 @@ import { cleanPhrase, companyPhrases, onlyLegalForm, shorterName, spellings, str
 // three ("DePuy Synthes" is in 70 device reports, never as the firm).
 const API = "https://api.fda.gov";
 const SOURCE = "openFDA enforcement reports";
+/**
+ * Largest reply to read. A record can carry megabytes of serial numbers in a field that is not returned here: the 50
+ * newest Abbott device reports are 8.4 MB, one of them 5.2 MB (2026-12-24), above the platform's usual 4 MiB.
+ */
+const MAX_REPLY_BYTES = 16 * 1024 * 1024;
 const USER_AGENT = "Strale/1.0 (support@strale.io)";
 
 // F-0-006 Bucket D: the caller's search terms are embedded in the query string
@@ -319,10 +324,13 @@ registerCapability("fda-safety-search", async (input: CapabilityInput) => {
   // An error object or a body without the list and its count must never read as "0 recalls".
   const unreadable = (cause?: unknown) =>
     new UpstreamUnavailableError(SOURCE, "the reply held no list of recalls; retry shortly.", { code: "unparseable", cause });
-  const data = await readJsonWithLimit<FdaResponse | null>(res).catch((cause: unknown) => { throw unreadable(cause); });
+  const data = await readJsonWithLimit<FdaResponse | null>(res, MAX_REPLY_BYTES).catch((cause: unknown) => {
+    if (cause instanceof ResourceLimitError) throw new Error("'limit' must be lower for this search: these recalls carry very long lists of serial numbers.");
+    throw unreadable(cause);
+  });
   const total = data?.meta?.results?.total;
   if (!data || data.error || !Array.isArray(data.results) || typeof total !== "number") throw unreadable();
-  const isRecord = (r: unknown) => typeof r === "object" && r !== null && TEXT_FIELDS.every((f) => ["string", "undefined"].includes(typeof (r as Enforcement)[f]));
+  const isRecord = (r: unknown) => typeof r === "object" && r !== null && TEXT_FIELDS.every((f) => typeof ((r as Enforcement)[f] ?? "") === "string");
   if (!data.results.every(isRecord) || total < data.results.length || (total > 0 && data.results.length === 0)) throw unreadable();
   const recalls = data.results.map((r) => ({
     recall_number: r.recall_number ?? null,

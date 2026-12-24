@@ -135,6 +135,19 @@ describe("fda-safety-search", () => {
     await expect(exec({ query: "aspirin" })).rejects.toBeInstanceOf(UpstreamUnavailableError);
   });
 
+  it("[success] reads recalls that carry megabytes of serial numbers, and asks for fewer when there are too many", async () => {
+    const reply = (megabytes: number) => ok({ meta: { results: { total: 363 } }, results: [
+      { recall_number: "Z-1020-2026", recalling_firm: "Abbott", reason_for_recall: null, more_code_info: "1".repeat(megabytes * 1024 * 1024) },
+    ] });
+    fetchMock.mockImplementation(async () => reply(9));
+    const { output } = await exec({ query: "Abbott", domain: "device", limit: 50 });
+    expect(output.recalls).toMatchObject([{ recall_number: "Z-1020-2026", reason_for_recall: null, matched_in: ["recalling_firm"] }]);
+    fetchMock.mockImplementation(async () => reply(17));
+    const err = await exec({ query: "Abbott", domain: "device", limit: 50 }).catch((e: Error) => e) as Error;
+    expect(err.message).toMatch(/^'limit' must be lower for this search: /);
+    expect(outcomeFromError(err).fault).toBe("caller");
+  });
+
   // Counts from openFDA device and drug recalls, 2026-12-24: as typed / by the name on file.
   it.each([
     ["Radiometer A/S", "radiometer"],                          // 0 / 51
