@@ -29,6 +29,11 @@ input_schema:
       description: >-
         Product name, ingredient, firm or recall reason, matched as a phrase, not by similarity. A firm is also
         looked up without its legal form (Radiometer A/S as Radiometer)
+    firm_only:
+      type: boolean
+      description: >-
+        true: look in firm names only, so that total_results counts a firm's own reports and not those that only
+        mention it. Default: false
     domain:
       type: string
       description: "drug, device or food. One is searched per call. Default: drug, so name device or food for a firm that makes those"
@@ -53,7 +58,8 @@ output_schema:
       51 FDA device enforcement reports match (showing the newest 1). Searched for "Radiometer A/S" in product descriptions,
       recall reasons and firm names, and for "Radiometer" in firm names only. Only device reports were searched, not drug or
       food. The count is of reports with these words, so it can include other firms and products that share or mention them,
-      and leaves out reports that use another name. matched_in shows where the words are.
+      and leaves out reports that use another name. matched_in shows where the words are; firm_only: true counts only those
+      with the words in the firm name.
     total_results: 51
     returned: 1
     recalls:
@@ -82,13 +88,13 @@ output_schema:
       type: [string, "null"]
     searched:
       type: object
-      description: "words: the phrases looked for in product descriptions, recall reasons and firm names. firm_names: a firm's name of one word, looked for in firm names only."
+      description: "words: the phrases looked for in product descriptions, recall reasons and firm names; empty with firm_only. firm_names: the phrases looked for in firm names only, such as a firm's name without its legal form."
     summary:
       type: string
       description: "The count in words, what was searched, and what the count or an empty list does not say. Pass it on with the result."
     total_results:
       type: number
-      description: "All reports that match, not only those returned. Not a count of one firm's recalls: see matched_in."
+      description: "All reports that match, not only those returned. Not a count of one firm's recalls: see matched_in and firm_only."
     returned:
       type: number
     recalls:
@@ -166,14 +172,16 @@ limitations:
     severity: warning
   - title: Firm names are matched by words, not by company
     text: >-
-      A firm's name is searched as given and without its legal form, an owner after it, or a word such as
-      Holding or Group. If one word is left (Apple Inc.), that word is searched in firm names only. "&" and "and", initials, apostrophes and accents are tried in several
-      spellings. Recalls filed under another name of the firm or its group are not found, a name written
+      A firm's name is searched as given and, in firm names, without its legal form, an address or owner after a comma,
+      or a word such as Holding or Group. Several words before Inc., LLC, Ltd, Corp. or GmbH, or before an owner, are searched
+      in product texts too. A name is not shortened to everyday words (The Ice Cream Company), nor at a "Division of" without a comma before it.
+      "searched" lists every phrase used. "&" and "and", initials, apostrophes and accents are tried in several spellings.
+      Recalls filed under another name of the firm or its group are not found, a name written
       as one word (BioRad) does not find it as two (Bio-Rad), and an unrelated firm that shares the
-      words is counted.
+      words is counted, with firm_only too.
     category: accuracy
     severity: warning
-    workaround: Try the shortest telling part of the name, and check recalling_firm and matched_in on each recall.
+    workaround: Try the shortest telling part of the name with firm_only true, and check recalling_firm and matched_in on each recall.
   - title: Free-text matching, not an ingredient index
     text: >-
       Search matches product descriptions, recall reasons and firm names. Generic ingredient searches

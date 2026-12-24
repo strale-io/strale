@@ -2,7 +2,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { readJsonWithLimit } from "../lib/resource-limits.js";
 import { readBoundedInt } from "../lib/capability-input.js";
 import { UpstreamUnavailableError, fetchUnavailable, httpUnavailable } from "../lib/upstream-result.js";
-import { cleanPhrase, companyPhrases, onlyLegalForm, shorterName, spellings, straight } from "./lib/openfda-phrase.js";
+import { cleanPhrase, companyPhrases, onlyLegalForm, shorterName, spellings, straight, tellsAFirm } from "./lib/openfda-phrase.js";
 
 // openFDA enforcement (recall) reports — free, keyless. Covers the three
 // product domains the FDA regulates; CPSC consumer goods are a different
@@ -13,10 +13,10 @@ import { cleanPhrase, companyPhrases, onlyLegalForm, shorterName, spellings, str
 // The one `query` can be a product, an ingredient, a reason or a firm, and
 // openFDA matches exact phrases: "Radiometer A/S" finds 0 device recalls and
 // "Radiometer" 51 (2026-12-24). So the words are searched as given in all three
-// text fields, and so is a firm's name without its legal form ("DePuy Synthes"
-// is in 70 device reports, never as the firm). A name of one word is then
-// searched in the firm field only: "apple" is in 451 food descriptions, which
-// are not the recalls of Apple Inc.
+// text fields, and a firm's name is also searched without its legal form in the
+// firm field: "apple" is in 451 food descriptions, which are not the recalls of
+// Apple Inc. Only a name of several words before a form such as Inc. goes to all
+// three ("DePuy Synthes" is in 70 device reports, never as the firm).
 const API = "https://api.fda.gov";
 const SOURCE = "openFDA enforcement reports";
 const USER_AGENT = "Strale/1.0 (support@strale.io)";
@@ -68,44 +68,69 @@ export function formatFdaDate(v?: string): string | null {
  * the phrase, and it answers any symbol outside ASCII with HTTP 400. The other
  * punctuation stays: "10,000" is one word in its index and "10 000" two.
  */
-function searchText(raw: unknown): string {
+function searchText(raw: string): string {
   return straight(raw).replace(/["\\]/g, " ").replace(/[^\p{L}\p{N} -~]/gu, " ").replace(/\s+/g, " ").trim();
 }
 
 /** "Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy" names one firm twice. */
-const ALSO_KNOWN_AS = /[\s,(]+(?:d\.?\s?[/.]?b\.?[/.]?a\.?|doing business as|t\/a|trading as|[fa]\.?\/?k\.?\/?a\.?|formerly(?: known as)?)[\s:]+/i;
-/** A legal form with more behind it, such as an address: "Medtronic, Inc., Minneapolis, MN". */
-const FORM_THEN_MORE = /^(.*?[\s,]+(?:inc|incorporated|llc|l\.l\.c|ltd|limited|corp|corporation|gmbh|kgaa|plc|a\/s|s\.p\.a|s\.a)\.?)[\s,(]+[^\s,)].*$/i;
+const ALSO_KNOWN_AS = /[\s,(]+(?:d\.?\s?[/.]?b\.?\s?[/.]?a\.?|doing business as|t\/a|trading as|[fa]\.?\/?k\.?\/?a\.?|formerly(?: known as)?)[\s:]+/i;
 
 /**
- * Who owns the firm: "DePuy Synthes, a division of Johnson & Johnson". The
- * firm is looked up without it. The owner is not looked up too, because all of
+ * Who owns the firm: "DePuy Synthes, a division of Johnson & Johnson". Only
+ * behind a comma or bracket: in "Diagnostics Division of Abbott Laboratories"
+ * the owner is the telling part. The owner is not looked up too, because all of
  * its recalls would then be counted as answers about the firm.
  */
-const OWNER = /[\s,(]+(?:(?:an?|the)\s+)?(?:wholly[ -]owned\s+)?(?:(?:division|subsidiary|brand|unit|member|affiliate)\s+of|owned by)\s.*$|,\s*an?\s.+\s(?:company|brand|business)[\s.)]*$/i;
+const OWNER = /\s*[,(]\s*(?:(?:(?:(?:an?|the)\s+)?(?:[\w-]+\s+){0,3}(?:division|subsidiary|affiliate)|(?:an?|the)\s+(?:[\w-]+\s+){0,3}(?:unit|brand|member|part))\s+of|(?:[\w-]+\s+)?owned by)\s.*$|\s*,\s*an?\s[^,]+\s(?:company|brand|business|subsidiary|division|unit)[\s.)]*$/i;
 /** A second name, a place or a short form in brackets: "Baxter (Gambro)", "Karl Storz (Tuttlingen)". */
-const IN_BRACKETS = /\s*\([^()]*\)/g;
+const IN_BRACKETS = /\s*\(([^()]*)\)/g;
+
+/** Legal forms that are nothing else in a name or a product. */
+const CLEAR = String.raw`inc|incorporated|llc|l\.l\.c|ltd|limited|corp|corporation|gmbh`;
+/** A legal form with more behind it, such as an address: "Medtronic, Inc., Minneapolis, MN". */
+const FORM_THEN_MORE = new RegExp(String.raw`^(.*?[\s,]+(?:${CLEAR}|kgaa|plc|a\/s|s\.p\.a|s\.a)\.?)[\s,(]+[^\s,)].*$`, "i");
+/** The short forms can be words or initials, so only before a comma or bracket: "Covidien LP, Mansfield, MA". */
+const SHORT_FORM_THEN_MORE = /^(.*?[\s,]+(?:co|company|l\.?p|llp|ag|ab|as|aps|asa|sa|se|spa|nv|n\.v|bv|b\.v|kg|oy)\.?)\s*[,(]\s*[^\s,)].*$/i;
+const CLEAR_ENDING = new RegExp(String.raw`[\s,]+(?:${CLEAR})[\s.,]*$`, "i");
 
 /** What can stand before the name on file: "The Kroger Company", "Koninklijke Philips N.V.", "OOO ...". */
 const LEADING = /^(?:the|koninklijke|kabushiki kaisha|ooo|oao|zao|tov|pt|sarl|s\.a\.r\.l\.)\s+/i;
-/** One of these alone would match firms that have nothing else in common. */
-const EVERYDAY = /^(?:the|foods?|drugs?|drinks?|beverages?|medicines?|pharma|pharmac(?:y|ies|euticals?)|nutrition|supplements?|vitamins?|farms?|baker(?:y|ies)|kitchens?|markets?|stores?|brands?|natural|organics?|wellness|laborator(?:y|ies)|labs?|devices?|healthcare)$/i;
+/** Words that name no firm, besides those `tellsAFirm` knows. */
+const EVERYDAY = new Set(
+  ("food foods drug drugs drink drinks beverage beverages medicine medicines pharmacy pharmacies nutrition supplement supplements vitamin vitamins " +
+    "hospital hospitals clinic clinics clinical farm farms bakery bakeries kitchen kitchens market markets store stores brand brands natural organic organics wellness generic whole fresh frozen " +
+    "blood sterile tablet tablets capsule capsules injection cream ice milk water juice tea coffee spice spices sugar salt oil oils cheese butter egg eggs " +
+    "chicken beef pork meat fish seafood fruit fruits vegetable vegetables salad bread rice pasta nut nuts sauce soup candy chocolate snack snacks").split(" "),
+);
 
-/** The forms of a firm's name to look for: the name without its legal form, what stands before it, or what follows. */
-export function firmPhrases(query: string): string[] {
-  const names = query.split(ALSO_KNOWN_AS).flatMap((n) => {
-    const own = n.replace(OWNER, "").replace(IN_BRACKETS, "").trim();
-    // With neither, the name as typed is already searched, and its forms follow from it.
-    return [own, FORM_THEN_MORE.exec(own)?.[1] ?? own];
-  });
-  return [...new Set(
-    names
-      .filter((n) => !onlyLegalForm(n))
-      .flatMap(companyPhrases)
-      .flatMap((n) => [n, n.replace(LEADING, "")])
-      .map((n) => n.replace(/^[\s,.(]+|[\s,(]+$/g, ""))
-      .filter((n) => n.replace(/[^\p{L}\p{N}]/gu, "").length >= 2 && !EVERYDAY.test(n)),
-  )];
+export interface FirmNames {
+  /** Safe to look for in product texts and recall reasons too: "DePuy Synthes" from "DePuy Synthes, Inc.". */
+  anywhere: string[];
+  /** For the firm field only, where what was cut may have been part of a product: "SARS-CoV-2 Ag", "Heparin Sodium (porcine)". */
+  firmOnly: string[];
+}
+
+/**
+ * The shorter forms of a firm's name to look for. After every cut, what is left
+ * must still tell a firm from others, or the name stays as typed: "Hospital
+ * Corporation of America" is not "Hospital".
+ */
+export function firmPhrases(query: string): FirmNames {
+  const tidy = (names: string[]) =>
+    [...new Set(names.map((n) => n.replace(LEADING, "").replace(/^[\s,.(]+|[\s,(&]+$/g, "")).filter((n) => tellsAFirm(n, EVERYDAY)))];
+  const cut = (name: string, rest = name) => (tellsAFirm(rest, EVERYDAY) ? rest.trim() : name);
+  const anywhere: string[] = [], firmOnly: string[] = [];
+  for (const typed of query.split(ALSO_KNOWN_AS)) {
+    const own = cut(typed.trim(), typed.replace(OWNER, ""));
+    const plain = cut(own, own.replace(IN_BRACKETS, ""));
+    const name = [FORM_THEN_MORE, SHORT_FORM_THEN_MORE].reduce((n, more) => cut(n, more.exec(n)?.[1]), plain);
+    if (plain === own && (own !== typed.trim() || CLEAR_ENDING.test(name))) anywhere.push(name.replace(CLEAR_ENDING, ""));
+    // "BD (Becton Dickinson)": the name is in the brackets.
+    const inFull = /^[A-Z0-9&.\s-]{1,6}(?=\s*\()/.test(own) ? [...own.matchAll(IN_BRACKETS)].map((m) => m[1]) : [];
+    firmOnly.push(...[name, ...inFull].filter((n) => !onlyLegalForm(n)).flatMap(companyPhrases));
+  }
+  const severalWords = tidy(anywhere).filter((n) => asWords(n).trim().includes(" "));
+  return { anywhere: severalWords, firmOnly: tidy([...anywhere, ...firmOnly]).filter((n) => !severalWords.includes(n)) };
 }
 
 /** "Dr Reddys" is on file once and "Dr. Reddy's" 165 times, so each final s is also tried with an apostrophe, and without. */
@@ -121,13 +146,13 @@ function possessives(phrase: string): string[] {
 /** Every way of writing the phrases that openFDA would treat as different words. */
 const allSpellings = (phrases: string[], withPossessives = true) =>
   [...new Set((withPossessives ? phrases.flatMap(possessives) : phrases).flatMap(spellings))];
-/** Longest expression to send. A long query with initials, accents and "&" multiplies; the apostrophe forms go first. */
-const MAX_EXPRESSION = 4000;
+/** Longest expression to send: openFDA took 7,500 characters and refused 8,500 (HTTP 414, 2026-12-24). Initials, accents and "&" multiply; the apostrophe forms go first, and what is still longer is refused. */
+const MAX_EXPRESSION = 7000;
 
 export interface Searched {
   /** Searched in the product description, the recall reason and the firm name: the words as given first. */
   words: string[];
-  /** Searched in the firm name only: a firm's name of one word, which can be an everyday word. */
+  /** Searched in the firm name only: shorter forms that can be something else in a product text. */
   firm_names: string[];
 }
 
@@ -135,18 +160,22 @@ export interface Searched {
 const asWords = (text: string) =>
   ` ${text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
 
-export function readSearch(raw: unknown): Searched {
-  const words = searchText(raw);
+export function readSearch(raw: unknown, firmNamesOnly = false): Searched {
+  // US labels write micrograms as mcg, and openFDA takes no Greek letter.
+  const typed = (typeof raw === "string" ? raw : "").replace(/[\u00B5\u03BC](?=g\b)/g, "mc").replace(/[\u00B5\u03BC]/g, "u");
+  const words = searchText(typed);
   if (words.replace(/[^\p{L}\p{N}]/gu, "").length < 2) {
     throw new Error("'query' must be at least 2 characters besides quotes — a product name, ingredient, firm or recall reason.");
   }
-  cleanPhrase(raw, "query"); // refuses what openFDA cannot search
+  cleanPhrase(typed, "query"); // refuses what openFDA cannot search
   if (onlyLegalForm(words)) {
     throw new Error("'query' must be more than a legal form such as Inc. or GmbH: give the firm's name, a product, an ingredient or a recall reason.");
   }
-  const names = firmPhrases(words).filter((n) => n.toLowerCase() !== words.toLowerCase());
-  const oneWord = (n: string) => asWords(n).trim().split(" ").length === 1;
-  return { words: [words, ...names.filter((n) => !oneWord(n))], firm_names: names.filter(oneWord) };
+  const { anywhere, firmOnly } = firmPhrases(words);
+  const others = (names: string[]) => names.filter((n) => n.toLowerCase() !== words.toLowerCase());
+  return firmNamesOnly
+    ? { words: [], firm_names: [words, ...others([...anywhere, ...firmOnly])] }
+    : { words: [words, ...others(anywhere)], firm_names: others(firmOnly) };
 }
 
 const TEXT_FIELDS = ["product_description", "reason_for_recall", "recalling_firm"] as const;
@@ -165,7 +194,10 @@ export function buildSearch(searched: Searched, classification: string | null, w
   ]
     .map((c) => encodeURIComponent(c))
     .join("+OR+");
-  if (withPossessives && clauses.length > MAX_EXPRESSION) return buildSearch(searched, classification, false);
+  if (clauses.length > MAX_EXPRESSION) {
+    if (withPossessives) return buildSearch(searched, classification, false);
+    throw new Error("'query' must be simpler: its initials, accents and \"&\" can be written in too many ways to search for them all. Send one name, or fewer words.");
+  }
   const base = `(${clauses})`;
   if (!classification) return base;
   return `${base}+AND+${encodeURIComponent(`classification:"${classification}"`)}`;
@@ -185,23 +217,30 @@ export function matchedIn(r: Enforcement, searched: Searched): string[] {
 function summarise(searched: Searched, domain: string, classification: string | null, total: number, returned: number): string {
   const quoted = (names: string[]) => names.map((n) => `"${n}"`).join(" or ");
   const others = [...DOMAINS].filter((d) => d !== domain).join(" or ");
+  const firmNamesOnly = searched.words.length === 0;
   const parts = [
     `${total} FDA ${domain} enforcement report${total === 1 ? "" : "s"}${classification ? ` in ${classification}` : ""} ` +
       `${total === 1 ? "matches" : "match"}${total > returned ? ` (showing the newest ${returned})` : ""}.`,
-    `Searched for ${quoted(searched.words)} in product descriptions, recall reasons and firm names` +
-      (searched.firm_names.length > 0 ? `, and for ${quoted(searched.firm_names)} in firm names only.` : "."),
+    "Searched for " + [
+      ...(searched.words.length > 0 ? [`${quoted(searched.words)} in product descriptions, recall reasons and firm names`] : []),
+      ...(searched.firm_names.length > 0 ? [`${quoted(searched.firm_names)} in firm names only`] : []),
+    ].join(", and for ") + ".",
     `Only ${domain} reports were searched, not ${others}.`,
   ];
   if (total > 0) {
     parts.push(
-      "The count is of reports with these words, so it can include other firms and products that share or mention them, " +
-        "and leaves out reports that use another name. matched_in shows where the words are.",
+      firmNamesOnly
+        ? "The count is of reports whose firm name has these words, so it can include other firms that share them, and leaves out reports " +
+          "that use another name or only mention the firm."
+        : "The count is of reports with these words, so it can include other firms and products that share or mention them, and leaves out " +
+          "reports that use another name. matched_in shows where the words are; firm_only: true counts only those with the words in the firm name.",
     );
   } else {
-    const shorter = searched.firm_names.at(-1) ?? shorterName(searched.words.at(-1)!);
+    const last = firmNamesOnly ? null : searched.firm_names.at(-1);
+    const shorter = last ?? shorterName([...searched.words, ...searched.firm_names].at(-1)!);
     parts.push(
       "This does not show that there has been no recall: the FDA may use another name or spelling, and a recent recall may " +
-        "not be in these reports yet." + (shorter ? ` Fewer words can find more, such as "${shorter}".` : ""),
+        "not be in these reports yet." + (firmNamesOnly ? " Reports that only mention the firm were not searched." : "") + (shorter ? ` Fewer words can find more, such as "${shorter}".` : ""),
     );
   }
   return parts.join(" ");
@@ -209,7 +248,10 @@ function summarise(searched: Searched, domain: string, classification: string | 
 
 registerCapability("fda-safety-search", async (input: CapabilityInput) => {
   const term = typeof input.query === "string" ? input.query.trim() : "";
-  const searched = readSearch(term);
+  if (![undefined, null, "", true, false, "true", "false"].includes(input.firm_only as string)) {
+    throw new Error("'firm_only' must be true or false.");
+  }
+  const searched = readSearch(term, String(input.firm_only) === "true");
 
   const domain = input.domain === undefined || input.domain === null || input.domain === ""
     ? "drug"
@@ -280,6 +322,8 @@ registerCapability("fda-safety-search", async (input: CapabilityInput) => {
   const data = await readJsonWithLimit<FdaResponse | null>(res).catch((cause: unknown) => { throw unreadable(cause); });
   const total = data?.meta?.results?.total;
   if (!data || data.error || !Array.isArray(data.results) || typeof total !== "number") throw unreadable();
+  const isRecord = (r: unknown) => typeof r === "object" && r !== null && TEXT_FIELDS.every((f) => ["string", "undefined"].includes(typeof (r as Enforcement)[f]));
+  if (!data.results.every(isRecord) || total < data.results.length || (total > 0 && data.results.length === 0)) throw unreadable();
   const recalls = data.results.map((r) => ({
     recall_number: r.recall_number ?? null,
     status: r.status ?? null,

@@ -198,6 +198,17 @@ export function onlyLegalForm(text: string): boolean {
   return rest.trim() === "";
 }
 
+/**
+ * Whether a shortened name still tells one firm from others: not only everyday words, and as one word not a
+ * common part of names ("Limited", "United"). Two everyday words do with their legal form ("Diagnostic Products Corp"), one does not ("Medical Inc.").
+ */
+export function tellsAFirm(name: string, everyday: ReadonlySet<string>): boolean {
+  const all = wordsOf(name).map((w) => fold(w).toLowerCase());
+  const words = all.filter((w) => !LEGAL_FORM.test(` ${w}`));
+  const common = (w: string) => generic(w) || everyday.has(w) || (words.length === 1 && NOT_TELLING.has(w));
+  return stillAName(name) && (!words.every(common) || (words.length > 1 && words.length < all.length));
+}
+
 /** Short and long ways of writing the same ending. */
 const PAIRS = [["corp", "corporation"], ["inc", "incorporated"], ["ltd", "limited"], ["co", "company"]];
 function otherLength(name: string): string {

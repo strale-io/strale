@@ -9,10 +9,10 @@ const exec = getDirectExecutor("fda-safety-search")!;
 const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
 const none = () => new Response(JSON.stringify({ error: { code: "NOT_FOUND", message: "No matches found!" } }), { status: 404 });
 /** What the request to openFDA searches for in one field, lower-cased. */
-async function phrases(query: string, field: string): Promise<string[]> {
+async function phrases(query: string, field: string, more: Record<string, unknown> = {}): Promise<string[]> {
   const sent: string[] = [];
   vi.stubGlobal("fetch", async (url: string) => { sent.push(String(url)); return none(); });
-  await exec({ query });
+  await exec({ query, ...more });
   const expression = /[?&]search=\((.*?)\)&/.exec(sent[0])![1];
   return expression.split("+OR+").map(decodeURIComponent).filter((c) => c.startsWith(`${field}:`))
     .map((c) => c.slice(field.length + 2, -1).toLowerCase());
@@ -125,6 +125,10 @@ describe("fda-safety-search", () => {
     ["an error beside an empty list", JSON.stringify({ error: { code: "SERVER_ERROR" }, results: [] })],
     ["a list without its count", JSON.stringify({ results: [{ recall_number: "D-1" }] })],
     ["results that are not a list", JSON.stringify({ meta: { results: { total: 0 } }, results: null })],
+    ["an empty record", JSON.stringify({ meta: { results: { total: 1 } }, results: [null] })],
+    ["a firm name that is no text", JSON.stringify({ meta: { results: { total: 1 } }, results: [{ recalling_firm: ["X"] }] })],
+    ["a count without its list", JSON.stringify({ meta: { results: { total: 5 } }, results: [] })],
+    ["a list longer than its count", JSON.stringify({ meta: { results: { total: 0 } }, results: [{ recall_number: "D-1" }] })],
     ["a page instead of JSON", "<html></html>"], ["null", "null"],
   ])("[upstream-failure] fails instead of reporting no recalls on HTTP 200 with %s", async (_label, body) => {
     fetchMock.mockImplementation(async () => new Response(body, { status: 200 }));
@@ -157,6 +161,23 @@ describe("fda-safety-search", () => {
     ["DePuy Synthes, a division of Johnson & Johnson", "depuy synthes"],
     ["Covidien LP (subsidiary of Medtronic)", "covidien"],
     ["Arrow International, a Teleflex Company", "arrow international"],
+    ["DePuy Synthes, a business unit of Johnson & Johnson", "depuy synthes"],
+    ["Covidien, a Medtronic subsidiary", "covidien"],
+    // An address behind a short form, 2026-12-24.
+    ["Covidien LP, Mansfield, MA", "covidien"],                // 0 / 573
+    ["The Kroger Co., Cincinnati, OH", "kroger"],              // 0 / 123 in food
+    ["Kroger Co., The", "kroger"],
+    ["Eli Lilly and Company, Indianapolis, IN", "eli lilly"],
+    ["Becton, Dickinson and Company, Franklin Lakes, NJ", "becton, dickinson"],
+    ["Radiometer Medical ApS, Bronshoj, Denmark", "radiometer medical"],
+    ["Siemens AG, Munich", "siemens"],
+    ["Laboratory Corporation of America Holdings", "laboratory corporation of america"],
+    ["Diagnostic Products Corp, Los Angeles, CA", "diagnostic products corp"],
+    ["Pfizer d b a Hospira", "hospira"],
+    // A short form with its name in brackets.
+    ["BD (Becton Dickinson)", "becton dickinson"],
+    ["BD (Becton Dickinson)", "bd"],
+    ["J&J (Johnson & Johnson)", "johnson & johnson"],
     ["Baxter (Gambro)", "baxter"],
     ["Baxter (Gambro) Renal Care, Inc.", "baxter renal care"],
     ["Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy", "kalman health & wellness"],
@@ -169,6 +190,56 @@ describe("fda-safety-search", () => {
   it.each(["product_description", "reason_for_recall"])("looks for a firm's name of several words in %s too", async (field) => {
     expect(await phrases("DePuy Synthes, Inc.", field)).toContain("depuy synthes");
     expect(await phrases("DePuy Synthes, a division of Johnson & Johnson", field)).toContain("depuy synthes");
+  });
+
+  // In product texts "SARS-CoV-2" is in 139 device reports and "ice cream" in 1,797 food reports.
+  it.each([
+    ["SARS-CoV-2 Ag", "sars-cov-2"], ["Hepatitis C Ab", "hepatitis c"], ["Heparin Sodium (porcine)", "heparin sodium"],
+    ["Novo Nordisk A/S", "novo nordisk"], ["Mead Johnson & Company", "mead johnson"], ["Karl Storz (Tuttlingen) Inc.", "karl storz"],
+  ])("looks for what is left of %s among firms only", async (typed, rest) => {
+    expect(await phrases(typed, "recalling_firm")).toContain(rest);
+    for (const field of ["product_description", "reason_for_recall"]) expect(await phrases(typed, field)).not.toContain(rest);
+  });
+
+  it.each([
+    ["Hospital Corporation of America", "hospital"], ["Medical (Smiths)", "medical"], ["Medical Inc. (Smiths)", "medical inc."],
+    ["The Limited Stores, Inc.", "limited"], ["The Limited Stores, Inc.", "limited stores"], ["United, Inc.", "united"], ["The Ice Cream Company", "ice cream"],
+    ["Hospital Group Inc", "hospital group"], ["Tablets, a generic brand", "tablets"], ["Laboratory Corporation of America Holdings", "laboratory corporation"],
+    // The telling part is behind "of" here, and nothing is cut without a comma or bracket.
+    ["Diagnostics Division of Abbott Laboratories", "diagnostics"], ["Ross Division of Abbott Laboratories", "ross"], ["X, Inc.", "x"],
+    ["Heparin, unit of use vial", "heparin"], ["Infusion pump, part of a kit", "infusion pump"],
+    ["Sodium AS tablets", "sodium"],
+  ])("does not cut %s down to %s", async (typed, tooWide) => {
+    expect(await phrases(typed, "recalling_firm")).not.toContain(tooWide);
+    expect(await phrases(typed, "recalling_firm")).toContain(typed.toLowerCase());
+  });
+
+  it("[success] counts only the firm's own reports with firm_only", async () => {
+    expect(await phrases("DePuy Synthes, Inc.", "recalling_firm", { firm_only: true })).toEqual(["depuy synthes, inc.", "depuy synthes", "depuy synthe's"]);
+    expect(await phrases("DePuy Synthes, Inc.", "product_description", { firm_only: "true" })).toEqual([]);
+    expect(await phrases("DePuy Synthes, Inc.", "product_description", { firm_only: false })).toContain("depuy synthes");
+    vi.stubGlobal("fetch", async () => ok({ meta: { results: { total: 18 } }, results: [{ recalling_firm: "Apple & Eve LLC", product_description: "Apple juice" }] }));
+    const { output } = await exec({ query: "Apple Inc.", domain: "food", limit: 1, firm_only: true });
+    expect(output.searched).toEqual({ words: [], firm_names: ["Apple Inc.", "Apple"] });
+    expect((output.recalls as Array<Record<string, unknown>>)[0].matched_in).toEqual(["recalling_firm"]);
+    expect(output.summary).toBe(
+      '18 FDA food enforcement reports match (showing the newest 1). Searched for "Apple Inc." or "Apple" in firm names only. Only food reports ' +
+        "were searched, not drug or device. The count is of reports whose firm name has these words, so it can include other firms that share " +
+        "them, and leaves out reports that use another name or only mention the firm.",
+    );
+  });
+
+  it("[not-found] says with firm_only that mentions of the firm were not searched", async () => {
+    fetchMock.mockImplementation(async () => none());
+    const { output } = await exec({ query: "DePuy Synthes, Inc.", firm_only: true });
+    expect(output.summary).toMatch(/may not be in these reports yet\. Reports that only mention the firm were not searched\. Fewer words can find more, such as "DePuy"\.$/);
+    await expect(exec({ query: "aspirin", firm_only: "yes" })).rejects.toThrow(/^'firm_only' must be true or false\.$/);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("[not-found] points to the telling word of a name it did not cut", async () => {
+    fetchMock.mockImplementation(async () => none());
+    expect((await exec({ query: "Diagnostics Division of Abbott Laboratories" })).output.summary).toMatch(/such as "Abbott"\.$/);
   });
 
   it("looks for a firm's name of one word among firms only, never in product text or reasons", async () => {
@@ -199,6 +270,8 @@ describe("fda-safety-search", () => {
     expect(await phrases("72189-213-30", "product_description")).toEqual(["72189-213-30"]);
     expect(await phrases("sodium chloride 0.9%", "product_description")).toEqual(["sodium chloride 0.9%"]);
     expect(await phrases("Tylenol®", "product_description")).toEqual(["tylenol"]);
+    expect(await phrases("aspirin 50 \u00B5g", "product_description")).toEqual(["aspirin 50 mcg"]);
+    expect(await phrases("saline 5 \u03BCL", "product_description")).toEqual(["saline 5 ul"]);
     expect(await phrases('say "aspirin" \\', "product_description")).toEqual(["say aspirin"]);
   });
 
@@ -206,8 +279,19 @@ describe("fda-safety-search", () => {
     const long = "Dr. Reddy's Laboratories, Inc. and B. Braun & Söhne Müller's Tablets Capsules Creams";
     const sent = buildSearch(readSearch(long), "Class II");
     expect(decodeURIComponent(sent)).toMatch(/^[ -~]+$/);
-    expect(sent.length).toBeLessThan(4500);
+    expect(sent.length).toBeLessThan(7100);
     expect(await phrases(long, "recalling_firm")).toContain("dr. reddy's laboratories");
+  });
+
+  it("refuses a text with too many spellings for one request, before any call and not as the source's failure", async () => {
+    for (const query of ["ä & a b x inc dba ö & c d y inc dba ü & e f z inc dba ä & g h w inc dba ö & i j v inc dba ü & k l u inc dba ä k m t inc", "ä b&c dba ".repeat(11), "ü ö & c y co ä & b x inc ü inc"]) {
+      const err = await exec({ query }).catch((e: Error) => e) as Error;
+      expect(err.message).toMatch(/^'query' must be simpler: /);
+      expect(outcomeFromError(err).fault).toBe("caller");
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+    // A real pair of names with initials and "&" still goes through.
+    expect(await phrases("E.R. Squibb & Sons, L.L.C. dba Bristol-Myers Squibb & Company", "recalling_firm")).toContain("e.r. squibb & sons");
   });
 
   it.each(["Inc.", "GmbH & Co. KG", "Company", "S.A."])("refuses %s, which names nothing, before any call", async (query) => {
@@ -244,7 +328,7 @@ describe("fda-safety-search", () => {
       '51 FDA device enforcement reports match (showing the newest 1). Searched for "Radiometer A/S" in product descriptions, recall ' +
         'reasons and firm names, and for "Radiometer" in firm names only. Only device reports were searched, not drug or food. The count ' +
         "is of reports with these words, so it can include other firms and products that share or mention them, and leaves out reports " +
-        "that use another name. matched_in shows where the words are.",
+        "that use another name. matched_in shows where the words are; firm_only: true counts only those with the words in the firm name.",
     );
     expect(String(fetchMock.mock.calls[0][0])).toContain("&sort=report_date:desc&limit=1");
   });
