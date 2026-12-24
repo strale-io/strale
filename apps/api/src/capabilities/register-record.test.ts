@@ -123,6 +123,7 @@ describe("a record with little more than its number", () => {
     ["finnish-company-data", "business_id", { companies: [{ businessId: { value: "1111111-1" } }] }, "1111111-1"],
     ["greek-company-data", "org_number", { arGemi: "111111111111" }, "111111111111"],
     ["norwegian-company-data", "org_number", { organisasjonsnummer: "111111111" }, "111111111"],
+    ["polish-company-data", "krs_number", { odpis: { naglowekP: { numerKRS: "0000000001" } } }, "0000000001"],
     ["portuguese-company-data", "registration_number", { success: true, data: [{ taxCode: "111111111" }] }, "111111111"],
     ["uk-company-data", "company_number", { company_number: "11111111" }, "11111111"],
     ["us-company-data", "cik", { cik: "0000000002" }, "0000000002"],
