@@ -12,7 +12,7 @@ how sure the match is, and each kind is counted apart:
 
 | Name sent | On sale now | Names the company | Longer or shorter name | Words in the title | Sales text |
 |---|---|---|---|---|---|
-| IKEA North America Services, LLC | 0 | 20 | 39 | 0 | 0 |
+| IKEA North America Services, LLC | 0 | 18 | 41 | 0 | 0 |
 | Fisher-Price, Inc. | 0 | 57 | 0 | 0 | 0 |
 | Peloton Interactive, Inc. | 0 | 5 | 0 | 0 | 0 |
 | Walmart Inc. | 0 | 104 | 23 | 31 | 563 |
@@ -25,9 +25,13 @@ how sure the match is, and each kind is counted apart:
 | Carrier Corporation | 3 | 11 | 5 | 57 | 4 |
 | Sloan Valve Company | 4 | 0 | 4 | 0 | 0 |
 
-Recalls that name the company come first. Carrier's 57 title matches are mostly baby carriers, and are labelled as words
+These are counts in the register of 23 December; they move as the CPSC publishes. Recalls that name the company come first. Carrier's 57 title matches are mostly baby carriers, and are labelled as words
 in the title. A shorter name ("Polaris") is searched only where the register itself has a company by that name, not by a
 word list. A town ("Medina") is not a company, and a bare legal form ("Inc.") is refused, unbilled.
+
+**A final s.** "JCS" and "JC" are two companies, so a name that differs only by a final s now counts as a longer or shorter
+name. With an 's it is still the same company: "Dayton's" is "Dayton". A company the register writes both ways ("IKEA North
+America Service") has those recalls in the second column, not the first; none is lost.
 
 **Owners and brackets.** An entry can name two companies: "Flushmate, of New Hudson, Mich., a division of Sloan Valve
 Company", "... Trading Co. (Example Technology Co., Ltd)". The second one is now found too, as a "longer or shorter
@@ -39,7 +43,9 @@ name" match, because the recall is about the first. In a name a caller sends, na
 now dropped first, in entries and in the name sent: "Example LLC d/b/a Widgetco, Franklin, TN" no longer shows Franklin
 Corporation's recall as the buyer's own, and 17 entries no longer list "Utah", "Md." or "Hyde Park" as a company. A state code
 in brackets ("(MD)") is no longer read as initials, and "formerly of" a town is no former name. Sent as a name, "Franklin" or
-"Utah" is still searched.
+"Utah" is still searched. "Lakewood, NJ 08701 USA" without a comma is read the same way, and every ISO country is known by name.
+Before a country alone the piece is kept, because it can be a brand ("Toro, USA"); so "dba Widgetco, Franklin, Ireland" still
+searches Franklin, and the answer says so.
 
 **Three spellings that found too little.** "KROGER CO/THE" and "Kroger Co The" are read as "Kroger Co., The" (0 before);
 "Chick-fil-A" matches its own entry; and a name sent without any capitals, "ge (general electric)", has its brackets read.
@@ -54,10 +60,11 @@ all but two of the 10,298 as 7 or fewer. The worst crafted texts now take about 
   the call fails, unbilled. The health check uses the same copy, so it does not download the register each time.
 - A caller waits at most 11 seconds for a first copy, then gets "send the call again in a minute", unbilled. That
   wait does not suspend the tool (circuit breaker); a wait after a failed reading does count against it.
-- A copy is refused if it is short (under 10,000 recalls, or 50 fewer than before), over 45 days without a new entry, or
+- A copy is refused if it is short (under 10,100 recalls, or 50 fewer than before), over 45 days without a new entry, or
   lacks names or dates, or holds one of the CPSC's error records. No check hangs on one recall number.
 - If the CPSC really removes more than 50 recalls, the shorter register is taken over once every reading for 24 hours has
-  been that short, which is logged (`cpsc-register-shorter`). Every other check still applies, and so does the floor of 10,000.
+  been that short, which is logged (`cpsc-register-shorter`). Every other check still applies, and so does the floor of 10,100.
+- When one of the four downloads fails, the other three are stopped.
 - Every answer states when the copy was read, and each reading logs its record count (`cpsc-register-read`).
 - Measured against the live source on 24 December: first call 1.6 to 3.4 seconds; about 6 when the CPSC had not answered
   lately. It adds about 35 MB of memory (up to 190 MB more while reading), and the longest pause for other calls
@@ -74,12 +81,11 @@ which searches titles only. The answer says so each time.
 `matches_by_kind`, `notes`, `register`, `query.company_searched`, and per recall `importers`, `distributors`,
 `company_match`. Price, listing and public description are unchanged.
 
-**Proof.** 526 of 526 tests pass in the seven files concerned (archive/receipts/2026-12-24-test-run-us-product-recall-places.json).
-Without this round's changes 28 of the 192 in the tool's own file fail (archive/receipts/2026-12-24-test-run-us-product-recall-places-before.json);
-without the owner, limit and breaker changes of the round before, 35 of the 155 in two of them fail
-(archive/receipts/2026-12-24-test-run-us-product-recall-owner-names-before.json). They run on the whole real register: each of its
-10,298 listed company names finds its own recall, except "Limited", which is refused. The first version of the tests
-failed on the old code (archive/receipts/2026-12-23-test-run-us-product-recall-name-fix-before.json).
+**Proof.** 558 of 558 tests pass in the seven files concerned (archive/receipts/2026-12-24-test-run-us-product-recall-final-s.json).
+Without this round's changes 23 of the 224 in the tool's own file fail (archive/receipts/2026-12-24-test-run-us-product-recall-final-s-before.json);
+receipts of the rounds before are the `-places-before` and `-owner-names-before` files of the same day. They run on the whole
+real register: each of its 10,298 listed company names finds its own recall, except "Limited", which is refused. The first
+version of the tests failed on the old code (archive/receipts/2026-12-23-test-run-us-product-recall-name-fix-before.json).
 
 **Deploy.** Live on merge. Startup block 0195 (ledger M135) changes the tool's stored freshness from "Real-time" to
 reference data, once, because the manifest cannot change a stored value.
