@@ -196,6 +196,11 @@ describe("timezone-lookup, offsets and abbreviations", () => {
     expect(error, query).toSatisfy(isCapabilityRefusal);
     return (error as Error).message;
   };
+  const refusal = async (query: string) => {
+    const error = await lookup(query).catch((e: unknown) => e) as Error & { details?: { field?: string; fix?: string } };
+    expect(error, query).toSatisfy(isCapabilityRefusal);
+    return { message: error.message, field: error.details?.field, fix: error.details?.fix };
+  };
 
   it.each(["UTC", "utc", "Z", "Zulu", "GMT0", "UTC+0", "GMT-0", "UTC±00:00", "UTC 0", "+00:00", "What time is it in UTC?", "UTC time"])("reads %s as UTC", async (query) => {
     at("2026-07-01T12:00:00Z");
@@ -209,7 +214,7 @@ describe("timezone-lookup, offsets and abbreviations", () => {
     at("2026-07-01T12:00:00Z");
     const out = await lookup("GMT");
     expect(out).toMatchObject({ timezone: "UTC", utc_offset_hours: 0, abbreviation: "GMT", current_local_time: "07/01/2026, 12:00:00 GMT" });
-    expect(out.note).toContain("not the time in the United Kingdom");
+    expect(out.note).toBe("GMT is read as the abbreviation for Greenwich Mean Time, UTC+0 on every date. The United Kingdom is an hour ahead of it in summer.");
     expect((await lookup("London")).utc_offset_hours).toBe(1);
   });
 
@@ -226,6 +231,8 @@ describe("timezone-lookup, offsets and abbreviations", () => {
     ["UTC+5:45", 5.75, "UTC+5.75", null, "12/25/2026, 05:15:00 GMT+5:45"],
     ["UTC+5.75", 5.75, "UTC+5.75", null, "12/25/2026, 05:15:00 GMT+5:45"],
     ["GMT-3:30", -3.5, "UTC-3.5", null, "12/24/2026, 20:00:00 GMT-3:30"],
+    ["UTC+5.5", 5.5, "UTC+5.5", null, "12/25/2026, 05:00:00 GMT+5:30"],
+    ["UTC\u20133", -3, "UTC-3", "Etc/GMT+3", "12/24/2026, 20:30:00 GMT-3"],
   ])("reads %s with a plus sign for ahead of UTC", async (query, utc_offset_hours, utc_offset, timezone, current_local_time) => {
     at("2026-12-24T23:30:00Z");
     const out = await lookup(query);
@@ -247,10 +254,50 @@ describe("timezone-lookup, offsets and abbreviations", () => {
     expect((await lookup("Etc/UTC")).note).toBeNull();
   });
 
+  it("names the other direction up to 12 hours, as far as clocks go behind UTC", async () => {
+    expect((await lookup("Etc/GMT-12")).note).toBe("Etc/GMT-12 is 12 hours ahead of UTC: IANA names of this kind have the sign reversed. For the other direction, send UTC-12.");
+    expect((await lookup("Etc/GMT-13")).note).toBe("Etc/GMT-13 is 13 hours ahead of UTC: IANA names of this kind have the sign reversed.");
+    expect((await lookup("Etc/GMT+12")).note).toBe("Etc/GMT+12 is 12 hours behind UTC: IANA names of this kind have the sign reversed. For the other direction, send UTC+12.");
+  });
+
+  it.each([
+    ["UTC+1", "Read as 1 hour ahead of UTC on every date. The IANA name for it is Etc/GMT-1: names of that kind have the sign reversed."],
+    ["GMT-5", "Read as 5 hours behind UTC on every date. The IANA name for it is Etc/GMT+5: names of that kind have the sign reversed."],
+    ["UTC+5:30", "Read as 5:30 hours ahead of UTC on every date. The IANA database has no fixed-offset (Etc) zone for this offset, so timezone is null."],
+  ])("says how %s was read", async (query, note) => expect((await lookup(query)).note).toBe(note));
+
+  it("gives the same local time whatever the server's own time zone is", async () => {
+    at("2026-12-24T23:30:00Z");
+    const before = process.env.TZ;
+    try {
+      process.env.TZ = "Asia/Kathmandu";
+      expect(new Date().getTimezoneOffset()).toBe(-345);
+      expect((await lookup("UTC+1")).current_local_time).toBe("12/25/2026, 00:30:00 GMT+1");
+      expect((await lookup("CET")).current_local_time).toBe("12/25/2026, 00:30:00 CET");
+      expect((await lookup("Stockholm")).current_local_time).toBe("12/25/2026, 00:30:00 GMT+1");
+    } finally {
+      if (before === undefined) delete process.env.TZ;
+      else process.env.TZ = before;
+    }
+  });
+
+  it("refuses a query of more than 1000 characters", async () => {
+    const question = (length: number) => `${"please ".repeat(200).slice(0, length - 9)} in Tokyo`;
+    expect((await lookup(question(1000))).timezone).toBe("Asia/Tokyo");
+    expect(await refusal(question(1001))).toMatchObject({ message: "'query' must be at most 1000 characters.", field: "query" });
+    const start = performance.now();
+    await refusal(`UTC${" ".repeat(200_000)}+x`);
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+
   it("refuses an offset that no clock keeps", async () => {
-    for (const query of ["UTC+15", "UTC+14:15", "GMT-13", "UTC-12:15", "UTC+99", "UTC+05:17", "UTC±1"]) expect(await refusalOf(query), query).toContain("from UTC-12 to UTC+14");
+    expect(await refusal("UTC+15")).toEqual({
+      message: "'query' must be an offset from UTC-12 to UTC+14, in steps of a quarter of an hour.",
+      field: "query", fix: "Send 'query' as an offset such as 'UTC+1' or 'UTC+5:30', or as a city or country.",
+    });
+    for (const query of ["UTC+15", "UTC+14:15", "GMT-13", "UTC-12:15", "UTC+99", "UTC+05:17", "UTC+5:05", "UTC+5:20", "UTC±1"]) expect(await refusalOf(query), query).toContain("from UTC-12 to UTC+14");
     // Without UTC or GMT a single number says too little.
-    for (const query of ["+2", "-5", "5", "+0200", "Etc/GMT-15", "UTC+", "GMT+1:75"]) expect(await refusalOf(query), query).toContain("No time zone was found");
+    for (const query of ["+2", "-5", "5", "+2:00", "+0200", "Etc/GMT-15", "UTC+", "GMT+1:75"]) expect(await refusalOf(query), query).toContain("No time zone was found");
   });
 
   it("keeps CET at UTC+1 in summer, and says that the IANA zone CET was not used", async () => {
@@ -292,24 +339,71 @@ describe("timezone-lookup, offsets and abbreviations", () => {
       const out = await lookup(name);
       expect([out.utc_offset_hours, out.is_dst], name).toEqual([hours, hours > other]);
       // An abbreviation of a place that changes its clocks says so.
-      if (hours !== other && name !== "GMT") expect(out.note, name).toContain("send a city for the time there");
+      if (hours !== other && name !== "GMT") expect(out.note, name).toContain("send a city or coordinates for the time there");
+    }
+  });
+
+  const HAS = " Places that use it can be on summer time; send a city or coordinates for the time there.";
+  const IS = " Places that use it are on it only in summer; send a city or coordinates for the time there.";
+  const NO_ZONE = " The IANA database has no fixed-offset (Etc) zone for this offset, so timezone is null.";
+  const IANA = (name: string) => ` The IANA zone with the name ${name} was not used: it changes to summer time.`;
+  const NOTES: Record<string, [name: string, offset: string, rest: string]> = {
+    WET: ["Western European Time", "UTC+0", IANA("WET") + HAS], WEST: ["Western European Summer Time", "UTC+1", IS],
+    CET: ["Central European Time", "UTC+1", IANA("CET") + HAS], CEST: ["Central European Summer Time", "UTC+2", IS],
+    EET: ["Eastern European Time", "UTC+2", IANA("EET") + HAS], EEST: ["Eastern European Summer Time", "UTC+3", IS],
+    MSK: ["Moscow Time", "UTC+3", ""], WAT: ["West Africa Time", "UTC+1", ""], CAT: ["Central Africa Time", "UTC+2", ""],
+    SAST: ["South African Standard Time", "UTC+2", ""], EAT: ["East Africa Time", "UTC+3", ""], PKT: ["Pakistan Standard Time", "UTC+5", ""],
+    HKT: ["Hong Kong Time", "UTC+8", ""], SGT: ["Singapore Time", "UTC+8", ""], JST: ["Japan Standard Time", "UTC+9", ""], KST: ["Korea Standard Time", "UTC+9", ""],
+    AWST: ["Australian Western Standard Time", "UTC+8", ""],
+    ACST: ["Australian Central Standard Time", "UTC+9:30", HAS + NO_ZONE], ACDT: ["Australian Central Daylight Time", "UTC+10:30", IS + NO_ZONE],
+    AEST: ["Australian Eastern Standard Time", "UTC+10", HAS], AEDT: ["Australian Eastern Daylight Time", "UTC+11", IS],
+    NZST: ["New Zealand Standard Time", "UTC+12", HAS], NZDT: ["New Zealand Daylight Time", "UTC+13", IS],
+    NST: ["Newfoundland Standard Time", "UTC-3:30", HAS + NO_ZONE], NDT: ["Newfoundland Daylight Time", "UTC-2:30", IS + NO_ZONE],
+    ADT: ["Atlantic Daylight Time", "UTC-3", IS], EDT: ["Eastern Daylight Time in North America", "UTC-4", IS],
+    MDT: ["Mountain Daylight Time", "UTC-6", IS], PDT: ["Pacific Daylight Time", "UTC-7", IS],
+    AKST: ["Alaska Standard Time", "UTC-9", HAS], AKDT: ["Alaska Daylight Time", "UTC-8", IS],
+    HST: ["Hawaii-Aleutian Standard Time", "UTC-10", HAS],
+    GMT: ["Greenwich Mean Time", "UTC+0", " The United Kingdom is an hour ahead of it in summer."],
+  };
+
+  it("says how each abbreviation was read", async () => {
+    expect([...Object.keys(NOTES), "UTC", "Z", "ZULU"].sort()).toEqual(Object.keys(FIXED_ABBREVIATIONS).sort());
+    for (const [name, [longName, offset, rest]] of Object.entries(NOTES)) {
+      expect((await lookup(name)).note, name).toBe(`${name} is read as the abbreviation for ${longName}, ${offset} on every date.${rest}`);
     }
   });
 
   it("refuses an abbreviation with several meanings and names them", async () => {
-    expect(await refusalOf("IST")).toContain("IST can mean India Standard Time (UTC+5:30), Irish Standard Time (UTC+1) or Israel Standard Time (UTC+2).");
-    expect(await refusalOf("CST")).toContain("Central Standard Time in North America (UTC-6), China Standard Time (UTC+8) or Cuba Standard Time (UTC-5)");
-    expect(await refusalOf("BST")).toContain("British Summer Time (UTC+1), Bangladesh Standard Time (UTC+6) or Bougainville Standard Time (UTC+11)");
-    expect(await refusalOf("time in EST")).toContain("Estonia");
-    for (const [name, meanings] of Object.entries(SEVERAL_MEANINGS)) {
-      expect(await refusalOf(name.toLowerCase()), name).toContain(`${name} can mean ${meanings}.`);
+    const meanings: Record<string, string> = {
+      AMT: "Amazon Time (UTC-4) or Armenia Time (UTC+4)",
+      AST: "Atlantic Standard Time (UTC-4) or Arabia Standard Time (UTC+3)",
+      BST: "British Summer Time (UTC+1), Bangladesh Standard Time (UTC+6) or Bougainville Standard Time (UTC+11)",
+      CDT: "Central Daylight Time in North America (UTC-5) or Cuba Daylight Time (UTC-4)",
+      CST: "Central Standard Time in North America (UTC-6), China Standard Time (UTC+8) or Cuba Standard Time (UTC-5)",
+      ECT: "Ecuador Time (UTC-5) or Eastern Caribbean Time (UTC-4)",
+      EST: "Eastern Standard Time in North America (UTC-5), or Estonia by its country code",
+      GST: "Gulf Standard Time (UTC+4) or South Georgia Time (UTC-2)",
+      IST: "India Standard Time (UTC+5:30), Irish Standard Time (UTC+1) or Israel Standard Time (UTC+2)",
+      MST: "Mountain Standard Time in North America (UTC-7) or Malaysian Standard Time (UTC+8)",
+      PST: "Pacific Standard Time in North America (UTC-8) or Philippine Standard Time (UTC+8)",
+    };
+    for (const [name, text] of Object.entries(meanings)) {
+      for (const query of [name, name.toLowerCase(), `time in ${name}`]) {
+        expect(await refusal(query), query).toEqual({
+          message: `'query' must name one time zone. ${name} can mean ${text}.`,
+          field: "query", fix: "Send 'query' as a city or country, such as 'Dublin', or as an offset, such as 'UTC+1'.",
+        });
+      }
       expect(FIXED_ABBREVIATIONS, name).not.toHaveProperty(name);
     }
+    expect(Object.keys(SEVERAL_MEANINGS).sort()).toEqual(Object.keys(meanings));
+    // Beside a city, "EST" does not mean Estonia.
+    expect((await lookup("EST, New York")).timezone).toBe("America/New_York");
   });
 
   it("takes no country code or ordinary word for an abbreviation", async () => {
     const codes = new Set(ALL_ISO_IDENTIFIERS.flatMap(({ alpha_2, alpha_3 }) => [alpha_2, alpha_3]));
     expect([...Object.keys(FIXED_ABBREVIATIONS), ...Object.keys(SEVERAL_MEANINGS)].filter((name) => codes.has(name))).toEqual(["EST"]);
-    for (const query of ["cat", "eat", "west", "the west", "z", "toString"]) expect(await refusalOf(query), query).toContain("No time zone was found");
+    for (const query of ["cat", "eat", "wat", "west", "the west", "z", "toString"]) expect(await refusalOf(query), query).toContain("No time zone was found");
   });
 });

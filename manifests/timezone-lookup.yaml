@@ -134,10 +134,10 @@ limitations:
     severity: info
     workaround: Send a city or coordinates to get one zone
   - title: Abbreviations are fixed offsets
-    text: CET, AEST and other abbreviations with one meaning are read as a fixed offset on every date, not as the IANA zone of the same name, which can have summer time. Abbreviations with several meanings, such as IST, CST, BST, EST and PST, are refused without charge and the meanings are named
+    text: CET, AEST and other abbreviations with one meaning are read as a fixed offset on every date. CET, EET and WET are also names of IANA zones that change to summer time; those zones are not used. Abbreviations with several meanings, such as IST, CST, BST, EST and PST, are refused without charge and the meanings are named
     category: accuracy
     severity: info
-    workaround: Send a city or country for the time that is kept there
+    workaround: Send a city or coordinates for the time that is kept there
   - title: Cuba one hour behind until the next time zone update
     text: Answers use IANA time zone release 2026e, which puts Cuba at UTC-5 from November 2026. Release 2026f keeps Cuba at UTC-4 until 7 November 2027
     category: accuracy

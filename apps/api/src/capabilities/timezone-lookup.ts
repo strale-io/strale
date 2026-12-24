@@ -207,7 +207,7 @@ export const FIXED_ABBREVIATIONS: Record<string, [name: string, minutes: number,
   NST: ["Newfoundland Standard Time", -210, "has"],
   NDT: ["Newfoundland Daylight Time", -150, "is"],
   ADT: ["Atlantic Daylight Time", -180, "is"],
-  EDT: ["Eastern Daylight Time", -240, "is"],
+  EDT: ["Eastern Daylight Time in North America", -240, "is"],
   MDT: ["Mountain Daylight Time", -360, "is"],
   PDT: ["Pacific Daylight Time", -420, "is"],
   AKST: ["Alaska Standard Time", -540, "has"],
@@ -283,7 +283,7 @@ function offsetText(minutes: number): string {
 const fixedZone = (minutes: number): string | null =>
   minutes % 60 !== 0 ? null : minutes === 0 ? "UTC" : `Etc/GMT${minutes > 0 ? "-" : "+"}${Math.abs(minutes) / 60}`;
 
-const NO_FIXED_ZONE = "The IANA database has no zone fixed at this offset, so timezone is null.";
+const NO_FIXED_ZONE = "The IANA database has no fixed-offset (Etc) zone for this offset, so timezone is null.";
 
 /** An offset ("UTC+1", "GMT-3:30", "+02:00") or an abbreviation ("CET"), which hold no place and never change. */
 function resolveFixed(query: string): Resolved | null {
@@ -295,11 +295,11 @@ function resolveFixed(query: string): Resolved | null {
     const [longName, minutes, summer] = FIXED_ABBREVIATIONS[name];
     const isUtc = longName === FIXED_ABBREVIATIONS.UTC[0];
     const notes = [`${name} is read as the abbreviation for ${longName}, ${offsetText(minutes)} on every date.`];
-    if (name === "GMT") notes.push("It is not the time in the United Kingdom, which is an hour ahead in summer.");
+    if (name === "GMT") notes.push("The United Kingdom is an hour ahead of it in summer.");
     // These three are also names of IANA zones, and those do change.
     if (["CET", "EET", "WET"].includes(name)) notes.push(`The IANA zone with the name ${name} was not used: it changes to summer time.`);
-    if (summer === "has") notes.push("Places that use it can be on summer time; send a city for the time there.");
-    if (summer === "is") notes.push("Places that use it are on it only in summer; send a city for the time there.");
+    if (summer === "has") notes.push("Places that use it can be on summer time; send a city or coordinates for the time there.");
+    if (summer === "is") notes.push("Places that use it are on it only in summer; send a city or coordinates for the time there.");
     if (fixedZone(minutes) === null) notes.push(NO_FIXED_ZONE);
     return {
       zones: [], country: null, note: isUtc ? undefined : notes.join(" "),
@@ -483,10 +483,14 @@ function describeZone(zone: string, now: Date) {
   };
 }
 
+const MAX_LENGTH = 1000;
+
 registerCapability("timezone-lookup", async (input: CapabilityInput) => {
   const raw = input.query ?? input.task;
   const query = typeof raw === "string" ? raw.trim() : "";
   if (!query) throw inputRefusal("'query' is required. Provide a country code, city name, or coordinates.", "query", "Send 'query' as a country name or code ('SE'), a major city ('Stockholm'), coordinates ('59.33, 18.07') or an IANA zone ('Europe/Stockholm').");
+
+  if (query.length > MAX_LENGTH) throw inputRefusal(`'query' must be at most ${MAX_LENGTH} characters.`, "query", "Send 'query' as a country, a city, coordinates or an offset such as 'UTC+1'.");
 
   // "Can you tell me what time it is in Tokyo?" names its place after the last "in".
   const asked = /^.*\bin\s+(.+)$/i.exec(query)?.[1];

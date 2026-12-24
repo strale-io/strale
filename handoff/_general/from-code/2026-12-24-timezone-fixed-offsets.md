@@ -6,6 +6,8 @@ Stacked on `claude/wrong-facts-1` (PR 1349).
 - "GMT+1" is one hour ahead of UTC, as people write it. The IANA name `Etc/GMT+1` is one hour behind. The answers to both say so, and `timezone` holds the IANA name with the reversed sign (`Etc/GMT-1` for UTC+1).
 - The IANA database has fixed zones for whole hours only. For UTC+5:45 `timezone` is null, and the offset and local time are given.
 - Refused with their meanings: AMT, AST, BST, CDT, CST, ECT, EST, GST, IST, MST, PST.
+- The notes for abbreviations with summer time ask for a city or coordinates, because no listed city uses ACST, NST, ADT, AKST or HST.
+- A query of more than 1,000 characters is refused, unbilled.
 - Sources for the abbreviations, read on 2026-12-24: the IANA tz database's `theory.html` and Wikipedia's "List of time zone abbreviations". The tests check every accepted offset against a zone in the tz database that uses it.
 - Sources for the reversed sign: the tz database file `etcetera`, release 2026e.
 
