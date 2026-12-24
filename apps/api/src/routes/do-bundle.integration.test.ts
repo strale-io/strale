@@ -413,6 +413,117 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
     }
   });
 
+  describe("a key already spent on a bundle", () => {
+    it.each([["free", true], ["paid", false]])("is refused for a %s tool, also when the bundle's record was deleted", async (_, isFreeTier) => {
+      await db.update(capabilities).set({ isFreeTier }).where(eq(capabilities.slug, first));
+      try {
+        const key = `k-${randomUUID()}`;
+        await viaDo({}, { key });
+        const [run] = await rows();
+        for (const deletedAt of [null, new Date()]) {
+          await db.update(transactions).set({ deletedAt }).where(eq(transactions.id, run!.id));
+          const { status, body } = await viaDo({ capability_slug: first }, { key });
+          expect([status, body.error_code]).toEqual([409, "idempotency_key_reused"]);
+          expect(body.details.conflicting_transaction_id).toBe(run!.id);
+        }
+        expect(runs).toBe(1);
+        expect(await balance()).toBe(START - PRICE);
+      } finally {
+        await db.update(capabilities).set({ isFreeTier: false }).where(eq(capabilities.slug, first));
+      }
+    });
+  });
+
+  describe("/a2a, which stops waiting before a long run is done", () => {
+    const realFetch = globalThis.fetch;
+    const realTimeout = AbortSignal.timeout;
+    let wait = 90_000;
+    let inner: (() => Response) | null = null;
+    beforeEach(() => {
+      wait = 90_000; inner = null;
+      // The proxied call goes to the app itself, and its 90 seconds become `wait`.
+      vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => realTimeout.call(AbortSignal, ms === 90_000 ? wait : ms));
+      globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+        if (!String(url).includes("/v1/do")) return realFetch(url, init);
+        const run = app.request("http://localhost/v1/do", { method: "POST", headers: init!.headers, body: init!.body });
+        const cut = new Promise<never>((_, no) => init!.signal!.addEventListener("abort", () => no(init!.signal!.reason)));
+        const res = await Promise.race([run, cut]);
+        return inner ? inner() : res;
+      }) as typeof fetch;
+    });
+    afterEach(() => { globalThis.fetch = realFetch; vi.restoreAllMocks(); });
+
+    const send = async (skillId: string, key?: string) =>
+      (await post("/a2a", { jsonrpc: "2.0", id: 1, method: "message/send", params: { skillId, message: { messageId: "m-1", parts: [{ kind: "data", data: { probe: "a" } }] } } }, { key })).body;
+
+    it("a bundle without an Idempotency-Key is refused before anything runs", async () => {
+      const { error } = await send(bundle);
+      expect(error.message).toContain("Nothing ran and you were not charged.");
+      expect(error.data.details.fix).toContain("Idempotency-Key");
+      await expectUntouched();
+    });
+
+    it("a bundle that outlasts the wait is never 'retry': the same key collects it, charged once", async () => {
+      behaviour = "slow"; wait = 150;
+      const key = `k-${randomUUID()}`;
+      const { error } = await send(bundle, key);
+      expect(error.message).toContain("may still finish");
+      expect(error.message).toContain("charged");
+      expect(error.data.details).toMatchObject({ retryable: false, outcome: "unknown" });
+      expect(error.data.details.next_step).toContain("same Idempotency-Key");
+      expect(error.data.details.next_step).toContain("/v1/transactions");
+      expect(JSON.stringify(error)).not.toMatch(/backoff/i);
+      wait = 90_000;
+      const early = (await send(bundle, key)).result;
+      expect(early.status.state).toBe("failed");
+      expect(early.status.message.parts[0].text).toContain("same Idempotency-Key");
+      const done = await vi.waitFor(async () => {
+        const { result } = await send(bundle, key);
+        expect(result.status.state).toBe("completed");
+        return result;
+      }, { timeout: 5_000, interval: 200 });
+      expect(done.artifacts[0].parts[0].data.steps[second]).toEqual({ score: 7 });
+      expect(runs).toBe(1);
+      expect(await rows()).toHaveLength(1);
+      expect(await balance()).toBe(START - PRICE);
+    });
+
+    it("a tool cut off without a key: a repeat is named as a new purchase", async () => {
+      behaviour = "slow"; wait = 150;
+      const { error } = await send(first);
+      expect(error.data.details).toMatchObject({ retryable: false, outcome: "unknown" });
+      expect(error.data.details.next_step).toContain("a repeat is a new purchase");
+      await vi.waitFor(async () => expect((await rows()).map((r) => r.status)).toEqual(["completed"]), 5_000);
+      expect(await balance()).toBe(START - 10);
+    });
+
+    it("a gateway error in place of an answer is an unknown outcome too", async () => {
+      inner = () => new Response("bad gateway", { status: 502 });
+      const { error } = await send(bundle, `k-${randomUUID()}`);
+      expect(error.data.details).toMatchObject({ retryable: false, outcome: "unknown" });
+    });
+
+    it("a slow tool that goes to the background answers at once with its id, and no retry advice", async () => {
+      await db.update(capabilities).set({ avgLatencyMs: 60_000 }).where(eq(capabilities.slug, first));
+      try {
+        const { result } = await send(first);
+        expect(result.status.state).toBe("working");
+        expect((await rows())[0]!.id).toBe(result.id);
+        expect(JSON.stringify(result)).not.toMatch(/retry/i);
+        await vi.waitFor(async () => expect((await rows())[0]!.status).toBe("completed"), 5_000);
+      } finally {
+        await db.update(capabilities).set({ avgLatencyMs: 50 }).where(eq(capabilities.slug, first));
+      }
+    });
+
+    it("takes the id the agent card gives a bundle, which /v1/do does not", async () => {
+      const card = await send(`solution-${bundle}`, `k-${randomUUID()}`);
+      expect(card.result.metadata).toMatchObject({ capability_used: bundle, price_cents: PRICE });
+      expect((await viaDo({ capability_slug: `solution-${bundle}` })).status).toBe(404);
+      expect(runs).toBe(1);
+    });
+  });
+
   describe("only an exact slug from a caller with a key", () => {
     it.each([
       ["upper case", (s: string) => s.toUpperCase()], ["one letter more", (s: string) => `${s}x`], ["a leading space", (s: string) => ` ${s}`],

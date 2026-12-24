@@ -17,7 +17,7 @@ import { Hono } from "hono";
 import { sanitizeFailureReason } from "../lib/sanitize.js";
 import { X402_PAYABLE_LIFECYCLE_STATES } from "../lib/x402-eligibility.js";
 import { recordDiscoveryHit } from "../lib/attribution.js";
-import { eq, and, isNull } from "drizzle-orm";
+import { eq, and, inArray, isNull } from "drizzle-orm";
 import { createHash } from "node:crypto";
 import { getDb } from "../db/index.js";
 import { capabilities, solutions, transactions } from "../db/schema.js";
@@ -38,6 +38,12 @@ const BASE_URL =
   process.env.RAILWAY_PUBLIC_DOMAIN
     ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`
     : process.env.STRALE_BASE_URL ?? "http://localhost:3000";
+
+/** The agent card lists a bundle under this prefix and its slug. */
+const CARD_BUNDLE_PREFIX = "solution-";
+
+/** How long message/send waits for POST /v1/do. */
+const EXECUTION_WAIT_MS = 90_000;
 
 // ─── Agent Card cache ───────────────────────────────────────────────────────
 
@@ -266,7 +272,7 @@ export async function buildAgentCard(): Promise<{ card: object; etag: string }> 
   const solSkills = solRows
     .filter((sol) => !isInternalArtifact(sol.slug))
     .map((sol) => ({
-      id: `solution-${sol.slug}`,
+      id: `${CARD_BUNDLE_PREFIX}${sol.slug}`,
       name: sol.name,
       description: `${sol.description} €${((sol.priceCents ?? 0) / 100).toFixed(2)} per call` +
         (payableViaX402(sol)
@@ -484,6 +490,28 @@ a2aRoute.post("/", async (c) => {
 
 // ─── message/send handler ───────────────────────────────────────────────────
 
+/**
+ * The slug of the live bundle that `skillId` names, by its slug or by the id
+ * the agent card lists it under, or null. A tool with that exact slug wins, as
+ * on POST /v1/do.
+ */
+async function bundleNamed(skillId: string): Promise<string | null> {
+  const db = getDb();
+  const slugs = skillId.startsWith(CARD_BUNDLE_PREFIX) ? [skillId, skillId.slice(CARD_BUNDLE_PREFIX.length)] : [skillId];
+  const [bundle] = await db
+    .select({ slug: solutions.slug })
+    .from(solutions)
+    .where(and(inArray(solutions.slug, slugs), eq(solutions.isActive, true)))
+    .limit(1);
+  if (!bundle) return null;
+  const [tool] = await db
+    .select({ slug: capabilities.slug })
+    .from(capabilities)
+    .where(and(eq(capabilities.slug, skillId), eq(capabilities.isActive, true)))
+    .limit(1);
+  return tool ? null : bundle.slug;
+}
+
 async function handleMessageSend(
   c: any,
   params: any,
@@ -622,6 +650,26 @@ async function handleMessageSend(
     headers["Idempotency-Key"] = idempotencyHeader.slice(0, 255);
   }
 
+  let sent = false;
+  try {
+    const bundle = explicitSkillId ? await bundleNamed(explicitSkillId) : null;
+    if (bundle) skillId = bundle;
+    // A bundle can outlast the wait below and is then still charged, so it only
+    // runs under a key that makes a repeat of the message safe. The message id
+    // is not used for that: a client that sends the same id every time would
+    // get an old answer to a new question.
+    if (bundle && bearer !== null && !headers["Idempotency-Key"]) {
+      return c.json({
+        jsonrpc: "2.0",
+        error: {
+          data: { details: { fix: "Send an Idempotency-Key header with a new value for each run, and the same value when you repeat a message." } },
+          code: -32602,
+          message: `'${bundle}' is a bundled check, which can take longer than this endpoint waits. It needs an Idempotency-Key header, so that repeating the message never buys it twice. Nothing ran and you were not charged.`,
+        },
+        id,
+      });
+    }
+
   // Build the /v1/do request body
   const doBody: Record<string, unknown> = {
     capability_slug: skillId,
@@ -637,24 +685,26 @@ async function handleMessageSend(
     }
   }
 
-  try {
     // Cert-audit C6: bound the inner /v1/do call. A2A is meant for slow
     // capabilities, so 90s gives async-friendly room without leaving
     // a request stuck if the inner handler hangs.
     const executionUrl = new URL(`${BASE_URL}/v1/do`);
     const src = c.req.query("src");
     if (src) executionUrl.searchParams.set("src", src);
+    sent = true;
     const resp = await fetch(executionUrl.toString(), {
       method: "POST",
       headers,
       body: JSON.stringify(doBody),
-      signal: AbortSignal.timeout(90_000),
+      signal: AbortSignal.timeout(EXECUTION_WAIT_MS),
     });
 
     const data = await resp.json().catch(() => ({})) as Record<string, unknown>;
     // Support nested (result/meta) response shape
     const r = (data.result ?? data) as Record<string, unknown>;
     const m = (data.meta ?? data) as Record<string, unknown>;
+    // Not an answer of /v1/do but of something in front of it: the run may go on.
+    if (resp.status >= 500 && data.error_code === undefined) throw new Error(`HTTP ${resp.status} without an error_code`);
 
     if (resp.status === 202) {
       return c.json({
@@ -754,6 +804,29 @@ async function handleMessageSend(
       { label: "a2a-message-send-error", err: err instanceof Error ? { message: err.message, stack: err.stack } : err },
       "a2a-message-send-error",
     );
+    // The call went out for an account and no answer came back: it may be
+    // running, and it is charged if it succeeds. "Retry" would buy it again.
+    if (sent && bearer !== null) {
+      const keyed = headers["Idempotency-Key"] !== undefined;
+      return c.json({
+        jsonrpc: "2.0",
+        error: {
+          data: {
+            details: {
+              retryable: false,
+              outcome: "unknown",
+              next_step: (keyed
+                ? "Repeat the same message with the same Idempotency-Key to collect the result: it never runs or charges twice. A different key is a new purchase."
+                : "Do not repeat the message before you have checked: without an Idempotency-Key, a repeat is a new purchase.") +
+                ` GET ${PUBLIC_API_BASE}/v1/transactions lists the run, its status and its price.`,
+            },
+          },
+          code: -32603,
+          message: "No answer arrived in time. The run may still finish, and it is charged if it succeeds.",
+        },
+        id,
+      });
+    }
     return c.json({
       jsonrpc: "2.0",
       error: { data: { details: {"retryable":true,"next_step":"Retry with exponential backoff; contact support if the failure continues."} }, code: -32603, message: "Internal error processing request." },
