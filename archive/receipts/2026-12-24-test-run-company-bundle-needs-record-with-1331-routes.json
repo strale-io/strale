@@ -1,0 +1,543 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "49d3e5e3b2a82339a6c5c87c7d2f8fab18fe8d2a"
+  },
+  "at": "2026-12-24T17:37:37.531Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/w2.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 8,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 37,
+    "numPassedTests": 37,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798133751984,
+    "success": true
+  },
+  "topic": "company-bundle-needs-record-with-1331-routes",
+  "raw": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 8,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 37,
+    "numPassedTests": 37,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798133751984,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "these tests cover every bundle the block repairs",
+            "status": "passed",
+            "title": "these tests cover every bundle the block repairs",
+            "duration": 2.218789999999899,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "repo-health-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 repo-health-check all four checks answer, each about the repository",
+            "status": "passed",
+            "title": "all four checks answer, each about the repository",
+            "duration": 345.2449579999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "repo-health-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 repo-health-check a package.json that declares nothing sends the audit to requirements.txt",
+            "status": "passed",
+            "title": "a package.json that declares nothing sends the audit to requirements.txt",
+            "duration": 112.71076899999935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "repo-health-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 repo-health-check with package.json alone, nothing is listed as missing",
+            "status": "passed",
+            "title": "with package.json alone, nothing is listed as missing",
+            "duration": 133.84378800000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "repo-health-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 repo-health-check with requirements.txt alone, nothing is listed as missing",
+            "status": "passed",
+            "title": "with requirements.txt alone, nothing is listed as missing",
+            "duration": 137.36326700000063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "repo-health-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 repo-health-check with both files, nothing is listed as missing",
+            "status": "passed",
+            "title": "with both files, nothing is listed as missing",
+            "duration": 127.69666299999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "repo-health-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 repo-health-check with neither file, nothing is listed as missing",
+            "status": "passed",
+            "title": "with neither file, nothing is listed as missing",
+            "duration": 128.95739700000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "repo-health-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 repo-health-check a package.json that declares nothing, alone, gets no audit rather than a failed one",
+            "status": "passed",
+            "title": "a package.json that declares nothing, alone, gets no audit rather than a failed one",
+            "duration": 131.97486800000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "repo-health-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 repo-health-check one check failing leaves the others, and says which failed",
+            "status": "passed",
+            "title": "one check failing leaves the others, and says which failed",
+            "duration": 2339.543622,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "repo-health-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 repo-health-check a repository without a dependency file or README gets no audit and no scan, not a clean one",
+            "status": "passed",
+            "title": "a repository without a dependency file or README gets no audit and no scan, not a clean one",
+            "duration": 254.40371500000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "repo-health-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 repo-health-check costs nothing when GitHub does not answer (with a use case)",
+            "status": "passed",
+            "title": "costs nothing when GitHub does not answer (with a use case)",
+            "duration": 2522.634486000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "repo-health-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 repo-health-check costs nothing when GitHub does not answer (without one)",
+            "status": "passed",
+            "title": "costs nothing when GitHub does not answer (without one)",
+            "duration": 2289.3890520000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "pre-merge-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 pre-merge-check all five checks answer when their inputs are sent",
+            "status": "passed",
+            "title": "all five checks answer when their inputs are sent",
+            "duration": 162.71667800000068,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "pre-merge-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 pre-merge-check the secret scan reads the diff itself",
+            "status": "passed",
+            "title": "the secret scan reads the diff itself",
+            "duration": 91.42114100000072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "pre-merge-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 pre-merge-check with only a diff, the three checks that need a file say they were skipped",
+            "status": "passed",
+            "title": "with only a diff, the three checks that need a file say they were skipped",
+            "duration": 79.05618400000094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "pre-merge-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 pre-merge-check a use case without licenses gives the license check nothing to judge, so it is skipped and nothing failed",
+            "status": "passed",
+            "title": "a use case without licenses gives the license check nothing to judge, so it is skipped and nothing failed",
+            "duration": 93.79576200000156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "pre-merge-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 pre-merge-check requirements_txt is audited too",
+            "status": "passed",
+            "title": "requirements_txt is audited too",
+            "duration": 122.62121200000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "pre-merge-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 pre-merge-check one check failing leaves the others",
+            "status": "passed",
+            "title": "one check failing leaves the others",
+            "duration": 130.9519419999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "pre-merge-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 pre-merge-check costs nothing when no check could answer",
+            "status": "passed",
+            "title": "costs nothing when no check could answer",
+            "duration": 91.71496299999853,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "api-quality-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 api-quality-check all three checks answer, the test cases about the endpoint described",
+            "status": "passed",
+            "title": "all three checks answer, the test cases about the endpoint described",
+            "duration": 97.99526200000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "api-quality-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 api-quality-check without an endpoint description, no test cases are written",
+            "status": "passed",
+            "title": "without an endpoint description, no test cases are written",
+            "duration": 80.49758699999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "api-quality-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 api-quality-check one check failing leaves the others",
+            "status": "passed",
+            "title": "one check failing leaves the others",
+            "duration": 87.50480499999867,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "api-quality-check"
+            ],
+            "fullName": "the bundles repaired by block 0196 api-quality-check costs nothing when no check could answer",
+            "status": "passed",
+            "title": "costs nothing when no check could answer",
+            "duration": 78.90387100000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "invoice-process"
+            ],
+            "fullName": "the bundles repaired by block 0196 invoice-process the total is converted to EUR when the target currency is left out",
+            "status": "passed",
+            "title": "the total is converted to EUR when the target currency is left out",
+            "duration": 91.51724999999897,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "invoice-process"
+            ],
+            "fullName": "the bundles repaired by block 0196 invoice-process the total is converted to EUR when the target currency is blank",
+            "status": "passed",
+            "title": "the total is converted to EUR when the target currency is blank",
+            "duration": 99.51205299999856,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "invoice-process"
+            ],
+            "fullName": "the bundles repaired by block 0196 invoice-process a target currency that was sent is used",
+            "status": "passed",
+            "title": "a target currency that was sent is used",
+            "duration": 92.72919899999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "invoice-process"
+            ],
+            "fullName": "the bundles repaired by block 0196 invoice-process one check failing leaves the others",
+            "status": "passed",
+            "title": "one check failing leaves the others",
+            "duration": 92.29427400000168,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "invoice-process"
+            ],
+            "fullName": "the bundles repaired by block 0196 invoice-process costs nothing when the invoice cannot be read: the default currency alone is nothing to convert",
+            "status": "passed",
+            "title": "costs nothing when the invoice cannot be read: the default currency alone is nothing to convert",
+            "duration": 82.87345400000049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "the invoice check of the invoice-verify bundles, with the real tool"
+            ],
+            "fullName": "the bundles repaired by block 0196 the invoice check of the invoice-verify bundles, with the real tool a correct invoice from sg is valid, also to the step that sums up the risk",
+            "status": "passed",
+            "title": "a correct invoice from sg is valid, also to the step that sums up the risk",
+            "duration": 144.59832600000118,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "the invoice check of the invoice-verify bundles, with the real tool"
+            ],
+            "fullName": "the bundles repaired by block 0196 the invoice check of the invoice-verify bundles, with the real tool a correct invoice from us is valid, also to the step that sums up the risk",
+            "status": "passed",
+            "title": "a correct invoice from us is valid, also to the step that sums up the risk",
+            "duration": 160.0594199999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "the invoice check of the invoice-verify bundles, with the real tool"
+            ],
+            "fullName": "the bundles repaired by block 0196 the invoice check of the invoice-verify bundles, with the real tool a correct invoice from ca is valid, also to the step that sums up the risk",
+            "status": "passed",
+            "title": "a correct invoice from ca is valid, also to the step that sums up the risk",
+            "duration": 108.70081500000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "the invoice check of the invoice-verify bundles, with the real tool"
+            ],
+            "fullName": "the bundles repaired by block 0196 the invoice check of the invoice-verify bundles, with the real tool a correct invoice from au is valid, also to the step that sums up the risk",
+            "status": "passed",
+            "title": "a correct invoice from au is valid, also to the step that sums up the risk",
+            "duration": 126.61381800000163,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "the invoice check of the invoice-verify bundles, with the real tool"
+            ],
+            "fullName": "the bundles repaired by block 0196 the invoice check of the invoice-verify bundles, with the real tool an invoice from Germany with a bad VAT number still fails the check",
+            "status": "passed",
+            "title": "an invoice from Germany with a bad VAT number still fails the check",
+            "duration": 139.2463089999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "invoice-verify-sg"
+            ],
+            "fullName": "the bundles repaired by block 0196 invoice-verify-sg every check gets the input it reads, and the screening gets the registered name",
+            "status": "passed",
+            "title": "every check gets the input it reads, and the screening gets the registered name",
+            "duration": 159.62553800000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "invoice-verify-sg"
+            ],
+            "fullName": "the bundles repaired by block 0196 invoice-verify-sg one check failing leaves the others, and the summary sees the failure",
+            "status": "passed",
+            "title": "one check failing leaves the others, and the summary sees the failure",
+            "duration": 223.47241900000154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "invoice-verify-sg"
+            ],
+            "fullName": "the bundles repaired by block 0196 invoice-verify-sg costs nothing when the register is closed, and no other check could answer: the other checks do not run",
+            "status": "passed",
+            "title": "costs nothing when the register is closed, and no other check could answer: the other checks do not run",
+            "duration": 70.54714900000181,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the bundles repaired by block 0196",
+              "invoice-verify-sg"
+            ],
+            "fullName": "the bundles repaired by block 0196 invoice-verify-sg costs nothing when the register is closed, though every other check could answer: the other checks do not run",
+            "status": "passed",
+            "title": "costs nothing when the register is closed, though every other check could answer: the other checks do not run",
+            "duration": 69.30091600000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798133752976,
+        "endTime": 1798133769156.301,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/bundle-repairs.integration.test.ts"
+      }
+    ]
+  }
+}

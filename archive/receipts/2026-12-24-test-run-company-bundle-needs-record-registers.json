@@ -1,0 +1,2273 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "9410e842d9e83eb803e1b682544ffeef4edd88e3"
+  },
+  "at": "2026-12-24T09:33:06.316Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/regrec.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 31,
+    "numPassedTestSuites": 31,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 184,
+    "numPassedTests": 184,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798104608769,
+    "success": true
+  },
+  "topic": "company-bundle-needs-record-registers",
+  "raw": {
+    "numTotalTestSuites": 31,
+    "numPassedTestSuites": 31,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 184,
+    "numPassedTests": 184,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798104608769,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "au-company-data"
+            ],
+            "fullName": "au-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 6.708673999999519,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "au-company-data"
+            ],
+            "fullName": "au-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 1.1030479999999443,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "au-company-data"
+            ],
+            "fullName": "au-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.7251410000008036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "au-company-data"
+            ],
+            "fullName": "au-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.8557670000000144,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "au-company-data"
+            ],
+            "fullName": "au-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 1.7955189999993308,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "au-company-data"
+            ],
+            "fullName": "au-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 1.7060929999997825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data"
+            ],
+            "fullName": "belgian-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 1.1441839999997683,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data"
+            ],
+            "fullName": "belgian-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.5476889999999912,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data"
+            ],
+            "fullName": "belgian-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 1.299090000000433,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data"
+            ],
+            "fullName": "belgian-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.6717839999992066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data"
+            ],
+            "fullName": "belgian-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.5776660000001357,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data"
+            ],
+            "fullName": "belgian-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.43335899999965477,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 9.965676999999232,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.8407379999998739,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.43287299999974493,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.4119380000001911,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.37320400000044174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.43918200000007346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "croatian-company-data"
+            ],
+            "fullName": "croatian-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.9757399999998597,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "croatian-company-data"
+            ],
+            "fullName": "croatian-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.3917039999996632,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "croatian-company-data"
+            ],
+            "fullName": "croatian-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.34576800000013463,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "croatian-company-data"
+            ],
+            "fullName": "croatian-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.38389099999949394,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "croatian-company-data"
+            ],
+            "fullName": "croatian-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.52910299999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "croatian-company-data"
+            ],
+            "fullName": "croatian-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.33675899999980174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-company-data"
+            ],
+            "fullName": "cz-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.8166790000004767,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-company-data"
+            ],
+            "fullName": "cz-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.4092739999996411,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-company-data"
+            ],
+            "fullName": "cz-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.3688460000003033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-company-data"
+            ],
+            "fullName": "cz-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.34715500000038446,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-company-data"
+            ],
+            "fullName": "cz-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.30598299999928713,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-company-data"
+            ],
+            "fullName": "cz-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.3523879999993369,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.8071529999997438,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.37516499999946973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 1.1410830000004353,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.5572149999998146,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.3518270000004122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.3051530000002458,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dutch-company-data"
+            ],
+            "fullName": "dutch-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 1.2331960000001345,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dutch-company-data"
+            ],
+            "fullName": "dutch-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.4100850000004357,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dutch-company-data"
+            ],
+            "fullName": "dutch-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.3336059999992358,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dutch-company-data"
+            ],
+            "fullName": "dutch-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 2.1799470000005385,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dutch-company-data"
+            ],
+            "fullName": "dutch-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.7229750000005879,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dutch-company-data"
+            ],
+            "fullName": "dutch-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.49667000000044936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.8666719999991983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.378697000000102,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.4349920000004204,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.39375899999959074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.36816499999986263,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.3725640000002386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.8129399999997986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.41654300000027433,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.2696779999996579,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.3038280000000668,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.3133880000004865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.24022799999966082,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.6344559999997728,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.31447100000059436,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.29842699999971956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.3947630000002391,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.41700199999922916,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 1.1887549999992189,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data"
+            ],
+            "fullName": "german-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 1.0353789999999208,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data"
+            ],
+            "fullName": "german-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.4106769999998505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data"
+            ],
+            "fullName": "german-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.2924119999997856,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data"
+            ],
+            "fullName": "german-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.32923799999935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data"
+            ],
+            "fullName": "german-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.3262270000004719,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data"
+            ],
+            "fullName": "german-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.2572810000001482,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data"
+            ],
+            "fullName": "greek-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.7244590000000244,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data"
+            ],
+            "fullName": "greek-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.3246500000004744,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data"
+            ],
+            "fullName": "greek-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.3492550000000847,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data"
+            ],
+            "fullName": "greek-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.27842299999974784,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data"
+            ],
+            "fullName": "greek-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.23836200000005192,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "greek-company-data"
+            ],
+            "fullName": "greek-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.2602820000001884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.7469799999998941,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.48176300000068295,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.32090399999924557,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.27497700000003533,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.7228930000001128,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.33258699999987584,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "italian-company-data"
+            ],
+            "fullName": "italian-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.6429360000001907,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "italian-company-data"
+            ],
+            "fullName": "italian-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.29463699999996606,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "italian-company-data"
+            ],
+            "fullName": "italian-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.5053939999997965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "italian-company-data"
+            ],
+            "fullName": "italian-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.36236100000041915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "italian-company-data"
+            ],
+            "fullName": "italian-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.5694469999998546,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "italian-company-data"
+            ],
+            "fullName": "italian-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 1.8586889999996856,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.6340419999996811,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.3922819999997955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.26729400000021997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.26025899999967805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.3873249999996915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.2924570000004678,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.935512000000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.4131130000005214,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.438970999999583,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.31532700000025216,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.46533699999963574,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.27319400000033056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data"
+            ],
+            "fullName": "norwegian-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.8404129999998986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data"
+            ],
+            "fullName": "norwegian-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.38506799999959185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data"
+            ],
+            "fullName": "norwegian-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.34887200000048324,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data"
+            ],
+            "fullName": "norwegian-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.34849800000029063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data"
+            ],
+            "fullName": "norwegian-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.30764600000020437,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data"
+            ],
+            "fullName": "norwegian-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.31547799999952986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.7126829999997426,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.4145889999999781,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.2867659999992611,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.30079899999964255,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.464324000000488,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.30318299999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "portuguese-company-data"
+            ],
+            "fullName": "portuguese-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.567681000000448,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "portuguese-company-data"
+            ],
+            "fullName": "portuguese-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.3050409999996191,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "portuguese-company-data"
+            ],
+            "fullName": "portuguese-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 7.325668000000405,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "portuguese-company-data"
+            ],
+            "fullName": "portuguese-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.49716199999966193,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "portuguese-company-data"
+            ],
+            "fullName": "portuguese-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.5985769999997501,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "portuguese-company-data"
+            ],
+            "fullName": "portuguese-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.4678199999998469,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data"
+            ],
+            "fullName": "singapore-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 1.1139960000000428,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data"
+            ],
+            "fullName": "singapore-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.34678900000017165,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data"
+            ],
+            "fullName": "singapore-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.7071280000000115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data"
+            ],
+            "fullName": "singapore-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.4139759999998205,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data"
+            ],
+            "fullName": "singapore-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.3959979999999632,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data"
+            ],
+            "fullName": "singapore-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.30026099999940925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.7059030000000348,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.35206899999957386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.3643630000005942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.34054999999989377,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.4618660000005548,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.40395300000000134,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.6672189999999318,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.33843199999955687,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.2825590000002194,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.29072199999973236,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.3283030000002327,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.3756419999999707,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "spanish-company-data"
+            ],
+            "fullName": "spanish-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.9467320000003383,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "spanish-company-data"
+            ],
+            "fullName": "spanish-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.6223810000001322,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "spanish-company-data"
+            ],
+            "fullName": "spanish-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.3678439999994225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "spanish-company-data"
+            ],
+            "fullName": "spanish-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.33869099999992613,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "spanish-company-data"
+            ],
+            "fullName": "spanish-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.38491700000031415,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "spanish-company-data"
+            ],
+            "fullName": "spanish-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.2995099999998274,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data"
+            ],
+            "fullName": "swedish-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 1.8968620000005103,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data"
+            ],
+            "fullName": "swedish-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.802045000000362,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data"
+            ],
+            "fullName": "swedish-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.37837800000033894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data"
+            ],
+            "fullName": "swedish-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.3773540000001958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data"
+            ],
+            "fullName": "swedish-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.33153799999945477,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swedish-company-data"
+            ],
+            "fullName": "swedish-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.26462699999956385,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 2.1383390000000873,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.690785999999207,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.5629619999999704,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.43650800000068557,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.5511180000003151,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.4522350000006554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 0.967558000000281,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.9471999999996115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.811333000000559,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 0.5351690000006784,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 0.49784600000020873,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.48811099999966245,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data"
+            ],
+            "fullName": "us-company-data sells nothing when the register answers {}",
+            "status": "passed",
+            "title": "sells nothing when the register answers {}",
+            "duration": 1.0505889999994906,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data"
+            ],
+            "fullName": "us-company-data sells nothing when the register answers []",
+            "status": "passed",
+            "title": "sells nothing when the register answers []",
+            "duration": 0.61096599999928,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data"
+            ],
+            "fullName": "us-company-data sells nothing when the register answers [{}]",
+            "status": "passed",
+            "title": "sells nothing when the register answers [{}]",
+            "duration": 0.4805480000004536,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data"
+            ],
+            "fullName": "us-company-data sells nothing when the register answers a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers a maintenance message",
+            "duration": 2.7239070000005086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data"
+            ],
+            "fullName": "us-company-data sells nothing when the register answers its own envelope around an empty record",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around an empty record",
+            "duration": 3.5107910000006086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data"
+            ],
+            "fullName": "us-company-data sells nothing when the register answers its own envelope around a maintenance message",
+            "status": "passed",
+            "title": "sells nothing when the register answers its own envelope around a maintenance message",
+            "duration": 0.726650000000518,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record with little more than its number"
+            ],
+            "fullName": "a record with little more than its number au-company-data gives the register's own number and no invented name",
+            "status": "passed",
+            "title": "au-company-data gives the register's own number and no invented name",
+            "duration": 1.6198340000000826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record with little more than its number"
+            ],
+            "fullName": "a record with little more than its number canadian-company-data gives the register's own number and no invented name",
+            "status": "passed",
+            "title": "canadian-company-data gives the register's own number and no invented name",
+            "duration": 0.5537469999999303,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record with little more than its number"
+            ],
+            "fullName": "a record with little more than its number danish-company-data gives the register's own number and no invented name",
+            "status": "passed",
+            "title": "danish-company-data gives the register's own number and no invented name",
+            "duration": 2.8666859999993903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record with little more than its number"
+            ],
+            "fullName": "a record with little more than its number finnish-company-data gives the register's own number and no invented name",
+            "status": "passed",
+            "title": "finnish-company-data gives the register's own number and no invented name",
+            "duration": 0.6660110000002533,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record with little more than its number"
+            ],
+            "fullName": "a record with little more than its number greek-company-data gives the register's own number and no invented name",
+            "status": "passed",
+            "title": "greek-company-data gives the register's own number and no invented name",
+            "duration": 0.70226300000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record with little more than its number"
+            ],
+            "fullName": "a record with little more than its number norwegian-company-data gives the register's own number and no invented name",
+            "status": "passed",
+            "title": "norwegian-company-data gives the register's own number and no invented name",
+            "duration": 0.8938950000001569,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record with little more than its number"
+            ],
+            "fullName": "a record with little more than its number polish-company-data gives the register's own number and no invented name",
+            "status": "passed",
+            "title": "polish-company-data gives the register's own number and no invented name",
+            "duration": 1.3910330000007889,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record with little more than its number"
+            ],
+            "fullName": "a record with little more than its number portuguese-company-data gives the register's own number and no invented name",
+            "status": "passed",
+            "title": "portuguese-company-data gives the register's own number and no invented name",
+            "duration": 3.902759000000515,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record with little more than its number"
+            ],
+            "fullName": "a record with little more than its number uk-company-data gives the register's own number and no invented name",
+            "status": "passed",
+            "title": "uk-company-data gives the register's own number and no invented name",
+            "duration": 0.5681370000002062,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record with little more than its number"
+            ],
+            "fullName": "a record with little more than its number us-company-data gives the register's own number and no invented name",
+            "status": "passed",
+            "title": "us-company-data gives the register's own number and no invented name",
+            "duration": 0.6117150000000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record without any number"
+            ],
+            "fullName": "a record without any number canadian-company-data does not fall back to the number the buyer typed",
+            "status": "passed",
+            "title": "canadian-company-data does not fall back to the number the buyer typed",
+            "duration": 0.6143680000004679,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record without any number"
+            ],
+            "fullName": "a record without any number dutch-company-data does not fall back to the number the buyer typed",
+            "status": "passed",
+            "title": "dutch-company-data does not fall back to the number the buyer typed",
+            "duration": 0.44079599999986385,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record without any number"
+            ],
+            "fullName": "a record without any number italian-company-data does not fall back to the number the buyer typed",
+            "status": "passed",
+            "title": "italian-company-data does not fall back to the number the buyer typed",
+            "duration": 0.3574559999997291,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a record without any number"
+            ],
+            "fullName": "a record without any number portuguese-company-data does not fall back to the number the buyer typed",
+            "status": "passed",
+            "title": "portuguese-company-data does not fall back to the number the buyer typed",
+            "duration": 1.7478320000000167,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerIdentifier"
+            ],
+            "fullName": "registerIdentifier gives what the register sent, as text",
+            "status": "passed",
+            "title": "gives what the register sent, as text",
+            "duration": 0.5535780000000159,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerIdentifier"
+            ],
+            "fullName": "registerIdentifier fails on undefined, as the register's failure and not the buyer's",
+            "status": "passed",
+            "title": "fails on undefined, as the register's failure and not the buyer's",
+            "duration": 1.3830550000002404,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerIdentifier"
+            ],
+            "fullName": "registerIdentifier fails on null, as the register's failure and not the buyer's",
+            "status": "passed",
+            "title": "fails on null, as the register's failure and not the buyer's",
+            "duration": 0.8873020000000906,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerIdentifier"
+            ],
+            "fullName": "registerIdentifier fails on \"\", as the register's failure and not the buyer's",
+            "status": "passed",
+            "title": "fails on \"\", as the register's failure and not the buyer's",
+            "duration": 0.2714539999997214,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerIdentifier"
+            ],
+            "fullName": "registerIdentifier fails on \" \\n\", as the register's failure and not the buyer's",
+            "status": "passed",
+            "title": "fails on \" \\n\", as the register's failure and not the buyer's",
+            "duration": 0.35334899999998015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerIdentifier"
+            ],
+            "fullName": "registerIdentifier fails on {}, as the register's failure and not the buyer's",
+            "status": "passed",
+            "title": "fails on {}, as the register's failure and not the buyer's",
+            "duration": 0.18120699999963108,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerIdentifier"
+            ],
+            "fullName": "registerIdentifier fails on [], as the register's failure and not the buyer's",
+            "status": "passed",
+            "title": "fails on [], as the register's failure and not the buyer's",
+            "duration": 0.15278699999998935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registerIdentifier"
+            ],
+            "fullName": "registerIdentifier fails on false, as the register's failure and not the buyer's",
+            "status": "passed",
+            "title": "fails on false, as the register's failure and not the buyer's",
+            "duration": 0.15990399999918736,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798104614700,
+        "endTime": 1798104614842.16,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-record.test.ts"
+      }
+    ]
+  }
+}

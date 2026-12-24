@@ -1,0 +1,161 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "6ef10cd129f5b383e07103ed8164d7ee3bceabc1"
+  },
+  "at": "2026-12-24T16:37:51.215Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r2.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 8,
+    "numPassedTests": 8,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798130253226,
+    "success": true
+  },
+  "topic": "diligence-bundle-records-block-0199-round-2",
+  "raw": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 8,
+    "numPassedTests": 8,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798130253226,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "block 0199 against the real schema"
+            ],
+            "fullName": "block 0199 against the real schema turns the named live values into what the definitions hold, and writes nothing else",
+            "status": "passed",
+            "title": "turns the named live values into what the definitions hold, and writes nothing else",
+            "duration": 2107.8769770000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0199 against the real schema"
+            ],
+            "fullName": "block 0199 against the real schema leaves a value that is not as expected, and names it",
+            "status": "passed",
+            "title": "leaves a value that is not as expected, and names it",
+            "duration": 2036.652193,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0199 against the real schema"
+            ],
+            "fullName": "block 0199 against the real schema leaves an owners step whose input was changed since",
+            "status": "passed",
+            "title": "leaves an owners step whose input was changed since",
+            "duration": 1595.5061890000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0199 against the real schema"
+            ],
+            "fullName": "block 0199 against the real schema writes the 'register' step only, also when other steps of the bundle have the same input",
+            "status": "passed",
+            "title": "writes the 'register' step only, also when other steps of the bundle have the same input",
+            "duration": 1838.1823449999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0199 against the real schema"
+            ],
+            "fullName": "block 0199 against the real schema writes the 'owners' step only, also when other steps of the bundle have the same input",
+            "status": "passed",
+            "title": "writes the 'owners' step only, also when other steps of the bundle have the same input",
+            "duration": 1788.3858999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0199 against the real schema"
+            ],
+            "fullName": "block 0199 against the real schema leaves a bundle that is not named, also when it holds the same old values",
+            "status": "passed",
+            "title": "leaves a bundle that is not named, also when it holds the same old values",
+            "duration": 1824.2227739999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0199 against the real schema"
+            ],
+            "fullName": "block 0199 against the real schema says that the values are there already after a stop before the ledger row",
+            "status": "passed",
+            "title": "says that the values are there already after a stop before the ledger row",
+            "duration": 2225.579243,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0199 against the real schema"
+            ],
+            "fullName": "block 0199 against the real schema runs once: a value set back later stays",
+            "status": "passed",
+            "title": "runs once: a value set back later stays",
+            "duration": 1643.553377000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798130255777,
+        "endTime": 1798130270840.5535,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/lib/startup-migration-0199.pglite.test.ts"
+      }
+    ]
+  }
+}

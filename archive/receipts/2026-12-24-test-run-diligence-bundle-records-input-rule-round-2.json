@@ -1,0 +1,701 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "6ef10cd129f5b383e07103ed8164d7ee3bceabc1"
+  },
+  "at": "2026-12-24T16:37:52.640Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r2.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 53,
+    "numPassedTests": 53,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798130271867,
+    "success": true
+  },
+  "topic": "diligence-bundle-records-input-rule-round-2",
+  "raw": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 53,
+    "numPassedTests": 53,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798130271867,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input REGRESSION: accepts {} against a properties-only schema with no required and no anyOf (all-optional capabilities)",
+            "status": "passed",
+            "title": "REGRESSION: accepts {} against a properties-only schema with no required and no anyOf (all-optional capabilities)",
+            "duration": 1.911589000000049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input accepts {} against required:[] with properties and no anyOf (same all-optional shape)",
+            "status": "passed",
+            "title": "accepts {} against required:[] with properties and no anyOf (same all-optional shape)",
+            "duration": 0.3388980000000288,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input REGRESSION: rejects null body against a required schema instead of throwing (was a 500)",
+            "status": "passed",
+            "title": "REGRESSION: rejects null body against a required schema instead of throwing (was a 500)",
+            "duration": 0.20731000000000677,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input treats array and scalar bodies like empty input, without throwing",
+            "status": "passed",
+            "title": "treats array and scalar bodies like empty input, without throwing",
+            "duration": 0.21318400000001247,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input rejects {} against classic required:['url'] with the pre-existing message shape",
+            "status": "passed",
+            "title": "rejects {} against classic required:['url'] with the pre-existing message shape",
+            "duration": 0.16282999999998538,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input rejects null/empty-string values for a classic required field, same as absence",
+            "status": "passed",
+            "title": "rejects null/empty-string values for a classic required field, same as absence",
+            "duration": 0.2568459999999959,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input names a required field that was sent empty, and leaves an absent one plain",
+            "status": "passed",
+            "title": "names a required field that was sent empty, and leaves an absent one plain",
+            "duration": 0.8453269999999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input lists every missing classic-required field",
+            "status": "passed",
+            "title": "lists every missing classic-required field",
+            "duration": 0.3020129999999881,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input accepts {domain: 'x.com'} against an anyOf(url|domain) schema",
+            "status": "passed",
+            "title": "accepts {domain: 'x.com'} against an anyOf(url|domain) schema",
+            "duration": 0.37756400000000667,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input accepts {url: 'https://x.com'} against the same anyOf schema",
+            "status": "passed",
+            "title": "accepts {url: 'https://x.com'} against the same anyOf schema",
+            "duration": 0.15420199999999795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input rejects {unrelated: 'junk'} against an anyOf(url|domain) schema, naming both alternatives",
+            "status": "passed",
+            "title": "rejects {unrelated: 'junk'} against an anyOf(url|domain) schema, naming both alternatives",
+            "duration": 1.1001599999999598,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input rejects {} against an anyOf(url|domain) schema",
+            "status": "passed",
+            "title": "rejects {} against an anyOf(url|domain) schema",
+            "duration": 0.13942599999995764,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input accepts a oneOf schema the same way as anyOf",
+            "status": "passed",
+            "title": "accepts a oneOf schema the same way as anyOf",
+            "duration": 0.11524800000000823,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input tolerates extra/unknown keys alongside a valid field",
+            "status": "passed",
+            "title": "tolerates extra/unknown keys alongside a valid field",
+            "duration": 0.06722700000000259,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input tolerates extra/unknown keys alongside a satisfied anyOf branch",
+            "status": "passed",
+            "title": "tolerates extra/unknown keys alongside a satisfied anyOf branch",
+            "duration": 0.06279799999998659,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input accepts when schema is null",
+            "status": "passed",
+            "title": "accepts when schema is null",
+            "duration": 0.17317900000000463,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input accepts when schema is undefined",
+            "status": "passed",
+            "title": "accepts when schema is undefined",
+            "duration": 0.1295210000000111,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input accepts when schema has no properties key at all",
+            "status": "passed",
+            "title": "accepts when schema has no properties key at all",
+            "duration": 0.10091200000005074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input accepts when schema.properties is an empty object",
+            "status": "passed",
+            "title": "accepts when schema.properties is an empty object",
+            "duration": 0.08559300000001713,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses a number sent as org_number",
+            "status": "passed",
+            "title": "refuses a number sent as org_number",
+            "duration": 0.3900610000000029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses a number sent as orgNumber",
+            "status": "passed",
+            "title": "refuses a number sent as orgNumber",
+            "duration": 0.24088199999999915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses a number sent as org_no",
+            "status": "passed",
+            "title": "refuses a number sent as org_no",
+            "duration": 0.14602500000000873,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses a number sent as organisation_number",
+            "status": "passed",
+            "title": "refuses a number sent as organisation_number",
+            "duration": 0.19003799999995863,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses a number sent as organization_number",
+            "status": "passed",
+            "title": "refuses a number sent as organization_number",
+            "duration": 0.13634000000001834,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses a number sent as registration_number",
+            "status": "passed",
+            "title": "refuses a number sent as registration_number",
+            "duration": 0.08367699999996603,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses a number sent as registration_no",
+            "status": "passed",
+            "title": "refuses a number sent as registration_no",
+            "duration": 0.07148599999999306,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses a number sent as registered_number",
+            "status": "passed",
+            "title": "refuses a number sent as registered_number",
+            "duration": 0.09508099999999331,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses a number sent as reg_number",
+            "status": "passed",
+            "title": "refuses a number sent as reg_number",
+            "duration": 0.21243300000003273,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses a number sent as reg_no",
+            "status": "passed",
+            "title": "refuses a number sent as reg_no",
+            "duration": 0.13232800000002953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses a number sent as company-registration-number",
+            "status": "passed",
+            "title": "refuses a number sent as company-registration-number",
+            "duration": 0.08172799999999825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses a number sent as companyNumber",
+            "status": "passed",
+            "title": "refuses a number sent as companyNumber",
+            "duration": 0.7533480000000168,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses a number sent as company number",
+            "status": "passed",
+            "title": "refuses a number sent as company number",
+            "duration": 0.2204309999999623,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses a number sent as company.number",
+            "status": "passed",
+            "title": "refuses a number sent as company.number",
+            "duration": 0.16717199999999366,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses a number sent as company_no",
+            "status": "passed",
+            "title": "refuses a number sent as company_no",
+            "duration": 0.19026700000000574,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses a number sent as company_id",
+            "status": "passed",
+            "title": "refuses a number sent as company_id",
+            "duration": 0.20748100000002978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses a number sent as uk_company_number",
+            "status": "passed",
+            "title": "refuses a number sent as uk_company_number",
+            "duration": 0.148208000000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses a number sent as companies_house_number",
+            "status": "passed",
+            "title": "refuses a number sent as companies_house_number",
+            "duration": 0.17890800000003537,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses a number sent as NUMBER",
+            "status": "passed",
+            "title": "refuses a number sent as NUMBER",
+            "duration": 0.1290419999999699,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses a number sent as CRN",
+            "status": "passed",
+            "title": "refuses a number sent as CRN",
+            "duration": 0.108299000000045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput refuses the number field of every other bundle that asks a company register",
+            "status": "passed",
+            "title": "refuses the number field of every other bundle that asks a company register",
+            "duration": 2.719267000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput names the other field, not company_number, also without a schema",
+            "status": "passed",
+            "title": "names the other field, not company_number, also without a schema",
+            "duration": 0.16017999999996846,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput also when company_number is sent as null",
+            "status": "passed",
+            "title": "also when company_number is sent as null",
+            "duration": 0.10857400000003281,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput also when company_number is sent as \"\"",
+            "status": "passed",
+            "title": "also when company_number is sent as \"\"",
+            "duration": 0.05375099999997701,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput also when company_number is sent as undefined",
+            "status": "passed",
+            "title": "also when company_number is sent as undefined",
+            "duration": 0.046206000000040603,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput also when company_number is sent as {}",
+            "status": "passed",
+            "title": "also when company_number is sent as {}",
+            "duration": 0.04373700000002145,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput says nothing when company_number is there too",
+            "status": "passed",
+            "title": "says nothing when company_number is there too",
+            "duration": 0.06857099999996308,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput says nothing when the other name holds nothing",
+            "status": "passed",
+            "title": "says nothing when the other name holds nothing",
+            "duration": 0.04144400000001269,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput says nothing when the extra field is no number",
+            "status": "passed",
+            "title": "says nothing when the extra field is no number",
+            "duration": 0.1403320000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput says nothing when the number is inside another object",
+            "status": "passed",
+            "title": "says nothing when the number is inside another object",
+            "duration": 0.07248600000002625,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput says nothing when the schema declares the other name",
+            "status": "passed",
+            "title": "says nothing when the schema declares the other name",
+            "duration": 0.04630799999995361,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput says nothing when it is another bundle",
+            "status": "passed",
+            "title": "says nothing when it is another bundle",
+            "duration": 0.04578300000002855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput says nothing when there is no schema and nothing misnamed",
+            "status": "passed",
+            "title": "says nothing when there is no schema and nothing misnamed",
+            "duration": 0.09518100000002505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBundleInput"
+            ],
+            "fullName": "validateBundleInput reports a missing required field first, and takes a body that is not an object",
+            "status": "passed",
+            "title": "reports a missing required field first, and takes a body that is not an object",
+            "duration": 0.1267129999999952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798130272299,
+        "endTime": 1798130272314.1404,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/lib/x402-input-validation.test.ts"
+      }
+    ]
+  }
+}

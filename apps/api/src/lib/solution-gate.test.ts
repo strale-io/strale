@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseGateCondition, gateTrips, evaluateGates, markSkippedByGate } from "./solution-executor.js";
+import { COMPANY_RECORD_FIELD } from "../db/kyb-solution-builders.js";
 import { SOLUTIONS } from "../db/solution-catalogue.js";
 import { runMigration0088_solutionGateCondition } from "./startup-migrations.js";
 import { sql, type SQL } from "drizzle-orm";
@@ -81,6 +82,27 @@ describe("gateTrips", () => {
     expect(gateTrips({ is_up: "false" }, gate)).toBe(false);
   });
 
+  it("a gate on null trips when the step gave no value or blank text, and on nothing else", () => {
+    const record = { field: "org_number", equals: null };
+    expect(gateTrips({ error: "The register is not answering." }, record)).toBe(true);
+    expect(gateTrips({ skipped: true, reason: "All required inputs were not provided" }, record)).toBe(true);
+    expect(gateTrips({ company_name: "Example AB", org_number: null }, record)).toBe(true);
+    for (const org_number of ["", " ", "\n\t"]) {
+      expect(gateTrips({ company_name: "Example AB", org_number }, record)).toBe(true);
+    }
+    expect(gateTrips({ is_up: "" }, gate)).toBe(false);
+    for (const org_number of ["556703-7485", 0, false]) {
+      expect(gateTrips({ company_name: null, org_number }, record)).toBe(false);
+    }
+  });
+
+  it("a gate on null trips when the output is no record at all", () => {
+    const record = { field: "org_number", equals: null };
+    for (const out of [null, undefined, "string", 42, [], [{ org_number: "556703-7485" }]]) {
+      expect(gateTrips(out, record), JSON.stringify(out)).toBe(true);
+    }
+  });
+
   it("handles non-object outputs without throwing", () => {
     for (const out of [null, undefined, "string", 42, [1, 2]]) {
       expect(gateTrips(out, gate)).toBe(false);
@@ -89,8 +111,9 @@ describe("gateTrips", () => {
 });
 
 describe("the catalogue's use of gates", () => {
-  it("gates page-seo-check and website-launch-check on reachability, and nothing else yet", () => {
-    const gated = SOLUTIONS.filter((s) => s.steps.some((st) => st.gateCondition));
+  it("gates page-seo-check and website-launch-check on reachability, and every other gate is on a company record", () => {
+    // The company-record gates are held in db/company-record-gate.test.ts.
+    const gated = SOLUTIONS.filter((s) => s.steps.some((st) => st.gateCondition && !(st.capabilitySlug in COMPANY_RECORD_FIELD)));
     expect(gated.map((s) => s.slug)).toEqual(["page-seo-check", "website-launch-check"]);
 
     const step = SOLUTIONS.find((s) => s.slug === "page-seo-check")!.steps
@@ -227,6 +250,25 @@ describe("evaluateGates — enforcement, not just comparison", () => {
     expect(evaluateGates([
       { capabilitySlug: "url-health-check", gateCondition: gate, output: null },
     ])).toBeNull();
+  });
+
+  it("trips a gate on null when the step returned null or a list, and reports nothing observed", () => {
+    for (const output of [null, [] as unknown as Record<string, unknown>]) {
+      const g = evaluateGates([{ capabilitySlug: "register", gateCondition: { field: "id", equals: null }, output }]);
+      expect(g).toMatchObject({ capabilitySlug: "register", field: "id" });
+      expect(g!.observed).toBeUndefined();
+    }
+  });
+
+  it("lets a step without an input pass only when the gate says what the answer then lacks", () => {
+    const record = { field: "id", equals: null };
+    const optional = { ...record, without_input: "No number was sent." };
+    const trips = (gateCondition: unknown, hadNoInput: boolean) =>
+      evaluateGates([{ capabilitySlug: "register", gateCondition, output: {}, hadNoInput }]) !== null;
+    expect(trips(optional, true)).toBe(false);
+    expect(trips(optional, false)).toBe(true);
+    expect(trips(record, true)).toBe(true);
+    expect(trips({ ...record, without_input: "" }, true)).toBe(true);
   });
 
   it("returns the FIRST trip when a group carries two gates", () => {

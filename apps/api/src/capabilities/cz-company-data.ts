@@ -3,6 +3,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatCZ } from "../lib/vat-derivation.js";
 import { normalizeIco, isValidIcoChecksum } from "../lib/cz-validation.js";
 import { discardBody } from "../lib/safe-fetch.js";
+import { registerIdentifier } from "./lib/register-record.js";
 
 // ARES — Administrativní registr ekonomických subjektů (Czech Ministry of Finance)
 const ARES_API = "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty";
@@ -256,15 +257,16 @@ registerCapability("cz-company-data", async (input: CapabilityInput) => {
   }
 
   const [data, { vr, error: vrError }] = await Promise.all([fetchByIco(ico), fetchVrByIco(ico)]);
+  const registeredIco = registerIdentifier(data.ico, "The Czech business register (ARES)");
   const { representatives, signing_authority } = shapeRepresentatives(vr);
 
   return {
     output: {
-      ico: data.ico,
-      company_name: data.obchodniJmeno ?? "",
+      ico: registeredIco,
+      company_name: data.obchodniJmeno ?? null,
       address: data.sidlo?.textovaAdresa ?? "",
       legal_form_code: data.pravniForma ?? null,
-      vat_number: data.dic ?? deriveVatCZ(data.ico),
+      vat_number: data.dic ?? deriveVatCZ(registeredIco),
       nace_codes: data.czNace2008 ?? [],
       registration_date: data.datumVzniku ?? null,
       last_updated: data.datumAktualizace ?? null,
@@ -272,7 +274,7 @@ registerCapability("cz-company-data", async (input: CapabilityInput) => {
       primary_source: data.primarniZdroj ?? null,
       jurisdiction: "CZ",
       // Evidence Tier 1 canonical aliases (DEC-20260518-A)
-      legal_name: data.obchodniJmeno ?? "",
+      legal_name: data.obchodniJmeno ?? null,
       primary_registration_id: data.ico,
       legal_form: data.pravniForma ?? null,
       registered_address: data.sidlo?.textovaAdresa ?? "",

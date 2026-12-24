@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { registerIdentifier } from "./lib/register-record.js";
 
 // Australian Business Register (ABR) — free government API
 // Requires ABN_LOOKUP_GUID env var (register at https://abr.business.gov.au/Tools/WebServices)
@@ -132,8 +133,8 @@ function parseAbrResponse(xml: string): Record<string, unknown> {
   }
 
   return {
-    company_name: companyName ?? "Unknown",
-    abn: abn ?? "",
+    company_name: companyName,
+    abn: registerIdentifier(abn, "The Australian Business Register"),
     acn: acn && acn !== "0" ? acn : null,
     status: statusCode ?? "Unknown",
     entity_type: entityType ?? null,

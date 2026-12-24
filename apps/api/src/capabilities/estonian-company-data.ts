@@ -13,6 +13,7 @@ import { STRALE_USER_AGENT, asSourceBlocked, isBlockStatus, siteAccessRefusal } 
 
 // Estonian company data via ariregister.rik.ee — FREE, no auth
 import { classifyNameMatch } from "../lib/company-name-match.js";
+import { registerIdentifier } from "./lib/register-record.js";
 
 const API = "https://ariregister.rik.ee/est/api";
 
@@ -260,8 +261,8 @@ async function searchCompany(query: string, isRegCode: boolean): Promise<Record<
   };
 
   return {
-    company_name: c.name || "",
-    registry_code: String(c.reg_code || ""),
+    company_name: c.name || null,
+    registry_code: registerIdentifier(c.reg_code, "The Estonian Business Register"),
     business_type: legalForms[c.legal_form] || c.legal_form || null,
     address: c.legal_address || null,
     zip_code: c.zip_code || null,

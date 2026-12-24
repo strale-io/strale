@@ -151,8 +151,10 @@ limitations:
     workaround: Provide the AFM as input directly when known, or use a separate VAT validation source.
   - title: Branches and main entities are both returned by GEMI
     text: >-
-      GEMI includes branch records (is_branch=true) alongside main-entity records. Some KYB use cases want the parent
-      only.
+      GEMI includes branch records (is_branch=true) alongside main-entity records. A lookup by AFM returns the entry
+      that is not a branch, or the one current branch when only branches are listed. When several remain, the call is
+      refused without charge and their GEMI numbers are listed.
+      A lookup by GEMI number returns that entry, branch or not.
     category: coverage
     severity: info
     workaround: Check the is_branch field before using the record as the principal counterparty.

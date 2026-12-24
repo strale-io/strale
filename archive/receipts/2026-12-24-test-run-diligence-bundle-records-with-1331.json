@@ -1,0 +1,137 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "d412d62c290cc76ad120de605ebc8f270b9b4f59"
+  },
+  "at": "2026-12-24T18:30:36.870Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/w3.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 6,
+    "numPassedTests": 6,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798136994550,
+    "success": true
+  },
+  "topic": "diligence-bundle-records-with-1331",
+  "raw": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 6,
+    "numPassedTests": 6,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798136994550,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "company checks after the startup blocks"
+            ],
+            "fullName": "company checks after the startup blocks after one boot with all three blocks every row is as defined, every company check is gated, and none is charged without a record",
+            "status": "passed",
+            "title": "after one boot with all three blocks every row is as defined, every company check is gated, and none is charged without a record",
+            "duration": 5310.128788999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company checks after the startup blocks"
+            ],
+            "fullName": "company checks after the startup blocks after one boot per release: repairs, gates, then the diligence bundles every row is as defined, every company check is gated, and none is charged without a record",
+            "status": "passed",
+            "title": "after one boot per release: repairs, gates, then the diligence bundles every row is as defined, every company check is gated, and none is charged without a record",
+            "duration": 3529.2641759999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company checks after the startup blocks"
+            ],
+            "fullName": "company checks after the startup blocks after the same three, and a restart every row is as defined, every company check is gated, and none is charged without a record",
+            "status": "passed",
+            "title": "after the same three, and a restart every row is as defined, every company check is gated, and none is charged without a record",
+            "duration": 3412.67965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company checks after the startup blocks"
+            ],
+            "fullName": "company checks after the startup blocks after a boot with the repairs, then one with the other two every row is as defined, every company check is gated, and none is charged without a record",
+            "status": "passed",
+            "title": "after a boot with the repairs, then one with the other two every row is as defined, every company check is gated, and none is charged without a record",
+            "duration": 3445.8423839999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company checks after the startup blocks"
+            ],
+            "fullName": "company checks after the startup blocks after a boot with the other two, then one with the repairs every row is as defined, every company check is gated, and none is charged without a record",
+            "status": "passed",
+            "title": "after a boot with the other two, then one with the repairs every row is as defined, every company check is gated, and none is charged without a record",
+            "duration": 3413.6872250000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company checks after the startup blocks"
+            ],
+            "fullName": "company checks after the startup blocks it is block 0198 that does it: between the first two boots a company check without a record is still charged",
+            "status": "passed",
+            "title": "it is block 0198 that does it: between the first two boots a company check without a record is still charged",
+            "duration": 1792.5619990000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798136998507,
+        "endTime": 1798137019411.562,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/routes/company-bundle-record-after-boot.pglite.test.ts"
+      }
+    ]
+  }
+}

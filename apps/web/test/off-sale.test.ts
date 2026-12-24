@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { DATABASE_ONLY_BUNDLES, PAGES_DYNAMIC_LIMIT, knownBundles, knownTools, offSaleRules, pagesRuleCounts, renderRedirects } from "../src/lib/off-sale.ts";
+import { PAGES_DYNAMIC_LIMIT, knownBundles, knownTools, offSaleRules, pagesRuleCounts, renderRedirects } from "../src/lib/off-sale.ts";
 import { parseRedirects, resolveRedirect } from "../src/lib/redirects.ts";
 
 const repo = resolve(import.meta.dirname, "../../..");
@@ -33,8 +33,8 @@ test("the known slugs come from the repository: every manifest, and the bundles 
   const tools = knownTools(repo), bundles = knownBundles();
   assert.ok(tools.length > 300);
   for (const s of tools) assert.ok(existsSync(resolve(repo, "manifests", `${s}.yaml`)), s);
-  // One hand-written bundle, one built per country, one that only the database has.
-  for (const s of ["web3-pre-trade", "kyb-essentials-se", DATABASE_ONLY_BUNDLES[0]]) assert.ok(bundles.includes(s), s);
+  // Hand-written bundles, one built per country, one hand-written for a country.
+  for (const s of ["web3-pre-trade", "repo-health-check", "kyb-essentials-se", "kyb-essentials-sg"]) assert.ok(bundles.includes(s), s);
   assert.equal(new Set(bundles).size, bundles.length);
   for (const s of [...tools, ...bundles]) assert.match(s, /^[a-z0-9-]+$/);
 });

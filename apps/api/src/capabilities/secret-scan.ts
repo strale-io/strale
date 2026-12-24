@@ -21,8 +21,8 @@ const PATTERNS: Array<{ type: string; regex: RegExp; severity: "critical" | "hig
   { type: "private_key", regex: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g, severity: "critical" },
   // Database connection strings
   { type: "database_url", regex: /(?:postgres|mysql|mongodb|redis):\/\/[^\s'"]+/gi, severity: "critical" },
-  // JWT
-  { type: "jwt_token", regex: /eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_\-+/=]{10,}/g, severity: "high" },
+  // JWT. The match starts where a run of its letters starts, so that a long text is read once.
+  { type: "jwt_token", regex: /(?<![A-Za-z0-9_-])(?=[A-Za-z0-9_-]*?eyJ[A-Za-z0-9_-]{10})[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_\-+/=]{10,}/g, severity: "high" },
   // Slack
   { type: "slack_token", regex: /xox[bpras]-[A-Za-z0-9-]{10,}/g, severity: "critical" },
   // SendGrid

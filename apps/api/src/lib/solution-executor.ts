@@ -16,7 +16,7 @@
 
 import { eq, inArray } from "drizzle-orm";
 import { getDb } from "../db/index.js";
-import { capabilities, solutionSteps } from "../db/schema.js";
+import { capabilities, solutions, solutionSteps } from "../db/schema.js";
 import { getExecutor } from "../capabilities/index.js";
 import { isServableCapability } from "./x402-eligibility.js";
 import {
@@ -114,6 +114,50 @@ export function parsePath(path: string): PathSegment[] {
     }
   }
   return segments;
+}
+
+/** Left out, or sent as nothing but blanks. */
+const isNotSent = (value: unknown) => isAbsentStepInput(value) || (typeof value === "string" && value.trim() === "");
+
+/**
+ * The step's input with the bundle's documented default (`default` in its input
+ * schema) for each input the caller left out or blank. Only inputs taken
+ * straight from the caller; what the caller sent is never replaced.
+ */
+export function withInputDefaults(
+  bundleSchema: unknown,
+  inputMap: Record<string, string>,
+  stepInput: Record<string, unknown>,
+): Record<string, unknown> {
+  const properties = (bundleSchema as { properties?: Record<string, { default?: unknown } | undefined> } | null | undefined)?.properties;
+  const filled = { ...stepInput };
+  for (const [field, sourceExpr] of Object.entries(inputMap)) {
+    const fromCaller = INPUT_REF.exec(sourceExpr);
+    const fallback = fromCaller ? properties?.[fromCaller[1]]?.default : undefined;
+    if (fallback !== undefined && isNotSent(stepInput[field])) filled[field] = fallback;
+  }
+  return filled;
+}
+
+/**
+ * The bundle input a step's tool requires and the caller left out or blank,
+ * while another input of the step was sent; null otherwise. Only inputs taken
+ * straight from the caller: a value an earlier step should have supplied is
+ * that step's result, not something the caller left out.
+ */
+export function requiredInputNotSent(
+  inputSchema: unknown,
+  inputMap: Record<string, string>,
+  stepInput: Record<string, unknown>,
+): string | null {
+  const required = (inputSchema as { required?: unknown } | null | undefined)?.required;
+  const isEmpty = (field: string) => isNotSent(stepInput[field]);
+  if (!Array.isArray(required) || Object.keys(inputMap).every(isEmpty)) return null;
+  for (const field of required) {
+    const fromCaller = typeof inputMap[field] === "string" ? INPUT_REF.exec(inputMap[field]) : null;
+    if (fromCaller && isEmpty(field)) return fromCaller[1];
+  }
+  return null;
 }
 
 /**
@@ -234,10 +278,10 @@ const isReference = (ref: string) => INPUT_REF.test(ref) || STEP_REF.test(ref) |
 export const SUBJECT_INPUTS: ReadonlySet<string> = new Set([
   "abn", "address", "bic", "birth_date", "brand_username", "business_id", "city", "company", "company_name",
   "company_number", "competitor_url", "contact_email", "contact_name", "contract_address", "cvr_number",
-  "description", "diff", "domain", "email", "enterprise_number", "entity_name", "entity_website", "gemi_number",
-  "huisnummer", "iban", "invoice_data", "keyword", "krs_number", "lockfile", "name", "oib", "org_number",
-  "phone_number", "postcode", "project_domain", "protocol", "protocol_domain", "protocol_name", "protocol_url",
-  "repo", "resume_text", "sender_domain", "sender_email", "sender_url", "siren", "spec", "token_id", "url",
+  "description", "diff", "domain", "email", "endpoint_description", "enterprise_number", "entity_name", "entity_website", "gemi_number",
+  "huisnummer", "iban", "invoice_data", "keyword", "krs_number", "licenses", "lockfile", "name", "oib", "org_number",
+  "package_json", "phone_number", "postcode", "project_domain", "protocol", "protocol_domain", "protocol_name", "protocol_url",
+  "repo", "requirements_txt", "resume_text", "sender_domain", "sender_email", "sender_url", "siren", "spec", "token_id", "url",
   "vat_number", "wallet_address", "website", "workflow_yaml",
 ]);
 
@@ -323,8 +367,8 @@ const hasNoValue = (stepInput: Record<string, unknown>) =>
  *
  * Its inputs are optional one by one, so a missing one is left out. Two gaps
  * would make the tool answer from its own defaults instead of the caller's
- * values: every referenced input is missing, or one that an earlier step was to
- * supply is, and no value left names what to check. A sanctions check with a
+ * values: every referenced input is missing, or the ones that name what to check
+ * are, and only settings such as a country are left. A sanctions check with a
  * name but no birth date from the register still runs. An empty list counts as
  * missing: a registry that lists no officers returns [] where another omits the
  * field, and the officer screen in KYB Complete must skip on both rather than
@@ -336,9 +380,12 @@ export function missingInputReason(inputMap: Record<string, string>, stepInput: 
   const referenced = Object.entries(inputMap).filter(([, ref]) => isReference(ref));
   const missing = referenced.filter(([field]) => isAbsentStepInput(stepInput[field]));
   const fromSteps = missing.filter(([, ref]) => STEP_REF.test(ref)).map(([field]) => `'${field}'`);
-  const subjectLeft = referenced.some(([field, ref]) => namesSubject(ref) && !isAbsentStepInput(stepInput[field]));
+  const subjects = referenced.filter(([, ref]) => namesSubject(ref));
+  const subjectLeft = subjects.some(([field]) => !isAbsentStepInput(stepInput[field]));
   if (fromSteps.length > 0 && !subjectLeft) return `An earlier step returned no value for ${fromSteps.join(", ")}`;
-  return referenced.length > 0 && missing.length === referenced.length ? nothing : null;
+  // A country without the company number it goes with leaves nothing to look up.
+  const settingsOnly = subjects.length > 0 && !subjectLeft;
+  return settingsOnly || (referenced.length > 0 && missing.length === referenced.length) ? nothing : null;
 }
 
 /**
@@ -401,6 +448,13 @@ export interface GateCondition {
   equals: string | number | boolean | null;
   /** Caller-facing sentence explaining why the rest was skipped. */
   reason?: string;
+  /**
+   * Set when the caller may leave out what this step runs on. The gate then
+   * applies only when the step had an input to run on; without one the run goes
+   * on, and the step's result carries this sentence, which says what the answer
+   * lacks. A gate that does not set this trips on a step with nothing to run on.
+   */
+  without_input?: string;
 }
 
 /** JSON scalars are the only values `===` can compare meaningfully here. */
@@ -417,7 +471,12 @@ export function parseGateCondition(raw: unknown): GateCondition | null {
   if (typeof g.field !== "string" || !g.field) return null;
   if (!("equals" in g)) return null;
   if (!isGateScalar(g.equals)) return null;
-  return { field: g.field, equals: g.equals, reason: typeof g.reason === "string" ? g.reason : undefined };
+  return {
+    field: g.field,
+    equals: g.equals,
+    reason: typeof g.reason === "string" ? g.reason : undefined,
+    without_input: typeof g.without_input === "string" && g.without_input ? g.without_input : undefined,
+  };
 }
 
 function safeJson(s: string): unknown {
@@ -429,6 +488,8 @@ export interface GateEvaluable {
   capabilitySlug: string;
   gateCondition: unknown;
   output: Record<string, unknown> | null;
+  /** The step was skipped because it had no input to run on. */
+  hadNoInput?: boolean;
 }
 
 /**
@@ -444,12 +505,12 @@ export function evaluateGates(
 ): SolutionExecutionResult["gated"] | null {
   for (const step of group) {
     const gate = parseGateCondition(step.gateCondition);
-    if (!gate) continue;
+    if (!gate || (step.hadNoInput && gate.without_input)) continue;
     if (!gateTrips(step.output, gate)) continue;
     return {
       capabilitySlug: step.capabilitySlug,
       field: gate.field,
-      observed: (step.output as Record<string, unknown>)[gate.field],
+      observed: gateField(step.output, gate),
       reason: gate.reason
         ?? `${step.capabilitySlug} reported ${gate.field}=${JSON.stringify(gate.equals)}; the remaining checks could not be performed.`,
     };
@@ -501,10 +562,15 @@ export function markSkippedByGate(
   }
 }
 
-/** Does this step's output trip its gate? */
+/** What a gate reads. An output that is not a record, such as null or a list, has no fields. */
+function gateField(output: unknown, gate: GateCondition): unknown {
+  return output && typeof output === "object" && !Array.isArray(output) ? (output as Record<string, unknown>)[gate.field] : undefined;
+}
+
+/** Does this step's output trip its gate? A gate on null asks for a value: missing, null and blank text all trip it. */
 export function gateTrips(output: unknown, gate: GateCondition): boolean {
-  if (!output || typeof output !== "object" || Array.isArray(output)) return false;
-  const value = (output as Record<string, unknown>)[gate.field];
+  const value = gateField(output, gate);
+  if (gate.equals === null) return value == null || (typeof value === "string" && value.trim() === "");
   return value === gate.equals;
 }
 
@@ -549,6 +615,8 @@ export async function executeSolution(
   if (steps.length === 0) {
     return null;
   }
+
+  const [bundle] = await db.select({ inputSchema: solutions.inputSchema }).from(solutions).where(eq(solutions.id, solutionId));
 
   const startMs = Date.now();
   const stepResults: Record<string, unknown> = {};
@@ -629,6 +697,7 @@ export async function executeSolution(
         isActive: capabilities.isActive,
         lifecycleState: capabilities.lifecycleState,
         visible: capabilities.visible,
+        inputSchema: capabilities.inputSchema,
       })
       .from(capabilities)
       .where(inArray(capabilities.slug, groupSlugs));
@@ -727,7 +796,7 @@ export async function executeSolution(
       let phase: "input" | "executor" | "deliver" | "enrich" = "input";
       try {
         // Map solution inputs to step inputs using seed-data syntax
-        const stepInput: Record<string, unknown> = {};
+        let stepInput: Record<string, unknown> = {};
         const inputMap = step.inputMap as Record<string, string>;
         for (const [stepField, sourceExpr] of Object.entries(inputMap)) {
           stepInput[stepField] = resolveInputRef(sourceExpr, inputs, completedSteps, stepResults);
@@ -735,8 +804,12 @@ export async function executeSolution(
 
         const missingInput = missingInputReason(inputMap, stepInput);
         if (missingInput) {
-          stepResults[step.capabilitySlug] = { skipped: true, reason: missingInput };
-          starved[stepIndex.get(step)!] = { reason: missingInput, by: stepsWithoutValue(inputMap, stepInput) };
+          // Name the input when the tool requires one: "all required inputs" would
+          // be wrong for a step that did get its use case, but no licenses.
+          const notSent = requiredInputNotSent(fresh?.inputSchema, inputMap, stepInput);
+          const reason = notSent ? `The input '${notSent}' was not provided` : missingInput;
+          stepResults[step.capabilitySlug] = { skipped: true, reason };
+          starved[stepIndex.get(step)!] = { reason, by: stepsWithoutValue(inputMap, stepInput) };
           // F-B-016: index by step position, not append order.
           completedSteps[stepIndex.get(step)!] = {};
           stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: 0 });
@@ -759,6 +832,10 @@ export async function executeSolution(
           return;
         }
 
+        // After the all-null check: a default alone is nothing to work on. An
+        // invoice that could not be read must not become a currency conversion.
+        stepInput = withInputDefaults(bundle?.inputSchema, inputMap, stepInput);
+
         // Inject entity context from step 0 as low-priority defaults.
         // Only adds fields that aren't already in the step input and
         // that the capability could use (e.g., jurisdiction, registration_number).
@@ -768,6 +845,17 @@ export async function executeSolution(
               stepInput[ctxKey] = ctxVal;
             }
           }
+        }
+
+        // The caller left out an input this tool cannot run without, although
+        // another of its inputs was sent (a use case, but no licenses). The
+        // tool would only refuse, and the bundle would read as partly failed.
+        const missing = requiredInputNotSent(fresh?.inputSchema, inputMap, stepInput);
+        if (missing) {
+          stepResults[step.capabilitySlug] = { skipped: true, reason: `The input '${missing}' was not provided` };
+          completedSteps[stepIndex.get(step)!] = {};
+          stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: 0 });
+          return;
         }
 
         // Remove null entries so capabilities only see fields the user
@@ -861,10 +949,16 @@ export async function executeSolution(
     // and the caller is refunded upstream (routes/solution-execute.ts). Without
     // this, a bundle whose first step legitimately reports "there is nothing
     // here" ran and billed for every step behind it.
+    // First, a step that ran on nothing says so where its gate allows that.
+    for (const step of groupSteps) {
+      const reason = starved[stepIndex.get(step)!] && parseGateCondition(step.gateCondition)?.without_input;
+      if (reason) stepResults[step.capabilitySlug] = { skipped: true, reason };
+    }
     gated = evaluateGates(groupSteps.map((step) => ({
       capabilitySlug: step.capabilitySlug,
       gateCondition: step.gateCondition,
       output: completedSteps[stepIndex.get(step)!],
+      hadNoInput: starved[stepIndex.get(step)!] !== undefined,
     }))) ?? undefined;
     if (gated) {
       logWarn("solution-executor-gated", "gate condition tripped; skipping remaining steps", {

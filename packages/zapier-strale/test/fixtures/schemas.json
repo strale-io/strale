@@ -20,6 +20,9 @@
         },
         "company_name": {
           "type": "string"
+        },
+        "country_code": {
+          "type": "string"
         }
       }
     },
@@ -847,6 +850,9 @@
         },
         "is_role_address": {
           "type": "boolean"
+        },
+        "domain": {
+          "type": "string"
         }
       }
     }

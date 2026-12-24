@@ -1,0 +1,581 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "b0d046e2fff6ad38f3dfce9fd9778a25313c49b2"
+  },
+  "at": "2026-12-24T15:26:15.937Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/n3.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 7,
+    "numPassedTestSuites": 7,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 43,
+    "numPassedTests": 43,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798125973222,
+    "success": true
+  },
+  "topic": "diligence-bundle-records-skip-rule",
+  "raw": {
+    "numTotalTestSuites": 7,
+    "numPassedTestSuites": 7,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 43,
+    "numPassedTests": 43,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798125973222,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis a value the caller sent",
+            "status": "passed",
+            "title": "a value the caller sent",
+            "duration": 2.3227560000000267,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis one beside a setting",
+            "status": "passed",
+            "title": "one beside a setting",
+            "duration": 0.4490560000001551,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis one beside a fixed value",
+            "status": "passed",
+            "title": "one beside a fixed value",
+            "duration": 0.20109500000012304,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis part of a value the caller sent",
+            "status": "passed",
+            "title": "part of a value the caller sent",
+            "duration": 0.2061109999999644,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis an input nobody has sorted yet",
+            "status": "passed",
+            "title": "an input nobody has sorted yet",
+            "duration": 0.2599769999999353,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis a fixed value",
+            "status": "passed",
+            "title": "a fixed value",
+            "duration": 0.19562400000017988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis a setting",
+            "status": "passed",
+            "title": "a setting",
+            "duration": 0.20927999999980784,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis a setting beside a fixed value",
+            "status": "passed",
+            "title": "a setting beside a fixed value",
+            "duration": 0.22253299999988485,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis a setting beside a value that is missing",
+            "status": "passed",
+            "title": "a setting beside a value that is missing",
+            "duration": 0.47580200000015793,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis the other steps' results",
+            "status": "passed",
+            "title": "the other steps' results",
+            "duration": 0.14852299999984098,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis a result of an earlier step is about the subject when that step was",
+            "status": "passed",
+            "title": "a result of an earlier step is about the subject when that step was",
+            "duration": 0.18910800000003292,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis a result of an earlier step is general when that step was",
+            "status": "passed",
+            "title": "a result of an earlier step is general when that step was",
+            "duration": 0.0722289999998793,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepBasis"
+            ],
+            "fullName": "stepBasis the caller's own value in place of a failed step's is about the subject, a setting is not",
+            "status": "passed",
+            "title": "the caller's own value in place of a failed step's is about the subject, a setting is not",
+            "duration": 0.1762940000000981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "takesSubject"
+            ],
+            "fullName": "takesSubject is true when any step takes something to check",
+            "status": "passed",
+            "title": "is true when any step takes something to check",
+            "duration": 0.1658310000000256,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "takesSubject"
+            ],
+            "fullName": "takesSubject is false for a bundle of general information",
+            "status": "passed",
+            "title": "is false for a bundle of general information",
+            "duration": 0.05852899999990768,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "takesSubject"
+            ],
+            "fullName": "takesSubject is true for every seeded bundle, so none is charged for general information alone",
+            "status": "passed",
+            "title": "is true for every seeded bundle, so none is charged for general information alone",
+            "duration": 0.6411579999999049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step without everything an earlier step was to supply is skipped",
+            "status": "passed",
+            "title": "a step without everything an earlier step was to supply is skipped",
+            "duration": 0.3376229999998941,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step without part of it is skipped",
+            "status": "passed",
+            "title": "a step without part of it is skipped",
+            "duration": 0.07781100000011065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step without every input is skipped",
+            "status": "passed",
+            "title": "a step without every input is skipped",
+            "duration": 0.050203000000010434,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step that still has the caller's name when the register answered without the rest runs without an optional value",
+            "status": "passed",
+            "title": "a step that still has the caller's name when the register answered without the rest runs without an optional value",
+            "duration": 0.09429000000000087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step that still has the caller's name when the register failed runs without an optional value",
+            "status": "passed",
+            "title": "a step that still has the caller's name when the register failed runs without an optional value",
+            "duration": 0.11283900000012181,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step that still has the register's name runs without an optional value",
+            "status": "passed",
+            "title": "a step that still has the register's name runs without an optional value",
+            "duration": 0.10299699999995937,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step that still has the caller's name in place of the failed register's runs without an optional value",
+            "status": "passed",
+            "title": "a step that still has the caller's name in place of the failed register's runs without an optional value",
+            "duration": 0.0544840000000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step that is left with a setting or a fixed value is skipped",
+            "status": "passed",
+            "title": "a step that is left with a setting or a fixed value is skipped",
+            "duration": 0.20396899999991547,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step whose only values are fixed in the definition is skipped when the caller left out the rest",
+            "status": "passed",
+            "title": "a step whose only values are fixed in the definition is skipped when the caller left out the rest",
+            "duration": 0.1270079999999325,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step that is left with a country without the number is skipped",
+            "status": "passed",
+            "title": "a step that is left with a country without the number is skipped",
+            "duration": 0.07239800000002106,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step that is left with a country and null for the number is skipped",
+            "status": "passed",
+            "title": "a step that is left with a country and null for the number is skipped",
+            "duration": 0.04677300000003015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step with everything it needs runs",
+            "status": "passed",
+            "title": "a step with everything it needs runs",
+            "duration": 0.06291600000008657,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step with a number without the country runs",
+            "status": "passed",
+            "title": "a step with a number without the country runs",
+            "duration": 0.04162700000006225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step with an empty text as the number, which the tool refuses runs",
+            "status": "passed",
+            "title": "a step with an empty text as the number, which the tool refuses runs",
+            "duration": 0.07089200000018536,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step with one of two things to look up runs",
+            "status": "passed",
+            "title": "a step with one of two things to look up runs",
+            "duration": 0.05335300000001553,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step with a setting as its only input runs",
+            "status": "passed",
+            "title": "a step with a setting as its only input runs",
+            "duration": 0.036493999999947846,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step with no optional value from the caller runs",
+            "status": "passed",
+            "title": "a step with no optional value from the caller runs",
+            "duration": 0.04748299999982919,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step with fixed values only runs",
+            "status": "passed",
+            "title": "a step with fixed values only runs",
+            "duration": 0.03372799999988274,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step with nothing mapped runs",
+            "status": "passed",
+            "title": "a step with nothing mapped runs",
+            "duration": 0.037974999999960346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "missingInputReason"
+            ],
+            "fullName": "missingInputReason a step with the other steps' results runs",
+            "status": "passed",
+            "title": "a step with the other steps' results runs",
+            "duration": 0.03739100000007056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepsWithoutValue"
+            ],
+            "fullName": "stepsWithoutValue names the steps that gave nothing",
+            "status": "passed",
+            "title": "names the steps that gave nothing",
+            "duration": 0.17120299999987765,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepsWithoutValue"
+            ],
+            "fullName": "stepsWithoutValue is empty for a step with no value at all",
+            "status": "passed",
+            "title": "is empty for a step with no value at all",
+            "duration": 0.04864299999985633,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "stepsWithoutValue"
+            ],
+            "fullName": "stepsWithoutValue is empty when only the caller left something out",
+            "status": "passed",
+            "title": "is empty when only the caller left something out",
+            "duration": 0.04511000000002241,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "warnUnsortedInputs"
+            ],
+            "fullName": "warnUnsortedInputs logs an input on neither list once for each bundle and name",
+            "status": "passed",
+            "title": "logs an input on neither list once for each bundle and name",
+            "duration": 1.1469930000000659,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the seeded bundles"
+            ],
+            "fullName": "the seeded bundles use no input that is not sorted into something to check or a setting",
+            "status": "passed",
+            "title": "use no input that is not sorted into something to check or a setting",
+            "duration": 0.7328780000000279,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the seeded bundles"
+            ],
+            "fullName": "the seeded bundles have these steps that mix an earlier result with another value",
+            "status": "passed",
+            "title": "have these steps that mix an earlier result with another value",
+            "duration": 0.4373430000000553,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the seeded bundles"
+            ],
+            "fullName": "the seeded bundles have these steps whose answer is general even when the caller sent everything",
+            "status": "passed",
+            "title": "have these steps whose answer is general even when the caller sent everything",
+            "duration": 2.311864999999898,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798125974489,
+        "endTime": 1798125974502.3118,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/lib/solution-step-basis.test.ts"
+      }
+    ]
+  }
+}

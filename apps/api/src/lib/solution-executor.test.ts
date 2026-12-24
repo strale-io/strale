@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { resolveInputRef, parsePath, walkPath } from "./solution-executor.js";
+import { requiredInputNotSent, resolveInputRef, parsePath, walkPath, withInputDefaults } from "./solution-executor.js";
 
 describe("resolveInputRef", () => {
   // ── $input.<field> pattern ──────────────────────────────────────────────
@@ -272,6 +272,58 @@ describe("resolveInputRef", () => {
 // ({valid:false, error:"…"} alongside other fields) IS the purchased answer.
 
 import { isSuccessfulStepOutput } from "./solution-executor.js";
+
+describe("requiredInputNotSent", () => {
+  const schema = { type: "object", required: ["licenses"], properties: {} };
+  const map = { licenses: "$input.licenses", use_case: "$input.use_case" };
+
+  it.each([[null], [undefined], [[]], [""], [" \n"]])("names the bundle input when the tool requires it and it is %j", (licenses) => {
+    expect(requiredInputNotSent(schema, map, { licenses, use_case: "commercial" })).toBe("licenses");
+    expect(requiredInputNotSent(schema, { ...map, licenses: "$input.spdx" }, { licenses, use_case: "commercial" })).toBe("spdx");
+  });
+
+  it("is null when it was sent, also as false or zero", () => {
+    for (const licenses of [["MIT"], "MIT", false, 0]) expect(requiredInputNotSent(schema, map, { licenses, use_case: "commercial" })).toBeNull();
+  });
+
+  it("is null when the step got nothing at all: what the caller did send blank is the tool's to refuse", () => {
+    expect(requiredInputNotSent(schema, map, { licenses: "", use_case: null })).toBeNull();
+    // Context from the first step is not something the caller sent to this one.
+    expect(requiredInputNotSent(schema, map, { licenses: "", use_case: null, jurisdiction: "SE" })).toBeNull();
+  });
+
+  it("leaves what an earlier step should have supplied, and a required key the bundle does not map, to the tool", () => {
+    expect(requiredInputNotSent(schema, { ...map, licenses: "$steps[0].licenses" }, { licenses: null, use_case: "x" })).toBeNull();
+    expect(requiredInputNotSent(schema, { use_case: "$input.use_case" }, { use_case: "x" })).toBeNull();
+  });
+
+  it.each([[null], [undefined], [{}], [{ required: "licenses" }]])("an input schema of %j requires nothing", (s) => {
+    expect(requiredInputNotSent(s, map, { use_case: "x" })).toBeNull();
+  });
+});
+
+describe("withInputDefaults", () => {
+  const schema = { type: "object", properties: { target_currency: { type: "string", default: "EUR" }, note: { type: "string" } } };
+  const map = { from: "$steps[0].currency", to: "$input.target_currency", note: "$input.note", mode: "fixed" };
+  const step = (to: unknown) => ({ from: "SEK", to, note: null, mode: "fixed" });
+
+  it.each([[null], [undefined], [""], [" "]])("fills the bundle's default when the input is %j", (to) => {
+    expect(withInputDefaults(schema, map, step(to))).toEqual(step("EUR"));
+  });
+
+  it("never replaces what the caller sent, false and zero included", () => {
+    for (const to of ["USD", false, 0]) expect(withInputDefaults(schema, map, step(to))).toEqual(step(to));
+  });
+
+  it("does not stand in for what an earlier step should have supplied", () => {
+    const own = { properties: { currency: { default: "EUR" } } };
+    expect(withInputDefaults(own, { from: "$steps[0].currency" }, { from: null })).toEqual({ from: null });
+  });
+
+  it.each([[null], [undefined], [{}], [{ properties: {} }], [{ properties: { target_currency: { type: "string" } } }]])(
+    "a bundle schema of %j fills nothing", (s) => expect(withInputDefaults(s, map, step(null))).toEqual(step(null)),
+  );
+});
 
 describe("isSuccessfulStepOutput (the billing boundary)", () => {
   it("real output counts, including soft negative verdicts", () => {

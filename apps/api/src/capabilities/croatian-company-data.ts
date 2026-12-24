@@ -1,5 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatHR } from "../lib/vat-derivation.js";
+import { registerIdentifier } from "./lib/register-record.js";
 
 // Croatian company data via Sudski registar OAuth2 REST API
 // Ministarstvo pravosuđa i uprave — Croatian Court Register
@@ -85,7 +86,7 @@ function mapDetail(d: Record<string, unknown>): Record<string, unknown> {
     | undefined;
   const oibNum = d.oib;
   const oib = oibNum != null ? String(oibNum).padStart(11, "0") : null;
-  const mbs = d.mbs != null ? String(d.mbs) : null;
+  const mbs = registerIdentifier(d.mbs, "The Croatian Court Register (Sudreg)");
   const mb = d.mb != null ? String(d.mb) : null;
   const potpuniMbs = d.potpuni_mbs != null ? String(d.potpuni_mbs) : null;
 

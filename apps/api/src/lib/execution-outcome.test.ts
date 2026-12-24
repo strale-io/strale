@@ -425,6 +425,13 @@ describe("gate outcome", () => {
     expect(outcome.counts_against_capability).toBe(false);
     expect(outcome.error_message).toBe("gate tripped: s.f");
   });
+
+  it("advises a retry only when the gated step itself failed for now", () => {
+    const gate = { capabilitySlug: "swedish-company-data", field: "org_number" };
+    const outcome = (output: unknown) => aggregateSolutionOutcome([outcomeFromOutput("swedish-company-data", output)], gate);
+    expect(outcome({ error: "The register is not answering." })).toMatchObject({ billable: false, retryable: true });
+    expect(outcome({ company_name: "Example AB", org_number: null })).toMatchObject({ billable: false, retryable: false });
+  });
 });
 
 /**

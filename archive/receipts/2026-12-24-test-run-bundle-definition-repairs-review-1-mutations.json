@@ -1,0 +1,323 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "2e9422d5bcfacf162fe08db7873f0e6b8576f9de"
+  },
+  "at": "2026-12-24T07:49:42.670Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/k/mut-all.json"
+  },
+  "summary": {
+    "planted": 38,
+    "caught": 37,
+    "not_caught": "n 35: the check it removed changed nothing and is now removed"
+  },
+  "topic": "bundle-definition-repairs-review-1-mutations",
+  "raw": [
+    {
+      "n": 0,
+      "file": "src/capabilities/invoice-validate.ts",
+      "from": "const euRules = isEuCountry(sellerCountry);",
+      "to": "const euRules = true;",
+      "failed_tests": 14,
+      "caught": true
+    },
+    {
+      "n": 1,
+      "file": "src/capabilities/invoice-validate.ts",
+      "from": "const euRules = isEuCountry(sellerCountry);",
+      "to": "const euRules = isEuCountry(sellerCountry) || sellerCountry === null;",
+      "failed_tests": 1,
+      "caught": true
+    },
+    {
+      "n": 2,
+      "file": "src/capabilities/invoice-validate.ts",
+      "from": "const euRules = isEuCountry(sellerCountry);",
+      "to": "const euRules = false;",
+      "failed_tests": 8,
+      "caught": true
+    },
+    {
+      "n": 3,
+      "file": "src/capabilities/invoice-validate.ts",
+      "from": "if (euRules || BASIC_FIELDS.includes(field))",
+      "to": "if (euRules)",
+      "failed_tests": 1,
+      "caught": true
+    },
+    {
+      "n": 4,
+      "file": "src/capabilities/invoice-validate.ts",
+      "from": "if (field === \"buyer_vat\" && !euRules) continue;",
+      "to": "",
+      "failed_tests": 5,
+      "caught": true
+    },
+    {
+      "n": 5,
+      "file": "src/capabilities/invoice-validate.ts",
+      "from": "if (!(euRules && isEuCountry(where)) && !ownForm) {",
+      "to": "if (!isEuCountry(where) && !ownForm) {",
+      "failed_tests": 1,
+      "caught": true
+    },
+    {
+      "n": 6,
+      "file": "src/capabilities/invoice-validate.ts",
+      "from": "if (!(euRules && isEuCountry(where)) && !ownForm) {",
+      "to": "if (!euRules && !ownForm) {",
+      "failed_tests": 1,
+      "caught": true
+    },
+    {
+      "n": 7,
+      "file": "src/capabilities/invoice-validate.ts",
+      "from": "if (!(euRules && isEuCountry(where)) && !ownForm) {",
+      "to": "if (!(euRules && isEuCountry(where))) {",
+      "failed_tests": 3,
+      "caught": true
+    },
+    {
+      "n": 8,
+      "file": "src/capabilities/invoice-validate.ts",
+      "from": "own !== undefined && cleanVat(number).startsWith(own.prefix)",
+      "to": "own !== undefined",
+      "failed_tests": 2,
+      "caught": true
+    },
+    {
+      "n": 9,
+      "file": "src/capabilities/invoice-validate.ts",
+      "from": "const euCompliant = euRules ? valid : null;",
+      "to": "const euCompliant = valid;",
+      "failed_tests": 10,
+      "caught": true
+    },
+    {
+      "n": 10,
+      "file": "src/capabilities/invoice-validate.ts",
+      "from": "  if (!euRules) {\n    const reason",
+      "to": "  if (false) {\n    const reason",
+      "failed_tests": 5,
+      "caught": true
+    },
+    {
+      "n": 11,
+      "file": "src/capabilities/invoice-validate.ts",
+      "from": "seller_country: sellerCountry,",
+      "to": "seller_country: sellerCountry ?? \"US\",",
+      "failed_tests": 18,
+      "caught": true
+    },
+    {
+      "n": 12,
+      "file": "src/capabilities/lib/invoice-party-country.ts",
+      "from": "name === \"georgia\"",
+      "to": "false",
+      "failed_tests": 1,
+      "caught": true
+    },
+    {
+      "n": 13,
+      "file": "src/capabilities/lib/invoice-party-country.ts",
+      "from": "name.length <= 3",
+      "to": "false",
+      "failed_tests": 4,
+      "caught": true
+    },
+    {
+      "n": 14,
+      "file": "src/capabilities/lib/invoice-party-country.ts",
+      "from": ".filter((word) => !/\\d/.test(word))",
+      "to": "",
+      "failed_tests": 1,
+      "caught": true
+    },
+    {
+      "n": 15,
+      "file": "src/capabilities/lib/invoice-party-country.ts",
+      "from": " ?? (/\\bSingapore\\s+\\d{6}$/i.test(address.trim()) ? \"SG\" : null)",
+      "to": "",
+      "failed_tests": 1,
+      "caught": true
+    },
+    {
+      "n": 16,
+      "file": "src/capabilities/lib/invoice-party-country.ts",
+      "from": "if (/^NO\\d{9}MVA$/.test(vat))",
+      "to": "if (/^NO/.test(vat))",
+      "failed_tests": 1,
+      "caught": true
+    },
+    {
+      "n": 17,
+      "file": "src/capabilities/lib/invoice-party-country.ts",
+      "from": "eu && (/^(ATU|[A-Z]{2})\\d/.test(vat) || hasOwnForm(vat)) ? eu : null",
+      "to": "eu ?? null",
+      "failed_tests": 2,
+      "caught": true
+    },
+    {
+      "n": 18,
+      "file": "src/capabilities/lib/invoice-party-country.ts",
+      "from": " || hasOwnForm(vat)",
+      "to": "",
+      "failed_tests": 2,
+      "caught": true
+    },
+    {
+      "n": 19,
+      "file": "src/capabilities/lib/invoice-party-country.ts",
+      "from": "c.alpha_2 === \"GR\" ? \"EL\" : c.alpha_2",
+      "to": "c.alpha_2",
+      "failed_tests": 1,
+      "caught": true
+    },
+    {
+      "n": 20,
+      "file": "src/capabilities/lib/invoice-party-country.ts",
+      "from": "return OWN_NAMES[name] ?? resolveCountryAlpha2(name);",
+      "to": "return resolveCountryAlpha2(name);",
+      "failed_tests": 4,
+      "caught": true
+    },
+    {
+      "n": 21,
+      "file": "src/lib/solution-executor.ts",
+      "from": "        if (missing) {\n",
+      "to": "        if (false) {\n",
+      "failed_tests": 1,
+      "caught": true
+    },
+    {
+      "n": 22,
+      "file": "src/lib/solution-executor.ts",
+      "from": "inputSchema: capabilities.inputSchema,",
+      "to": "inputSchema: capabilities.slug,",
+      "failed_tests": 1,
+      "caught": true
+    },
+    {
+      "n": 23,
+      "file": "src/lib/solution-executor.ts",
+      "from": "|| Object.keys(inputMap).every(isEmpty)",
+      "to": "",
+      "failed_tests": 1,
+      "caught": true
+    },
+    {
+      "n": 24,
+      "file": "src/lib/solution-executor.ts",
+      "from": "Object.keys(inputMap).every(isEmpty)",
+      "to": "Object.keys(stepInput).every(isEmpty)",
+      "failed_tests": 1,
+      "caught": true
+    },
+    {
+      "n": 25,
+      "file": "src/lib/solution-executor.ts",
+      "from": "if (fromCaller && isEmpty(field)) return fromCaller[1];",
+      "to": "if (isEmpty(field)) return field;",
+      "failed_tests": 6,
+      "caught": true
+    },
+    {
+      "n": 26,
+      "file": "src/lib/solution-executor.ts",
+      "from": " || (typeof value === \"string\" && value.trim() === \"\");",
+      "to": ";",
+      "failed_tests": 2,
+      "caught": true
+    },
+    {
+      "n": 27,
+      "file": "src/capabilities/secret-scan.ts",
+      "from": "(?<![A-Za-z0-9_-])(?=[A-Za-z0-9_-]*?eyJ[A-Za-z0-9_-]{10})[A-Za-z0-9_-]+\\.",
+      "to": "eyJ[A-Za-z0-9_-]{10,}\\.",
+      "failed_tests": 1,
+      "caught": true
+    },
+    {
+      "n": 28,
+      "file": "src/capabilities/secret-scan.ts",
+      "from": "(?=[A-Za-z0-9_-]*?eyJ[A-Za-z0-9_-]{10})[A-Za-z0-9_-]+\\.",
+      "to": "eyJ[A-Za-z0-9_-]{10,}\\.",
+      "failed_tests": 3,
+      "caught": true
+    },
+    {
+      "n": 29,
+      "file": "src/capabilities/secret-scan.ts",
+      "from": "(?=[A-Za-z0-9_-]*?eyJ[A-Za-z0-9_-]{10})",
+      "to": "",
+      "failed_tests": 1,
+      "caught": true
+    },
+    {
+      "n": 30,
+      "file": "src/capabilities/github-repo-analyze.ts",
+      "from": "includeFiles && declaresNoPackages(packageJson)",
+      "to": "declaresNoPackages(packageJson)",
+      "failed_tests": 1,
+      "caught": true
+    },
+    {
+      "n": 31,
+      "file": "src/capabilities/github-repo-analyze.ts",
+      "from": "includeFiles && declaresNoPackages(packageJson)",
+      "to": "false",
+      "failed_tests": 2,
+      "caught": true
+    },
+    {
+      "n": 32,
+      "file": "src/capabilities/github-repo-analyze.ts",
+      "from": "packageJson?.cut || emptyPackageJson ? null",
+      "to": "packageJson?.cut ? null",
+      "failed_tests": 2,
+      "caught": true
+    },
+    {
+      "n": 33,
+      "file": "src/capabilities/github-repo-analyze.ts",
+      "from": "requirementsTxt?.cut || emptyRequirements ? null",
+      "to": "requirementsTxt?.cut ? null",
+      "failed_tests": 1,
+      "caught": true
+    },
+    {
+      "n": 34,
+      "file": "src/capabilities/github-repo-analyze.ts",
+      "from": "{ ...pkg?.dependencies, ...pkg?.devDependencies }",
+      "to": "{ ...pkg?.dependencies }",
+      "failed_tests": 1,
+      "caught": true
+    },
+    {
+      "n": 35,
+      "file": "src/capabilities/github-repo-analyze.ts",
+      "from": "if (!file?.text.trim() || file.cut) return false;",
+      "to": "",
+      "failed_tests": 0,
+      "caught": false
+    },
+    {
+      "n": 36,
+      "file": "src/db/kyb-solution-builders.ts",
+      "from": "countryCode === \"uk\" ? UK_VAT_TEXT",
+      "to": "countryCode === \"gb\" ? UK_VAT_TEXT",
+      "failed_tests": 1,
+      "caught": true
+    },
+    {
+      "n": 37,
+      "file": "src/startup-migrations/data/bundle-repairs-0196.ts",
+      "from": "\"to\": \"UK VAT numbers cannot be checked at present, so leave this out.",
+      "to": "\"to\": \"UK VAT numbers can be checked, so leave this out.",
+      "failed_tests": 1,
+      "caught": true
+    }
+  ]
+}

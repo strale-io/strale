@@ -8,6 +8,8 @@
  * script imports `buildAllKybSolutions()` from here and keeps all the writing.
  */
 
+// apps/web reads this file as source (src/lib/off-sale.ts), so it must import nothing.
+
 // ─── Country definitions ───────────────────────────────────────────────────
 
 export interface Country {
@@ -38,6 +40,55 @@ export const OFFICER_LIST_FIELD: Record<string, string> = {
   gr: "directors",
 };
 
+/**
+ * The company record is what a company check is sold on. When the register step
+ * gives none, because the register is down or does not know the company, the run
+ * stops there and is not charged, whatever the other checks could have answered.
+ *
+ * The gate reads the one identifier each register tool puts in every record it
+ * returns. Not the company name: a real record can lack it, and that run must
+ * still count. Null or blank means there is no record at all. So a register
+ * tool must take the identifier from the register's answer and never fill it in
+ * itself: see `registerIdentifier` in capabilities/lib/register-record.ts.
+ * `company-record-gate.test.ts` holds each field against the tool's manifest.
+ */
+export const COMPANY_RECORD_FIELD: Readonly<Record<string, string>> = {
+  "au-company-data": "abn",
+  "austrian-company-data": "registration_number",
+  "belgian-company-data": "registration_number",
+  "canadian-company-data": "registration_number",
+  "croatian-company-data": "mbs",
+  "danish-company-data": "cvr_number",
+  "dutch-company-data": "registration_number",
+  "finnish-company-data": "business_id",
+  "french-company-data": "siren",
+  // registration_number is null for a company that is not in the commercial register.
+  "german-company-data": "company_id",
+  "greek-company-data": "org_number",
+  "irish-company-data": "cro_number",
+  "italian-company-data": "registration_number",
+  "norwegian-company-data": "org_number",
+  "polish-company-data": "krs_number",
+  "portuguese-company-data": "registration_number",
+  "singapore-company-data": "uen",
+  // nif is not in every record; the tool itself refuses a record without a name.
+  "spanish-company-data": "company_name",
+  "swedish-company-data": "org_number",
+  "swiss-company-data": "uid",
+  "uk-company-data": "company_number",
+  "us-company-data": "cik",
+};
+
+export const NO_COMPANY_RECORD =
+  "The company register gave us no company record, so the other checks were not run. You were not charged.";
+
+/** The gate for a bundle's register step. Throws on a register the map does not know. */
+export function companyRecordGate(registerSlug: string): { field: string; equals: null; reason: string } {
+  const field = COMPANY_RECORD_FIELD[registerSlug];
+  if (!field) throw new Error(`No company-record field is set for ${registerSlug}; add it to COMPANY_RECORD_FIELD.`);
+  return { field, equals: null, reason: NO_COMPANY_RECORD };
+}
+
 /** The PEP clause of KYB Complete copy: who is actually screened. */
 function pepScreeningPhrase(c: { code: string }): string {
   return OFFICER_LIST_FIELD[c.code]
@@ -63,7 +114,7 @@ export const COUNTRIES: Country[] = [
   { code: "pl", name: "Poland", adjective: "Polish", companyDataSlug: "polish-company-data", isEU: true, geography: "eu", inputField: "krs_number", inputLabel: "Polish KRS number", exampleId: "0000019193" },
   { code: "pt", name: "Portugal", adjective: "Portuguese", companyDataSlug: "portuguese-company-data", isEU: true, geography: "eu", inputField: "vat_number", inputLabel: "Portuguese VAT number (NIPC) with the PT prefix, e.g. PT504499777", exampleId: "PT504499777" },
   { code: "hr", name: "Croatia", adjective: "Croatian", companyDataSlug: "croatian-company-data", isEU: true, geography: "eu", inputField: "oib", inputLabel: "Croatian OIB (11 digits), MBS, or company name", exampleId: "81793146560" },
-  { code: "gr", name: "Greece", adjective: "Greek", companyDataSlug: "greek-company-data", isEU: true, geography: "eu", inputField: "gemi_number", inputLabel: "Greek GEMI registry number", exampleId: "000237954001" },
+  { code: "gr", name: "Greece", adjective: "Greek", companyDataSlug: "greek-company-data", isEU: true, geography: "eu", inputField: "gemi_number", inputLabel: "Greek GEMI registry number", exampleId: "296601000" },
   { code: "us", name: "United States", adjective: "US", companyDataSlug: "us-company-data", isEU: false, geography: "us", inputField: "company_name", inputLabel: "US company name or EIN", exampleId: "Apple Inc" },
   { code: "ca", name: "Canada", adjective: "Canadian", companyDataSlug: "canadian-company-data", isEU: false, geography: "us", inputField: "company_name", inputLabel: "Canadian company name or corporation number", exampleId: "Shopify Inc" },
   { code: "au", name: "Australia", adjective: "Australian", companyDataSlug: "au-company-data", isEU: false, geography: "us-global", inputField: "abn", inputLabel: "Australian Business Number (11 digits)", exampleId: "51824753556" },
@@ -102,6 +153,8 @@ export interface SolutionStep {
   canParallel: boolean;
   parallelGroup: number | null;
   inputMap: Record<string, string>;
+  /** See SolutionStep in solution-catalogue.ts. */
+  gateCondition?: { field: string; equals: unknown; reason?: string };
 }
 
 export interface SolutionDef {
@@ -126,6 +179,27 @@ export interface SolutionDef {
   steps: SolutionStep[];
 }
 
+/**
+ * Countries with a VAT check whose company lookup never returns a VAT number,
+ * with the prefix a VAT number has there. The check then runs only on a number
+ * the caller sends, so the input text says that and promises no derivation.
+ * `solution-catalogue.integrity.test.ts` fails when a country is missing here
+ * or no longer belongs here.
+ */
+export const REGISTER_WITHOUT_VAT: Readonly<Record<string, string>> = { at: "AT", de: "DE", ie: "IE", ch: "CHE", uk: "GB" };
+
+export const callerVatText = (prefix: string) =>
+  `VAT number with its ${prefix} prefix. Optional. The company register does not return one, so the VAT check runs only when you send it.`;
+
+/** vat-validate has no UK source yet (`capabilities/lib/vat-providers/hmrc.ts`), so a UK number ends in an error. */
+export const UK_VAT_TEXT =
+  "UK VAT numbers cannot be checked at present, so leave this out. If you send one, the VAT check returns an error and the other checks still run.";
+
+const vatInputText = (countryCode: string) => (countryCode === "uk" ? UK_VAT_TEXT : callerVatText(REGISTER_WITHOUT_VAT[countryCode]));
+
+/** kyb-complete lists vat_number for every country, also where the bundle has no VAT step. */
+export const VAT_NOT_USED = "Not used: this bundle has no VAT check.";
+
 export function buildKybEssentials(c: Country): SolutionDef {
   const steps: SolutionStep[] = [
     {
@@ -134,6 +208,7 @@ export function buildKybEssentials(c: Country): SolutionDef {
       canParallel: false,
       parallelGroup: null,
       inputMap: { [c.inputField]: `$input.${c.inputField}` },
+      gateCondition: companyRecordGate(c.companyDataSlug),
     },
   ];
 
@@ -195,8 +270,9 @@ export function buildKybEssentials(c: Country): SolutionDef {
           ? {
               vat_number: {
                 type: "string",
-                description:
-                  "EU VAT number with country prefix (e.g. ATU14189108). Optional — used for VIES validation when the registry lookup does not return one (e.g. AT, SK); auto-derived from registry data where possible.",
+                description: REGISTER_WITHOUT_VAT[c.code]
+                  ? vatInputText(c.code)
+                  : "EU VAT number with country prefix (e.g. ATU14189108). Optional — used for VIES validation when the registry lookup does not return one (e.g. AT, SK); auto-derived from registry data where possible.",
               },
             }
           : {}),
@@ -226,6 +302,7 @@ export function buildKybComplete(c: Country): SolutionDef {
     canParallel: false,
     parallelGroup: null,
     inputMap: { [c.inputField]: `$input.${c.inputField}` },
+    gateCondition: companyRecordGate(c.companyDataSlug),
   });
 
   // Group 2: VAT + LEI + UBO supplement (parallel)
@@ -406,7 +483,14 @@ export function buildKybComplete(c: Country): SolutionDef {
     inputSchema: {
       type: "object",
       properties: {
-        vat_number: { type: "string", description: "EU VAT number with country prefix (e.g. DE811128135). Auto-derived from registry data when possible." },
+        vat_number: {
+          type: "string",
+          description: !c.isEU
+            ? VAT_NOT_USED
+            : REGISTER_WITHOUT_VAT[c.code]
+              ? vatInputText(c.code)
+              : "EU VAT number with country prefix (e.g. DE811128135). Auto-derived from registry data when possible.",
+        },
         [c.inputField]: { type: "string", description: c.inputLabel },
         domain: { type: "string", description: "Company website domain (e.g., example.com)" },
         contact_name: { type: "string", description: "Name of contact person for PEP screening" },
@@ -435,6 +519,7 @@ export function buildInvoiceVerify(c: Country): SolutionDef {
     canParallel: false,
     parallelGroup: null,
     inputMap: { [c.inputField]: `$input.${c.inputField}` },
+    gateCondition: companyRecordGate(c.companyDataSlug),
   });
 
   // Group 2: Payment validation (parallel)
