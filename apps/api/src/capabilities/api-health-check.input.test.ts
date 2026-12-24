@@ -113,6 +113,43 @@ describe("api-health-check never calls an endpoint unhealthy for something else"
   });
 });
 
+describe("api-health-check's timeout is the endpoint's", () => {
+  /** Answers after `ms`, unless the request is stopped first, as fetch does. */
+  const after = (ms: number, init: RequestInit | undefined, answer: () => Response) => new Promise<Response>((resolve, reject) => {
+    const stop = () => reject(init!.signal!.reason);
+    if (init?.signal?.aborted) return stop();
+    init?.signal?.addEventListener("abort", stop, { once: true });
+    setTimeout(() => resolve(answer()), ms);
+  });
+  const site = (robotsMs: number, endpointMs: number, answer = () => new Response("{}")) => vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) =>
+    url.endsWith("/robots.txt") ? after(robotsMs, init, () => new Response("")) : after(endpointMs, init, answer)));
+
+  it("does not count the reading of a slow robots.txt", async () => {
+    site(300, 0);
+    expect((await run({ url: URL_WITH_TOKEN, timeout: 100 })).output).toMatchObject({ is_healthy: true, status_code: 200 });
+  });
+
+  it("does not count it on the way to a second host either", async () => {
+    site(300, 0);
+    const first = vi.mocked(fetch).getMockImplementation()!;
+    vi.mocked(fetch).mockImplementation((url, init) => String(url) === URL_WITH_TOKEN ? Promise.resolve(new Response(null, { status: 302, headers: { location: "https://two.test/" } })) : first(url, init));
+    expect((await run({ url: URL_WITH_TOKEN, timeout: 100 })).output).toMatchObject({ is_healthy: true, status_code: 200 });
+  });
+
+  it("still reports an endpoint that is too slow, after a slow robots.txt or a quick one", async () => {
+    for (const robotsMs of [0, 200]) {
+      __resetRobotsCacheForTests();
+      site(robotsMs, 5_000);
+      expect((await run({ url: URL_WITH_TOKEN, timeout: 100 })).output).toMatchObject({ is_healthy: false, status_code: null, error: "timeout" });
+    }
+  });
+
+  it("counts all hops together", async () => {
+    site(0, 80, () => new Response(null, { status: 302, headers: { location: `https://site.test/${Math.random()}` } }));
+    expect((await run({ url: URL_WITH_TOKEN, timeout: 200 })).output).toMatchObject({ is_healthy: false, error: "timeout" });
+  });
+});
+
 /** robots.txt is read before the endpoint, so a site that is down fails there first. No robots.txt that always works here: `site` answers for every address. */
 describe("api-health-check when robots.txt gives no answer", () => {
   const socket = (code: string) => new TypeError("fetch failed", { cause: Object.assign(new Error(code), { code }) });

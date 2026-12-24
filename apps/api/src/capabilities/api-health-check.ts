@@ -56,7 +56,9 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
       headers: { "User-Agent": "Strale/1.0 (api-health-check; admin@strale.io)" },
       callerHeaders,
       body: sentBody,
-      signal: AbortSignal.timeout(timeout),
+      // Not a signal of our own: a slow robots.txt would use up the endpoint's
+      // time, and the endpoint would be called unhealthy without being asked.
+      siteTimeoutMs: timeout,
     });
     bodyStart = Date.now();
     statusCode = response.status;

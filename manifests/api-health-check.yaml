@@ -30,7 +30,7 @@ input_schema:
       type: integer
       minimum: 100
       maximum: 30000
-      description: Optional. Request timeout in milliseconds, 100 to 30000. Defaults to 10000.
+      description: Optional. Time the endpoint gets to answer, in milliseconds, 100 to 30000. Defaults to 10000. Reading robots.txt first does not count.
 output_schema:
   type: object
   example:
