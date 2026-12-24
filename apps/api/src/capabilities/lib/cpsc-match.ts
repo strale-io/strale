@@ -10,7 +10,7 @@
  * - `title_only`: the words are in the title, not as a company.
  * - `sales_information`: they are in the text on where it was sold.
  */
-import { finder, plainText, readCompany, spellings, type CompanyName } from "./cpsc-names.js";
+import { finder, plainText, readCompany, spellings, words, type CompanyName } from "./cpsc-names.js";
 import type { Recall } from "./cpsc-register.js";
 
 export const KINDS = ["company", "similar_name", "title_only", "sales_information"] as const;
@@ -45,11 +45,13 @@ const EVERYDAY = new Set(["as", "at", "by", "in", "is", "it", "of", "on", "or", 
  * "Polaris" is telling; "Carrier" is known, but mostly a baby carrier.
  */
 type Weight = "telling" | "known";
-function weigh(name: string, recalls: Recall[]): Weight | null {
+function weigh(name: string, oneWord: boolean, recalls: Recall[]): Weight | null {
   const inText = finder(name), starts = new RegExp(`(?:^|\\|)${inText.source}`);
+  // "Robert Bosch" from "Robert Bosch Holdings" also meets "Robert Bosch Tool Corporation". One word ("National") would meet anybody.
+  const isIt = (c: CompanyName) => meets([name], c.full) ?? (oneWord ? undefined : meets([name], c.shorter));
   let asCompany = 0, asWords = 0;
   for (const r of recalls) {
-    if ([...r.titleNames, ...r.titleSellers].some((c) => meets([name], c.full)) || r.parties.some((p) => meets([name], p.company.full))) asCompany++;
+    if ([...r.titleNames, ...r.titleSellers].some(isIt) || r.parties.some((p) => isIt(p.company))) asCompany++;
     else if (inText.test(r.titleText) && !r.parties.some((p) => starts.test(p.text))) asWords++;
   }
   return asCompany === 0 ? null : asWords <= asCompany ? "telling" : "known";
@@ -67,7 +69,7 @@ export function searchCompany(raw: string, recalls: Recall[]): Search | null {
   if (full.length === 0) return null;
   const short = new Map<string, Weight>();
   const weighed = (names: string[]) => names.forEach((n) => {
-    const weight = weigh(n, recalls);
+    const weight = weigh(n, words(shown.get(n) ?? n).length === 1, recalls);
     if (weight) short.set(n, weight);
   });
   weighed(shorter);
@@ -76,7 +78,7 @@ export function searchCompany(raw: string, recalls: Recall[]): Search | null {
   // or, with nothing found at all, the name without its first word.
   const more = matches.size > 0
     ? [...matches].filter(([, m]) => m.match === "company" || m.match === "similar_name").flatMap(([r]) => r.titleNames.flatMap((c) => c.full)).filter((k) => full.some((f) => finder(k).test(plainText(shown.get(f)!))))
-    : full.flatMap((f) => readCompany(shown.get(f)!.split(/\s+/).slice(1).join(" ")).full).filter((k) => k.length >= 4);
+    : [...full, ...shorter].flatMap((f) => readCompany(shown.get(f)!.split(/\s+/).slice(1).join(" ")).full).filter((k) => k.length >= 4);
   const before = short.size;
   weighed([...new Set(more)].filter((k) => ![...shown.keys()].some((s) => same(s, k))));
   if (short.size > before) {

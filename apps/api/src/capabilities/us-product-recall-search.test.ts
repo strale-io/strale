@@ -95,11 +95,16 @@ describe("searching the real register", () => {
     ["AB Electrolux", 7, 13, 0, 0],
     ["Koninklijke Philips N.V.", 5, 12, 1, 0],
     ["ANDREAS STIHL AG & Co. KG", 1, 22, 0, 0],
-    ["Kawasaki Motors Corp., U.S.A.", 43, 17, 1, 0],
+    ["Kawasaki Motors Corp., U.S.A.", 47, 13, 1, 0],
+    ["Robert Bosch", 0, 13, 0, 0],
+    ["Robert Bosch GmbH Power Tools", 0, 13, 0, 0],
+    ["Robert Bosch Holdings", 0, 13, 0, 0],
+    ["Andreas Bosch Holdings", 0, 2, 0, 0],
+    ["Whirlpool Corporation Kitchen Care", 18, 0, 5, 0],
     ["General Electric USA", 0, 23, 3, 0],
     ["American Standard Holdings", 0, 5, 3, 3],
     ["IKEA North America Services, LLC", 20, 39, 0, 0],
-    ["LG Electronics USA, Inc.", 3, 38, 0, 0],
+    ["LG Electronics USA, Inc.", 4, 37, 0, 0],
     ["Husqvarna Group", 0, 24, 5, 7],
     ["Polaris Industries Inc.", 120, 12, 3, 3],
     // Both sides of a dba, addresses, "a Delaware corporation", brackets.
@@ -156,7 +161,7 @@ describe("searching the real register", () => {
       searchCompany(manufacturer, recalls)!.matches.get(recalls.find((r) => r.id === id)!);
     const vuly = (await run({ manufacturer: "Vuly Play Group" })).recalls;
     expect(vuly).toHaveLength(1);
-    expect(vuly[0].company_match).toEqual({ match: "company", name: "Vuly Play Group", named_in: ["seller"], as_listed: expect.stringContaining("Vuly Play Group, dba American Play LLC") });
+    expect(vuly[0].company_match).toEqual({ match: "company", name: "Vuly Play Group", named_in: ["seller", "title", "sales_information"], as_listed: expect.stringContaining("Vuly Play Group, dba American Play LLC") });
     expect(await match("Land of Nod", 837)).toMatchObject({ match: "company", named_in: expect.arrayContaining(["manufacturer", "title_as_seller"]) });
   });
 
@@ -223,12 +228,14 @@ describe("searching the real register", () => {
 describe("reading a name", () => {
   it.each([
     ["IKEA of Sweden AB", ["IKEA of Sweden"], ["IKEA"]],
-    ["Yamaha Motor Corporation, U.S.A.", ["Yamaha Motor Corporation, U.S.A."], ["Yamaha Motor Corporation", "Yamaha Motor", "Yamaha"]],
+    ["Yamaha Motor Corporation, U.S.A.", ["Yamaha Motor Corporation, U.S.A.", "Yamaha Motor"], ["Yamaha"]],
+    ["IKEA North America Services, LLC", ["IKEA North America Services"], ["IKEA North America", "IKEA"]],
     ["Miele & Cie. KG", ["Miele"], []],
     ["Beko A.Ş.", ["Beko"], []],
     ["Pirelli S.p.A.", ["Pirelli"], []],
     ["Ocean Spa", ["Ocean Spa"], ["Ocean"]],
     ["PIRELLI SPA", ["PIRELLI SPA"], ["PIRELLI"]],
+    ["Robert Bosch GmbH Power Tools", ["Robert Bosch GmbH Power Tools", "Robert Bosch"], ["Robert Bosch GmbH Power"]],
     ["The Step2 Company, LLC", ["Step2"], []],
     ["Airwell of France; Danby of Ontario, Canada", ["Airwell of France", "Danby"], ["Airwell"]],
   ])("reads %s as %j or %j", (raw, full, shorter) => {

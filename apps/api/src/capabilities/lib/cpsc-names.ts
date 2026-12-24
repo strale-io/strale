@@ -20,6 +20,8 @@ const LEGAL = new Set([
   "oy", "oyj", "kg", "kgaa", "ohg", "ev", "cie", "kk", "pty", "pte", "pvt", "sdn", "bhd", "spzoo", "zoo", "sro", "doo", "hf", "ehf",
   "ltda", "cv", "sadecv", "jsc", "ooo", "tbk", "pbc", "na",
 ]);
+/** The legal forms that are nothing else inside a name, as "Co", "AS" and "Limited" can be. */
+const CERTAIN = new Set(["inc", "incorporated", "corp", "corporation", "llc", "ltd", "plc", "gmbh", "kgaa", "aktiebolag"]);
 /** Forms that stand before the name: AB Electrolux, Koninklijke Philips, PT Example, The Step2 Company. */
 const LEADING = new Set(["the", "ab", "pt", "koninklijke", "koninklijk", "ooo", "oy"]);
 
@@ -34,6 +36,9 @@ const DESCRIPTIVE = new Set([
   "usa", "us", "america", "canada", "uk", "europe", "sweden", "germany", "deutschland", "france", "italia", "italy", "japan", "china", "australia", "mexico", "asia",
   "north", "south", "east", "west", "latin",
 ]);
+
+/** Not where a shorter name ends: "IKEA North" of IKEA North America. */
+const HALF = new Set(["of", "for", "north", "south", "east", "west", "latin"]);
 
 /** "U.S.A.", "Home": left over when a list of names is cut at its commas, and no company's name. */
 export const isDescriptive = (name: string): boolean => DESCRIPTIVE.has(name) || LEGAL.has(name);
@@ -115,14 +120,18 @@ export function readCompany(raw: string): CompanyName & { shown: Map<string, str
     add(full, list);
     for (let rest = list; rest.length > 1 && (DESCRIPTIVE.has(bare(last(rest))) || isLegal(last(rest)) || isJoiner(last(rest)));) {
       rest = rest.slice(0, -1);
-      if (!isJoiner(last(rest)) && !["of", "for"].includes(bare(last(rest)))) short.push(rest);
+      if (!isJoiner(last(rest)) && !isLegal(last(rest)) && !HALF.has(bare(last(rest)))) short.push(rest);
     }
     // "Airwell of France", which can also be all of a name: "Creative Education of Canada"
     const of = list.findIndex((w, i) => i > 0 && /^of$/i.test(w) && /^\p{Lu}/u.test(list[i + 1] ?? ""));
     if (of > 0) short.push(list.slice(0, of));
-    // "Robert Bosch GmbH Power Tools", "Example Motor Corporation, U.S.A.", "Example, New York, NY 10001"
-    if (inside > 0 && inside < list.length) short.push(list.slice(0, inside));
-    if (/,\s*(?:\p{Lu}{2}|\p{Lu}\p{Ll}+\.?)(?:\s+\d{5}(?:-\d{4})?)?$/u.test(part)) short.push(part.split(",")[0].split(/\s+/));
+    // What stands before a legal form is the legal name: "Robert Bosch GmbH Power Tools", "Example Motor Corporation, U.S.A."
+    if (inside > 0 && inside < list.length) {
+      if (CERTAIN.has(bare(list[inside]))) add(full, list.slice(0, inside));
+      else short.push(list.slice(0, inside));
+    }
+    // "Example, New York, NY 10001"
+    if (!isLegal(last(part.split(/\s+/))) && /,\s*(?:\p{Lu}{2}|\p{Lu}\p{Ll}+\.?)(?:\s+\d{5}(?:-\d{4})?)?$/u.test(part)) short.push(part.split(",")[0].split(/\s+/));
   }
   // "Recreational Equipment Inc. (REI)"
   for (const [, initials] of text.matchAll(/\((\p{Lu}[\p{Lu}&]{1,6})\)/gu)) {
