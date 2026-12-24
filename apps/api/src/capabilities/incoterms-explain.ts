@@ -434,7 +434,6 @@ const INCOTERMS: Record<string, IncotermData> = {
   },
 };
 
-
 registerCapability("incoterms-explain", async (input: CapabilityInput) => {
   const raw = ((input.incoterm as string) ?? (input.code as string) ?? (input.task as string) ?? "").trim();
   if (!raw) {

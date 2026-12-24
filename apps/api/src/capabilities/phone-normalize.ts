@@ -1,34 +1,11 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { parsePhoneNumberFromString, type PhoneNumber } from "libphonenumber-js/max";
+import { readPhoneNumber } from "./lib/phone-number.js";
 
 registerCapability("phone-normalize", async (input: CapabilityInput) => {
   const phoneString = ((input.phone_string as string) ?? (input.phone as string) ?? (input.task as string) ?? "").trim();
   if (!phoneString) throw new Error("'phone_string' is required.");
 
-  const defaultCountry = ((input.default_country as string) ?? "").toUpperCase().trim() || undefined;
-
-  const phone: PhoneNumber | undefined = parsePhoneNumberFromString(
-    phoneString,
-    defaultCountry as any,
-  );
-
-  if (!phone) {
-    return {
-      output: {
-        input: phoneString,
-        valid: false,
-        e164: null,
-        national_format: null,
-        international_format: null,
-        country_code: null,
-        calling_code: null,
-        type: null,
-        is_possible: null,
-        error: "Could not parse phone number. Provide a default_country code (e.g. 'SE') for numbers without international prefix.",
-      },
-      provenance: { source: "libphonenumber-js", fetched_at: new Date().toISOString() },
-    };
-  }
+  const phone = readPhoneNumber(phoneString, input.default_country, "phone_string", "default_country");
 
   return {
     output: {

@@ -1,3 +1,4 @@
+import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
 registerCapability("age-verify", async (input: CapabilityInput) => {
@@ -10,7 +11,7 @@ registerCapability("age-verify", async (input: CapabilityInput) => {
   const refStr = ((input.reference_date as string) ?? "").trim();
   const refDate = refStr ? new Date(refStr + "T00:00:00Z") : new Date();
   if (isNaN(refDate.getTime())) {
-    throw new Error("Invalid reference_date format. Use YYYY-MM-DD.");
+    throw inputRefusal("'reference_date' must be a date written YYYY-MM-DD.", "reference_date", "Send 'reference_date' as YYYY-MM-DD, or omit it for today.");
   }
   const referenceDate = refDate.toISOString().split("T")[0];
 

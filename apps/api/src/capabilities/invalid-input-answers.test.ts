@@ -75,8 +75,9 @@ describe("an answer about input that is not valid", () => {
     ["email-reputation-score", "not an address", { email: "garbage" }, { email_valid: false, risk_level: "critical", domain: null, provider_type: null }],
     ["eori-validate", "too long", { eori: "DE12345678901234567890" }, { valid: false, country_code: "DE", trader_name: null, trader_address: null, country: null }],
     ["eori-validate", "no country letters", { eori: "123" }, { valid: false, country_code: null, trader_name: null }],
-    ["phone-normalize", "not a number", { phone_string: "garbage" },
-      { valid: false, e164: null, national_format: null, international_format: null, country_code: null, calling_code: null, type: null, is_possible: null }],
+    ["phone-normalize", "a number outside the plan", { phone_string: "+4612345" }, { valid: false, e164: "+4612345", country_code: "SE", type: null }],
+    ["phone-validate", "a number outside the plan", { phone_number: "+4612345" }, { valid: false, e164: "+4612345", country_code: "SE", phone_type: "unknown" }],
+    ["phone-validate", "a local number of the wrong length", { phone_number: "070123", country_code: "SE" }, { valid: false, country_code: "SE" }],
     ["phone-type-detect", "a number the plan gives no type for", { phone_number: "+4612345" }, { ...noFlags, country_code: "SE" }],
     ["vat-format-validate", "no country code", { vat_number: "123456789" }, { valid: false, format_valid: false, country_code: null, country_name: null }],
   ])("%s: %s", async (slug, _name, input, expected) => {
@@ -118,9 +119,31 @@ describe("a valid answer still fits the schema", () => {
     expect(await answer("phone-type-detect", { phone_number: number })).toMatchObject({ phone_type: type.toLowerCase() });
   });
 
-  it.each(["+46999999999", "+46701234567", "+18005551234", "+4612345"])("phone-validate and phone-normalize agree on %s", async (number) => {
+  // +800 numbers belong to no country.
+  it.each(["+46999999999", "+46701234567", "+18005551234", "+4612345", "+80012345678"])("phone-validate and phone-normalize agree on %s", async (number) => {
     const { valid, type } = await answer("phone-normalize", { phone_string: number });
     expect(await answer("phone-validate", { phone_number: number })).toMatchObject({ valid, phone_type: type ?? "unknown" });
+  });
+
+  it("the phone tools give no country for a number that has none", async () => {
+    expect(await answer("phone-normalize", { phone_string: "+80012345678" })).toMatchObject({ valid: true, country_code: null });
+    expect(await answer("phone-validate", { phone_number: "+80012345678" })).toMatchObject({ valid: true, country_code: null, country_name: null });
+    expect(await answer("phone-type-detect", { phone_number: "+80012345678" })).toMatchObject({ is_toll_free: true, country_code: null });
+  });
+
+  it("phone-validate's schema names every field of an answer", async () => {
+    const output = await answer("phone-validate", { phone_number: "+13055550150" });
+    expect(Object.keys((manifestOf("phone-validate").output_schema as { properties: object }).properties).sort()).toEqual(Object.keys(output).sort());
+  });
+
+  it.each(["SE", "se", " SE "])("the phone tools read a local number with the country %j", async (country) => {
+    expect(await answer("phone-normalize", { phone_string: "0701234567", default_country: country })).toMatchObject({ valid: true, e164: "+46701234567" });
+    expect(await answer("phone-validate", { phone_number: "0701234567", country_code: country })).toMatchObject({ valid: true, e164: "+46701234567" });
+    expect(await answer("phone-type-detect", { phone_number: "0701234567", country_code: country })).toMatchObject({ is_mobile: true });
+  });
+
+  it("an unknown country does not matter for a number with its calling code", async () => {
+    expect(await answer("phone-normalize", { phone_string: "+442079460958", default_country: "UK" })).toMatchObject({ valid: true, country_code: "GB" });
   });
 });
 
@@ -132,14 +155,26 @@ describe("input without a verdict is refused, unbilled", () => {
     ["credit-score-band", { score: 720.5 }, "score", /^'score' must be a whole number\.$/],
     ["credit-score-band", { score: 900 }, "score", /^'score' must be between 300 and 850 for /],
     ["incoterms-explain", { incoterm: "XYZ" }, "incoterm", /^'incoterm' must be one of the 11 Incoterms 2020 rules\.$/],
-    ["phone-type-detect", { phone_number: "garbage" }, "phone_number", /^'phone_number' must be a phone number that can be read\.$/],
-    ["phone-type-detect", { phone_number: "0701234567" }, "phone_number", /^'phone_number' must be a phone number that can be read\.$/],
+    ["age-verify", { date_of_birth: "1990-01-01", reference_date: "garbage" }, "reference_date", /^'reference_date' must be a date written YYYY-MM-DD\.$/],
+    ["age-verify", { date_of_birth: "garbage", reference_date: "garbage" }, "reference_date", /^'reference_date' must be a date written YYYY-MM-DD\.$/],
+    ...([["phone-normalize", "phone_string", "default_country"], ["phone-validate", "phone_number", "country_code"], ["phone-type-detect", "phone_number", "country_code"]] as const)
+      .flatMap(([slug, number, country]): Array<[string, Record<string, unknown>, string, RegExp]> => [
+        [slug, { [number]: "garbage" }, number, new RegExp(`^'${number}' must be a phone number that can be read\\.$`)],
+        [slug, { [number]: "0701234567" }, number, new RegExp(`^'${number}' must be a phone number that can be read\\.$`)],
+        [slug, { [number]: "12", [country]: "" }, number, new RegExp(`^'${number}' must be a phone number that can be read\\.$`)],
+        [slug, { [number]: "020 7946 0958", [country]: "UK" }, country, new RegExp(`^'${country}' must be a two-letter country code\\.$`)],
+        [slug, { [number]: "070-123 45 67", [country]: "Sweden" }, country, new RegExp(`^'${country}' must be a two-letter country code\\.$`)],
+      ]),
     ["vat-format-validate", { vat_number: "XI123456789" }, "vat_number", /^'vat_number' must be from a country /],
   ])("%s %j", async (slug, input, field, message) => {
     const err = await run(slug, input).then(() => undefined, (e: unknown) => e);
     expect(err).toBeInstanceOf(Error);
     expect((err as Error).message).toMatch(message);
     expect(err).toMatchObject({ details: { field, fix: expect.stringMatching(/^Send .*\.$/) } });
+    const { fix } = (err as { details: { fix: string } }).details;
+    expect(fix).toContain(`'${field}'`);
+    const inputs = (manifestOf(slug) as unknown as { input_schema: { properties: object } }).input_schema.properties;
+    for (const [, name] of fix.matchAll(/'([a-z][a-z0-9_]*)'/g)) expect(inputs).toHaveProperty(name!);
     expect(outcomeFromError(err)).toMatchObject({ billable: false, counts_against_capability: false });
   });
 });
