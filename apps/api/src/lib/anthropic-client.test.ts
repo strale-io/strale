@@ -24,6 +24,7 @@ import {
   resetAnthropicCreditAlertCooldownForTest,
 } from "./anthropic-client.js";
 import { MODELS } from "./models.js";
+import { classifyTransactionFailure } from "./transaction-failure-taxonomy.js";
 
 describe("isAnthropicCreditExhaustedError", () => {
   it("recognizes raw SDK error messages and nested Anthropic error payloads", () => {
@@ -47,6 +48,29 @@ describe("isAnthropicCreditExhaustedError", () => {
     '429 {"type":"error","error":{"type":"rate_limit_error","message":"Access paused.","details":{"error_code":"enforced_spend_limit_reached"}}}',
   ])("recognizes a reached spend limit or billing stop: %s", (message) => {
     expect(isAnthropicCreditExhaustedError(new Error(message))).toBe(true);
+  });
+
+  // The alarm and the class must give one answer for every wording: raw error,
+  // parsed body, and what classifyTransactionFailure makes of the stored text.
+  const sdkError = (status: number, error: Record<string, unknown>) => {
+    const body = { type: "error", error, request_id: "req_1" };
+    return Object.assign(new Error(`${status} ${JSON.stringify(body)}`), { status, error: body });
+  };
+  it.each([
+    ["empty balance", true, sdkError(400, { type: "invalid_request_error", message: "Your credit balance is too low to access the Anthropic API." })],
+    ["empty balance, other product name", true, sdkError(400, { type: "invalid_request_error", message: "Your credit balance is too low to access the Claude API." })],
+    ["spend limit", true, sdkError(400, { type: "invalid_request_error", message: "You have reached your specified API usage limits." })],
+    ["billing stop", true, sdkError(402, { type: "billing_error", message: "x" })],
+    ["monthly cap", true, sdkError(429, { type: "rate_limit_error", message: "x", details: { error_code: "enforced_spend_limit_reached" } })],
+    ["a message that quotes a billing stop", false, sdkError(400, { type: "invalid_request_error", message: 'bad value {"type":"billing_error"}' })],
+    ["a message that quotes a whole answer", false, sdkError(400, { type: "invalid_request_error", message: '{"type":"error","error":{"type":"billing_error","message":"x"}}' })],
+    ["a message that quotes the credit words", false, sdkError(400, { type: "invalid_request_error", message: "bad value: your credit balance is too low to access the anthropic api" })],
+    ["a message that quotes the limit words", false, sdkError(400, { type: "invalid_request_error", message: 'bad value "message":"You have reached your API usage limits"' })],
+    ["a rate limit", false, sdkError(429, { type: "rate_limit_error", message: "This request would exceed your organization's rate limit." })],
+  ])("the alarm and the failure class agree: %s", (_name, ours, error) => {
+    expect(isAnthropicCreditExhaustedError(error)).toBe(ours);
+    expect(isAnthropicCreditExhaustedError({ status: error.status, error: error.error })).toBe(ours);
+    expect(classifyTransactionFailure(error.message) === "own_account").toBe(ours);
   });
 
   it("ignores a refused image", () => {
@@ -94,6 +118,8 @@ describe("createAnthropicClient credit-exhaustion alert", () => {
       6 * 3600_000,
       expect.objectContaining({
         severity: "critical",
+        audience: "founder",
+        body: expect.stringMatching(/settings\/billing.*platform\.claude\.com\/spending\/spend-limits/),
         subject: expect.stringMatching(/Anthropic API credit balance exhausted/),
       }),
     );

@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { alertOnce } from "./alert-once.js";
 import { EUR_USD_RATE } from "./currency.js";
 import { log, logError } from "./log.js";
-import { OUT_OF_FUNDS_RE } from "./transaction-failure-taxonomy.js";
+import { AI_OUT_OF_MONEY_RE } from "./transaction-failure-taxonomy.js";
 import { MODELS, type ModelEntry, type ModelRequestSettings } from "./models.js";
 import { assertPaidCallAllowed } from "./paid-call-guard.js";
 import { assertAiSpendAllowed, recordAiSpend } from "./ai-spend-breaker.js";
@@ -20,25 +20,15 @@ export function resetAnthropicCreditAlertCooldownForTest(): void {
   lastCreditAlertAtMs = -Infinity;
 }
 
-/** Detects an empty Anthropic balance or a reached spend limit across SDK error shapes. */
+/**
+ * An empty Anthropic balance or a reached spend limit. The same pattern files
+ * the call as `own_account`, read from the same text: the whole error as the
+ * SDK words it, never a message taken out of it.
+ */
 export function isAnthropicCreditExhaustedError(error: unknown): boolean {
   if (!error) return false;
-  const parts: string[] = [];
-  if (error instanceof Error && error.message) parts.push(error.message);
-  if (typeof error === "object" && error !== null) {
-    const rec = error as Record<string, unknown>;
-    if (typeof rec.message === "string") parts.push(rec.message);
-    if (rec.error && typeof rec.error === "object") {
-      const inner = rec.error as Record<string, unknown>;
-      if (typeof inner.message === "string") parts.push(inner.message);
-      if (inner.error && typeof inner.error === "object") {
-        const deep = inner.error as Record<string, unknown>;
-        if (typeof deep.message === "string") parts.push(deep.message);
-      }
-    }
-  }
-  if (parts.length === 0) parts.push(String(error));
-  return parts.some((text) => /credit balance is too low/i.test(text) || OUT_OF_FUNDS_RE.test(text));
+  const { message, error: body } = error as { message?: unknown; error?: unknown };
+  return AI_OUT_OF_MONEY_RE.test(typeof message === "string" ? message : body ? JSON.stringify(body) : String(error));
 }
 
 function notifyIfCreditExhausted(error: unknown, model: string): void {
@@ -55,7 +45,7 @@ function notifyIfCreditExhausted(error: unknown, model: string): void {
       body: [
         `An Anthropic API request (model: ${model}) failed because the Anthropic credit balance is too low or a spend limit is reached.`,
         "Every Claude-backed capability (including uk-company-data, french-company-data, image-to-text, translate, web-extract) will fail until credits are topped up or the limit is raised.",
-        "Top up at https://console.anthropic.com/settings/billing and verify auto-reload is enabled.",
+        "Top up at https://console.anthropic.com/settings/billing and verify auto-reload is enabled, or raise the limit at https://platform.claude.com/spending/spend-limits.",
         "This alert deduplicates for 6 hours.",
       ].join("\n\n"),
     }).catch((alertErr) => {

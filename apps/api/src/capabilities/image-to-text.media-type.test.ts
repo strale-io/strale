@@ -10,10 +10,11 @@ vi.mock("../lib/anthropic-client.js", () => ({
 }));
 vi.mock("../lib/safe-fetch.js", () => ({ safeFetch: safeFetchMock }));
 
+import { crc32 } from "node:zlib";
 import sharp from "sharp";
 import { getExecutor } from "./index.js";
 import "./image-to-text.js";
-import { isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { isCapabilityRefusal, type CapabilityRefusalError } from "../lib/capability-refusal.js";
 import { isUserInputError } from "../lib/circuit-breaker.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
 import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
@@ -31,6 +32,8 @@ const sentMediaType = () => messagesCreate.mock.calls[0][0].messages[0].content[
 async function refusal(input: Record<string, unknown>): Promise<Error> {
   const err = await run(input).catch((error: unknown) => error) as Error;
   expect(isCapabilityRefusal(err)).toBe(true);
+  const field = input.base64 !== undefined ? "base64" : "image_url";
+  expect((err as CapabilityRefusalError).details).toMatchObject({ field, fix: expect.stringContaining(`Send '${field}' as `) });
   expect(isUserInputError(err.message)).toBe(true);
   expect(classifyTransactionFailure(err.message)).toBe("caller_input");
   expect(outcomeFromError(err)).toMatchObject({ billable: false, fault: "caller", counts_against_capability: false });
@@ -71,7 +74,7 @@ describe("image-to-text byte media detection", () => {
   });
 
   const OTHER_FILES: [string, Buffer][] = [
-    ["this is a PDF file", Buffer.from("%PDF-1.7\n")],
+    ["this is a PDF file, which 'pdf-extract' reads", Buffer.from("%PDF-1.7\n")],
     ["this is an SVG file", Buffer.from('<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"></svg>')],
     ["this is a HEIC file", ftyp("heic\0\0\0\0mif1heic")],
     ["this is an AVIF file", ftyp("mif1\0\0\0\0mif1avif")],
@@ -103,7 +106,7 @@ describe("image-to-text byte media detection", () => {
   it.each(["png", "jpeg", "gif", "webp"] as const)("refuses a %s over 8,000 pixels on a side, and sends one of exactly 8,000", async (format) => {
     for (const [w, h] of [[8001, 4], [4, 8001]] as const) {
       const err = await refusal({ base64: (await image(format, w, h)).toString("base64") });
-      expect(err.message).toBe(`'base64' must be an image of 8000 pixels or less per side; this one is ${w}x${h}.`);
+      expect(err.message).toBe(`'base64' must be an image of 8000 pixels or less per side; this one is ${w}x${h}, so resize it or split it.`);
     }
     await run({ base64: (await image(format, 8000, 4)).toString("base64") });
     expect(messagesCreate).toHaveBeenCalledTimes(1);
@@ -117,6 +120,32 @@ describe("image-to-text byte media detection", () => {
   ])("refuses a %s cut off before its size", async (_name, bytes) => {
     expect((await refusal({ base64: bytes.toString("base64") })).message)
       .toBe("'base64' must be a complete image; this file is damaged or cut off.");
+  });
+
+  it("refuses an image too large to decode here, reading only its header", async () => {
+    const huge = Buffer.from(PNG);
+    huge.writeUInt32BE(20_000, 16);
+    huge.writeUInt32BE(20_000, 20);
+    huge.writeUInt32BE(crc32(huge.subarray(12, 29)), 29);
+    expect((await refusal({ base64: huge.toString("base64") })).message)
+      .toBe("'base64' must be an image of 8000 pixels or less per side; this one is 20000x20000, so resize it or split it.");
+  });
+
+  it("does not blame the file for a failure of our own image reader", async () => {
+    const own = new Error("Input image exceeds pixel limit");
+    const metadata = vi.spyOn(sharp.prototype, "metadata").mockRejectedValueOnce(own);
+    await expect(run({ base64: PNG.toString("base64") })).rejects.toBe(own);
+    metadata.mockRestore();
+    expect(messagesCreate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["a missing end byte", GIF.subarray(0, -1)],
+    ["text after the frame", Buffer.concat([GIF.subarray(0, -1), Buffer.from("<!-- served by cache -->\n")])],
+    ["a damaged later block", Buffer.concat([GIF.subarray(0, -1), Buffer.alloc(3, 0x99), GIF.subarray(13)])],
+  ])("sends a GIF whose first frame is complete, despite %s", async (_name, bytes) => {
+    await run({ base64: bytes.toString("base64") });
+    expect(sentMediaType()).toBe("image/gif");
   });
 
   it("uses JPEG bytes over a URL response's PNG content-type", async () => {

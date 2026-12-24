@@ -69,7 +69,11 @@ describe("image-to-text failure classes", () => {
     messagesCreate.mockRejectedValue(Object.assign(new Error("400 Could not process image"), { status: 400 }));
     const err = await fail({ base64: PNG_B64 });
     expect(classifyTransactionFailure(err.message)).toBe("caller_input");
-    expect(err.message).toBe("'base64' must be an image the model can read.");
+    expect(err).toMatchObject({ message: "'base64' must be an image the model can read.", details: { field: "base64" } });
+
+    safeFetchMock.mockResolvedValue(new Response(Buffer.from(PNG_B64, "base64")));
+    expect(await fail({ image_url: "https://example.test/a.png" }))
+      .toMatchObject({ message: "'image_url' must be an image the model can read.", details: { field: "image_url" } });
   });
 
   // The provider answers "no money left" with a 400 too. The caller's image was
@@ -78,7 +82,7 @@ describe("image-to-text failure classes", () => {
     ["empty balance", "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits."],
     ["our spend limit", "You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."],
     ["our workspace spend limit", "You have reached your specified workspace API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."],
-    // The one that shows the order: an account stop that also says "image".
+    ["empty balance, naming image input", "Your credit balance is too low to access the Claude API. Image requests are paused."],
     ["our spend limit, naming image input", "You have reached your specified API usage limits for image input."],
   ])("a 400 for %s stays our account's, unchanged", async (_name, message) => {
     const thrown = APIError.generate(400, { type: "error", error: { type: "invalid_request_error", message } }, undefined, new Headers());

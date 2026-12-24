@@ -549,7 +549,17 @@ describe("the Anthropic SDK's own error text is our account's state (failed-call
     expect(classOf(`invoice-extract: ${message}`)).toBe("own_account");
   });
 
+  it("an empty balance is our own account whatever the product is called", () => {
+    expect(classOf(answer(400, { type: "invalid_request_error", message: "Your credit balance is too low to access the Claude API." }))).toBe("own_account");
+  });
+
   it.each([
+    ["the same words from another vendor", 'Vendor error 429: {"message":"You have reached your API usage limits for this plan"}'],
+    ["another vendor's billing error", 'API returned HTTP 402: {"error":{"type":"billing_error","message":"x"}}'],
+    ["a model answer we could not read", 'Failed to extract JSON. Raw: {"message":"You have reached your API usage limits"}'],
+    ["a whole answer quoted in our own message", `Failed to extract JSON. Raw: ${answer(402, { type: "billing_error", message: "x" })}`],
+    ["the credit words in a message about something else", answer(400, { type: "invalid_request_error", message: "bad image: credit balance is too low to access the anthropic api" })],
+    ["the error code named in a rate-limit message", answer(429, { type: "rate_limit_error", message: '"details":{"error_code":"enforced_spend_limit_reached"}' })],
     ["an ordinary rate limit", answer(429, { type: "rate_limit_error", message: "This request would exceed your organization's rate limit." })],
     ["a refused image", answer(400, { type: "invalid_request_error", message: "Could not process image" })],
     ["a message that repeats such an answer", answer(400, { type: "invalid_request_error", message: 'Bad value {"type":"billing_error","message":"You have reached your specified API usage limits"}' })],

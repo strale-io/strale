@@ -129,20 +129,25 @@ const CONFIG_ENV_RE = /\b[A-Z][A-Z0-9]+(?:_[A-Z0-9]+)*_(?:KEY|TOKEN|SECRET|GUID|
 // state, not the caller's: an empty credit balance or a refused key is ours to fix
 // (failed-calls review 2026-12-21: translate and web-extract, 11 of 11 failed).
 //
-// The provider reports "no money left" in several shapes, and only the empty
-// balance used to be known here (platform.claude.com, "Errors" and "Rate
-// limits", read 2026-12-24): HTTP 400 `invalid_request_error` whose message
-// starts "You have reached your specified (workspace) API usage limits" when a
-// limit we set is reached, HTTP 402 `billing_error`, and HTTP 429 with error
-// code `enforced_spend_limit_reached` for the monthly cap. Each is matched on
-// its JSON field: a message that repeats someone's words escapes their quotes,
-// so those words cannot read as our account.
-const OUT_OF_FUNDS_SOURCE =
-  '"message":\\s*"you have reached your (?:specified )?(?:workspace )?api usage limits|"type":\\s*"billing_error"|"error_code":\\s*"enforced_spend_limit_reached"';
-/** A spend limit or billing stop; the empty balance has its own wording below. */
-export const OUT_OF_FUNDS_RE = new RegExp(OUT_OF_FUNDS_SOURCE, "i");
-export const OWN_AI_ACCOUNT_SOURCE =
-  'credit balance is too low to access the anthropic api|invalid x-api-key|"type":\\s*"(?:authentication|permission)_error"|' + OUT_OF_FUNDS_SOURCE;
+// The provider words "no money left" in several ways (platform.claude.com,
+// "Errors" and "Rate limits", read 2026-12-24): an empty balance or a spend
+// limit we set is a 400 `invalid_request_error`, a billing stop a 402
+// `billing_error`, and the monthly cap a 429 with the error code
+// `enforced_spend_limit_reached`. Each counts only as the provider's own answer:
+// the whole error text, after a bundle's step slug at most, must open as the
+// SDK writes it. The same words from another vendor, or repeated inside any
+// message, are not our account.
+const AI_OUT_OF_MONEY_SOURCE = [
+  String.raw`^(?:[a-z0-9-]+: )?(?:\d{3} )?\{"type":"error","error":\{(?:`,
+  String.raw`"type":"billing_error"`,
+  String.raw`|(?:"type":"[a-z_]+",)?"message":"(?:your credit balance is too low|you have reached your (?:specified )?(?:workspace )?api usage limits)`,
+  String.raw`|"type":"rate_limit_error",(?:"message":"(?:[^"\\]|\\.)*",)?"details":\{[^{}]*"error_code":"enforced_spend_limit_reached"`,
+  String.raw`)|^your credit balance is too low to access the anthropic api`,
+].join("");
+/** Part of `OWN_AI_ACCOUNT_RE` below, and what raises the credit alert (anthropic-client.ts). */
+export const AI_OUT_OF_MONEY_RE = new RegExp(AI_OUT_OF_MONEY_SOURCE, "i");
+const OWN_AI_ACCOUNT_SOURCE =
+  `invalid x-api-key|"type":\\s*"(?:authentication|permission)_error"|${AI_OUT_OF_MONEY_SOURCE}`;
 /**
  * Our own account state at the model vendor (no money left, refused key; the
  * "invalid x-api-key" wording is the SDK's, whoever sends it). Claimed by

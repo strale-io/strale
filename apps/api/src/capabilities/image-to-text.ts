@@ -62,18 +62,11 @@ function describeOtherFile(bytes: Buffer): string | null {
   }
   if (head.startsWith("II*\0") || head.startsWith("MM\0*")) return "this is a TIFF file";
   if (head.startsWith("BM") && head.slice(6, 10) === "\0\0\0\0") return "this is a BMP file";
-  if (head.startsWith("%PDF-")) return "this is a PDF file";
+  if (head.startsWith("%PDF-")) return "this is a PDF file, which 'pdf-extract' reads";
   if (/<(?:!doctype html|html|head|body)[\s>]/i.test(head)) return "this is a web page";
   if (/<svg[\s>]/i.test(head)) return "this is an SVG file";
   return null;
 }
-
-type ImageField = "base64" | "image_url";
-
-const WHAT_TO_SEND: Record<ImageField, string> = {
-  base64: "Send 'base64' as a PNG, JPEG, GIF or WebP image, base64-encoded, with or without a data: header.",
-  image_url: "Send 'image_url' as the direct URL of a PNG, JPEG, GIF or WebP image, not of the page that shows it.",
-};
 
 /**
  * Settle whether the provider can take this file before paying for a call. The
@@ -82,37 +75,33 @@ const WHAT_TO_SEND: Record<ImageField, string> = {
  * sharp's SVG or HEIF code sees a caller's file (see resource-limits.ts).
  * Damage further into the file is left to the provider, which refuses it with
  * a 400 that costs nothing.
+ *
+ * Returns the type, or the problem in words that follow the field's name.
  */
-async function checkedImage(bytes: Buffer, field: ImageField): Promise<ImageMediaType> {
+async function checkImage(bytes: Buffer): Promise<{ mediaType: ImageMediaType } | { problem: string }> {
   const mediaType = sniffImageMediaType(bytes);
   if (!mediaType) {
     const found = describeOtherFile(bytes);
-    throw inputRefusal(
-      `'${field}' must be a PNG, JPEG, GIF or WebP image${found ? `; ${found}` : ""}.`,
-      field,
-      WHAT_TO_SEND[field] + (found?.includes("PDF") ? " For a PDF, call 'pdf-extract'." : ""),
-    );
+    return { problem: `must be a PNG, JPEG, GIF or WebP image${found ? `; ${found}` : ""}.` };
   }
 
   let header: Metadata;
   try {
-    header = await sharp(bytes, { limitInputPixels: false }).metadata();
+    // `failOn`: reading a GIF's header also walks its later blocks, and damage
+    // there must not refuse a file whose first frame is complete.
+    header = await sharp(bytes, { limitInputPixels: false, failOn: "none" }).metadata();
   } catch (err) {
+    // degraded-ok: nothing is swallowed; both callers throw the returned problem as an uncharged refusal, and any other error is rethrown
     if (!/^Input buffer (?:has corrupt header|contains unsupported image format)/.test((err as Error).message)) throw err;
-    throw inputRefusal(
-      `'${field}' must be a complete image; this file is damaged or cut off.`,
-      field,
-      `Send '${field}' as the whole image file. Check that it opens in an image viewer.`,
-    );
+    return { problem: "must be a complete image; this file is damaged or cut off." };
   }
   if (Math.max(header.width, header.height) > MAX_IMAGE_SIDE) {
-    throw inputRefusal(
-      `'${field}' must be an image of ${MAX_IMAGE_SIDE} pixels or less per side; this one is ${header.width}x${header.height}.`,
-      field,
-      `Resize the image to ${MAX_IMAGE_SIDE} pixels or less per side, or split it, and send it again.`,
-    );
+    return {
+      problem: `must be an image of ${MAX_IMAGE_SIDE} pixels or less per side; ` +
+        `this one is ${header.width}x${header.height}, so resize it or split it.`,
+    };
   }
-  return mediaType;
+  return { mediaType };
 }
 
 function hasValidBase64Syntax(data: string): boolean {
@@ -142,14 +131,20 @@ registerCapability("image-to-text", async (input: CapabilityInput) => {
     // Normalised, measured, and refused-if-oversized in one step; the returned
     // string is the one that was measured.
     const data = checkedBase64(base64Input, MAX_DECODED_IMAGE_BYTES);
-    if (data && !hasValidBase64Syntax(data)) {
-      throw inputRefusal("'base64' must be a PNG, JPEG, GIF or WebP image.", "base64", WHAT_TO_SEND.base64);
+    const checked = data && !hasValidBase64Syntax(data)
+      ? { problem: "must be a PNG, JPEG, GIF or WebP image." }
+      : await checkImage(Buffer.from(data, "base64"));
+    if ("problem" in checked) {
+      throw inputRefusal(
+        `'base64' ${checked.problem}`,
+        "base64",
+        "Send 'base64' as a whole PNG, JPEG, GIF or WebP image of at most 8000 pixels per side, base64-encoded, with or without a data: header.",
+      );
     }
-    const mediaType = await checkedImage(Buffer.from(data, "base64"), "base64");
 
     imageContent = {
       type: "image",
-      source: { type: "base64", media_type: mediaType, data },
+      source: { type: "base64", media_type: checked.mediaType, data },
     };
   } else {
     const resp = await safeFetch(imageUrl!, {
@@ -172,12 +167,19 @@ registerCapability("image-to-text", async (input: CapabilityInput) => {
       MAX_DECODED_IMAGE_BYTES,
       input.image_url ? "image_url" : "url",
     );
-    const mediaType = await checkedImage(buf, "image_url");
+    const checked = await checkImage(buf);
+    if ("problem" in checked) {
+      throw inputRefusal(
+        `'image_url' ${checked.problem}`,
+        "image_url",
+        "Send 'image_url' as the direct URL of a whole PNG, JPEG, GIF or WebP image of at most 8000 pixels per side, not of the page that shows it.",
+      );
+    }
     imageContent = {
       type: "image",
       source: {
         type: "base64",
-        media_type: mediaType,
+        media_type: checked.mediaType,
         data: buf.toString("base64"),
       },
     };
@@ -225,12 +227,9 @@ If no text is found, return {"text": "", "confidence": "high", "language_detecte
       // stays ours: the taxonomy and the alert read it from the raw error.
       const { status, message = "" } = err as { status?: number; message?: string };
       if (status === 400 && !OWN_AI_ACCOUNT_RE.test(message) && /image/i.test(message)) {
-        const field: ImageField = base64Input ? "base64" : "image_url";
-        throw inputRefusal(
-          `'${field}' must be an image the model can read.`,
-          field,
-          `Send '${field}' as a valid, undamaged PNG, JPEG, GIF or WebP image. Check that it opens in an image viewer.`,
-        );
+        throw base64Input
+          ? inputRefusal("'base64' must be an image the model can read.", "base64", "Send 'base64' as an undamaged PNG, JPEG, GIF or WebP image, base64-encoded. Check that it opens in an image viewer.")
+          : inputRefusal("'image_url' must be an image the model can read.", "image_url", "Send 'image_url' as the URL of an undamaged PNG, JPEG, GIF or WebP image. Check that it opens in an image viewer.");
       }
       throw err;
     }
