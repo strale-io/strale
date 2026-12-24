@@ -84,7 +84,7 @@ describe("date-parse: the month in the languages the manifest names", () => {
     Romanian: "ro", Latvian: "lv", Slovenian: "sl", Slovak: "sk", Hungarian: "hu", Turkish: "tr", Indonesian: "id",
   };
   it("names them all, and no other", () =>
-    expect(manifest.limitations[0].text).toContain(`Month names are read in ${Object.keys(LANGUAGES).join(", ").replace(/, (\w+)$/, " and $1")}.`));
+    expect(manifest.limitations[0].text).toContain(`Full month names are read in ${Object.keys(LANGUAGES).join(", ").replace(/, (\w+)$/, " and $1")}, and many of the short ones.`));
 
   // The dates as the Unicode locale data writes them, not as our own table does.
   it.each(Object.entries(LANGUAGES))("%s", async (_, locale) => {
