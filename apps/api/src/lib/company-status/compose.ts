@@ -190,7 +190,6 @@ const NOT_FOUND_PATTERNS: readonly RegExp[] = [
   /^No Swedish organisation found /, // swedish-company-data
   /^No Singapore entity found /, // singapore-company-data
   /^Norwegian company with org number \d{9} not found\.$/, // brreg-fetch.ts (both NO executors)
-  /^No Norwegian company found matching ".+"\.$/,
   /^Polish entity with KRS \d{10} not found in either P or S register\.$/, // polish-company-data
   /^Czech company with IČO \d{8} not found in ARES\.$/, // cz-company-data
   /^No Czech company found matching ".+"\.$/,
@@ -203,7 +202,7 @@ const INVALID_IDENTIFIER_PATTERNS: readonly RegExp[] = [
   /^'.+' is not a valid Croatian OIB/,
   /^Bolagsverket rejected org number .+ as invalid\.$/, // swedish-company-data
   /^'.+' is not a valid Swedish organisationsnummer/,
-  /^Invalid org_number: ".+"\. Norwegian org numbers must be exactly 9 digits\.$/, // no-bankruptcy-check
+  /^'org_number' must be a Norwegian organisation number \(9 digits\), and it was sent as /, // brreg-fetch.ts (both NO executors)
   /^Polish company name search is unavailable: the only compliant data path is the KRS API by registration number\. Provide a 10-digit KRS number \(e\.g\. '0000028860' for ORLEN S\.A\.\)\. Look up KRS numbers at https:\/\/wyszukiwarka-krs\.ms\.gov\.pl\/\.$/,
   /^'.+' is not a valid IČO \(checksum failed\)\. Czech IČO is 8 digits with mod-11 check\.$/, // cz-company-data
   /^Invalid SIREN: /, // fr-bodacc-lookup

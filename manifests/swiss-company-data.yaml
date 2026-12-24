@@ -21,8 +21,9 @@ input_schema:
     company_name:
       type: string
       description: >-
-        Company name. Zefix matches diacritics literally, so use the exact registered
-        spelling (e.g. "Nestlé"). Accepted only on a confident name match.
+        Registered company name. Only a company with exactly this name is returned; capitals and punctuation do not
+        matter, and the legal form can be left out when one company has the name. Zefix matches accented characters
+        literally, so send them as registered (e.g. "Nestlé")
 output_schema:
   type: object
   example:
@@ -53,6 +54,12 @@ output_schema:
       type: integer
     ch_id:
       type: integer
+    match_confidence:
+      type: string
+      description: Only when the company was found by name. Always "exact"
+    matched_registry_name:
+      type: string
+      description: Only when the company was found by name. The name of the company in the register's search
     legal_form:
       type: string
     legal_form_id:
@@ -122,6 +129,9 @@ output_field_reliability:
   purpose: rare
   registration_date: common
   deletion_date: rare
+  # Only in an answer found by name.
+  match_confidence: rare
+  matched_registry_name: rare
   data_source: guaranteed
   data_source_url: guaranteed
   data_attribution: guaranteed
@@ -145,6 +155,14 @@ limitations:
       separate lookups.
     category: coverage
     severity: info
+  - title: A name must be the registered name
+    text: >-
+      A company name is matched exactly. When no company has the name, or several have it, the call is refused without
+      charge, with up to five candidates and their numbers when the register has names close to it. Zefix does not list the names
+      when there are too many, so such a name needs its legal form
+    category: coverage
+    severity: info
+    workaround: Send uid, for example the number of one of the candidates
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

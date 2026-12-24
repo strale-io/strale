@@ -1,10 +1,25 @@
-import { createAnthropicClient } from "../lib/anthropic-client.js";
-import { MODELS } from "../lib/models.js";
-import type Anthropic from "@anthropic-ai/sdk";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { withRetry } from "../lib/retry.js";
-import { CapabilityRefusalError } from "../lib/capability-refusal.js";
+import { inputRefusal, MAX_REFUSAL_CANDIDATES } from "../lib/capability-refusal.js";
+import { refuseOtherCountry } from "../lib/country-sent.js";
+import {
+  canBeName,
+  companiesClose,
+  companiesNamed,
+  hasName,
+  nameWithoutForm,
+  quoteName,
+  readCompanyName,
+  theCompanyNamed,
+  type FoundCompany,
+  type NameSearch,
+} from "../lib/exact-company-name.js";
+import { isPlaceholder, isSent, shownValue } from "../lib/name-in-number-field.js";
+import { isRecord, unreadable } from "../lib/register-read.js";
+import { readJsonWithLimit } from "../lib/resource-limits.js";
+import { httpUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { looksLikeExtractedName } from "./lib/browserless-extract.js";
+import { companyNameInText, plainCompanyName } from "./lib/company-name-input.js";
 
 const SEC_HEADERS = {
   "User-Agent": "Strale/1.0 admin@strale.io",
@@ -25,25 +40,11 @@ function findCik(input: string): string | null {
 
 export { normalizeCompanyName, classifyNameMatch } from "../lib/company-name-match.js";
 export type { MatchConfidence } from "../lib/company-name-match.js";
-import { classifyNameMatch } from "../lib/company-name-match.js";
-import type { MatchConfidence } from "../lib/company-name-match.js";
-import { resolveByTicker, resolveByTitle, stripSecTitleAnnotation } from "../lib/sec-ticker-map.js";
-import { messageText } from "../lib/llm-response.js";
+import { listedCompanies, resolveByTicker, SEC_NAMES, stripSecTitleAnnotation } from "../lib/sec-ticker-map.js";
 
-// A ticker is normally 1-5 chars, but don't hard-fail longer ones — just try
-// the map and fall through on a miss. Deliberately NO case coercion: only
-// input that is ALREADY all-uppercase counts as ticker-shaped. Coercing
-// ("Ford".toUpperCase() → "FORD") made ordinary company names hijackable by
-// unrelated tickers — FORD is Forward Industries, Inc., not Ford Motor Co —
-// and the hit was stamped match_confidence "exact", bypassing the
-// DEC-20260428-B low-confidence gate with a confidently-wrong identity.
-// Mixed/lower-case ticker input is still served via the explicit `ticker`
-// input field (unambiguous caller intent) or the LLM+EFTS fallback.
+// Outside the `ticker` field, only text that is already in capitals is looked
+// up as a ticker. "Ford" is a name: the ticker FORD is Forward Industries, Inc.
 const TICKER_SHAPE_RE = /^[A-Z0-9.]{1,10}$/;
-
-function looksLikeTicker(input: string): boolean {
-  return TICKER_SHAPE_RE.test(input);
-}
 
 /**
  * Fetch a SEC endpoint, retrying once on transient upstream failure.
@@ -88,73 +89,177 @@ export function fetchSec(
   );
 }
 
-async function extractCompanyName(text: string): Promise<string> {
-  // cost-class-coherence-exempt: ANTHROPIC_API_KEY (free-text name only; a CIK skips it)
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new Error("ANTHROPIC_API_KEY is required.");
-  const client = createAnthropicClient({ apiKey });
-  const r = await client.messages.create({
-    model: MODELS.capability_default.id,
-    max_tokens: 100,
-    messages: [{ role: "user", content: `Extract the US company name from this request. Return ONLY the company name, nothing else. If the request names no single company, return exactly NONE.\n\nRequest: "${text}"` }],
-  });
-  const name = messageText(r).trim().replace(/^["']|["']$/g, "");
-  if (!looksLikeExtractedName(name)) {
-    throw new CapabilityRefusalError(
-      `Could not identify a specific US company name in "${text}". Provide the company's legal name, its ticker, or its CIK.`,
-      { fix: "Pass the company's legal name, ticker or 10-digit SEC CIK.", field: "company" },
-    );
-  }
-  return name;
-}
-
 // The prose-reply guard is shared with every registry capability's name
 // extraction (2026-11-29); re-exported so existing tests keep their import.
 export { looksLikeExtractedName };
 
-/**
- * Return the caller's original spelling of an extracted company name when it
- * occurs as a complete, verbatim span in their input. Matching ignores case
- * and treats each run of whitespace as equivalent, but it does not allow a
- * name to match inside a larger letter-or-digit word.
- *
- * Returns null when the span is followed by another capitalised word, a
- * digit or "&": that shape means the model probably cut a longer name short
- * ("Apple" from "Apple Hospitality REIT"), and a title-map hit on the
- * fragment would be an "exact" match on the wrong registrant. Those inputs
- * keep the search path, whose confidence gate refuses a partial match.
- * All-lowercase input cannot be checked this way; that residual case is the
- * same risk the model extraction already carried before this path existed.
- */
-function findVerbatimSpan(input: string, extracted: string): string | null {
-  const words = extracted.trim().split(/\s+/u).filter(Boolean);
-  if (words.length === 0) return null;
-
-  const escaped = words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  const pattern = new RegExp(
-    `(?:^|[^\\p{L}\\p{N}])(${escaped.join("\\s+")})(?=$|[^\\p{L}\\p{N}])`,
-    "iu",
-  );
-  const match = pattern.exec(input);
-  if (!match) return null;
-  const span = match[1];
-  const spanEnd = match.index + match[0].length;
-  if (/^\s+[\p{Lu}\p{N}&]/u.test(input.slice(spanEnd))) return null;
-  return span;
+interface Resolved {
+  cik: string;
+  /** Null when the caller sent the CIK itself. */
+  searchedName: string | null;
+  matchedName: string | null;
+  method: "cik" | "ticker" | "title" | "title_in_text" | "search";
+  /** Only for a guess that the caller asked for with `allow_low_confidence`: the other companies found. */
+  others?: FoundCompany[];
 }
 
-async function searchEdgar(name: string): Promise<string> {
-  const url = `https://efts.sec.gov/LATEST/search-index?q=%22${encodeURIComponent(name)}%22&forms=10-K,10-Q,8-K&_source=ciks,display_names,biz_locations,inc_states,sics`;
-  const response = await fetchSec(url, "SEC EDGAR search");
-  if (!response.ok) throw new Error(`SEC EDGAR search returned HTTP ${response.status}`);
-  const data = (await response.json()) as any;
-  const hits = data?.hits?.hits;
-  if (!hits || hits.length === 0) {
-    throw new Error(`No US company found matching "${name}" in SEC EDGAR.`);
+const SEARCH = "SEC EDGAR search";
+const EFTS = "https://efts.sec.gov/LATEST/search-index";
+/** "Apple Inc.  (AAPL)  (CIK 0000320193)". Two spaces come before a ticker, so "(USA)" in a name stays in it. */
+const DISPLAY_NAME = /^(.+?)(?:\s{2,}\(([A-Z0-9.,\s-]+)\))?\s*\(CIK (\d{1,10})\)\s*$/;
+
+/** The companies behind the annual, quarterly and current reports that mention a text, and whether those are all of them. */
+async function filersMentioning(text: string): Promise<{ companies: FoundCompany[]; all: boolean }> {
+  const response = await fetchSec(
+    `${EFTS}?q=%22${encodeURIComponent(text)}%22&forms=10-K,10-Q,8-K&_source=ciks,display_names,biz_locations,inc_states,sics`, SEARCH,
+  );
+  if (!response.ok) throw httpUnavailable(SEARCH, response.status);
+  const answer = await readJsonWithLimit<unknown>(response);
+  const hits = isRecord(answer) && isRecord(answer.hits) ? answer.hits : null;
+  const total = hits && isRecord(hits.total) ? hits.total : null;
+  if (!hits || !Array.isArray(hits.hits) || typeof total?.value !== "number") throw unreadable(SEARCH, "the answer has no list or no total.");
+  const companies = hits.hits.flatMap((hit: unknown) => {
+    const names = isRecord(hit) && isRecord(hit._source) ? hit._source.display_names : null;
+    if (!Array.isArray(names)) throw unreadable(SEARCH, "a filing has no company.");
+    return names.map((shown: unknown): FoundCompany => {
+      const parts = typeof shown === "string" ? DISPLAY_NAME.exec(shown) : null;
+      if (!parts) throw unreadable(SEARCH, "a filing has a company without a name or a CIK.");
+      const name = stripSecTitleAnnotation(parts[1].trim());
+      const ticker = parts[2]?.split(",")[0].trim();
+      // A person can be named in a filing too.
+      return { id: parts[3].padStart(10, "0"), name, ...(ticker ? { ticker } : {}), organisation: Boolean(ticker) || readCompanyName(name, SEC_NAMES).form !== null };
+    });
+  });
+  return { companies, all: total.relation !== "gte" && hits.hits.length >= total.value };
+}
+
+/**
+ * SEC's full-text search gives filings, one page at a time, not companies. When
+ * a name is mentioned too often to read them all, it is asked again with the
+ * legal form that was sent, in each way it is written.
+ */
+async function searchFilings(name: string): Promise<NameSearch> {
+  const text = nameWithoutForm(name, SEC_NAMES).replace(/"/g, " ").trim();
+  let { companies, all } = await filersMentioning(text);
+  const { form } = readCompanyName(name, SEC_NAMES);
+  if (!all && form !== null) {
+    const written = [...SEC_NAMES.forms].filter(([, f]) => f === form).map(([w]) => w.replace(/^and /, "& ").replace(/^(?:\w )+\w$/, (w) => `${w.replace(/ /g, ".")}.`));
+    const pages = await Promise.all(written.map((w) => filersMentioning(`${text} ${w}`)));
+    companies = [...pages.flatMap((p) => p.companies), ...companies];
+    all = pages.every((p) => p.all);
   }
-  const cik = hits[0]._source?.ciks?.[0];
-  if (!cik) throw new Error(`No CIK found for "${name}".`);
-  return cik;
+  return { companies, incomplete: all ? null : "too many filings mention it to read them all" };
+}
+
+/** The organisations a name could mean, the likeliest first: this name, a close one, and one that holds its words. */
+function guesses(name: string, companies: readonly FoundCompany[]): FoundCompany[] {
+  const { base } = readCompanyName(name, SEC_NAMES);
+  const holding = companies.filter((c) => ` ${readCompanyName(c.name, SEC_NAMES).whole} `.includes(` ${base} `));
+  const ranked = [...companiesNamed(name, companies, SEC_NAMES), ...companiesClose(name, companies, SEC_NAMES), ...holding];
+  return [...new Map(ranked.map((c) => [c.id, c])).values()].filter((c) => c.organisation);
+}
+
+/** The one company with the name. Otherwise a refusal, or the likeliest company when the caller asked for a guess. */
+function decide(name: string, search: NameSearch, method: Resolved["method"], allowGuess: boolean): Resolved {
+  const found = (c: FoundCompany) => ({ cik: c.id, searchedName: name, matchedName: c.name, method });
+  try {
+    return found(theCompanyNamed(name, search, SEC_NAMES, {
+      country: "US", register: "SEC EDGAR", idField: "cik",
+      sendId: "Send 'cik' with the CIK of the intended company. An unconfirmed guess, which can be another company, is given only with allow_low_confidence=true.",
+    }));
+  } catch (refusal) {
+    // degraded-ok: a refusal of the name, not a failed call. It is thrown again unless the caller asked for a guess, which the answer marks as "low".
+    const [best, ...others] = allowGuess ? guesses(name, search.companies) : [];
+    if (!best) throw refusal;
+    return { ...found(best), others: others.slice(0, MAX_REFUSAL_CANDIDATES) };
+  }
+}
+
+async function companyNamed(name: string, method: "title" | "title_in_text", allowGuess: boolean): Promise<Resolved> {
+  const listed = await listedCompanies(name);
+  if (listed && companiesNamed(name, listed, SEC_NAMES).length > 0) return decide(name, { companies: listed, incomplete: null }, method, allowGuess);
+  const holder = TICKER_SHAPE_RE.test(name) ? await resolveByTicker(name) : null;
+  if (holder) {
+    const company = `${holder.title} (${holder.cik})`;
+    throw inputRefusal(
+      `Ambiguous US company name ${quoteName(name)}: no company in the SEC ticker list has this name, and it is the ticker of ${company}. Send it as 'ticker' if that company is meant.`,
+      "ticker", "Send 'ticker' with the ticker symbol, or 'company_name' with the full registered name.",
+    );
+  }
+  const search = await searchFilings(name);
+  const companies = [...search.companies, ...guesses(name, listed ?? [])];
+  if (listed === null && companiesNamed(name, companies, SEC_NAMES).length === 0) {
+    throw new UpstreamUnavailableError("SEC ticker list", "it could not be read, and no company with the name was found without it.");
+  }
+  return decide(name, { ...search, companies }, "search", allowGuess);
+}
+
+/** `company` takes a CIK, a ticker, a name, or free text that names one company. */
+async function companyInText(text: string, allowGuess: boolean): Promise<Resolved> {
+  const refuse = () => inputRefusal(
+    `'company' must be a CIK, a ticker symbol or a company name, and it was sent as ${shownValue(text)}. Send 'company_name' for a company that is really called that.`,
+    "company", "Send 'company' as the CIK, the ticker symbol or the registered company name.",
+  );
+  if (isPlaceholder(text)) throw refuse();
+  // The name first: a company can have a name that is another company's ticker.
+  const listed = await listedCompanies(text);
+  if (listed && companiesNamed(text, listed, SEC_NAMES).length > 0) return decide(text, { companies: listed, incomplete: null }, "title", allowGuess);
+  const holder = TICKER_SHAPE_RE.test(text) ? await resolveByTicker(text) : null;
+  if (holder) return { cik: holder.cik, searchedName: text, matchedName: holder.title, method: "ticker" };
+  if (!canBeName(text, SEC_NAMES)) throw refuse();
+  // The model that picks the name reads ANTHROPIC_API_KEY; named here so check-cost-class-coherence still sees it.
+  // cost-class-coherence-exempt: ANTHROPIC_API_KEY (free-text name only; a CIK skips it)
+  return companyNamed(await companyNameInText(text, "US", SEC_NAMES), "title_in_text", allowGuess);
+}
+
+const UNITED_STATES = { adjective: "US", own: ["US", "USA", "UNITED STATES", "UNITED STATES OF AMERICA"], idField: "cik" };
+/** What a US `jurisdiction` can say as well. DE is Delaware there, CA California and Georgia the state. */
+const STATES = new Set([
+  ..."AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC PR".split(" "),
+  "GEORGIA",
+]);
+
+const textOf = (value: unknown) => (typeof value === "string" || typeof value === "number" ? String(value).trim() : "");
+
+async function companyAsked(input: CapabilityInput): Promise<Resolved> {
+  const isState = STATES.has(textOf(input.jurisdiction).toUpperCase());
+  refuseOtherCountry(isState ? { ...input, jurisdiction: undefined } : input, UNITED_STATES);
+  const allowGuess = input.allow_low_confidence === true;
+  const byCik = (cik: string): Resolved => ({ cik, searchedName: null, matchedName: null, method: "cik" });
+  const nameField = ["company", "company_name"].find((field) => isSent(input[field]));
+  if (isSent(input.cik)) {
+    const text = textOf(input.cik);
+    const cik = findCik(text);
+    if (cik) return byCik(cik);
+    if (nameField || isSent(input.ticker) || !canBeName(text, SEC_NAMES)) {
+      throw inputRefusal(
+        `'cik' must be an SEC CIK (up to 10 digits), and it was sent as ${shownValue(input.cik)}. Send the number, or leave 'cik' out and send 'company_name' or 'ticker'.`,
+        "cik", "Send 'cik' as the SEC CIK (up to 10 digits), or leave it out and send 'company_name' as the registered company name.",
+      );
+    }
+    return companyInText(text, allowGuess);
+  }
+  const text = nameField ? textOf(input[nameField]) : "";
+  const cik = findCik(text);
+  if (cik) return byCik(cik);
+  if (isSent(input.ticker)) {
+    const ticker = textOf(input.ticker);
+    if (isPlaceholder(ticker)) {
+      throw inputRefusal(
+        `'ticker' must be a ticker symbol, and it was sent as ${shownValue(input.ticker)}. Send 'cik' for a company whose ticker is really that.`,
+        "ticker", "Send 'ticker' as the stock ticker symbol of the company.",
+      );
+    }
+    const holder = await resolveByTicker(ticker);
+    if (holder) return { cik: holder.cik, searchedName: ticker, matchedName: holder.title, method: "ticker" };
+    if (!nameField) return findCik(ticker) ? byCik(findCik(ticker)!) : companyInText(ticker, allowGuess);
+  }
+  if (!nameField || !text) {
+    throw new Error(
+      "Provide one of: 'company' (CIK, ticker, or company name), 'cik', 'company_name', or 'ticker'.",
+    );
+  }
+  return nameField === "company" ? companyInText(text, allowGuess) : companyNamed(plainCompanyName(text), "title", allowGuess);
 }
 
 /**
@@ -214,10 +319,14 @@ async function fetchCompany(cik: string): Promise<Record<string, unknown>> {
   const response = await fetchSec(url, "SEC EDGAR");
 
   if (response.status === 404) {
-    throw new Error(`US company with CIK ${cik} not found in SEC EDGAR.`);
+    throw inputRefusal(
+      `US company with CIK ${cik} not found in SEC EDGAR.`,
+      "cik", "Send 'cik' as the CIK of a company that files with the SEC.",
+    );
   }
   if (!response.ok) throw new Error(`SEC EDGAR returned HTTP ${response.status}`);
   const data = (await response.json()) as any;
+  if (Number(data?.cik) !== Number(cik)) throw unreadable("SEC EDGAR", "the answer is not the record of the CIK that was asked for.");
 
   const addr = data.addresses?.business || data.addresses?.mailing || {};
   const address = [
@@ -246,129 +355,32 @@ async function fetchCompany(cik: string): Promise<Record<string, unknown>> {
 }
 
 registerCapability("us-company-data", async (input: CapabilityInput) => {
-  const raw = (input.cik as string) ?? (input.company as string) ?? (input.company_name as string) ?? (input.ticker as string) ?? "";
-  if (typeof raw !== "string" || !raw.trim()) {
-    throw new Error(
-      "Provide one of: 'company' (CIK, ticker, or company name), 'cik', 'company_name', or 'ticker'.",
-    );
-  }
-
-  const trimmed = raw.trim();
-  let cik = findCik(trimmed);
-  // Null when the caller supplied a CIK directly (an authoritative, exact
-  // lookup with no name-matching ambiguity); set to the resolved name/ticker
-  // whenever we had to resolve one (ticker map, title map, or EDGAR search).
-  let searchedName: string | null = null;
-  // Pre-computed match when resolution came from the exact ticker/title map
-  // rather than EDGAR full-text filing search — set below, skips the
-  // post-fetchCompany classification (and, more importantly, skips the
-  // Anthropic call entirely).
-  let preResolvedMatch: { match_confidence: MatchConfidence; is_exact_match: boolean } | null = null;
-  // Which path produced the identity — surfaced in the output so a KYB
-  // consumer can audit HOW "exact" was established (DEC-20260428-B:
-  // per-fact traceability). "title_in_text" is a title map hit on a company
-  // name that appears verbatim in the caller's free text.
-  let resolutionMethod: "cik" | "ticker" | "title" | "title_in_text" | "search" = cik
-    ? "cik"
-    : "search";
-
-  // Explicit `ticker` field = unambiguous caller intent; any casing accepted.
-  const explicitTicker =
-    typeof input.ticker === "string" && input.ticker.trim() ? input.ticker.trim() : null;
-  if (!cik && explicitTicker) {
-    const tickerHit = await resolveByTicker(explicitTicker);
-    if (tickerHit) {
-      cik = tickerHit.cik;
-      searchedName = explicitTicker;
-      resolutionMethod = "ticker";
-      preResolvedMatch = { match_confidence: "exact", is_exact_match: true };
-    }
-  }
-
-  // Title map BEFORE ticker map for generic input: an exact normalized-title
-  // hit is the strongest identity signal a name-like string can produce, and
-  // checking it first stops name/ticker collisions ("HP" the company vs "HP"
-  // the Helmerich & Payne ticker) from short-circuiting to the wrong filer.
-  if (!cik) {
-    const titleHit = await resolveByTitle(trimmed);
-    if (titleHit) {
-      cik = titleHit.cik;
-      searchedName = trimmed;
-      resolutionMethod = "title";
-      // resolveByTitle only ever returns a hit on unambiguous normalized-
-      // title equality, so this is always "exact" in practice — routing it
-      // through classifyNameMatch (rather than hardcoding "exact") keeps the
-      // confidence computation in one place and stays correct even if
-      // resolveByTitle's matching rules loosen in the future.
-      // Compared without SEC's registrant annotation: "Tucows Inc" against
-      // "TUCOWS INC /PA/" would otherwise read as a one-token partial match,
-      // classify `low`, and be refused below although the map hit is exact.
-      preResolvedMatch = classifyNameMatch(trimmed, stripSecTitleAnnotation(titleHit.title));
-    }
-  }
-
-  // Ticker map for generic input ONLY when the raw string is already
-  // all-uppercase ticker shape (see looksLikeTicker — no case coercion).
-  if (!cik && looksLikeTicker(trimmed)) {
-    const tickerHit = await resolveByTicker(trimmed);
-    if (tickerHit) {
-      cik = tickerHit.cik;
-      searchedName = trimmed;
-      resolutionMethod = "ticker";
-      preResolvedMatch = { match_confidence: "exact", is_exact_match: true };
-    }
-  }
-
-  // Fallback: LLM name extraction + SEC full-text filing search. Only
-  // reached when the input isn't a CIK and didn't resolve via the exact
-  // ticker/title map — i.e. exactly the cases the map can't answer.
-  if (!cik) {
-    const extracted = await extractCompanyName(trimmed);
-    const span = findVerbatimSpan(trimmed, extracted);
-    const titleHit = span ? await resolveByTitle(span) : null;
-    if (span && titleHit) {
-      cik = titleHit.cik;
-      searchedName = span;
-      resolutionMethod = "title_in_text";
-      preResolvedMatch = classifyNameMatch(span, stripSecTitleAnnotation(titleHit.title));
-    } else {
-      searchedName = extracted;
-      cik = await searchEdgar(extracted);
-      resolutionMethod = "search";
-    }
-  }
-
+  const { cik, searchedName, matchedName, method, others: guessedFrom } = await companyAsked(input);
   const company = await fetchCompany(cik);
-
-  const match =
-    preResolvedMatch ??
-    (searchedName === null
-      ? { match_confidence: "exact" as MatchConfidence, is_exact_match: true }
-      : classifyNameMatch(searchedName, String(company.company_name ?? "")));
-
-  // Refuse to *assert* a low-confidence identity by default. A name search
-  // resolves via SEC full-text filing search, so a private company with no
-  // filings (e.g. "Stripe Inc") resolves to a different public filer that
-  // merely mentions the name. Returning that identity would let a bundled KYB
-  // solution pipe the wrong company straight into sanctions/PEP screening
-  // (DEC-20260428-B: never assert a fact not in the input). Callers who want
-  // the best-effort match opt in explicitly with allow_low_confidence.
-  const allowLowConfidence = input.allow_low_confidence === true;
-  if (match.match_confidence === "low" && !allowLowConfidence) {
-    const closest = company.company_name ? ` ("${company.company_name}")` : "";
-    throw new Error(
-      `No confident SEC EDGAR match for "${searchedName}". The closest filing belongs to a different entity${closest}, ` +
-        `which is common for private companies with no SEC filings of their own. Supply the company's CIK for an exact ` +
-        `lookup, or pass allow_low_confidence=true to receive the best-effort match with its confidence flags.`,
-    );
+  let others = guessedFrom;
+  if (method === "search" && !others) {
+    // A filing shows the name of its day. The register's own record decides.
+    const name = stripSecTitleAnnotation(String(company.company_name));
+    const { form } = readCompanyName(name, SEC_NAMES);
+    if (!hasName(readCompanyName(searchedName!, SEC_NAMES), readCompanyName(name, SEC_NAMES))) {
+      const now = { id: cik, name, organisation: form !== null || Boolean(company.ticker) };
+      // The filings do have a company with the name asked for, so it can still be the guess.
+      if (input.allow_low_confidence === true) others = [];
+      else decide(searchedName!, { companies: [now], incomplete: null }, method, false);
+    }
   }
 
   const output = {
     ...company,
     searched_name: searchedName,
-    match_confidence: match.match_confidence,
-    is_exact_match: match.is_exact_match,
-    resolution_method: resolutionMethod,
+    matched_registry_name: matchedName,
+    match_confidence: others ? "low" : "exact",
+    is_exact_match: !others,
+    resolution_method: method,
+    ...(others && {
+      match_note: `This is a guess and may be another company: SEC EDGAR did not show exactly one company with the name ${quoteName(searchedName!)}. Check the CIK before you use the answer.`,
+      other_candidates: others.map((c) => ({ company_name: c.name, cik: c.id, ticker: c.ticker ?? null })),
+    }),
   };
 
   return {

@@ -4,6 +4,7 @@
  * Shared by every tool that turns caller input into a Companies House number.
  */
 import { inputRefusal } from "./capability-refusal.js";
+import { isOwnCountry, otherCountryThan } from "./country-sent.js";
 import {
   choose, digitClusters, hasOwnLabel, isCompactDate, normaliseSeparators, numberAloneRefusal, otherLabel, quoteFound,
   readingOfLongText, REGISTRATION_NUMBER, textBefore, withoutClosingMark, type Candidate, type NotOurs, type NumberReading,
@@ -155,34 +156,16 @@ export function readUkCompanyNumber(value: string): NumberReading {
   return choose(candidates) ?? (notOurs ? { kind: "not_ours", ...notOurs } : { kind: "none" });
 }
 
-const UK_NAMES = new Set([
+const UK_NAMES = [
   "GB", "GBR", "UK", "EN", "ENG", "UNITED KINGDOM", "GREAT BRITAIN", "BRITAIN", "ENGLAND", "WALES", "SCOTLAND", "NORTHERN IRELAND",
   "ENGLAND-WALES", "ENGLAND AND WALES",
-]);
+];
 
 /** Whether a country field says the UK, or says nothing. */
-export const isUkOrEmpty = (value: unknown): boolean =>
-  value === undefined || value === null || (typeof value === "string" && (!value.trim() || UK_NAMES.has(value.trim().toUpperCase()) || /^GB-/i.test(value.trim())));
+export const isUkOrEmpty = (value: unknown): boolean => isOwnCountry(value, UK_NAMES);
 
 /** The country sent with a number or a name, when it names another country than the UK. */
-export function otherCountry(input: Record<string, unknown>): string | null {
-  for (const field of ["country_code", "country", "jurisdiction"]) {
-    const raw = input[field];
-    if (typeof raw !== "string" || isUkOrEmpty(raw)) continue;
-    const name = raw.trim().toUpperCase();
-    if (/^[A-Z]{2,3}(?:-[A-Z0-9]{1,3})?$/.test(name) || countryNames().has(name)) return raw.trim();
-  }
-  return null;
-}
-
-let namesCache: Set<string> | null = null;
-function countryNames(): Set<string> {
-  if (namesCache) return namesCache;
-  const display = new Intl.DisplayNames(["en"], { type: "region", fallback: "none" });
-  const letters = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
-  namesCache = new Set(letters.flatMap((a) => letters.map((b) => display.of(a + b)?.toUpperCase() ?? "")).filter(Boolean));
-  return namesCache;
-}
+export const otherCountry = (input: Record<string, unknown>): string | null => otherCountryThan(input, UK_NAMES);
 
 const FIX =
   "Send 'company_number' as a UK Companies House number (8 digits, or a two-letter prefix and 6 digits), or 'company_name' as a UK company name.";

@@ -1,6 +1,6 @@
-import { extractCompanyName as extractSharedCompanyName } from "./lib/browserless-extract.js";
 import { and, eq, isNull } from "drizzle-orm";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { companyNameInText, plainCompanyName } from "./lib/company-name-input.js";
 import { firstString } from "./lib/input-aliases.js";
 import { getDb } from "../db/index.js";
 import { eeDirectors, eeDirectorsSync } from "../db/schema.js";
@@ -12,7 +12,21 @@ import { discardBody } from "../lib/safe-fetch.js";
 import { STRALE_USER_AGENT, asSourceBlocked, isBlockStatus, siteAccessRefusal } from "../lib/site-access.js";
 
 // Estonian company data via ariregister.rik.ee — FREE, no auth
-import { classifyNameMatch } from "../lib/company-name-match.js";
+import { ORG_NR, REGISTER_CHECKS, registerNumberFrom } from "../lib/register-number.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { refuseOtherCountry } from "../lib/country-sent.js";
+import {
+  holdsWords,
+  isMeantAsNumber,
+  nameRules,
+  nameWithoutForm,
+  readCompanyName,
+  theCompanyNamed,
+  type FoundCompany,
+  type LegalForm,
+} from "../lib/exact-company-name.js";
+import { isSent, shownValue } from "../lib/name-in-number-field.js";
+import { isRecord, unreadable } from "../lib/register-read.js";
 
 const API = "https://ariregister.rik.ee/est/api";
 
@@ -136,22 +150,61 @@ export function legalRepresentativesReason(
   );
 }
 
-// Estonian registry code: 8 digits
-const REG_CODE_RE = /^\d{8}$/;
-
 function findRegCode(input: string): string | null {
-  const cleaned = input.replace(/[\s.-]/g, "");
-  if (REG_CODE_RE.test(cleaned)) return cleaned;
-  const match = input.match(/\d{8}/);
-  return match && REG_CODE_RE.test(match[0]) ? match[0] : null;
+  // An Estonian VAT number is EE and nine other digits. It is refused, never cut to eight.
+  return registerNumberFrom(input, { lengths: [8], names: ["registrikood"], labels: ["EE", ORG_NR], groups: ["4-4"], valid: REGISTER_CHECKS.estonian }, "registry_code", "an Estonian registry code (8 digits)");
 }
 
-async function extractCompanyName(text: string): Promise<string> {
-  // Shared helper: asks for NONE when no single company is named and refuses
-  // (unbilled, not counted by the breaker) when the model answers in prose.
-  // It reads ANTHROPIC_API_KEY; named here so check-cost-class-coherence still sees it.
-  // cost-class-coherence-exempt: ANTHROPIC_API_KEY (free-text name only; a registration number skips it)
-  return extractSharedCompanyName(text, "Estonian");
+/**
+ * Legal forms at the start or the end of an Estonian company name: Commercial
+ * Code § 9, https://www.riigiteataja.ee/public-api/api/v1/en/akt/527022024004/blob-html, and SE:
+ * Regulation (EC) 2157/2001, article 11. Also as people write them without dots on the letters.
+ */
+const FORMS: readonly LegalForm[] = [
+  { form: "OÜ", written: ["oü", "osaühing", "ou", "osauhing"] },
+  { form: "AS", written: ["as", "aktsiaselts"] },
+  { form: "TÜ", written: ["tü", "täisühing", "taisuhing"] },
+  { form: "UÜ", written: ["uü", "usaldusühing", "usaldusuhing"] },
+  { form: "ühistu", written: ["ühistu", "tulundusühistu", "uhistu", "tulundusuhistu"] },
+  { form: "SE", written: ["se"] },
+];
+const ESTONIAN_NAMES = nameRules(FORMS, /^(?:o[üu]|osa[üu]hing|as|aktsiaselts|t[üu]|t[äa]is[üu]hing|u[üu]|usaldus[üu]hing|(?:tulundus)?[üu]histu|se)\s/i);
+const CODE_LABELS = { names: ["registrikood", ORG_NR], words: ["registrikood", "reg", "kood", "ee"] };
+const ESTONIA = { adjective: "Estonian", own: ["EE", "EST", "ESTONIA", "EESTI"], idField: "registry_code" };
+
+/** The company a call asks for: by its registry code, or by its exact name. */
+async function companyAsked(input: CapabilityInput): Promise<{ code: string } | { name: string }> {
+  refuseOtherCountry(input, ESTONIA);
+  const sent = input.registry_code;
+  if (isSent(sent)) {
+    const text = typeof sent === "string" || typeof sent === "number" ? String(sent).trim() : "";
+    const code = findRegCode(text);
+    if (code !== null && isMeantAsNumber(text, code, CODE_LABELS, ESTONIAN_NAMES)) return { code };
+    // Also when a name was sent beside it.
+    throw inputRefusal(
+      `'registry_code' must be an Estonian registry code (8 digits), and it was sent as ${shownValue(sent)}. ` +
+        "Send the code, or leave 'registry_code' out and send 'company_name'.",
+      "registry_code",
+      "Send 'registry_code' as the 8-digit registry code, or leave it out and send 'company_name' as the registered company name.",
+    );
+  }
+  const name = firstString(input, "company_name", "name");
+  if (name) {
+    const code = holdsWords(name, ESTONIAN_NAMES) ? null : findRegCode(name);
+    return code ? { code } : { name: plainCompanyName(name) };
+  }
+  const text = firstString(input, "query", "task").trim();
+  if (!text) {
+    throw new Error(
+      "'registry_code' or 'company_name' is required. Provide an Estonian registry code (8 digits) " +
+        "or company name. Aliases accepted: name, query, task.",
+    );
+  }
+  const code = findRegCode(text);
+  if (code !== null && isMeantAsNumber(text, code, CODE_LABELS, ESTONIAN_NAMES, true)) return { code };
+  // The model that picks the name reads ANTHROPIC_API_KEY; named here so check-cost-class-coherence still sees it.
+  // cost-class-coherence-exempt: ANTHROPIC_API_KEY (free text only; a registry code or a name field skips it)
+  return { name: await companyNameInText(text, "Estonian", ESTONIAN_NAMES) };
 }
 
 /**
@@ -185,56 +238,66 @@ async function fetchApi(path: string): Promise<unknown> {
   throw new Error(`Äriregister API returned HTTP ${resp.status}.`);
 }
 
-/**
- * @param query      registry code or company name
- * @param isRegCode  true when `query` is an 8-digit registry code. A code is an
- *                   exact identifier, so the single result is authoritative. A
- *                   NAME is not: the autocomplete endpoint is fuzzy and ordered
- *                   by its own relevance, which is not ours — searching
- *                   "Tallink" returns "Tallink - City Spordiklubi" (a sports
- *                   club, reg 80405811) ahead of "Aktsiaselts Tallink Grupp"
- *                   (10238429). Taking results[0] on a name therefore hands the
- *                   caller a different legal entity with no signal that it did.
- */
-async function searchCompany(query: string, isRegCode: boolean): Promise<Record<string, unknown>> {
-  const data = (await fetchApi(`/autocomplete?q=${encodeURIComponent(query)}`)) as any;
-  const results = data?.data;
-  if (!results || results.length === 0) {
-    throw new Error(
-      isRegCode
-        ? `No Estonian company found for registry code "${query}". The code is well-formed but is ` +
-          `not in the Business Register — it may belong to a deregistered entity, or be a typo. ` +
-          `Search by company_name instead if you are unsure of the code.`
-        : `No Estonian company found matching "${query}".`,
-    );
-  }
+const UPSTREAM = "Estonian Business Register search";
+type Entry = Record<string, unknown>;
 
-  let c = results[0];
-  if (!isRegCode) {
-    // Score every candidate and accept only a real match, mirroring the
-    // discipline in finnish/norwegian-company-data and us-company-data.
-    let best: any = null;
-    for (const cand of results) {
-      const nm = cand?.name;
-      if (typeof nm !== "string" || !nm) continue;
-      const { match_confidence } = classifyNameMatch(query, nm);
-      if (match_confidence === "exact") { best = cand; break; }
-      if (match_confidence === "high" && !best) best = cand;
-    }
-    if (!best) {
-      const closest = results
-        .slice(0, 3)
-        .map((r: any) => r?.name)
-        .filter(Boolean)
-        .join(", ");
-      throw new Error(
-        `No confident Estonian registry match for "${query}". The Business Register's search is ` +
-          `fuzzy and returned only unrelated entities${closest ? ` (closest: ${closest})` : ""}. ` +
-          `Provide the 8-digit registry code for an exact lookup.`,
-      );
-    }
-    c = best;
+/** The register's search gives ten entries at most, and does not say how many there are. */
+const MAX_ENTRIES = 10;
+
+/** The entries of one search: companies whose name holds the text as it is written, or whose code it is. */
+async function searchRegister(text: string): Promise<Entry[]> {
+  const answer = await fetchApi(`/autocomplete?q=${encodeURIComponent(text)}`);
+  const entries = isRecord(answer) ? answer.data : null;
+  if (!Array.isArray(entries) || !entries.every((e) => isRecord(e) && e.name && e.reg_code)) {
+    throw unreadable(UPSTREAM, "the answer has no list of companies with a name and a code.");
   }
+  return entries as Entry[];
+}
+
+const codeOf = (entry: Entry) => String(entry.reg_code);
+
+async function companyWithCode(code: string): Promise<Entry> {
+  const entry = (await searchRegister(code)).find((e) => codeOf(e) === code);
+  if (entry) return entry;
+  throw inputRefusal(
+    `No Estonian company found for registry code "${code}". The code is well-formed but is ` +
+      "not in the Business Register — it may belong to a deregistered entity, or be a typo. " +
+      "Search by company_name instead if you are unsure of the code.",
+    "registry_code", "Send 'registry_code' as the 8-digit code of a company in the Estonian Business Register.",
+  );
+}
+
+/** 4 is a sole trader (FIE, füüsilisest isikust ettevõtja): its name holds a person's name. */
+const isSoleTrader = (entry: Entry) =>
+  String(entry.legal_form) === "4" || /(?<!\p{L})(?:FIE|füüsilisest isikust ettevõtja)(?!\p{L})/iu.test(String(entry.name));
+
+/**
+ * The one company in the register with this name. Refuses, uncharged, when none
+ * or more than one has it. A search with ten entries can have more. It is then
+ * asked again with the legal form, when one was sent, in each way it is written.
+ */
+async function companyNamed(name: string): Promise<Entry> {
+  const query = nameWithoutForm(name, ESTONIAN_NAMES);
+  let entries = await searchRegister(query);
+  let all = entries.length < MAX_ENTRIES;
+  const { form } = readCompanyName(name, ESTONIAN_NAMES);
+  const written = FORMS.find((f) => f.form === form)?.written.slice(0, 2);
+  if (!all && written) {
+    const lists = await Promise.all(written.flatMap((w) => [`${query} ${w}`, `${w} ${query}`]).map(searchRegister));
+    all = lists.every((list) => list.length < MAX_ENTRIES);
+    entries = [...lists.flat(), ...entries];
+  }
+  const companies: FoundCompany[] = entries.map((e) => ({ id: codeOf(e), name: String(e.name), organisation: !isSoleTrader(e) }));
+  const company = theCompanyNamed(
+    name,
+    { companies, incomplete: all ? null : "the register's search shows ten names at most and does not say how many there are" },
+    ESTONIAN_NAMES,
+    { country: "Estonian", register: "the Business Register", idField: "registry_code", sendId: "Send 'registry_code' with the 8-digit code of the intended company." },
+  );
+  return entries.find((e) => codeOf(e) === company.id)!;
+}
+
+function shapeEntry(c: Entry): Record<string, unknown> {
   // EE registry returns two code systems for legal_form depending on entity vintage:
   // legacy `liik` (1, 2, 3) and modern codes (4-10). Map both to canonical
   // human-readable labels so the wire shape is consistent across entities.
@@ -262,10 +325,10 @@ async function searchCompany(query: string, isRegCode: boolean): Promise<Record<
   return {
     company_name: c.name || "",
     registry_code: String(c.reg_code || ""),
-    business_type: legalForms[c.legal_form] || c.legal_form || null,
+    business_type: legalForms[String(c.legal_form)] || c.legal_form || null,
     address: c.legal_address || null,
     zip_code: c.zip_code || null,
-    status: statusMap[c.status] || c.status || "unknown",
+    status: statusMap[String(c.status)] || c.status || "unknown",
     historical_names: c.historical_names || [],
     registry_url: c.url || null,
     jurisdiction: "EE",
@@ -273,24 +336,13 @@ async function searchCompany(query: string, isRegCode: boolean): Promise<Record<
 }
 
 registerCapability("estonian-company-data", async (input: CapabilityInput) => {
-  // firstString skips blank strings, so an empty identifier field alongside a
-  // real company_name resolves via the name instead of erroring on input the
-  // route's anyOf already accepted. Alias surface matches the Nordic siblings.
-  const raw = firstString(
-    input,
-    "registry_code", "company_name", "name", "query", "task",
-  );
-  if (!raw) {
-    throw new Error(
-      "'registry_code' or 'company_name' is required. Provide an Estonian registry code (8 digits) " +
-        "or company name. Aliases accepted: name, query, task.",
-    );
-  }
-
-  const trimmed = raw.trim();
-  const regCode = findRegCode(trimmed);
-  const query = regCode || (await extractCompanyName(trimmed));
-  const output = await searchCompany(query, !!regCode);
+  const asked = await companyAsked(input);
+  const entry = "code" in asked ? await companyWithCode(asked.code) : await companyNamed(asked.name);
+  const output: Record<string, unknown> = {
+    ...shapeEntry(entry),
+    // Only a company with exactly the name asked for is answered for.
+    ...("name" in asked ? { match_confidence: "exact", matched_registry_name: entry.name } : {}),
+  };
 
   const regCodeForRef = (output.registry_code as string) || "";
   const primarySourceUrl = regCodeForRef

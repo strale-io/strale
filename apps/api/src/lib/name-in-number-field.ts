@@ -31,6 +31,16 @@ export function looksLikeNumber(value: string, hasLegalForm: boolean): boolean {
   return letters < 3 || letters < digits;
 }
 
+/** Null and blank text are how clients send a field they have nothing for. */
+export const isSent = (value: unknown): boolean => value !== undefined && value !== null && !(typeof value === "string" && !value.trim());
+
+/** What a number field held, for a refusal. */
+export function shownValue(value: unknown): string {
+  if (typeof value !== "string" && typeof value !== "number") return "a value that is neither text nor a number";
+  const text = String(value).trim();
+  return `"${text.length > 80 ? `${text.slice(0, 80)}…` : text}"`;
+}
+
 /** Words that say the digits after them are another number than a company's. */
 const OTHER_USE_RE = new RegExp(
   "(?<![\\p{L}\\d])(?:acc|acct|accounts?|a ?/ ?c|utr|vat|paye|tax|customer|client|order|p\\.?o\\.?|invoice|inv|ref|reference|job|policy|sort ?code|phone|telephone|tel|mobile|fax)" +

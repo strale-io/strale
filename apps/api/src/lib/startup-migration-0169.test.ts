@@ -11,6 +11,7 @@ import {
   runMigration0169_publishComplianceTexts,
 } from "../startup-migrations/blocks/0169-publish-compliance-texts.js";
 import { LIMITATION_0203, SLUG_0203 } from "../startup-migrations/blocks/0203-uk-owners-lookup-texts.js";
+import { LIMITATION_0204, OUTPUT_FIELDS_0204, RELIABILITY_0204, SLUG_0204 } from "../startup-migrations/blocks/0204-no-bankruptcy-check-names.js";
 import type { MigrationExecutor } from "../startup-migrations/types.js";
 import { BLOCKS } from "./startup-migrations.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
@@ -85,9 +86,13 @@ describe("block 0169: publish the approved compliance tool texts", () => {
       const { from, to } = LIMITATION_0203;
       const now = p.limitations.map((l) =>
         p.slug === SLUG_0203 && l.title === from.title && l.limitationText === from.text ? { ...l, title: to.title, limitationText: to.text } : l);
-      expect(now).toEqual(payload.limitations);
-      if (p.outputSchema) expect(p.outputSchema).toEqual(payload.patch.outputSchema);
-      if (p.outputFieldReliability) expect(p.outputFieldReliability).toEqual(payload.patch.outputFieldReliability);
+      // Block 0204 has since added one text and two output fields to another.
+      const added = p.slug === SLUG_0204;
+      const { text: limitationText, ...rest } = LIMITATION_0204;
+      expect(added ? [...now, { ...rest, limitationText }] : now).toEqual(payload.limitations);
+      const schema = p.outputSchema as { properties: object } | undefined;
+      if (schema) expect(added ? { ...schema, properties: { ...schema.properties, ...OUTPUT_FIELDS_0204 } } : schema).toEqual(payload.patch.outputSchema);
+      if (p.outputFieldReliability) expect({ ...p.outputFieldReliability, ...(added && RELIABILITY_0204) }).toEqual(payload.patch.outputFieldReliability);
     });
   }
 

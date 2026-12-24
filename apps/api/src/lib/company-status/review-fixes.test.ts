@@ -49,7 +49,7 @@ const REAL_NOT_FOUND: Array<[string, string]> = [
   ["SG", "No Singapore entity found for UEN 197200078R."],
 ];
 const REAL_INVALID: Array<[string, string]> = [
-  ["NO", 'Invalid org_number: "123". Norwegian org numbers must be exactly 9 digits.'],
+  ["NO", `'org_number' must be a Norwegian organisation number (9 digits), and it was sent as "123". Send the number, or leave 'org_number' out and send 'company_name'.`],
   ["PL", "Polish company name search is unavailable: the only compliant data path is the KRS API by registration number. Provide a 10-digit KRS number (e.g. '0000028860' for ORLEN S.A.). Look up KRS numbers at https://wyszukiwarka-krs.ms.gov.pl/."],
   ["CZ", "'00177042' is not a valid IČO (checksum failed). Czech IČO is 8 digits with mod-11 check."],
   ["HR", "Sudreg rejected OIB '81793146560': invalid identifier"],

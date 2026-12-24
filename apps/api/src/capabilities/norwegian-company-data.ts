@@ -1,23 +1,46 @@
-import { extractCompanyName as extractSharedCompanyName } from "./lib/browserless-extract.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatNO } from "../lib/vat-derivation.js";
 import {
   brregProvenance,
   fetchBrregEntity,
   fetchBrregRoles,
-  findOrgNumberInText,
-  isOrgNumber,
-  searchBrregByName,
+  findBrregByName,
+  foundByName,
+  NORWAY,
+  NORWEGIAN_NAMES,
+  orgNumberAsName,
+  orgNumberIn,
+  orgNumberSent,
   type BrregRollerResponse,
 } from "../lib/brreg-fetch.js";
+import { refuseOtherCountry } from "../lib/country-sent.js";
+import { isSent } from "../lib/name-in-number-field.js";
+import { companyNameInText, plainCompanyName } from "./lib/company-name-input.js";
 import { firstString } from "./lib/input-aliases.js";
 
-async function extractCompanyName(naturalLanguage: string): Promise<string> {
-  // Shared helper: asks for NONE when no single company is named and refuses
-  // (unbilled, not counted by the breaker) when the model answers in prose.
-  // It reads ANTHROPIC_API_KEY; named here so check-cost-class-coherence still sees it.
-  // cost-class-coherence-exempt: ANTHROPIC_API_KEY (free-text name only; a registration number skips it)
-  return extractSharedCompanyName(naturalLanguage, "Norwegian");
+/** The company a call asks for: by its number, or by its exact name. */
+async function companyAsked(input: CapabilityInput): Promise<{ orgNumber: string } | { name: string }> {
+  refuseOtherCountry(input, NORWAY);
+  // A number field that holds no number is refused, also when a name was sent beside it.
+  for (const field of ["org_number", "company_number"]) {
+    if (isSent(input[field])) return { orgNumber: orgNumberSent(input[field], field) };
+  }
+  const name = firstString(input, "company_name", "name");
+  if (name) {
+    const orgNumber = orgNumberAsName(name);
+    return orgNumber ? { orgNumber } : { name: plainCompanyName(name) };
+  }
+  const text = firstString(input, "query", "task").trim();
+  if (!text) {
+    throw new Error(
+      "A Norwegian company identifier or name is required. Provide 'org_number' (9 digits) " +
+        "or 'company_name'. Aliases accepted: company_number, name, query, task.",
+    );
+  }
+  const orgNumber = orgNumberIn(text);
+  // The model that picks the name reads ANTHROPIC_API_KEY; named here so check-cost-class-coherence still sees it.
+  // cost-class-coherence-exempt: ANTHROPIC_API_KEY (free text only; a registration number or a name field skips it)
+  return orgNumber ? { orgNumber } : { name: await companyNameInText(text, "Norwegian", NORWEGIAN_NAMES) };
 }
 
 interface LegalRepresentative {
@@ -110,33 +133,14 @@ function shapeBrregOutput(data: Record<string, unknown>): Record<string, unknown
 }
 
 registerCapability("norwegian-company-data", async (input: CapabilityInput) => {
-  // Same latent defect as danish/finnish — no production failures observed yet
-  // only because callers happened to send org numbers. Fixed alongside them.
-  const rawInput = firstString(
-    input,
-    "org_number", "company_number",
-    "company_name", "name", "query", "task",
-  );
-  if (!rawInput) {
-    throw new Error(
-      "A Norwegian company identifier or name is required. Provide 'org_number' (9 digits) " +
-        "or 'company_name'. Aliases accepted: company_number, name, query, task.",
-    );
-  }
-
-  const trimmed = rawInput.trim();
-  let orgNumber = isOrgNumber(trimmed) ?? findOrgNumberInText(trimmed);
-
-  if (!orgNumber) {
-    const companyName = await extractCompanyName(trimmed);
-    orgNumber = await searchBrregByName(companyName);
-  }
+  const asked = await companyAsked(input);
+  const { orgNumber, registryName } = "name" in asked ? await findBrregByName(asked.name) : { ...asked, registryName: null };
 
   const [data, roles] = await Promise.all([
     fetchBrregEntity(orgNumber),
     fetchBrregRoles(orgNumber),
   ]);
-  const output = shapeBrregOutput(data);
+  const output = { ...shapeBrregOutput(data), ...foundByName(registryName) };
   const representatives = shapeRepresentatives(roles);
 
   // Evidence Tier framework labels + Tier 1 canonical aliases (DEC-20260518-A).

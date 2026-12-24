@@ -1,11 +1,17 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import {
-  BRREG_ORG_NUMBER_RE,
   brregProvenance,
   fetchBrregEntity,
-  normalizeOrgNumber,
-  searchBrregByName,
+  findBrregByName,
+  foundByName,
+  NORWAY,
+  orgNumberAsName,
+  orgNumberSent,
 } from "../lib/brreg-fetch.js";
+import { refuseOtherCountry } from "../lib/country-sent.js";
+import { isSent } from "../lib/name-in-number-field.js";
+import { plainCompanyName } from "./lib/company-name-input.js";
+import { firstString } from "./lib/input-aliases.js";
 
 /**
  * Norwegian bankruptcy / dissolution status check via Brønnøysundregistrene
@@ -29,22 +35,17 @@ import {
  */
 
 registerCapability("no-bankruptcy-check", async (input: CapabilityInput) => {
-  const orgInput = ((input.org_number as string) ?? "").trim();
-  const companyName = ((input.company_name as string) ?? "").trim();
-
-  if (!orgInput && !companyName) {
+  refuseOtherCountry(input, NORWAY);
+  const name = firstString(input, "company_name");
+  if (!isSent(input.org_number) && !name) {
     throw new Error("'org_number' or 'company_name' is required. Provide a 9-digit Norwegian org number or a company name.");
   }
 
-  let orgNumber: string;
-  if (orgInput) {
-    orgNumber = normalizeOrgNumber(orgInput);
-    if (!BRREG_ORG_NUMBER_RE.test(orgNumber)) {
-      throw new Error(`Invalid org_number: "${orgInput}". Norwegian org numbers must be exactly 9 digits.`);
-    }
-  } else {
-    orgNumber = await searchBrregByName(companyName);
-  }
+  // A number field that holds no number is refused, also when a name was sent beside it.
+  const sent = isSent(input.org_number) ? orgNumberSent(input.org_number, "org_number") : orgNumberAsName(name);
+  const { orgNumber, registryName } = sent
+    ? { orgNumber: sent, registryName: null }
+    : await findBrregByName(plainCompanyName(name));
 
   const data = await fetchBrregEntity(orgNumber);
 
@@ -58,6 +59,7 @@ registerCapability("no-bankruptcy-check", async (input: CapabilityInput) => {
     output: {
       org_number: orgNumber,
       company_name: data.navn ?? null,
+      ...foundByName(registryName),
       is_deleted: isDeleted,
       deletion_date: data.slettedato ?? null,
       has_bankruptcy_filing: hasBankruptcy,

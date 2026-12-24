@@ -15,10 +15,12 @@ import { describe, it, expect, beforeEach } from "vitest";
 import {
   loadSecTickerMap,
   resolveByTicker,
-  resolveByTitle,
+  listedCompanies,
+  SEC_NAMES,
   stripSecTitleAnnotation,
   _resetSecTickerMapCacheForTests,
 } from "./sec-ticker-map.js";
+import { companiesNamed } from "./exact-company-name.js";
 
 const FIXTURE = {
   "0": { cik_str: 320193, ticker: "AAPL", title: "Apple Inc." },
@@ -34,6 +36,9 @@ function fakeFetch(status = 200, body: unknown = FIXTURE): typeof fetch {
   return (async () =>
     new Response(status === 200 ? JSON.stringify(body) : "", { status })) as unknown as typeof fetch;
 }
+
+/** The CIKs of the listed companies with exactly this name. */
+const named = async (name: string, body?: unknown) => companiesNamed(name, (await listedCompanies(name, fakeFetch(200, body)))!, SEC_NAMES).map((c) => c.id);
 
 beforeEach(() => {
   _resetSecTickerMapCacheForTests();
@@ -136,31 +141,25 @@ describe("resolveByTicker", () => {
   });
 });
 
-describe("resolveByTitle", () => {
-  it('resolves "Apple" to Apple Inc.\'s CIK via normalized-title match', async () => {
-    const hit = await resolveByTitle("Apple", fakeFetch());
-    expect(hit).not.toBeNull();
-    expect(hit!.cik).toBe("0000320193");
-    expect(hit!.title).toBe("Apple Inc.");
+describe("listedCompanies", () => {
+  it.each(["Apple", "Apple Inc.", "apple incorporated"])("holds the one company called %s", async (name) => {
+    expect(await named(name)).toEqual(["0000320193"]);
   });
 
-  it('resolves "Apple Inc." exactly', async () => {
-    const hit = await resolveByTitle("Apple Inc.", fakeFetch());
-    expect(hit!.cik).toBe("0000320193");
+  it("holds every company with the name, and leaves the choice to the caller", async () => {
+    expect(await named("Acme")).toEqual(["0001111111", "0002222222"]);
   });
 
-  it("returns null (never guesses) when two candidates normalize to the same title", async () => {
-    const hit = await resolveByTitle("Acme", fakeFetch());
-    expect(hit).toBeNull();
+  it("holds no company for a name with no match", async () => {
+    expect(await listedCompanies("Definitely Not A Real Company Xyz", fakeFetch())).toEqual([]);
   });
 
-  it("returns null for a name with no match", async () => {
-    const hit = await resolveByTitle("Definitely Not A Real Company Xyz", fakeFetch());
-    expect(hit).toBeNull();
+  it("gives companies that share a word, for a refusal to name", async () => {
+    expect((await listedCompanies("Apple Holdings", fakeFetch()))!.map((c) => c.name)).toEqual(["Apple Inc."]);
   });
 
-  it("falls through cleanly (returns null, does not throw) when the map fetch fails", async () => {
-    await expect(resolveByTitle("Apple", fakeFetch(500))).resolves.toBeNull();
+  it("returns null, and does not throw, when the map fetch fails", async () => {
+    await expect(listedCompanies("Apple", fakeFetch(500))).resolves.toBeNull();
   });
 });
 
@@ -168,9 +167,9 @@ describe("resolveByTitle", () => {
  * Production, 2026-11-16/17: one wallet bought 332 US company lookups and was
  * refused on ORACLE CORP, BANK OF AMERICA CORP, TUCOWS INC and Fatpipe Inc.
  * All four are in SEC's own ticker file. Two shapes in that file hid them
- * from the exact title path; the rows below are copied from the live file.
+ * from the exact name path; the rows below are copied from the live file.
  */
-describe("resolveByTitle, shapes of the live SEC file", () => {
+describe("listedCompanies, shapes of the live SEC file", () => {
   const LIVE = {
     // One registrant, two listed securities: one row per ticker, same CIK.
     "0": { cik_str: 1341439, ticker: "ORCL", title: "ORACLE CORP" },
@@ -196,11 +195,9 @@ describe("resolveByTitle, shapes of the live SEC file", () => {
   };
 
   it("treats two rows with one CIK as one company (Oracle, ORCL and ORCL-PD)", async () => {
-    const hit = await resolveByTitle("ORACLE CORP", fakeFetch(200, LIVE));
-    expect(hit).not.toBeNull();
-    expect(hit!.cik).toBe("0001341439");
-    expect(hit!.ticker).toBe("ORCL"); // the primary listing, not the preferred
-    expect((await resolveByTitle("Oracle", fakeFetch(200, LIVE)))!.cik).toBe("0001341439");
+    // The primary listing, not the preferred.
+    expect(await listedCompanies("ORACLE CORP", fakeFetch(200, LIVE))).toEqual([{ id: "0001341439", name: "ORACLE CORP", ticker: "ORCL", organisation: true }]);
+    expect(await named("Oracle", LIVE)).toEqual(["0001341439"]);
   });
 
   it.each([
@@ -212,37 +209,31 @@ describe("resolveByTitle, shapes of the live SEC file", () => {
     ["Costco Wholesale", "0000909832"],
     ["Toyota Motor Corp", "0001094517"],
   ])("matches %s although SEC's title carries a registrant annotation", async (name, cik) => {
-    const hit = await resolveByTitle(name, fakeFetch(200, LIVE));
-    expect(hit?.cik).toBe(cik);
+    expect(await named(name, LIVE)).toEqual([cik]);
   });
 
-  it("returns SEC's own title, annotation intact", async () => {
-    const hit = await resolveByTitle("Tucows", fakeFetch(200, LIVE));
-    expect(hit!.title).toBe("TUCOWS INC /PA/");
+  it("gives the name without SEC's annotation", async () => {
+    expect((await listedCompanies("Tucows", fakeFetch(200, LIVE)))![0].name).toBe("TUCOWS INC");
   });
 
-  it("still refuses two different registrants that share a name once the annotation is removed", async () => {
-    expect(await resolveByTitle("Twin Corp", fakeFetch(200, LIVE))).toBeNull();
+  it("keeps two registrants apart that share a name once the annotation is removed", async () => {
+    expect(await named("Twin Corp", LIVE)).toEqual(["0005550001", "0005550002"]);
   });
 
-  it("never resolves a name to a depositary-receipt facility (/ADR)", async () => {
-    expect(await resolveByTitle("Toyota Tsusho", fakeFetch(200, LIVE))).toBeNull();
-    expect(await resolveByTitle("Toyota Tsusho Corp", fakeFetch(200, LIVE))).toBeNull();
-    expect(await resolveByTitle("Pandora", fakeFetch(200, LIVE))).toBeNull();
-    // Not even when the caller types the tag: the row is not in the index.
-    expect(await resolveByTitle("Toyota Tsusho Corp ADR", fakeFetch(200, LIVE))).toBeNull();
+  it("never gives a depositary-receipt facility (/ADR) for a name", async () => {
+    // Not even when the caller types the tag.
+    for (const name of ["Toyota Tsusho", "Toyota Tsusho Corp", "Pandora", "Toyota Tsusho Corp ADR"]) expect(await named(name, LIVE), name).toEqual([]);
     // The facility is still reachable by its own ticker.
     expect((await resolveByTicker("TYHOY", fakeFetch(200, LIVE)))!.cik).toBe("0005550003");
   });
 
-  it("resolves to the issuer when an /ADR facility shares its name", async () => {
-    const hit = await resolveByTitle("Resolution Minerals", fakeFetch(200, LIVE));
-    expect(hit!.cik).toBe("0002102907");
+  it("gives the issuer when an /ADR facility shares its name", async () => {
+    expect(await named("Resolution Minerals", LIVE)).toEqual(["0002102907"]);
   });
 
   it("leaves slashes that belong to the name", async () => {
-    expect((await resolveByTitle("Genmab", fakeFetch(200, LIVE)))!.cik).toBe("0001434265");
-    expect((await resolveByTitle("Cullen/Frost Bankers", fakeFetch(200, LIVE)))!.cik).toBe("0000039263");
+    expect(await named("Genmab A/S", LIVE)).toEqual(["0001434265"]);
+    expect(await named("Cullen/Frost Bankers", LIVE)).toEqual(["0000039263"]);
   });
 });
 

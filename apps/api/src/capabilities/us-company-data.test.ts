@@ -13,11 +13,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-const { messagesCreate, resolveByTicker, resolveByTitle } = vi.hoisted(() => ({
-  messagesCreate: vi.fn(),
-  resolveByTicker: vi.fn(),
-  resolveByTitle: vi.fn(),
-}));
+const { messagesCreate } = vi.hoisted(() => ({ messagesCreate: vi.fn() }));
 
 vi.mock("@anthropic-ai/sdk", async (importOriginal) => ({
   ...await importOriginal<typeof import("@anthropic-ai/sdk")>(),
@@ -26,17 +22,9 @@ vi.mock("@anthropic-ai/sdk", async (importOriginal) => ({
   },
 }));
 
-vi.mock("../lib/sec-ticker-map.js", async (importOriginal) => ({
-  // The real annotation stripper: it is pure, and the executor's confidence
-  // classification depends on it.
-  stripSecTitleAnnotation: (await importOriginal<typeof import("../lib/sec-ticker-map.js")>())
-    .stripSecTitleAnnotation,
-  resolveByTicker,
-  resolveByTitle,
-}));
-
 import { fetchSec, normalizeCompanyName, classifyNameMatch, looksLikeExtractedName } from "./us-company-data.js";
 import { isCapabilityRefusal, isRefusalMessage } from "../lib/capability-refusal.js";
+import { _resetSecTickerMapCacheForTests } from "../lib/sec-ticker-map.js";
 import { getDirectExecutor } from "./index.js";
 
 function resp(status: number): Response {
@@ -160,473 +148,108 @@ describe("classifyNameMatch", () => {
 });
 
 /**
- * Regression tests for the wrong-company resolution reported 2026-08-11:
- * both `{"company":"Apple"}` and `{"company":"AAPL"}` resolved to "Apple
- * Hospitality REIT, Inc." because `searchEdgar()` (SEC EFTS full-text
- * *filing* search) ranks by filing-text relevance, not entity identity, and
- * the executor blindly took `hits[0]`.
- *
- * Post-fix resolution order: CIK → explicit `ticker` field (any casing —
- * unambiguous caller intent) → exact company title (SEC ticker map,
- * ../lib/sec-ticker-map.ts) → ticker map for generic input ONLY when the
- * raw string is already all-uppercase ticker shape → LLM name extraction +
- * EFTS search (last resort, unchanged, still gated by
- * match_confidence/allow_low_confidence).
- *
- * Title is deliberately checked BEFORE the shape-gated ticker path, and the
- * ticker path does NOT uppercase-coerce generic input: coercion made
- * ordinary names hijackable by unrelated tickers ("Ford" → FORD = Forward
- * Industries, Inc.) with the wrong identity stamped match_confidence
- * "exact" — a bypass of the DEC-20260428-B low-confidence gate.
- *
- * The ticker/title map is mocked here (`resolveByTicker`/`resolveByTitle`
- * from ../lib/sec-ticker-map.js) — its own network behaviour is covered by
- * sec-ticker-map.test.ts. `fetchCompany`'s call to data.sec.gov and
- * `searchEdgar`'s call to efts.sec.gov both go through the global `fetch`,
- * which is stubbed per-test below.
+ * Order of resolution: a CIK, the `ticker` field in any casing, then a name by
+ * the exact rule of ../lib/exact-company-name.ts, first in SEC's ticker list
+ * and then in the full-text search of filings. `company` also takes a ticker in
+ * capitals, after the names ("Ford" is not the ticker FORD), and free text, from
+ * which a model picks the name. More of the rule: register-company-names.test.ts.
  */
-describe("us-company-data — resolution order (the Apple/AAPL bug)", () => {
-  const APPLE_CIK = "0000320193";
-  const APPLE_SUBMISSION = {
-    name: "Apple Inc.",
-    cik: APPLE_CIK,
-    entityType: "operating",
-    sic: "3571",
-    sicDescription: "Electronic Computers",
-    stateOfIncorporation: "CA",
-    addresses: {
-      business: { street1: "ONE APPLE PARK WAY", city: "CUPERTINO", stateOrCountry: "CA", zipCode: "95014" },
-    },
-    ein: "942404110",
-    fiscalYearEnd: "0930",
-    tickers: ["AAPL"],
-    exchanges: ["Nasdaq"],
-  };
-
-  const MSFT_CIK = "0000789019";
-  const MSFT_SUBMISSION = {
-    name: "MICROSOFT CORP",
-    cik: MSFT_CIK,
-    entityType: "operating",
-    sic: "7372",
-    sicDescription: "Services-Prepackaged Software",
-    stateOfIncorporation: "WA",
-    addresses: { business: { street1: "ONE MICROSOFT WAY", city: "REDMOND", stateOrCountry: "WA", zipCode: "98052" } },
-    ein: "911144442",
-    fiscalYearEnd: "0630",
-    tickers: ["MSFT"],
-    exchanges: ["Nasdaq"],
-  };
-
-  /** Stubs global fetch for fetchCompany's data.sec.gov call, keyed by CIK. */
-  function stubCompanyFetch(byCik: Record<string, unknown>) {
-    const fetchSpy = vi.fn(async (url: string) => {
-      const m = /CIK(\d+)\.json/.exec(url);
-      const data = m && byCik[m[1]];
-      if (!data) return new Response("", { status: 404 });
-      return new Response(JSON.stringify(data), { status: 200 });
-    });
-    vi.stubGlobal("fetch", fetchSpy);
-    return fetchSpy;
-  }
-
-  const exec = () => getDirectExecutor("us-company-data")!;
-
-  beforeEach(() => {
-    resolveByTicker.mockReset();
-    resolveByTitle.mockReset();
-    messagesCreate.mockReset();
-    process.env.ANTHROPIC_API_KEY = "test-key";
+const LISTED: Array<[cik: number, ticker: string, title: string]> = [
+  [320193, "AAPL", "Apple Inc."], [789019, "MSFT", "MICROSOFT CORP"], [38264, "FORD", "FORWARD INDUSTRIES, INC."], [37996, "F", "FORD MOTOR CO"],
+  [1341439, "ORCL", "ORACLE CORP"], [70858, "BAC", "BANK OF AMERICA CORP /DE/"], [1418121, "APLE", "Apple Hospitality REIT, Inc."], [909494, "TCX", "TUCOWS INC /PA/"],
+];
+/** SEC with its ticker list, its records, and one filing by each of `filers` in the full-text search. */
+function stubSec(filers: Array<[cik: number, name: string]> = [], tickerStatus = 200) {
+  const known = [...LISTED.map(([cik, ticker, name]) => ({ cik, name, tickers: [ticker] })), ...filers.map(([cik, name]) => ({ cik, name, tickers: [] as string[] }))];
+  const fetchSpy = vi.fn(async (input: string | URL) => {
+    const url = String(input);
+    if (url.includes("company_tickers")) {
+      return new Response(JSON.stringify(Object.fromEntries(LISTED.map(([cik_str, ticker, title], i) => [i, { cik_str, ticker, title }]))), { status: tickerStatus });
+    }
+    if (url.includes("efts.sec.gov")) {
+      const hits = filers.map(([cik, name]) => ({ _source: { ciks: [String(cik).padStart(10, "0")], display_names: [`${name}  (CIK ${String(cik).padStart(10, "0")})`] } }));
+      return new Response(JSON.stringify({ hits: { total: { value: hits.length, relation: "eq" }, hits } }), { status: 200 });
+    }
+    const record = known.find(({ cik }) => cik === Number(/CIK(\d+)\.json/.exec(url)?.[1]));
+    return record ? new Response(JSON.stringify({ ...record, cik: String(record.cik) }), { status: 200 }) : new Response("", { status: 404 });
   });
+  vi.stubGlobal("fetch", fetchSpy);
+  return { searched: () => fetchSpy.mock.calls.some(([url]) => String(url).includes("efts.sec.gov")) };
+}
+const exec = () => getDirectExecutor("us-company-data")!;
+const says = (text: string) => messagesCreate.mockResolvedValueOnce({ content: [{ type: "text", text }] });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.clearAllMocks();
-  });
+beforeEach(() => {
+  _resetSecTickerMapCacheForTests();
+  messagesCreate.mockReset();
+  vi.stubEnv("ANTHROPIC_API_KEY", "test-key");
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
-  it('"AAPL" resolves to Apple\'s CIK via the exact ticker map, WITHOUT calling Anthropic', async () => {
-    resolveByTicker.mockResolvedValueOnce({ cik: APPLE_CIK, title: "Apple Inc.", ticker: "AAPL" });
-    stubCompanyFetch({ [APPLE_CIK]: APPLE_SUBMISSION });
-
-    const result = await exec()({ company: "AAPL" });
-
-    expect(result.output.cik).toBe(APPLE_CIK);
-    expect(result.output.company_name).toBe("Apple Inc.");
-    expect(result.output.match_confidence).toBe("exact");
-    expect(result.output.resolution_method).toBe("ticker");
-    expect(resolveByTicker).toHaveBeenCalledWith("AAPL");
+describe("us-company-data — order of resolution", () => {
+  it.each([
+    [{ company: "AAPL" }, 320193, "ticker"], [{ company: "MSFT" }, 789019, "ticker"], [{ ticker: "aapl" }, 320193, "ticker"],
+    [{ company: "Apple" }, 320193, "title"], [{ company: "Apple Inc." }, 320193, "title"],
+    // SEC's annotation is no part of the name.
+    [{ company: "Tucows Inc" }, 909494, "title"],
+    [{ cik: "320193" }, 320193, "cik"],
+  ])("finds %j without a model or a search", async (input, cik, resolution_method) => {
+    const sec = stubSec();
+    const { output } = await exec()(input);
+    expect(output).toMatchObject({ cik: String(cik), resolution_method, match_confidence: "exact" });
     expect(messagesCreate).not.toHaveBeenCalled();
-    // Title is consulted first for generic input (anti-hijack ordering);
-    // "AAPL" has no title entry, so the mock's default undefined return
-    // correctly falls through to the ticker path.
-    expect(resolveByTitle).toHaveBeenCalledWith("AAPL");
+    expect(sec.searched()).toBe(false);
   });
 
-  it('"Apple" resolves to Apple\'s CIK via the exact title map (ticker miss, title hit), WITHOUT calling Anthropic', async () => {
-    resolveByTicker.mockResolvedValueOnce(null); // "APPLE" is not a ticker
-    resolveByTitle.mockResolvedValueOnce({ cik: APPLE_CIK, title: "Apple Inc.", ticker: "AAPL" });
-    stubCompanyFetch({ [APPLE_CIK]: APPLE_SUBMISSION });
-
-    const result = await exec()({ company: "Apple" });
-
-    expect(result.output.cik).toBe(APPLE_CIK);
-    expect(result.output.match_confidence).toBe("exact");
-    expect(result.output.resolution_method).toBe("title");
-    expect(resolveByTitle).toHaveBeenCalledWith("Apple");
-    expect(messagesCreate).not.toHaveBeenCalled();
-    // Mixed-case input never reaches the generic ticker path (anti-hijack
-    // gate) — and the title hit short-circuits resolution anyway.
-    expect(resolveByTicker).not.toHaveBeenCalled();
+  it('does not take "Ford" for the ticker FORD, nor for Ford Motor', async () => {
+    stubSec();
+    says("Ford Motor Company");
+    const err = await exec()({ company: "Ford" }).catch((e: unknown) => e);
+    expect(isCapabilityRefusal(err)).toBe(true);
   });
 
-  it('REGRESSION (six-lens HIGH-1): "Ford" must NOT resolve via the FORD ticker (Forward Industries hijack)', async () => {
-    // Pre-fix, looksLikeTicker uppercased the input, so "Ford" → "FORD" hit
-    // the ticker map — FORD is Forward Industries, Inc., not Ford Motor Co —
-    // and the wrong identity shipped with match_confidence "exact",
-    // bypassing the DEC-20260428-B gate. Post-fix, mixed-case generic input
-    // skips the ticker map entirely and takes the LLM+EFTS fallback.
-    const FORD_MOTOR_CIK = "0000037996";
-    resolveByTitle.mockResolvedValueOnce(null); // "ford" ≠ normalized "ford motor"
-    resolveByTicker.mockResolvedValueOnce({
-      cik: "0000038264",
-      title: "FORWARD INDUSTRIES, INC.",
-      ticker: "FORD",
-    }); // would be the hijack if consulted — must never be called
-    messagesCreate.mockResolvedValueOnce({ content: [{ type: "text", text: "Ford Motor Company" }] });
-    const fetchSpy = vi.fn(async (url: string) => {
-      if (url.includes("efts.sec.gov")) {
-        return new Response(
-          JSON.stringify({ hits: { hits: [{ _source: { ciks: [FORD_MOTOR_CIK] } }] } }),
-          { status: 200 },
-        );
-      }
-      const m = /CIK(\d+)\.json/.exec(url);
-      if (m?.[1] === FORD_MOTOR_CIK) {
-        return new Response(
-          JSON.stringify({ name: "Ford Motor Co", cik: FORD_MOTOR_CIK, entityType: "operating" }),
-          { status: 200 },
-        );
-      }
-      return new Response("", { status: 404 });
+  it.each([["Look up Oracle Corp for me", "Oracle Corp", 1341439, "Oracle Corp"], ["please check bank of america corp", "Bank of America Corp", 70858, "bank of america corp"]])(
+    "finds the name in %j, as the text writes it", async (company, picked, cik, searched_name) => {
+      const sec = stubSec();
+      says(picked);
+      const { output } = await exec()({ company });
+      expect(output).toMatchObject({ cik: String(cik), resolution_method: "title_in_text", searched_name, match_confidence: "exact" });
+      expect(sec.searched()).toBe(false);
     });
-    vi.stubGlobal("fetch", fetchSpy);
 
-    const result = await exec()({ company: "Ford" });
-
-    expect(resolveByTicker).not.toHaveBeenCalled();
-    expect(result.output.cik).toBe(FORD_MOTOR_CIK);
-    expect(result.output.company_name).toBe("Ford Motor Co");
-    expect(result.output.resolution_method).toBe("search");
+  it.each([
+    // Rephrased by the model, a part of a word, and cut from a longer name.
+    ["tell me about IBM", "International Business Machines"], ["Oracles of Delphi Inc filings", "Oracle"], ["Info on Apple Hospitality REIT", "Apple"],
+  ])("refuses %j when the model gives %j, which the text does not hold", async (company, picked) => {
+    const sec = stubSec([[51143, "INTERNATIONAL BUSINESS MACHINES CORP"]]);
+    says(picked);
+    const err = await exec()({ company }).catch((e: unknown) => e);
+    expect(isCapabilityRefusal(err)).toBe(true);
+    expect(sec.searched()).toBe(false);
   });
 
-  it('explicit {"ticker":"aapl"} resolves via the ticker map regardless of casing (declared intent)', async () => {
-    resolveByTicker.mockResolvedValueOnce({ cik: APPLE_CIK, title: "Apple Inc.", ticker: "AAPL" });
-    stubCompanyFetch({ [APPLE_CIK]: APPLE_SUBMISSION });
-
-    const result = await exec()({ ticker: "aapl" });
-
-    expect(result.output.cik).toBe(APPLE_CIK);
-    expect(result.output.resolution_method).toBe("ticker");
-    expect(result.output.match_confidence).toBe("exact");
-    expect(resolveByTicker).toHaveBeenCalledWith("aapl");
-    // Explicit field intent — no title lookup, no LLM.
-    expect(resolveByTitle).not.toHaveBeenCalled();
-    expect(messagesCreate).not.toHaveBeenCalled();
+  it("searches the filings for a name that is not in the ticker list", async () => {
+    stubSec([[1111, "Acme Corp"]]);
+    says("Acme Corp");
+    expect((await exec()({ company: "find Acme Corp filings" })).output).toMatchObject({ cik: "1111", resolution_method: "search", match_confidence: "exact" });
   });
 
-  it('"Apple Inc." resolves via the exact title map', async () => {
-    resolveByTitle.mockResolvedValueOnce({ cik: APPLE_CIK, title: "Apple Inc.", ticker: "AAPL" });
-    stubCompanyFetch({ [APPLE_CIK]: APPLE_SUBMISSION });
-
-    const result = await exec()({ company: "Apple Inc." });
-
-    expect(result.output.cik).toBe(APPLE_CIK);
-    expect(result.output.match_confidence).toBe("exact");
-    expect(messagesCreate).not.toHaveBeenCalled();
-    // "Apple Inc." contains a space, so it never looked like a ticker.
-    expect(resolveByTicker).not.toHaveBeenCalled();
+  it("refuses Stripe, a private company that others only mention", async () => {
+    stubSec([[1512673, "Block, Inc."]]);
+    says("Stripe");
+    await expect(exec()({ company: "Stripe" })).rejects.toThrow(/^No confident US registry match for "Stripe"/);
   });
 
-  it('"MSFT" resolves to Microsoft\'s CIK via the exact ticker map', async () => {
-    resolveByTicker.mockResolvedValueOnce({ cik: MSFT_CIK, title: "MICROSOFT CORP", ticker: "MSFT" });
-    stubCompanyFetch({ [MSFT_CIK]: MSFT_SUBMISSION });
-
-    const result = await exec()({ company: "MSFT" });
-
-    expect(result.output.cik).toBe(MSFT_CIK);
-    expect(messagesCreate).not.toHaveBeenCalled();
-  });
-
-  it('resolves "Look up Oracle Corp for me" through a verbatim extracted title', async () => {
-    const ORACLE_CIK = "0001341439";
-    resolveByTitle
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce({
-        cik: ORACLE_CIK,
-        title: "ORACLE CORP",
-        ticker: "ORCL",
-      });
-    messagesCreate.mockResolvedValueOnce({
-      content: [{ type: "text", text: "Oracle Corp" }],
-    });
-    const fetchSpy = stubCompanyFetch({
-      [ORACLE_CIK]: {
-        name: "ORACLE CORP",
-        cik: ORACLE_CIK,
-        entityType: "operating",
-      },
-    });
-
-    const result = await exec()({ company: "Look up Oracle Corp for me" });
-
-    expect(result.output.cik).toBe(ORACLE_CIK);
-    expect(result.output.resolution_method).toBe("title_in_text");
-    expect(result.output.match_confidence).toBe("exact");
-    expect(resolveByTitle).toHaveBeenLastCalledWith("Oracle Corp");
-    expect(
-      fetchSpy.mock.calls.some(([url]) => String(url).includes("efts.sec.gov")),
-    ).toBe(false);
-  });
-
-  it("preserves the caller's casing when a case-insensitive verbatim title resolves", async () => {
-    const BOA_CIK = "0000070858";
-    resolveByTitle
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce({
-        cik: BOA_CIK,
-        title: "BANK OF AMERICA CORP",
-        ticker: "BAC",
-      });
-    messagesCreate.mockResolvedValueOnce({
-      content: [{ type: "text", text: "Bank of America Corp" }],
-    });
-    stubCompanyFetch({
-      [BOA_CIK]: {
-        name: "BANK OF AMERICA CORP",
-        cik: BOA_CIK,
-        entityType: "operating",
-      },
-    });
-
-    const result = await exec()({
-      company: "please check bank of america corp",
-    });
-
-    expect(result.output.resolution_method).toBe("title_in_text");
-    expect(result.output.searched_name).toBe("bank of america corp");
-    expect(resolveByTitle).toHaveBeenLastCalledWith("bank of america corp");
-  });
-
-  it("does not title-resolve a model rephrasing that is absent from the caller's text", async () => {
-    const IBM_CIK = "0000051143";
-    resolveByTitle.mockResolvedValueOnce(null);
-    messagesCreate.mockResolvedValueOnce({
-      content: [{ type: "text", text: "International Business Machines" }],
-    });
-    const fetchSpy = vi.fn(async (url: string) => {
-      if (url.includes("efts.sec.gov")) {
-        return new Response(
-          JSON.stringify({
-            hits: { hits: [{ _source: { ciks: [IBM_CIK] } }] },
-          }),
-          { status: 200 },
-        );
-      }
-      return new Response(
-        JSON.stringify({
-          name: "International Business Machines",
-          cik: IBM_CIK,
-        }),
-        { status: 200 },
-      );
-    });
-    vi.stubGlobal("fetch", fetchSpy);
-
-    const result = await exec()({ company: "tell me about IBM" });
-
-    expect(result.output.resolution_method).toBe("search");
-    expect(resolveByTitle).toHaveBeenCalledTimes(1);
-    expect(
-      fetchSpy.mock.calls.some(([url]) => String(url).includes("efts.sec.gov")),
-    ).toBe(true);
-  });
-
-  it('does not match "Oracle" inside "Oracles"', async () => {
-    const CIK = "0000000001";
-    resolveByTitle.mockResolvedValueOnce(null);
-    messagesCreate.mockResolvedValueOnce({
-      content: [{ type: "text", text: "Oracle" }],
-    });
-    const fetchSpy = vi.fn(async (url: string) => {
-      if (url.includes("efts.sec.gov"))
-        return new Response(
-          JSON.stringify({ hits: { hits: [{ _source: { ciks: [CIK] } }] } }),
-          { status: 200 },
-        );
-      return new Response(JSON.stringify({ name: "Oracle", cik: CIK }), {
-        status: 200,
-      });
-    });
-    vi.stubGlobal("fetch", fetchSpy);
-
-    const result = await exec()({ company: "Oracles of Delphi Inc filings" });
-
-    expect(result.output.resolution_method).toBe("search");
-    expect(resolveByTitle).toHaveBeenCalledTimes(1);
-    expect(
-      fetchSpy.mock.calls.some(([url]) => String(url).includes("efts.sec.gov")),
-    ).toBe(true);
-  });
-
-  it("falls through to search when the extracted verbatim title is missing or ambiguous", async () => {
-    const CIK = "0000000002";
-    resolveByTitle.mockResolvedValue(null);
-    messagesCreate.mockResolvedValueOnce({
-      content: [{ type: "text", text: "Acme Corp" }],
-    });
-    const fetchSpy = vi.fn(async (url: string) => {
-      if (url.includes("efts.sec.gov"))
-        return new Response(
-          JSON.stringify({ hits: { hits: [{ _source: { ciks: [CIK] } }] } }),
-          { status: 200 },
-        );
-      return new Response(JSON.stringify({ name: "Acme Corp", cik: CIK }), {
-        status: 200,
-      });
-    });
-    vi.stubGlobal("fetch", fetchSpy);
-
-    const result = await exec()({ company: "find Acme Corp filings" });
-
-    expect(resolveByTitle).toHaveBeenLastCalledWith("Acme Corp");
-    expect(result.output.resolution_method).toBe("search");
-    expect(
-      fetchSpy.mock.calls.some(([url]) => String(url).includes("efts.sec.gov")),
-    ).toBe(true);
-  });
-
-  it("does not title-resolve a fragment the model cut from a longer name (Apple from Apple Hospitality REIT)", async () => {
-    // Review finding on the title_in_text path: "Apple" is verbatim in the
-    // input, but the caller meant Apple Hospitality REIT. If the fragment
-    // reached the title map it would come back as Apple Inc, "exact".
-    const REIT_CIK = "0001418121";
-    resolveByTitle
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce({ cik: "0000320193", title: "Apple Inc.", ticker: "AAPL" });
-    messagesCreate.mockResolvedValueOnce({
-      content: [{ type: "text", text: "Apple" }],
-    });
-    const fetchSpy = vi.fn(async (url: string) => {
-      if (url.includes("efts.sec.gov"))
-        return new Response(
-          JSON.stringify({ hits: { hits: [{ _source: { ciks: [REIT_CIK] } }] } }),
-          { status: 200 },
-        );
-      return new Response(
-        JSON.stringify({ name: "Apple Hospitality REIT, Inc.", cik: REIT_CIK }),
-        { status: 200 },
-      );
-    });
-    vi.stubGlobal("fetch", fetchSpy);
-
-    await expect(exec()({ company: "Info on Apple Hospitality REIT" })).rejects.toThrow(
-      /No confident SEC EDGAR match/,
-    );
-    expect(resolveByTitle).toHaveBeenCalledTimes(1);
-    expect(
-      fetchSpy.mock.calls.some(([url]) => String(url).includes("efts.sec.gov")),
-    ).toBe(true);
-  });
-
-  it('still refuses "Stripe" (private company, no SEC filings of its own) even after the ticker/title map fix', async () => {
-    // Neither the ticker nor the title map has an entry for a private company.
-    resolveByTicker.mockResolvedValueOnce(null);
-    resolveByTitle.mockResolvedValueOnce(null);
-    // Falls through to the LLM+EFTS path: extraction succeeds, but EFTS's
-    // top hit is a different public filer that merely mentions "Stripe".
-    messagesCreate.mockResolvedValueOnce({ content: [{ type: "text", text: "Stripe" }] });
-    const BLOCK_CIK = "0001091883";
-    const fetchSpy = vi.fn(async (url: string) => {
-      if (url.includes("efts.sec.gov")) {
-        return new Response(
-          JSON.stringify({ hits: { hits: [{ _source: { ciks: [BLOCK_CIK] } }] } }),
-          { status: 200 },
-        );
-      }
-      const m = /CIK(\d+)\.json/.exec(url);
-      if (m?.[1] === BLOCK_CIK) {
-        return new Response(
-          JSON.stringify({ name: "Block, Inc.", cik: BLOCK_CIK, entityType: "operating" }),
-          { status: 200 },
-        );
-      }
-      return new Response("", { status: 404 });
-    });
-    vi.stubGlobal("fetch", fetchSpy);
-
-    await expect(exec()({ company: "Stripe" })).rejects.toThrow(
-      /No confident SEC EDGAR match for "Stripe"/,
-    );
-  });
-
-  it('"Tucows Inc" is served, not refused, when the map hit carries SEC\'s annotation (TUCOWS INC /PA/)', async () => {
-    const TUCOWS_CIK = "0000909494";
-    resolveByTitle.mockResolvedValueOnce({ cik: TUCOWS_CIK, title: "TUCOWS INC /PA/", ticker: "TCX" });
-    stubCompanyFetch({ [TUCOWS_CIK]: { name: "TUCOWS INC /PA/", cik: TUCOWS_CIK, entityType: "operating" } });
-
-    const result = await exec()({ company: "Tucows Inc" });
-
-    expect(result.output.cik).toBe(TUCOWS_CIK);
-    expect(result.output.match_confidence).toBe("exact");
-    expect(result.output.resolution_method).toBe("title");
-    expect(messagesCreate).not.toHaveBeenCalled();
-  });
-
-  it("falls through cleanly to the LLM+EFTS path when the ticker/title map is unavailable (does not throw)", async () => {
-    // Simulates a ticker-map load failure: resolveByTicker/resolveByTitle
-    // already swallow the failure internally (sec-ticker-map.test.ts covers
-    // that directly) and return null — this proves the executor treats that
-    // null as "try the next path" rather than surfacing an error.
-    resolveByTicker.mockResolvedValueOnce(null);
-    resolveByTitle.mockResolvedValueOnce(null);
-    messagesCreate.mockResolvedValueOnce({ content: [{ type: "text", text: "Apple" }] });
-
-    const fetchSpy = vi.fn(async (url: string) => {
-      if (url.includes("efts.sec.gov")) {
-        return new Response(
-          JSON.stringify({ hits: { hits: [{ _source: { ciks: [APPLE_CIK] } }] } }),
-          { status: 200 },
-        );
-      }
-      const m = /CIK(\d+)\.json/.exec(url);
-      if (m?.[1] === APPLE_CIK) {
-        return new Response(JSON.stringify(APPLE_SUBMISSION), { status: 200 });
-      }
-      return new Response("", { status: 404 });
-    });
-    vi.stubGlobal("fetch", fetchSpy);
-
-    const result = await exec()({ company: "Apple" });
-    expect(result.output.cik).toBe(APPLE_CIK);
-    expect(messagesCreate).toHaveBeenCalledOnce();
+  it("answers from the filings alone when the ticker list cannot be read", async () => {
+    stubSec([[1111, "Acme Corp"]], 503);
+    expect((await exec()({ company_name: "Acme Corp" })).output).toMatchObject({ cik: "1111", match_confidence: "exact" });
   });
 });
 
 describe("us-company-data — model answers in a sentence instead of a name (2026-11-29)", () => {
-  const exec = () => getDirectExecutor("us-company-data")!;
-
-  beforeEach(() => {
-    resolveByTicker.mockReset();
-    resolveByTitle.mockReset();
-    messagesCreate.mockReset();
-    process.env.ANTHROPIC_API_KEY = "test-key";
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.clearAllMocks();
-  });
-
   // Verbatim shapes of the model replies production searched EDGAR for.
   const PROSE = [
     'I cannot determine a US company name from "INDV" alone. This appears to be an abbreviation.',
@@ -638,19 +261,15 @@ describe("us-company-data — model answers in a sentence instead of a name (202
 
   for (const reply of PROSE) {
     it(`refuses without searching SEC EDGAR when the model replies: ${reply.slice(0, 40)}`, async () => {
-      resolveByTitle.mockResolvedValue(null);
-      resolveByTicker.mockResolvedValue(null);
-      messagesCreate.mockResolvedValueOnce({ content: [{ type: "text", text: reply }] });
-      const fetchSpy = vi.fn(async () => new Response("{}", { status: 200 }));
-      vi.stubGlobal("fetch", fetchSpy);
+      const sec = stubSec();
+      says(reply);
 
       const err = await exec()({ company: "find indv for me" }).catch((e: unknown) => e);
 
-      expect(err).toBeInstanceOf(Error);
       expect(isCapabilityRefusal(err)).toBe(true);
       expect(isRefusalMessage((err as Error).message)).toBe(true);
       expect((err as Error).message).not.toContain("I cannot");
-      expect(fetchSpy.mock.calls.some(([url]) => String(url).includes("efts.sec.gov"))).toBe(false);
+      expect(sec.searched()).toBe(false);
     });
   }
 

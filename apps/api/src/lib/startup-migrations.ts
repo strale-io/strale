@@ -173,6 +173,7 @@ import { runMigration0189_pauseCryptoDataTools } from "../startup-migrations/blo
 import { runMigration0190_freeRegistryScheduledTests } from "../startup-migrations/blocks/0190-free-registry-scheduled-tests.js";
 import { runMigration0193_repricePepCheck } from "../startup-migrations/blocks/0193-reprice-pep-check.js";
 import { runMigration0203_ukOwnersLookupTexts } from "../startup-migrations/blocks/0203-uk-owners-lookup-texts.js";
+import { runMigration0204_noBankruptcyCheckNames } from "../startup-migrations/blocks/0204-no-bankruptcy-check-names.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { StartupFatalError } from "./startup-fatal.js";
@@ -306,6 +307,7 @@ export * from "../startup-migrations/blocks/0189-pause-crypto-data-tools.js";
 export * from "../startup-migrations/blocks/0190-free-registry-scheduled-tests.js";
 export * from "../startup-migrations/blocks/0193-reprice-pep-check.js";
 export * from "../startup-migrations/blocks/0203-uk-owners-lookup-texts.js";
+export * from "../startup-migrations/blocks/0204-no-bankruptcy-check-names.js";
 
 export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResult>> = [
   runMigration0029_actualCostCents,
@@ -441,6 +443,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0190_freeRegistryScheduledTests,
   runMigration0193_repricePepCheck,
   runMigration0203_ukOwnersLookupTexts,
+  runMigration0204_noBankruptcyCheckNames,
 ];
 
 /**

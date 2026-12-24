@@ -148,17 +148,21 @@ export function redactEmails(exchanges: RecordedExchange[]): number {
   return count;
 }
 
-export type Perturbation = "empty" | "hollow" | "skew";
+export type Perturbation = "empty" | "hollow" | "skew" | "hollow-but-key";
+
+const NOTHING_KEPT: ReadonlySet<string> = new Set();
 
 /**
  * Every JSON leaf changed while every key and array element stays: strings
  * empty, booleans flipped, numbers kept in sign but wrong in magnitude
  * (n * 1000 + 7). A sentinel like -1 would trip a bare `gt -1` check that
  * constrains no real value; a wrong magnitude only fails a check that does.
+ * A string or number that is in `kept` stays as it is.
  */
-function hollowJson(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(hollowJson);
-  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, hollowJson(v)]));
+function hollowJson(value: unknown, kept = NOTHING_KEPT): unknown {
+  if (Array.isArray(value)) return value.map((v) => hollowJson(v, kept));
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, hollowJson(v, kept)]));
+  if ((typeof value === "string" || typeof value === "number") && kept.has(String(value))) return value;
   if (typeof value === "string") return "";
   if (typeof value === "number") return value * 1000 + 7;
   if (typeof value === "boolean") return !value;
@@ -197,21 +201,28 @@ const skewNumber = (text: string) => (PLAIN_NUMBER.test(text) ? String(Number(te
  * number, an XML attribute value or text node that is only a number) wrong in
  * magnitude. An executor that merely throws on `empty` and `hollow` still has
  * to show, under `skew`, that its contract reads the values.
+ *
+ * `hollow-but-key` is `hollow` for JSON, except that a value the caller sent
+ * (`key`: the number the record was asked for) stays. An executor that rightly
+ * refuses the record of another number throws on `hollow`, and `skew` changes
+ * nothing it reads when the record holds no numbers. This one still takes away
+ * everything the caller did not already know. Any other body gets plain `hollow`.
  */
-function perturbed(recorded: RecordedResponse, mode: Perturbation): string {
+function perturbed(recorded: RecordedResponse, mode: Perturbation, key: ReadonlySet<string>): string {
   if (recorded.body_encoding !== "utf8") return "";
   const text = recorded.body.trimStart();
   if (text.startsWith("{") || text.startsWith("[")) {
     if (mode === "empty") return text.startsWith("{") ? "{}" : "[]";
     try {
-      return JSON.stringify((mode === "skew" ? skewJson : hollowJson)(JSON.parse(text)));
+      const body: unknown = JSON.parse(text);
+      return JSON.stringify(mode === "skew" ? skewJson(body) : hollowJson(body, mode === "hollow-but-key" ? key : NOTHING_KEPT));
     } catch {
       return "";
     }
   }
   // Attribute values may be single- or double-quoted (the ECB's daily file
   // uses single quotes); both are perturbed.
-  if (mode === "hollow" && text.startsWith("<")) return text.replace(/=(?:"[^"]*"|'[^']*')/g, (m: string) => `=${m[1]}${m[1]}`).replace(/>[^<]+</g, "><");
+  if (mode !== "empty" && mode !== "skew" && text.startsWith("<")) return text.replace(/=(?:"[^"]*"|'[^']*')/g, (m: string) => `=${m[1]}${m[1]}`).replace(/>[^<]+</g, "><");
   if (mode === "skew" && text.startsWith("<")) {
     return text
       .replace(/([\w:.-]+)=(?:"([^"]*)"|'([^']*)')/g, (m: string, name: string, dq?: string, sq?: string) => {
@@ -230,7 +241,7 @@ export function isRedirect(recorded: RecordedResponse): boolean {
 }
 
 /** A Response carrying a recorded answer, as fetch would have returned it for `url`. */
-export function recordedResponse(url: string, recorded: RecordedResponse, perturb?: Perturbation): Response {
+export function recordedResponse(url: string, recorded: RecordedResponse, perturb?: Perturbation, key = NOTHING_KEPT): Response {
   // A redirect hop is transport, not content: perturbing it would drop its
   // Location header, the hop would fail, and the content the contract reads
   // would never be reached. The hop replays as recorded; the
@@ -239,7 +250,7 @@ export function recordedResponse(url: string, recorded: RecordedResponse, pertur
   const body = NULL_BODY_STATUSES.has(recorded.status)
     ? null
     : perturb
-      ? perturbed(recorded, perturb)
+      ? perturbed(recorded, perturb, key)
       : recorded.body_encoding === "base64"
         ? Buffer.from(recorded.body, "base64")
         : recorded.body;
@@ -267,8 +278,13 @@ export interface ReplayFetch {
  * executor whose contract still passes then does not depend on the upstream
  * content, and its test proves nothing about parsing. The response `url` is
  * always the request URL; replay does not model a fetch-followed redirect.
+ * `input` is the recording's own, for the one perturbation that keeps its values.
  */
-export function createReplayFetch(exchanges: RecordedExchange[], opts: { perturb?: Perturbation } = {}): ReplayFetch {
+export function createReplayFetch(
+  exchanges: RecordedExchange[],
+  opts: { perturb?: Perturbation; input?: Record<string, unknown> } = {},
+): ReplayFetch {
+  const key = new Set(Object.values(opts.input ?? {}).filter((v) => typeof v === "string" || typeof v === "number").map(String));
   const used = new Map<RecordedExchange, number>();
   const state: ReplayFetch = {
     served: [],
@@ -283,7 +299,7 @@ export function createReplayFetch(exchanges: RecordedExchange[], opts: { perturb
       }
       used.set(next, (used.get(next) ?? 0) + 1);
       state.served.push(request);
-      return recordedResponse(request.url, next.response, opts.perturb);
+      return recordedResponse(request.url, next.response, opts.perturb, key);
     },
   };
   return state;

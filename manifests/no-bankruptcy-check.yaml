@@ -16,7 +16,9 @@ input_schema:
       description: 9-digit Norwegian organization number (with or without spaces). Canonical input.
     company_name:
       type: string
-      description: Optional fallback input — Norwegian company name to search Brønnøysundregistrene if no org number is known.
+      description: >-
+        Registered company name, for when no org number is known. Only a company with exactly this name is checked;
+        capitals, punctuation and accents do not matter, and the legal form can be left out when one company has the name
 output_schema:
   type: object
   example:
@@ -36,6 +38,12 @@ output_schema:
       type:
         - string
         - "null"
+    match_confidence:
+      type: string
+      description: Only when the company was found by name. Always "exact"
+    matched_registry_name:
+      type: string
+      description: Only when the company was found by name. The name of the company in the register's search
     is_deleted:
       type: boolean
     deletion_date:
@@ -74,8 +82,9 @@ test_fixtures:
         reliability: guaranteed
         value: "923609016"
       - field: company_name
-        operator: not_null
+        operator: contains
         reliability: guaranteed
+        value: EQUINOR
       - field: has_bankruptcy_filing
         operator: equals
         reliability: guaranteed
@@ -112,6 +121,9 @@ output_field_reliability:
   data_source: guaranteed
   company_name: common
   bankruptcy_date: rare
+  # Only in an answer found by name.
+  match_confidence: rare
+  matched_registry_name: rare
 limitations:
   - title: Official registry data access
     text: "Data comes from the official registry's public API under its open-data terms (https://www.brreg.no/en/use-of-data-from-the-bronnoysund-register-centre/datasets-and-api/); results carry the registry as their source."
@@ -141,6 +153,13 @@ limitations:
       Lysingsblad and is not free machine-readable.
     category: coverage
     severity: warning
+  - title: A name must be the registered name
+    text: >-
+      A company name is matched exactly. When no company has the name, or several have it, the call is refused without
+      charge, with up to five candidates and their numbers when the register has names close to it. The same goes for a name that the register has too many entries for to list them all
+    category: coverage
+    severity: info
+    workaround: Send org_number, for example the number of one of the candidates
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

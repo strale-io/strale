@@ -1,0 +1,2243 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "6f3e433d04a7d0b1d372418f851c40b6d274a756"
+  },
+  "at": "2026-12-24T21:09:06.061Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/after.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 16,
+    "numPassedTestSuites": 16,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 181,
+    "numPassedTests": 181,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798146540064,
+    "success": true
+  },
+  "topic": "register-company-names-after",
+  "raw": {
+    "numTotalTestSuites": 16,
+    "numPassedTestSuites": 16,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 181,
+    "numPassedTests": 181,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798146540064,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name answers Fjelltest AS, the one company with the name",
+            "status": "passed",
+            "title": "answers Fjelltest AS, the one company with the name",
+            "duration": 17.518580999999813,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name answers FJELLTEST, the one company with the name",
+            "status": "passed",
+            "title": "answers FJELLTEST, the one company with the name",
+            "duration": 2.156827000000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name answers Fjelltest A/S, the one company with the name",
+            "status": "passed",
+            "title": "answers Fjelltest A/S, the one company with the name",
+            "duration": 1.9977860000001328,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name answers fjelltest aksjeselskap, the one company with the name",
+            "status": "passed",
+            "title": "answers fjelltest aksjeselskap, the one company with the name",
+            "duration": 1.2364540000000943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses Fjelltest ASA, which no company is called",
+            "status": "passed",
+            "title": "refuses Fjelltest ASA, which no company is called",
+            "duration": 2.895811999999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses Fjelltest Group AS, which no company is called",
+            "status": "passed",
+            "title": "refuses Fjelltest Group AS, which no company is called",
+            "duration": 0.854415999999901,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses Fjelltest 3 AS, which no company is called",
+            "status": "passed",
+            "title": "refuses Fjelltest 3 AS, which no company is called",
+            "duration": 0.6268019999999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses Fjell test AS, which no company is called",
+            "status": "passed",
+            "title": "refuses Fjell test AS, which no company is called",
+            "duration": 0.7759270000001379,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses a name that two companies have, and names both",
+            "status": "passed",
+            "title": "refuses a name that two companies have, and names both",
+            "duration": 2.532809000000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name does not name a sole trader",
+            "status": "passed",
+            "title": "does not name a sole trader",
+            "duration": 1.0374229999999898,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name asks for the words in order when there are too many names, and refuses when those are too many too",
+            "status": "passed",
+            "title": "asks for the words in order when there are too many names, and refuses when those are too many too",
+            "duration": 2.688809999999876,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name reads a second page",
+            "status": "passed",
+            "title": "reads a second page",
+            "duration": 1.8183349999999336,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name calls a malformed or failed search the register's failure: {\"body\":{}}",
+            "status": "passed",
+            "title": "calls a malformed or failed search the register's failure: {\"body\":{}}",
+            "duration": 0.706764000000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name calls a malformed or failed search the register's failure: {\"body\":{\"page\":{\"totalElements\":2},\"_embedded\":{\"enheter\":[{\"navn\":\"FJELLTEST AS\"}]}}}",
+            "status": "passed",
+            "title": "calls a malformed or failed search the register's failure: {\"body\":{\"page\":{\"totalElements\":2},\"_embedded\":{\"enheter\":[{\"navn\":\"FJELLTEST AS\"}]}}}",
+            "duration": 0.43179799999984425,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name calls a malformed or failed search the register's failure: {\"body\":\"<html>\"}",
+            "status": "passed",
+            "title": "calls a malformed or failed search the register's failure: {\"body\":\"<html>\"}",
+            "duration": 0.5525359999999182,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name calls a malformed or failed search the register's failure: {\"status\":500,\"body\":{}}",
+            "status": "passed",
+            "title": "calls a malformed or failed search the register's failure: {\"status\":500,\"body\":{}}",
+            "duration": 0.5690339999998741,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses \"unknown\" in org_number before any read, also beside a name",
+            "status": "passed",
+            "title": "refuses \"unknown\" in org_number before any read, also beside a name",
+            "duration": 2.410624999999982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses \"N/A\" in org_number before any read, also beside a name",
+            "status": "passed",
+            "title": "refuses \"N/A\" in org_number before any read, also beside a name",
+            "duration": 0.7617909999999029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses \"2065\" in org_number before any read, also beside a name",
+            "status": "passed",
+            "title": "refuses \"2065\" in org_number before any read, also beside a name",
+            "duration": 0.5654980000001615,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses \"Fjelltest AS\" in org_number before any read, also beside a name",
+            "status": "passed",
+            "title": "refuses \"Fjelltest AS\" in org_number before any read, also beside a name",
+            "duration": 0.33113700000012614,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses 12 in org_number before any read, also beside a name",
+            "status": "passed",
+            "title": "refuses 12 in org_number before any read, also beside a name",
+            "duration": 0.31233400000019174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name reads a number in a name as part of the name, and a labelled one as the number",
+            "status": "passed",
+            "title": "reads a number in a name as part of the name, and a labelled one as the number",
+            "duration": 11.20625199999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name reads the other number field, and ignores accents and case in a name",
+            "status": "passed",
+            "title": "reads the other number field, and ignores accents and case in a name",
+            "duration": 1.6125750000001062,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses a number the register does not have, and fails on the record of another one",
+            "status": "passed",
+            "title": "refuses a number the register does not have, and fails on the record of another one",
+            "duration": 0.7295489999999063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name answers Fjelltest AS, the one company with the name",
+            "status": "passed",
+            "title": "answers Fjelltest AS, the one company with the name",
+            "duration": 0.7987890000001698,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name answers FJELLTEST, the one company with the name",
+            "status": "passed",
+            "title": "answers FJELLTEST, the one company with the name",
+            "duration": 0.48019799999997304,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name answers Fjelltest A/S, the one company with the name",
+            "status": "passed",
+            "title": "answers Fjelltest A/S, the one company with the name",
+            "duration": 0.642853999999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name answers fjelltest aksjeselskap, the one company with the name",
+            "status": "passed",
+            "title": "answers fjelltest aksjeselskap, the one company with the name",
+            "duration": 0.5642619999998715,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses Fjelltest ASA, which no company is called",
+            "status": "passed",
+            "title": "refuses Fjelltest ASA, which no company is called",
+            "duration": 0.5446140000001378,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses Fjelltest Group AS, which no company is called",
+            "status": "passed",
+            "title": "refuses Fjelltest Group AS, which no company is called",
+            "duration": 0.42930999999998676,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses Fjelltest 3 AS, which no company is called",
+            "status": "passed",
+            "title": "refuses Fjelltest 3 AS, which no company is called",
+            "duration": 0.4431440000000748,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses Fjell test AS, which no company is called",
+            "status": "passed",
+            "title": "refuses Fjell test AS, which no company is called",
+            "duration": 0.5276639999999588,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses a name that two companies have, and names both",
+            "status": "passed",
+            "title": "refuses a name that two companies have, and names both",
+            "duration": 0.8385350000000926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name does not name a sole trader",
+            "status": "passed",
+            "title": "does not name a sole trader",
+            "duration": 0.5374649999998837,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name asks for the words in order when there are too many names, and refuses when those are too many too",
+            "status": "passed",
+            "title": "asks for the words in order when there are too many names, and refuses when those are too many too",
+            "duration": 2.2588190000001305,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name reads a second page",
+            "status": "passed",
+            "title": "reads a second page",
+            "duration": 1.5587889999999334,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name calls a malformed or failed search the register's failure: {\"body\":{}}",
+            "status": "passed",
+            "title": "calls a malformed or failed search the register's failure: {\"body\":{}}",
+            "duration": 0.29607199999986733,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name calls a malformed or failed search the register's failure: {\"body\":{\"page\":{\"totalElements\":2},\"_embedded\":{\"enheter\":[{\"navn\":\"FJELLTEST AS\"}]}}}",
+            "status": "passed",
+            "title": "calls a malformed or failed search the register's failure: {\"body\":{\"page\":{\"totalElements\":2},\"_embedded\":{\"enheter\":[{\"navn\":\"FJELLTEST AS\"}]}}}",
+            "duration": 0.2455250000000433,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name calls a malformed or failed search the register's failure: {\"body\":\"<html>\"}",
+            "status": "passed",
+            "title": "calls a malformed or failed search the register's failure: {\"body\":\"<html>\"}",
+            "duration": 0.42393200000014986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name calls a malformed or failed search the register's failure: {\"status\":500,\"body\":{}}",
+            "status": "passed",
+            "title": "calls a malformed or failed search the register's failure: {\"status\":500,\"body\":{}}",
+            "duration": 0.32108100000004924,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses \"unknown\" in org_number before any read, also beside a name",
+            "status": "passed",
+            "title": "refuses \"unknown\" in org_number before any read, also beside a name",
+            "duration": 0.3089279999999235,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses \"N/A\" in org_number before any read, also beside a name",
+            "status": "passed",
+            "title": "refuses \"N/A\" in org_number before any read, also beside a name",
+            "duration": 0.28709100000014587,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses \"2065\" in org_number before any read, also beside a name",
+            "status": "passed",
+            "title": "refuses \"2065\" in org_number before any read, also beside a name",
+            "duration": 0.3051930000001448,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses \"Fjelltest AS\" in org_number before any read, also beside a name",
+            "status": "passed",
+            "title": "refuses \"Fjelltest AS\" in org_number before any read, also beside a name",
+            "duration": 0.3553699999999935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses 12 in org_number before any read, also beside a name",
+            "status": "passed",
+            "title": "refuses 12 in org_number before any read, also beside a name",
+            "duration": 0.4203390000000127,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name reads a number in a name as part of the name, and a labelled one as the number",
+            "status": "passed",
+            "title": "reads a number in a name as part of the name, and a labelled one as the number",
+            "duration": 0.9286619999998038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name reads the other number field, and ignores accents and case in a name",
+            "status": "passed",
+            "title": "reads the other number field, and ignores accents and case in a name",
+            "duration": 0.46421699999996235,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses a number the register does not have, and fails on the record of another one",
+            "status": "passed",
+            "title": "refuses a number the register does not have, and fails on the record of another one",
+            "duration": 0.5027179999999589,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data with a country"
+            ],
+            "fullName": "norwegian-company-data with a country refuses a number and a name sent with {\"country_code\":\"GB\"} before any read",
+            "status": "passed",
+            "title": "refuses a number and a name sent with {\"country_code\":\"GB\"} before any read",
+            "duration": 0.7327390000000378,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data with a country"
+            ],
+            "fullName": "norwegian-company-data with a country refuses a number and a name sent with {\"country\":\"Ireland\"} before any read",
+            "status": "passed",
+            "title": "refuses a number and a name sent with {\"country\":\"Ireland\"} before any read",
+            "duration": 14.784613000000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data with a country"
+            ],
+            "fullName": "norwegian-company-data with a country refuses a number and a name sent with {\"jurisdiction\":\"se\"} before any read",
+            "status": "passed",
+            "title": "refuses a number and a name sent with {\"jurisdiction\":\"se\"} before any read",
+            "duration": 0.33481700000015735,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data with a country"
+            ],
+            "fullName": "norwegian-company-data with a country answers with its own country, and without one",
+            "status": "passed",
+            "title": "answers with its own country, and without one",
+            "duration": 1.3934659999999894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check with a country"
+            ],
+            "fullName": "no-bankruptcy-check with a country refuses a number and a name sent with {\"country_code\":\"GB\"} before any read",
+            "status": "passed",
+            "title": "refuses a number and a name sent with {\"country_code\":\"GB\"} before any read",
+            "duration": 0.34537199999999757,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check with a country"
+            ],
+            "fullName": "no-bankruptcy-check with a country refuses a number and a name sent with {\"country\":\"Ireland\"} before any read",
+            "status": "passed",
+            "title": "refuses a number and a name sent with {\"country\":\"Ireland\"} before any read",
+            "duration": 0.2211170000000493,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check with a country"
+            ],
+            "fullName": "no-bankruptcy-check with a country refuses a number and a name sent with {\"jurisdiction\":\"se\"} before any read",
+            "status": "passed",
+            "title": "refuses a number and a name sent with {\"jurisdiction\":\"se\"} before any read",
+            "duration": 0.18339399999990746,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check with a country"
+            ],
+            "fullName": "no-bankruptcy-check with a country answers with its own country, and without one",
+            "status": "passed",
+            "title": "answers with its own country, and without one",
+            "duration": 1.1009299999998348,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data with a country"
+            ],
+            "fullName": "estonian-company-data with a country refuses a number and a name sent with {\"country_code\":\"GB\"} before any read",
+            "status": "passed",
+            "title": "refuses a number and a name sent with {\"country_code\":\"GB\"} before any read",
+            "duration": 0.6521789999999328,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data with a country"
+            ],
+            "fullName": "estonian-company-data with a country refuses a number and a name sent with {\"country\":\"Ireland\"} before any read",
+            "status": "passed",
+            "title": "refuses a number and a name sent with {\"country\":\"Ireland\"} before any read",
+            "duration": 0.22334799999998722,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data with a country"
+            ],
+            "fullName": "estonian-company-data with a country refuses a number and a name sent with {\"jurisdiction\":\"se\"} before any read",
+            "status": "passed",
+            "title": "refuses a number and a name sent with {\"jurisdiction\":\"se\"} before any read",
+            "duration": 0.17795399999999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data with a country"
+            ],
+            "fullName": "estonian-company-data with a country answers with its own country, and without one",
+            "status": "passed",
+            "title": "answers with its own country, and without one",
+            "duration": 3.873790999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data with a country"
+            ],
+            "fullName": "swiss-company-data with a country refuses a number and a name sent with {\"country_code\":\"GB\"} before any read",
+            "status": "passed",
+            "title": "refuses a number and a name sent with {\"country_code\":\"GB\"} before any read",
+            "duration": 4.329896999999846,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data with a country"
+            ],
+            "fullName": "swiss-company-data with a country refuses a number and a name sent with {\"country\":\"Ireland\"} before any read",
+            "status": "passed",
+            "title": "refuses a number and a name sent with {\"country\":\"Ireland\"} before any read",
+            "duration": 0.6061160000001564,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data with a country"
+            ],
+            "fullName": "swiss-company-data with a country refuses a number and a name sent with {\"jurisdiction\":\"se\"} before any read",
+            "status": "passed",
+            "title": "refuses a number and a name sent with {\"jurisdiction\":\"se\"} before any read",
+            "duration": 0.5423920000000635,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data with a country"
+            ],
+            "fullName": "swiss-company-data with a country answers with its own country, and without one",
+            "status": "passed",
+            "title": "answers with its own country, and without one",
+            "duration": 10.523279000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data with a country"
+            ],
+            "fullName": "us-company-data with a country refuses a number and a name sent with {\"country_code\":\"GB\"} before any read",
+            "status": "passed",
+            "title": "refuses a number and a name sent with {\"country_code\":\"GB\"} before any read",
+            "duration": 0.7770769999999629,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data with a country"
+            ],
+            "fullName": "us-company-data with a country refuses a number and a name sent with {\"country\":\"Ireland\"} before any read",
+            "status": "passed",
+            "title": "refuses a number and a name sent with {\"country\":\"Ireland\"} before any read",
+            "duration": 0.24615399999993315,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data with a country"
+            ],
+            "fullName": "us-company-data with a country refuses a number and a name sent with {\"jurisdiction\":\"se\"} before any read",
+            "status": "passed",
+            "title": "refuses a number and a name sent with {\"jurisdiction\":\"se\"} before any read",
+            "duration": 0.24583899999993264,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data with a country"
+            ],
+            "fullName": "us-company-data with a country answers with its own country, and without one",
+            "status": "passed",
+            "title": "answers with its own country, and without one",
+            "duration": 4.283998999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "danish-company-data refuses another country before any read, and answers for a CVR number with its own",
+            "status": "passed",
+            "title": "danish-company-data refuses another country before any read, and answers for a CVR number with its own",
+            "duration": 6.1700120000000425,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "us-company-data reads a jurisdiction as a state",
+            "status": "passed",
+            "title": "us-company-data reads a jurisdiction as a state",
+            "duration": 1.595741999999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads 999999999 as the number",
+            "status": "passed",
+            "title": "reads 999999999 as the number",
+            "duration": 0.6131640000000971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads 999 999 999 as the number",
+            "status": "passed",
+            "title": "reads 999 999 999 as the number",
+            "duration": 0.4615489999998772,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads NO 999 999 999 MVA as the number",
+            "status": "passed",
+            "title": "reads NO 999 999 999 MVA as the number",
+            "duration": 0.3484650000000329,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads org.nr. 999999999 as the number",
+            "status": "passed",
+            "title": "reads org.nr. 999999999 as the number",
+            "duration": 0.23931099999981598,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads Sample AS 999999999 as the number",
+            "status": "passed",
+            "title": "reads Sample AS 999999999 as the number",
+            "duration": 2.5839800000001105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads Sample AS (999999999), Oslo as the number",
+            "status": "passed",
+            "title": "reads Sample AS (999999999), Oslo as the number",
+            "duration": 0.7496939999998631,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads Sample AS, org nr 999 999 999, Oslo as the number",
+            "status": "passed",
+            "title": "reads Sample AS, org nr 999 999 999, Oslo as the number",
+            "duration": 0.4729090000000724,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads 999999999 - Sample AS as the number",
+            "status": "passed",
+            "title": "reads 999999999 - Sample AS as the number",
+            "duration": 1.3440579999999045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads 999 999 999, Sample Holding AS as the number",
+            "status": "passed",
+            "title": "reads 999 999 999, Sample Holding AS as the number",
+            "duration": 0.6134910000000673,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads (999999999) Sample AS as the number",
+            "status": "passed",
+            "title": "reads (999999999) Sample AS as the number",
+            "duration": 0.6557780000000548,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads VAT no. 999999999, Sample AS as the number",
+            "status": "passed",
+            "title": "reads VAT no. 999999999, Sample AS as the number",
+            "duration": 0.43940999999995256,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads Company number 999999999 Holding AS as the number",
+            "status": "passed",
+            "title": "reads Company number 999999999 Holding AS as the number",
+            "duration": 0.46033299999999144,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words does not read Sample 999999999 Holding AS as the number",
+            "status": "passed",
+            "title": "does not read Sample 999999999 Holding AS as the number",
+            "duration": 0.4955720000000383,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words does not read 999999999 Sample AS as the number",
+            "status": "passed",
+            "title": "does not read 999999999 Sample AS as the number",
+            "duration": 5.030481999999893,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words does not read Sample 999999999 Eiendom as the number",
+            "status": "passed",
+            "title": "does not read Sample 999999999 Eiendom as the number",
+            "duration": 0.5472619999998187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words does not read 999999999 - Sample AS, Oslo as the number",
+            "status": "passed",
+            "title": "does not read 999999999 - Sample AS, Oslo as the number",
+            "duration": 0.3910610000000361,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words does not read 999999999 - Sample AS and Other AS as the number",
+            "status": "passed",
+            "title": "does not read 999999999 - Sample AS and Other AS as the number",
+            "duration": 0.4339869999998882,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words does not read Sample AS account 999999999 as the number",
+            "status": "passed",
+            "title": "does not read Sample AS account 999999999 as the number",
+            "duration": 0.2045379999999568,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words does not read Sample AS order no. 999999999 as the number",
+            "status": "passed",
+            "title": "does not read Sample AS order no. 999999999 as the number",
+            "duration": 0.13971300000002884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words does not read Sample AS, phone 999 999 999 as the number",
+            "status": "passed",
+            "title": "does not read Sample AS, phone 999 999 999 as the number",
+            "duration": 0.1310369999998784,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words does not read Sample 9999999991 AS as the number",
+            "status": "passed",
+            "title": "does not read Sample 9999999991 AS as the number",
+            "duration": 0.2026060000000598,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words danish-company-data reads its number the same way, and no day",
+            "status": "passed",
+            "title": "danish-company-data reads its number the same way, and no day",
+            "duration": 10.254693000000088,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words estonian-company-data reads its number the same way, and no day",
+            "status": "passed",
+            "title": "estonian-company-data reads its number the same way, and no day",
+            "duration": 7.4821609999999055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "free text"
+            ],
+            "fullName": "free text looks up only a name that the text holds",
+            "status": "passed",
+            "title": "looks up only a name that the text holds",
+            "duration": 12.381219999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "free text"
+            ],
+            "fullName": "free text refuses unknown without asking the model",
+            "status": "passed",
+            "title": "refuses unknown without asking the model",
+            "duration": 0.6566100000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "free text"
+            ],
+            "fullName": "free text refuses 2065 without asking the model",
+            "status": "passed",
+            "title": "refuses 2065 without asking the model",
+            "duration": 0.9444049999999606,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "free text"
+            ],
+            "fullName": "free text refuses n/a without asking the model",
+            "status": "passed",
+            "title": "refuses n/a without asking the model",
+            "duration": 0.40860600000019076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name answers Näidis OÜ",
+            "status": "passed",
+            "title": "answers Näidis OÜ",
+            "duration": 1.0953960000001643,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name answers näidis",
+            "status": "passed",
+            "title": "answers näidis",
+            "duration": 0.8052170000000842,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name answers Näidis osaühing",
+            "status": "passed",
+            "title": "answers Näidis osaühing",
+            "duration": 0.5551750000001903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name answers Proovik OÜ",
+            "status": "passed",
+            "title": "answers Proovik OÜ",
+            "duration": 0.5066130000000157,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name answers OÜ Proovik",
+            "status": "passed",
+            "title": "answers OÜ Proovik",
+            "duration": 0.404215000000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name refuses Näidis AS",
+            "status": "passed",
+            "title": "refuses Näidis AS",
+            "duration": 1.4735960000000432,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name refuses Näidis Group OÜ",
+            "status": "passed",
+            "title": "refuses Näidis Group OÜ",
+            "duration": 0.5277459999999792,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name refuses Näidis 2 OÜ",
+            "status": "passed",
+            "title": "refuses Näidis 2 OÜ",
+            "duration": 0.8898769999998422,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name refuses Näid OÜ",
+            "status": "passed",
+            "title": "refuses Näid OÜ",
+            "duration": 0.6262910000000375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name refuses two companies with the name",
+            "status": "passed",
+            "title": "refuses two companies with the name",
+            "duration": 3.2509070000000975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name does not take ten entries for all of them",
+            "status": "passed",
+            "title": "does not take ten entries for all of them",
+            "duration": 5.90414399999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name does not name a sole trader",
+            "status": "passed",
+            "title": "does not name a sole trader",
+            "duration": 1.352865999999949,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name refuses registry_code without a code before any read, and a code that is not there",
+            "status": "passed",
+            "title": "refuses registry_code without a code before any read, and a code that is not there",
+            "duration": 3.0311099999998987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name calls a malformed answer the register's failure: {}",
+            "status": "passed",
+            "title": "calls a malformed answer the register's failure: {}",
+            "duration": 0.6359789999999066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name calls a malformed answer the register's failure: {\"data\":null}",
+            "status": "passed",
+            "title": "calls a malformed answer the register's failure: {\"data\":null}",
+            "duration": 0.43947800000000825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name calls a malformed answer the register's failure: {\"data\":[{\"name\":\"Näidis OÜ\"}]}",
+            "status": "passed",
+            "title": "calls a malformed answer the register's failure: {\"data\":[{\"name\":\"Näidis OÜ\"}]}",
+            "duration": 0.4948349999999664,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name answers Musterli AG",
+            "status": "passed",
+            "title": "answers Musterli AG",
+            "duration": 0.8100839999999607,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name answers musterli",
+            "status": "passed",
+            "title": "answers musterli",
+            "duration": 0.44945099999995364,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name answers Musterli SA",
+            "status": "passed",
+            "title": "answers Musterli SA",
+            "duration": 0.5467209999999341,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name answers Probe GmbH",
+            "status": "passed",
+            "title": "answers Probe GmbH",
+            "duration": 0.46511800000007497,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name answers Probe Sarl",
+            "status": "passed",
+            "title": "answers Probe Sarl",
+            "duration": 0.4584420000001046,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name refuses Musterli GmbH",
+            "status": "passed",
+            "title": "refuses Musterli GmbH",
+            "duration": 1.8488600000000588,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name refuses Musterli Group AG",
+            "status": "passed",
+            "title": "refuses Musterli Group AG",
+            "duration": 0.651988000000074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name refuses Muster AG",
+            "status": "passed",
+            "title": "refuses Muster AG",
+            "duration": 0.5401369999999588,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name refuses Musterli 2 AG",
+            "status": "passed",
+            "title": "refuses Musterli 2 AG",
+            "duration": 0.9267389999999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name refuses Musterli Ltd",
+            "status": "passed",
+            "title": "refuses Musterli Ltd",
+            "duration": 0.40524100000016006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name refuses two companies with the name, and says which one is cancelled",
+            "status": "passed",
+            "title": "refuses two companies with the name, and says which one is cancelled",
+            "duration": 0.6664339999999811,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name does not name a sole trader",
+            "status": "passed",
+            "title": "does not name a sole trader",
+            "duration": 0.9679470000000947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name asks for the legal form when the list is too large, and refuses when none was sent",
+            "status": "passed",
+            "title": "asks for the legal form when the list is too large, and refuses when none was sent",
+            "duration": 5.072114000000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name answers for a UID or an EHRA ID without a match confidence",
+            "status": "passed",
+            "title": "answers for a UID or an EHRA ID without a match confidence",
+            "duration": 0.6903720000000249,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name refuses uid without a number before any read, and a number that is not there",
+            "status": "passed",
+            "title": "refuses uid without a number before any read, and a number that is not there",
+            "duration": 4.63470499999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name calls a malformed or failed answer the register's failure: {\"body\":{\"companies\":[]}}",
+            "status": "passed",
+            "title": "calls a malformed or failed answer the register's failure: {\"body\":{\"companies\":[]}}",
+            "duration": 0.5992619999999533,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name calls a malformed or failed answer the register's failure: {\"body\":[{\"name\":\"Musterli AG\"}]}",
+            "status": "passed",
+            "title": "calls a malformed or failed answer the register's failure: {\"body\":[{\"name\":\"Musterli AG\"}]}",
+            "duration": 0.39869500000008884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name calls a malformed or failed answer the register's failure: {\"status\":500,\"body\":{\"error\":{\"type\":\"INTERNAL_SERVER_ERROR\"}}}",
+            "status": "passed",
+            "title": "calls a malformed or failed answer the register's failure: {\"status\":500,\"body\":{\"error\":{\"type\":\"INTERNAL_SERVER_ERROR\"}}}",
+            "duration": 0.4296229999999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name calls a malformed or failed answer the register's failure: {\"status\":401,\"body\":{}}",
+            "status": "passed",
+            "title": "calls a malformed or failed answer the register's failure: {\"status\":401,\"body\":{}}",
+            "duration": 0.34144500000002154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name keeps the advice on accents when nothing begins like the name",
+            "status": "passed",
+            "title": "keeps the advice on accents when nothing begins like the name",
+            "duration": 0.6224349999999959,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name answers Apple from the ticker list, in both name fields and without a model",
+            "status": "passed",
+            "title": "answers Apple from the ticker list, in both name fields and without a model",
+            "duration": 1.215396999999939,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name answers Apple Inc from the ticker list, in both name fields and without a model",
+            "status": "passed",
+            "title": "answers Apple Inc from the ticker list, in both name fields and without a model",
+            "duration": 2.9903560000000198,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name answers Ford Motor Company from the ticker list, in both name fields and without a model",
+            "status": "passed",
+            "title": "answers Ford Motor Company from the ticker list, in both name fields and without a model",
+            "duration": 0.734045000000151,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name answers Tucows Inc from the ticker list, in both name fields and without a model",
+            "status": "passed",
+            "title": "answers Tucows Inc from the ticker list, in both name fields and without a model",
+            "duration": 0.5652939999999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name answers Deere & Company from the ticker list, in both name fields and without a model",
+            "status": "passed",
+            "title": "answers Deere & Company from the ticker list, in both name fields and without a model",
+            "duration": 0.779117000000042,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name answers Deere from the ticker list, in both name fields and without a model",
+            "status": "passed",
+            "title": "answers Deere from the ticker list, in both name fields and without a model",
+            "duration": 0.6901609999999891,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name answers Sampleco Corporation from the ticker list, in both name fields and without a model",
+            "status": "passed",
+            "title": "answers Sampleco Corporation from the ticker list, in both name fields and without a model",
+            "duration": 0.9961530000000494,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name refuses two registrants with the name, and names both with their tickers",
+            "status": "passed",
+            "title": "refuses two registrants with the name, and names both with their tickers",
+            "duration": 0.8182209999999941,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name refuses Apple Corp when no filer has the name",
+            "status": "passed",
+            "title": "refuses Apple Corp when no filer has the name",
+            "duration": 1.357044999999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name refuses Apple Holdings Inc when no filer has the name",
+            "status": "passed",
+            "title": "refuses Apple Holdings Inc when no filer has the name",
+            "duration": 0.8132470000000467,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name refuses Apple Hospitality when no filer has the name",
+            "status": "passed",
+            "title": "refuses Apple Hospitality when no filer has the name",
+            "duration": 0.6428040000000692,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name refuses Apple 2 Inc when no filer has the name",
+            "status": "passed",
+            "title": "refuses Apple 2 Inc when no filer has the name",
+            "duration": 0.6750120000001516,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name refuses Probe PLC when no filer has the name",
+            "status": "passed",
+            "title": "refuses Probe PLC when no filer has the name",
+            "duration": 0.559016000000156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name answers from the filing search when every filing was read and one filer has the name",
+            "status": "passed",
+            "title": "answers from the filing search when every filing was read and one filer has the name",
+            "duration": 0.8155619999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name refuses, with the one found, when not every filing was read: {\"total\":300}",
+            "status": "passed",
+            "title": "refuses, with the one found, when not every filing was read: {\"total\":300}",
+            "duration": 1.183386000000155,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name refuses, with the one found, when not every filing was read: {\"total\":1,\"relation\":\"gte\"}",
+            "status": "passed",
+            "title": "refuses, with the one found, when not every filing was read: {\"total\":1,\"relation\":\"gte\"}",
+            "duration": 0.8129639999999654,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name asks again with the legal form when too many filings mention the name",
+            "status": "passed",
+            "title": "asks again with the legal form when too many filings mention the name",
+            "duration": 1.1167430000000422,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name lets the register's own record decide over the name in an old filing",
+            "status": "passed",
+            "title": "lets the register's own record decide over the name in an old filing",
+            "duration": 1.1479340000000775,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name does not name a person who is in a filing",
+            "status": "passed",
+            "title": "does not name a person who is in a filing",
+            "duration": 0.6137309999999161,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name answers for a ticker, and does not take one in company_name for a name",
+            "status": "passed",
+            "title": "answers for a ticker, and does not take one in company_name for a name",
+            "duration": 0.9523709999998573,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name takes any CIK, and refuses cik without one before any read",
+            "status": "passed",
+            "title": "takes any CIK, and refuses cik without one before any read",
+            "duration": 11.013520999999855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name fails on the record of another CIK",
+            "status": "passed",
+            "title": "fails on the record of another CIK",
+            "duration": 0.4540620000000217,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name reads free text only for a name that is in it",
+            "status": "passed",
+            "title": "reads free text only for a name that is in it",
+            "duration": 2.8955519999999524,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name calls a malformed search the register's failure, also when a guess is allowed: {}",
+            "status": "passed",
+            "title": "calls a malformed search the register's failure, also when a guess is allowed: {}",
+            "duration": 0.8382970000000114,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name calls a malformed search the register's failure, also when a guess is allowed: {\"hits\":{\"hits\":[]}}",
+            "status": "passed",
+            "title": "calls a malformed search the register's failure, also when a guess is allowed: {\"hits\":{\"hits\":[]}}",
+            "duration": 0.6268420000001242,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name calls a malformed search the register's failure, also when a guess is allowed: {\"hits\":{\"total\":{\"value\":1},\"hits\":[{\"_source\":{\"ciks\":[\"0000000777\"]}}]}}",
+            "status": "passed",
+            "title": "calls a malformed search the register's failure, also when a guess is allowed: {\"hits\":{\"total\":{\"value\":1},\"hits\":[{\"_source\":{\"ciks\":[\"0000000777\"]}}]}}",
+            "duration": 0.6327369999999064,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name calls a malformed search the register's failure, also when a guess is allowed: \"<html>\"",
+            "status": "passed",
+            "title": "calls a malformed search the register's failure, also when a guess is allowed: \"<html>\"",
+            "duration": 0.5296089999999367,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name says that the ticker list could not be read instead of that there is no company",
+            "status": "passed",
+            "title": "says that the ticker list could not be read instead of that there is no company",
+            "duration": 0.5368129999999383,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name",
+              "allow_low_confidence"
+            ],
+            "fullName": "us-company-data by name allow_low_confidence still gives an exact and unique name as exact",
+            "status": "passed",
+            "title": "still gives an exact and unique name as exact",
+            "duration": 1.0579890000001342,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name",
+              "allow_low_confidence"
+            ],
+            "fullName": "us-company-data by name allow_low_confidence gives the likeliest company as a guess, with the others",
+            "status": "passed",
+            "title": "gives the likeliest company as a guess, with the others",
+            "duration": 1.5102059999999256,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name",
+              "allow_low_confidence"
+            ],
+            "fullName": "us-company-data by name allow_low_confidence gives five others at most, and no person",
+            "status": "passed",
+            "title": "gives five others at most, and no person",
+            "duration": 1.430494999999837,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name",
+              "allow_low_confidence"
+            ],
+            "fullName": "us-company-data by name allow_low_confidence counts for nothing when it is \"true\"",
+            "status": "passed",
+            "title": "counts for nothing when it is \"true\"",
+            "duration": 0.5023220000000492,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name",
+              "allow_low_confidence"
+            ],
+            "fullName": "us-company-data by name allow_low_confidence counts for nothing when it is 1",
+            "status": "passed",
+            "title": "counts for nothing when it is 1",
+            "duration": 0.3442939999999908,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name",
+              "allow_low_confidence"
+            ],
+            "fullName": "us-company-data by name allow_low_confidence counts for nothing when it is \"yes\"",
+            "status": "passed",
+            "title": "counts for nothing when it is \"yes\"",
+            "duration": 0.3009460000000672,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name",
+              "allow_low_confidence"
+            ],
+            "fullName": "us-company-data by name allow_low_confidence counts for nothing when it is null",
+            "status": "passed",
+            "title": "counts for nothing when it is null",
+            "duration": 0.2640080000001035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name",
+              "allow_low_confidence"
+            ],
+            "fullName": "us-company-data by name allow_low_confidence counts for nothing when it is false",
+            "status": "passed",
+            "title": "counts for nothing when it is false",
+            "duration": 0.3488370000000032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name",
+              "allow_low_confidence"
+            ],
+            "fullName": "us-company-data by name allow_low_confidence counts for nothing when it is {}",
+            "status": "passed",
+            "title": "counts for nothing when it is {}",
+            "duration": 0.269849000000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name",
+              "allow_low_confidence"
+            ],
+            "fullName": "us-company-data by name allow_low_confidence refuses when no company found holds the name, and for a placeholder",
+            "status": "passed",
+            "title": "refuses when no company found holds the name, and for a placeholder",
+            "duration": 1.5995900000000347,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data by name"
+            ],
+            "fullName": "danish-company-data by name refuses {\"company_name\":\"Eksempel ApS\"} with the company that was found as a candidate, and says why",
+            "status": "passed",
+            "title": "refuses {\"company_name\":\"Eksempel ApS\"} with the company that was found as a candidate, and says why",
+            "duration": 0.5265580000000227,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data by name"
+            ],
+            "fullName": "danish-company-data by name refuses {\"name\":\"Eksempel\"} with the company that was found as a candidate, and says why",
+            "status": "passed",
+            "title": "refuses {\"name\":\"Eksempel\"} with the company that was found as a candidate, and says why",
+            "duration": 0.4446109999998953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data by name"
+            ],
+            "fullName": "danish-company-data by name refuses {\"cvr_number\":\"Eksempel ApS\"} with the company that was found as a candidate, and says why",
+            "status": "passed",
+            "title": "refuses {\"cvr_number\":\"Eksempel ApS\"} with the company that was found as a candidate, and says why",
+            "duration": 0.36751600000002327,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data by name"
+            ],
+            "fullName": "danish-company-data by name refuses {\"org_number\":\"Eksempel ApS\"} with the company that was found as a candidate, and says why",
+            "status": "passed",
+            "title": "refuses {\"org_number\":\"Eksempel ApS\"} with the company that was found as a candidate, and says why",
+            "duration": 0.3021639999999479,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data by name"
+            ],
+            "fullName": "danish-company-data by name refuses a name in free text the same way",
+            "status": "passed",
+            "title": "refuses a name in free text the same way",
+            "duration": 0.7501939999999649,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data by name"
+            ],
+            "fullName": "danish-company-data by name asks only for the CVR number when it found a sole trader",
+            "status": "passed",
+            "title": "asks only for the CVR number when it found a sole trader",
+            "duration": 0.5683249999999589,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data by name"
+            ],
+            "fullName": "danish-company-data by name answers for a CVR number, and fails on the record of another one",
+            "status": "passed",
+            "title": "answers for a CVR number, and fails on the record of another one",
+            "duration": 1.0782670000000962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data by name"
+            ],
+            "fullName": "danish-company-data by name refuses a number field without a number before any read, and an unknown number",
+            "status": "passed",
+            "title": "refuses a number field without a number before any read, and an unknown number",
+            "duration": 4.744013999999879,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundles and company-status"
+            ],
+            "fullName": "bundles and company-status never set or pass on allow_low_confidence",
+            "status": "passed",
+            "title": "never set or pass on allow_low_confidence",
+            "duration": 30.03382600000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundles and company-status"
+            ],
+            "fullName": "bundles and company-status ask the Danish tool by number only",
+            "status": "passed",
+            "title": "ask the Danish tool by number only",
+            "duration": 0.4375589999999647,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798146541577,
+        "endTime": 1798146541887.4375,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts"
+      }
+    ]
+  }
+}

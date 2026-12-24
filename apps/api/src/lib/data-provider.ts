@@ -11,6 +11,7 @@
  */
 
 import type { CapabilityResult } from "../capabilities/index.js";
+import { CapabilityRefusalError } from "./capability-refusal.js";
 import { log, logWarn } from "./log.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -69,6 +70,7 @@ export async function executeWithFallback(
   input: Record<string, unknown>,
 ): Promise<CapabilityResult> {
   const errors: Array<{ providerId: string; error: string }> = [];
+  let refusal: CapabilityRefusalError | null = null;
 
   for (const provider of chain.providers) {
     // Check required env vars
@@ -127,6 +129,7 @@ export async function executeWithFallback(
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       errors.push({ providerId: provider.id, error: msg });
+      if (err instanceof CapabilityRefusalError) refusal ??= err;
       logWarn("data-provider-failed", "data provider attempt failed", {
         capability_slug: chain.capabilitySlug,
         provider_id: provider.id,
@@ -135,6 +138,10 @@ export async function executeWithFallback(
       continue;
     }
   }
+
+  // A provider that refused the request has worked. Its refusal is the answer,
+  // with the field, the fix and the candidates that a summary would lose.
+  if (refusal) throw refusal;
 
   // All providers failed
   const summary = errors.map((e) => `${e.providerId}: ${e.error}`).join("; ");

@@ -24,9 +24,8 @@ input_schema:
     company_name:
       type: string
       description: >-
-        Company name. Resolved against the Business Register and accepted only on a
-        confident name match — an ambiguous name is refused rather than resolved to
-        the wrong legal entity.
+        Registered company name. Only a company with exactly this name is returned; capitals, punctuation and accents do
+        not matter, and the legal form can be left out when one company has the name
     name:
       type: string
       description: Alias for company_name
@@ -69,6 +68,12 @@ output_schema:
       type: string
     jurisdiction:
       type: string
+    match_confidence:
+      type: string
+      description: Only when the company was found by name. Always "exact"
+    matched_registry_name:
+      type: string
+      description: Only when the company was found by name. The name of the company in the register's search
     legal_representatives:
       type: array
       description: Canonical legal-representatives shape (DEC-20260518-A). Each entry is { type, name, role, role_code, role_group, date_of_birth, start_date }. date_of_birth is always null for EE — redacted upstream by RIK since 2024-11-01.
@@ -163,6 +168,9 @@ output_field_reliability:
   zip_code: guaranteed
   historical_names: guaranteed
   registry_url: guaranteed
+  # Only in an answer found by name.
+  match_confidence: rare
+  matched_registry_name: rare
   legal_representatives: common
   total_legal_representatives: guaranteed
   tier_2_available: guaranteed
@@ -193,6 +201,14 @@ limitations:
       API response bodies above 4 MiB are refused during download rather than parsed.
     category: coverage
     severity: info
+  - title: A name must be the registered name
+    text: >-
+      A company name is matched exactly. When no company has the name, or several have it, the call is refused without
+      charge, with up to five candidates and their numbers when the register has names close to it. The register's search shows ten names at most, so a name that
+      fills that list is refused as well, unless the legal form that was sent narrows it
+    category: coverage
+    severity: info
+    workaround: Send registry_code, for example the number of one of the candidates
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

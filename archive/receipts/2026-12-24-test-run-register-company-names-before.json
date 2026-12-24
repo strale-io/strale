@@ -1,0 +1,2531 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "6f3e433d04a7d0b1d372418f851c40b6d274a756"
+  },
+  "at": "2026-12-24T21:09:05.846Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 16,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 15,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 181,
+    "numPassedTests": 37,
+    "numFailedTests": 144,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798145427732,
+    "success": false
+  },
+  "topic": "register-company-names-before",
+  "raw": {
+    "numTotalTestSuites": 16,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 15,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 181,
+    "numPassedTests": 37,
+    "numFailedTests": 144,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798145427732,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name answers Fjelltest AS, the one company with the name",
+            "status": "failed",
+            "title": "answers Fjelltest AS, the one company with the name",
+            "duration": 17.769059000000198,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific Norwegian company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/norwegian-company-data.ts:131:25\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:111:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name answers FJELLTEST, the one company with the name",
+            "status": "failed",
+            "title": "answers FJELLTEST, the one company with the name",
+            "duration": 1.6943499999999858,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific Norwegian company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/norwegian-company-data.ts:131:25\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:111:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name answers Fjelltest A/S, the one company with the name",
+            "status": "failed",
+            "title": "answers Fjelltest A/S, the one company with the name",
+            "duration": 1.1356919999998354,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific Norwegian company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/norwegian-company-data.ts:131:25\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:111:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name answers fjelltest aksjeselskap, the one company with the name",
+            "status": "failed",
+            "title": "answers fjelltest aksjeselskap, the one company with the name",
+            "duration": 0.7615570000000389,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific Norwegian company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/norwegian-company-data.ts:131:25\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:111:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses Fjelltest ASA, which no company is called",
+            "status": "passed",
+            "title": "refuses Fjelltest ASA, which no company is called",
+            "duration": 1.321972000000187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses Fjelltest Group AS, which no company is called",
+            "status": "passed",
+            "title": "refuses Fjelltest Group AS, which no company is called",
+            "duration": 0.6909029999999348,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses Fjelltest 3 AS, which no company is called",
+            "status": "passed",
+            "title": "refuses Fjelltest 3 AS, which no company is called",
+            "duration": 0.5017310000000634,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses Fjell test AS, which no company is called",
+            "status": "passed",
+            "title": "refuses Fjell test AS, which no company is called",
+            "duration": 0.4588099999998576,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses a name that two companies have, and names both",
+            "status": "failed",
+            "title": "refuses a name that two companies have, and names both",
+            "duration": 3.0485989999999674,
+            "failureMessages": [
+              "AssertionError: expected 'Could not identify a specific Norwegi…' to match /^Ambiguous Norwegian company name \"Fj…/\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:125:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name does not name a sole trader",
+            "status": "failed",
+            "title": "does not name a sole trader",
+            "duration": 3.3378300000001673,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ '900000006' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:133:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name asks for the words in order when there are too many names, and refuses when those are too many too",
+            "status": "failed",
+            "title": "asks for the words in order when there are too many names, and refuses when those are too many too",
+            "duration": 0.8064880000001722,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific Norwegian company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/norwegian-company-data.ts:131:25\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:141:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name reads a second page",
+            "status": "failed",
+            "title": "reads a second page",
+            "duration": 0.6456550000000334,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific Norwegian company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/norwegian-company-data.ts:131:25\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:151:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name calls a malformed or failed search the register's failure: {\"body\":{}}",
+            "status": "failed",
+            "title": "calls a malformed or failed search the register's failure: {\"body\":{}}",
+            "duration": 1.4803639999997813,
+            "failureMessages": [
+              "AssertionError: expected CapabilityRefusalError: Could not identif… { …(2) } to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:157:69\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name calls a malformed or failed search the register's failure: {\"body\":{\"page\":{\"totalElements\":2},\"_embedded\":{\"enheter\":[{\"navn\":\"FJELLTEST AS\"}]}}}",
+            "status": "failed",
+            "title": "calls a malformed or failed search the register's failure: {\"body\":{\"page\":{\"totalElements\":2},\"_embedded\":{\"enheter\":[{\"navn\":\"FJELLTEST AS\"}]}}}",
+            "duration": 0.7541800000001331,
+            "failureMessages": [
+              "AssertionError: expected CapabilityRefusalError: Could not identif… { …(2) } to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:157:69\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name calls a malformed or failed search the register's failure: {\"body\":\"<html>\"}",
+            "status": "failed",
+            "title": "calls a malformed or failed search the register's failure: {\"body\":\"<html>\"}",
+            "duration": 0.7191660000000866,
+            "failureMessages": [
+              "AssertionError: expected CapabilityRefusalError: Could not identif… { …(2) } to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:157:69\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name calls a malformed or failed search the register's failure: {\"status\":500,\"body\":{}}",
+            "status": "failed",
+            "title": "calls a malformed or failed search the register's failure: {\"status\":500,\"body\":{}}",
+            "duration": 0.7011149999998452,
+            "failureMessages": [
+              "AssertionError: expected CapabilityRefusalError: Could not identif… { …(2) } to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:157:69\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses \"unknown\" in org_number before any read, also beside a name",
+            "status": "failed",
+            "title": "refuses \"unknown\" in org_number before any read, also beside a name",
+            "duration": 0.9183210000001054,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'org_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:163:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses \"N/A\" in org_number before any read, also beside a name",
+            "status": "failed",
+            "title": "refuses \"N/A\" in org_number before any read, also beside a name",
+            "duration": 0.9850510000001123,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'org_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:163:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses \"2065\" in org_number before any read, also beside a name",
+            "status": "failed",
+            "title": "refuses \"2065\" in org_number before any read, also beside a name",
+            "duration": 0.754509999999982,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'org_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:163:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses \"Fjelltest AS\" in org_number before any read, also beside a name",
+            "status": "failed",
+            "title": "refuses \"Fjelltest AS\" in org_number before any read, also beside a name",
+            "duration": 0.6672459999999774,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'org_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:163:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses 12 in org_number before any read, also beside a name",
+            "status": "failed",
+            "title": "refuses 12 in org_number before any read, also beside a name",
+            "duration": 0.5862059999999474,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'org_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:163:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name reads a number in a name as part of the name, and a labelled one as the number",
+            "status": "failed",
+            "title": "reads a number in a name as part of the name, and a labelled one as the number",
+            "duration": 4.499712000000045,
+            "failureMessages": [
+              "AssertionError: expected '900000002' to be '900000001' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:170:87\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name reads the other number field, and ignores accents and case in a name",
+            "status": "failed",
+            "title": "reads the other number field, and ignores accents and case in a name",
+            "duration": 1.3333560000000944,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'company_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:182:113\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data by name"
+            ],
+            "fullName": "norwegian-company-data by name refuses a number the register does not have, and fails on the record of another one",
+            "status": "failed",
+            "title": "refuses a number the register does not have, and fails on the record of another one",
+            "duration": 1.0983920000001035,
+            "failureMessages": [
+              "AssertionError: Error: Norwegian company with org number 900000099 not found.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:73:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:193:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name answers Fjelltest AS, the one company with the name",
+            "status": "failed",
+            "title": "answers Fjelltest AS, the one company with the name",
+            "duration": 3.4223289999999906,
+            "failureMessages": [
+              "Error: Ambiguous Norwegian company name \"Fjelltest AS\": 3 distinct registered entities are exact matches — FJELLTEST AS (900000001); FJELLTEST HOLDING AS (900000002); FJELLTEST 2 AS (900000003). Provide the org number (9 digits) to disambiguate.\n    at refuseTie (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/brreg-fetch.ts:96:11)\n    at searchBrregByName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/brreg-fetch.ts:101:30)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/no-bankruptcy-check.ts:46:17\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:111:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name answers FJELLTEST, the one company with the name",
+            "status": "failed",
+            "title": "answers FJELLTEST, the one company with the name",
+            "duration": 0.7319259999999304,
+            "failureMessages": [
+              "Error: No confident Norwegian registry match for \"FJELLTEST\". Brønnøysundregistrene's name search is fuzzy and alphabetically ordered, and returned only unrelated entities (closest: FJELLTEST AS, FJELLTEST HOLDING AS, FJELLTEST 2 AS). Provide the org number (9 digits) for an exact lookup.\n    at searchBrregByName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/brreg-fetch.ts:105:9)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/no-bankruptcy-check.ts:46:17\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:111:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name answers Fjelltest A/S, the one company with the name",
+            "status": "failed",
+            "title": "answers Fjelltest A/S, the one company with the name",
+            "duration": 0.9555689999999686,
+            "failureMessages": [
+              "Error: No confident Norwegian registry match for \"Fjelltest A/S\". Brønnøysundregistrene's name search is fuzzy and alphabetically ordered, and returned only unrelated entities (closest: FJELLTEST AS, FJELLTEST HOLDING AS, FJELLTEST 2 AS). Provide the org number (9 digits) for an exact lookup.\n    at searchBrregByName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/brreg-fetch.ts:105:9)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/no-bankruptcy-check.ts:46:17\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:111:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name answers fjelltest aksjeselskap, the one company with the name",
+            "status": "failed",
+            "title": "answers fjelltest aksjeselskap, the one company with the name",
+            "duration": 0.8288780000000315,
+            "failureMessages": [
+              "Error: No Norwegian company found matching \"fjelltest aksjeselskap\".\n    at searchBrregByName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/brreg-fetch.ts:78:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/no-bankruptcy-check.ts:46:17\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:111:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses Fjelltest ASA, which no company is called",
+            "status": "failed",
+            "title": "refuses Fjelltest ASA, which no company is called",
+            "duration": 0.821132999999918,
+            "failureMessages": [
+              "AssertionError: Error: No Norwegian company found matching \"Fjelltest ASA\".: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:73:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:118:5\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses Fjelltest Group AS, which no company is called",
+            "status": "failed",
+            "title": "refuses Fjelltest Group AS, which no company is called",
+            "duration": 0.7489180000000033,
+            "failureMessages": [
+              "AssertionError: Error: No Norwegian company found matching \"Fjelltest Group AS\".: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:73:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:118:5\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses Fjelltest 3 AS, which no company is called",
+            "status": "failed",
+            "title": "refuses Fjelltest 3 AS, which no company is called",
+            "duration": 0.741168000000016,
+            "failureMessages": [
+              "AssertionError: Error: No Norwegian company found matching \"Fjelltest 3 AS\".: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:73:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:118:5\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses Fjell test AS, which no company is called",
+            "status": "passed",
+            "title": "refuses Fjell test AS, which no company is called",
+            "duration": 0.564881000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses a name that two companies have, and names both",
+            "status": "failed",
+            "title": "refuses a name that two companies have, and names both",
+            "duration": 0.7572860000000219,
+            "failureMessages": [
+              "AssertionError: expected 'No confident Norwegian registry match…' to match /^Ambiguous Norwegian company name \"Fj…/\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:125:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name does not name a sole trader",
+            "status": "failed",
+            "title": "does not name a sole trader",
+            "duration": 0.6467459999998937,
+            "failureMessages": [
+              "Error: answered: {\"org_number\":\"900000005\",\"company_name\":\"FJELLTEST EKSEMPELPERSON\",\"is_deleted\":false,\"deletion_date\":null,\"has_bankruptcy_filing\":false,\"bankruptcy_date\":null,\"is_under_dissolution\":false,\"is_under_\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:132:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name asks for the words in order when there are too many names, and refuses when those are too many too",
+            "status": "failed",
+            "title": "asks for the words in order when there are too many names, and refuses when those are too many too",
+            "duration": 0.74641500000007,
+            "failureMessages": [
+              "Error: Ambiguous Norwegian company name \"Fjelltest AS\": 25 distinct registered entities are close matches — TEST 0 FJELLTEST AS (900001000); TEST 1 FJELLTEST AS (900001001); TEST 2 FJELLTEST AS (900001002); TEST 3 FJELLTEST AS (900001003); TEST 4 FJELLTEST AS (900001004). Provide the org number (9 digits) to disambiguate.\n    at refuseTie (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/brreg-fetch.ts:96:11)\n    at searchBrregByName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/brreg-fetch.ts:102:29)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/no-bankruptcy-check.ts:46:17\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:141:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name reads a second page",
+            "status": "failed",
+            "title": "reads a second page",
+            "duration": 0.6832200000001194,
+            "failureMessages": [
+              "Error: Ambiguous Norwegian company name \"Fjelltest AS\": 10 distinct registered entities are exact matches — FJELLTEST 0 AS (900001000); FJELLTEST 1 AS (900001001); FJELLTEST 2 AS (900001002); FJELLTEST 3 AS (900001003); FJELLTEST 4 AS (900001004). Provide the org number (9 digits) to disambiguate.\n    at refuseTie (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/brreg-fetch.ts:96:11)\n    at searchBrregByName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/brreg-fetch.ts:101:30)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/no-bankruptcy-check.ts:46:17\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:151:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name calls a malformed or failed search the register's failure: {\"body\":{}}",
+            "status": "failed",
+            "title": "calls a malformed or failed search the register's failure: {\"body\":{}}",
+            "duration": 0.5746619999999893,
+            "failureMessages": [
+              "AssertionError: expected Error: No Norwegian company found matchin… to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:157:69\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name calls a malformed or failed search the register's failure: {\"body\":{\"page\":{\"totalElements\":2},\"_embedded\":{\"enheter\":[{\"navn\":\"FJELLTEST AS\"}]}}}",
+            "status": "failed",
+            "title": "calls a malformed or failed search the register's failure: {\"body\":{\"page\":{\"totalElements\":2},\"_embedded\":{\"enheter\":[{\"navn\":\"FJELLTEST AS\"}]}}}",
+            "duration": 0.48374300000000403,
+            "failureMessages": [
+              "AssertionError: expected Error: No confident Norwegian registry ma… to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:157:69\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name calls a malformed or failed search the register's failure: {\"body\":\"<html>\"}",
+            "status": "failed",
+            "title": "calls a malformed or failed search the register's failure: {\"body\":\"<html>\"}",
+            "duration": 0.4663959999998042,
+            "failureMessages": [
+              "AssertionError: expected SyntaxError: Unexpected token '<', \"<html… to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:157:69\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name calls a malformed or failed search the register's failure: {\"status\":500,\"body\":{}}",
+            "status": "failed",
+            "title": "calls a malformed or failed search the register's failure: {\"status\":500,\"body\":{}}",
+            "duration": 0.41690299999982017,
+            "failureMessages": [
+              "AssertionError: expected Error: Brønnøysundregistrene search retur… to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:157:69\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses \"unknown\" in org_number before any read, also beside a name",
+            "status": "failed",
+            "title": "refuses \"unknown\" in org_number before any read, also beside a name",
+            "duration": 0.4675049999998464,
+            "failureMessages": [
+              "AssertionError: Error: Invalid org_number: \"unknown\". Norwegian org numbers must be exactly 9 digits.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:73:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:162:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses \"N/A\" in org_number before any read, also beside a name",
+            "status": "failed",
+            "title": "refuses \"N/A\" in org_number before any read, also beside a name",
+            "duration": 0.461133000000018,
+            "failureMessages": [
+              "AssertionError: Error: Invalid org_number: \"N/A\". Norwegian org numbers must be exactly 9 digits.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:73:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:162:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses \"2065\" in org_number before any read, also beside a name",
+            "status": "failed",
+            "title": "refuses \"2065\" in org_number before any read, also beside a name",
+            "duration": 0.34904600000004393,
+            "failureMessages": [
+              "AssertionError: Error: Invalid org_number: \"2065\". Norwegian org numbers must be exactly 9 digits.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:73:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:162:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses \"Fjelltest AS\" in org_number before any read, also beside a name",
+            "status": "failed",
+            "title": "refuses \"Fjelltest AS\" in org_number before any read, also beside a name",
+            "duration": 0.34721200000012686,
+            "failureMessages": [
+              "AssertionError: Error: Invalid org_number: \"Fjelltest AS\". Norwegian org numbers must be exactly 9 digits.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:73:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:162:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses 12 in org_number before any read, also beside a name",
+            "status": "failed",
+            "title": "refuses 12 in org_number before any read, also beside a name",
+            "duration": 0.4583029999998871,
+            "failureMessages": [
+              "AssertionError: TypeError: (input.org_number ?? \"\").trim is not a function: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:73:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:162:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name reads a number in a name as part of the name, and a labelled one as the number",
+            "status": "failed",
+            "title": "reads a number in a name as part of the name, and a labelled one as the number",
+            "duration": 4.351901999999882,
+            "failureMessages": [
+              "Error: No Norwegian company found matching \"NO 900 000 002 MVA\".\n    at searchBrregByName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/brreg-fetch.ts:78:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/no-bankruptcy-check.ts:46:17\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:173:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name reads the other number field, and ignores accents and case in a name",
+            "status": "failed",
+            "title": "reads the other number field, and ignores accents and case in a name",
+            "duration": 0.8677099999999882,
+            "failureMessages": [
+              "Error: Ambiguous Norwegian company name \"Fjélltest as\": 3 distinct registered entities are exact matches — FJELLTEST AS (900000001); FJELLTEST HOLDING AS (900000002); FJELLTEST 2 AS (900000003). Provide the org number (9 digits) to disambiguate.\n    at refuseTie (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/brreg-fetch.ts:96:11)\n    at searchBrregByName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/brreg-fetch.ts:101:30)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/no-bankruptcy-check.ts:46:17\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:188:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check by name"
+            ],
+            "fullName": "no-bankruptcy-check by name refuses a number the register does not have, and fails on the record of another one",
+            "status": "failed",
+            "title": "refuses a number the register does not have, and fails on the record of another one",
+            "duration": 0.5140320000000429,
+            "failureMessages": [
+              "AssertionError: Error: Norwegian company with org number 900000099 not found.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:73:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:193:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data with a country"
+            ],
+            "fullName": "norwegian-company-data with a country refuses a number and a name sent with {\"country_code\":\"GB\"} before any read",
+            "status": "failed",
+            "title": "refuses a number and a name sent with {\"country_code\":\"GB\"} before any read",
+            "duration": 2.8595110000001114,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"FJELLTEST AS\",\"org_number\":\"900000001\",\"business_type\":\"\",\"industry_code\":null,\"industry_description\":null,\"address\":\"\",\"registration_date\":null,\"employee_count\":null,\"status\":\"active\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:215:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data with a country"
+            ],
+            "fullName": "norwegian-company-data with a country refuses a number and a name sent with {\"country\":\"Ireland\"} before any read",
+            "status": "failed",
+            "title": "refuses a number and a name sent with {\"country\":\"Ireland\"} before any read",
+            "duration": 0.5223269999999047,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"FJELLTEST AS\",\"org_number\":\"900000001\",\"business_type\":\"\",\"industry_code\":null,\"industry_description\":null,\"address\":\"\",\"registration_date\":null,\"employee_count\":null,\"status\":\"active\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:215:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data with a country"
+            ],
+            "fullName": "norwegian-company-data with a country refuses a number and a name sent with {\"jurisdiction\":\"se\"} before any read",
+            "status": "failed",
+            "title": "refuses a number and a name sent with {\"jurisdiction\":\"se\"} before any read",
+            "duration": 0.33772300000009636,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"FJELLTEST AS\",\"org_number\":\"900000001\",\"business_type\":\"\",\"industry_code\":null,\"industry_description\":null,\"address\":\"\",\"registration_date\":null,\"employee_count\":null,\"status\":\"active\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:215:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "norwegian-company-data with a country"
+            ],
+            "fullName": "norwegian-company-data with a country answers with its own country, and without one",
+            "status": "failed",
+            "title": "answers with its own country, and without one",
+            "duration": 0.8354219999998804,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific Norwegian company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/norwegian-company-data.ts:131:25\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:224:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check with a country"
+            ],
+            "fullName": "no-bankruptcy-check with a country refuses a number and a name sent with {\"country_code\":\"GB\"} before any read",
+            "status": "failed",
+            "title": "refuses a number and a name sent with {\"country_code\":\"GB\"} before any read",
+            "duration": 0.5180589999999938,
+            "failureMessages": [
+              "Error: answered: {\"org_number\":\"900000001\",\"company_name\":\"FJELLTEST AS\",\"is_deleted\":false,\"deletion_date\":null,\"has_bankruptcy_filing\":false,\"bankruptcy_date\":null,\"is_under_dissolution\":false,\"is_under_compulsory_d\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:215:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check with a country"
+            ],
+            "fullName": "no-bankruptcy-check with a country refuses a number and a name sent with {\"country\":\"Ireland\"} before any read",
+            "status": "failed",
+            "title": "refuses a number and a name sent with {\"country\":\"Ireland\"} before any read",
+            "duration": 0.33280599999989136,
+            "failureMessages": [
+              "Error: answered: {\"org_number\":\"900000001\",\"company_name\":\"FJELLTEST AS\",\"is_deleted\":false,\"deletion_date\":null,\"has_bankruptcy_filing\":false,\"bankruptcy_date\":null,\"is_under_dissolution\":false,\"is_under_compulsory_d\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:215:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check with a country"
+            ],
+            "fullName": "no-bankruptcy-check with a country refuses a number and a name sent with {\"jurisdiction\":\"se\"} before any read",
+            "status": "failed",
+            "title": "refuses a number and a name sent with {\"jurisdiction\":\"se\"} before any read",
+            "duration": 0.4790490000000318,
+            "failureMessages": [
+              "Error: answered: {\"org_number\":\"900000001\",\"company_name\":\"FJELLTEST AS\",\"is_deleted\":false,\"deletion_date\":null,\"has_bankruptcy_filing\":false,\"bankruptcy_date\":null,\"is_under_dissolution\":false,\"is_under_compulsory_d\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:215:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no-bankruptcy-check with a country"
+            ],
+            "fullName": "no-bankruptcy-check with a country answers with its own country, and without one",
+            "status": "failed",
+            "title": "answers with its own country, and without one",
+            "duration": 0.5529170000002068,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'exact' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:224:89\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data with a country"
+            ],
+            "fullName": "estonian-company-data with a country refuses a number and a name sent with {\"country_code\":\"GB\"} before any read",
+            "status": "failed",
+            "title": "refuses a number and a name sent with {\"country_code\":\"GB\"} before any read",
+            "duration": 7.8487290000000485,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Näidis OÜ\",\"registry_code\":\"10000018\",\"business_type\":\"OÜ (Private limited company)\",\"address\":null,\"zip_code\":null,\"status\":\"active\",\"historical_names\":[],\"registry_url\":null,\"jurisd\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:215:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data with a country"
+            ],
+            "fullName": "estonian-company-data with a country refuses a number and a name sent with {\"country\":\"Ireland\"} before any read",
+            "status": "failed",
+            "title": "refuses a number and a name sent with {\"country\":\"Ireland\"} before any read",
+            "duration": 0.5399189999998271,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Näidis OÜ\",\"registry_code\":\"10000018\",\"business_type\":\"OÜ (Private limited company)\",\"address\":null,\"zip_code\":null,\"status\":\"active\",\"historical_names\":[],\"registry_url\":null,\"jurisd\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:215:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data with a country"
+            ],
+            "fullName": "estonian-company-data with a country refuses a number and a name sent with {\"jurisdiction\":\"se\"} before any read",
+            "status": "failed",
+            "title": "refuses a number and a name sent with {\"jurisdiction\":\"se\"} before any read",
+            "duration": 0.474954999999909,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Näidis OÜ\",\"registry_code\":\"10000018\",\"business_type\":\"OÜ (Private limited company)\",\"address\":null,\"zip_code\":null,\"status\":\"active\",\"historical_names\":[],\"registry_url\":null,\"jurisd\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:215:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data with a country"
+            ],
+            "fullName": "estonian-company-data with a country answers with its own country, and without one",
+            "status": "failed",
+            "title": "answers with its own country, and without one",
+            "duration": 0.6261409999999614,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific Estonian company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/estonian-company-data.ts:292:29\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:224:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data with a country"
+            ],
+            "fullName": "swiss-company-data with a country refuses a number and a name sent with {\"country_code\":\"GB\"} before any read",
+            "status": "failed",
+            "title": "refuses a number and a name sent with {\"country_code\":\"GB\"} before any read",
+            "duration": 5.103479000000107,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Musterli AG\",\"uid\":\"CHE100000001\",\"ehraid\":1,\"ch_id\":null,\"legal_form\":\"AG\",\"legal_form_id\":106,\"status\":\"ACTIVE\",\"canton\":null,\"municipality\":null,\"address\":null,\"purpose\":null,\"regi\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:215:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data with a country"
+            ],
+            "fullName": "swiss-company-data with a country refuses a number and a name sent with {\"country\":\"Ireland\"} before any read",
+            "status": "failed",
+            "title": "refuses a number and a name sent with {\"country\":\"Ireland\"} before any read",
+            "duration": 0.5248650000000907,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Musterli AG\",\"uid\":\"CHE100000001\",\"ehraid\":1,\"ch_id\":null,\"legal_form\":\"AG\",\"legal_form_id\":106,\"status\":\"ACTIVE\",\"canton\":null,\"municipality\":null,\"address\":null,\"purpose\":null,\"regi\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:215:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data with a country"
+            ],
+            "fullName": "swiss-company-data with a country refuses a number and a name sent with {\"jurisdiction\":\"se\"} before any read",
+            "status": "failed",
+            "title": "refuses a number and a name sent with {\"jurisdiction\":\"se\"} before any read",
+            "duration": 0.46252000000004045,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Musterli AG\",\"uid\":\"CHE100000001\",\"ehraid\":1,\"ch_id\":null,\"legal_form\":\"AG\",\"legal_form_id\":106,\"status\":\"ACTIVE\",\"canton\":null,\"municipality\":null,\"address\":null,\"purpose\":null,\"regi\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:215:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data with a country"
+            ],
+            "fullName": "swiss-company-data with a country answers with its own country, and without one",
+            "status": "failed",
+            "title": "answers with its own country, and without one",
+            "duration": 0.643579999999929,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'exact' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:224:89\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data with a country"
+            ],
+            "fullName": "us-company-data with a country refuses a number and a name sent with {\"country_code\":\"GB\"} before any read",
+            "status": "failed",
+            "title": "refuses a number and a name sent with {\"country_code\":\"GB\"} before any read",
+            "duration": 1.2390330000000631,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Apple Inc.\",\"cik\":\"320193\",\"entity_type\":null,\"sic\":null,\"sic_description\":null,\"state\":null,\"address\":\"\",\"ein\":null,\"fiscal_year_end\":null,\"ticker\":\"AAPL\",\"exchange\":null,\"status\":\"u\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:215:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data with a country"
+            ],
+            "fullName": "us-company-data with a country refuses a number and a name sent with {\"country\":\"Ireland\"} before any read",
+            "status": "failed",
+            "title": "refuses a number and a name sent with {\"country\":\"Ireland\"} before any read",
+            "duration": 0.43183399999998073,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Apple Inc.\",\"cik\":\"320193\",\"entity_type\":null,\"sic\":null,\"sic_description\":null,\"state\":null,\"address\":\"\",\"ein\":null,\"fiscal_year_end\":null,\"ticker\":\"AAPL\",\"exchange\":null,\"status\":\"u\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:215:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data with a country"
+            ],
+            "fullName": "us-company-data with a country refuses a number and a name sent with {\"jurisdiction\":\"se\"} before any read",
+            "status": "failed",
+            "title": "refuses a number and a name sent with {\"jurisdiction\":\"se\"} before any read",
+            "duration": 0.48872099999994134,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Apple Inc.\",\"cik\":\"320193\",\"entity_type\":null,\"sic\":null,\"sic_description\":null,\"state\":null,\"address\":\"\",\"ein\":null,\"fiscal_year_end\":null,\"ticker\":\"AAPL\",\"exchange\":null,\"status\":\"u\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:215:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data with a country"
+            ],
+            "fullName": "us-company-data with a country answers with its own country, and without one",
+            "status": "passed",
+            "title": "answers with its own country, and without one",
+            "duration": 1.767411999999922,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "danish-company-data refuses another country before any read, and answers for a CVR number with its own",
+            "status": "failed",
+            "title": "danish-company-data refuses another country before any read, and answers for a CVR number with its own",
+            "duration": 8.09444099999996,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Eksempel ApS\",\"cvr_number\":\"99999993\",\"business_type\":\"\",\"industry_code\":null,\"industry_description\":null,\"address\":\"\",\"start_date\":null,\"employee_range\":null,\"status\":\"unknown\",\"regi\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:233:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "us-company-data reads a jurisdiction as a state",
+            "status": "failed",
+            "title": "us-company-data reads a jurisdiction as a state",
+            "duration": 1.069407000000183,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Apple Inc.\",\"cik\":\"320193\",\"entity_type\":null,\"sic\":null,\"sic_description\":null,\"state\":null,\"address\":\"\",\"ein\":null,\"fiscal_year_end\":null,\"ticker\":\"AAPL\",\"exchange\":null,\"status\":\"u\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:242:3\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads 999999999 as the number",
+            "status": "passed",
+            "title": "reads 999999999 as the number",
+            "duration": 0.4381940000000668,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads 999 999 999 as the number",
+            "status": "passed",
+            "title": "reads 999 999 999 as the number",
+            "duration": 0.37263099999995575,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads NO 999 999 999 MVA as the number",
+            "status": "failed",
+            "title": "reads NO 999 999 999 MVA as the number",
+            "duration": 0.5400879999999688,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:258:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads org.nr. 999999999 as the number",
+            "status": "passed",
+            "title": "reads org.nr. 999999999 as the number",
+            "duration": 0.3711869999999635,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads Sample AS 999999999 as the number",
+            "status": "passed",
+            "title": "reads Sample AS 999999999 as the number",
+            "duration": 0.25178200000004836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads Sample AS (999999999), Oslo as the number",
+            "status": "passed",
+            "title": "reads Sample AS (999999999), Oslo as the number",
+            "duration": 0.1748539999998684,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads Sample AS, org nr 999 999 999, Oslo as the number",
+            "status": "failed",
+            "title": "reads Sample AS, org nr 999 999 999, Oslo as the number",
+            "duration": 0.46816100000000915,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:258:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads 999999999 - Sample AS as the number",
+            "status": "passed",
+            "title": "reads 999999999 - Sample AS as the number",
+            "duration": 0.34793500000000677,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads 999 999 999, Sample Holding AS as the number",
+            "status": "failed",
+            "title": "reads 999 999 999, Sample Holding AS as the number",
+            "duration": 0.4982880000000023,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:258:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads (999999999) Sample AS as the number",
+            "status": "passed",
+            "title": "reads (999999999) Sample AS as the number",
+            "duration": 0.31553199999984827,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads VAT no. 999999999, Sample AS as the number",
+            "status": "passed",
+            "title": "reads VAT no. 999999999, Sample AS as the number",
+            "duration": 0.21697599999993145,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words reads Company number 999999999 Holding AS as the number",
+            "status": "passed",
+            "title": "reads Company number 999999999 Holding AS as the number",
+            "duration": 0.1570600000000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words does not read Sample 999999999 Holding AS as the number",
+            "status": "failed",
+            "title": "does not read Sample 999999999 Holding AS as the number",
+            "duration": 0.4628970000001118,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:266:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words does not read 999999999 Sample AS as the number",
+            "status": "failed",
+            "title": "does not read 999999999 Sample AS as the number",
+            "duration": 0.48494800000003124,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:266:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words does not read Sample 999999999 Eiendom as the number",
+            "status": "failed",
+            "title": "does not read Sample 999999999 Eiendom as the number",
+            "duration": 0.4290730000000167,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:266:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words does not read 999999999 - Sample AS, Oslo as the number",
+            "status": "failed",
+            "title": "does not read 999999999 - Sample AS, Oslo as the number",
+            "duration": 0.4429939999999988,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:266:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words does not read 999999999 - Sample AS and Other AS as the number",
+            "status": "failed",
+            "title": "does not read 999999999 - Sample AS and Other AS as the number",
+            "duration": 0.3482729999998355,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:266:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words does not read Sample AS account 999999999 as the number",
+            "status": "failed",
+            "title": "does not read Sample AS account 999999999 as the number",
+            "duration": 0.3546440000000075,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:266:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words does not read Sample AS order no. 999999999 as the number",
+            "status": "failed",
+            "title": "does not read Sample AS order no. 999999999 as the number",
+            "duration": 0.40419599999995626,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:266:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words does not read Sample AS, phone 999 999 999 as the number",
+            "status": "passed",
+            "title": "does not read Sample AS, phone 999 999 999 as the number",
+            "duration": 0.28327600000011444,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words does not read Sample 9999999991 AS as the number",
+            "status": "failed",
+            "title": "does not read Sample 9999999991 AS as the number",
+            "duration": 0.426003000000037,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:266:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words danish-company-data reads its number the same way, and no day",
+            "status": "failed",
+            "title": "danish-company-data reads its number the same way, and no day",
+            "duration": 2.3059310000001005,
+            "failureMessages": [
+              "AssertionError: Sample 99999993 Holding ApS: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:276:59\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a number beside other words"
+            ],
+            "fullName": "a number beside other words estonian-company-data reads its number the same way, and no day",
+            "status": "failed",
+            "title": "estonian-company-data reads its number the same way, and no day",
+            "duration": 1.1224089999998341,
+            "failureMessages": [
+              "AssertionError: Sample 99999994 Holding OÜ: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:276:59\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "free text"
+            ],
+            "fullName": "free text looks up only a name that the text holds",
+            "status": "failed",
+            "title": "looks up only a name that the text holds",
+            "duration": 2.629316999999901,
+            "failureMessages": [
+              "Error: No confident Norwegian registry match for \"Fjelltest\". Brønnøysundregistrene's name search is fuzzy and alphabetically ordered, and returned only unrelated entities (closest: FJELLTEST AS, FJELLTEST HOLDING AS). Provide the org number (9 digits) for an exact lookup.\n    at searchBrregByName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/brreg-fetch.ts:105:9)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/norwegian-company-data.ts:132:17\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:288:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "free text"
+            ],
+            "fullName": "free text refuses unknown without asking the model",
+            "status": "failed",
+            "title": "refuses unknown without asking the model",
+            "duration": 1.616025000000036,
+            "failureMessages": [
+              "AssertionError: expected 4 to be +0 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:299:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "free text"
+            ],
+            "fullName": "free text refuses 2065 without asking the model",
+            "status": "failed",
+            "title": "refuses 2065 without asking the model",
+            "duration": 1.3436209999999846,
+            "failureMessages": [
+              "AssertionError: expected 4 to be +0 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:299:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "free text"
+            ],
+            "fullName": "free text refuses n/a without asking the model",
+            "status": "failed",
+            "title": "refuses n/a without asking the model",
+            "duration": 1.047057999999879,
+            "failureMessages": [
+              "AssertionError: expected 4 to be +0 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:299:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name answers Näidis OÜ",
+            "status": "failed",
+            "title": "answers Näidis OÜ",
+            "duration": 0.5628489999999147,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific Estonian company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/estonian-company-data.ts:292:29\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:325:14\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name answers näidis",
+            "status": "failed",
+            "title": "answers näidis",
+            "duration": 0.3810929999999644,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific Estonian company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/estonian-company-data.ts:292:29\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:325:14\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name answers Näidis osaühing",
+            "status": "failed",
+            "title": "answers Näidis osaühing",
+            "duration": 0.3107950000000983,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific Estonian company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/estonian-company-data.ts:292:29\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:325:14\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name answers Proovik OÜ",
+            "status": "failed",
+            "title": "answers Proovik OÜ",
+            "duration": 0.30248599999981707,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific Estonian company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/estonian-company-data.ts:292:29\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:325:14\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name answers OÜ Proovik",
+            "status": "failed",
+            "title": "answers OÜ Proovik",
+            "duration": 0.2826109999998607,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific Estonian company name in the request. Provide the company's registration number, or a more specific company name.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/lib/browserless-extract.ts:362:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/estonian-company-data.ts:292:29\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:325:14\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name refuses Näidis AS",
+            "status": "passed",
+            "title": "refuses Näidis AS",
+            "duration": 0.2822320000000218,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name refuses Näidis Group OÜ",
+            "status": "passed",
+            "title": "refuses Näidis Group OÜ",
+            "duration": 0.1889739999999165,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name refuses Näidis 2 OÜ",
+            "status": "passed",
+            "title": "refuses Näidis 2 OÜ",
+            "duration": 0.2811189999999897,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name refuses Näid OÜ",
+            "status": "passed",
+            "title": "refuses Näid OÜ",
+            "duration": 0.18913499999985106,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name refuses two companies with the name",
+            "status": "failed",
+            "title": "refuses two companies with the name",
+            "duration": 0.9951630000000478,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ '10000018', '10000047' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:335:68\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name does not take ten entries for all of them",
+            "status": "failed",
+            "title": "does not take ten entries for all of them",
+            "duration": 3.9159700000000157,
+            "failureMessages": [
+              "AssertionError: expected 'Could not identify a specific Estonia…' to contain 'the register\\'s search shows ten name…'\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:343:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name does not name a sole trader",
+            "status": "failed",
+            "title": "does not name a sole trader",
+            "duration": 2.1789299999998093,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ '10000024' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:361:73\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name refuses registry_code without a code before any read, and a code that is not there",
+            "status": "failed",
+            "title": "refuses registry_code without a code before any read, and a code that is not there",
+            "duration": 0.7586170000001857,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'registry_code' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:367:98\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name calls a malformed answer the register's failure: {}",
+            "status": "failed",
+            "title": "calls a malformed answer the register's failure: {}",
+            "duration": 0.612186999999949,
+            "failureMessages": [
+              "AssertionError: expected CapabilityRefusalError: Could not identif… { …(2) } to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:377:64\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name calls a malformed answer the register's failure: {\"data\":null}",
+            "status": "failed",
+            "title": "calls a malformed answer the register's failure: {\"data\":null}",
+            "duration": 0.5054529999999886,
+            "failureMessages": [
+              "AssertionError: expected CapabilityRefusalError: Could not identif… { …(2) } to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:377:64\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data by name"
+            ],
+            "fullName": "estonian-company-data by name calls a malformed answer the register's failure: {\"data\":[{\"name\":\"Näidis OÜ\"}]}",
+            "status": "failed",
+            "title": "calls a malformed answer the register's failure: {\"data\":[{\"name\":\"Näidis OÜ\"}]}",
+            "duration": 0.3821989999999005,
+            "failureMessages": [
+              "AssertionError: expected CapabilityRefusalError: Could not identif… { …(2) } to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:377:64\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name answers Musterli AG",
+            "status": "failed",
+            "title": "answers Musterli AG",
+            "duration": 1.8863269999999375,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'Musterli AG', …(15) } to match object { uid: 'CHE100000001', …(1) }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:413:50\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name answers musterli",
+            "status": "failed",
+            "title": "answers musterli",
+            "duration": 0.9363099999998212,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'Musterli AG', …(15) } to match object { uid: 'CHE100000001', …(1) }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:413:50\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name answers Musterli SA",
+            "status": "failed",
+            "title": "answers Musterli SA",
+            "duration": 3.4692000000000007,
+            "failureMessages": [
+              "Error: All data providers failed for swiss-company-data: zefix-public-rest: Zefix API error: HTTP 404 for name \"Musterli SA\"\n    at Module.executeWithFallback (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-provider.ts:141:9)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:413:14\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name answers Probe GmbH",
+            "status": "failed",
+            "title": "answers Probe GmbH",
+            "duration": 0.5405439999999544,
+            "failureMessages": [
+              "Error: All data providers failed for swiss-company-data: zefix-public-rest: Zefix API error: HTTP 404 for name \"Probe GmbH\"\n    at Module.executeWithFallback (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-provider.ts:141:9)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:413:14\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name answers Probe Sarl",
+            "status": "failed",
+            "title": "answers Probe Sarl",
+            "duration": 0.4710210000000643,
+            "failureMessages": [
+              "Error: All data providers failed for swiss-company-data: zefix-public-rest: Zefix API error: HTTP 404 for name \"Probe Sarl\"\n    at Module.executeWithFallback (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-provider.ts:141:9)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:413:14\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name refuses Musterli GmbH",
+            "status": "failed",
+            "title": "refuses Musterli GmbH",
+            "duration": 0.5946790000000419,
+            "failureMessages": [
+              "AssertionError: Error: All data providers failed for swiss-company-data: zefix-public-rest: Zefix API error: HTTP 404 for name \"Musterli GmbH\": expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:73:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:418:5\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name refuses Musterli Group AG",
+            "status": "failed",
+            "title": "refuses Musterli Group AG",
+            "duration": 0.5051040000000739,
+            "failureMessages": [
+              "AssertionError: Error: All data providers failed for swiss-company-data: zefix-public-rest: Zefix API error: HTTP 404 for name \"Musterli Group AG\": expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:73:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:418:5\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name refuses Muster AG",
+            "status": "failed",
+            "title": "refuses Muster AG",
+            "duration": 0.4197389999999359,
+            "failureMessages": [
+              "AssertionError: Error: All data providers failed for swiss-company-data: zefix-public-rest: Zefix API error: HTTP 404 for name \"Muster AG\": expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:73:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:418:5\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name refuses Musterli 2 AG",
+            "status": "failed",
+            "title": "refuses Musterli 2 AG",
+            "duration": 0.6271979999999076,
+            "failureMessages": [
+              "AssertionError: Error: All data providers failed for swiss-company-data: zefix-public-rest: Zefix API error: HTTP 404 for name \"Musterli 2 AG\": expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:73:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:418:5\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name refuses Musterli Ltd",
+            "status": "failed",
+            "title": "refuses Musterli Ltd",
+            "duration": 0.4735679999998865,
+            "failureMessages": [
+              "AssertionError: Error: All data providers failed for swiss-company-data: zefix-public-rest: Zefix API error: HTTP 404 for name \"Musterli Ltd\": expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:73:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:418:5\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name refuses two companies with the name, and says which one is cancelled",
+            "status": "failed",
+            "title": "refuses two companies with the name, and says which one is cancelled",
+            "duration": 4.786450000000059,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Musterli AG\",\"uid\":\"CHE100000001\",\"ehraid\":1,\"ch_id\":null,\"legal_form\":\"AG\",\"legal_form_id\":106,\"status\":\"ACTIVE\",\"canton\":null,\"municipality\":null,\"address\":null,\"purpose\":null,\"regi\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:423:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name does not name a sole trader",
+            "status": "failed",
+            "title": "does not name a sole trader",
+            "duration": 0.7139090000000579,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Musterli Beispiel\",\"uid\":\"CHE100000005\",\"ehraid\":5,\"ch_id\":null,\"legal_form\":\"EIU\",\"legal_form_id\":101,\"status\":\"ACTIVE\",\"canton\":null,\"municipality\":null,\"address\":null,\"purpose\":nul\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:430:17\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name asks for the legal form when the list is too large, and refuses when none was sent",
+            "status": "failed",
+            "title": "asks for the legal form when the list is too large, and refuses when none was sent",
+            "duration": 1.3376999999998134,
+            "failureMessages": [
+              "AssertionError: expected { name: 'Musterli AG', …(2) } to deeply equal { name: 'Musterli', …(1) }\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:439:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name answers for a UID or an EHRA ID without a match confidence",
+            "status": "passed",
+            "title": "answers for a UID or an EHRA ID without a match confidence",
+            "duration": 0.9093190000000959,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name refuses uid without a number before any read, and a number that is not there",
+            "status": "failed",
+            "title": "refuses uid without a number before any read, and a number that is not there",
+            "duration": 1.4118439999999737,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Musterli AG\",\"uid\":\"CHE100000001\",\"ehraid\":1,\"ch_id\":null,\"legal_form\":\"AG\",\"legal_form_id\":106,\"status\":\"ACTIVE\",\"canton\":null,\"municipality\":null,\"address\":null,\"purpose\":null,\"regi\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:460:15\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name calls a malformed or failed answer the register's failure: {\"body\":{\"companies\":[]}}",
+            "status": "passed",
+            "title": "calls a malformed or failed answer the register's failure: {\"body\":{\"companies\":[]}}",
+            "duration": 0.5950250000000779,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name calls a malformed or failed answer the register's failure: {\"body\":[{\"name\":\"Musterli AG\"}]}",
+            "status": "failed",
+            "title": "calls a malformed or failed answer the register's failure: {\"body\":[{\"name\":\"Musterli AG\"}]}",
+            "duration": 0.3686399999999139,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Musterli AG\",\"uid\":null,\"ehraid\":null,\"ch_id\":null,\"legal_form\":null,\"legal_form_id\":null,\"status\":null,\"canton\":null,\"municipality\":null,\"address\":null,\"purpose\":null,\"registration_d\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:77:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:472:34\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name calls a malformed or failed answer the register's failure: {\"status\":500,\"body\":{\"error\":{\"type\":\"INTERNAL_SERVER_ERROR\"}}}",
+            "status": "passed",
+            "title": "calls a malformed or failed answer the register's failure: {\"status\":500,\"body\":{\"error\":{\"type\":\"INTERNAL_SERVER_ERROR\"}}}",
+            "duration": 0.32220600000005106,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name calls a malformed or failed answer the register's failure: {\"status\":401,\"body\":{}}",
+            "status": "passed",
+            "title": "calls a malformed or failed answer the register's failure: {\"status\":401,\"body\":{}}",
+            "duration": 0.19044299999995928,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data by name"
+            ],
+            "fullName": "swiss-company-data by name keeps the advice on accents when nothing begins like the name",
+            "status": "failed",
+            "title": "keeps the advice on accents when nothing begins like the name",
+            "duration": 0.43035200000008444,
+            "failureMessages": [
+              "AssertionError: Error: All data providers failed for swiss-company-data: zefix-public-rest: Zefix API error: HTTP 404 for name \"Nestle\": expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:73:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:477:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name answers Apple from the ticker list, in both name fields and without a model",
+            "status": "failed",
+            "title": "answers Apple from the ticker list, in both name fields and without a model",
+            "duration": 1.1227299999998195,
+            "failureMessages": [
+              "AssertionError: expected undefined to be truthy\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:529:46\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name answers Apple Inc from the ticker list, in both name fields and without a model",
+            "status": "failed",
+            "title": "answers Apple Inc from the ticker list, in both name fields and without a model",
+            "duration": 0.7312730000001011,
+            "failureMessages": [
+              "AssertionError: expected undefined to be truthy\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:529:46\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name answers Ford Motor Company from the ticker list, in both name fields and without a model",
+            "status": "failed",
+            "title": "answers Ford Motor Company from the ticker list, in both name fields and without a model",
+            "duration": 1.1018709999998464,
+            "failureMessages": [
+              "AssertionError: expected undefined to be truthy\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:529:46\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name answers Tucows Inc from the ticker list, in both name fields and without a model",
+            "status": "failed",
+            "title": "answers Tucows Inc from the ticker list, in both name fields and without a model",
+            "duration": 0.8056420000000344,
+            "failureMessages": [
+              "AssertionError: expected undefined to be truthy\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:529:46\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name answers Deere & Company from the ticker list, in both name fields and without a model",
+            "status": "failed",
+            "title": "answers Deere & Company from the ticker list, in both name fields and without a model",
+            "duration": 0.738446999999951,
+            "failureMessages": [
+              "AssertionError: expected undefined to be truthy\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:529:46\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name answers Deere from the ticker list, in both name fields and without a model",
+            "status": "failed",
+            "title": "answers Deere from the ticker list, in both name fields and without a model",
+            "duration": 0.7553709999999683,
+            "failureMessages": [
+              "AssertionError: expected undefined to be truthy\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:529:46\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name answers Sampleco Corporation from the ticker list, in both name fields and without a model",
+            "status": "failed",
+            "title": "answers Sampleco Corporation from the ticker list, in both name fields and without a model",
+            "duration": 1.076080999999931,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific US company name in \"Sampleco Corporation\". Provide the company's legal name, its ticker, or its CIK.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/us-company-data.ts:103:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/us-company-data.ts:326:23\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:526:24\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name refuses two registrants with the name, and names both with their tickers",
+            "status": "failed",
+            "title": "refuses two registrants with the name, and names both with their tickers",
+            "duration": 1.0246270000000095,
+            "failureMessages": [
+              "AssertionError: expected undefined to deeply equal [ …(2) ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:538:39\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name refuses Apple Corp when no filer has the name",
+            "status": "failed",
+            "title": "refuses Apple Corp when no filer has the name",
+            "duration": 0.5932060000000092,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Apple Inc.\",\"cik\":\"320193\",\"entity_type\":null,\"sic\":null,\"sic_description\":null,\"state\":null,\"address\":\"\",\"ein\":null,\"fiscal_year_end\":null,\"ticker\":\"AAPL\",\"exchange\":null,\"status\":\"u\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:548:5\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name refuses Apple Holdings Inc when no filer has the name",
+            "status": "failed",
+            "title": "refuses Apple Holdings Inc when no filer has the name",
+            "duration": 0.6897330000001602,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Apple Inc.\",\"cik\":\"320193\",\"entity_type\":null,\"sic\":null,\"sic_description\":null,\"state\":null,\"address\":\"\",\"ein\":null,\"fiscal_year_end\":null,\"ticker\":\"AAPL\",\"exchange\":null,\"status\":\"u\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:548:5\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name refuses Apple Hospitality when no filer has the name",
+            "status": "passed",
+            "title": "refuses Apple Hospitality when no filer has the name",
+            "duration": 0.7849369999998999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name refuses Apple 2 Inc when no filer has the name",
+            "status": "failed",
+            "title": "refuses Apple 2 Inc when no filer has the name",
+            "duration": 0.7451849999999922,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Apple Inc.\",\"cik\":\"320193\",\"entity_type\":null,\"sic\":null,\"sic_description\":null,\"state\":null,\"address\":\"\",\"ein\":null,\"fiscal_year_end\":null,\"ticker\":\"AAPL\",\"exchange\":null,\"status\":\"u\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:548:5\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name refuses Probe PLC when no filer has the name",
+            "status": "passed",
+            "title": "refuses Probe PLC when no filer has the name",
+            "duration": 11.706500000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name answers from the filing search when every filing was read and one filer has the name",
+            "status": "failed",
+            "title": "answers from the filing search when every filing was read and one filer has the name",
+            "duration": 0.7737070000000585,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific US company name in \"Quietco LLC\". Provide the company's legal name, its ticker, or its CIK.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/us-company-data.ts:103:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/us-company-data.ts:326:23\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:554:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name refuses, with the one found, when not every filing was read: {\"total\":300}",
+            "status": "failed",
+            "title": "refuses, with the one found, when not every filing was read: {\"total\":300}",
+            "duration": 5.272461000000021,
+            "failureMessages": [
+              "AssertionError: expected 'Could not identify a specific US comp…' to contain 'one company found has it, and too man…'\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:561:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name refuses, with the one found, when not every filing was read: {\"total\":1,\"relation\":\"gte\"}",
+            "status": "failed",
+            "title": "refuses, with the one found, when not every filing was read: {\"total\":1,\"relation\":\"gte\"}",
+            "duration": 2.419407999999976,
+            "failureMessages": [
+              "AssertionError: expected 'Could not identify a specific US comp…' to contain 'one company found has it, and too man…'\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:561:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name asks again with the legal form when too many filings mention the name",
+            "status": "failed",
+            "title": "asks again with the legal form when too many filings mention the name",
+            "duration": 2.711896999999908,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific US company name in \"Quietco LLC\". Provide the company's legal name, its ticker, or its CIK.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/us-company-data.ts:103:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/us-company-data.ts:326:23\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:569:13\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name lets the register's own record decide over the name in an old filing",
+            "status": "failed",
+            "title": "lets the register's own record decide over the name in an old filing",
+            "duration": 0.8798220000001038,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific US company name in \"Quietco LLC\". Provide the company's legal name, its ticker, or its CIK.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/us-company-data.ts:103:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/us-company-data.ts:326:23\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:576:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name does not name a person who is in a filing",
+            "status": "passed",
+            "title": "does not name a person who is in a filing",
+            "duration": 0.5355449999999564,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name answers for a ticker, and does not take one in company_name for a name",
+            "status": "failed",
+            "title": "answers for a ticker, and does not take one in company_name for a name",
+            "duration": 1.0487900000000536,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'Apple Inc.', …(20) } to match object { cik: '320193', …(3) }\n(18 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:586:50\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name takes any CIK, and refuses cik without one before any read",
+            "status": "failed",
+            "title": "takes any CIK, and refuses cik without one before any read",
+            "duration": 0.9057129999998779,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'Oldco Inc', …(20) } to match object { cik: '12', …(3) }\n(18 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:596:83\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name fails on the record of another CIK",
+            "status": "failed",
+            "title": "fails on the record of another CIK",
+            "duration": 0.5183579999998074,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Otherco Inc\",\"cik\":\"999\",\"entity_type\":null,\"sic\":null,\"sic_description\":null,\"state\":null,\"address\":\"\",\"ein\":null,\"fiscal_year_end\":null,\"ticker\":null,\"exchange\":null,\"status\":\"unkno\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:77:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:608:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name reads free text only for a name that is in it",
+            "status": "failed",
+            "title": "reads free text only for a name that is in it",
+            "duration": 4.613761000000068,
+            "failureMessages": [
+              "AssertionError: Error: No US company found matching \"Apple\" in SEC EDGAR.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:73:49)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:616:5\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name calls a malformed search the register's failure, also when a guess is allowed: {}",
+            "status": "failed",
+            "title": "calls a malformed search the register's failure, also when a guess is allowed: {}",
+            "duration": 0.8287239999999656,
+            "failureMessages": [
+              "AssertionError: CapabilityRefusalError: Could not identify a specific US company name in \"Quietco LLC\". Provide the company's legal name, its ticker, or its CIK.: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:628:55\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name calls a malformed search the register's failure, also when a guess is allowed: {\"hits\":{\"hits\":[]}}",
+            "status": "failed",
+            "title": "calls a malformed search the register's failure, also when a guess is allowed: {\"hits\":{\"hits\":[]}}",
+            "duration": 0.6794019999999819,
+            "failureMessages": [
+              "AssertionError: CapabilityRefusalError: Could not identify a specific US company name in \"Quietco LLC\". Provide the company's legal name, its ticker, or its CIK.: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:628:55\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name calls a malformed search the register's failure, also when a guess is allowed: {\"hits\":{\"total\":{\"value\":1},\"hits\":[{\"_source\":{\"ciks\":[\"0000000777\"]}}]}}",
+            "status": "failed",
+            "title": "calls a malformed search the register's failure, also when a guess is allowed: {\"hits\":{\"total\":{\"value\":1},\"hits\":[{\"_source\":{\"ciks\":[\"0000000777\"]}}]}}",
+            "duration": 0.7908270000000357,
+            "failureMessages": [
+              "AssertionError: CapabilityRefusalError: Could not identify a specific US company name in \"Quietco LLC\". Provide the company's legal name, its ticker, or its CIK.: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:628:55\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name calls a malformed search the register's failure, also when a guess is allowed: \"<html>\"",
+            "status": "failed",
+            "title": "calls a malformed search the register's failure, also when a guess is allowed: \"<html>\"",
+            "duration": 0.7051979999998821,
+            "failureMessages": [
+              "AssertionError: CapabilityRefusalError: Could not identify a specific US company name in \"Quietco LLC\". Provide the company's legal name, its ticker, or its CIK.: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:628:55\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name"
+            ],
+            "fullName": "us-company-data by name says that the ticker list could not be read instead of that there is no company",
+            "status": "failed",
+            "title": "says that the ticker list could not be read instead of that there is no company",
+            "duration": 0.8050599999999122,
+            "failureMessages": [
+              "AssertionError: expected CapabilityRefusalError: Could not identif… { …(2) } to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:636:64\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name",
+              "allow_low_confidence"
+            ],
+            "fullName": "us-company-data by name allow_low_confidence still gives an exact and unique name as exact",
+            "status": "passed",
+            "title": "still gives an exact and unique name as exact",
+            "duration": 1.0763889999998355,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name",
+              "allow_low_confidence"
+            ],
+            "fullName": "us-company-data by name allow_low_confidence gives the likeliest company as a guess, with the others",
+            "status": "failed",
+            "title": "gives the likeliest company as a guess, with the others",
+            "duration": 1.4750429999999142,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific US company name in \"Sampleco\". Provide the company's legal name, its ticker, or its CIK.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/us-company-data.ts:103:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/us-company-data.ts:326:23\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:650:14\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name",
+              "allow_low_confidence"
+            ],
+            "fullName": "us-company-data by name allow_low_confidence gives five others at most, and no person",
+            "status": "failed",
+            "title": "gives five others at most, and no person",
+            "duration": 0.770151000000169,
+            "failureMessages": [
+              "CapabilityRefusalError: Could not identify a specific US company name in \"Quietco\". Provide the company's legal name, its ticker, or its CIK.\n    at extractCompanyName (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/us-company-data.ts:103:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/us-company-data.ts:326:23\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:11)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:660:22\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name",
+              "allow_low_confidence"
+            ],
+            "fullName": "us-company-data by name allow_low_confidence counts for nothing when it is \"true\"",
+            "status": "passed",
+            "title": "counts for nothing when it is \"true\"",
+            "duration": 0.5816439999998693,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name",
+              "allow_low_confidence"
+            ],
+            "fullName": "us-company-data by name allow_low_confidence counts for nothing when it is 1",
+            "status": "passed",
+            "title": "counts for nothing when it is 1",
+            "duration": 0.4001140000000305,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name",
+              "allow_low_confidence"
+            ],
+            "fullName": "us-company-data by name allow_low_confidence counts for nothing when it is \"yes\"",
+            "status": "passed",
+            "title": "counts for nothing when it is \"yes\"",
+            "duration": 0.45169400000008864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name",
+              "allow_low_confidence"
+            ],
+            "fullName": "us-company-data by name allow_low_confidence counts for nothing when it is null",
+            "status": "passed",
+            "title": "counts for nothing when it is null",
+            "duration": 0.35567700000001423,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name",
+              "allow_low_confidence"
+            ],
+            "fullName": "us-company-data by name allow_low_confidence counts for nothing when it is false",
+            "status": "passed",
+            "title": "counts for nothing when it is false",
+            "duration": 0.39942599999994854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name",
+              "allow_low_confidence"
+            ],
+            "fullName": "us-company-data by name allow_low_confidence counts for nothing when it is {}",
+            "status": "passed",
+            "title": "counts for nothing when it is {}",
+            "duration": 0.3926440000000184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data by name",
+              "allow_low_confidence"
+            ],
+            "fullName": "us-company-data by name allow_low_confidence refuses when no company found holds the name, and for a placeholder",
+            "status": "passed",
+            "title": "refuses when no company found holds the name, and for a placeholder",
+            "duration": 0.8148070000002008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data by name"
+            ],
+            "fullName": "danish-company-data by name refuses {\"company_name\":\"Eksempel ApS\"} with the company that was found as a candidate, and says why",
+            "status": "failed",
+            "title": "refuses {\"company_name\":\"Eksempel ApS\"} with the company that was found as a candidate, and says why",
+            "duration": 0.7528629999999339,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { field: 'cvr_number', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:700:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data by name"
+            ],
+            "fullName": "danish-company-data by name refuses {\"name\":\"Eksempel\"} with the company that was found as a candidate, and says why",
+            "status": "failed",
+            "title": "refuses {\"name\":\"Eksempel\"} with the company that was found as a candidate, and says why",
+            "duration": 0.5608680000000277,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { field: 'cvr_number', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:700:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data by name"
+            ],
+            "fullName": "danish-company-data by name refuses {\"cvr_number\":\"Eksempel ApS\"} with the company that was found as a candidate, and says why",
+            "status": "failed",
+            "title": "refuses {\"cvr_number\":\"Eksempel ApS\"} with the company that was found as a candidate, and says why",
+            "duration": 0.5968539999998939,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { field: 'cvr_number', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:700:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data by name"
+            ],
+            "fullName": "danish-company-data by name refuses {\"org_number\":\"Eksempel ApS\"} with the company that was found as a candidate, and says why",
+            "status": "failed",
+            "title": "refuses {\"org_number\":\"Eksempel ApS\"} with the company that was found as a candidate, and says why",
+            "duration": 0.5089900000000398,
+            "failureMessages": [
+              "AssertionError: expected undefined to match object { field: 'cvr_number', …(1) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:700:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data by name"
+            ],
+            "fullName": "danish-company-data by name refuses a name in free text the same way",
+            "status": "failed",
+            "title": "refuses a name in free text the same way",
+            "duration": 0.7984259999998358,
+            "failureMessages": [
+              "Error: answered: {\"company_name\":\"Eksempel ApS\",\"cvr_number\":\"99999993\",\"business_type\":\"Anpartsselskab\",\"industry_code\":null,\"industry_description\":null,\"address\":\"\",\"start_date\":null,\"employee_range\":null,\"status\":\"\n    at err (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:59)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at refusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:72:15)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:708:18\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data by name"
+            ],
+            "fullName": "danish-company-data by name asks only for the CVR number when it found a sole trader",
+            "status": "failed",
+            "title": "asks only for the CVR number when it found a sole trader",
+            "duration": 0.5899719999999888,
+            "failureMessages": [
+              "TypeError: .toMatch() expects to receive a string, but got undefined\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1293:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:715:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data by name"
+            ],
+            "fullName": "danish-company-data by name answers for a CVR number, and fails on the record of another one",
+            "status": "failed",
+            "title": "answers for a CVR number, and fails on the record of another one",
+            "duration": 1.4709740000000693,
+            "failureMessages": [
+              "Error: A Danish company identifier or name is required. Provide 'cvr_number' (8 digits) or 'company_name'. Aliases accepted: org_number, company_number, name, query, task.\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/danish-company-data.ts:120:11\n    at call (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:68:85)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:722:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data by name"
+            ],
+            "fullName": "danish-company-data by name refuses a number field without a number before any read, and an unknown number",
+            "status": "failed",
+            "title": "refuses a number field without a number before any read, and an unknown number",
+            "duration": 0.674980000000005,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'cvr_number' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts:731:59\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundles and company-status"
+            ],
+            "fullName": "bundles and company-status never set or pass on allow_low_confidence",
+            "status": "passed",
+            "title": "never set or pass on allow_low_confidence",
+            "duration": 24.275391000000127,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundles and company-status"
+            ],
+            "fullName": "bundles and company-status ask the Danish tool by number only",
+            "status": "passed",
+            "title": "ask the Danish tool by number only",
+            "duration": 1.3506320000001324,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798145429302,
+        "endTime": 1798145429543.3506,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/register-company-names.test.ts"
+      }
+    ]
+  }
+}
