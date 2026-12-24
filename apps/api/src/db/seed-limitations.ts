@@ -94,12 +94,12 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── bank-bic-lookup ──
   { capabilitySlug: "bank-bic-lookup", category: "coverage", severity: "info",
-    title: "Only a limited list of large banks",
-    limitationText: "The list holds about 50 large banks, mostly European, matched on the first 8 characters of the BIC or on bank and country together. A BIC in the right format for any other bank gets a \"not found\" error.",
+    title: "Austria, Belgium and a limited list of large banks",
+    limitationText: "The list holds Austrian and Belgian banks and about 50 large banks elsewhere, mostly European. A BIC in the right format for any other bank gets a \"not found\" error.",
     workaround: "Look the BIC up in SWIFT's online BIC search or the national central bank's list of payment participants" },
   { capabilitySlug: "bank-bic-lookup", category: "freshness", severity: "info",
     title: "The list is checked by hand, not on a schedule",
-    limitationText: "Bank names come from a built-in table, not the SWIFT BIC directory. A bank that has merged or changed its name may show its old name.",
+    limitationText: "Bank names come from dated copies of official lists and a built-in table, not the SWIFT BIC directory. A bank that has merged or changed its name may show its old name.",
     workaround: "Cross-check the returned BIC against SWIFT's online BIC search (swift.com) for recently merged institutions" },
 
   // ── vat-validate ──

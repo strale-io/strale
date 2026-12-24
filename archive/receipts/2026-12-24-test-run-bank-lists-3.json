@@ -1,0 +1,170 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "92cf6ed5ccf9aac3f6edbf2d96d5d15a05f06737"
+  },
+  "at": "2026-12-24T13:08:56.543Z",
+  "inputs": {
+    "runner": "vitest",
+    "note": "the code of this commit"
+  },
+  "summary": {
+    "numTotalTests": 1189,
+    "numPassedTests": 1189,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "success": true
+  },
+  "topic": "bank-lists-3",
+  "raw": {
+    "files": [
+      {
+        "file": "apps/api/src/capabilities/bank-names.test.ts",
+        "passed": 252,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/capabilities/offline-contract.test.ts",
+        "passed": 82,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/capabilities/reference-data-validation.test.ts",
+        "passed": 8,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/db/seed-solutions.test.ts",
+        "passed": 26,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/db/solution-catalogue.integrity.test.ts",
+        "passed": 12,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/db/website-launch-check.test.ts",
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/data-access-manifests.test.ts",
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/execution-outcome.test.ts",
+        "passed": 76,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/manifest-completeness.test.ts",
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/manifest-text-sync.test.ts",
+        "passed": 15,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/provenance-builder-validation.test.ts",
+        "passed": 11,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/public-descriptions.test.ts",
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/solution-gate.test.ts",
+        "passed": 34,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/startup-migration-0156.test.ts",
+        "passed": 7,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/startup-migration-0161.test.ts",
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/startup-migration-0167.test.ts",
+        "passed": 15,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/startup-migration-0171.test.ts",
+        "passed": 8,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/startup-migration-0177.pglite.test.ts",
+        "passed": 20,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/startup-migration-0183.pglite.test.ts",
+        "passed": 4,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/startup-migration-0193.pglite.test.ts",
+        "passed": 7,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/startup-migration-0202.pglite.test.ts",
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/startup-migrations.test.ts",
+        "passed": 222,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/tool-contracts-round2.test.ts",
+        "passed": 29,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/transaction-failure-taxonomy.test.ts",
+        "passed": 87,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/vendor-terms.test.ts",
+        "passed": 190,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/x402-resource-tags.test.ts",
+        "passed": 9,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/agent-surfaces.test.ts",
+        "passed": 10,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/x402-solution-discovery.test.ts",
+        "passed": 27,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/startup-migrations/applied.test.ts",
+        "passed": 13,
+        "failed": 0
+      }
+    ],
+    "failed_tests": []
+  }
+}

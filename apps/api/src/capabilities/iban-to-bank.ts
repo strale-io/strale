@@ -1,3 +1,4 @@
+import { BANK_LIST_CREDIT, bankByCode, isListCountry } from "../lib/bank-lists.js";
 import { BANK_NOT_LISTED_PREFIX, CapabilityRefusalError } from "../lib/capability-refusal.js";
 import { GLEIF_BIC_LEI_CREDIT, NOT_FROM_A_LIST } from "../lib/gleif-bic-lei.js";
 import { BBAN_FORMAT_ERROR, bbanMatchesFormat, IBAN_LENGTHS, ibanBankCode } from "../lib/iban-registry.js";
@@ -17,7 +18,8 @@ const COUNTRY_NAMES: Record<string, string> = {
   SK: "Slovakia", SM: "San Marino",
 };
 
-// Bank code to bank, for a small number of banks in four countries.
+// Bank code to bank, for a small number of banks in four countries. Austria and
+// Belgium come from their central banks' lists, in lib/bank-lists.ts.
 //
 // A row is here only because the bank's own website, a list we may use, or
 // (one row) account holders' own published bank details confirm it. Checked on
@@ -113,7 +115,8 @@ registerCapability("iban-to-bank", async (input: CapabilityInput) => {
   const bankCode = ibanBankCode(countryCode, iban.slice(4));
   const countryBanks = BANK_CODES[countryCode] ?? {};
   // In an invalid IBAN the bank code itself may be mistyped, so it names no bank.
-  const bankInfo = validIban && bankCode && Object.hasOwn(countryBanks, bankCode) ? countryBanks[bankCode] : null;
+  const bankInfo = !validIban || !bankCode ? null
+    : Object.hasOwn(countryBanks, bankCode) ? countryBanks[bankCode] : bankByCode(countryCode, bankCode);
 
   // A valid IBAN whose bank we do not know is not an answer to "which bank?".
   // Thrown, so it is not charged; "not found" keeps it out of the tool's own
@@ -123,7 +126,7 @@ registerCapability("iban-to-bank", async (input: CapabilityInput) => {
       `${BANK_NOT_LISTED_PREFIX} for this IBAN. The IBAN itself is valid: country ${countryName}, ${bankCode ? `bank code ${bankCode}` : "bank code not read for this country"}, and its length, format and check digits are correct.`,
       {
         field: "iban",
-        fix: "Do not retry the same IBAN. Our list holds a small number of banks in Germany, Sweden, the United Kingdom and the Netherlands.",
+        fix: "Do not retry the same IBAN. Our list holds the assigned bank codes of Austria and Belgium, and a small number of banks in Germany, Sweden, the United Kingdom and the Netherlands.",
         next_step: "Look up the bank code with the country's central bank or payments association, or ask the account holder for the bank's name and BIC.",
       },
     );
@@ -144,8 +147,10 @@ registerCapability("iban-to-bank", async (input: CapabilityInput) => {
     provenance: {
       source: "strale-iban-bank-lookup",
       fetched_at: new Date().toISOString(),
-      // The rows for these two countries rest on the GLEIF file, which asks for its notice.
-      ...(bankInfo && (countryCode === "GB" || countryCode === "NL") ? GLEIF_BIC_LEI_CREDIT : NOT_FROM_A_LIST),
+      // The sources of these four countries ask for a credit.
+      ...(!bankInfo ? NOT_FROM_A_LIST
+        : isListCountry(countryCode) ? BANK_LIST_CREDIT[countryCode]
+        : countryCode === "GB" || countryCode === "NL" ? GLEIF_BIC_LEI_CREDIT : NOT_FROM_A_LIST),
     },
   };
 });

@@ -266,6 +266,52 @@
     "basis": "published_terms"
   },
   {
+    "vendor": "Oesterreichische Nationalbank (Austrian bank codes)",
+    "hosts": [
+      "www.oenb.at"
+    ],
+    "capabilities": [
+      "bank-bic-lookup",
+      "iban-to-bank"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://www.oenb.at/serviceportal/impressum-und-haftung.html",
+    "accessed": "2026-12-24",
+    "how_read": "Read section 2.2, 'Nutzungsbedingungen zur Weiterverwendung von Daten der OeNB-Website', on 2026-12-24. The file itself, https://www.oenb.at/docroot/downloads_observ/sepa-zv-vz_gesamt.csv, points to these terms in its first lines. No tool calls the host: a dated copy is kept in the code.",
+    "deciding_quote": "Die Nutzung ist sowohl zu nicht-kommerziellen wie auch zu kommerziellen Zwecken ohne gesonderte Zustimmung/Information der OeNB gestattet.",
+    "findings": [
+      "Section 2.2 allows reuse under CC BY 4.0, commercial use included, for the website's material 'an denen der OeNB das Urheberrecht zusteht (gekennzeichnet durch „© OeNB“ oder einen anderen entsprechenden Hinweis)': material whose copyright the bank holds, marked as such. For third parties' data on the website, 'gelten die Lizenzbestimmungen der jeweiligen Drittanbieter:innen' (the third party's own terms).",
+      "Open doubt: the file carries no such mark. Its first lines say the data is provided 'ausschliesslich unter den Bedingungen des Haftungsausschlusses und der Copyrightbestimmungen der Oesterreichischen Nationalbank' (only under the bank's disclaimer and copyright terms). We read that as pointing to section 2.2; the bank has not confirmed it, and whether that is enough is for the founder.",
+      "Data that the bank considers used unlawfully or inappropriately 'müssen auf Verlangen der OeNB unverzüglich gelöscht bzw. vernichtet werden' (must be deleted at once when it asks). The rows are the AT part of bank-lists.data.json; without them both tools refuse Austrian banks, uncharged.",
+      "Condition of CC BY 4.0: credit the source and the licence and say what was changed. Each Austrian answer carries that in its provenance.",
+      "The file also holds phone numbers and e-mail addresses. They are never read; only the bank code, name and BIC are kept."
+    ],
+    "decision_ref": "DEC-20261023-A (official source whose terms permit resale)",
+    "basis": "published_terms"
+  },
+  {
+    "vendor": "National Bank of Belgium (Belgian bank codes)",
+    "hosts": [
+      "www.nbb.be"
+    ],
+    "capabilities": [
+      "bank-bic-lookup",
+      "iban-to-bank"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://www.nbb.be/en/disclaimer-and-legal-information/copyright-and-use-information",
+    "accessed": "2026-12-24",
+    "how_read": "Read the whole 'Copyright and use of information' page on 2026-12-24. The file is a free download without an account: https://www.nbb.be/doc/be/be/protocol/full_list_current.xlsx. No tool calls the host: a dated copy is kept in the code.",
+    "deciding_quote": "This information may be distributed or reproduced, provided the integrity and accuracy thereof are maintained and the NBB is acknowledged as the source.",
+    "findings": [
+      "Condition for paid use: whoever provides the information for a fee 'must notify those third parties beforehand that the information is also available free of charge on the NBB\u2018s website'. The notice is in the description and limitations of both tools and in the description of every bundle that runs one of them (the invoice-verify family; live rows through startup block 0202). A buyer sees those before paying, on GET /v1/solutions, the x402 catalogue, the 402 answer and the website. Each Belgian answer carries it too; a bundle's answer does so through provenance.attributions (pull request 1359).",
+      "The same page: 'The distribution, reproduction and use of certain information, such as statistics, may be subject to specific conditions.' The page that offers the list, https://www.nbb.be/en/payments-and-securities/bank-identification-codes, was read in full on 2026-12-24 and sets none. It says only: 'When used for specific reasons the financial institution concerned or the SWIFT-website should be consulted.' The file states no terms either.",
+      "Names and BICs are kept as printed; a dated copy is named as such. Codes the list marks as unassigned or unavailable, and the two of the clearing centre (102 and 139), are left out and answered as not found."
+    ],
+    "decision_ref": "DEC-20261023-A (official source whose terms permit resale)",
+    "basis": "published_terms"
+  },
+  {
     "vendor": "GLEIF BIC-to-LEI file (Mapping Table by SWIFT)",
     "hosts": [
       "www.gleif.org"

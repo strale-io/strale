@@ -22,6 +22,14 @@ const executor = (slug: string) =>
 // Words that claim a network call, a vendor directory or a carrier API.
 const OVERSTATING = /\b(HTTP fetch|fetch|API|APIs|portals?|directory)\b/i;
 
+// Labels corrected in a manifest after block 0167 froze its text. The boot text
+// sync publishes the manifest (not a compliance tool), and the block's guard is
+// the text from before 0167, so nothing writes the frozen text back.
+const CORRECTED_AFTER_0167 = new Map([
+  // 2026-12-24: bank-bic-lookup names Austrian and Belgian banks from the central banks' lists, and its table was checked against GLEIF's file.
+  ["bank-bic-lookup", "Dated copies of the Austrian and Belgian central banks' bank-code lists, and a built-in table of about 50 large banks checked against GLEIF's BIC-to-LEI file (not the SWIFT BIC directory)"],
+]);
+
 describe("block 0167: narrowed data-source labels", () => {
   it("is registered, with a run policy", () => {
     expect(BLOCKS).toContain(runMigration0167_narrowDataSourceLabels);
@@ -41,9 +49,9 @@ describe("block 0167: narrowed data-source labels", () => {
         if (callsAnthropic) expect(fix.oldText).toMatch(/^Algorithmic/);
       });
 
-      it("manifest label equals the block's new text and no longer overstates", () => {
+      it("manifest label equals the block's new text, or its dated correction, and no longer overstates", () => {
         const label = String(manifest(fix.slug).data_source);
-        expect(label).toBe(fix.newText);
+        expect(label).toBe(CORRECTED_AFTER_0167.get(fix.slug) ?? fix.newText);
         expect(label).not.toBe(fix.oldText);
         // "(not the SWIFT BIC directory)" and "(no carrier lookup)" are denials, not claims.
         // An AI-call label legitimately names the "Anthropic API"; only that phrase is allowed.

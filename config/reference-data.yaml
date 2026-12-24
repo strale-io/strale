@@ -715,6 +715,40 @@ datasets:
     as_of: null
     review_days: 365
     first_review_by: 2027-03-31
+  - id: bank-lists-austria
+    harm: C
+    file: apps/api/src/lib/bank-lists.ts
+    symbol: OENB_BANKS_AS_OF
+    tools:
+      - iban-to-bank
+      - bank-bic-lookup
+    active: true
+    holds: Austrian bank codes with the bank's name and BIC, 875 codes, in bank-lists.data.json
+    source: Oesterreichische Nationalbank, SEPA-Zahlungsverkehrs-Verzeichnis, www.oenb.at (CC BY 4.0)
+    recheck_against: The same file (changes daily); rebuild with apps/api/scripts/build-bank-lists.py
+    trigger: Quarterly
+    as_of: 2026-12-23
+    as_of_symbol: OENB_BANKS_AS_OF
+    evidence: archive/receipts/2026-12-24-audit-bank-lists-2.json
+    review_days: 100
+  - id: bank-lists-belgium
+    harm: C
+    file: apps/api/src/lib/bank-lists.ts
+    symbol: NBB_BANKS_AS_OF
+    tools:
+      - iban-to-bank
+      - bank-bic-lookup
+    active: true
+    holds: Belgian bank codes with the bank's name and BIC, 781 codes, in bank-lists.data.json
+    source: National Bank of Belgium, full list of bank identification codes, www.nbb.be
+    recheck_against: The same file; rebuild with apps/api/scripts/build-bank-lists.py
+    trigger: Quarterly
+    as_of: 2026-12-11
+    as_of_symbol: NBB_BANKS_AS_OF
+    checked_on: 2026-12-24
+    evidence: archive/receipts/2026-12-24-audit-bank-lists-2.json
+    review_days: 100
+    note: The bank's terms require the notice that the list is also free on its website. It is in both tools' descriptions, limitations and answers, and in the description of the bundles that run them. The bank republishes the file only when it changes; when it still has our date, set checked_on and leave as_of.
   - id: iban-to-bank-bank-codes
     harm: C
     file: apps/api/src/capabilities/iban-to-bank.ts

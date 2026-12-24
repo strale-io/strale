@@ -1,0 +1,47 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "0c9954e3538a2ff34c2038074fd1241d5b36f662"
+  },
+  "at": "2026-12-24T12:33:02.600Z",
+  "inputs": {
+    "runner": "vitest",
+    "note": "bank-names and block 0202 tests with bank-lists.ts, bank-lists.data.json, bank-bic-lookup.ts and kyb-solution-builders.ts from 86e3c8aa"
+  },
+  "summary": {
+    "numTotalTests": 255,
+    "numPassedTests": 244,
+    "numFailedTests": 11,
+    "numPendingTests": 0,
+    "success": false
+  },
+  "topic": "bank-lists-2-old-code",
+  "raw": {
+    "files": [
+      {
+        "file": "apps/api/src/capabilities/bank-names.test.ts",
+        "passed": 241,
+        "failed": 10
+      },
+      {
+        "file": "apps/api/src/lib/startup-migration-0202.pglite.test.ts",
+        "passed": 3,
+        "failed": 1
+      }
+    ],
+    "failed_tests": [
+      "Austria and Belgium, from their central banks' lists answers every listed code with the listed bank",
+      "Austria and Belgium, from their central banks' lists names no bank for BE 102, which no bank holds",
+      "Austria and Belgium, from their central banks' lists names no bank for BE 139, which no bank holds",
+      "Austria and Belgium, from their central banks' lists bank-bic-lookup: NBBEBEBB is Nationale Bank van België",
+      "Austria and Belgium, from their central banks' lists bank-bic-lookup names no bank for TEAMDE71",
+      "Austria and Belgium, from their central banks' lists bank-bic-lookup names no bank for TEAMDE71XXX",
+      "Austria and Belgium, from their central banks' lists bank-bic-lookup names no bank for TEAMDE71999",
+      "Austria and Belgium, from their central banks' lists never names two different banks for one BIC",
+      "Austria and Belgium, from their central banks' lists credits the list, and says the Belgian one is free",
+      "Austria and Belgium, from their central banks' lists every bundle that runs one of them says so within the part the x402 402 shows",
+      "block 0202 against the real schema ends at the text the code builds, so a new database and production agree"
+    ]
+  }
+}
