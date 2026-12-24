@@ -23,7 +23,7 @@ The dk, it, nl and pt bundles had the fault too, but are off sale. The three sg 
 
 **For whoever merges next:**
 - PR 1331 defines the three sg bundles without a gate, so `company-record-gate.test.ts` fails until each register step gets `gateCondition: companyRecordGate("singapore-company-data")`.
-- PR 1324 changes a line next to one of ours in `bundle-subject.billing.integration.test.ts`, and its `bundle-name-gap.billing.integration.test.ts` expects some bundles to be charged while the register is down.
+- PR 1324: one conflict, on the German stub line in `bundle-subject.billing.integration.test.ts` (keep its directors and our `company_id`). Its `bundle-name-gap.billing.integration.test.ts` expects a charge while the register is down, so most of it fails on the merged code. Seeding its steps with `gateCondition: null` makes it pass, tried on a local merge. With both in, a typed name is no longer screened in the gated bundles while the register is down.
 - PR 1339 (block 0197, M137): keep both blocks in number order in the list, the ledger and the test.
 
 **After the deploy.** The boot log line `0198_companyRecordGate` must say 73 checks stop unbilled. If it names bundles as "left alone", their live steps are not as expected: look at each one.
