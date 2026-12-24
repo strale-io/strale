@@ -1,0 +1,244 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "a41c8611d7b8553b1efa20ccf07105d21160963e"
+  },
+  "at": "2026-12-24T06:04:01.049Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dobundle-breaks.json"
+  },
+  "summary": {
+    "ok": true,
+    "breaks": {
+      "a2a-buys-suggested": {
+        "passed": 42,
+        "failed": 1,
+        "caught_by": [
+          "a bundle suggested from a message's words is described, never run"
+        ]
+      },
+      "all-failed-says-ok": {
+        "passed": 41,
+        "failed": 2,
+        "caught_by": [
+          "charges a run that is fail the same on both routes (0 cents)",
+          "a failed run is replayed as failed and free, and is not run again"
+        ]
+      },
+      "anonymous-reaches-bundle": {
+        "passed": 41,
+        "failed": 2,
+        "caught_by": [
+          "without a key the answer is the one it was ({})",
+          "without a key the answer is the one it was ({\"X-PAYMENT\":\"anything\"})"
+        ]
+      },
+      "cap-check-skipped-via-do": {
+        "passed": 41,
+        "failed": 2,
+        "caught_by": [
+          "the account's hourly cap refuses a bundle and counts one already bought",
+          "concurrent calls on both routes cannot pass the cap together"
+        ]
+      },
+      "ceiling-rounded": {
+        "passed": 41,
+        "failed": 2,
+        "caught_by": [
+          "a ceiling of 149.6 refuses before anything runs, on both routes",
+          "a ceiling of 0.5 refuses before anything runs, on both routes"
+        ]
+      },
+      "deadline-kept": {
+        "passed": 42,
+        "failed": 1,
+        "caught_by": [
+          "timeout_seconds does not cut a bundle's steps, on /v1/do as on the solutions route"
+        ]
+      },
+      "dry-run-runs": {
+        "passed": 41,
+        "failed": 2,
+        "caught_by": [
+          "quotes the bundle and writes nothing",
+          "says what would stop the call: the ceiling, the cap, the wallet, the inputs"
+        ]
+      },
+      "failed-replay-shows-price": {
+        "passed": 41,
+        "failed": 2,
+        "caught_by": [
+          "a replay of a run that was stopped and refunded shows no price",
+          "a failed run is replayed as failed and free, and is not run again"
+        ]
+      },
+      "fingerprint-per-route": {
+        "passed": 39,
+        "failed": 4,
+        "caught_by": [
+          "first on /v1/do, again on solutions: one run, one charge, the same result",
+          "first on solutions, again on /v1/do: one run, one charge, the same result",
+          "a replay still says that a run was partial",
+          "two at once on different routes run once and charge once"
+        ]
+      },
+      "fresh-latency-ignored": {
+        "passed": 41,
+        "failed": 2,
+        "caught_by": [
+          "refuses {\"require_fresh\":true}, which a bundle cannot honour, instead of running and charging",
+          "refuses {\"max_latency_ms\":2000}, which a bundle cannot honour, instead of running and charging"
+        ]
+      },
+      "key-cap-skipped-via-do": {
+        "passed": 42,
+        "failed": 1,
+        "caught_by": [
+          "an additional key's own limit applies"
+        ]
+      },
+      "partial-not-stored": {
+        "passed": 42,
+        "failed": 1,
+        "caught_by": [
+          "a replay still says that a run was partial"
+        ]
+      },
+      "quote-skips-cap": {
+        "passed": 42,
+        "failed": 1,
+        "caught_by": [
+          "says what would stop the call: the ceiling, the cap, the wallet, the inputs"
+        ]
+      },
+      "refund-skipped-via-do": {
+        "passed": 39,
+        "failed": 4,
+        "caught_by": [
+          "charges a run that is gated the same on both routes (0 cents)",
+          "charges a run that is fail the same on both routes (0 cents)",
+          "a replay of a run that was stopped and refunded shows no price",
+          "a failed run is replayed as failed and free, and is not run again"
+        ]
+      }
+    }
+  },
+  "topic": "do-runs-bundles-mutations",
+  "raw": {
+    "ok": true,
+    "breaks": {
+      "a2a-buys-suggested": {
+        "passed": 42,
+        "failed": 1,
+        "caught_by": [
+          "a bundle suggested from a message's words is described, never run"
+        ]
+      },
+      "all-failed-says-ok": {
+        "passed": 41,
+        "failed": 2,
+        "caught_by": [
+          "charges a run that is fail the same on both routes (0 cents)",
+          "a failed run is replayed as failed and free, and is not run again"
+        ]
+      },
+      "anonymous-reaches-bundle": {
+        "passed": 41,
+        "failed": 2,
+        "caught_by": [
+          "without a key the answer is the one it was ({})",
+          "without a key the answer is the one it was ({\"X-PAYMENT\":\"anything\"})"
+        ]
+      },
+      "cap-check-skipped-via-do": {
+        "passed": 41,
+        "failed": 2,
+        "caught_by": [
+          "the account's hourly cap refuses a bundle and counts one already bought",
+          "concurrent calls on both routes cannot pass the cap together"
+        ]
+      },
+      "ceiling-rounded": {
+        "passed": 41,
+        "failed": 2,
+        "caught_by": [
+          "a ceiling of 149.6 refuses before anything runs, on both routes",
+          "a ceiling of 0.5 refuses before anything runs, on both routes"
+        ]
+      },
+      "deadline-kept": {
+        "passed": 42,
+        "failed": 1,
+        "caught_by": [
+          "timeout_seconds does not cut a bundle's steps, on /v1/do as on the solutions route"
+        ]
+      },
+      "dry-run-runs": {
+        "passed": 41,
+        "failed": 2,
+        "caught_by": [
+          "quotes the bundle and writes nothing",
+          "says what would stop the call: the ceiling, the cap, the wallet, the inputs"
+        ]
+      },
+      "failed-replay-shows-price": {
+        "passed": 41,
+        "failed": 2,
+        "caught_by": [
+          "a replay of a run that was stopped and refunded shows no price",
+          "a failed run is replayed as failed and free, and is not run again"
+        ]
+      },
+      "fingerprint-per-route": {
+        "passed": 39,
+        "failed": 4,
+        "caught_by": [
+          "first on /v1/do, again on solutions: one run, one charge, the same result",
+          "first on solutions, again on /v1/do: one run, one charge, the same result",
+          "a replay still says that a run was partial",
+          "two at once on different routes run once and charge once"
+        ]
+      },
+      "fresh-latency-ignored": {
+        "passed": 41,
+        "failed": 2,
+        "caught_by": [
+          "refuses {\"require_fresh\":true}, which a bundle cannot honour, instead of running and charging",
+          "refuses {\"max_latency_ms\":2000}, which a bundle cannot honour, instead of running and charging"
+        ]
+      },
+      "key-cap-skipped-via-do": {
+        "passed": 42,
+        "failed": 1,
+        "caught_by": [
+          "an additional key's own limit applies"
+        ]
+      },
+      "partial-not-stored": {
+        "passed": 42,
+        "failed": 1,
+        "caught_by": [
+          "a replay still says that a run was partial"
+        ]
+      },
+      "quote-skips-cap": {
+        "passed": 42,
+        "failed": 1,
+        "caught_by": [
+          "says what would stop the call: the ceiling, the cap, the wallet, the inputs"
+        ]
+      },
+      "refund-skipped-via-do": {
+        "passed": 39,
+        "failed": 4,
+        "caught_by": [
+          "charges a run that is gated the same on both routes (0 cents)",
+          "charges a run that is fail the same on both routes (0 cents)",
+          "a replay of a run that was stopped and refunded shows no price",
+          "a failed run is replayed as failed and free, and is not run again"
+        ]
+      }
+    }
+  }
+}
