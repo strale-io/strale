@@ -576,3 +576,18 @@ threads:
     follow_up_by: null
     status: draft
     note: Drafted in petter@strale.io's Outlook 2026-12-24; Petter sends (DEC-20261221-A).
+  - id: euipo-trademark-search-resale
+    to: docs.apiplatform@euipo.europa.eu
+    subject: "Trademark search API: may we charge for search results?"
+    asked: >-
+      Whether we may charge per search and return the results, owner names included; and if so, one
+      subscription for all customers, credit line, storage time, details left out for application
+      logins, and how search treats case, accents and the wildcard.
+    unblocks: Selling eu-trademark-search again (DQ-42)
+    sent: null
+    sent_by: petter
+    follow_up_by: null
+    status: draft
+    note: >-
+      Drafted in petter@strale.io's Outlook 2026-12-24; Petter sends (DEC-20261221-A). The address is the
+      only one the API pages name, and there it is for production documents; the letter asks to be passed on.
