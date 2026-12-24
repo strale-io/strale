@@ -7,7 +7,7 @@ import {
   COMPANY_NAME_PEP_SLUGS,
   runMigration0161_dropCompanyNamePepSteps,
 } from "../startup-migrations/blocks/0161-drop-company-name-pep-steps.js";
-import { DESCRIPTIONS_0199, LONG_DESCRIPTIONS_0199 } from "../startup-migrations/blocks/0199-diligence-bundle-records.js";
+import { AGENT_DESCRIPTIONS_0199, DESCRIPTIONS_0199, LONG_DESCRIPTIONS_0199 } from "../startup-migrations/blocks/0199-diligence-bundle-records.js";
 
 /** The text a bundle has once block 0199, which runs later and matches the exact old text, has run. */
 const after0199 = (changes: typeof DESCRIPTIONS_0199, slug: string, text: string) =>
@@ -27,7 +27,7 @@ describe("block 0161: company-name PEP steps (audit item 3)", () => {
       const def = SOLUTIONS.find((s) => s.slug === u.slug)!;
       expect(def.description).toBe(after0199(DESCRIPTIONS_0199, u.slug, u.toDescription));
       if (u.longDescription) expect(def.longDescription).toBe(after0199(LONG_DESCRIPTIONS_0199, u.slug, u.longDescription.to));
-      if (u.agentDescription) expect(def.agentDescription).toBe(u.agentDescription.to);
+      if (u.agentDescription) expect(def.agentDescription).toBe(after0199(AGENT_DESCRIPTIONS_0199, u.slug, u.agentDescription.to));
       expect(def.steps.some((st) => st.capabilitySlug === "pep-check")).toBe(false);
     }
   });

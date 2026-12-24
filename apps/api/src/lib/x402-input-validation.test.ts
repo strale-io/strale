@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { validateBundleInput, validateX402Input } from "./x402-input-validation.js";
+import { SOLUTIONS } from "../db/solution-catalogue.js";
+import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
 
 /**
  * Regression coverage for the x402 gateway's empty-body discovery gap
@@ -222,19 +224,42 @@ describe("validateBundleInput", () => {
   const named = { company_name: "Example Ltd", country_code: "GB" };
   const refused = (name: string) => ({ ok: false, error: expect.stringMatching(`^You sent '${name}'; this check reads 'company_number'`) });
 
-  it.each(["org_number", "orgNumber", "registration_number", "company-registration-number", "companyNumber", "NUMBER"])(
+  it.each([
+    "org_number", "orgNumber", "org_no", "organisation_number", "organization_number",
+    "registration_number", "registration_no", "registered_number", "reg_number", "reg_no", "company-registration-number",
+    "companyNumber", "company number", "company.number", "company_no", "company_id", "uk_company_number", "companies_house_number",
+    "NUMBER", "CRN",
+  ])(
     "refuses a number sent as %s",
     (name) => expect(validateBundleInput(slug, { ...named, [name]: "00000001" }, schema)).toEqual(refused(name)),
   );
 
-  it.each([null, ""])("also when company_number is sent as %j", (company_number) => {
+  it("refuses the number field of every other bundle that asks a company register", () => {
+    const fields = new Set([...SOLUTIONS, ...buildAllKybSolutions()].flatMap((b) =>
+      b.steps.filter((s) => s.capabilitySlug.endsWith("-company-data"))
+        .flatMap((s) => Object.values(s.inputMap).map((ref) => ref.replace("$input.", "")))));
+    // Names, a country, VAT numbers and the field that is read.
+    for (const other of ["company", "company_name", "country_code", "vat_number", "company_number"]) expect(fields.delete(other), other).toBe(true);
+    expect(fields.size).toBeGreaterThan(8);
+    for (const name of fields) {
+      expect(validateBundleInput(slug, { ...named, [name]: "00000001" }, schema), name).toEqual(refused(name));
+    }
+  });
+
+  it("names the other field, not company_number, also without a schema", () => {
+    expect(validateBundleInput(slug, { company_number: [], org_number: "00000001" }, null)).toEqual(refused("org_number"));
+    expect(validateBundleInput(slug, { company_number: [] }, null)).toEqual({ ok: true });
+  });
+
+  it.each([null, "", [], {}])("also when company_number is sent as %j", (company_number) => {
     expect(validateBundleInput(slug, { ...named, company_number, org_number: "00000001" }, schema)).toEqual(refused("org_number"));
   });
 
   it.each<[string, string, Record<string, unknown>, Record<string, unknown> | null]>([
     ["company_number is there too", slug, { ...named, company_number: "00000001", org_number: "00000002" }, schema],
     ["the other name holds nothing", slug, { ...named, org_number: "" }, schema],
-    ["the extra field is no number", slug, { ...named, reference: "00000001", vat_number: "GB000000001" }, schema],
+    ["the extra field is no number", slug, { ...named, reference: "00000001", vat_number: "GB000000001", vat: "GB000000001" }, schema],
+    ["the number is inside another object", slug, { ...named, company: { org_number: "00000001" } }, schema],
     ["the schema declares the other name", slug, { ...named, org_number: "00000001" }, { ...schema, properties: { ...schema.properties, org_number: {} } }],
     ["it is another bundle", "vendor-onboard", { ...named, org_number: "00000001" }, schema],
     ["there is no schema and nothing misnamed", slug, named, null],

@@ -1638,7 +1638,7 @@ export const SOLUTIONS: SolutionDef[] = [
     longDescription:
       "Runs an Enhanced Due Diligence (EDD) workflow: looks up beneficial owners via Companies House for UK companies, screens against international sanctions lists, and searches for adverse media coverage. When you send a UK company number, it first fetches the company record from the UK company register. Without one, there is no company record in the answer. All steps run in parallel where possible for fast results.",
     agentDescription:
-      "full company due diligence, EDD check, enhanced due diligence company, KYC AML company check, compliance screening company, beneficial ownership sanctions adverse media",
+      "company due diligence, EDD check, enhanced due diligence company, KYC AML company check, compliance screening company, beneficial ownership sanctions adverse media",
     category: "compliance",
     priceCents: 300,
     componentSumCents: 145,
@@ -1685,7 +1685,9 @@ export const SOLUTIONS: SolutionDef[] = [
         stepOrder: 2,
         canParallel: true,
         parallelGroup: 1,
-        inputMap: { company_name: "$input.company_name", jurisdiction: "$input.country_code" },
+        // The number of the company that the register step found, so that both
+        // answers are about the same company. Without one, the name is looked up.
+        inputMap: { company_name: "$input.company_name", jurisdiction: "$input.country_code", company_number: "$steps[0].company_number" },
       },
       {
         capabilitySlug: "sanctions-check",

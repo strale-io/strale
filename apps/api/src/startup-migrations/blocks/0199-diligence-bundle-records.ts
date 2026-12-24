@@ -8,18 +8,19 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  *
  *  - enhanced-due-diligence: its texts say when the company register check runs
  *    and when it does not, and the register step also gets the country the buyer
- *    sent, so that the UK tool can refuse another country's number.
+ *    sent, so that the UK tool can refuse another country's number. The owners
+ *    step also gets the number of the company that the register step found.
  *  - prospect-profile: its texts say that SEC data comes only for companies
  *    registered with the SEC.
  *  - the three Greek bundles: the example number is a company, not a branch.
  *
  * Only these rows, and only a value that is still the one read from
- * GET /v1/solutions/<slug> on 2026-12-24. The step is written only while its gate
+ * GET /v1/solutions/<slug> on 2026-12-24. The register step is written only while its gate
  * has `without_input` (block 0198), which lets a run without a number go on. The
  * outcome names every value as changed, already so, or left alone. No price.
  *
  * Once only (startup_migration_ledger key and run policy "once"): a value set
- * back on purpose stays. At most nine values, so not a bulk operation
+ * back on purpose stays. At most eleven values, so not a bulk operation
  * (DEC-20260504-B). Only strings and integers are bound (DEC-20260504-A).
  */
 export interface Change { slug: string; from: string; to: string }
@@ -50,6 +51,14 @@ export const LONG_DESCRIPTIONS_0199: readonly Change[] = [
   },
 ];
 
+export const AGENT_DESCRIPTIONS_0199: readonly Change[] = [
+  {
+    slug: "enhanced-due-diligence",
+    from: "full company due diligence, EDD check, enhanced due diligence company, KYC AML company check, compliance screening company, beneficial ownership sanctions adverse media",
+    to: "company due diligence, EDD check, enhanced due diligence company, KYC AML company check, compliance screening company, beneficial ownership sanctions adverse media",
+  },
+];
+
 export const NUMBER_FIELD_0199: Change = {
   slug: "enhanced-due-diligence",
   from: "Company registration number (optional)",
@@ -58,9 +67,17 @@ export const NUMBER_FIELD_0199: Change = {
 
 export const REGISTER_INPUT_0199 = {
   slug: "enhanced-due-diligence",
+  step: "register",
   capability: "uk-company-data",
   from: { company_number: "$input.company_number" },
   to: { company_number: "$input.company_number", country_code: "$input.country_code" },
+};
+export const OWNERS_INPUT_0199 = {
+  slug: "enhanced-due-diligence",
+  step: "owners",
+  capability: "beneficial-ownership-lookup",
+  from: { company_name: "$input.company_name", jurisdiction: "$input.country_code" },
+  to: { company_name: "$input.company_name", jurisdiction: "$input.country_code", company_number: "$steps[0].company_number" },
 };
 
 /** From a branch of a bank to HELLENiQ ENERGY Holdings S.A., the listed parent company. */
@@ -118,6 +135,13 @@ export async function runMigration0199_diligenceBundleRecords(tx: MigrationExecu
       sql`SELECT slug FROM solutions WHERE slug = ${slug} AND long_description = ${to}`,
     );
   }
+  for (const { slug, from, to } of AGENT_DESCRIPTIONS_0199) {
+    await write(
+      `${slug} agent description`,
+      sql`UPDATE solutions SET agent_description = ${to} WHERE slug = ${slug} AND agent_description = ${from} RETURNING slug`,
+      sql`SELECT slug FROM solutions WHERE slug = ${slug} AND agent_description = ${to}`,
+    );
+  }
 
   const number = NUMBER_FIELD_0199;
   await write(
@@ -131,23 +155,25 @@ export async function runMigration0199_diligenceBundleRecords(tx: MigrationExecu
          WHERE slug = ${number.slug} AND input_schema #>> '{properties,company_number,description}' = ${number.to}`,
   );
 
-  const input = REGISTER_INPUT_0199;
-  // ::text first, so no driver encodes the JSON a second time.
-  await write(
-    `${input.slug} register step input`,
-    sql`UPDATE solution_steps AS st
-           SET input_map = ${JSON.stringify(input.to)}::text::jsonb
-          FROM solutions AS s
-         WHERE st.solution_id = s.id
-           AND s.slug = ${input.slug}
-           AND st.capability_slug = ${input.capability}
-           AND st.input_map = ${JSON.stringify(input.from)}::text::jsonb
-           AND st.gate_condition ->> 'without_input' IS NOT NULL
-        RETURNING s.slug`,
-    sql`SELECT s.slug FROM solution_steps AS st JOIN solutions AS s ON s.id = st.solution_id
-         WHERE s.slug = ${input.slug} AND st.capability_slug = ${input.capability}
-           AND st.input_map = ${JSON.stringify(input.to)}::text::jsonb`,
-  );
+  for (const input of [REGISTER_INPUT_0199, OWNERS_INPUT_0199]) {
+    const mayRunWithout = input === REGISTER_INPUT_0199 ? sql`AND st.gate_condition ->> 'without_input' IS NOT NULL` : sql``;
+    // ::text first, so no driver encodes the JSON a second time.
+    await write(
+      `${input.slug} ${input.step} step input`,
+      sql`UPDATE solution_steps AS st
+             SET input_map = ${JSON.stringify(input.to)}::text::jsonb
+            FROM solutions AS s
+           WHERE st.solution_id = s.id
+             AND s.slug = ${input.slug}
+             AND st.capability_slug = ${input.capability}
+             AND st.input_map = ${JSON.stringify(input.from)}::text::jsonb
+             ${mayRunWithout}
+          RETURNING s.slug`,
+      sql`SELECT s.slug FROM solution_steps AS st JOIN solutions AS s ON s.id = st.solution_id
+           WHERE s.slug = ${input.slug} AND st.capability_slug = ${input.capability}
+             AND st.input_map = ${JSON.stringify(input.to)}::text::jsonb`,
+    );
+  }
 
   for (const { slug, from, to } of GREEK_EXAMPLES_0199) {
     await write(

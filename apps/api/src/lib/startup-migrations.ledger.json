@@ -1748,6 +1748,7 @@
       "added": "2026-12-24",
       "columns_written": [
         "solution_steps.input_map",
+        "solutions.agent_description",
         "solutions.description",
         "solutions.example_input",
         "solutions.input_schema",
@@ -1755,7 +1756,7 @@
         "startup_migration_ledger.block",
         "startup_migration_ledger.rows_affected"
       ],
-      "sha256": "7ac6183fb7ed1f9002eb8c3799c160e10a1420ece77e5c6b4c4e38b3181c2655"
+      "sha256": "fd82ba824ee4f2d582a0ef85fcb31488596ece88e4a37077033d63a54faeb3a0"
     }
   ],
   "known_overlaps": [
@@ -2571,9 +2572,10 @@
         "M097",
         "M104",
         "M112",
-        "M117"
+        "M117",
+        "M139"
       ],
-      "note": "M066 (0123, 2026-10-26, catalogue copy) rewrites the agent_description of web-extract-clean and the kyb-essentials/kyb-complete/invoice-verify families once (ledgered), each row guarded on its exact 2026-10-26 production value. M097 (0154, 2026-11-11, PR #1018) rewrites only domain-trust's agent_description once (run policy once), guarded on its exact current text. The slugs are disjoint, so they cannot fight. M104 (0161, 2026-12-21, audit item 3) rewrites only enhanced-due-diligence's agent_description once (run policy once), guarded on its exact 2026-12-21 text and on the bundle's exact old description; no other block writes that slug, so it cannot fight them. M112 (0171, 2026-12-21, Google round-2 bundle audit) writes only the bundles it repairs or delists (web3-*, website-health, ai-act-assess, company-intelligence-sdr, invoice-process, vendor-onboard, dependency-risk-check, nl-property-check, kyb-essentials/kyb-complete/invoice-verify for nl, it and pt, and the invoice-validate step of the invoice-verify-* family), once (run policy once), each write guarded on the exact old value the catalogue held, so a drifted row is skipped. Those slugs and values are disjoint from this column's other writers; none of them is a bundle another writer here touches in the same column, so they cannot fight. M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug."
+      "note": "M066 (0123, 2026-10-26, catalogue copy) rewrites the agent_description of web-extract-clean and the kyb-essentials/kyb-complete/invoice-verify families once (ledgered), each row guarded on its exact 2026-10-26 production value. M097 (0154, 2026-11-11, PR #1018) rewrites only domain-trust's agent_description once (run policy once), guarded on its exact current text. The slugs are disjoint, so they cannot fight. M104 (0161, 2026-12-21, audit item 3) rewrites only enhanced-due-diligence's agent_description once (run policy once), guarded on its exact 2026-12-21 text and on the bundle's exact old description; no other block writes that slug, so it cannot fight them. M112 (0171, 2026-12-21, Google round-2 bundle audit) writes only the bundles it repairs or delists (web3-*, website-health, ai-act-assess, company-intelligence-sdr, invoice-process, vendor-onboard, dependency-risk-check, nl-property-check, kyb-essentials/kyb-complete/invoice-verify for nl, it and pt, and the invoice-validate step of the invoice-verify-* family), once (run policy once), each write guarded on the exact old value the catalogue held, so a drifted row is skipped. Those slugs and values are disjoint from this column's other writers; none of them is a bundle another writer here touches in the same column, so they cannot fight. M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug. M139 (block 0199, 2026-12-24, ledgered, run policy once) changes only enhanced-due-diligence's agent_description, guarded on the exact text that M104 wrote; M104 never runs again, so they cannot fight."
     },
     {
       "column": "solutions.description",
@@ -2628,7 +2630,7 @@
         "M117",
         "M139"
       ],
-      "note": "M105 (0162, 2026-12-21, audit item 3) inserts the officer-pep-screen step with its own input map in kyb-complete-no, -uk, -at, -es, -de, -fr and -gr. M112 (0171, 2026-12-21, Google round-2 bundle audit) rewrites the input map of existing steps only in website-health, dependency-risk-check, invoice-process, vendor-onboard, kyb-essentials/kyb-complete/invoice-verify for nl, it and pt and the invoice-validate step of the invoice-verify-* family, each matched on capability and exact old map, once (run policy once). M105 never rewrites an existing map and none of its seven bundles is in M110's step list, so they cannot fight. M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug. M139 (block 0199, 2026-12-24, ledgered, run policy once) adds country_code to the input map of one step, uk-company-data in enhanced-due-diligence, matched on its exact old map; no other block names that step's map."
+      "note": "M105 (0162, 2026-12-21, audit item 3) inserts the officer-pep-screen step with its own input map in kyb-complete-no, -uk, -at, -es, -de, -fr and -gr. M112 (0171, 2026-12-21, Google round-2 bundle audit) rewrites the input map of existing steps only in website-health, dependency-risk-check, invoice-process, vendor-onboard, kyb-essentials/kyb-complete/invoice-verify for nl, it and pt and the invoice-validate step of the invoice-verify-* family, each matched on capability and exact old map, once (run policy once). M105 never rewrites an existing map and none of its seven bundles is in M110's step list, so they cannot fight. M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug. M139 (block 0199, 2026-12-24, ledgered, run policy once) changes the input map of two steps of enhanced-due-diligence, each matched on its exact old map: uk-company-data also gets country_code, and beneficial-ownership-lookup also gets the company number that the first step returned. No other block writes the map of either step."
     },
     {
       "column": "capabilities.price_cents",
