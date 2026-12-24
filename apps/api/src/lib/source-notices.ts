@@ -29,7 +29,7 @@ export interface SourceNotice {
 export interface BundleProvenance {
   /** The sources of the steps in `attributions`. */
   source: string;
-  /** When the oldest of them was fetched. */
+  /** When the oldest of them was fetched, or the time of this run when none of them says. */
   fetched_at: string;
   attributions: SourceNotice[];
   // The provenance column and the settlement record take any JSON object.
@@ -38,6 +38,26 @@ export interface BundleProvenance {
 
 const text = (value: unknown): string | undefined =>
   typeof value === "string" && value.trim() ? value : undefined;
+
+/** The notices in one tool's provenance. */
+function noticesIn(value: unknown): Omit<SourceNotice, "tool">[] {
+  if (!value || typeof value !== "object") return [];
+  const provenance = value as Record<string, unknown>;
+  const own = NOTICE_KEYS.flatMap((keys) => {
+    const license = text(provenance[keys.license]);
+    const licenseUrl = text(provenance[keys.licenseUrl]);
+    return [provenance[keys.notice]].flat().flatMap((entry) => {
+      const attribution = text(entry);
+      return attribution ? [{ attribution, ...(license ? { license } : {}), ...(licenseUrl ? { license_url: licenseUrl } : {}) }] : [];
+    });
+  });
+  // breach-exposure-check states its whole notice in `license`.
+  const licenseOnly = own.length === 0 ? text(provenance.license) : undefined;
+  if (licenseOnly) own.push({ attribution: licenseOnly });
+  // invoice-counterparty-check runs other tools and keeps their provenance in `signals`.
+  const signals = Array.isArray(provenance.signals) ? provenance.signals : [];
+  return [...own, ...signals.flatMap((signal) => noticesIn((signal as { provenance?: unknown } | null)?.provenance))];
+}
 
 /**
  * Collects the notices, each once per tool, in the bundle's step order.
@@ -54,22 +74,9 @@ export function bundleProvenance(
     const p = provenanceByTool[tool];
     if (!p || typeof p !== "object") continue;
     const provenance = p as Record<string, unknown>;
-    const before = attributions.size;
-    for (const keys of NOTICE_KEYS) {
-      const license = text(provenance[keys.license]);
-      const licenseUrl = text(provenance[keys.licenseUrl]);
-      for (const value of [provenance[keys.notice]].flat()) {
-        const attribution = text(value);
-        if (!attribution) continue;
-        attributions.set(`${tool}\n${attribution}`, {
-          tool,
-          attribution,
-          ...(license ? { license } : {}),
-          ...(licenseUrl ? { license_url: licenseUrl } : {}),
-        });
-      }
-    }
-    if (attributions.size === before) continue;
+    const notices = noticesIn(p);
+    if (notices.length === 0) continue;
+    for (const notice of notices) attributions.set(`${tool}\n${notice.attribution}`, { tool, ...notice });
     const source = text(provenance.source);
     if (source) sources.add(source);
     const at = text(provenance.fetched_at);

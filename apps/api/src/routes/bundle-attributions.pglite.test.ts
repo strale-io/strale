@@ -40,11 +40,13 @@ const { transactionsRoute } = await import("./transactions.js");
 
 const FETCHED = "2026-12-24T10:00:00.000Z";
 const ran = vi.fn();
-let registerFails = false;
+let registerFails: false | "always" | "second run" = false;
+let registerFiles: { name: string; content_type: string; data: Buffer }[] | undefined;
 registerCapability("test-register", async () => {
   ran();
-  if (registerFails) throw new Error("upstream returned HTTP 503");
+  if (registerFails === "always" || (registerFails && ran.mock.calls.length > 1)) throw new Error("upstream returned HTTP 503");
   return {
+    ...(registerFiles ? { files: registerFiles } : {}),
     output: { name: "Example AB" },
     provenance: { source: "register.example", fetched_at: FETCHED, attribution: "Source: Example Register", license: "CC BY 4.0", license_url: "https://example.com/by" },
   };
@@ -91,6 +93,7 @@ beforeEach(async () => {
   settle.mockClear();
   ran.mockClear();
   registerFails = false;
+  registerFiles = undefined;
   pg = await realSchemaDb();
   const db = drizzle(pg, { schema });
   // postgres-js hands back the rows themselves; PGlite wraps them.
@@ -115,6 +118,7 @@ beforeEach(async () => {
   await pg.query(`INSERT INTO wallets (user_id, balance_cents) VALUES ($1, 1000)`, [rows[0].id]);
   await bundle("noticed", ["test-register", "test-places", "test-plain"]);
   await bundle("plain", ["test-plain"]);
+  await bundle("twice", ["test-register", "test-register", "test-places"]);
   await bundle("gated", ["test-register", "test-plain"], '{"field":"name","equals":"Example AB","reason":"stopped"}');
 }, 60_000);
 
@@ -163,8 +167,22 @@ describe("wallet", { timeout: 60_000 }, () => {
   });
 
   it("names no source whose step failed", async () => {
-    registerFails = true;
+    registerFails = "always";
     const { body } = await wallet("noticed");
+    expect(body.result.provenance.attributions).toEqual(PLACES);
+  });
+
+  it("names no source whose step was withheld because it returned files", async () => {
+    registerFiles = [{ name: "report.pdf", content_type: "application/pdf", data: Buffer.from("x") }];
+    const { body } = await wallet("noticed");
+    expect(body.result.steps["test-register"]).toMatchObject({ platform_withheld: true });
+    expect(body.result.provenance.attributions).toEqual(PLACES);
+  });
+
+  it("names no source for a tool that ran twice and shows its second run's error", async () => {
+    registerFails = "second run";
+    const { body } = await wallet("twice");
+    expect(body.result.steps["test-register"]).toEqual({ error: expect.any(String) });
     expect(body.result.provenance.attributions).toEqual(PLACES);
   });
 
@@ -195,6 +213,7 @@ describe("x402", { timeout: 60_000 }, () => {
     expect(status).toBe(502);
     expect(body.steps["test-register"]).toEqual({ name: "Example AB" });
     expect(body._meta.provenance.attributions).toEqual([REGISTER]);
+    expect((await stored())[0].provenance).toMatchObject({ attributions: [REGISTER] });
     expect(settle).not.toHaveBeenCalled();
   });
 

@@ -420,7 +420,8 @@ export async function executeSolution(
 
   const startMs = Date.now();
   const stepResults: Record<string, unknown> = {};
-  const stepProvenance: Record<string, unknown> = {};
+  // Kept by output: a tool that runs twice shows one result, and only that one's notice is owed.
+  const provenanceOf = new Map<unknown, unknown>();
   const stepErrors: string[] = [];
   const stepFailures: StepFailure[] = [];
   let gated: SolutionExecutionResult["gated"] = undefined;
@@ -682,7 +683,7 @@ export async function executeSolution(
         // F-B-016: index by step position, not completion order.
         completedSteps[stepIndex.get(step)!] = output;
         stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: Date.now() - stepStartMs });
-        stepProvenance[step.capabilitySlug] = result.provenance;
+        provenanceOf.set(output, result.provenance);
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         await recordPaidInvocation({
@@ -752,7 +753,10 @@ export async function executeSolution(
   }
 
   const latencyMs = Date.now() - startMs;
-  const provenance = bundleProvenance(steps.map((s) => s.capabilitySlug), stepProvenance);
+  const provenance = bundleProvenance(
+    steps.map((s) => s.capabilitySlug),
+    Object.fromEntries(Object.entries(stepResults).map(([slug, shown]) => [slug, provenanceOf.get(shown)])),
+  );
 
   return {
     steps: stepResults,

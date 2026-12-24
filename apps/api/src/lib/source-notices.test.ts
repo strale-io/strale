@@ -45,6 +45,20 @@ describe("bundleProvenance", () => {
     ]);
   });
 
+  it("reads a notice that stands in `license` alone, as breach-exposure-check's does", () => {
+    const p = bundleProvenance(["breach"], { breach: { source: "B", license: "CC BY 4.0, data from Example (https://example.com)" } })!;
+    expect(p.attributions).toEqual([{ tool: "breach", attribution: "CC BY 4.0, data from Example (https://example.com)" }]);
+  });
+
+  it("reads the notices of the tools a composed tool ran, as invoice-counterparty-check keeps them", () => {
+    const p = bundleProvenance(["counterparty"], { counterparty: { source: "A; B; C", fetched_at: T1, signals: [
+      { check: "registry_status", provenance: { source: "A", attribution: "a", license: "CC BY 4.0" } },
+      { check: "sanctions", provenance: { source: "B" } },
+      { check: "tax_id" }, null,
+    ] } })!;
+    expect(p.attributions).toEqual([{ tool: "counterparty", attribution: "a", license: "CC BY 4.0" }]);
+  });
+
   it("is absent when no step owes a notice", () => {
     expect(bundleProvenance(["a", "b", "skipped"], { a: { source: "A", fetched_at: T1 }, b: undefined })).toBeUndefined();
     expect(bundleProvenance(["a"], { a: { attribution: " " } })).toBeUndefined();
