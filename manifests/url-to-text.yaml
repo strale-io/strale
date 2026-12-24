@@ -140,7 +140,8 @@ limitations:
       form field cannot be read, when characters could not be decoded, when Arabic or Hebrew letters
       were stored in reverse order one by one, and when the form exists only in Adobe's XFA format.
       Not all of it shows: a page with damaged data can come back incomplete without being counted,
-      and a font without a character map can give unreadable text.
+      and a font without a character map can give unreadable text. Text in a hidden layer is returned
+      like other text, and a file that states fewer pages than it has is read only that far.
     category: coverage
     severity: info
     workaround: Use document-ocr, which reads the page as an image
