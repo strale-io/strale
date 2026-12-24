@@ -4,6 +4,8 @@
 
 These capabilities work without signup or authentication. The anonymous per-IP allowance resets each calendar month (UTC); read `static.free_tier_monthly_limit` from `GET https://api.strale.io/v1/platform/facts` for the current number. An hourly anti-abuse guard also applies.
 
+With an API key the same number of calls a month is free per account, shared by all free capabilities. After that each call costs the capability's price, and is refused uncharged if `max_price_cents` is lower. `free_calls` in the answer and in `GET /v1/wallet/balance` shows how many are left. A failed call does not count.
+
 ### Validate an email
 
 ```bash
@@ -204,7 +206,7 @@ hour follows the purchase time. No balance/counter is stored on the key.
 
 Last-used timestamps update at most once a minute per key across replicas.
 Revocation/cap updates serialize with reservations on the wallet row lock; a
-call reserved before revocation can finish and capture its reserved amount. Free calls have no debit.
+call reserved before revocation can finish and capture its reserved amount. Free calls have no debit. A call to a free tool after the account's monthly free calls are used up is a paid call: it counts towards these caps.
 
 Additional keys are spending keys: they can execute capabilities/solutions and
 read balances, transactions and results, but cannot manage the account. Creating,

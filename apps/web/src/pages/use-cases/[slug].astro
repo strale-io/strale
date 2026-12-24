@@ -42,7 +42,7 @@ const others = all.filter((x) => x.slug !== slug);
 const first = u.steps[0];
 const toolCount = allTools(data).length;
 
-// Cost of one run with an API key. Free tools count as free; a bundled check counts at its own price.
+// Cost of one run with an API key, within the account's monthly free calls. Free tools count as free; a bundled check counts at its own price.
 const price = (s: ResolvedStep) => (s.priceCents === null ? null : s.free ? "Free" : formatEur(s.priceCents));
 const hasBundle = u.steps.some((s) => s.bundle);
 const hasFree = u.steps.some((s) => s.free);
@@ -172,7 +172,7 @@ const calls = u.steps.map(call);
               {u.totalCents !== null ? <span class="t-stat">{u.totalCents === 0 ? "Free" : formatEur(u.totalCents)}</span> : <span class="muted">Shown on the live site, once the bundled check’s price is read</span>}
             </div>
             <p class="small muted">
-              {hasFree && "Free tools cost nothing when called with a key. "}
+              {hasFree && "Free tools cost nothing within your account’s monthly free calls, then their normal price. "}
               Each tool is charged only when its call succeeds.
               {hasBundle && " A bundled check is charged once at its own price when its steps return results, and refunded when every step fails or the check stops early."}
             </p>

@@ -117,9 +117,9 @@ const toc = [
       </li>
       <li>
         <h3 class="t-subhead">Read the result</h3>
-        <p class="t-body">{output ? <>The result carries the tool’s output, the price charged (<code>0</code> for a free tool), the latency and the provenance. The tool’s published example:</> : <>The result carries the tool’s output, the price charged (<code>0</code> for a free tool), the latency and the provenance.</>}</p>
+        <p class="t-body">{output ? <>The result carries the tool’s output, the price charged (<code>0</code> for a free call), the latency and the provenance. The tool’s published example:</> : <>The result carries the tool’s output, the price charged (<code>0</code> for a free call), the latency and the provenance.</>}</p>
         {output && <CodeBlock id="mcp-out" title="Output" wrap panels={[{ label: "Output", lang: "json", code: json(output) }]} />}
-        <p class="t-compact muted">Without a key, free tools allow {FREE_TIER_MONTHLY_LIMIT} calls a month per IP address across all free tools.</p>
+        <p class="t-compact muted">Without a key, free tools allow {FREE_TIER_MONTHLY_LIMIT} calls a month per IP address across all free tools. With a key, your account gets {FREE_TIER_MONTHLY_LIMIT} free calls a month. After that a free tool costs its normal price, and runs only when the call sets <code>max_price_cents</code>.</p>
       </li>
     </ol>
   </section>

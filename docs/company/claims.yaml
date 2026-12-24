@@ -318,7 +318,9 @@
     The number comes only from STATIC_FACTS.free_tier_monthly_limit.
     Enforcement is apps/api/src/lib/free-tier-allowance.ts: anonymous callers
     share a per-IP calendar-month UTC allowance on the existing free tools.
-    An hourly anti-abuse guard also applies; authenticated behaviour is unchanged.
+    An hourly anti-abuse guard also applies. Callers with an API key get the same
+    number per account (apps/api/src/lib/account-free-calls.ts, DEC-20261224-A),
+    then pay the tool's list price.
 
 - id: logs-processed-in-eu
   claim: /\blogs?\b[^.]{0,60}\b(Better Stack|EU|European Union)\b/

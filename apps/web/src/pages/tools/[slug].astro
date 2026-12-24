@@ -150,7 +150,7 @@ const paired = !!output && inputValues.length > 0 && inputValues.every((v) => ou
           {tool.free ? (
             <>
               <p class="t-stat">Free</p>
-              <p class="t-compact muted">Without a key: up to {FREE_TIER_MONTHLY_LIMIT} calls a month across all free tools. With an API key, normal rate limits apply and nothing is charged.</p>
+              <p class="t-compact muted">Up to {FREE_TIER_MONTHLY_LIMIT} calls a month across all free tools. With an API key, each call after that costs <span class="num">{formatEur(tool.price_cents)}</span>. Without a key, calls stop there.</p>
               {tool.x402 && tool.x402.price_usd > 0 && <p class="t-compact">Over x402 it is a paid call: <span class="num">{formatUsd(tool.x402.price_usd)}</span> USDC per request.</p>}
             </>
           ) : (

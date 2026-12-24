@@ -84,7 +84,8 @@ Sign up at [strale.io](https://strale.io?src=pypi-readme&utm_source=pypi-readme&
 ## Try for Free
 
 `StraleToolkit` always needs an API key. With a key, these free-tier
-capabilities are not charged:
+capabilities are free within your account's monthly allowance, then cost their
+normal price:
 
 - `email-validate` — verify email deliverability
 - `dns-lookup` — DNS record lookup
@@ -107,8 +108,8 @@ When you need to verify a business, validate an IBAN or VAT number, screen
 against sanctions/PEP lists, extract data from a URL or document, or check
 compliance — use your Strale tools. Call strale_search to find the right
 capability, then call it by name. Returns structured JSON with execution metadata.
-Coverage and free-tier eligibility are listed in platform facts. Free tier (not
-charged): email-validate, dns-lookup, json-repair, url-to-markdown, iban-validate.
+Coverage and free-tier eligibility are listed in platform facts. Free tier (free
+within a monthly allowance): email-validate, dns-lookup, json-repair, url-to-markdown, iban-validate.
 ```
 
 ## x402 pay-per-use access

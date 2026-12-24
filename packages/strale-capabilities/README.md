@@ -21,7 +21,7 @@ console.log(strale.totalCount); // size of the snapshot this release was built f
 // Find by slug
 const iban = strale.find("iban-validate");
 console.log(iban.name);        // "IBAN Validation"
-console.log(iban.price_cents); // catalogue price; free-tier tools run without charge
+console.log(iban.price_cents); // catalogue price; free-tier tools cost it only after your monthly free calls
 
 // Filter by category
 const compliance = strale.byCategory("compliance");
@@ -86,7 +86,7 @@ This package is a **catalog** — it tells you what's available. To actually _ex
 
 ## Free Tier
 
-These free-tier capabilities work without an API key, within a monthly per-IP allowance: `email-validate`, `dns-lookup`, `json-repair`, `url-to-markdown`, `iban-validate`.
+These free-tier capabilities work without an API key, within a monthly per-IP allowance (with a key: per account, then the normal price): `email-validate`, `dns-lookup`, `json-repair`, `url-to-markdown`, `iban-validate`.
 
 ## Trust & Quality
 

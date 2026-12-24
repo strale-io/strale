@@ -27,8 +27,8 @@ general business checks; name screening is one action of five. Listing
 text names no team; the starter Zaps below are supplier, invoice and contact
 jobs and include no sanctions re-screening template (distribution strategy
 §9 item 8, pending Petter). `iban-validate` and `email-validate`
-are free-tier tools today, so an API-key call to them does not debit the
-wallet; that can change and is not stated in listing text.
+are free-tier tools today, so an API-key call to them is free within the
+account's monthly allowance and costs the list price after it; that can change and is not stated in listing text.
 
 Check Company Status (`company-status-check`) and Check an Invoice Issuer
 (`invoice-counterparty-check`) were hidden actions in 0.1.0. Neither tool is

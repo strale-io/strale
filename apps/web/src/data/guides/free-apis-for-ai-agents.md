@@ -35,11 +35,11 @@ They are algorithmic or protocol-level checks, such as format validation, DNS lo
 
 Anonymous callers get {{fact:free_limit}} calls per calendar month (UTC) per IP address, counted in a database, so retries and different user agents do not reset it. The allowance is shared by every free tool, not set per tool, and an hourly guard stops bursts. Each anonymous free-tool response carries `X-RateLimit-*` headers and a `usage` block with `calls_this_month`, `monthly_limit` and `resets_at`.
 
-With an API key, free tools get the normal limits and cost nothing. Paid tools need a funded wallet, or an x402 payment with no signup on the tools that accept it: see [x402](/docs/x402).
+With an API key you get {{fact:free_limit}} free calls per calendar month per account, shared by every free tool. After that each call costs the tool's normal price, and is refused uncharged if your `max_price_cents` is lower. `free_calls` in the answer shows how many are left. Paid tools need a funded wallet, or an x402 payment with no signup on the tools that accept it: see [x402](/docs/x402).
 
 ## Limits
 
-- **The allowance is per IP address, not per user.** An office network, shared Wi-Fi or a CI runner behind one address shares one allowance.
+- **Without a key, the allowance is per IP address, not per user.** An office network, shared Wi-Fi or a CI runner behind one address shares one allowance.
 - **The list can change.** Tools move on and off the free list as the catalogue changes.
 
 ## Questions
@@ -50,7 +50,7 @@ Yes. Every call, with a key or without, returns a `transaction_id` and the sourc
 
 ### Can I go past the allowance without paying?
 
-Signing up is free, and a key moves you from the per-IP monthly allowance to the normal limits on the same free tools. Free tools stay free.
+No. Without a key, calls stop until the next month. With a key, your account has its own allowance, and each call after it costs the tool's normal price.
 
 ### Is this a sandbox with fake data?
 

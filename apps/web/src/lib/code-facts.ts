@@ -14,8 +14,9 @@ function constant(file: string, name: string): number {
 }
 
 /**
- * Anonymous calls a calendar month to free tools, per IP address (`free_tier_monthly_limit` in
- * apps/api/src/lib/platform-facts.ts, enforced by free-tier-allowance.ts). It replaced the
+ * Free calls a calendar month across the free tools: per IP address without a key, per account
+ * with one (`free_tier_monthly_limit` in
+ * apps/api/src/lib/platform-facts.ts, enforced by free-tier-allowance.ts and account-free-calls.ts). It replaced the
  * daily limit on main; the site read the old constant until 2026-11-02.
  */
 export const FREE_TIER_MONTHLY_LIMIT = (() => {

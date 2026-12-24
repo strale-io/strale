@@ -105,11 +105,11 @@ const toc = [
       </li>
       <li>
         <h3 class="t-subhead">Read the response</h3>
-        <p class="t-body">A success is HTTP 200. The tool’s answer is in <code>result.output</code>, the price charged in <code>result.price_cents</code> (<code>0</code> for a free tool), and the source in <code>result.provenance</code>. Keyless calls also return <code>free_tier: true</code> and a <code>usage</code> block. The <a class="link" href="/docs#shape">full shape</a> is on the Docs overview.</p>
+        <p class="t-body">A success is HTTP 200. The tool’s answer is in <code>result.output</code>, the price charged in <code>result.price_cents</code> (<code>0</code> for a free call), and the source in <code>result.provenance</code>. Keyless calls also return <code>free_tier: true</code> and a <code>usage</code> block. The <a class="link" href="/docs#shape">full shape</a> is on the Docs overview.</p>
       </li>
       <li>
         <h3 class="t-subhead">Add a key for more</h3>
-        <p class="t-body">With a key, <code>max_price_cents</code> is required and free tools never charge. The same call with a key:</p>
+        <p class="t-body">With a key, <code>max_price_cents</code> is required, and your account gets {FREE_TIER_MONTHLY_LIMIT} free calls a month across all free tools. After that a call costs the tool’s normal price, and is refused uncharged if your maximum is lower. <code>free_calls</code> in the answer shows what is left. The same call with a key:</p>
         <CodeBlock id="api-key-call" title="With an API key" panels={[{ label: "curl", lang: "shell", code: withKey }]} />
       </li>
     </ol>
