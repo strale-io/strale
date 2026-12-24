@@ -157,6 +157,8 @@ const NARROWED_AFTER_0124 = new Map([
   ["weather-lookup", "Get the current weather and a 7-day forecast for a place or coordinates, from MET Norway, the Norwegian Meteorological Institute."],
   // 2026-12-23: email-deliverability-check dropped Spamhaus and Barracuda (source terms); only SpamCop is asked.
   ["email-deliverability-check", "Score a domain's email deliverability from 0 to 100 from its SPF, DKIM, DMARC, mail servers and one public blocklist (SpamCop)."],
+  // 2026-12-24: url-to-text also reads the text layer of a PDF.
+  ["url-to-text", "Get the text of a web page or a PDF quickly, without rendering JavaScript. Suits most content sites. A scanned PDF is refused."],
 ]);
 
 const pinnedManifestDescription = (slug: string, description: string) =>

@@ -27,6 +27,7 @@ import { spawn } from "node:child_process";
 import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CapabilityRefusalError, inputRefusal } from "../../lib/capability-refusal.js";
+import { createCappedTextSink } from "../../lib/resource-limits.js";
 import { childIdentity } from "./ocr/engine.js";
 
 export interface PdfTextLimits { maxPages: number; maxChars: number; softMs: number }
@@ -65,6 +66,7 @@ export const PDF_TEXT_LIMITS = {
 /** Fewer letters and digits than this in the whole text is a scanner's stamp or nothing. A refusal is free, so lean to it. */
 const MIN_TEXT_CHARS = 10;
 const MAX_STDOUT_BYTES = 1024 * 1024;
+const MAX_STDERR_BYTES = 4_000;
 
 const SCAN_TOOLS = "Use 'document-ocr' or 'pdf-extract' to read a scanned PDF.";
 
@@ -139,14 +141,10 @@ function runChild(data: Buffer): Promise<PdfTextReply> {
       stdio: ["pipe", "pipe", "pipe"],
       ...(childIdentity() ?? {}),
     });
-    const out: Buffer[] = [];
-    let outBytes = 0;
-    let stderr = "";
-    child.stdout.on("data", (c: Buffer) => {
-      outBytes += c.length;
-      if (outBytes <= MAX_STDOUT_BYTES) out.push(c);
-    });
-    child.stderr.on("data", (c: Buffer) => { if (stderr.length < 4_000) stderr += c.toString("utf8"); });
+    const stdout = createCappedTextSink(MAX_STDOUT_BYTES);
+    const stderr = createCappedTextSink(MAX_STDERR_BYTES);
+    child.stdout.on("data", (c: Buffer) => { stdout.push(c); });
+    child.stderr.on("data", (c: Buffer) => { stderr.push(c); });
     // A child that dies while we are still writing closes the pipe; "close" below reports it.
     child.stdin.on("error", () => undefined);
     const timer = setTimeout(() => child.kill("SIGKILL"), PDF_TEXT_LIMITS.timeoutMs);
@@ -163,14 +161,14 @@ function runChild(data: Buffer): Promise<PdfTextReply> {
         ));
       } else if (code === 0) {
         try {
-          resolve(JSON.parse(Buffer.concat(out).toString("utf8")) as PdfTextReply);
+          resolve(JSON.parse(stdout.value()) as PdfTextReply);
         } catch (err) {
           // degraded-ok: not swallowed; the call fails, unbilled, with this error.
           reject(new Error("The PDF reader returned an unreadable reply.", { cause: err }));
         }
       } else {
         // Ours, not the document's: the reader did not start or crashed.
-        reject(new Error(`The PDF reader stopped with code ${code}: ${stderr.trim().slice(0, 300)}`));
+        reject(new Error(`The PDF reader stopped with code ${code}: ${stderr.value().trim().slice(0, 300)}`));
       }
     });
     child.stdin.end(data);
