@@ -144,6 +144,16 @@ describe("api-health-check's timeout is the endpoint's", () => {
     }
   });
 
+  it("counts the reading of the answer", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/robots.txt")) return after(200, init, () => new Response(""));
+      return new Response(new ReadableStream({
+        start: controller => init!.signal!.addEventListener("abort", () => controller.error(init!.signal!.reason)),
+      }));
+    }));
+    expect((await run({ url: URL_WITH_TOKEN, timeout: 100 })).output).toMatchObject({ is_healthy: false, status_code: 200, error: "timeout" });
+  });
+
   it("counts all hops together", async () => {
     site(0, 80, () => new Response(null, { status: 302, headers: { location: `https://site.test/${Math.random()}` } }));
     expect((await run({ url: URL_WITH_TOKEN, timeout: 200 })).output).toMatchObject({ is_healthy: false, error: "timeout" });

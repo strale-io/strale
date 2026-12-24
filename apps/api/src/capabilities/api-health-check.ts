@@ -93,6 +93,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
       responseBody = { note: err.message };
     }
   } catch (caught) {
+    // degraded-ok: the endpoint under test not answering (timeout, connection or TLS failure) is this check's finding, is_healthy false with the error; what says nothing about the endpoint (a refusal, an SSRF/URL rejection, a failed name lookup) is thrown, unbilled.
     let err: unknown = caught;
     if (robotsGaveNoAnswer(caught)) {
       try {
@@ -115,7 +116,6 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
         err = probeErr;
       }
     }
-    // degraded-ok: the endpoint under test not answering (timeout, connection or TLS failure) is this check's finding, is_healthy false with the error; what says nothing about the endpoint (a refusal, an SSRF/URL rejection, a failed name lookup) is thrown, unbilled.
     const refusal = refusalFor(err);
     if (refusal) throw refusal;
     if (lookupFailedForNow(err)) {
