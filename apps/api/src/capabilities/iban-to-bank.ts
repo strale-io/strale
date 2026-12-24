@@ -1,7 +1,8 @@
-import { IBAN_LENGTHS } from "../lib/iban-registry.js";
+import { CapabilityRefusalError } from "../lib/capability-refusal.js";
+import { IBAN_LENGTHS, ibanBankCode } from "../lib/iban-registry.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
-// IBAN country lengths: lib/iban-registry.ts (SWIFT IBAN Registry).
+// IBAN lengths and bank-code positions: lib/iban-registry.ts (SWIFT IBAN Registry).
 
 const COUNTRY_NAMES: Record<string, string> = {
   AT: "Austria", BE: "Belgium", BG: "Bulgaria", CH: "Switzerland",
@@ -15,33 +16,51 @@ const COUNTRY_NAMES: Record<string, string> = {
   SK: "Slovakia", SM: "San Marino",
 };
 
-// Known bank codes (major banks only)
-const BANK_CODES: Record<string, Record<string, { name: string; bic?: string }>> = {
+// Bank code to bank, for a small number of banks in four countries.
+//
+// A row is here only because the bank's own website or a list we may use
+// confirms it. Checked on the date below:
+// - DE Commerzbank: two of its own accounts, on commerzbank.de (prepaid card
+//   page and Kulturstiftung Dresden page). ING: ing.de/impressum. Postbank:
+//   the Postbank Köln account in the Deutsche Bank Immobilien imprint on
+//   postbank.de. SozialBank: sozialbank.de, "Zentrale Köln".
+// - SE Nordea: example IBAN on nordea.com, "Cross-border payments". SEB:
+//   example IBAN on sebgroup.com, "IBAN". Handelsbanken: test accounts on
+//   developer.handelsbanken.com. Swedbank: example IBAN on swedbank.se, "IBAN,
+//   BIC & SWIFT", which says the savings banks share it.
+// - GB and NL: the code is the first four letters of the bank's BIC. The BIC
+//   and its owner are in the GLEIF BIC-to-LEI file of 27 November 2026 (its
+//   notice is in bank-bic-lookup.ts).
+//
+// Do not add rows from the Bundesbank, BSAB, Vocalink, BPFI or
+// Betaalvereniging lists: their terms do not allow it.
+export const BANK_CODES_AS_OF = "2026-12-24";
+
+export const BANK_CODES: Readonly<Record<string, Readonly<Record<string, { name: string; bic: string }>>>> = {
   DE: {
-    "37040044": { name: "Commerzbank", bic: "COBADEFFXXX" },
-    "10010010": { name: "Postbank", bic: "PBNKDEFFXXX" },
-    "10020500": { name: "Bank für Sozialwirtschaft", bic: "BFSWDE33BER" },
-    "50010517": { name: "ING-DiBa", bic: "INGDDEFFXXX" },
-    "70010080": { name: "Deutsche Bundesbank", bic: "MARKDEFF700" },
+    "50040000": { name: "Commerzbank", bic: "COBADEFFXXX" },
+    "50044444": { name: "Commerzbank", bic: "COBADEFFXXX" },
+    "37010050": { name: "Postbank", bic: "PBNKDEFFXXX" },
+    "37020500": { name: "SozialBank", bic: "BFSWDE33XXX" },
+    "50010517": { name: "ING", bic: "INGDDEFFXXX" },
   },
   SE: {
-    "500": { name: "Nordea", bic: "NDEASESSXXX" },
+    "300": { name: "Nordea", bic: "NDEASESSXXX" },
+    "500": { name: "SEB", bic: "ESSESESSXXX" },
     "600": { name: "Handelsbanken", bic: "HANDSESSXXX" },
-    "900": { name: "Swedbank", bic: "SWEDSESSXXX" },
-    "800": { name: "Sparbanken", bic: "SWEDSESSXXX" },
-    "300": { name: "Nordea Personkonto" },
+    "800": { name: "Swedbank and savings banks", bic: "SWEDSESSXXX" },
   },
   GB: {
-    "NWBK": { name: "NatWest", bic: "NWBKGB2L" },
-    "LOYD": { name: "Lloyds Bank", bic: "LOYDGB2L" },
-    "BARC": { name: "Barclays", bic: "BARCGB22" },
-    "MIDL": { name: "HSBC", bic: "MIDLGB22" },
-    "HBUK": { name: "HSBC UK", bic: "HBUKGB4B" },
+    NWBK: { name: "NatWest", bic: "NWBKGB2L" },
+    LOYD: { name: "Lloyds Bank", bic: "LOYDGB2L" },
+    BARC: { name: "Barclays", bic: "BARCGB22" },
+    MIDL: { name: "HSBC Bank", bic: "MIDLGB22" },
+    HBUK: { name: "HSBC UK", bic: "HBUKGB4B" },
   },
   NL: {
-    "INGB": { name: "ING", bic: "INGBNL2A" },
-    "ABNA": { name: "ABN AMRO", bic: "ABNANL2A" },
-    "RABO": { name: "Rabobank", bic: "RABONL2U" },
+    INGB: { name: "ING", bic: "INGBNL2A" },
+    ABNA: { name: "ABN AMRO", bic: "ABNANL2A" },
+    RABO: { name: "Rabobank", bic: "RABONL2U" },
   },
 };
 
@@ -65,48 +84,50 @@ registerCapability("iban-to-bank", async (input: CapabilityInput) => {
 
   if (!expectedLength) {
     return {
-      output: { valid_iban: false, iban: raw, country_code: countryCode, error: "Unknown country code" },
+      output: { valid_iban: false, iban: raw, country_code: countryCode, country_name: null, bank_code: null, error: "Unknown country code" },
       provenance: { source: "strale-iban-bank-lookup", fetched_at: new Date().toISOString() },
     };
   }
 
   if (iban.length !== expectedLength) {
     return {
-      output: { valid_iban: false, iban: raw, country_code: countryCode, error: `Expected ${expectedLength} chars, got ${iban.length}` },
+      output: { valid_iban: false, iban: raw, country_code: countryCode, country_name: COUNTRY_NAMES[countryCode] ?? countryCode, bank_code: null, error: `Expected ${expectedLength} chars, got ${iban.length}` },
       provenance: { source: "strale-iban-bank-lookup", fetched_at: new Date().toISOString() },
     };
   }
 
   const validChecksum = mod97(iban);
 
-  // Extract bank code based on country structure
-  let bankCode: string;
-  if (countryCode === "GB") {
-    bankCode = iban.slice(4, 8); // 4-char sort code identifier
-  } else if (countryCode === "NL") {
-    bankCode = iban.slice(4, 8);
-  } else if (countryCode === "DE") {
-    bankCode = iban.slice(4, 12); // 8-digit Bankleitzahl
-  } else if (countryCode === "SE") {
-    bankCode = iban.slice(4, 7); // 3-digit clearing number prefix
-  } else {
-    bankCode = iban.slice(4, 8);
-  }
-
-  // Lookup bank info
+  const countryName = COUNTRY_NAMES[countryCode] ?? countryCode;
+  const bankCode = ibanBankCode(countryCode, iban.slice(4));
   const countryBanks = BANK_CODES[countryCode] ?? {};
-  const bankInfo = countryBanks[bankCode];
+  const bankInfo = bankCode && Object.hasOwn(countryBanks, bankCode) ? countryBanks[bankCode] : null;
+
+  // A valid IBAN whose bank we do not know is not an answer to "which bank?".
+  // Thrown, so it is not charged; "not found" keeps it out of the tool's own
+  // failure count on the paths that keep only the message.
+  if (validChecksum && !bankInfo) {
+    throw new CapabilityRefusalError(
+      `Bank not found in our list for this IBAN. The IBAN itself is valid: country ${countryName}, ${bankCode ? `bank code ${bankCode}` : "bank code not read for this country"}, and its length and check digits are correct.`,
+      {
+        field: "iban",
+        fix: "Do not retry the same IBAN. Our list holds a small number of banks in Germany, Sweden, the United Kingdom and the Netherlands.",
+        next_step: "Look up the bank code with the country's central bank or payments association, or ask the account holder for the bank's name and BIC.",
+      },
+    );
+  }
 
   return {
     output: {
       valid_iban: validChecksum,
       iban: iban,
       country_code: countryCode,
-      country_name: COUNTRY_NAMES[countryCode] ?? countryCode,
+      country_name: countryName,
       bank_code: bankCode,
       bank_name: bankInfo?.name ?? null,
       bic: bankInfo?.bic ?? null,
       branch: null,
+      ...(validChecksum ? {} : { error: "IBAN check digits are invalid (mod-97 check failed)." }),
     },
     provenance: { source: "strale-iban-bank-lookup", fetched_at: new Date().toISOString() },
   };

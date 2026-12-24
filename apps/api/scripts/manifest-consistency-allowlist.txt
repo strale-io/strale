@@ -27,7 +27,6 @@ company-name-match
 company-news
 credit-score-band
 email-reputation-score
-iban-to-bank
 insolvency-check
 license-compatibility-check
 nl-bag-address

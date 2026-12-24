@@ -1,31 +1,25 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
-import { IBAN_LENGTHS } from "../lib/iban-registry.js";
+import { IBAN_LENGTHS, ibanBankCode } from "../lib/iban-registry.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
 // ─── IBAN validation — pure algorithmic, no external API ──────────────────────
 
-// Country-specific IBAN lengths: lib/iban-registry.ts (SWIFT IBAN Registry).
+// IBAN lengths and bank-code positions: lib/iban-registry.ts (SWIFT IBAN Registry).
 
-// BIC/SWIFT bank identifiers per country (partial — common banks)
-// In production this would be a full SWIFT directory lookup
-function extractBankInfo(countryCode: string, bban: string): { bank_code: string; branch_code: string | null } {
-  // Most countries encode bank code in the first 4-8 chars of BBAN
-  // Country-specific parsing
-  switch (countryCode) {
-    case "DE": return { bank_code: bban.slice(0, 8), branch_code: null };
-    case "GB": return { bank_code: bban.slice(0, 4), branch_code: bban.slice(4, 10) };
-    case "FR": return { bank_code: bban.slice(0, 5), branch_code: bban.slice(5, 10) };
-    case "SE": return { bank_code: bban.slice(0, 3), branch_code: null };
-    case "NO": return { bank_code: bban.slice(0, 4), branch_code: null };
-    case "DK": return { bank_code: bban.slice(0, 4), branch_code: null };
-    case "FI": return { bank_code: bban.slice(0, 3), branch_code: null };
-    case "NL": return { bank_code: bban.slice(0, 4), branch_code: null };
-    case "ES": return { bank_code: bban.slice(0, 4), branch_code: bban.slice(4, 8) };
-    case "IT": return { bank_code: bban.slice(1, 6), branch_code: bban.slice(6, 11) };
-    case "AT": return { bank_code: bban.slice(0, 5), branch_code: null };
-    case "CH": return { bank_code: bban.slice(0, 5), branch_code: null };
-    default: return { bank_code: bban.slice(0, 4), branch_code: null };
-  }
+// Branch code position inside the BBAN, for the countries where it is returned.
+const BRANCH_CODE_POSITIONS: Record<string, readonly [start: number, end: number]> = {
+  GB: [4, 10],
+  FR: [5, 10],
+  ES: [4, 8],
+  IT: [6, 11],
+};
+
+function extractBankInfo(countryCode: string, bban: string): { bank_code: string | null; branch_code: string | null } {
+  const branch = Object.hasOwn(BRANCH_CODE_POSITIONS, countryCode) ? BRANCH_CODE_POSITIONS[countryCode] : null;
+  return {
+    bank_code: ibanBankCode(countryCode, bban),
+    branch_code: branch ? bban.slice(branch[0], branch[1]) : null,
+  };
 }
 
 /**
@@ -36,7 +30,7 @@ function validateIban(iban: string): {
   country_code: string;
   check_digits: string;
   bban: string;
-  bank_code: string;
+  bank_code: string | null;
   branch_code: string | null;
   expected_length: number | null;
   error?: string;

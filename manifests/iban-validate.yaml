@@ -33,12 +33,18 @@ output_schema:
     valid:
       type: boolean
     bank_code:
-      type: string
+      type:
+        - string
+        - "null"
+      description: The national bank code. Null for Slovenia, Kosovo and countries outside the IBAN registry, where its length is not confirmed; empty when the format or length is wrong
     branch_code:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Returned for the UK, France, Spain and Italy only
     country_code:
       type: string
-data_source: Algorithmic validation (ISO 13616 IBAN standard + bank registry)
+data_source: "Algorithmic validation (ISO 13616 IBAN standard, with country lengths and bank-code positions from copies of the IBAN registry)"
 data_source_type: computed
 transparency_tag: algorithmic
 freshness_category: computed
@@ -65,7 +71,7 @@ test_fixtures:
 output_field_reliability:
   error: rare
   valid: guaranteed
-  bank_code: guaranteed
+  bank_code: common
   branch_code: rare
   country_code: guaranteed
 limitations:
@@ -76,11 +82,11 @@ limitations:
     workaround: >-
       Use a SEPA test transaction (€0.01) or bank account verification API to confirm the account is live before large
       transfers
-  - title: Bank details can be incomplete outside SEPA
-    text: Covers all SEPA-zone IBANs. Non-SEPA country IBANs validated structurally but bank lookup may be incomplete
+  - title: Returns the bank code, not the bank's name
+    text: The bank code is read from its position in the IBAN and is not looked up. It is null for Slovenia, Kosovo and countries outside the IBAN registry. The branch code is returned for the UK, France, Spain and Italy only.
     category: coverage
     severity: info
-    workaround: For non-SEPA IBANs, cross-reference the bank code portion against SWIFT's IBAN Plus directory
+    workaround: Look the bank code up with the country's central bank or payments association
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

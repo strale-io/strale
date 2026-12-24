@@ -3,8 +3,8 @@
 // Shared by the `iso-country-lookup` capability (which surfaces the whole
 // entry) and by capabilities that only need to validate/normalise a caller-
 // supplied country before passing it to an upstream API. Route new country
-// handling here rather than adding another list — `bank-bic-lookup.ts` already
-// keeps its own narrower alpha-2 map, and two is one more than we want.
+// handling here rather than adding another list — `bank-bic-lookup.ts` still
+// has its own short names and falls back to this table for the rest.
 
 export interface CountryEntry {
   name: string;

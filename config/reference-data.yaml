@@ -542,22 +542,24 @@ datasets:
     as_of_symbol: IBAN_REGISTRY_AS_OF
     evidence: "PR #961"
     review_days: 365
-    note: "Merged from two copies in PR #961 (they disagreed on Andorra). Bank and branch code positions in iban-validate.ts are not covered by this row."
+    note: "Merged from two copies in PR #961 (they disagreed on Andorra). Bank-code positions have their own row, iban-validate-bank-code-positions."
   - id: iban-validate-bank-code-positions
     harm: C
-    file: apps/api/src/capabilities/iban-validate.ts
-    symbol: extractBankInfo
+    file: apps/api/src/lib/iban-registry.ts
+    symbol: IBAN_BANK_CODE_POSITIONS
     tools:
       - iban-validate
+      - iban-to-bank
     active: true
-    holds: Where the bank and branch codes sit inside the BBAN for 12 countries; other countries default to the first four characters
-    source: null
-    recheck_against: SWIFT IBAN Registry (BBAN structure per country)
+    holds: Where the national bank code sits inside the BBAN for 87 of the 89 registry countries
+    source: SWIFT IBAN Registry, read through the machine-readable copies named in the code, with the Wikipedia IBAN article as a cross-check
+    recheck_against: SWIFT IBAN Registry (bank identifier position per country)
     trigger: On each IBAN Registry release
-    as_of: null
+    as_of: 2026-12-24
+    as_of_symbol: IBAN_BANK_CODES_AS_OF
+    evidence: archive/receipts/2026-12-24-audit-bank-name-tables.json
     review_days: 365
-    first_review_by: 2027-03-31
-    note: The default (first four characters) is a guess for countries not listed.
+    note: Slovenia and Kosovo are left out because the copies disagree on the length. The four branch-code positions stay in iban-validate.ts.
   - id: swift-validate-country-codes
     harm: C
     file: apps/api/src/capabilities/swift-validate.ts
@@ -621,13 +623,14 @@ datasets:
     tools:
       - bank-bic-lookup
     active: true
-    holds: BIC bank-code prefixes to bank names; alpha-2 names
-    source: null
-    recheck_against: SWIFT BIC directory; ISO 3166 MA
+    holds: BICs (first 8 characters, or bank and country) to bank names for about 50 large banks
+    source: GLEIF BIC-to-LEI file of 2026-11-27 and the LEI records it points to; two rows from the banks' own websites, named in the code
+    recheck_against: GLEIF BIC-to-LEI file (monthly)
     trigger: Quarterly
-    as_of: null
-    review_days: 365
-    first_review_by: 2027-03-31
+    as_of: 2026-12-24
+    as_of_symbol: KNOWN_BICS_AS_OF
+    evidence: archive/receipts/2026-12-24-audit-bank-name-tables.json
+    review_days: 100
   - id: invoice-validate-vat-patterns
     harm: C
     file: apps/api/src/capabilities/invoice-validate.ts
@@ -719,14 +722,15 @@ datasets:
     tools:
       - iban-to-bank
     active: true
-    holds: Country names and a bank-code-to-bank map for a few countries
-    source: null
-    recheck_against: SWIFT IBAN Registry; Bundesbank BLZ file, national bank-code files
-    trigger: IBAN Registry releases; BLZ file quarterly
-    as_of: null
-    review_days: 365
-    first_review_by: 2027-03-31
-    note: "IBAN lengths moved to lib/iban-registry.ts in PR #961."
+    holds: Bank code to bank name and BIC for 17 codes in Germany, Sweden, the UK and the Netherlands
+    source: The banks' own websites, named in the code, for Germany and Sweden; GLEIF BIC-to-LEI file of 2026-11-27 for the UK and the Netherlands
+    recheck_against: The banks' own websites; GLEIF BIC-to-LEI file (monthly)
+    trigger: Quarterly
+    as_of: 2026-12-24
+    as_of_symbol: BANK_CODES_AS_OF
+    evidence: archive/receipts/2026-12-24-audit-bank-name-tables.json
+    review_days: 100
+    note: Do not copy from the Bundesbank, BSAB, Vocalink, BPFI or Betaalvereniging lists. Their terms do not allow it.
   - id: business-day-check-fri-sat-weekend
     harm: C
     file: apps/api/src/capabilities/business-day-check.ts
