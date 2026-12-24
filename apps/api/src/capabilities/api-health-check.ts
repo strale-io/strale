@@ -35,9 +35,10 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
   // DNS-rebinding. The old `redirect: "follow"` path was the classic
   // SSRF bypass (validateUrl on the first URL, then follow to private IP).
   let networkMs = 0;
+  let last = { method, url: fullUrl };
   const fetchOptions: SafeFetchOptions & { body?: BodyInit; headers: Record<string, string> } = {
     method,
-    onRequestTiming: ms => { networkMs += ms; },
+    onRequestTiming: (ms, asked) => { networkMs += ms; last = asked; },
     headers: {
       "User-Agent": "Strale/1.0 (api-health-check; admin@strale.io)",
       ...headers,
@@ -109,6 +110,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
         is_healthy: false,
         error: err instanceof Error ? err.message : String(err),
         response_time_ms: responseTimeMs,
+        ...afterRedirect(method, last),
       },
       provenance: { source: "http-request", fetched_at: new Date().toISOString() },
     };
@@ -147,14 +149,26 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
       schema_errors: schemaErrors.length > 0 ? schemaErrors : undefined,
       response_body: responseBody,
       response_headers: responseHeaders,
+      ...afterRedirect(method, last),
       ...(redirectsTo === null ? {} : {
         redirects_to: redirectsTo,
-        note: "The endpoint redirects to another address, and the body was not sent on. To check that address, send it as 'url'.",
+        note: "The endpoint redirects to another address, and the body was not sent on. To check that address, send it as 'url'."
+          + (expectedSchema && schemaValid === null ? " The answer was not checked against 'expected_schema'." : ""),
       }),
     },
     provenance: { source: "http-request", fetched_at: new Date().toISOString() },
   };
 });
+
+/** Says so when the answer is to another method than the caller's: after some redirects a request goes on as GET. */
+function afterRedirect(method: string, last: { method: string; url: string }) {
+  if (last.method === method) return {};
+  return {
+    final_method: last.method,
+    final_url: last.url,
+    note: `The endpoint redirected, and the last request was a ${last.method} without a body to the address in final_url. To check that address with ${method}, send it as 'url'.`,
+  };
+}
 
 function basicSchemaCheck(data: unknown, schema: Record<string, unknown>): { valid: boolean; errors: string[] } {
   const errors: string[] = [];

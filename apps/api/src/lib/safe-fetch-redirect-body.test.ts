@@ -1,9 +1,12 @@
 /** What a request with a body becomes when a site redirects: the fetch standard's rule, and a body stays with the address it was sent for. */
+import { readFileSync } from "node:fs";
+import { parse } from "yaml";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const dns = vi.hoisted(() => ({ resolve4: vi.fn(), resolve6: vi.fn() }));
 vi.mock("dns/promises", () => ({ default: dns }));
 import { getDirectExecutor } from "../capabilities/index.js";
 import "../capabilities/api-health-check.js";
+import "../capabilities/uptime-check.js";
 import { withAcquisitionMethod } from "./data-access.js";
 import { __resetRobotsCacheForTests } from "./robots-txt.js";
 import { safeFetch, unfollowedRedirect } from "./safe-fetch.js";
@@ -119,14 +122,87 @@ describe("api-health-check, run as in production", () => {
     expect((await (redirecting([HERE, OTHER], status), check({ expected_status: 200 }))).output).toMatchObject({ is_healthy: false, status_valid: false });
   });
 
-  it("reports the last answer, without those fields, when the redirect is followed", async () => {
+  it("reports the last answer when the redirect is followed", async () => {
     for (const [to, status] of [[SAME, 307], [OTHER, 302]] as const) {
       const sent = redirecting([HERE, to], status);
       const { output } = await check({});
       expect(output).toMatchObject({ is_healthy: true, status_code: 200 });
       expect(output).not.toHaveProperty("redirects_to");
-      expect(output).not.toHaveProperty("note");
+      if (status === 307) expect(output).not.toHaveProperty("note");
       expect(sent.map((s) => [s.url, s.method])).toEqual([[HERE, "POST"], [to, status === 307 ? "POST" : "GET"]]);
     }
+  });
+
+  /** Each address answers per method; anything else is 405. */
+  const answering = (routes: Record<string, () => Response>) => vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit) =>
+    url.endsWith("/robots.txt") ? new Response("User-agent: *\nAllow: /") : routes[`${init.method} ${url}`]?.() ?? new Response("no", { status: 405 })));
+  const to = (location: string, status: number) => () => new Response("moved", { status, headers: { location } });
+
+  it("says the last request was a GET when an address that takes only POST moved to https", async () => {
+    answering({ "POST http://one.test/a": to(HERE, 301), [`POST ${HERE}`]: () => new Response("{}") });
+    const { output } = await check({ url: "http://one.test/a" });
+    expect(output).toMatchObject({ method: "POST", is_healthy: false, status_code: 405, final_method: "GET", final_url: HERE });
+    expect(output.note).toBe("The endpoint redirected, and the last request was a GET without a body to the address in final_url. To check that address with POST, send it as 'url'.");
+    expect((await check({})).output).toMatchObject({ is_healthy: true, status_code: 200 });
+  });
+
+  it("says so when a POST ends at a page that answers GET", async () => {
+    answering({ [`POST ${HERE}`]: to("/login", 302), "GET https://one.test/login": () => new Response("<p>Sign in</p>") });
+    expect((await check({})).output).toMatchObject({
+      method: "POST", is_healthy: true, status_code: 200, final_method: "GET", final_url: "https://one.test/login", note: expect.stringContaining("with POST, send it as 'url'"),
+    });
+  });
+
+  it("says so when that last request fails", async () => {
+    answering({ [`POST ${HERE}`]: to(OTHER, 303), [`GET ${OTHER}`]: () => { throw new TypeError("fetch failed"); } });
+    expect((await check({})).output).toMatchObject({ is_healthy: false, final_method: "GET", final_url: OTHER, note: expect.any(String) });
+  });
+
+  it("adds none of these fields when the method stayed the same", async () => {
+    for (const input of [{}, { method: "GET" }]) {
+      redirecting([HERE, SAME], input.method ? 302 : 307);
+      const { output } = await check(input);
+      for (const field of ["redirects_to", "final_method", "final_url", "note"]) expect(output).not.toHaveProperty(field);
+    }
+  });
+
+  it("says when 'expected_schema' was not checked against a redirect", async () => {
+    redirecting([HERE, OTHER], 307);
+    expect((await check({ expected_schema: { ok: "boolean" } })).output).toMatchObject({ schema_valid: null, note: expect.stringContaining("not checked against 'expected_schema'") });
+    redirecting([HERE, OTHER], 307);
+    expect((await check({})).output.note).not.toContain("expected_schema");
+  });
+
+  it.each([
+    ["a private address", "http://10.0.0.1/a"], ["a site Strale does not read", "https://www.trustpilot.com/a"], ["another scheme", "ftp://two.test/a"],
+  ])("throws, as for a followed redirect, when a body would go to %s", async (_what, target) => {
+    const refused: unknown[] = [];
+    for (const input of [{}, { method: "GET" }]) {
+      const sent = redirecting([HERE, target], 307);
+      refused.push(await check(input).then((r) => r.output, (err: unknown) => err));
+      expect(sent.map((s) => s.url)).toEqual([HERE]);
+    }
+    expect(refused[0]).toBeInstanceOf(Error);
+    expect(refused[0]).toEqual(refused[1]);
+  });
+
+  it("throws when the robots.txt of the address it leads to disallows it", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => url.endsWith("/robots.txt")
+      ? new Response(`User-agent: *\n${url.includes("two.test") ? "Disallow" : "Allow"}: /`) : to(OTHER, 307)()));
+    await expect(check({})).rejects.toThrow(/robots/);
+  });
+
+  it("lists every output field's reliability", () => {
+    const manifest = parse(readFileSync(new URL("../../../../manifests/api-health-check.yaml", import.meta.url), "utf8"));
+    expect(Object.keys(manifest.output_field_reliability).sort()).toEqual(Object.keys(manifest.output_schema.properties).sort());
+  });
+});
+
+describe("uptime-check", () => {
+  it("reports the GET that a POST became", async () => {
+    const sent = redirecting([HERE, OTHER], 301);
+    const { output } = await withAcquisitionMethod("customer_directed_fetch", () => getDirectExecutor("uptime-check")!({ url: HERE, method: "POST" }));
+    expect(output.status_code).toBe(200);
+    expect(sent.map((s) => [s.url, s.method])).toEqual([[HERE, "POST"], [OTHER, "GET"]]);
   });
 });

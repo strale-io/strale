@@ -87,6 +87,13 @@ output_field_reliability:
   redirected: guaranteed
   status_code: guaranteed
 limitations:
+  - title: A redirect can change the method
+    text: >-
+      A POST that is answered with 301, 302 or 303 goes on as a GET, as in browsers. status_code is then the answer to
+      that GET at final_url, so an address that accepts only POST can show 405.
+    category: accuracy
+    severity: info
+    workaround: Send the final address as url
   - title: One check does not measure historical or regional uptime
     text: >-
       Single point-in-time check from one server location — does not represent historical uptime or multi-region
