@@ -73,7 +73,7 @@ output_schema:
             units: About 833,000
         url: https://www.cpsc.gov/Recalls/2026/Peloton-Recalls-Original-Series-Bike-Exercise-Bikes-Due-to-Fall-and-Injury-Hazards
     notes:
-      - 1 recall names a company with exactly a name you sent, as maker, importer, distributor or seller. Two companies can share a name.
+      - 1 recall names a company with exactly a name you sent, apart from its legal form, punctuation or an 's, as maker, importer, distributor or seller. Two companies can share a name.
       - Recalls were searched for "Peloton Interactive" and "Peloton". Other brands, parent companies, subsidiaries and spellings are not included and need their own search.
       - Searched in a copy of the register read from the CPSC at 2026-12-24T08:00:00.000Z. A recall published after that is not in it.
     register:
@@ -93,8 +93,9 @@ output_schema:
     matches_by_kind:
       type: object
       description: >-
-        Company search only. company: names a company with exactly this name. similar_name: names one with a longer or shorter
-        name, or has the name beside another company, such as its owner; the same group or another company. title_only: the
+        Company search only. company: names a company with exactly this name, apart from its legal form, punctuation or an 's
+        ("Dayton's" for "Dayton"). similar_name: names one with a longer or shorter name, even if only by a final s ("JC" for
+        "JCS"), or has the name beside another company, such as its owner; the same group or another company. title_only: the
         name is only words in the title. sales_information: only in the text on where it was sold
     truncated:
       type: boolean
@@ -157,6 +158,8 @@ output_field_reliability:
   truncated: guaranteed
   notes: guaranteed
   register: guaranteed
+  # Only in a company search.
+  matches_by_kind: common
 limitations:
   - title: US recalls only, keyword search is a title substring match
     text: >-
@@ -177,8 +180,8 @@ limitations:
       Names are compared as whole words, without legal forms, addresses, capitals, accents and punctuation, and "&" as
       "and". Descriptive words at the end ("Industries", "Holdings", "USA") are also dropped for a shorter name, but only
       where a recall names a company by that shorter name ("Polaris Industries Inc." as "Polaris Industries" and
-      "Polaris"). Recalls of a company with exactly the name come first and are counted by themselves; longer or shorter
-      names, words in a title and sales texts follow, each counted apart. Two companies can share a name. Recalls filed
+      "Polaris"). Recalls of a company with exactly the name, or the name with an 's, come first and are counted by
+      themselves; longer or shorter names (one with a final s too, unless it is an 's), words in a title and sales texts follow, each counted apart. Two companies can share a name. Recalls filed
       only under another brand, parent company, subsidiary or spelling are not found. An empty answer does not show that
       a company has no recalls.
     category: accuracy

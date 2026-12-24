@@ -110,9 +110,9 @@ registerCapability("us-product-recall-search", async (input: CapabilityInput) =>
   if (query) notes.push("'query' is looked for in recall titles only, as one phrase. To search for a company, use 'manufacturer'.");
   if (company) {
     if (found.length) {
-      notes.push(`${count(kinds.company, "recall names", "recalls name")} a company with exactly a name you sent, as maker, importer, distributor or seller. Two companies can share a name.`);
+      notes.push(`${count(kinds.company, "recall names", "recalls name")} a company with exactly a name you sent, apart from its legal form, punctuation or an 's, as maker, importer, distributor or seller. Two companies can share a name.`);
     }
-    if (kinds.similar_name) notes.push(`${count(kinds.similar_name, "recall names", "recalls name")} a company with a longer or shorter name, or the name beside another company, such as its owner (match "similar_name"). It can be the same group or another company.`);
+    if (kinds.similar_name) notes.push(`${count(kinds.similar_name, "recall names", "recalls name")} a company with a longer or shorter name, even if only by a final s, or the name beside another company, such as its owner (match "similar_name"). It can be the same group or another company.`);
     if (kinds.title_only) notes.push(`${count(kinds.title_only, "recall has", "recalls have")} the name only as words in the title (match "title_only"), often about something else.`);
     if (kinds.sales_information) notes.push(`${count(kinds.sales_information, "recall has", "recalls have")} the name only in the text on where the product was sold (match "sales_information"), usually as a shop that sold another company's product.`);
     notes.push(`Recalls were searched for ${quoted}. Other brands, parent companies, subsidiaries and spellings are not included and need their own search.`);

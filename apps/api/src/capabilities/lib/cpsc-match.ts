@@ -1,12 +1,13 @@
 /**
  * Which recalls are a company's, and how surely.
  *
- * - `company`: the recall names a company with exactly this name, as
+ * - `company`: the recall names a company with exactly this name (plain
+ *   letters, no legal form, and "Dayton's" is "Dayton"), as
  *   manufacturer, importer, distributor or seller, or in the title as the one
  *   recalling ("IKEA Recalls ...") or selling ("... Sold at IKEA").
  * - `similar_name`: it names a company with a longer name that holds this one
  *   ("Black & Decker" for "Black"), or a shorter one ("Polaris" for "Polaris
- *   Industries"), or has the name beside another company's, as its owner ("a
+ *   Industries"), if only by a final s ("JC" for "JCS"), or has the name beside another company's, as its owner ("a
  *   division of Sloan Valve Company") or in brackets. That can be the same group
  *   or another company.
  * - `title_only`: the words are in the title, not as a company.
@@ -32,7 +33,8 @@ export interface Search {
   matches: Map<Recall, CompanyMatch>;
 }
 
-const same = (a: string, b: string) => a === b || a === `${b}s` || b === `${a}s`;
+const plural = (a: string, b: string) => a === `${b}s`;
+const same = (a: string, b: string) => a === b || plural(a, b) || plural(b, a);
 const meets = (a: string[], b: string[]) => a.find((x) => b.some((y) => same(x, y)));
 
 /** Names that read as an everyday word (A&S, On) are only compared with whole company names. */
@@ -78,7 +80,7 @@ function refuseOver(names: number): void {
 
 /** Null when the name holds nothing but legal forms ("Inc.", "LLC"). Throws for a text that reads as too many names, so none is left out unsaid. */
 export function searchCompany(raw: string, recalls: Recall[]): Search | null {
-  const { full, shorter, shown } = readCompany(raw);
+  const { full, shorter, possessive, shown } = readCompany(raw);
   if (full.length === 0) return null;
   const sent = alsoSent(raw), owner = readCompany(sent.owner);
   for (const [key, written] of sent.inBrackets.flatMap((name) => { const read = readCompany(name); return read.full.map((k) => [k, read.shown.get(k)!]); })) {
@@ -91,7 +93,7 @@ export function searchCompany(raw: string, recalls: Recall[]): Search | null {
     if (weight) short.set(n, weight);
   });
   weighed(shorter);
-  let matches = find(full, short, recalls, shown);
+  let matches = find(full, possessive, short, recalls, shown);
   // Shorter names that the register shows, not the wording: "STIHL Recalls ..." on a recall that lists Andreas Stihl AG & Co. KG,
   // or, with nothing found at all, the name without its first word. The owner in the name sent only if the name itself is no company there.
   const more = matches.size > 0
@@ -104,12 +106,12 @@ export function searchCompany(raw: string, recalls: Recall[]): Search | null {
   weighed(others);
   if (short.size > before) {
     for (const k of short.keys()) if (!shown.has(k)) shown.set(k, full.map((f) => partOf(shown.get(f)!, k)).find(Boolean) ?? owner.shown.get(k) ?? k);
-    matches = find(full, short, recalls, shown);
+    matches = find(full, possessive, short, recalls, shown);
   }
   return { searched: [...new Set([...full, ...short.keys()].map((k) => shown.get(k)!))], matches };
 }
 
-function find(full: string[], short: Map<string, Weight>, recalls: Recall[], shown: Map<string, string>): Map<Recall, CompanyMatch> {
+function find(full: string[], possessive: string[], short: Map<string, Weight>, recalls: Recall[], shown: Map<string, string>): Map<Recall, CompanyMatch> {
   const known = [...short.keys()];
   const telling = known.filter((n) => short.get(n) === "telling");
   const loose = [...full, ...telling].filter((n) => !EVERYDAY.has(n)).map((name) => ({ name, inText: finder(name) }));
@@ -125,9 +127,10 @@ function find(full: string[], short: Map<string, Weight>, recalls: Recall[], sho
       else if (level === best) as ??= listed;
     };
     const compare = (company: CompanyName, place: string, listed: string | null, texts: string[]) => {
-      const exact = meets(full, company.full);
+      const exact = full.find((f) => company.full.includes(f))
+        ?? full.find((f) => company.full.some((c) => (plural(f, c) && possessive.includes(f)) || (plural(c, f) && company.possessive.includes(c))));
       if (exact) return found("company", exact, place, listed);
-      const similar = meets(full, company.shorter) ?? meets(known, company.full) ?? meets(telling, company.shorter) ?? texts.map(heldBy).find(Boolean);
+      const similar = meets(full, company.full) ?? meets(full, company.shorter) ?? meets(known, company.full) ?? meets(telling, company.shorter) ?? texts.map(heldBy).find(Boolean);
       if (similar) found("similar_name", similar, place, listed);
     };
     for (const p of r.parties) compare(p.company, p.role, p.name, [p.text, p.others]);

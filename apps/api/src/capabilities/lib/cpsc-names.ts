@@ -13,6 +13,8 @@
  * (`telling` in cpsc-match.ts), not by a list.
  */
 
+import { ALL_ISO_IDENTIFIERS } from "./iso-3166.js";
+
 /** Legal forms. openFDA's list (lib/openfda-phrase.ts, PR 1292) covers part of these; one list is worth having once both are on main. */
 const LEGAL = new Set([
   "inc", "incorporated", "corp", "corporation", "co", "cos", "company", "companies", "llc", "lc", "ltd", "limited", "lp", "llp",
@@ -108,26 +110,35 @@ const STATES = new Set((
   "al ak az ar ca co ct de fl ga hi id il in ia ks ky la me md ma mi mn ms mo mt ne nv nh nj nm ny nc nd oh ok or pa ri sc sd tn tx ut vt va wa wv wi wy dc pr " +
   "ala ariz ark cal calif colo conn del fla ill ind kan kans mass mich minn miss mont neb nebr nev okla ore oreg penn tenn tex wash wis wisc wyo wva"
 ).split(" "));
-/** Countries, and the provinces that stand between a town and its country. */
-const COUNTRIES = new Set((
-  "us usa unitedstates unitedstatesofamerica canada mexico china hongkong taiwan japan korea southkorea india vietnam thailand malaysia singapore indonesia " +
-  "uk unitedkingdom england germany france italy spain sweden denmark norway finland switzerland austria belgium netherlands thenetherlands australia newzealand " +
-  "ontario quebec britishcolumbia alberta manitoba novascotia guangdong zhejiang fujian jiangsu"
-).split(" "));
+/** The provinces that stand between a town and its country. */
+const PROVINCES = new Set("ontario quebec britishcolumbia alberta manitoba novascotia guangdong zhejiang fujian jiangsu".split(" "));
 const inOne = (text: string) => words(text).join("");
-/** "Md.", "N.J.", "NY 10001", "Utah", and "CO", but not the "Co." of a company. */
-const isState = (text: string) => !/^(?:Co\.?|co\.|CO\.)$/.test(text.trim()) && STATES.has(inOne(text.replace(/\s+\d{5}(?:-\d{4})?\s*$/, "")));
-const isPlace = (text: string) => isState(text) || COUNTRIES.has(inOne(text)) || words(text.replace(/\./g, "")).every((w) => PLACES.has(w) || DESCRIPTIVE.has(w));
+/** By name, and in the few short and everyday forms. No other codes: "Mac", "Ben" and "Can" are ISO codes too. */
+const COUNTRIES = new Set([
+  ...ALL_ISO_IDENTIFIERS.map((c) => inOne(c.name)),
+  ..."us usa unitedstatesofamerica uk greatbritain england scotland wales northernireland korea republicofkorea holland thenetherlands czechia turkiye uae macao prchina".split(" "),
+]);
+const isCountry = (text: string) => COUNTRIES.has(inOne(text));
+/** "Md.", "N.J.", "NY 10001", "NJ 08701 USA", "Utah", "Ontario Canada", and "CO", but not the "Co." of a company. */
+function isState(text: string): boolean {
+  const list = text.trim().split(/\s+/);
+  const country = list.findIndex((_, i) => i > 0 && isCountry(list.slice(i).join(" ")));
+  const area = (country > 0 ? list.slice(0, country) : list).join(" ").replace(/\s+\d{5}(?:-\d{4})?$/, "");
+  return !/^(?:Co\.?|co\.|CO\.)$/.test(area) && (STATES.has(inOne(area)) || PROVINCES.has(inOne(area)));
+}
+const isPlace = (text: string) => isState(text) || isCountry(text) || words(text.replace(/\./g, "")).every((w) => PLACES.has(w) || DESCRIPTIVE.has(w));
 
 /**
  * What follows "dba" is cut at its commas, because several brands can follow. An
  * address is none of them: "dba Porter-Cable, Towson, Md." is only Porter-Cable.
+ * Before a country alone can stand a brand: "dba Coleman, Toro, USA".
  */
 function withoutAddress(text: string): string {
   const pieces = text.split(/\s*,\s*/).filter((p) => bare(p));
   const count = pieces.length;
-  while (pieces.length > 1 && (isState(last(pieces)) || COUNTRIES.has(inOne(last(pieces))))) pieces.pop();
-  if (pieces.length > 1 && pieces.length < count) pieces.pop();
+  let inState = false;
+  while (pieces.length > 1 && (isState(last(pieces)) || isCountry(last(pieces)))) inState = isState(pieces.pop()!) || inState;
+  if (pieces.length > 1 && inState) pieces.pop();
   return pieces.length < count ? pieces.join(", ") : text;
 }
 
@@ -175,6 +186,8 @@ export interface CompanyName {
   full: string[];
   /** Shorter names it may also go by, the longest first: "Polaris" for "Polaris Industries". */
   shorter: string[];
+  /** Those of them written with an 's: "Dayton's" is a name of Dayton, "Daytons" can be another company. */
+  possessive: string[];
 }
 
 const tidy = (raw: string) => raw.normalize("NFC").replace(/[\u0000-\u001f"“”„«»]/g, " ").replace(/\s+/g, " ").trim();
@@ -195,13 +208,14 @@ export function alsoSent(raw: string): { inBrackets: string[]; owner: string } {
 /** Also gives how each name is written, for the answer. */
 export function readCompany(raw: string): CompanyName & { shown: Map<string, string> } {
   const text = tidy(raw);
-  const full: string[] = [], shorter: string[] = [], shown = new Map<string, string>();
+  const full: string[] = [], shorter: string[] = [], possessive: string[] = [], shown = new Map<string, string>();
   const add = (to: string[], list: string[]) => {
     const written = list.join(" ").replace(/^[\s,.;:&+-]+|[\s,;:&+-]+$/g, "");
     for (const key of spellings(written)) {
       if (key.length < 2 || shown.has(key)) continue;
       shown.set(key, written);
       to.push(key);
+      if (/['’‘ʼ`´]s$/i.test(written)) possessive.push(key);
     }
   };
   // One entry can list several companies: "Airwell of France; CNA of Wood Dale, Ill.; Danby of Ontario, Canada".
@@ -240,7 +254,7 @@ export function readCompany(raw: string): CompanyName & { shown: Map<string, str
     if (!isPlace(initials) && !isLegal(initials)) add(full, [initials]);
   }
   for (const list of short) add(shorter, list);
-  return { full, shorter, shown };
+  return { full, shorter, possessive, shown };
 }
 
 /** The name in letters and digits only, with ä also written ae, as US records do either way. */

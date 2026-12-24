@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import yaml from "js-yaml";
 import { getExecutor } from "./index.js";
 import "./us-product-recall-search.js";
+import { ALL_ISO_IDENTIFIERS } from "./lib/iso-3166.js";
 import { KINDS, searchCompany } from "./lib/cpsc-match.js";
 import { readCompany, titleCompanies } from "./lib/cpsc-names.js";
 import { getRegister, readRecall, resetRegister, type Recall } from "./lib/cpsc-register.js";
@@ -147,7 +148,7 @@ describe("searching the real register", () => {
     ["AB Electrolux", 7, 15, 0, 0],
     ["Koninklijke Philips N.V.", 5, 13, 1, 0],
     ["ANDREAS STIHL AG & Co. KG", 1, 22, 0, 0],
-    ["Kawasaki Motors Corp., U.S.A.", 47, 13, 1, 0],
+    ["Kawasaki Motors Corp., U.S.A.", 46, 14, 1, 0],
     ["Robert Bosch", 0, 13, 0, 0],
     ["Robert Bosch GmbH Power Tools", 0, 13, 0, 0],
     ["Robert Bosch Holdings", 0, 13, 0, 0],
@@ -155,7 +156,7 @@ describe("searching the real register", () => {
     ["Whirlpool Corporation Kitchen Care", 18, 0, 5, 0],
     ["General Electric USA", 0, 23, 3, 0],
     ["American Standard Holdings", 0, 7, 3, 3],
-    ["IKEA North America Services, LLC", 20, 39, 0, 0],
+    ["IKEA North America Services, LLC", 18, 41, 0, 0],
     ["LG Electronics USA, Inc.", 4, 37, 0, 0],
     ["Husqvarna Group", 0, 25, 5, 7],
     ["Polaris Industries Inc.", 120, 15, 2, 1],
@@ -180,6 +181,14 @@ describe("searching the real register", () => {
     ["Whirlpool Corporation of America", 0, 18, 5, 0],
     ["Honda Motor Company of America", 0, 51, 0, 0],
     ["Kroger Co., The", 6, 0, 0, 22],
+    // Only by a final s another name, unless it is an 's: "Recalled by JCS" is not JC Sales, but "Dayton's" is Dayton.
+    ["JCS", 1, 2, 0, 0],
+    ["JC", 1, 51, 4, 28],
+    ["Coasters", 1, 6, 0, 0],
+    ["Dayton", 4, 1, 1, 0],
+    ["Dayton's", 4, 0, 0, 0],
+    ["Kohl", 7, 2, 3, 75],
+    ["Kohls", 7, 2, 3, 75],
     ["KROGER CO/THE", 6, 0, 0, 22],
     ["Kroger Co The", 6, 0, 0, 22],
     ["Home Depot Inc/The", 51, 9, 9, 310],
@@ -196,7 +205,12 @@ describe("searching the real register", () => {
     ["Qwzx LLC dba Qwzy, Towson, Md.", 0, 0, 0, 0],
     ["Qwzx LLC dba Qwzy, Lakewood, NJ", 0, 0, 0, 0],
     ["Qwzx LLC dba Qwzy, Lakewood, N.J. 08701, USA", 0, 0, 0, 0],
+    ["Qwzx LLC dba Qwzy, Lakewood, NJ 08701 USA", 0, 0, 0, 0],
+    ["Qwzx LLC dba Qwzy, Lakewood, New Jersey 08701 U.S.A.", 0, 0, 0, 0],
     ["Qwzx LLC dba Qwzy, Franklin, Ontario, Canada", 0, 0, 0, 0],
+    ["Qwzx LLC dba Qwzy, Franklin, Ontario Canada", 0, 0, 0, 0],
+    // Before a country alone, the piece can be a brand.
+    ["Qwzx LLC dba Qwzy, Toro, USA", 28, 0, 0, 2],
     ["Qwzx LLC, formerly of Franklin, TN", 0, 0, 0, 0],
     ["Qwzx Inc. (MD)", 0, 0, 0, 0],
     ["Qwzx Inc. (SC)", 0, 0, 0, 0],
@@ -265,6 +279,14 @@ describe("searching the real register", () => {
     }
   });
 
+  it("takes no country behind a dba for a company, in its ISO name or the usual one", () => {
+    const countries = [...ALL_ISO_IDENTIFIERS.map((c) => c.name).filter((n) => !/[,(]/.test(n)), "USA", "U.S.A.", "UK", "England", "Korea", "Holland", "Türkiye", "Macao", "P.R. China"];
+    expect(countries.length).toBeGreaterThan(240);
+    expect(countries.filter((c) => readCompany(`Qwzx LLC dba Qwzy, ${c}`).full.join() !== "qwzx,qwzy")).toEqual([]);
+    // Their codes are names too.
+    expect(readCompany("Qwzx LLC dba Mac, Ben").full).toEqual(expect.arrayContaining(["mac", "ben"]));
+  });
+
   it("names what it searched for as names, without the comma behind them", async () => {
     expect(searchCompany("Sears, Roebuck and Co.", recalls)!.searched).toEqual(["Sears, Roebuck", "Sears", "Roebuck"]);
   });
@@ -272,7 +294,7 @@ describe("searching the real register", () => {
   it("says where an owner is named, and does not call it the company", async () => {
     const out = await run({ manufacturer: "Sloan Valve Company" });
     expect(out.recalls[0].company_match).toMatchObject({ match: "similar_name", name: "Sloan Valve", as_listed: expect.stringMatching(/^Flushmate.*a division of Sloan Valve Company/) });
-    expect(out.notes[1]).toBe('4 recalls name a company with a longer or shorter name, or the name beside another company, such as its owner (match "similar_name"). It can be the same group or another company.');
+    expect(out.notes[1]).toBe('4 recalls name a company with a longer or shorter name, even if only by a final s, or the name beside another company, such as its owner (match "similar_name"). It can be the same group or another company.');
   });
 
   // Each name weighed is a pass over the register, in which the process answers nobody else.
@@ -396,6 +418,12 @@ describe("reading a name", () => {
     ["Example LLC, dba Qwzx, Franklin, Tenn.", "Qwzx", "company"],
     ["Example LLC, dba Qwzx, Qwzy, Co.", "Qwzy", "company"],
     ["Utah Inc., of Ohio", "Utah", "company"],
+    ["Qwzx's, of Ohio", "Qwzx", "company"],
+    ["Qwzx’s, of Ohio", "Qwzx", "company"],
+    ["Qwzx, of Ohio", "Qwzx's", "company"],
+    ["Qwzxs, of Ohio", "Qwzx's", "company"],
+    ["Qwzxs, of Ohio", "Qwzx", "similar_name"],
+    ["Qwzx, of Ohio", "Qwzxs", "similar_name"],
     ["Example LLC, dba Utah", "Utah", "company"],
   ])("%s, searched for %s: %s", (listed, name, match) => {
     const recall = entry(listed);
@@ -428,9 +456,10 @@ describe("reading a name", () => {
   ])("reads the companies in the title %s", (title, by, soldBy) => expect(titleCompanies(title)).toEqual({ by, soldBy }));
 });
 
+const LEAST = 10_100;
 /** A register of the least size that is accepted, with nothing in it but what is asked of one. */
 const PART_DAYS = ["1990-01-01", "2005-01-01", "2012-01-01", "2020-01-01"];
-const small = (n = 10_000): Row[] => Array.from({ length: n }, (_, i) => ({
+const small = (n = LEAST): Row[] => Array.from({ length: n }, (_, i) => ({
   RecallID: i + 1, RecallNumber: String(i), RecallDate: `${PART_DAYS[i % 4]}T00:00:00`, LastPublishDate: "2026-12-20T00:00:00",
   Title: `Acme Recalls Item ${i}`, Manufacturers: [{ Name: "Acme Inc., of Ohio" }], Retailers: [{ Name: "Stores nationwide from May 2020 through June 2020 for about $10." }],
 }));
@@ -454,7 +483,7 @@ describe("the copy of the register", () => {
 
   it("is read once for calls that arrive together, and not again for 12 hours", async () => {
     const [a, b] = await Promise.all([run({ manufacturer: "Acme" }), run({ query: "item 7" })]);
-    expect(a.total_matches).toBe(10_000);
+    expect(a.total_matches).toBe(LEAST);
     expect(b.total_matches).toBeGreaterThan(0);
     at(11.9 * HOUR);
     await run({ query: "recall" });
@@ -476,7 +505,7 @@ describe("the copy of the register", () => {
     expect(error.retryable).toBe(false);
     expect(outcomeFromError(error).fault).toBe("provider");
     open();
-    expect((await run({ manufacturer: "Acme" })).total_matches).toBe(10_000);
+    expect((await run({ manufacturer: "Acme" })).total_matches).toBe(LEAST);
     expect(calls).toHaveLength(4);
   });
 
@@ -513,14 +542,14 @@ describe("the copy of the register", () => {
 
   it("is refreshed after 12 hours without making the caller wait", async () => {
     await run({ query: "item" });
-    const longer = small(10_001);
+    const longer = small(LEAST + 1);
     serve(whole(longer));
     at(12.1 * HOUR);
-    expect((await run({ query: "item" })).register).toMatchObject({ recalls: 10_000, read_at: "2026-12-24T08:00:00.000Z" });
-    await until(async () => (await run({ query: "item" })).register.recalls === 10_001);
+    expect((await run({ query: "item" })).register).toMatchObject({ recalls: LEAST, read_at: "2026-12-24T08:00:00.000Z" });
+    await until(async () => (await run({ query: "item" })).register.recalls === LEAST + 1);
     expect(logInfo.mock.calls.map(([fields]) => fields)).toEqual([
-      { label: "cpsc-register-read", recalls: 10_000, newest_entry: "2026-12-20", first: true },
-      { label: "cpsc-register-read", recalls: 10_001, newest_entry: "2026-12-20", first: false },
+      { label: "cpsc-register-read", recalls: LEAST, newest_entry: "2026-12-20", first: true },
+      { label: "cpsc-register-read", recalls: LEAST + 1, newest_entry: "2026-12-20", first: false },
     ]);
     expect((await run({ query: "item" })).register.read_at).toBe("2026-12-24T20:06:00.000Z");
     expect(calls).toHaveLength(8);
@@ -530,7 +559,7 @@ describe("the copy of the register", () => {
     await run({ query: "item" });
     serve(() => new Response("", { status: 503 }));
     at(13 * HOUR);
-    expect((await run({ query: "item" })).total_matches).toBe(10_000);
+    expect((await run({ query: "item" })).total_matches).toBe(LEAST);
     await until(() => logWarn.mock.calls.length === 1);
     expect(logWarn.mock.calls[0]).toEqual(["cpsc-register-read-failed", expect.any(String), { err: expect.stringContaining("HTTP 503"), copy_in_use: "2026-12-24T08:00:00.000Z" }]);
     // Not again with every call, but after ten minutes.
@@ -549,13 +578,13 @@ describe("the copy of the register", () => {
   });
 
   it("[upstream-failure] is not replaced by one that lost recalls", async () => {
-    serve(whole(small(10_100)));
+    serve(whole(small(10_200)));
     await run({ query: "item" });
-    serve(whole(small(10_040)));
+    serve(whole(small(10_140)));
     at(13 * HOUR);
     await run({ query: "item" });
     await until(() => logWarn.mock.calls.length === 1);
-    expect((await run({ query: "item" })).register.recalls).toBe(10_100);
+    expect((await run({ query: "item" })).register.recalls).toBe(10_200);
   });
 
   /** One refresh at this hour, by a source with so many recalls. */
@@ -569,36 +598,36 @@ describe("the copy of the register", () => {
   };
 
   it("takes a shorter register over when the source has sent it for a day, and logs that", async () => {
-    serve(whole(small(10_200)));
+    serve(whole(small(10_300)));
     await run({ query: "item" });
-    expect(await refresh(13, 10_040)).toBe(10_200);
-    expect(await refresh(36.9, 10_040)).toBe(10_200);
+    expect(await refresh(13, 10_140)).toBe(10_300);
+    expect(await refresh(36.9, 10_140)).toBe(10_300);
     expect(logWarn.mock.calls.map(([label]) => label)).toEqual(["cpsc-register-read-failed", "cpsc-register-read-failed"]);
-    expect(await refresh(37.1, 10_080)).toBe(10_080);
-    expect(logWarn.mock.calls.at(-1)).toEqual(["cpsc-register-shorter", expect.any(String), { recalls: 10_080, before: 10_200 }]);
+    expect(await refresh(37.1, 10_180)).toBe(10_180);
+    expect(logWarn.mock.calls.at(-1)).toEqual(["cpsc-register-shorter", expect.any(String), { recalls: 10_180, before: 10_300 }]);
     // The next loss is a new one.
-    expect(await refresh(50, 10_029)).toBe(10_080);
+    expect(await refresh(50, 10_129)).toBe(10_180);
   });
 
   it("[upstream-failure] begins that day again when the register was whole in between, or loses still more", async () => {
-    serve(whole(small(10_200)));
+    serve(whole(small(10_300)));
     await run({ query: "item" });
-    expect(await refresh(13, 10_100)).toBe(10_200);
-    expect(await refresh(30, 10_000)).toBe(10_200);
-    expect(await refresh(38, 10_000)).toBe(10_200);
-    expect(await refresh(39, 10_200)).toBe(10_200);
-    expect(await refresh(52, 10_100)).toBe(10_200);
-    expect(await refresh(63, 10_100)).toBe(10_200);
-    expect(await refresh(77, 10_100)).toBe(10_100);
+    expect(await refresh(13, 10_200)).toBe(10_300);
+    expect(await refresh(30, LEAST)).toBe(10_300);
+    expect(await refresh(38, LEAST)).toBe(10_300);
+    expect(await refresh(39, 10_300)).toBe(10_300);
+    expect(await refresh(52, 10_200)).toBe(10_300);
+    expect(await refresh(63, 10_200)).toBe(10_300);
+    expect(await refresh(77, 10_200)).toBe(10_200);
   });
 
   it("[upstream-failure] never takes over one below the least size, however long it is sent", async () => {
-    serve(whole(small(10_100)));
+    serve(whole(small(10_200)));
     await run({ query: "item" });
-    expect(await refresh(13, 9_999)).toBe(10_100);
-    expect(await refresh(47, 9_999)).toBe(10_100);
+    expect(await refresh(13, LEAST - 1)).toBe(10_200);
+    expect(await refresh(47, LEAST - 1)).toBe(10_200);
     at(60 * HOUR);
-    await expect(run({ query: "item" })).rejects.toThrow("only 9999 recalls came");
+    await expect(run({ query: "item" })).rejects.toThrow(`only ${LEAST - 1} recalls came`);
   });
 
   it("forgets a reading that was under way when it was reset", async () => {
@@ -608,16 +637,16 @@ describe("the copy of the register", () => {
       serve(async (url) => { await gate; return whole(rows)(url); });
       return open;
     };
-    const openOld = gated(small(10_300)), old = getRegister();
+    const openOld = gated(small(10_400)), old = getRegister();
     resetRegister();
     const openNew = gated(SMALL), fresh = getRegister();
     openOld();
-    expect((await old).recalls).toHaveLength(10_300);
+    expect((await old).recalls).toHaveLength(10_400);
     // Joins the new reading, which is still under way.
     const joined = getRegister();
     openNew();
-    expect((await fresh).recalls).toHaveLength(10_000);
-    expect((await joined).recalls).toHaveLength(10_000);
+    expect((await fresh).recalls).toHaveLength(LEAST);
+    expect((await joined).recalls).toHaveLength(LEAST);
     expect(calls).toHaveLength(8);
   });
 
@@ -625,7 +654,23 @@ describe("the copy of the register", () => {
     serve(() => new Response("", { status: 503 }));
     await expect(run({ query: "item" })).rejects.toThrow("HTTP 503");
     serve(whole(SMALL));
-    expect((await run({ query: "item" })).total_matches).toBe(10_000);
+    expect((await run({ query: "item" })).total_matches).toBe(LEAST);
+  });
+
+  it("[upstream-failure] stops the other downloads when one part fails", async () => {
+    const signals: AbortSignal[] = [];
+    vi.stubGlobal("fetch", vi.fn((url: string, init: RequestInit) => {
+      signals.push(init.signal!);
+      return url.includes("RecallDateEnd") ? new Promise(() => {}) : Promise.resolve(new Response("", { status: 503 }));
+    }));
+    await expect(run({ query: "item" })).rejects.toThrow("HTTP 503");
+    expect(signals.map((signal) => signal.aborted)).toEqual([true, true, true, true]);
+  });
+
+  it("[upstream-failure] is not taken whole without its newest 100 recalls", async () => {
+    const newest = new Set([...REGISTER].sort((a, b) => b.RecallDate.localeCompare(a.RecallDate)).slice(0, 100));
+    serve(whole(REGISTER.filter((r) => !newest.has(r))));
+    await expect(run({ query: "item" })).rejects.toThrow("only 10044 recalls came");
   });
 
   // What the source really sends for its own errors, recorded 2026-12-23.

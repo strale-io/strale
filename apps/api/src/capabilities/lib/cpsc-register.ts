@@ -32,8 +32,11 @@ const HOUR = 3_600_000;
 const REFRESH_AFTER_MS = 12 * HOUR;
 const RETRY_AFTER_MS = 10 * 60_000;
 const TOO_OLD_MS = 48 * HOUR;
-/** 10,144 recalls on 2026-12-23, and it only grows. The smallest part holds 1,712, so a missing part shows. */
-const FEWEST = 10_000;
+/**
+ * 10,144 recalls on 2026-12-23, and it only grows. Raised from 10,000 on 2026-12-24: a first copy has none before it to
+ * be compared with, and one without the newest 100 recalls would have been taken for whole.
+ */
+const FEWEST = 10_100;
 /** The CPSC publishes every week. */
 const NEWEST_WITHIN_DAYS = 45;
 /** A register this much shorter than the copy is taken for a cut one, unless the source holds to it for a day. */
@@ -78,7 +81,7 @@ const cut = (text: string, max: number) => (text.length > max ? Buffer.from(text
 const str = (value: unknown): string | null => (typeof value === "string" && value.trim() ? value.trim() : null);
 const names = (value: unknown): string[] =>
   (Array.isArray(value) ? value : []).map((v) => str((v as { Name?: unknown } | null)?.Name)).filter((n): n is string => n !== null);
-const companies = (list: string[]): CompanyName[] => list.map(readCompany).map(({ full, shorter }) => ({ full, shorter })).filter((c) => c.full.some((n) => !isDescriptive(n)));
+const companies = (list: string[]): CompanyName[] => list.map(readCompany).map(({ full, shorter, possessive }) => ({ full, shorter, possessive })).filter((c) => c.full.some((n) => !isDescriptive(n)));
 
 /** `Retailers` holds sales text and, since late 2026, the company itself. */
 const isSalesText = (entry: string) =>
@@ -93,7 +96,7 @@ export function readRecall(raw: Record<string, unknown>): Recall {
   const party = (role: Role) => (name: string): Party => {
     const read = readCompany(name);
     const text = [...read.shown.values()].map(plainText).join("|");
-    return { role, name, company: { full: read.full, shorter: read.shorter }, text, others: otherNames(name).filter((o) => !text.includes(o)).join("|") };
+    return { role, name, company: { full: read.full, shorter: read.shorter, possessive: read.possessive }, text, others: otherNames(name).filter((o) => !text.includes(o)).join("|") };
   };
   const date = str(raw.RecallDate);
   const description = str(raw.Description);
@@ -170,7 +173,7 @@ let shorter: { recalls: number; since: number } | null = null;
 let resets = 0;
 
 async function load(): Promise<Register> {
-  const deadline = AbortSignal.timeout(LOAD_MS);
+  const stop = new AbortController(), deadline = AbortSignal.any([AbortSignal.timeout(LOAD_MS), stop.signal]);
   try {
     const parts = await Promise.all(PARTS.map((part) => readPart(part, deadline)));
     const recalls = parts.flatMap((p) => p.recalls);
@@ -188,6 +191,8 @@ async function load(): Promise<Register> {
     log.info({ label: "cpsc-register-read", recalls: recalls.length, newest_entry: newest, first: !register }, "The CPSC register was read");
     return { recalls, readAt: now, newest };
   } catch (err) {
+    // One part failed, so the others are not needed either.
+    stop.abort();
     if (err instanceof UpstreamUnavailableError) throw err;
     if (err instanceof SyntaxError) throw bad("the reply was not JSON", err);
     if (err instanceof ResourceLimitError) throw bad("a reply was larger than the whole register", err);

@@ -4,7 +4,7 @@ import "../capabilities/us-product-recall-search.js";
 import { resetRegister } from "../capabilities/lib/cpsc-register.js";
 
 /** The least register that is accepted, 30 recalls of it from January 2026. */
-const upstream = Array.from({ length: 10_000 }, (_, i) => ({
+const upstream = Array.from({ length: 10_100 }, (_, i) => ({
   RecallID: i + 1, RecallDate: i < 30 ? "2026-01-15T00:00:00" : ["1990", "2005", "2012", "2020"][i % 4] + "-01-01T00:00:00", LastPublishDate: new Date().toISOString(),
   Title: `Synthetic Recalls Test Product ${i + 1}`, Manufacturers: [{ Name: "Synthetic Manufacturer Inc." }], Retailers: [{ Name: "Stores nationwide" }],
   Hazards: [{ Name: "Test hazard" }], Products: [{ Name: "Test product" }],
