@@ -4,7 +4,7 @@
  * Checked on TAX_FORMATS_CHECKED_ON: BR (Receita Federal, "CNPJ alfanumérico":
  * letters A-Z and digits in the first twelve places, two check digits, issued
  * from July 2026) and SG (UEN structures in the OECD's Singapore TIN sheet; the
- * numbers IRAS issues start with M), and ES and FR (HMRC's table, gov.uk, "VAT
+ * numbers IRAS issues start with M), and the EU rows (HMRC's table, gov.uk, "VAT
  * EU country codes, VAT numbers and VAT in other languages": the Spanish first
  * and last character are not both digits, the French key has no O or I). The
  * other rows were not checked again.

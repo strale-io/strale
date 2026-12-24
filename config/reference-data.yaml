@@ -565,16 +565,17 @@ datasets:
     symbol: TAX_FORMATS
     tools:
       - tax-id-validate
+      - vat-format-validate
     active: true
     holds: Tax number formats per country
-    source: "Receita Federal, CNPJ alfanumérico (BR); OECD Singapore TIN sheet (SG)"
+    source: "HMRC, VAT EU country codes, VAT numbers and VAT in other languages (EU rows, gov.uk); Receita Federal, CNPJ alfanumérico (BR); OECD Singapore TIN sheet (SG)"
     recheck_against: OECD tax identification number sheets
     trigger: Annually
     as_of: 2026-12-24
     review_days: 365
     as_of_symbol: TAX_FORMATS_CHECKED_ON
     evidence: handoff/_general/from-code/2026-12-24-wrong-facts-1.md
-    note: "Only the BR and SG rows were checked on this date"
+    note: "Only the EU, BR and SG rows were checked on this date"
   - id: vat-format-validate-vat-formats
     harm: C
     file: apps/api/src/capabilities/vat-format-validate.ts
@@ -582,7 +583,7 @@ datasets:
     tools:
       - vat-format-validate
     active: true
-    holds: EU VAT number regex and examples
+    holds: Country name and example per VAT prefix; the patterns are in tax-id-validate-formats
     source: "HMRC, VAT EU country codes, VAT numbers and VAT in other languages (gov.uk)"
     recheck_against: EC VIES technical docs
     trigger: Annually
@@ -712,7 +713,7 @@ datasets:
       - shipping-track
     active: true
     holds: Tracking-number formats and tracking URLs per carrier
-    source: UPU S10-12 and the UPU list of designated operators (postal numbers); the carriers' own number descriptions for the rest
+    source: UPU S10-12 and the UPU list of designated operators (postal numbers), USPS Publication 199 and UPS API documentation; the other carriers' number descriptions as quoted by a search engine, never "high"
     recheck_against: Carrier developer docs
     trigger: Annually
     as_of: 2026-12-24
@@ -758,7 +759,7 @@ datasets:
       - timezone-lookup
     active: true
     holds: "Current IANA names for zones the runtime still lists by an older name; the zones of each country come from the runtime"
-    source: IANA tz database 2026e (zone.tab, backward)
+    source: IANA tz database 2026e (zone.tab, backward); 2026f changes Cuba, see the manifest limitation
     recheck_against: IANA tz database
     trigger: On each tzdata release
     as_of: 2026-12-24
