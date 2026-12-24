@@ -300,7 +300,7 @@ function headersAfterRedirect(headers: HeadersInit | undefined, from: string, to
 /** What one hop asked. A redirect can change both, so the last hop's says what the response is an answer to. */
 export interface HopRequest { method: string; url: string }
 
-/** Headers that describe a body, dropped together with it (the fetch standard's request-body-header names). */
+/** Headers that describe a body, dropped together with it: the fetch standard's request-body-header names, and Content-Length, which would be wrong without the body. */
 const BODY_HEADERS: ReadonlySet<string> = new Set(["content-encoding", "content-language", "content-length", "content-location", "content-type"]);
 
 /** Whether the request goes on as a GET without a body: a POST after 301 or 302, anything but GET and HEAD after 303 (the fetch standard's rule). */

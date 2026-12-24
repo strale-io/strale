@@ -110,7 +110,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
         is_healthy: false,
         error: err instanceof Error ? err.message : String(err),
         response_time_ms: responseTimeMs,
-        ...afterRedirect(method, last),
+        ...(last.method === method ? {} : { final_method: last.method, final_url: last.url, note: noteAfterRedirect(method, last, fullUrl) }),
       },
       provenance: { source: "http-request", fetched_at: new Date().toISOString() },
     };
@@ -149,10 +149,11 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
       schema_errors: schemaErrors.length > 0 ? schemaErrors : undefined,
       response_body: responseBody,
       response_headers: responseHeaders,
-      ...afterRedirect(method, last),
+      ...(last.method === method ? {} : { final_method: last.method, final_url: last.url, note: noteAfterRedirect(method, last, fullUrl) }),
       ...(redirectsTo === null ? {} : {
         redirects_to: redirectsTo,
-        note: "The endpoint redirects to another address, and the body was not sent on. To check that address, send it as 'url'."
+        note: "The endpoint redirects to another address, and the body was not sent on. is_healthy is about the redirect only."
+          + (sameTarget(redirectsTo, fullUrl) ? "" : " To check that address, send it as 'url'.")
           + (expectedSchema && schemaValid === null ? " The answer was not checked against 'expected_schema'." : ""),
       }),
     },
@@ -160,14 +161,17 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
   };
 });
 
-/** Says so when the answer is to another method than the caller's: after some redirects a request goes on as GET. */
-function afterRedirect(method: string, last: HopRequest) {
-  if (last.method === method) return {};
-  return {
-    final_method: last.method,
-    final_url: last.url,
-    note: `The endpoint redirected, and the last request was a ${last.method} without a body to the address in final_url. To check that address with ${method}, send it as 'url'.`,
-  };
+/** For an answer to another method than the caller's: after some redirects a request goes on as GET. */
+function noteAfterRedirect(method: string, last: HopRequest, asked: string): string {
+  return `The endpoint redirected, and the last request was a ${last.method} without a body to the address in final_url.`
+    + (sameTarget(last.url, asked) ? "" : ` To check that address with ${method}, send it as 'url'.`);
+}
+
+/** Whether two addresses ask for the same thing; the part after # is never sent. */
+function sameTarget(a: string, b: string): boolean {
+  const [x, y] = [new URL(a), new URL(b)];
+  x.hash = y.hash = "";
+  return x.href === y.href;
 }
 
 function basicSchemaCheck(data: unknown, schema: Record<string, unknown>): { valid: boolean; errors: string[] } {

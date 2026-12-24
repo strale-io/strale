@@ -37,6 +37,9 @@ output_schema:
     tls: true
     checked_at: "2026-12-19T16:29:29.585Z"
   properties:
+    final_method:
+      type: string
+      description: Only when a redirect changed the method. The method of the last request, which the result is about.
     status:
       type: string
     latency_ms:
@@ -86,6 +89,7 @@ output_field_reliability:
   latency_ms: guaranteed
   redirected: guaranteed
   status_code: guaranteed
+  final_method: rare
 limitations:
   - title: One check does not measure historical or regional uptime
     text: >-
@@ -96,8 +100,9 @@ limitations:
     workaround: Schedule periodic checks and compute uptime percentage over time rather than relying on a single probe
   - title: A redirect can change the method
     text: >-
-      A POST that is answered with 301, 302 or 303 goes on as a GET, as in browsers. status_code is then the answer to
-      that GET at final_url, so an address that accepts only POST can show 405.
+      A POST answered with 301 or 302, or any method except GET and HEAD answered with 303, goes on as a GET, as in
+      browsers. status and status_code are then about that GET, and final_method says so. An address that accepts only
+      POST can show 405, and a sign-in page can show 200.
     category: accuracy
     severity: info
     workaround: Send the final address as url

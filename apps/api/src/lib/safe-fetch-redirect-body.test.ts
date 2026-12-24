@@ -9,6 +9,7 @@ import "../capabilities/api-health-check.js";
 import "../capabilities/uptime-check.js";
 import { withAcquisitionMethod } from "./data-access.js";
 import { __resetRobotsCacheForTests } from "./robots-txt.js";
+import { monitorableTool } from "./monitors/config.js";
 import { safeFetch, unfollowedRedirect } from "./safe-fetch.js";
 
 beforeEach(() => {
@@ -33,9 +34,9 @@ function redirecting(route: string[], ...statuses: number[]) {
 }
 const send = (method: string | undefined, body: string | undefined = "a=1") => safeFetch(HERE, {
   acquisitionMethod: "direct_api", method, body,
-  headers: { "Content-Type": "text/plain", "Content-Language": "sv", "Content-Encoding": "identity", Accept: "text/plain", Authorization: "Bearer t" },
+  headers: { "Content-Type": "text/plain", "Content-Language": "sv", "Content-Encoding": "identity", "Content-Location": "/a", Accept: "text/plain", Authorization: "Bearer t" },
 });
-const BODY_HEADERS = ["content-encoding", "content-language", "content-type"];
+const BODY_HEADERS = ["content-encoding", "content-language", "content-location", "content-type"];
 
 describe("a request that goes on as GET", () => {
   it.each([
@@ -48,6 +49,12 @@ describe("a request that goes on as GET", () => {
       { url: HERE, method, body: "a=1", headers: ["accept", "authorization", ...BODY_HEADERS] },
       { url: to, method: "GET", body: undefined, headers: to === SAME ? ["accept", "authorization"] : ["accept"] },
     ]);
+  });
+
+  it("leaves a Content-Length the caller set behind", async () => {
+    const sent = redirecting([HERE, SAME], 302);
+    await safeFetch(HERE, { acquisitionMethod: "direct_api", method: "POST", body: "a=1", headers: { "Content-Length": "3", Accept: "text/plain" } });
+    expect(sent.map((s) => s.headers)).toEqual([["accept", "content-length"], ["accept"]]);
   });
 
   it("stays a GET without a body on later steps, at any address", async () => {
@@ -84,6 +91,16 @@ describe("a request that keeps its method and body", () => {
     expect(sent.map((s) => s.url)).toEqual([HERE]);
   });
 
+  // A direct_api call reads no robots.txt, whose own request would refuse these too.
+  it.each(["https://www.trustpilot.com/a", "http://10.0.0.1/a"])("throws, and lets go of the answer, when it leads to %s", async (to) => {
+    const cancelled = vi.fn();
+    const fetched = vi.fn(async () => new Response(new ReadableStream({ cancel: cancelled }), { status: 307, headers: { location: to } }));
+    vi.stubGlobal("fetch", fetched);
+    await expect(send("POST")).rejects.toThrow();
+    expect(fetched).toHaveBeenCalledTimes(1);
+    expect(cancelled).toHaveBeenCalledTimes(1);
+  });
+
   it("stops at the step that leaves the address, not before", async () => {
     const sent = redirecting([HERE, SAME, OTHER], 307, 308);
     expect((await send("POST")).status).toBe(308);
@@ -117,7 +134,8 @@ describe("api-health-check, run as in production", () => {
   it.each([307, 308])("answers with the redirect when %i leads to another address", async (status) => {
     const sent = redirecting([HERE, OTHER], status);
     const { output } = await check({});
-    expect(output).toMatchObject({ status_code: status, redirects_to: OTHER, note: expect.stringContaining("send it as 'url'"), response_body: "moved" });
+    expect(output).toMatchObject({ status_code: status, redirects_to: OTHER, response_body: "moved",
+      note: "The endpoint redirects to another address, and the body was not sent on. is_healthy is about the redirect only. To check that address, send it as 'url'." });
     expect(sent.map((s) => s.url)).toEqual([HERE]);
     expect((await (redirecting([HERE, OTHER], status), check({ expected_status: 200 }))).output).toMatchObject({ is_healthy: false, status_valid: false });
   });
@@ -150,6 +168,18 @@ describe("api-health-check, run as in production", () => {
     answering({ [`POST ${HERE}`]: to("/login", 302), "GET https://one.test/login": () => new Response("<p>Sign in</p>") });
     expect((await check({})).output).toMatchObject({
       method: "POST", is_healthy: true, status_code: 200, final_method: "GET", final_url: "https://one.test/login", note: expect.stringContaining("with POST, send it as 'url'"),
+    });
+  });
+
+  it("does not advise the address that was just sent", async () => {
+    answering({ [`POST ${HERE}`]: to("/a#done", 303), [`GET ${HERE}#done`]: () => new Response("{}") });
+    expect((await check({})).output).toMatchObject({
+      is_healthy: true, final_method: "GET", note: "The endpoint redirected, and the last request was a GET without a body to the address in final_url.",
+    });
+    const plain = "http://one.test/a";
+    answering({ [`POST ${plain}`]: to(HERE, 308), [`POST ${HERE}`]: to(plain, 307) });
+    expect((await check({ url: plain })).output).toMatchObject({
+      redirects_to: plain, note: "The endpoint redirects to another address, and the body was not sent on. is_healthy is about the redirect only.",
     });
   });
 
@@ -192,17 +222,43 @@ describe("api-health-check, run as in production", () => {
     await expect(check({})).rejects.toThrow(/robots/);
   });
 
-  it("lists every output field's reliability", () => {
-    const manifest = parse(readFileSync(new URL("../../../../manifests/api-health-check.yaml", import.meta.url), "utf8"));
-    expect(Object.keys(manifest.output_field_reliability).sort()).toEqual(Object.keys(manifest.output_schema.properties).sort());
-  });
 });
 
-describe("uptime-check", () => {
-  it("reports the GET that a POST became", async () => {
+it.each(["api-health-check", "uptime-check"])("%s lists every output field's reliability", (slug) => {
+  const manifest = parse(readFileSync(new URL(`../../../../manifests/${slug}.yaml`, import.meta.url), "utf8"));
+  expect(Object.keys(manifest.output_field_reliability).sort()).toEqual(Object.keys(manifest.output_schema.properties).sort());
+});
+
+describe("uptime-check, run as in production", () => {
+  const check = (input: Record<string, unknown>) => withAcquisitionMethod("customer_directed_fetch", () => getDirectExecutor("uptime-check")!({ url: HERE, ...input }));
+
+  it("says that the answer is to the GET a POST became", async () => {
     const sent = redirecting([HERE, OTHER], 301);
-    const { output } = await withAcquisitionMethod("customer_directed_fetch", () => getDirectExecutor("uptime-check")!({ url: HERE, method: "POST" }));
-    expect(output.status_code).toBe(200);
+    const { output } = await check({ method: "post" });
+    expect(output).toMatchObject({ status: "up", status_code: 200, final_method: "GET" });
     expect(sent.map((s) => [s.url, s.method])).toEqual([[HERE, "POST"], [OTHER, "GET"]]);
+  });
+
+  it("says so when that GET fails", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      if (url === HERE) return new Response(null, { status: 302, headers: { location: OTHER } });
+      throw new TypeError("fetch failed");
+    }));
+    expect((await check({ method: "POST" })).output).toMatchObject({ status: "down", final_method: "GET" });
+  });
+
+  it.each([[undefined, 302], ["GET", 302], ["HEAD", 303], ["POST", 307]])("adds nothing when the method stayed the same (%s after %i)", async (method, status) => {
+    redirecting([HERE, OTHER], status);
+    const { output } = await check(method ? { method } : {});
+    expect(output).not.toHaveProperty("final_method");
+  });
+
+  it("does not show the new field to a monitor as a change", async () => {
+    redirecting([HERE, OTHER], 301);
+    const { output } = await check({ method: "POST" });
+    const { final_method: _new, ...before } = output;
+    const { watch } = monitorableTool("uptime-check")!;
+    expect(watch(output)).toEqual(watch(before));
+    expect(output).toHaveProperty("final_method");
   });
 });

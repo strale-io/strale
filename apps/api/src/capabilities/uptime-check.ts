@@ -1,6 +1,6 @@
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { discardBody, safeFetch } from "../lib/safe-fetch.js";
+import { discardBody, safeFetch, type HopRequest } from "../lib/safe-fetch.js";
 import { validateUrl } from "../lib/url-validator.js";
 import { toFetchUrl } from "../lib/target-input.js";
 
@@ -14,13 +14,17 @@ registerCapability("uptime-check", async (input: CapabilityInput) => {
   await validateUrl(url);
 
   const timeout = Math.min(Number(input.timeout_ms ?? 10000), 30000);
+  const method = (input.method as string)?.toUpperCase() ?? "GET";
+  // After some redirects a request goes on as GET: final_method says so when the result is about another method than the caller's.
+  let last: HopRequest = { method, url };
   const start = Date.now();
 
   try {
     const response = await safeFetch(url, {
       purpose: "availability_probe",
       maxRedirects: 10,
-      method: (input.method as string)?.toUpperCase() ?? "GET",
+      method,
+      onRequestTiming: (_ms, asked) => { last = asked; },
       signal: AbortSignal.timeout(timeout),
       // redirect handling: safeFetch follows up to 3 hops with per-hop re-validation
     });
@@ -42,6 +46,7 @@ registerCapability("uptime-check", async (input: CapabilityInput) => {
       // always false — compare final URL instead (review M-2).
       redirected: response.url !== url,
         final_url: response.url,
+        ...(last.method === method ? {} : { final_method: last.method }),
         headers: {
           server: headers["server"] ?? null,
           content_type: headers["content-type"] ?? null,
@@ -65,6 +70,7 @@ registerCapability("uptime-check", async (input: CapabilityInput) => {
         status: "down",
         status_code: null,
         error: isTimeout ? "timeout" : message,
+        ...(last.method === method ? {} : { final_method: last.method }),
         latency_ms: latencyMs,
         tls: /^https:/i.test(url),
         checked_at: new Date().toISOString(),
