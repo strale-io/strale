@@ -3,7 +3,6 @@
  * does not fail: it moves on to 2 March.
  */
 export function isCalendarDay(year: number, month: number, day: number): boolean {
-  if (![year, month, day].every(Number.isInteger) || month < 1 || month > 12 || day < 1) return false;
   const date = new Date(0);
   date.setUTCFullYear(year, month - 1, day);
   return date.getUTCMonth() === month - 1 && date.getUTCDate() === day;

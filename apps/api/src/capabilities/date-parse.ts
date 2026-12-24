@@ -57,9 +57,9 @@ function parseDate(input: string, preferredFormat: string): Record<string, unkno
       const weekDay = Number(weekMatch[3] ?? 1);
       const jan4 = new Date(year, 0, 4);
       const start = new Date(jan4.getTime() - (jan4.getDay() || 7) * 86400000 + 86400000);
-      // Week 53 exists only when its Thursday is still in the same year.
+      // A week belongs to the year its Thursday is in, so week 0 never exists and week 53 only in some years.
       const thursday = new Date(start.getTime() + ((week - 1) * 7 + 3) * 86400000);
-      if (week < 1 || thursday.getFullYear() !== year || weekDay < 1 || weekDay > 7) {
+      if (thursday.getFullYear() !== year || weekDay < 1 || weekDay > 7) {
         return notInCalendar(input, cleaned);
       }
       const target = new Date(start.getTime() + ((week - 1) * 7 + weekDay - 1) * 86400000);

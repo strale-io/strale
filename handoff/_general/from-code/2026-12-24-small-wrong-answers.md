@@ -17,4 +17,4 @@ Intent: five tools stop giving answers that look right and are not, and three co
 
 Not changed, found on the way: `date-parse` falls back to the JavaScript date reader, which finds a date in "hello 5" and "invoice 12", reads "12/25" as 2001, and reads "01/02/03" as month first without marking it ambiguous.
 
-Evidence: `archive/receipts/2026-12-24-test-run-small-wrong-answers-before.json` (the new tests on main's code) and `archive/receipts/2026-12-24-test-run-small-wrong-answers.json`. Old and new were also compared over 21,627 inputs. Nothing was called live.
+Evidence: `archive/receipts/2026-12-24-test-run-small-wrong-answers-before.json` (the new tests on main's code) and `archive/receipts/2026-12-24-test-run-small-wrong-answers.json`. Old and new were also compared over 21,627 inputs, and 17 planted faults were all caught. Nothing was called live.
