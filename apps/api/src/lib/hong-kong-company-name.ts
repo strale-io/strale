@@ -8,7 +8,9 @@
  * form at the end, and the article, which the register writes at the end
  * ("EXAMPLE BANK LIMITED -THE-"). Either one decides when it was sent, and does
  * not matter when it was left out, as long as a single company has the name.
- * Another way to write a name ("&" or "and", a dot more or less) is only close.
+ * Another way to write a name ("&" or "and", a dot more or less) is only close,
+ * and so is the name a company has in the other language: an English name is
+ * compared with English names, a Chinese one with Chinese names.
  */
 import { classifyNameMatch, nameCandidateRefusal } from "./company-name-match.js";
 import { MAX_REFUSAL_CANDIDATES } from "./capability-refusal.js";
@@ -49,9 +51,6 @@ export function readName(name: string): HongKongName {
 const same = (want: HongKongName, has: HongKongName) =>
   has.base === want.base && (want.form === null || has.form === want.form) && (!want.article || has.article);
 
-/** What to ask the register for: names that begin with this. */
-export const searchStart = (want: HongKongName): string => want.base;
-
 /** Narrower starts for a list that was cut, together covering every company with the name in the form that was sent. */
 export function narrowerStarts({ base, form, chinese }: HongKongName): string[] {
   if (form === null) return [];
@@ -67,8 +66,9 @@ export function plainStart(want: HongKongName): string | null {
 
 export interface ListedCompany {
   number: string;
-  /** The names the register gives, English first. Never empty. */
-  names: string[];
+  /** The register gives at least one of the two. */
+  english: string | null;
+  chinese: string | null;
 }
 
 export interface NameSearch {
@@ -77,12 +77,16 @@ export interface NameSearch {
   cut: boolean;
 }
 
-/** The register's name in the language that was asked in, for a comparison and for a refusal. */
-const nameFor = (want: HongKongName, company: ListedCompany) =>
-  company.names.find((n) => isChinese(n) === want.chinese) ?? company.names[0];
+/** The company's names, the one in the language that was asked in first. */
+const namesFor = ({ chinese }: HongKongName, c: ListedCompany) => (chinese ? [c.chinese, c.english] : [c.english, c.chinese]).filter((n) => n !== null);
+
+const once = (companies: readonly ListedCompany[]) => [...new Map(companies.map((c) => [c.number, c])).values()];
 
 export const companiesNamed = (want: HongKongName, companies: readonly ListedCompany[]): ListedCompany[] =>
-  [...new Map(companies.map((c) => [c.number, c])).values()].filter((c) => c.names.some((n) => same(want, readName(n))));
+  once(companies).filter((c) => {
+    const name = want.chinese ? c.chinese : c.english;
+    return name !== null && same(want, readName(name));
+  });
 
 const SEND = "Send the number of the right company as 'business_registration_number'.";
 const quote = (name: string) => `"${name.length > 160 ? `${name.slice(0, 160)}…` : name}"`;
@@ -93,23 +97,25 @@ export function theCompanyNamed(asked: string, { companies, cut }: NameSearch): 
   const exact = companiesNamed(want, companies);
   if (exact.length === 1 && !cut) return exact[0];
 
-  const list = (some: readonly ListedCompany[]) =>
-    some.slice(0, MAX_REFUSAL_CANDIDATES).map((c) => `${nameFor(want, c)} (${c.number})`).join("; ");
-  const refuse = (message: string, some: readonly ListedCompany[], match: "exact" | "close") =>
-    nameCandidateRefusal(`${message} ${SEND}`, "business_registration_number", some.map((c) => ({ name: nameFor(want, c), id: c.number, match })));
+  type Shown = { name: string; id: string };
+  const list = (some: readonly Shown[]) => some.slice(0, MAX_REFUSAL_CANDIDATES).map((c) => `${c.name} (${c.id})`).join("; ");
+  const refuse = (message: string, some: readonly Shown[], match: "exact" | "close") =>
+    nameCandidateRefusal(`${message} ${SEND}`, "business_registration_number", some.map((c) => ({ ...c, match })));
+  const having = exact.map((c) => ({ name: namesFor(want, c)[0], id: c.number }));
   const held = `the register has more names that begin like this than it shows${want.form === null ? " (the legal form, such as Limited, narrows the search)" : ""}`;
 
   if (exact.length > 1) {
-    throw refuse(`Ambiguous Hong Kong company name ${quote(asked)}: ${exact.length} live companies found have it: ${list(exact)}.`, exact, "exact");
+    throw refuse(`Ambiguous Hong Kong company name ${quote(asked)}: ${exact.length} live companies found have it: ${list(having)}.`, having, "exact");
   }
   if (exact.length === 1) {
-    throw refuse(`Ambiguous Hong Kong company name ${quote(asked)}: one company found has it, and ${held}, so another one can have it too: ${list(exact)}.`, exact, "exact");
+    throw refuse(`Ambiguous Hong Kong company name ${quote(asked)}: one company found has it, and ${held}, so another one can have it too: ${list(having)}.`, having, "exact");
   }
-  const close = [...new Map(companies.map((c) => [c.number, c])).values()].filter((c) => {
-    const has = readName(nameFor(want, c));
-    return has.base === want.base || classifyNameMatch(asked, nameFor(want, c)).match_confidence !== "low";
+  const close = once(companies).flatMap((c): Shown[] => {
+    const name = namesFor(want, c).find((n) => readName(n).base === want.base || classifyNameMatch(asked, n).match_confidence !== "low");
+    return name === undefined ? [] : [{ name, id: c.number }];
   });
-  const none = `No confident Hong Kong company match for ${quote(asked)}: no live local company found has exactly this name${cut ? `, and ${held}` : ""}.`;
+  const signs = /[^\p{L}\p{M}\p{N} ]/u.test(want.base) ? " The register can write a name with signs in it another way, so this does not show that there is none." : "";
+  const none = `No confident Hong Kong company match for ${quote(asked)}: no live local company found has exactly this name${cut ? `, and ${held}` : ""}.${signs}`;
   if (close.length > 0) throw refuse(`${none} Close names: ${list(close)}.`, close, "close");
   throw nameCandidateRefusal(
     `${none} Send the full registered name with its legal form, or the company's eight-digit number as 'business_registration_number'. A company registered abroad can only be looked up by its number.`,

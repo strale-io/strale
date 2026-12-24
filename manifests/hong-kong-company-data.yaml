@@ -25,7 +25,7 @@ input_schema:
       description: "The eight digits of the Hong Kong business registration number (BRN), with leading zeros (e.g. 21318567), or C and seven digits where the register writes it so. Not the longer certificate number and not the older company (CR) number. Decides when company_name is sent too."
     company_name:
       type: string
-      description: "Full registered name of a local company, in English or in the Chinese the register uses (e.g. CLP Holdings Limited). Answered only when exactly one live company has exactly this name. Companies registered abroad can only be looked up by number."
+      description: "Full registered name of a local company, in English or in the Chinese the register uses (e.g. CLP Holdings Limited). Answered only when exactly one live company has exactly this name. The legal form may be left out when only one company has the name under any form; the answer shows the registered name. Companies registered abroad can only be looked up by number."
 output_schema:
   type: object
   example:
@@ -113,7 +113,8 @@ transparency_tag: algorithmic
 freshness_category: live-fetch
 maintenance_class: free-stable-api
 # Proposed, for the founder to decide before onboarding: the registered office of
-# a small company can be somebody's home. No person is named in the data.
+# a small company can be somebody's home. The data has no field for a person, but
+# a company name can contain a person's name.
 processes_personal_data: true
 personal_data_categories:
   - address
@@ -187,11 +188,15 @@ limitations:
   - title: Exact names only, and local companies only
     text: >-
       A name is answered only when exactly one live local company has exactly that name, apart from
-      capitals and spacing. Ltd counts as Limited and Co. as Company. A close name, a name that
+      capitals and spacing. Ltd counts as Limited and Co. as Company. A name sent without its legal
+      form is accepted when only one company has it under any form: "Example" can be answered with
+      "EXAMPLE COMPANY LIMITED", and the answer shows the registered name. A close name, a name that
       several companies have, or one with more matches than the register shows is refused free of
-      charge, with up to five companies and their numbers. The register's name search does not work
-      for companies registered abroad, so those need their number. Chinese names are compared
-      character by character, without converting simplified to traditional characters.
+      charge, with up to five companies and their numbers. An English name is compared with English
+      names only and a Chinese one with Chinese names only, character by character, without
+      converting simplified to traditional characters. The register can write a name with signs in
+      it, such as dots, another way. Its name search does not work for companies registered abroad,
+      so those need their number.
     category: coverage
     severity: warning
     workaround: Send business_registration_number.
@@ -205,7 +210,8 @@ limitations:
   - title: The register is sometimes slow
     text: >-
       An answer usually takes a few seconds. At times the register takes 40 seconds or longer. A call
-      ends after 25 seconds at the latest, is then not charged, and can be sent again.
+      ends after 25 seconds at the latest, is then not charged, and can be sent again. A call with
+      less than 15 seconds to run (timeout_seconds under 15) is refused free of charge.
     category: availability
     severity: warning
   - title: Updated daily by the register, without warranty

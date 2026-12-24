@@ -30,6 +30,13 @@ export const COBALT_DEFAULT_TIMEOUT_SECONDS = 60;
 export const COBALT_MIN_TIMEOUT_SECONDS = 40;
 export const COBALT_MAX_BUDGET_SECONDS = 55;
 
+/**
+ * hong-kong-company-data: the most one call takes, also over x402, and the least
+ * it runs with. It ends its own reads 5 seconds before either.
+ */
+export const HONG_KONG_MAX_BUDGET_SECONDS = 30;
+export const HONG_KONG_MIN_TIMEOUT_SECONDS = 15;
+
 /** page-speed-test's POST /v1/do default; apps/web's docs read it by name. */
 export const PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS = 50;
 
@@ -77,6 +84,7 @@ export function doTimeoutSeconds(requested: number | undefined, slug: string | n
  */
 const X402_CALL_BUDGET_SECONDS: ReadonlyMap<string, number> = new Map([
   ["us-company-data-cobalt", COBALT_MAX_BUDGET_SECONDS],
+  ["hong-kong-company-data", HONG_KONG_MAX_BUDGET_SECONDS],
 ]);
 
 /** The one budget for a whole x402 call of `slug`, in ms, or null for none. */

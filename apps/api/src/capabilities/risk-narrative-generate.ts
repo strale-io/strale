@@ -251,7 +251,7 @@ const NON_ACTIVE_REGISTRY_STATUSES: Readonly<Record<string, readonly string[]>> 
 function missingStatusNote(checkResults: Record<string, any>): string {
   const result = checkResults["hong-kong-company-data"];
   if (!result || typeof result !== "object" || result.error || result.skipped || Object.keys(result).length === 0) return "";
-  return " The Hong Kong company registry data gives no company status, so these results do not show whether the company is active or inactive.";
+  return " The Hong Kong company registry data gives no company status, so that record does not show whether the company is active or inactive.";
 }
 
 /** Registers do not keep one letter case across their pages and their API. */

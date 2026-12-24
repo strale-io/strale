@@ -1,9 +1,8 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { remainingCallMs } from "../lib/call-cost.js";
 import { CapabilityRefusalError, inputRefusal } from "../lib/capability-refusal.js";
-import {
-  companiesNamed, narrowerStarts, plainStart, readName, searchStart, theCompanyNamed, type ListedCompany, type NameSearch,
-} from "../lib/hong-kong-company-name.js";
+import { HONG_KONG_MAX_BUDGET_SECONDS, HONG_KONG_MIN_TIMEOUT_SECONDS } from "../lib/do/timeout.js";
+import { companiesNamed, narrowerStarts, plainStart, readName, theCompanyNamed, type ListedCompany } from "../lib/hong-kong-company-name.js";
 import { readErrorTextTruncated, readTextWithLimit, MAX_FETCHED_API_RESPONSE_BYTES } from "../lib/resource-limits.js";
 import { fetchUnavailable, httpUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
@@ -20,10 +19,14 @@ import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
  * What the interface does, tested on 2026-12-24 and not in its documentation:
  *  - Every request it cannot answer gets the same HTTP 400 page, whether no
  *    company matches or the service is out of order. So a 400 counts as "no
- *    match" only when a search with a known answer, sent right after it, works.
+ *    match" only when a search with a known answer, sent right after it, works
+ *    and the same question then gets the 400 again.
  *  - Names work with "begins_with" only, on the local list only. "equal" on a
  *    name and every name search on the foreign list fail.
  *  - A name search shows 100 companies at most and does not say that it cut.
+ *  - "&", dots and commas work in a name search ("SUN HUNG KAI & CO."), but
+ *    "A.S. WATSON" got the 400 page, so a name with a sign in it can be written
+ *    another way than its bearer writes it.
  *  - It answers in 1 to 7 seconds as a rule and has spells of 40 seconds and more.
  */
 
@@ -31,10 +34,12 @@ const UPSTREAM = "Hong Kong Companies Registry open data (data.cr.gov.hk)";
 const API = "https://data.cr.gov.hk/cr/api/api/v1/api_builder/json";
 /** A name search never shows more companies than this. */
 const LIST_LIMIT = 100;
-/** All reads of one call together. */
-const CALL_MS = 25_000;
-/** Kept free before the caller's own deadline of 30 seconds, so that the one retry of the platform ends within CALL_MS too. */
+/** Kept free before the caller's own deadline, so that a slow register ends as such, and the one retry of the platform within the same time. */
 const SPARE_MS = 5_000;
+/** All reads of one call together. */
+const CALL_MS = HONG_KONG_MAX_BUDGET_SECONDS * 1000 - SPARE_MS;
+/** Milliseconds pass between the platform's clock and this one: exactly the least time is enough. */
+const TOLERANCE_MS = 1_000;
 
 type List = "local" | "foreign";
 type Key = "Brn" | "Comp_name";
@@ -53,7 +58,19 @@ const ATTRIBUTION =
   "Source: Companies Registry, the Government of the Hong Kong Special Administrative Region, via DATA.GOV.HK. " +
   "The Government and the Companies Registry own the intellectual property rights in the data.";
 
-type Row = Record<string, unknown>;
+type Row = Record<string, string | null>;
+
+/** Every record has all of these, with NULL or nothing in them where there is no value. Without one of them the register has changed. */
+const KEYS: Record<List, readonly string[]> = {
+  local: ["Brn", "English_Company_Name", "Chinese_Company_Name", "Company_Type", "Address_of_Registered_Office", "Date_of_Incorporation", "Re-domiciliation_Date"],
+  foreign: [
+    "Brn", "Corporate_Name", "Other_Corporate_Name_s", "Approved_name_for_carrying_on_business_in_H.K._Corporate",
+    "Approved_name_for_carrying_on_business_in_H.K._Other_Corporate", "Company_Type", "Principal_Place_of_Business_in_H.K.", "Place_of_Incorporation", "Date_of_Registration",
+  ],
+};
+const isRecordOf = (list: List, row: unknown): row is Row =>
+  typeof row === "object" && row !== null && typeof (row as Row).Brn === "string" &&
+  KEYS[list].every((key) => (row as Row)[key] === null || typeof (row as Row)[key] === "string");
 
 const slow = (cause?: unknown) => new UpstreamUnavailableError(
   UPSTREAM, "it did not answer in time. This register is sometimes slow for a while; the same call can be sent again.", { code: "timeout", cause },
@@ -64,12 +81,19 @@ type Search = (list: List, key: Key, value: string) => Promise<Row[] | null>;
 
 /** Reads for one call, within one time limit. A read gives null for the register's HTTP 400 page. */
 function openRegister(): Search {
-  let end = 0;
-  try {
-    end = Date.now() + Math.min(CALL_MS, remainingCallMs(CALL_MS + SPARE_MS) - SPARE_MS);
-  } catch (err) {
-    throw slow(err);
+  const left = remainingCallMs(CALL_MS + SPARE_MS);
+  if (left + TOLERANCE_MS < HONG_KONG_MIN_TIMEOUT_SECONDS * 1000) {
+    // Not seen by a caller whose first attempt used the time: the platform then gives that attempt's own failure.
+    throw new CapabilityRefusalError(
+      `'timeout_seconds' must be at least ${HONG_KONG_MIN_TIMEOUT_SECONDS} for this lookup, and this call had ${Math.round(left / 1000)} seconds left. The register often takes several seconds, so it was not asked.`,
+      {
+        field: "timeout_seconds",
+        fix: `Send 'timeout_seconds' between ${HONG_KONG_MIN_TIMEOUT_SECONDS} and 60, or leave it out. On POST /v1/do/batch it is per item, and later items also share the batch's time.`,
+        retryable: false,
+      },
+    );
   }
+  const end = Date.now() + Math.min(CALL_MS, left - SPARE_MS);
   return async (list, key, value) => {
     const ms = end - Date.now();
     if (ms <= 0) throw slow();
@@ -96,9 +120,7 @@ function openRegister(): Search {
     } catch (err) {
       throw unreadable("the answer was no JSON.", err);
     }
-    if (!Array.isArray(rows) || !rows.every((row): row is Row => typeof row === "object" && row !== null && typeof (row as Row).Brn === "string")) {
-      throw unreadable("the answer was no list of companies.");
-    }
+    if (!Array.isArray(rows) || !rows.every((row) => isRecordOf(list, row))) throw unreadable("the answer was no list of companies in the form it documents.");
     return rows;
   };
 }
@@ -139,7 +161,7 @@ function readNumber(value: unknown): string {
 
 function readAskedName(value: unknown): string {
   const text = typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "";
-  if (isPlaceholder(text) || !/\p{L}/u.test(text) || searchStart(readName(text)).length < 2) {
+  if (isPlaceholder(text) || !/\p{L}/u.test(text) || readName(text).base.length < 2) {
     throw inputRefusal(
       "'company_name' must be the registered name of one Hong Kong company, in English or Chinese, at least two characters long without its legal form.",
       "company_name",
@@ -156,11 +178,8 @@ function readAskedName(value: unknown): string {
 
 /** Text as the register gives it. It writes the word NULL where a company has no such name. */
 function textOf(row: Row, key: string): string | null {
-  const value = row[key];
-  if (value === undefined || value === null) return null;
-  if (typeof value !== "string") throw unreadable(`${key} was no text.`);
-  const text = value.trim();
-  return text === "" || text === "NULL" ? null : text;
+  const text = row[key]?.trim();
+  return !text || text === "NULL" ? null : text;
 }
 
 function dateOf(row: Row, key: string): string | null {
@@ -180,7 +199,8 @@ function needed<T>(value: T | null, what: string): T {
 
 const listed = (row: Row): ListedCompany => ({
   number: String(row.Brn),
-  names: [textOf(row, "English_Company_Name"), textOf(row, "Chinese_Company_Name")].filter((n) => n !== null),
+  english: textOf(row, "English_Company_Name"),
+  chinese: textOf(row, "Chinese_Company_Name"),
 });
 
 const NOTHING = {
@@ -229,13 +249,19 @@ interface Answer {
 }
 
 async function byNumber(search: Search, number: string): Promise<Answer> {
-  for (const list of ["local", "foreign"] as const) {
+  const ask = async (list: List): Promise<Answer | null> => {
     const rows = await search(list, "Brn", number);
-    if (rows === null || rows.length === 0) continue;
+    if (rows === null || rows.length === 0) return null;
     if (rows.length !== 1 || rows[0].Brn !== number) throw unreadable("the record was not that of the number asked for.");
     return { number, list, company: list === "local" ? localCompany(rows[0]) : foreignCompany(rows[0]) };
+  };
+  let answer = (await ask("local")) ?? (await ask("foreign"));
+  if (answer === null) {
+    await confirmRegisterAnswers(search, "numbers");
+    const [local, foreign] = await Promise.all([ask("local"), ask("foreign")]);
+    answer = local ?? foreign;
   }
-  await confirmRegisterAnswers(search, "numbers");
+  if (answer !== null) return answer;
   throw new CapabilityRefusalError(
     `No confident Hong Kong company match for number ${number}: it is on neither list of the Companies Registry's open data, live local companies and registered non-Hong Kong companies. ` +
     "The lists leave out companies that were dissolved or struck off, so this does not show that the company never existed.",
@@ -246,27 +272,31 @@ async function byNumber(search: Search, number: string): Promise<Answer> {
 async function byName(search: Search, asked: string): Promise<Answer> {
   const want = readName(asked);
   const rows: Row[] = [];
-  let answered = false;
-  /** Adds the companies whose name begins so. True when the register held some back. */
-  const read = async (start: string): Promise<boolean> => {
-    const found = await search("local", "Comp_name", start);
-    if (found === null) return false;
-    answered = true;
-    rows.push(...found);
-    return found.length >= LIST_LIMIT;
+  /** The companies whose name begins with each of these; null for the 400 page, once it came again after a known search worked. */
+  const read = async (starts: readonly string[]): Promise<(Row[] | null)[]> => {
+    const ask = (start: string) => search("local", "Comp_name", start);
+    let lists = await Promise.all(starts.map(ask));
+    if (lists.includes(null)) {
+      await confirmRegisterAnswers(search, "names");
+      lists = await Promise.all(lists.map((list, i) => list ?? ask(starts[i])));
+    }
+    rows.push(...lists.flatMap((list) => list ?? []));
+    return lists;
   };
-  const found = (cut: boolean): NameSearch => ({ companies: rows.map(listed).filter((c) => c.names.length > 0), cut });
+  const isCut = (list: Row[] | null) => list !== null && list.length >= LIST_LIMIT;
+  const companies = () => rows.map(listed).filter((c) => (c.english ?? c.chinese) !== null);
 
-  let cut = await read(searchStart(want));
+  let cut = isCut((await read([want.base]))[0]);
   if (cut && want.form !== null) {
-    cut = false;
-    for (const start of narrowerStarts(want)) cut = (await read(start)) || cut;
-  } else if (!cut && companiesNamed(want, found(cut).companies).length === 0) {
+    // Together these hold every company with the name. One of them empty is usual; all of them empty says nothing, and the first list stays cut.
+    const lists = await read(narrowerStarts(want));
+    cut = lists.some(isCut) || lists.every((list) => list === null);
+  } else if (!cut && companiesNamed(want, companies()).length === 0) {
+    // For close names, and for a name with a sign in it that the register does not find as it was sent.
     const start = plainStart(want);
-    if (start !== null) cut = await read(start);
+    if (start !== null) cut = isCut((await read([start]))[0]);
   }
-  if (!answered) await confirmRegisterAnswers(search, "names");
-  const { number } = theCompanyNamed(asked, found(cut));
+  const { number } = theCompanyNamed(asked, { companies: companies(), cut });
   return { number, list: "local", company: localCompany(rows.find((row) => row.Brn === number)!) };
 }
 

@@ -213,7 +213,7 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json([clp])));
     const record = (await getDirectExecutor("hong-kong-company-data")!({ business_registration_number: "21318567" })).output;
     expect(record).not.toHaveProperty("status");
-    const says = "gives no company status, so these results do not show whether the company is active or inactive.";
+    const says = "gives no company status, so that record does not show whether the company is active or inactive.";
     const narrate = (check_results: Record<string, unknown>) =>
       getDirectExecutor("risk-narrative-generate")!({ check_results, context: "kyb" });
     const model = () => messageCreate.mockResolvedValueOnce({ content: [{ type: "text", text: JSON.stringify({ risk_level: "none", risk_score: 0, summary: "No risk indicators found in the sources consulted.", flags: [], passed_checks: [] }) }], model: "synthetic" } as never);
@@ -222,6 +222,10 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "");
     const fallback = await narrate({ "hong-kong-company-data": record });
     expect(fallback.output).toMatchObject({ risk_level: "none", flags: [], summary: expect.stringContaining(says) });
+    // Another result can show it. The sentence is about this one record, and must stay true beside it.
+    const beside = await narrate({ "hong-kong-company-data": record, "uk-company-data": { company_status: "dissolved", status: "dissolved" } });
+    expect(beside.output.summary).toContain(says);
+    expect(beside.output.summary).not.toMatch(/these results do not/);
     const failed = await narrate({ "hong-kong-company-data": { error: "Upstream unavailable" } });
     expect(failed.output.summary).not.toContain(says);
 
@@ -230,7 +234,8 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     const ai = await narrate({ "hong-kong-company-data": record });
     expect(ai.provenance.source).toBe("claude-sonnet");
     expect(ai.output.summary).toContain(says);
-    expect(prompt()).toContain("Do not call the company active, inactive or dissolved");
+    expect(prompt()).toContain(says);
+    expect(prompt()).toContain("Do not call the company active, inactive or dissolved on the strength of hong-kong-company-data");
     model();
     const other = await narrate({ "finnish-company-data": { status: "active" } });
     expect(other.output.summary).not.toContain("no company status");
