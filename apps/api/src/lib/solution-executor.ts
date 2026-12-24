@@ -505,7 +505,7 @@ export function markSkippedByGate(
 export function gateTrips(output: unknown, gate: GateCondition): boolean {
   if (!output || typeof output !== "object" || Array.isArray(output)) return false;
   const value = (output as Record<string, unknown>)[gate.field];
-  return value === gate.equals;
+  return (value ?? null) === gate.equals;
 }
 
 /**

@@ -51,12 +51,12 @@ const swedish = (procedures: unknown, over: Record<string, unknown> = {}) => {
   vi.stubGlobal("fetch", vi.fn(async (url: unknown) => Response.json(String(url).includes("/token")
     ? { access_token: "test", expires_in: 3600 }
     : { organisationer: [{
-        organisationsidentitet: { identitetsbeteckning: "5560000000" },
+        organisationsidentitet: { identitetsbeteckning: "5560000001" },
         organisationsnamn: { organisationsnamnLista: [{ namn: "Exempel Test AB", organisationsnamntyp: { kod: "FORETAGSNAMN" } }] },
         verksamOrganisation: { kod: "JA" },
         pagaendeAvvecklingsEllerOmstruktureringsforfarande: procedures, ...over,
       }] })));
-  return run("swedish-company-data", { org_number: "556000-0000" });
+  return run("swedish-company-data", { org_number: "556000-0001" });
 };
 const procedure = (kod: string | undefined, klartext: string | null) => ({
   dataproducent: "Bolagsverket", fel: null,

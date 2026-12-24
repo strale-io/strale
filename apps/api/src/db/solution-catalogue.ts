@@ -16,6 +16,8 @@
  * in this module imports dotenv, the database, or anything that reaches them.
  */
 
+import { companyRecordGate } from "./company-record-gate.js";
+
 // ─── Solution definitions ───────────────────────────────────────────────────
 
 export interface SolutionStep {
@@ -141,6 +143,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { org_number: "$input.org_number" },
+        gateCondition: companyRecordGate("swedish-company-data"),
       },
       {
         capabilitySlug: "vat-validate",
@@ -213,6 +216,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { org_number: "$input.org_number" },
+        gateCondition: companyRecordGate("norwegian-company-data"),
       },
       {
         capabilitySlug: "vat-validate",
@@ -282,6 +286,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { cvr_number: "$input.cvr_number" },
+        gateCondition: companyRecordGate("danish-company-data"),
       },
       {
         capabilitySlug: "vat-validate",
@@ -354,6 +359,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { business_id: "$input.business_id" },
+        gateCondition: companyRecordGate("finnish-company-data"),
       },
       {
         capabilitySlug: "vat-validate",
@@ -613,6 +619,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { company: "$input.company" },
+        gateCondition: companyRecordGate("us-company-data"),
       },
       {
         capabilitySlug: "sanctions-check",
@@ -1136,6 +1143,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { company: "$input.company" },
+        gateCondition: companyRecordGate("us-company-data"),
       },
       {
         capabilitySlug: "sanctions-check",
@@ -1906,6 +1914,7 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: false,
         parallelGroup: null,
         inputMap: { org_number: "$input.org_number" },
+        gateCondition: companyRecordGate("swedish-company-data"),
       },
       {
         capabilitySlug: "vat-validate",

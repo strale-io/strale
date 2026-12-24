@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
 import { deriveVatSE } from "../lib/vat-derivation.js";
 import { isActiveStatus, statusFromSituation, swedishLegalSituation, swedishProcedures, whenClosed } from "./lib/registry-legal-situation.js";
 
@@ -12,20 +13,36 @@ const TOKEN_URL = "https://portal.api.bolagsverket.se/oauth2/token";
 const API = "https://gw.api.bolagsverket.se/vardefulla-datamangder/v1";
 const SCOPE = "vardefulla-datamangder:read";
 
-const ORG_NUMBER_RE = /^(\d{6})-?(\d{4})$/;
+/** Ten digits standing on their own, also inside a VAT number (SE…01) or with a century (16, 18, 19, 20) in front. */
+const TEN_DIGITS = /(?<!\d)(?:16|18|19|20)?(\d{6})-?(\d{4})(?:01)?(?!\d)/g;
 
-function normaliseOrgNumber(raw: string): { orgnr10: string; formatted: string } | null {
-  const cleaned = raw.replace(/[\s-]/g, "");
-  const match = cleaned.match(/^(\d{6})(\d{4})$/);
-  if (!match) return null;
-  return { orgnr10: `${match[1]}${match[2]}`, formatted: `${match[1]}-${match[2]}` };
+/**
+ * Whether ten digits can be a Swedish number at all, so that another country's
+ * ten-digit number is refused instead of looked up. The last digit is a Luhn
+ * check digit. The middle pair is 20 or more in an organisation number, and the
+ * month in a personal or coordination number, which a sole trader is
+ * registered under. Bolagsverket also numbers some records itself (GD numbers,
+ * 302 first); whether those carry a check digit is not documented, so they pass.
+ */
+function isSwedishNumber(digits: string): boolean {
+  if (digits.startsWith("302")) return true;
+  const middle = Number(digits.slice(2, 4));
+  if (middle < 20 && (middle < 1 || middle > 12)) return false;
+  const sum = [...digits].reduce((total, char, i) => {
+    const value = Number(char) * (i % 2 === 0 ? 2 : 1);
+    return total + (value > 9 ? value - 9 : value);
+  }, 0);
+  return sum % 10 === 0;
 }
 
-function findOrgNumberInText(input: string): string | null {
-  const match = input.match(/\d{6}-?\d{4}/);
-  if (!match) return null;
-  const normalised = normaliseOrgNumber(match[0]);
-  return normalised ? normalised.orgnr10 : null;
+function readOrgNumber(raw: string): { orgnr10: string; formatted: string } | null {
+  const joined = raw.replace(/[\s-]/g, "");
+  // Spaces and hyphens may stand anywhere when the number is all there is.
+  const text = /^\d+$/.test(joined) ? joined : raw;
+  for (const [, first, last] of text.matchAll(TEN_DIGITS)) {
+    if (isSwedishNumber(first + last)) return { orgnr10: first + last, formatted: `${first}-${last}` };
+  }
+  return null;
 }
 
 interface CachedToken {
@@ -243,14 +260,13 @@ registerCapability(
     }
 
     const trimmed = rawInput.trim();
-    const normalised = normaliseOrgNumber(trimmed) ?? (() => {
-      const found = findOrgNumberInText(trimmed);
-      return found ? normaliseOrgNumber(found) : null;
-    })();
+    const normalised = readOrgNumber(trimmed);
 
     if (!normalised) {
-      throw new Error(
-        `'${trimmed}' is not a valid Swedish organisationsnummer. Provide 10 digits, optionally with a hyphen (e.g. 556703-7485). Name lookup is not supported by Bolagsverket's HVD API; look one up by company name at https://www.bolagsverket.se/.`,
+      throw inputRefusal(
+        `'${trimmed}' is not a valid Swedish organisationsnummer. Provide its 10 digits, optionally with a hyphen (e.g. 556703-7485); the last one is a check digit, so another country's number or a mistyped one is refused. Name lookup is not supported by Bolagsverket's HVD API; look one up by company name at https://www.bolagsverket.se/.`,
+        "org_number",
+        "Send the company's 10-digit Swedish organisationsnummer, e.g. 556703-7485.",
       );
     }
 
@@ -309,6 +325,3 @@ registerCapability(
     };
   },
 );
-
-// Re-export regex for tests.
-export { ORG_NUMBER_RE };

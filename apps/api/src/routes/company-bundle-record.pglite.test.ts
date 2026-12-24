@@ -1,0 +1,267 @@
+/**
+ * A company check is sold on the company record. When the register gives none
+ * (it is down, or it does not know the number), the other checks cannot carry
+ * the bundle's price: the run stops, the buyer reads why, and pays nothing on
+ * either rail.
+ *
+ * Every bundle on the catalogue whose first step is a company register, through
+ * the real wallet and x402 routes on the real schema. Every tool is a stub that
+ * answers; the registers do what each test says. No network.
+ */
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { drizzle } from "drizzle-orm/pglite";
+import { Hono } from "hono";
+import type { PGlite } from "@electric-sql/pglite";
+import * as schema from "../db/schema.js";
+import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
+import { requestContext } from "../middleware/request-context.js";
+import type { AppEnv } from "../types.js";
+import { realSchemaDb } from "../test-helpers/real-schema-pglite.js";
+import { BUNDLES_WITHOUT_RECORD_GATE, COMPANY_RECORD_FIELD, NO_COMPANY_RECORD } from "../db/company-record-gate.js";
+import { SOLUTIONS } from "../db/solution-catalogue.js";
+import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
+
+const held = vi.hoisted(() => ({ db: null as unknown }));
+vi.mock("../db/index.js", () => ({ getDb: () => held.db }));
+vi.mock("../capabilities/guarded-executor.js", async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  assertGuardedAllow: async () => undefined,
+}));
+vi.mock("../lib/x402-gateway.js", async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  verifyX402PaymentOnly: async () => ({ valid: true, verified: { payload: {}, requirements: {} } }),
+  extractPayerAddress: () => null,
+}));
+vi.mock("../lib/x402-payment-claims.js", async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  claimX402Payment: async () => "44444444-4444-4444-4444-444444444444",
+  findCachedX402Response: async () => null,
+  beginX402Execution: async () => undefined,
+  releaseX402Claim: async () => undefined,
+  x402PaymentBoundElsewhere: () => false,
+}));
+// More calls a second than one key may make.
+vi.mock("../lib/rate-limit.js", async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  rateLimitByKey: () => async (_c: unknown, next: () => Promise<void>) => next(),
+}));
+const settle = vi.hoisted(() => vi.fn(async () => ({ valid: true, settlementId: "0xplaceholder" })));
+vi.mock("../lib/x402-settle.js", () => ({ settleX402Execution: settle }));
+
+process.env.EUR_USD_RATE = "1.08";
+process.env.X402_NETWORK = "base-sepolia";
+process.env.X402_WALLET_ADDRESS = "0x2222222222222222222222222222222222222222";
+
+const { getExecutor, registerCapability } = await import("../capabilities/index.js");
+await import("../capabilities/swedish-company-data.js");
+const swedishTool = getExecutor("swedish-company-data")!;
+const realSwedish = async (input: Record<string, unknown>) => (await swedishTool(input)).output;
+const { __resetX402CacheForTests, x402GatewayV2 } = await import("./x402-gateway-v2.js");
+const { solutionExecuteRoute } = await import("./solution-execute.js");
+
+const KEY = "sk_live_" + "cd".repeat(32);
+const app = new Hono<AppEnv>()
+  .use("*", requestContext())
+  .route("/v1/solutions", solutionExecuteRoute)
+  .route("/x402", x402GatewayV2);
+
+const CATALOGUE = [...SOLUTIONS, ...buildAllKybSolutions()];
+type Bundle = (typeof CATALOGUE)[number];
+const firstStep = (b: Bundle) => [...b.steps].sort((x, y) => x.stepOrder - y.stepOrder)[0];
+const isRegister = (slug: string) => slug.endsWith("-company-data");
+
+/** Bundles that start with a register but are not sold as a check of the company it holds. */
+const LEFT_OUT = [...BUNDLES_WITHOUT_RECORD_GATE.keys()];
+const BUNDLES = CATALOGUE.filter((b) => isRegister(firstStep(b).capabilitySlug) && !LEFT_OUT.includes(b.slug));
+
+const VALUES: Record<string, unknown> = {
+  address: "Example Street 1, 111 22 Stockholm",
+  sender_email: "billing@example.com",
+  sender_url: "https://example.com",
+  invoice_data: { invoice_number: "1", total: 100 },
+  contact_name: "Example Person",
+  contact_email: "person@example.com",
+  domain: "example.com",
+  iban: "SE3550000000054910000003",
+  bic: "ESSESESS",
+  vat_number: "SE556012579001",
+};
+const schemaOf = (b: Bundle) => b.inputSchema as { properties: Record<string, unknown>; required?: string[] };
+const inputsFor = (b: Bundle, fields: string[]) =>
+  Object.fromEntries(fields.map((f) => [f, (b.exampleInput as Record<string, unknown>)?.[f] ?? VALUES[f] ?? "Example"]));
+const VARIANTS: Array<[string, (b: Bundle) => Record<string, unknown>]> = [
+  ["required inputs only", (b) => inputsFor(b, schemaOf(b).required ?? [])],
+  ["every declared input", (b) => inputsFor(b, Object.keys(schemaOf(b).properties))],
+  ["every declared input and a VAT number", (b) => inputsFor(b, [...Object.keys(schemaOf(b).properties), "vat_number"])],
+];
+
+let pg: PGlite;
+/** What a register does when it is called. */
+const down = (): never => {
+  throw new Error("The register is not answering.");
+};
+type Answer = Record<string, unknown>;
+let register: (slug: string, input: Answer) => Answer | Promise<Answer> = down;
+let ran: string[] = [];
+const network = vi.fn(async (): Promise<Response> => {
+  throw new Error("no network in this test");
+});
+
+beforeAll(async () => {
+  pg = await realSchemaDb();
+  const db = drizzle(pg, { schema });
+  type Raw = { execute: (q: never) => Promise<{ rows: unknown }> };
+  // postgres-js hands back the rows themselves, PGlite an object around them.
+  const unwrap = <T extends object>(d: T): T => {
+    const execute = (d as unknown as Raw).execute.bind(d);
+    return Object.assign(d, { execute: async (q: never) => (await execute(q)).rows });
+  };
+  const transaction = db.transaction.bind(db);
+  held.db = Object.assign(unwrap(db), {
+    transaction: (run: (tx: unknown) => Promise<unknown>) => transaction((tx) => run(unwrap(tx))),
+  });
+  vi.stubGlobal("fetch", network);
+
+  for (const slug of new Set(BUNDLES.flatMap((b) => b.steps.map((s) => s.capabilitySlug)))) {
+    registerCapability(slug, async (input) => {
+      ran.push(slug);
+      const output = isRegister(slug) ? await register(slug, input) : { checked: true };
+      return { output, provenance: { source: "test", fetched_at: new Date().toISOString() } };
+    });
+    await pg.query(
+      `INSERT INTO capabilities (slug, name, description, category, input_schema, output_schema, price_cents, is_active, visible,
+                                 x402_enabled, marketplace_eligible, lifecycle_state)
+       VALUES ($1, $1, 'd', 'compliance', '{"type":"object","properties":{}}', '{"type":"object","properties":{}}', 20, true, true, true, true, 'active')`,
+      [slug],
+    );
+  }
+  const { rows } = await pg.query<{ id: string }>(
+    `INSERT INTO users (email, api_key_hash, key_prefix, max_spend_per_hour_cents) VALUES ('buyer@example.com', $1, $2, 1000000) RETURNING id`,
+    [hashApiKey(KEY), getKeyPrefix(KEY)],
+  );
+  await pg.query(`INSERT INTO wallets (user_id, balance_cents) VALUES ($1, 1000)`, [rows[0].id]);
+  for (const b of BUNDLES) {
+    const { rows: made } = await pg.query<{ id: string }>(
+      `INSERT INTO solutions (slug, name, description, category, price_cents, component_sum_cents, value_tier, maintenance_level,
+                              geography, input_schema, example_input, example_output, is_active, x402_enabled)
+       VALUES ($1, $1, 'd', $2, $3, $4, 'compliance', 'low', 'nordic', $5, '{}', '{}', true, true) RETURNING id`,
+      [b.slug, b.category, b.priceCents, b.componentSumCents, JSON.stringify(b.inputSchema)],
+    );
+    for (const s of b.steps) {
+      const gate = (s as { gateCondition?: unknown }).gateCondition;
+      await pg.query(
+        `INSERT INTO solution_steps (solution_id, capability_slug, step_order, can_parallel, parallel_group, input_map, gate_condition)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [made[0].id, s.capabilitySlug, s.stepOrder, s.canParallel, s.parallelGroup, JSON.stringify(s.inputMap), gate ? JSON.stringify(gate) : null],
+      );
+    }
+  }
+}, 120_000);
+
+beforeEach(() => {
+  __resetX402CacheForTests();
+  ran = [];
+  network.mockClear();
+  register = down;
+});
+
+const post = (path: string, body: unknown, headers: Record<string, string>) =>
+  app.request(path, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
+
+interface WalletAnswer {
+  http: number;
+  spent: number;
+  result: { status: string; price_cents: number; errors?: string[]; steps: Record<string, unknown>; gated?: { reason: string; charged: boolean } };
+}
+async function byWallet(b: Bundle, inputs: Record<string, unknown>): Promise<WalletAnswer> {
+  await pg.query(`UPDATE wallets SET balance_cents = 1000`);
+  const res = await post(`/v1/solutions/${b.slug}/execute`, { inputs, max_price_cents: 1000 }, { authorization: `Bearer ${KEY}` });
+  const body = (await res.json()) as Record<string, unknown>;
+  if (!body.result) throw new Error(`${b.slug}: HTTP ${res.status} ${JSON.stringify(body).slice(0, 400)}`);
+  const { rows } = await pg.query<{ balance_cents: number }>(`SELECT balance_cents FROM wallets`);
+  return { http: res.status, spent: 1000 - rows[0].balance_cents, result: body.result as WalletAnswer["result"] };
+}
+async function byX402(b: Bundle, inputs: Record<string, unknown>) {
+  settle.mockClear();
+  const res = await post(`/x402/v2/solutions/${b.slug}`, inputs, { "x-payment": "placeholder" });
+  return { http: res.status, settled: settle.mock.calls.length, body: (await res.json()) as Record<string, unknown> };
+}
+
+/** The outcome of one run on both rails, as the buyer sees it. */
+async function sell(b: Bundle, inputs: Record<string, unknown>) {
+  return { wallet: await byWallet(b, inputs), x402: await byX402(b, inputs) };
+}
+const vendor = BUNDLES.find((b) => b.slug === "vendor-onboard")!;
+
+describe("a company check without a company record", { timeout: 300_000 }, () => {
+  it("is charged on neither rail, whatever else the buyer sent, and runs no other check", async () => {
+    const wrong: string[] = [];
+    for (const [label, inputs] of VARIANTS) {
+      for (const b of BUNDLES) {
+        ran = [];
+        const { wallet, x402 } = await sell(b, inputs(b));
+        const others = ran.filter((slug) => !isRegister(slug));
+        if (wallet.spent || x402.settled || others.length || wallet.result.gated?.reason !== NO_COMPANY_RECORD) {
+          wrong.push(`${b.slug}, ${label}: wallet ${wallet.spent}, x402 settled ${x402.settled}, also ran ${others.join(" ") || "nothing"}`);
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it("tells the buyer why, that nothing was charged, and that a register that is down may answer later", async () => {
+    const { wallet, x402 } = await sell(vendor, { company_name: "Example AB", org_number: "556012-5790" });
+    expect(wallet).toMatchObject({
+      http: 200,
+      spent: 0,
+      result: {
+        status: "failed",
+        price_cents: 0,
+        errors: ["swedish-company-data: The register is not answering."],
+        gated: { stopped_at: "swedish-company-data", reason: NO_COMPANY_RECORD, charged: false },
+        details: { retryable: true, next_step: expect.stringContaining("This run was refunded; retry") },
+        steps: { "sanctions-check": { skipped: true, reason: `Not run — ${NO_COMPANY_RECORD}` } },
+      },
+    });
+    expect(x402).toMatchObject({
+      http: 502,
+      settled: 0,
+      body: {
+        error: `Solution could not run: ${NO_COMPANY_RECORD} No payment was taken.`,
+        errors: ["swedish-company-data: The register is not answering."],
+        failure_class: "gate_tripped",
+        details: { retryable: true },
+      },
+    });
+  });
+
+  it.each([
+    ["a Norwegian number", "923609016"],
+    ["a Polish ten-digit number", "5260001246"],
+    ["a mistyped number", "556012-5791"],
+  ])("vendor-onboard refuses %s before any call, with the real Swedish tool", async (_label, org_number) => {
+    register = (_slug, input) => realSwedish(input);
+    const { wallet, x402 } = await sell(vendor, { company_name: "Example AS", org_number });
+    expect(network).not.toHaveBeenCalled();
+    expect(ran).toEqual(["swedish-company-data", "swedish-company-data"]);
+    expect(wallet).toMatchObject({ spent: 0, result: { gated: { charged: false }, details: { retryable: false } } });
+    expect(wallet.result.errors![0]).toContain("is not a valid Swedish organisationsnummer");
+    expect(x402).toMatchObject({ http: 502, settled: 0, body: { details: { retryable: false } } });
+  });
+});
+
+describe("a company check with a company record", { timeout: 300_000 }, () => {
+  it("runs every check and costs its price, also when the record holds little more than the identifier", async () => {
+    register = (slug) => ({ company_name: null, [COMPANY_RECORD_FIELD[slug]]: "1" });
+    const wrong: string[] = [];
+    for (const b of BUNDLES) {
+      ran = [];
+      const inputs = VARIANTS[1][1](b);
+      const { wallet, x402 } = await sell(b, inputs);
+      if (wallet.spent !== b.priceCents || x402.settled !== 1 || wallet.result.gated) {
+        wrong.push(`${b.slug}: wallet ${wallet.spent} of ${b.priceCents}, x402 ${x402.http}, ${JSON.stringify(wallet.result.gated)}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+});

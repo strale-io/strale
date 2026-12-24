@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseGateCondition, gateTrips, evaluateGates, markSkippedByGate } from "./solution-executor.js";
+import { COMPANY_RECORD_FIELD } from "../db/company-record-gate.js";
 import { SOLUTIONS } from "../db/solution-catalogue.js";
 import { runMigration0088_solutionGateCondition } from "./startup-migrations.js";
 import { sql, type SQL } from "drizzle-orm";
@@ -81,6 +82,16 @@ describe("gateTrips", () => {
     expect(gateTrips({ is_up: "false" }, gate)).toBe(false);
   });
 
+  it("a gate on null trips when the step gave no value, and on nothing else", () => {
+    const record = { field: "org_number", equals: null };
+    expect(gateTrips({ error: "The register is not answering." }, record)).toBe(true);
+    expect(gateTrips({ skipped: true, reason: "All required inputs were not provided" }, record)).toBe(true);
+    expect(gateTrips({ company_name: "Example AB", org_number: null }, record)).toBe(true);
+    for (const org_number of ["556703-7485", "", 0, false]) {
+      expect(gateTrips({ company_name: null, org_number }, record)).toBe(false);
+    }
+  });
+
   it("handles non-object outputs without throwing", () => {
     for (const out of [null, undefined, "string", 42, [1, 2]]) {
       expect(gateTrips(out, gate)).toBe(false);
@@ -89,8 +100,9 @@ describe("gateTrips", () => {
 });
 
 describe("the catalogue's use of gates", () => {
-  it("gates page-seo-check and website-launch-check on reachability, and nothing else yet", () => {
-    const gated = SOLUTIONS.filter((s) => s.steps.some((st) => st.gateCondition));
+  it("gates page-seo-check and website-launch-check on reachability, and every other gate is on a company record", () => {
+    // The company-record gates are held in db/company-record-gate.test.ts.
+    const gated = SOLUTIONS.filter((s) => s.steps.some((st) => st.gateCondition && !(st.capabilitySlug in COMPANY_RECORD_FIELD)));
     expect(gated.map((s) => s.slug)).toEqual(["page-seo-check", "website-launch-check"]);
 
     const step = SOLUTIONS.find((s) => s.slug === "page-seo-check")!.steps

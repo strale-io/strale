@@ -685,7 +685,11 @@ export function aggregateSolutionOutcome(
   }
 
   if (gate) {
-    return { ...outcomeFromGate(gate), steps_total, steps_succeeded };
+    // A gate that tripped because its own step failed says nothing final: a
+    // register that is down may answer the next call. The step's own advice
+    // decides. A gate on a step that answered has no failed step to retry.
+    const retryable = stepOutcomes.some((o) => o.retryable);
+    return { ...outcomeFromGate(gate), retryable, steps_total, steps_succeeded };
   }
 
   const answers = stepOutcomes.filter((o) => o.success && !hasFlag(o, BASIS_FLAG.general) && !hasFlag(o, BASIS_FLAG.summary));

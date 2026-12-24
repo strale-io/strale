@@ -8,6 +8,8 @@
  * script imports `buildAllKybSolutions()` from here and keeps all the writing.
  */
 
+import { companyRecordGate } from "./company-record-gate.js";
+
 // ─── Country definitions ───────────────────────────────────────────────────
 
 export interface Country {
@@ -102,6 +104,8 @@ export interface SolutionStep {
   canParallel: boolean;
   parallelGroup: number | null;
   inputMap: Record<string, string>;
+  /** See SolutionStep in solution-catalogue.ts. */
+  gateCondition?: { field: string; equals: unknown; reason?: string };
 }
 
 export interface SolutionDef {
@@ -134,6 +138,7 @@ export function buildKybEssentials(c: Country): SolutionDef {
       canParallel: false,
       parallelGroup: null,
       inputMap: { [c.inputField]: `$input.${c.inputField}` },
+      gateCondition: companyRecordGate(c.companyDataSlug),
     },
   ];
 
@@ -226,6 +231,7 @@ export function buildKybComplete(c: Country): SolutionDef {
     canParallel: false,
     parallelGroup: null,
     inputMap: { [c.inputField]: `$input.${c.inputField}` },
+    gateCondition: companyRecordGate(c.companyDataSlug),
   });
 
   // Group 2: VAT + LEI + UBO supplement (parallel)
@@ -435,6 +441,7 @@ export function buildInvoiceVerify(c: Country): SolutionDef {
     canParallel: false,
     parallelGroup: null,
     inputMap: { [c.inputField]: `$input.${c.inputField}` },
+    gateCondition: companyRecordGate(c.companyDataSlug),
   });
 
   // Group 2: Payment validation (parallel)
