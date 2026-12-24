@@ -912,16 +912,22 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Browser tests (/topup, preview build)
         run: npm run test:browser
-      # The live review renders the deployed API's data, so a change outside the
-      # site cannot alter what it shows, and the blocking preview build above
-      # already covers manifests. It takes five of this job's seven minutes.
+      # The live review takes five of this job's seven minutes and cannot fail
+      # it, so it runs only when the site itself changed. A change to manifests/
+      # or apps/api can still alter a page's text; the blocking preview build
+      # above covers that, without the review's screenshots.
       - name: Decide whether the site itself changed
         id: scope
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
         run: |
           set -euo pipefail
-          changed=$(git diff --name-only "$(git merge-base "$BASE_SHA" HEAD)" HEAD)
+          # With no usable base (a rewritten main), review rather than fail.
+          if ! base=$(git merge-base "$BASE_SHA" HEAD); then
+            echo "review=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(git diff --name-only "$base" HEAD)
           if grep -Eq '^(apps/web/|design/|\.github/workflows/ci\.yml$)' <<< "$changed"; then
             echo "review=true" >> "$GITHUB_OUTPUT"
           else
