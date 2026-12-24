@@ -131,13 +131,25 @@ output_schema:
     feeds:
       type: array
     title:
+      type: [string, 'null']
+      description: Null when the page has no title.
+    url:
       type: string
+    canonical_url:
+      type: [string, 'null']
+    language:
+      type: [string, 'null']
+    favicon:
+      type: [string, 'null']
+    robots:
+      type: [string, 'null']
     json_ld:
       type: array
     twitter:
       type: object
     description:
-      type: string
+      type: [string, 'null']
+      description: Null when the page has no meta description.
     hreflang:
       type: object
       description: >-
@@ -155,7 +167,7 @@ output_schema:
       type: array
       items:
         type: string
-      description: What was cut or left out because the page is very large. Empty for an ordinary page.
+      description: What was cut, left out or read differently, one line each, starting with the field it is about. Empty for an ordinary page.
 data_source: HTTP fetch + HTML parsing (meta tag extraction)
 data_source_type: api
 transparency_tag: algorithmic
@@ -185,10 +197,10 @@ test_fixtures:
         value: array
       - field: title
         operator: not_null
-        reliability: guaranteed
+        reliability: common
       - field: title
         operator: type
-        reliability: guaranteed
+        reliability: common
         value: string
       - field: json_ld
         operator: not_null
@@ -200,12 +212,17 @@ test_fixtures:
   health_check_input:
     url: https://strale.dev
 output_field_reliability:
+  url: guaranteed
   og: guaranteed
   feeds: guaranteed
-  title: guaranteed
+  title: common
   json_ld: guaranteed
   twitter: guaranteed
-  description: guaranteed
+  description: common
+  canonical_url: common
+  language: common
+  favicon: common
+  robots: common
   hreflang: guaranteed
   structured_data: guaranteed
   limits_reached: guaranteed
@@ -231,17 +248,18 @@ limitations:
     category: accuracy
     severity: info
     workaround: Use Google's Rich Results Test for Google's own verdict.
-  - title: Very large pages are cut, and the answer says where
+  - title: Very large pages and values are cut, and the answer says where
     text: >-
       Hreflang and JSON-LD details are read from the first 4,194,304 characters of the page. At most 500 alternates, 200
-      JSON-LD blocks and 200 compared items are returned, and at most 1,000 blocks or 2,000,000 characters in json_ld.
-      limits_reached names every limit that applied.
+      JSON-LD blocks and 200 compared items are returned, at most 500 feeds, at most 100,000 characters for one text
+      value such as a title, and at most 1,000 blocks or 2,000,000 characters in json_ld. A block nested deeper than 100
+      levels is left out of json_ld. limits_reached names every limit that applied.
     category: coverage
     severity: info
   - title: Bundles return the original fields only
     text: >-
-      As a step in a bundle, the tool returns its original fields without hreflang, structured_data and limits_reached.
-      Call it on its own to get them.
+      As a step in a bundle, the tool returns its original fields without hreflang and structured_data. limits_reached is
+      there only when one of the original fields was cut. Call the tool on its own to get the rest.
     category: coverage
     severity: info
   - title: Pages are limited to 16 MiB of HTML

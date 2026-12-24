@@ -7,8 +7,9 @@ import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { targetUnavailable } from "../lib/upstream-result.js";
 import { UrlValidationError } from "../lib/url-validator.js";
 import { METADATA_SCAN_LIMIT, stripHtmlComments, stripScriptAndStyleBlocks } from "../lib/company-enrich/structured-metadata.js";
-import { pageText, readHeadValues } from "./lib/page-metadata/head-values.js";
-import { readHreflang } from "./lib/page-metadata/hreflang.js";
+import { withBreaks, type Reading } from "./lib/page-metadata/breaks.js";
+import { pageText, readHeadValues, type PageText } from "./lib/page-metadata/head-values.js";
+import { readBase, readHreflang } from "./lib/page-metadata/hreflang.js";
 import { readJsonLd, readStructuredData } from "./lib/page-metadata/structured-data.js";
 
 // Extract metadata via HTTP GET — no Browserless needed
@@ -55,19 +56,19 @@ registerCapability("meta-extract", async (input: CapabilityInput) => {
 
   const limitsReached: string[] = [];
   const page = pageText(html);
-  const values = readHeadValues(page, fullUrl, limitsReached);
-  await turn();
-  const jsonLd = await readJsonLd(page, limitsReached);
+  const values = await withBreaks(readHeadValues(page, fullUrl, limitsReached));
+  const jsonLd = await withBreaks(readJsonLd(page, limitsReached));
 
   // Read as a browser would: without comments, and links not from scripts.
   if (html.length > METADATA_SCAN_LIMIT) {
     limitsReached.push(`hreflang and structured_data: only the first ${METADATA_SCAN_LIMIT.toLocaleString("en-US")} characters of the page are read.`);
   }
-  const live = stripHtmlComments(html.slice(0, METADATA_SCAN_LIMIT));
-  await turn();
-  const hreflang = readHreflang(pageText(stripScriptAndStyleBlocks(live)), response.url || fullUrl, values.canonical_url, limitsReached);
-  await turn();
-  const structuredData = await readStructuredData(pageText(live), limitsReached);
+  const live = pageText(stripHtmlComments(html.slice(0, METADATA_SCAN_LIMIT)));
+  const markup = await withBreaks(withoutScripts(live.html));
+  const pageAddress = response.url || fullUrl;
+  const base = await withBreaks(readBase(markup, pageAddress));
+  const hreflang = await withBreaks(readHreflang(markup, pageAddress, base, limitsReached));
+  const structuredData = await withBreaks(readStructuredData(live, base, limitsReached));
 
   return {
     output: {
@@ -90,8 +91,11 @@ registerCapability("meta-extract", async (input: CapabilityInput) => {
   };
 });
 
-/** Lets other requests go on between two passes over a large page. */
-const turn = () => new Promise<void>((resolve) => setImmediate(resolve));
+function* withoutScripts(html: string): Reading<PageText> {
+  const text = stripScriptAndStyleBlocks(html);
+  yield;
+  return pageText(text);
+}
 
 function hostOf(url: string): string {
   return URL.canParse(url) ? new URL(url).hostname.replace(/^www\./, "") : "unknown";

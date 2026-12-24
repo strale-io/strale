@@ -3,13 +3,14 @@
  * a few types which properties of Google's lists are absent.
  *
  * The page is hostile input. One pass finds the blocks, nothing recurses into
- * them, and the work goes back to the event loop between blocks.
+ * them, and the reading can pause between blocks and within them.
  */
 import { tagAttributes, tagEnd } from "../../../lib/company-enrich/structured-metadata.js";
+import type { Reading } from "./breaks.js";
 import { jsonLdTexts, type PageText } from "./head-values.js";
 import { GOOGLE_REQUIRED_AS_OF, PAGES_BY_TYPE } from "./google-required-properties.js";
 import { findJsonError, type JsonError } from "./json-error.js";
-import { comparePage, isObject, LIST_LIMIT, NodeReader, SAME_ID_LIMIT, schemaName, type JsonObject, type PageCheck } from "./required-properties.js";
+import { comparePage, isObject, LIST_LIMIT, NodeIndex, NodeReader, SAME_ID_LIMIT, schemaName, type JsonObject, type PageCheck } from "./required-properties.js";
 
 export const BLOCK_LIMIT = 200;
 export const ITEM_LIMIT = 200;
@@ -50,10 +51,8 @@ export const STRUCTURED_DATA_NOT_CHECKED =
   "Values are not checked, only whether a property is there, and Google's lists for reviews and ratings are not used. " +
   "A complete item says nothing about whether Google will show a rich result.";
 
-const turn = () => new Promise<void>((resolve) => setImmediate(resolve));
-
 /** The text of each JSON-LD script as a browser finds it. `page` has no comments. */
-function* scripts({ html, lower }: PageText): Generator<string> {
+function* scripts({ html, lower }: PageText, onSkipped: () => void): Generator<string> {
   let cursor = 0;
   for (;;) {
     const start = lower.indexOf("<script", cursor);
@@ -61,6 +60,7 @@ function* scripts({ html, lower }: PageText): Generator<string> {
     const open = tagEnd(html, start, TAG_LENGTH_LIMIT);
     if (open < 0) {
       cursor = start + TAG_LENGTH_LIMIT;
+      if (lower.slice(start, cursor).includes("ld+json")) onSkipped();
       continue;
     }
     const close = lower.indexOf("</script", open + 1);
@@ -74,17 +74,18 @@ function* scripts({ html, lower }: PageText): Generator<string> {
 
 const isSchemaOrg = (value: unknown) => typeof value === "string" && /^https?:\/\/(?:www\.)?schema\.org\/?(?:#.*)?$/i.test(value.trim());
 const hasSchemaContext = (node: JsonObject) =>
-  [node["@context"]].flat().slice(0, TYPE_LIMIT).some((c) => isSchemaOrg(c) || (isObject(c) && isSchemaOrg(c["@vocab"])));
+  [node["@context"]].flat().some((c) => isSchemaOrg(c) || (isObject(c) && isSchemaOrg(c["@vocab"])));
 const typesOf = (node: JsonObject) =>
   [node["@type"]].flat().slice(0, TYPE_LIMIT).filter((t): t is string => typeof t === "string");
 
 interface Entry { node: JsonObject; path: string; schemaOrg: boolean }
 
 /** The things a block describes: its top level, `@graph`, and what a page node names as its subject. */
-function entriesOf(value: unknown, onCut: () => void): Entry[] {
+function* entriesOf(value: unknown, onCut: () => void): Reading<Entry[]> {
   const entries: Entry[] = [];
   const queue: Array<{ value: unknown; path: string; schemaOrg: boolean; depth: number }> = [{ value, path: "$", schemaOrg: false, depth: 0 }];
   for (let i = 0; i < queue.length; i++) {
+    if (i % 1_000 === 999) yield;
     const { value: current, path, schemaOrg, depth } = queue[i]!;
     if (typeof current !== "object" || current === null) continue;
     if (depth > ITEM_DEPTH_LIMIT || i >= NODE_LIMIT) {
@@ -106,18 +107,15 @@ function entriesOf(value: unknown, onCut: () => void): Entry[] {
   return entries;
 }
 
-/** Adds every object with an @id and something else to the index. Returns false when the limit was reached. */
-function indexIds(value: unknown, byId: Map<string, JsonObject[]>, budget: { nodes: number }): boolean {
+/** Adds every object to the index. Returns false when the limit was reached. */
+function* indexIds(value: unknown, index: NodeIndex, budget: { nodes: number }): Reading<boolean> {
   const stack: unknown[] = [value];
   while (stack.length) {
     const current = stack.pop();
     if (typeof current !== "object" || current === null) continue;
     if (budget.nodes-- <= 0) return false;
-    if (isObject(current) && typeof current["@id"] === "string" && Object.keys(current).length > 1) {
-      const same = byId.get(current["@id"]) ?? [];
-      if (same.length < SAME_ID_LIMIT) same.push(current);
-      byId.set(current["@id"], same);
-    }
+    if (budget.nodes % 1_000 === 0) yield;
+    if (isObject(current)) index.add(current);
     for (const child of Array.isArray(current) ? current : Object.values(current)) {
       if (typeof child === "object" && child !== null) stack.push(child);
     }
@@ -126,12 +124,14 @@ function indexIds(value: unknown, byId: Map<string, JsonObject[]>, budget: { nod
 }
 
 /** True when lists and objects are nested deeper than `limit`. */
-export function nestsDeeper(value: unknown, limit: number): boolean {
+export function* nestsDeeper(value: unknown, limit: number): Reading<boolean> {
   let level: unknown[] = [value];
+  let seen = 0;
   for (let depth = 0; level.length; depth++) {
     if (depth > limit) return true;
     const next: unknown[] = [];
     for (const current of level) {
+      if (++seen % 5_000 === 0) yield;
       if (typeof current !== "object" || current === null) continue;
       for (const child of Array.isArray(current) ? current : Object.values(current)) {
         if (typeof child === "object" && child !== null) next.push(child);
@@ -143,14 +143,11 @@ export function nestsDeeper(value: unknown, limit: number): boolean {
 }
 
 /** The `json_ld` field: the blocks that parse, as they stand. `page` is the page as sent. */
-export async function readJsonLd(page: PageText, limitsReached: string[]): Promise<unknown[]> {
+export function* readJsonLd(page: PageText, limitsReached: string[]): Reading<unknown[]> {
   const blocks: unknown[] = [];
-  let [length, sinceTurn, tooMany, tooDeep] = [0, 0, false, false];
+  let [length, tooMany, tooDeep] = [0, false, false];
   for (const text of jsonLdTexts(page)) {
-    if ((sinceTurn += text.length + 1_000) > 500_000) {
-      await turn();
-      sinceTurn = 0;
-    }
+    yield;
     if (blocks.length === JSON_LD_BLOCK_LIMIT || length + text.length > JSON_LD_LENGTH_LIMIT) {
       tooMany = true;
       break;
@@ -163,33 +160,39 @@ export async function readJsonLd(page: PageText, limitsReached: string[]): Promi
       continue;
     }
     // An answer nested thousands of levels deep cannot be written out again.
-    if (nestsDeeper(block, NESTING_LIMIT)) {
+    if (yield* nestsDeeper(block, NESTING_LIMIT)) {
       tooDeep = true;
       continue;
     }
     blocks.push(block);
     length += text.length;
   }
-  if (tooMany) limitsReached.push(`json_ld: cut after ${blocks.length.toLocaleString("en-US")} blocks. At most ${JSON_LD_BLOCK_LIMIT.toLocaleString("en-US")} blocks and ${JSON_LD_LENGTH_LIMIT.toLocaleString("en-US")} characters are returned.`);
+  const most = `At most ${JSON_LD_BLOCK_LIMIT.toLocaleString("en-US")} blocks and ${JSON_LD_LENGTH_LIMIT.toLocaleString("en-US")} characters are returned.`;
+  if (tooMany && blocks.length === 0) limitsReached.push(`json_ld: no block is returned, because one is too long. ${most}`);
+  else if (tooMany) limitsReached.push(`json_ld: not every block is returned, only the first ${blocks.length.toLocaleString("en-US")}. ${most}`);
   if (tooDeep) limitsReached.push(`json_ld: a block nested deeper than ${NESTING_LIMIT} levels was left out.`);
   return blocks;
 }
 
-/** `page` is the page without comments. */
-export async function readStructuredData(page: PageText, limitsReached: string[]): Promise<StructuredDataReport> {
+/** True when the text starts or ends with a space that JSON does not allow, such as a byte order mark. */
+function hasOddSpace(raw: string): boolean {
+  const lead = raw.length - raw.trimStart().length;
+  return /[^ \t\r\n]/.test(raw.slice(0, lead) + raw.slice(raw.trimEnd().length));
+}
+
+/** `page` is the page without comments; `base` is the address its relative addresses start from. */
+export function* readStructuredData(page: PageText, base: string, limitsReached: string[]): Reading<StructuredDataReport> {
   const blocks: StructuredDataReport["blocks"] = [];
   const items: StructuredDataReport["items"] = [];
-  const byId = new Map<string, JsonObject[]>();
+  const index = new NodeIndex(base);
   const budget = { nodes: NODE_LIMIT };
   const judged: Array<Entry & { block: number; types: string[] }> = [];
-  let [count, invalid, sinceTurn, searchedAll, indexed] = [0, 0, 0, true, true];
+  let [count, invalid, searchedAll, indexed] = [0, 0, true, true];
+  let [skippedTag, oddSpace, cutTypes, cutTypeName] = [false, false, false, false];
 
-  for (const raw of scripts(page)) {
+  for (const raw of scripts(page, () => { skippedTag = true; })) {
     count++;
-    if ((sinceTurn += raw.length + 1_000) > 500_000) {
-      await turn();
-      sinceTurn = 0;
-    }
+    yield;
     const text = raw.trim();
     let value: unknown;
     let error: JsonError | null = null;
@@ -200,16 +203,18 @@ export async function readStructuredData(page: PageText, limitsReached: string[]
       invalid++;
       // Positions count from the start of the block as it stands in the page. What
       // trim() took away (a byte order mark, say) is not the error.
-      if (blocks.length < BLOCK_LIMIT) error = findJsonError(raw.trimEnd().replace(/^\s+/, (space) => space.replace(/[^\r\n]/g, " ")));
+      if (blocks.length < BLOCK_LIMIT) error = yield* findJsonError(raw.trimEnd().replace(/^\s+/, (space) => space.replace(/[^\r\n]/g, " ")));
     }
-    const entries = value === undefined ? [] : entriesOf(value, () => { searchedAll = false; });
-    if (value !== undefined && indexed) indexed = indexIds(value, byId, budget);
+    if (value !== undefined && hasOddSpace(raw)) oddSpace = true;
+    yield;
+    const entries = value === undefined ? [] : yield* entriesOf(value, () => { searchedAll = false; });
+    if (value !== undefined && indexed) indexed = yield* indexIds(value, index, budget);
     if (blocks.length < BLOCK_LIMIT) {
       blocks.push({
         number: count,
         parsed: value !== undefined,
         size_characters: raw.length,
-        types: distinctTypes(entries),
+        types: distinctTypes(entries, () => { cutTypes = true; }, () => { cutTypeName = true; }),
         schema_org_context: value === undefined ? null : entries.some((entry) => entry.schemaOrg),
         error,
       });
@@ -219,18 +224,20 @@ export async function readStructuredData(page: PageText, limitsReached: string[]
         searchedAll = false;
         break;
       }
+      const given = entry.node["@type"];
+      if (Array.isArray(given) && given.length > TYPE_LIMIT) cutTypes = true;
       const types = typesOf(entry.node).filter((t) => (entry.schemaOrg || t !== schemaName(t)) && PAGES_BY_TYPE.has(schemaName(t))).map(schemaName);
       if (types.length) judged.push({ ...entry, block: count, types: [...new Set(types)] });
     }
   }
 
-  await turn();
-  const read = new NodeReader(byId);
+  const read = new NodeReader(index);
   const seen = new Set<string>();
   let [cutItems, cutMissing] = [false, false];
   for (const { node, path, block, types } of judged) {
     // Nodes with one @id are one thing, read together and listed once.
-    const key = typeof node["@id"] === "string" ? `${types.join()} ${node["@id"]}` : null;
+    const id = index.idOf(node);
+    const key = id === null ? null : `${types.join()} ${id}`;
     if (key !== null && seen.has(key)) continue;
     if (key !== null) seen.add(key);
     if (items.length === ITEM_LIMIT) {
@@ -241,13 +248,18 @@ export async function readStructuredData(page: PageText, limitsReached: string[]
     const comparedWith = [...pages].map((p) => comparePage(p, read, read.same(node), () => { cutMissing = true; }));
     if (read.stopped) break;
     items.push({ block, path, types, compared_with: comparedWith });
-    if (items.length % 20 === 0) await turn();
+    yield;
   }
 
   if (count > blocks.length) limitsReached.push(`structured_data.blocks: only the first ${BLOCK_LIMIT} are returned. The counts cover all.`);
+  if (skippedTag) limitsReached.push(`structured_data.blocks: a script tag that does not end within ${TAG_LENGTH_LIMIT.toLocaleString("en-US")} characters was not read.`);
+  if (cutTypes) limitsReached.push(`structured_data: at most ${TYPE_LIMIT} types are listed for a block and read for one object.`);
+  if (cutTypeName) limitsReached.push(`structured_data.blocks: the name of a type was cut to ${TYPE_LENGTH_LIMIT} characters.`);
+  if (oddSpace) limitsReached.push("structured_data.blocks: a block that starts or ends with a byte order mark, or another space that JSON does not allow, is read here but is not in json_ld.");
   if (cutItems) limitsReached.push(`structured_data.items: only the first ${ITEM_LIMIT} are returned.`);
   if (read.stopped) limitsReached.push(`structured_data.items: the comparison stopped after ${items.length} items, because the page's objects refer to each other too often.`);
   if (cutMissing) limitsReached.push("structured_data.items: a list of missing properties was cut to 50 entries.");
+  if (index.cut) limitsReached.push(`structured_data.items: only the first ${SAME_ID_LIMIT} objects with the same @id are read together, so a property may be listed as missing although a later one has it.`);
   if (read.listCut) limitsReached.push(`structured_data.items: only the first ${LIST_LIMIT} entries of a list were compared.`);
   if (!searchedAll) limitsReached.push(`structured_data: at most ${NODE_LIMIT.toLocaleString("en-US")} objects and ${ITEM_DEPTH_LIMIT} levels are searched for items, so types and items may be incomplete.`);
   if (!indexed) limitsReached.push(`structured_data.items: only the first ${NODE_LIMIT.toLocaleString("en-US")} objects were searched for references by @id.`);
@@ -262,12 +274,18 @@ export async function readStructuredData(page: PageText, limitsReached: string[]
   };
 }
 
-function distinctTypes(entries: Entry[]): string[] {
+function distinctTypes(entries: Entry[], onCut: () => void, onCutName: () => void): string[] {
   const types = new Set<string>();
   for (const { node } of entries) {
     for (const type of typesOf(node)) {
-      if (types.size === TYPE_LIMIT) return [...types];
-      types.add(schemaName(type).slice(0, TYPE_LENGTH_LIMIT));
+      const name = schemaName(type).slice(0, TYPE_LENGTH_LIMIT);
+      if (types.has(name)) continue;
+      if (types.size === TYPE_LIMIT) {
+        onCut();
+        return [...types];
+      }
+      if (schemaName(type).length > TYPE_LENGTH_LIMIT) onCutName();
+      types.add(name);
     }
   }
   return [...types];

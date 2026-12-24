@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { stripHtmlComments } from "../../../lib/company-enrich/structured-metadata.js";
 import { GOOGLE_REQUIRED_AS_OF } from "./google-required-properties.js";
+import { withBreaks } from "./breaks.js";
 import { pageText } from "./head-values.js";
-import { BLOCK_LIMIT, ITEM_LIMIT, JSON_LD_BLOCK_LIMIT, NESTING_LIMIT, readJsonLd, readStructuredData } from "./structured-data.js";
+import { SAME_ID_LIMIT } from "./required-properties.js";
+import { BLOCK_LIMIT, ITEM_LIMIT, JSON_LD_BLOCK_LIMIT, JSON_LD_LENGTH_LIMIT, NESTING_LIMIT, readJsonLd as jsonLdReading, readStructuredData } from "./structured-data.js";
 
 const script = (body: unknown) => `<script type="application/ld+json">${typeof body === "string" ? body : JSON.stringify(body)}</script>`;
-const read = (html: string, limits: string[] = []) => readStructuredData(pageText(stripHtmlComments(html)), limits);
+const read = (html: string, limits: string[] = []) =>
+  withBreaks(readStructuredData(pageText(stripHtmlComments(html)), "https://e.example/page", limits));
+const readJsonLd = (html: string, limits: string[] = []) => withBreaks(jsonLdReading(pageText(html), limits));
 const schema = (node: object) => ({ "@context": "https://schema.org", ...node });
 /** What is missing per Google page, for the one item of a page. */
 async function missing(node: object, ...more: object[]) {
@@ -103,6 +107,26 @@ describe("Google's required properties", () => {
     expect((await read([product, ...more].map((n) => script(schema(n))).join(""))).items).toHaveLength(1);
   });
 
+  // Reported on ordinary event listings: every event names the hall, and the hall is described once.
+  it.each([[true, 20], [false, 20], [true, 60], [false, 60]])("finds an object described once and referred to often (described first: %s, %i times)", async (first, times) => {
+    const hall = { "@type": "Place", "@id": "https://e.example/page#hall", name: "Hall", address: "Street 1" };
+    const events = Array.from({ length: times }, (_, i) => ({
+      "@type": "Event", name: `E${i}`, startDate: "2027-01-01", location: { "@type": "Place", "@id": "https://e.example/page#hall" },
+    }));
+    const limits: string[] = [];
+    const { items } = await read(script(schema({ "@graph": first ? [hall, ...events] : [...events, hall] })), limits);
+    expect(items).toHaveLength(times);
+    expect(items.flatMap((i) => i.compared_with[0]!.missing)).toEqual([]);
+    expect(limits).toEqual([]);
+  });
+
+  it("takes a short @id and the full address for one thing", async () => {
+    const product = { "@type": "Product", name: "A", image: "i", offers: { "@id": "#o" } };
+    const offer = { "@type": "Offer", "@id": "https://e.example/page#o", price: 1, priceCurrency: "EUR" };
+    expect(await missing(product, offer)).toEqual({ "Product snippet": [], "Merchant listing": [] });
+    expect(await missing(product, { ...offer, "@id": "https://e.example/other#o" })).not.toEqual({ "Product snippet": [], "Merchant listing": [] });
+  });
+
   it("never speaks of eligibility", async () => {
     const report = await read(script(schema({ "@type": "Product" })));
     expect(JSON.stringify(report)).not.toMatch(/eligib/i);
@@ -116,6 +140,34 @@ describe("limits", () => {
     const report = await read(script(schema({ "@type": "Event" })).repeat(BLOCK_LIMIT + 1), limits);
     expect([report.block_count, report.blocks.length, report.items.length]).toEqual([BLOCK_LIMIT + 1, BLOCK_LIMIT, ITEM_LIMIT]);
     expect(limits).toHaveLength(2);
+  });
+
+  it("says when more objects share one @id than are read together", async () => {
+    const limits: string[] = [];
+    const part = (extra: object) => ({ "@type": "Event", "@id": "#e", ...extra });
+    await read(script(schema({ "@graph": [...Array(SAME_ID_LIMIT).fill(part({ name: "A" })), part({ startDate: "2027-01-01" })] })), limits);
+    expect(limits).toEqual(["structured_data.items: only the first 20 objects with the same @id are read together, so a property may be listed as missing although a later one has it."]);
+  });
+
+  it("says when types were left out or cut", async () => {
+    const limits: string[] = [];
+    const types = (n: number) => script(schema({ "@graph": Array.from({ length: n }, (_, i) => ({ "@type": `T${i}` })) }));
+    await read(types(20) + types(20), limits);
+    expect(limits).toEqual([]);
+    expect((await read(types(21), limits)).blocks[0]!.types).toHaveLength(20);
+    expect(limits).toEqual(["structured_data: at most 20 types are listed for a block and read for one object."]);
+    limits.length = 0;
+    await read(script(schema({ "@type": "T".repeat(101) })), limits);
+    expect(limits).toEqual(["structured_data.blocks: the name of a type was cut to 100 characters."]);
+  });
+
+  it("says when a block is read here and left out of json_ld", async () => {
+    const limits: string[] = [];
+    const html = script("\uFEFF{}") + script("\n {} \n");
+    expect((await read(html, limits)).parsed_count).toBe(2);
+    expect(await readJsonLd(html)).toEqual([{}]);
+    expect(limits).toHaveLength(1);
+    expect(limits[0]).toMatch(/byte order mark.*is not in json_ld/);
   });
 
   it("stops comparing objects that refer to each other without end, and drops the unfinished item", async () => {
@@ -132,26 +184,35 @@ describe("limits", () => {
     expect(limits.join()).toContain("the comparison stopped after");
   });
 
-  it("lets other work run between many blocks", async () => {
-    let turns = 0;
-    let running = true;
-    const count = () => { turns++; if (running) setImmediate(count); };
-    setImmediate(count);
-    await read(script("{").repeat(5_000));
-    running = false;
-    expect(turns).toBeGreaterThanOrEqual(8);
+  it("can pause within and between many blocks", () => {
+    const pauses = (html: string) => {
+      let count = 0;
+      for (const _ of readStructuredData(pageText(html), "https://e.example/page", [])) count++;
+      return count;
+    };
+    expect(pauses(script("{").repeat(5_000))).toBeGreaterThan(5_000);
+    expect(pauses(script(`[${"1,".repeat(100_000)}`))).toBeGreaterThan(10);
   });
 });
 
 describe("readJsonLd", () => {
   it("returns the blocks that parse, as they stand", async () => {
-    expect(await readJsonLd(pageText(script({ a: 1 }) + script("{") + script([2])), [])).toEqual([{ a: 1 }, [2]]);
+    expect(await readJsonLd(script({ a: 1 }) + script("{") + script([2]))).toEqual([{ a: 1 }, [2]]);
   });
 
   it("caps the number of blocks and leaves out one that nests too deep", async () => {
     const limits: string[] = [];
     const deep = "[".repeat(NESTING_LIMIT + 2) + "]".repeat(NESTING_LIMIT + 2);
-    expect(await readJsonLd(pageText(script(deep) + script("1").repeat(JSON_LD_BLOCK_LIMIT + 1)), limits)).toHaveLength(JSON_LD_BLOCK_LIMIT);
-    expect(limits).toHaveLength(2);
+    expect(await readJsonLd(script(deep) + script("1").repeat(JSON_LD_BLOCK_LIMIT + 1), limits)).toHaveLength(JSON_LD_BLOCK_LIMIT);
+    expect(limits).toEqual([
+      "json_ld: not every block is returned, only the first 1,000. At most 1,000 blocks and 2,000,000 characters are returned.",
+      "json_ld: a block nested deeper than 100 levels was left out.",
+    ]);
+  });
+
+  it("says so when not one block is returned", async () => {
+    const limits: string[] = [];
+    expect(await readJsonLd(script(["a".repeat(JSON_LD_LENGTH_LIMIT)]), limits)).toEqual([]);
+    expect(limits).toEqual(["json_ld: no block is returned, because one is too long. At most 1,000 blocks and 2,000,000 characters are returned."]);
   });
 });

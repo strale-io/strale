@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { FEED_LIMIT, jsonLdTexts, pageText, readHeadValues, VALUE_LIMIT } from "./head-values.js";
+import { withoutBreaks } from "./breaks.js";
+import { FEED_LIMIT, jsonLdTexts, pageText, readHeadValues as reading, VALUE_LIMIT, type PageText } from "./head-values.js";
+
+const readHeadValues = (page: PageText, base: string, limits: string[]) => withoutBreaks(reading(page, base, limits));
 
 // ── The reader this replaced, copied unchanged from meta-extract.ts ──────────
 function decode(s: string): string {
@@ -126,12 +129,17 @@ describe("limits", () => {
     expect(limits).toEqual([]);
     expect(readHeadValues(pageText(feed.repeat(FEED_LIMIT + 5)), BASE, limits).feeds).toHaveLength(FEED_LIMIT);
     expect(limits).toEqual(["feeds: only the first 500 are returned."]);
+    limits.length = 0;
+    readHeadValues(pageText(`<link type="application/rss+xml" title="${"a".repeat(VALUE_LIMIT + 1)}" href="/f">`), BASE, limits);
+    expect(limits).toEqual(["feeds: an address or title was cut to 100,000 characters."]);
   });
 
   it.each([
     ["opening tags that never close", "<meta "],
     ["empty tags", "<meta>"],
     ["values with no name", '<meta content="'],
+    ["values with no name whose quote closes in the next tag", '<meta content="a>'],
+    ["the same beside one name", '<meta content="a> name="robots" '],
     ["names with no value", '<meta name="description" '],
     ["value and name pairs in one tag", 'content="a" name="robots" '],
     ["link tags", '<link rel="icon" '],

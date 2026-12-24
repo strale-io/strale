@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { findJsonError, JSON_REASONS } from "./json-error.js";
+import { withoutBreaks } from "./breaks.js";
+import { findJsonError as reading, JSON_REASONS } from "./json-error.js";
+
+const findJsonError = (text: string) => withoutBreaks(reading(text));
 
 const valid = (text: string) => { try { JSON.parse(text); return true; } catch { return false; } };
 

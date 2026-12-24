@@ -3,6 +3,8 @@
  * so too, but its message quotes the page, and its wording changes with the
  * runtime. One pass and no recursion, so a hostile block costs its length.
  */
+import type { Reading } from "./breaks.js";
+
 export interface JsonError { reason: string; line: number; column: number }
 
 export const JSON_REASONS = {
@@ -24,7 +26,7 @@ const ESCAPE = /\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4})/y;
 const SPACE = /[ \t\n\r]*/y;
 
 /** The first error in `text`, or null when it is valid JSON. */
-export function findJsonError(text: string): JsonError | null {
+export function* findJsonError(text: string): Reading<JsonError | null> {
   let at = 0;
   const run = (pattern: RegExp): number => {
     pattern.lastIndex = at;
@@ -57,7 +59,8 @@ export function findJsonError(text: string): JsonError | null {
   let afterComma = false;
   run(SPACE);
   if (at >= text.length) return failed("empty");
-  for (;;) {
+  for (let count = 1; ; count++) {
+    if (count % 5_000 === 0) yield;
     run(SPACE);
     const c = text[at];
     if (expect === "after") {

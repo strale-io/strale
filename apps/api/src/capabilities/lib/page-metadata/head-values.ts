@@ -13,6 +13,7 @@
  * must be quoted, tags inside comments are read, and a tag's region ends at
  * its first ">" even inside a quoted value.
  */
+import type { Reading } from "./breaks.js";
 import { asciiLowerCase } from "../../../lib/company-enrich/structured-metadata.js";
 
 /** Longest single text value returned. */
@@ -73,14 +74,19 @@ function valueAt(html: string, from: number): string {
   return html.slice(from, end < 0 ? html.length : end);
 }
 
+/** Regions read, or keys found, between two places where the reading can pause. */
+const PAUSE_EVERY = 500;
+
 /** Calls `visit` for each run from an opening `tag` to the next ">". */
-function eachRegion(
+function* eachRegion(
   lower: string,
   tag: string,
   visit: (start: number, end: number, closed: boolean) => boolean | void,
-): void {
+): Reading<void> {
+  yield;
   let cursor = 0;
-  for (;;) {
+  for (let count = 1; ; count++) {
+    if (count % PAUSE_EVERY === 0) yield;
     const start = lower.indexOf(tag, cursor);
     if (start < 0) return;
     const close = lower.indexOf(">", start);
@@ -90,19 +96,30 @@ function eachRegion(
   }
 }
 
+/** Position of the first entry at or after `from`. */
+function firstFrom(entries: ReadonlyArray<{ start: number }>, from: number): number {
+  let [low, high] = [0, entries.length];
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (entries[middle]!.start < from) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
 interface ValuesByOrder { keyFirst: Map<string, string>; valueFirst: Map<string, string> }
 
 /**
  * For each field, the value of `valueAttribute` in the first tag that names the
  * field before the value, and in the first tag that names it after the value.
  */
-function readKeyedValues(
+function* readKeyedValues(
   { html, lower }: PageText,
   tag: string,
   valueAttribute: string,
   fields: Map<string, string>,
   keyAttributes: string,
-): ValuesByOrder {
+): Reading<ValuesByOrder> {
   const keyFirst = new Map<string, string>();
   const valueFirst = new Map<string, string>();
   const wanted = new Set(fields.values());
@@ -110,21 +127,29 @@ function readKeyedValues(
   // The lookahead leaves the value unread, so keys written inside one another are all seen.
   const keyStart = new RegExp(`(${keyAttributes})=["'](?=([^"'>]{1,24})["'])`, "g");
 
+  /** Every wanted key of the page, in order. A key never holds a ">", so none crosses the end of a tag. */
+  const allKeys: Array<{ field: string; start: number; end: number }> = [];
+  let matched = 0;
+  for (const match of lower.matchAll(keyStart)) {
+    if (++matched % PAUSE_EVERY === 0) yield;
+    const field = fields.get(`${match[1]}|${match[2]}`);
+    if (field) allKeys.push({ field, start: match.index, end: match.index + match[0].length + match[2]!.length + 1 });
+  }
+  if (allKeys.length === 0) return { keyFirst, valueFirst };
+
   /** First end and last start of every wanted key in a stretch of the page. */
   const keysIn = (from: number, to: number) => {
     const found = new Map<string, { firstEnd: number; lastStart: number }>();
-    for (const match of lower.slice(from, to).matchAll(keyStart)) {
-      const field = fields.get(`${match[1]}|${match[2]}`);
-      if (!field) continue;
-      const start = from + match.index;
+    for (let i = firstFrom(allKeys, from); i < allKeys.length && allKeys[i]!.end <= to; i++) {
+      const { field, start, end } = allKeys[i]!;
       const seen = found.get(field);
       if (seen) seen.lastStart = start;
-      else found.set(field, { firstEnd: start + match[0].length + match[2]!.length + 1, lastStart: start });
+      else found.set(field, { firstEnd: end, lastStart: start });
     }
     return found;
   };
 
-  eachRegion(lower, tag, (start, end) => {
+  yield* eachRegion(lower, tag, (start, end) => {
     const values: Array<{ at: number; from: number }> = [];
     for (const match of lower.slice(start, end).matchAll(valueStart)) {
       const at = start + match.index;
@@ -169,9 +194,9 @@ function readTitle({ html, lower }: PageText): string | null {
   return close < 0 ? null : html.slice(open + 1, close);
 }
 
-function readLanguage({ html, lower }: PageText): string | null {
+function* readLanguage({ html, lower }: PageText): Reading<string | null> {
   let language: string | null = null;
-  eachRegion(lower, "<html", (start, end) => {
+  yield* eachRegion(lower, "<html", (start, end) => {
     let from = -1;
     for (const match of lower.slice(start, end).matchAll(/lang=["']/g)) {
       const at = start + match.index + match[0].length;
@@ -184,9 +209,10 @@ function readLanguage({ html, lower }: PageText): string | null {
   return language;
 }
 
-function readFeeds({ html, lower }: PageText, base: string, limitsReached: string[]): HeadValues["feeds"] {
+function* readFeeds({ html, lower }: PageText, base: string, limitsReached: string[]): Reading<HeadValues["feeds"]> {
   const feeds: HeadValues["feeds"] = [];
-  eachRegion(lower, "<link", (start, end, closed) => {
+  let cut = false;
+  yield* eachRegion(lower, "<link", (start, end, closed) => {
     if (!closed) return;
     const type = [...lower.slice(start, end).matchAll(/type=["']application\/(?:rss|atom)\+xml["']/g)].at(-1);
     if (!type) return;
@@ -197,26 +223,29 @@ function readFeeds({ html, lower }: PageText, base: string, limitsReached: strin
       limitsReached.push(`feeds: only the first ${FEED_LIMIT} are returned.`);
       return true;
     }
-    const title = tag.match(/title=["']([^"']+)/i);
+    const title = tag.match(/title=["']([^"']+)/i)?.[1];
+    const url = resolveUrl(href[1]!, base);
+    if (url.length > VALUE_LIMIT || (title ?? "").length > VALUE_LIMIT) cut = true;
     feeds.push({
       type: tag.slice(type.index, type.index + type[0].length).includes("atom") ? "atom" : "rss",
-      url: resolveUrl(href[1]!, base).slice(0, VALUE_LIMIT),
-      title: title ? decodeEntities(title[1]!.slice(0, VALUE_LIMIT)) : null,
+      url: url.slice(0, VALUE_LIMIT),
+      title: title === undefined ? null : decodeEntities(title.slice(0, VALUE_LIMIT)),
     });
   });
+  if (cut) limitsReached.push(`feeds: an address or title was cut to ${VALUE_LIMIT.toLocaleString("en-US")} characters.`);
   return feeds;
 }
 
 /** Reads every long-standing field. Anything cut short is named in `limitsReached`. */
-export function readHeadValues(page: PageText, base: string, limitsReached: string[]): HeadValues {
+export function* readHeadValues(page: PageText, base: string, limitsReached: string[]): Reading<HeadValues> {
   const bounded = (name: string, value: string | null | undefined): string | null => {
     if (value === null || value === undefined) return null;
     if (value.length <= VALUE_LIMIT) return value;
     limitsReached.push(`${name}: cut to ${VALUE_LIMIT.toLocaleString("en-US")} characters.`);
     return value.slice(0, VALUE_LIMIT);
   };
-  const metas = readKeyedValues(page, "<meta", "content", META_FIELDS, "name|property");
-  const links = readKeyedValues(page, "<link", "href", LINK_FIELDS, "rel");
+  const metas = yield* readKeyedValues(page, "<meta", "content", META_FIELDS, "name|property");
+  const links = yield* readKeyedValues(page, "<link", "href", LINK_FIELDS, "rel");
   const meta = (key: string, label = key) => {
     const raw = bounded(label, metas.keyFirst.get(key) ?? metas.valueFirst.get(key));
     return raw === null ? null : decodeEntities(raw);
@@ -230,7 +259,7 @@ export function readHeadValues(page: PageText, base: string, limitsReached: stri
     title: title === null ? null : decodeEntities(bounded("title", title.trim())!),
     description: meta("description"),
     canonical_url: bounded("canonical_url", links.keyFirst.get("canonical")),
-    language: bounded("language", readLanguage(page)),
+    language: bounded("language", yield* readLanguage(page)),
     favicon: icon === undefined ? null : bounded("favicon", resolveUrl(icon, base)),
     og: {
       title: og("title"), description: og("description"), image: og("image"),
@@ -240,7 +269,7 @@ export function readHeadValues(page: PageText, base: string, limitsReached: stri
       card: twitter("card"), title: twitter("title"), description: twitter("description"),
       image: twitter("image"), site: twitter("site"), creator: twitter("creator"),
     },
-    feeds: readFeeds(page, base, limitsReached),
+    feeds: yield* readFeeds(page, base, limitsReached),
     robots: meta("robots"),
   };
 }

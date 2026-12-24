@@ -32,6 +32,15 @@ describe("bundleStepOutput", () => {
     expect(OUTPUT).toHaveProperty("hreflang");
   });
 
+  it("a bundle still says when one of the fields it returns was cut", async () => {
+    const about = ["description: cut to 100,000 characters.", "og.title: cut to 100,000 characters.", "json_ld: not every block is returned, only the first 1,000.", "feeds: only the first 500 are returned."];
+    const other = ["hreflang and structured_data: only the first 4,194,304 characters of the page are read.", "hreflang.alternates: only the first 500 are returned.", "structured_data.items: only the first 200 are returned."];
+    executor.mockResolvedValue({ output: { ...OUTPUT, limits_reached: [...other, ...about] }, provenance: { source: "test" } });
+    const result = await executeSolution("test-solution", { url: "u" }, { userId: null });
+    expect(result?.steps["meta-extract"]).toEqual({ url: "u", title: "t", json_ld: [], limits_reached: about });
+    expect(bundleStepOutput("meta-extract", { ...OUTPUT, limits_reached: other })).not.toHaveProperty("limits_reached");
+  });
+
   it("leaves every other tool's output alone, the same fields included", () => {
     const output = { hreflang: 1, limits_reached: 2 };
     expect(bundleStepOutput("seo-audit", output)).toBe(output);

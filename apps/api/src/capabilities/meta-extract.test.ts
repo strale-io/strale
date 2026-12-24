@@ -54,6 +54,35 @@ describe("meta-extract", () => {
     expect((await run()).hreflang.self_reference.found).toBe(true);
   });
 
+  it("states no wrong absence on ordinary pages", async () => {
+    // A hall described once, after 25 events that only name it, on a WordPress page whose address has a query.
+    const hall = { "@type": "Place", "@id": "https://example.com/?p=1&lang=en#hall" };
+    const graph = [
+      ...Array.from({ length: 25 }, (_, i) => ({ "@type": "Event", name: `E${i}`, startDate: "2027-01-01", location: hall })),
+      { ...hall, "@id": "#hall", address: "Street 1" },
+    ];
+    page(`<head><link href="https://example.com/?p=1&#038;lang=en" rel="canonical">
+      <link rel="alternate" hreflang="en" href="https://example.com/?p=1&#038;lang=en">
+      <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph })}</script></head>`, "https://example.com/?p=1&lang=en");
+    const output = await run();
+    expect(output.structured_data.items).toHaveLength(25);
+    expect(output.structured_data.items.flatMap((i: any) => i.compared_with[0].missing)).toEqual([]);
+    expect(output.hreflang.self_reference).toEqual({ found: true, matches: "page_address" });
+    expect(output.limits_reached).toEqual([]);
+    // The long-standing field is as it was: it needs rel before href.
+    expect(output.canonical_url).toBeNull();
+  });
+
+  it.each([
+    ["more objects with one @id than are read together", `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": Array.from({ length: 21 }, (_, i) => ({ "@id": "#e", "@type": "Event", name: `E${i}` })) })}</script>`, "20 objects with the same @id"],
+    ["more than 20 types in a block", `<script type="application/ld+json">${JSON.stringify(Array.from({ length: 21 }, (_, i) => ({ "@type": `T${i}` })))}</script>`, "at most 20 types"],
+    ["a language code over 100 characters", `<link rel="alternate" hreflang="${"e".repeat(101)}" href="https://example.com/">`, "a language code was cut to 100"],
+    ["an hreflang tag over 8 KB", `<link rel="alternate" hreflang="en" href="https://example.com/?${"a".repeat(8_200)}">`, "does not end within 8,192 characters"],
+  ])("names in limits_reached: %s", async (_name, html, line) => {
+    page(`<head>${html}</head>`);
+    expect((await run()).limits_reached).toEqual([expect.stringContaining(line)]);
+  });
+
   it("[not-found] a page with none of it returns empty lists, not an error", async () => {
     page("<p>hello</p>");
     expect(await run()).toMatchObject({
@@ -74,5 +103,15 @@ describe("meta-extract", () => {
     expect((await run()).limits_reached.join()).toContain("only the first 4,194,304 characters");
     // The reader this replaced needed 8.5 seconds for one field at 1/60 of this size.
     expect(performance.now() - started).toBeLessThan(10_000);
+  });
+
+  it("lets other requests go on while it reads a large malformed page", async () => {
+    page('<meta content="a>'.repeat(900_000) + '<meta name="robots" content="index">');
+    let [turns, running] = [0, true];
+    const count = () => { turns++; if (running) setImmediate(count); };
+    setImmediate(count);
+    expect((await run()).robots).toBe("index");
+    running = false;
+    expect(turns).toBeGreaterThan(8);
   });
 });

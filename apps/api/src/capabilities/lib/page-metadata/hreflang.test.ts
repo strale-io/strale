@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { pageText } from "./head-values.js";
-import { ALTERNATE_LIMIT, codeIssues, HREFLANG_TAG_LIMIT, readHreflang } from "./hreflang.js";
+import { withoutBreaks } from "./breaks.js";
+import { ALTERNATE_LIMIT, codeIssues, HREFLANG_TAG_LIMIT, readBase, readHreflang } from "./hreflang.js";
 import { ISO_15924, ISO_3166_1, ISO_639_1 } from "./language-codes.js";
 
 const PAGE = "https://example.com/en/";
 const link = (code: string, href: string) => `<link rel="alternate" hreflang="${code}" href="${href}">`;
-const read = (head: string, { page = PAGE, canonical = null as string | null, limits = [] as string[] } = {}) =>
-  readHreflang(pageText(`<html><head>${head}</head><body></body></html>`), page, canonical, limits);
+const readPage = (html: string, address = PAGE, limits: string[] = []) => {
+  const page = pageText(html);
+  return withoutBreaks(readHreflang(page, address, withoutBreaks(readBase(page, address)), limits));
+};
+const read = (head: string, { page = PAGE, limits = [] as string[] } = {}) =>
+  readPage(`<html><head>${head}</head><body></body></html>`, page, limits);
 
 describe("the code lists", () => {
   it("have the size of their sources and hold known codes", () => {
@@ -53,7 +58,21 @@ describe("readHreflang", () => {
   it("reports a missing self-reference, and one that matches only the canonical address", () => {
     const only = link("sv", "https://example.com/sv/");
     expect(read(only).self_reference).toEqual({ found: false, matches: null });
-    expect(read(only, { canonical: "https://example.com/sv/#top" }).self_reference).toEqual({ found: true, matches: "canonical_url" });
+    expect(read(`${only}<link rel="canonical" href="https://example.com/sv/#top">`).self_reference).toEqual({ found: true, matches: "canonical_url" });
+  });
+
+  it.each(["&amp;", "&#038;", "&#38;", "&#x26;", "&"])("finds the page's own address written with %s", (and) => {
+    const report = read(link("en", `https://example.com/?a=1${and}b=2`), { page: "https://example.com/?a=1&b=2" });
+    expect(report.self_reference).toEqual({ found: true, matches: "page_address" });
+    expect(report.alternates[0]!.url).toBe("https://example.com/?a=1&b=2");
+  });
+
+  it.each([
+    `<link href="https://example.com/?p=1&#038;q=2" rel="canonical">`,
+    `<link rel=canonical href=https://example.com/?p=1&amp;q=2>`,
+    `<LINK REL='Canonical' HREF='/?p=1&q=2'>`,
+  ])("reads the canonical address however it is written: %s", (canonical) => {
+    expect(read(link("en", "https://example.com/?p=1&amp;q=2") + canonical).self_reference).toEqual({ found: true, matches: "canonical_url" });
   });
 
   it("reports duplicates without regard to case, and how many addresses they give", () => {
@@ -76,7 +95,7 @@ describe("readHreflang", () => {
 
   it("marks a tag after the head", () => {
     const page = `<head>${link("en", PAGE)}</head><body>${link("sv", "https://example.com/sv/")}</body>`;
-    expect(readHreflang(pageText(page), PAGE, null, []).alternates.map((a) => a.issues)).toEqual([[], ["outside_head"]]);
+    expect(readPage(page).alternates.map((a) => a.issues)).toEqual([[], ["outside_head"]]);
   });
 
   it("reads other quoting and attribute orders, and leaves feeds and other links out", () => {
@@ -94,5 +113,21 @@ describe("readHreflang", () => {
     limits.length = 0;
     expect(read(link("en", PAGE).repeat(HREFLANG_TAG_LIMIT + 5), { limits }).count).toBe(HREFLANG_TAG_LIMIT);
     expect(limits.join()).toContain("only the first 5,000 tags are read");
+  });
+
+  it("says when a code was cut and when a tag was too long to read", () => {
+    const limits: string[] = [];
+    expect(read(link("e".repeat(101), PAGE), { limits }).alternates[0]!.language).toHaveLength(100);
+    expect(limits).toEqual(["hreflang: a language code was cut to 100 characters."]);
+    limits.length = 0;
+    expect(read(link("en", `${PAGE}?${"a".repeat(8_200)}`) + link("sv", PAGE), { limits }).count).toBe(1);
+    expect(limits).toEqual(["hreflang: a link tag that does not end within 8,192 characters was not read."]);
+    limits.length = 0;
+    // hreflang comes after the long part; an icon written out in the page has none.
+    read(`<link rel="alternate" href="${PAGE}?${"a".repeat(8_200)}" hreflang="en">`, { limits });
+    expect(limits).toHaveLength(1);
+    limits.length = 0;
+    read(`<link rel="icon" href="data:image/png;base64,${"a".repeat(20_000)}">${link("en", PAGE)}`, { limits });
+    expect(limits).toEqual([]);
   });
 });

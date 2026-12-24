@@ -25,10 +25,42 @@ function filled(value: unknown, depth = 0): boolean {
   if (value === null || value === undefined) return false;
   if (typeof value === "string") return value.trim() !== "";
   if (typeof value !== "object" || depth > 5) return true;
-  if (Array.isArray(value)) return value.slice(0, LIST_LIMIT).some((entry) => filled(entry, depth + 1));
+  if (Array.isArray(value)) return value.length > LIST_LIMIT || value.some((entry) => filled(entry, depth + 1));
   if ("@value" in value) return filled(value["@value"], depth + 1);
   for (const _key in value) return true;
   return false;
+}
+
+const isReference = (node: JsonObject) => Object.keys(node).every((key) => key === "@id" || key === "@type" || key === "@context");
+
+/** The nodes of a page by their @id, which is an address relative to the page: "#a" and "https://page/#a" are one. */
+export class NodeIndex {
+  /** Set when more than SAME_ID_LIMIT nodes describe one thing. */
+  cut = false;
+  private readonly byId = new Map<string, JsonObject[]>();
+  constructor(private readonly base: string) {}
+
+  idOf(node: JsonObject): string | null {
+    const id = node["@id"];
+    if (typeof id !== "string" || id.trim() === "") return null;
+    return URL.canParse(id, this.base) ? new URL(id, this.base).href : id;
+  }
+
+  /** Keeps a node that says something about its @id. One that only refers to it adds nothing. */
+  add(node: JsonObject): void {
+    if (typeof node["@id"] !== "string" || isReference(node)) return;
+    const id = this.idOf(node);
+    if (id === null) return;
+    const same = this.byId.get(id);
+    if (!same) this.byId.set(id, [node]);
+    else if (same.length < SAME_ID_LIMIT) same.push(node);
+    else this.cut = true;
+  }
+
+  withIdOf(node: JsonObject): JsonObject[] {
+    const id = this.idOf(node);
+    return id === null ? [] : this.byId.get(id) ?? [];
+  }
 }
 
 /** Reads properties across every node on the page that has the same @id. */
@@ -36,7 +68,8 @@ export class NodeReader {
   /** Set when a list was longer than LIST_LIMIT. */
   listCut = false;
   private work = 0;
-  constructor(private readonly byId: ReadonlyMap<string, JsonObject[]>) {}
+  private readonly sameAs = new Map<JsonObject, JsonObject[]>();
+  constructor(private readonly nodes: NodeIndex) {}
 
   /** True once the work limit is spent. What was read last is then incomplete and must not be reported. */
   get stopped(): boolean {
@@ -45,9 +78,13 @@ export class NodeReader {
 
   /** The node and the others that describe the same thing. */
   same(node: JsonObject): JsonObject[] {
-    const id = node["@id"];
-    const others = typeof id === "string" ? this.byId.get(id) ?? [] : [];
-    return others.includes(node) ? others : [node, ...others];
+    let same = this.sameAs.get(node);
+    if (!same) {
+      const others = this.nodes.withIdOf(node);
+      same = others.includes(node) ? others : [node, ...others];
+      this.sameAs.set(node, same);
+    }
+    return same;
   }
 
   /** The filled values of a property, lists opened. */
