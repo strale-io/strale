@@ -217,7 +217,7 @@ export const PROVIDERS: DependencyProvider[] = [
       "sql-explain", "sql-generate", "sql-optimize", "structured-scrape",
       "summarize",
       "terms-of-service-extract", "test-case-generate", "translate",
-      "trustpilot-score", "uk-company-data", "us-company-data",
+      "trustpilot-score", "us-company-data",
       "web-extract", "webhook-test-payload", "website-to-company", "youtube-summarize",
     ],
     tier: "paid",

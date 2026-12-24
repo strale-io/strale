@@ -53,7 +53,7 @@ function notifyIfCreditExhausted(error: unknown, model: string): void {
       subject: "Anthropic API credit balance exhausted — LLM-backed tools failing",
       body: [
         `An Anthropic API request (model: ${model}) failed because the Anthropic credit balance is too low.`,
-        "Every Claude-backed capability (including uk-company-data, french-company-data, image-to-text, translate, web-extract) will fail until credits are topped up.",
+        "Every Claude-backed capability (including french-company-data, image-to-text, translate, web-extract) will fail until credits are topped up.",
         "Top up at https://console.anthropic.com/settings/billing and verify auto-reload is enabled.",
         "This alert deduplicates for 6 hours.",
       ].join("\n\n"),

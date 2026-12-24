@@ -48,8 +48,9 @@ key you use.
   Retrying a failed node, rerunning a workflow or turning on **Retry On Fail**
   repeats completed checks and their charges. Each check is capped at 100
   cents; review your Strale transactions before rerunning.
-- **Name lookups.** In the United Kingdom, Norway and Finland, a name lookup
-  returns the best match from the registry. Check the returned
+- **Name lookups.** In the United Kingdom, a name lookup finds only a company
+  with exactly that registered name; the legal form can be left out. In Norway
+  and Finland it returns the closest match. Check the returned
   `registration_number` before you rely on it. Swedish lookups need a
   registration number.
 - **Screening.** Screen Name returns `name` and two objects, `sanctions` and

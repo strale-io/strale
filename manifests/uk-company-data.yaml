@@ -5,9 +5,7 @@ slug: uk-company-data
 name: "UK Company Data"
 description: "Look up a UK company at Companies House by company number or name. Returns name, status, incorporation date, SIC codes and registered address."
 category: data-extraction
-# The registry lookup is free. The paid step (a Claude call) runs only when the
-# input is free text in 'task'; a number or a name skips it, and lib/paid-call-guard.ts
-# refuses it inside a test run (free-registry-number-path.test.ts).
+# The registry lookup is free, and the tool makes no paid call.
 # quota_cap is our own daily ceiling, far below the documented limit.
 cost_class: free_quota
 quota_window: daily

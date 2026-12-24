@@ -7,10 +7,11 @@ Branch `claude/uk-company-data-names`, stacked on `claude/uk-people-lookups-exac
 ## Rules now in the code
 
 - Both tools find the company with `findUkCompany` in `lib/uk-company-lookup.ts`, as the owners and officers lookups do: exact name, a second search when there are more hits than one page, close or several names refused uncharged with up to five candidates.
-- `company_number` without a number, with another name field sent: refused before any read or model call.
+- `company_number` without a number, with another name field sent: refused before any read.
 - `uk-company-data` keeps the promise that `company_number` also takes a name, when it is sent alone. Placeholders (a closed list, compared as the whole value) and badly written numbers are refused; `lib/name-in-number-field.ts` holds both rules, so that other registers can use them. `uk-filing-events` never made that promise and takes numbers only.
-- Six or seven digits between a word and a legal form belong to a name, not to a number.
-- `uk-company-data` calls the model only for free text in `task`. The name it gives is used only when the text holds it, with the legal form the text has.
+- Digits in `company_number` are the number only when nothing but words such as "company no." stands with them, when the register's own name for the number stands right before them, or, with other words, when no legal form follows and they are written in full (`SC999999`, eight digits from 0) or follow a name that ends in its legal form. Otherwise the text is a name (`companyNumberIn` in `lib/uk-company-lookup.ts`). This rule also covers the two tools of PR 1365.
+- `uk-company-data` reads no free text and calls no model. The `task` field it used to read was never in its schema, and a call without a number or a name was already refused before the tool ran.
+- Filing history: a numeric total and as many filings as were asked for (or as there are), each with date, type and description; otherwise the register's failure. `filing_url` is null: Companies House documents no public address for a single filing, and its own link needs an API key.
 - The manifest texts, limitations included, reach the catalogue at the first start after the merge. There is no startup block.
 - Officers are read up to 500 entries. `legal_representatives_complete` (new) says whether every current officer is listed. An answer without a list, a total or a name is the register's failure.
 
@@ -25,4 +26,6 @@ Branch `claude/uk-company-data-names`, stacked on `claude/uk-people-lookups-exac
 - After the deploy, one live call per tool by number, by a full name and by a common name, and one company with more than 100 officers.
 - The stored health check and known answer of `uk-filing-events` ask for "Rolls-Royce Holdings". If the register has a second company with that name, they are refused: move them to a company number then.
 - `uk-filing-events`, `beneficial-ownership-lookup` and `uk-companies-house-officers` still look up a placeholder that is sent in `company_name`. `uk-company-data` refuses it.
+- `transparency_tag` of `uk-company-data` is still `ai_generated`, in the manifest and the database. No model is used any more, so it should become `algorithmic`; that takes a change of the stored value too.
+- `packages/zapier-strale` and `packages/n8n-nodes-strale`: the help text for name lookups is corrected here and reaches users with the next release of each package.
 - `officer-search`, which is switched off, is the last UK tool on `pickByName`.

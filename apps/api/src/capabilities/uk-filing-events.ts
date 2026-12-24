@@ -27,6 +27,8 @@ const FILING_CATEGORIES: Record<string, string> = {
   "persons-with-significant-control": "PSC (beneficial ownership) change",
 };
 
+const MAX_EVENTS = 30;
+
 interface Filing {
   date?: string;
   type?: string;
@@ -34,7 +36,6 @@ interface Filing {
   description?: string;
   description_values?: Record<string, unknown>;
   paper_filed?: boolean;
-  links?: { document_metadata?: string };
 }
 
 registerCapability("uk-filing-events", async (input: CapabilityInput) => {
@@ -42,7 +43,8 @@ registerCapability("uk-filing-events", async (input: CapabilityInput) => {
   if (!anySent(input.company_number) && !name) {
     throw new Error("Provide 'company_number' (e.g. 00445790) or 'company_name' (e.g. Rolls-Royce Holdings) to look up UK filing events.");
   }
-  const maxEvents = Math.min(Number(input.max_events) || 15, 30);
+  const sent = Math.trunc(Number(input.max_events));
+  const maxEvents = sent >= 1 ? Math.min(sent, MAX_EVENTS) : 15;
 
   const register = openRegister();
   const company = await findUkCompany(register, { number: input.company_number, name }, input);
@@ -56,13 +58,19 @@ registerCapability("uk-filing-events", async (input: CapabilityInput) => {
       "Send 'company_number' as the Companies House number of a company with filings on the register.",
     );
   }
-  // An answer without the list is not a company without filings.
-  if (!Array.isArray(history.items) || history.items.some((item) => !isObject(item))) {
-    throw unreadable("filing history", "the answer has no list of filings.");
+  // An answer without the list or its total is not a company without filings.
+  const { items, total_count: total } = history;
+  if (!Array.isArray(items) || typeof total !== "number") throw unreadable("filing history", "the answer has no list of filings or no total.");
+  if (items.length < Math.min(maxEvents, total)) {
+    throw unreadable("filing history", `the answer has ${items.length} filings, and the register counts ${total}.`);
+  }
+  // Companies House gives every filing these three.
+  if (!items.every((item) => isObject(item) && item.date && item.type && item.description)) {
+    throw unreadable("filing history", "a filing has no date, type or description.");
   }
   const { record } = company;
 
-  const filings = history.items.map((item) => ({
+  const filings = items.map((item) => ({
     date: item.date || null,
     type: item.type || null,
     category: item.category || null,
@@ -70,9 +78,9 @@ registerCapability("uk-filing-events", async (input: CapabilityInput) => {
     description: item.description || null,
     description_values: item.description_values || null,
     paper_filed: item.paper_filed || false,
-    filing_url: item.links?.document_metadata
-      ? `https://find-and-update.company-information.service.gov.uk${item.links.document_metadata}`
-      : null,
+    // Companies House documents no public address for one filing. Its own link to
+    // the document (links.document_metadata) opens only with an API key.
+    filing_url: null,
   }));
 
   return {
@@ -91,7 +99,7 @@ registerCapability("uk-filing-events", async (input: CapabilityInput) => {
             record.registered_office_address.postal_code,
           ].filter(Boolean).join(", ")
         : null,
-      total_filings: history.total_count ?? null,
+      total_filings: total,
       events_returned: filings.length,
       filings,
     },

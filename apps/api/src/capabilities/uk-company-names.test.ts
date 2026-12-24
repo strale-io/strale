@@ -1,9 +1,10 @@
 /**
  * uk-company-data and uk-filing-events answer only about the company asked for.
- * No live calls: the register and the model below are made up. The register
+ * No live calls: the register below is made up. It
  * answers in the shapes Companies House documents
  * (https://developer-specs.company-information.service.gov.uk/). Every company
- * and person is made up, except listed companies used as plain names.
+ * and person is made up, except listed companies used as plain names. No model
+ * is involved: a request to one would show up in `requests`.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -16,20 +17,6 @@ import { isCapabilityRefusal, refusalDetails } from "../lib/capability-refusal.j
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
 type Item = Record<string, unknown>;
-
-let modelSays: string | Error;
-let modelCalls: number;
-vi.mock("../lib/anthropic-client.js", () => ({
-  createAnthropicClient: () => ({
-    messages: {
-      create: async () => {
-        modelCalls += 1;
-        if (modelSays instanceof Error) throw modelSays;
-        return { content: [{ type: "text", text: modelSays }], stop_reason: "end_turn" };
-      },
-    },
-  }),
-}));
 
 /** Company number → name. */
 let register: Record<string, string>;
@@ -79,10 +66,7 @@ beforeEach(() => {
   filings = { items: [FILING], total_count: 1 };
   instead = {};
   requests = [];
-  modelSays = "NONE";
-  modelCalls = 0;
   vi.stubEnv("COMPANIES_HOUSE_API_KEY", "test-only");
-  vi.stubEnv("ANTHROPIC_API_KEY", "test-only");
   vi.stubGlobal("fetch", async (input: string) => {
     const url = new URL(input);
     requests.push(`${url.pathname}${url.search}`);
@@ -101,14 +85,13 @@ async function refusal(slug: string, input: Item) {
   expect(isCapabilityRefusal(err), err.message).toBe(true);
   return { message: err.message, ...(refusalDetails(err) as { field?: string; fix?: string; candidates?: Item[] }) };
 }
-const readsNothing = () => expect([requests, modelCalls]).toEqual([[], 0]);
+const readsNothing = () => expect(requests).toEqual([]);
 
 const TOOLS = ["uk-company-data", "uk-filing-events"];
 
 describe.each(TOOLS)("%s: a company_name", (slug) => {
   it.each(["Sample Trading Limited", "sample trading ltd.", "Sample Trading", " SAMPLE  TRADING LTD "])("finds the company with that name: %j", async (company_name) => {
     expect(await run(slug, { company_name })).toMatchObject({ company_name: "SAMPLE TRADING LIMITED", company_number: "00000101" });
-    expect(modelCalls).toBe(0);
   });
 
   it.each([
@@ -165,6 +148,17 @@ describe.each(TOOLS)("%s: a company_name", (slug) => {
     expect(await run(slug, { company_name: "Sample 2010123 Limited" })).toMatchObject({ company_number: "00000103" });
   });
 
+  it("reads the short Welsh forms as legal forms and as words", async () => {
+    for (const [company_name, title] of [["Sample PAC", "SAMPLE LLP"], ["Sample CBC", "SAMPLE CIC"], ["Sample CCC", "SAMPLE PLC"]]) {
+      register = { "00000101": title };
+      expect(await run(slug, { company_name }), company_name).toMatchObject({ company_number: "00000101" });
+      register = { "00000102": `${company_name.toUpperCase()} LIMITED` };
+      expect(await run(slug, { company_name }), company_name).toMatchObject({ company_number: "00000102" });
+      register["00000101"] = title;
+      expect((await refusal(slug, { company_name })).candidates, company_name).toHaveLength(2);
+    }
+  });
+
   it("is used when company_number is empty or null", async () => {
     for (const company_number of ["", "  ", null]) {
       expect(await run(slug, { company_number, company_name: "Sample Trading" })).toMatchObject({ company_number: "00000101" });
@@ -193,7 +187,7 @@ describe.each(TOOLS)("%s: a company_number", (slug) => {
 
   it.each([
     "unknown", "N/A", "na", "none", "null", "nil", "undefined", "TBC", "tbd", "not available", "Not Applicable", "not provided", "test", "-",
-    "2065", "SC1234", 2065, "#", "A 12 34",
+    "pending", "Not known", "xxx", "2065", "SC1234", 2065, "#", "A 12 34",
   ])("that is a placeholder or a short number is refused when sent alone: %j", async (company_number) => {
     const { field, message } = await refusal(slug, { company_number });
     expect(field).toBe("company_number");
@@ -204,6 +198,42 @@ describe.each(TOOLS)("%s: a company_number", (slug) => {
   it("that is not on the register is refused as the caller's input", async () => {
     expect((await refusal(slug, { company_number: "09999999" })).message).toMatch(/^'company_number' must be a company on the UK register, .+ 09999999\.$/);
   });
+});
+
+/** Texts whose digits are part of a name, and the company whose number the digits are. */
+const NAMES_WITH_DIGITS: Array<[string, string]> = [
+  ["Sample 2010123 Holdings Limited", "02010123"], ["Sample (2010123) Limited", "02010123"], ["Sample 2010123 (UK) Ltd", "02010123"],
+  ["Sample 201012 Trading Ltd", "00201012"], ["Sample 20101234 Limited", "20101234"], ["Sample 2010123", "02010123"], ["Sample 2010123 Holdings", "02010123"],
+  ["2010123 Holdings Ltd", "02010123"], ["2010123 Sample", "02010123"], ["Sample No. 2010123 Limited", "02010123"], ["Sample UK 2010123", "02010123"], ["Sample 2010123 Cyf", "02010123"],
+  ["Limited 2010123", "02010123"], ["Limited Edition 2010123", "02010123"], ["Sample 02010123 Limited", "02010123"], ["Sample SC201012 Limited", "SC201012"],
+];
+
+describe.each(TOOLS)("%s: digits in company_number", (slug) => {
+  it.each(NAMES_WITH_DIGITS)("are not the number when they belong to a name: %j", async (company_number, number) => {
+    register = { [number]: "UNRELATED LIMITED" };
+    await refusal(slug, { company_number });
+    expect(requests.filter((r) => !r.startsWith("/search/"))).toEqual([]);
+    register["00000103"] = company_number.toUpperCase();
+    if (slug === "uk-company-data") expect(await run(slug, { company_number })).toMatchObject({ company_number: "00000103", match_confidence: "exact" });
+    // This tool takes numbers only here.
+    else expect((await refusal(slug, { company_number })).field).toBe("company_number");
+  });
+
+  it.each([
+    ["company no. 2010123", "02010123"], ["Company Number: 2010123", "02010123"], ["CRN 2010123", "02010123"], ["Reg. No. 201012", "00201012"], ["UK 2010123", "02010123"],
+    ["GB2010123", "02010123"], ["(2010123)", "02010123"], ["no 20101234", "20101234"], ["S.C. 201012", "SC201012"], ["IP20101R", "IP20101R"],
+    ["Sample Ltd 2010123", "02010123"], ["Sample Ltd (company 2010123), London", "02010123"], ["Sample 2010123 Ltd, company number 3010123", "03010123"],
+    ["Sample Ltd, UK 02010123", "02010123"], ["Sample Society IP-20101R", "IP20101R"], ["Sample Ltd (SC201012), Glasgow", "SC201012"], ["CRN 02010123 10115 Berlin", "02010123"], ["Sample Society 02010123", "02010123"],
+  ])("are the number in %j", async (company_number, number) => {
+    register = { [number]: "SAMPLE TRADING LIMITED" };
+    expect(await run(slug, { company_number })).toMatchObject({ company_number: number });
+    expect(requests.some((r) => r.startsWith("/search/"))).toBe(false);
+  });
+});
+
+it.each(TOOLS)("%s takes no number from a few letters with digits", async (slug) => {
+  await refusal(slug, { company_number: "A B C 2010123" });
+  readsNothing();
 });
 
 describe.each(TOOLS)("%s: an answer that is not one", (slug) => {
@@ -228,7 +258,6 @@ describe("uk-company-data: a name in company_number", () => {
     expect(await run(slug, { company_number })).toMatchObject({
       company_number: "00000101", company_name: "SAMPLE TRADING LIMITED", match_confidence: "exact", matched_registry_name: "SAMPLE TRADING LIMITED",
     });
-    expect(modelCalls).toBe(0);
   });
 
   it("can hold digits", async () => {
@@ -253,65 +282,22 @@ describe("uk-company-data: a name in company_number", () => {
     const { field, message } = await refusal(slug, { company_name: "TBC" });
     expect(field).toBe("company_name");
     expect(message).toContain("full registered name");
+    expect(message).toContain("'company_number'");
   });
 });
 
-describe("uk-company-data: free text", () => {
-  const slug = "uk-company-data";
-  const ask = (task: unknown, name: string | Error = "NONE") => { modelSays = name; return { task }; };
-
-  it("is read for a number first, without the model", async () => {
-    expect(await run(slug, ask("please check company number 00000101"))).toMatchObject({ company_number: "00000101" });
-    expect(modelCalls).toBe(0);
-  });
-
-  it.each([
-    ["please check Sample Trading", "Sample Trading"],
-    ["what are Sample Trading's details?", "Sample Trading"],
-    ["please check Sample Trading Ltd for me", "Sample Trading"],
-    ["please check Sample Trading for me", "Sample Trading Limited"],
-  ])("%j is answered under the exact rule", async (task, name) => {
-    expect(await run(slug, ask(task, name))).toMatchObject({ company_number: "00000101", match_confidence: "exact" });
-  });
-
-  it("keeps the legal form of the text", async () => {
-    await refusal(slug, ask("please check Sample Trading PLC for me", "Sample Trading"));
-    await refusal(slug, ask("please check Sample Trading PLC for me", "Sample Trading Ltd"));
-  });
-
-  it("asks when the text gives no legal form and two companies have the name", async () => {
-    register = { "00000101": "SAMPLE TRADING LIMITED", "00000102": "SAMPLE TRADING PLC" };
-    expect((await refusal(slug, ask("please check Sample Trading for me", "Sample Trading PLC"))).candidates).toHaveLength(2);
-  });
-
-  it("does not take digits before a legal form for a company number", async () => {
-    register["02010123"] = "UNRELATED LIMITED";
-    await refusal(slug, ask("please check Sample 2010123 Limited", "Sample 2010123 Limited"));
-  });
-
-  it.each([
-    ["the company behind the big yellow signs", "Other Example Limited"],
-    ["look up some company", "NONE"],
-    ["look up some company", ""],
-    ["look up some company", "unknown"],
-    ["look up some company", "TBC"],
-    ["look up some company", "I cannot extract a UK company name from this request."],
-    ["look up some company", new Error("model down")],
-  ])("does not search when the text holds no name the model gave: %j, %j", async (task, name) => {
-    const err = await errorOf(slug, ask(task, name));
-    if (!(name instanceof Error)) expect(isCapabilityRefusal(err), err.message).toBe(true);
-    expect(requests).toEqual([]);
-  });
-
-  it.each(["TBC", "n/a", "2065", "-"])("asks the model nothing about %j", async (task) => {
-    expect((await refusal(slug, ask(task, "Sample Trading"))).field).toBe("company_name");
-    readsNothing();
-  });
+it("uk-company-data reads no free text: a field it does not name is not looked at", async () => {
+  register["02010123"] = "UNRELATED LIMITED";
+  for (const task of ["please check Sample Trading Ltd", "company number 00000101", "Sample 2010123 Limited"]) {
+    expect((await refusal("uk-company-data", { task })).message).toMatch(/^'company_number' or 'company_name' is required/);
+    expect((await refusal("uk-company-data", { task, company_number: "  " })).message).toMatch(/is required/);
+  }
+  readsNothing();
 });
 
-it.each(["company_number", "task"])("uk-company-data refuses a very long text with digits in %s at once", async (field) => {
+it("uk-company-data refuses a very long text with digits in company_number at once", async () => {
   const start = performance.now();
-  await refusal("uk-company-data", { [field]: `Sample 2010123 ${"a ".repeat(50_000)}` });
+  await refusal("uk-company-data", { company_number: `Sample 2010123 ${"a ".repeat(50_000)}` });
   expect(performance.now() - start).toBeLessThan(500);
   readsNothing();
 });
@@ -340,6 +326,24 @@ describe("uk-company-data: officers", () => {
     expect(await run(slug, byNumber)).toMatchObject({ total_legal_representatives: null, legal_representatives_complete: false });
   });
 
+  it("has its own words for a cut list without a current officer", async () => {
+    officers = times(600, { ...DIRECTOR, resigned_on: "2021-01-01" });
+    resigned = 550;
+    const output = await run(slug, byNumber);
+    expect(output).toMatchObject({ legal_representatives: [], total_legal_representatives: 50, legal_representatives_complete: false, tier_2_available: false });
+    expect(output.tier_2_available_reason).toBe(
+      "None of the officer entries that were read is an active officer. The list is not complete: 500 of the register's 600 officer entries were read.",
+    );
+    // More have left than the list has: no count of who is there follows from that.
+    for (resigned of [601, 700]) expect(await run(slug, byNumber)).toMatchObject({ total_legal_representatives: null });
+  });
+
+  it("does not count a page twice", async () => {
+    const items = times(100, DIRECTOR);
+    instead.officers = () => json({ items, total_results: 700, start_index: 0 });
+    expect(await errorOf(slug, byNumber)).toBeInstanceOf(UpstreamUnavailableError);
+  });
+
   it("says that there are none only when the register says so", async () => {
     for (const none of [null, []]) {
       officers = none;
@@ -359,10 +363,34 @@ describe("uk-filing-events: filings", () => {
   it("says that there are none only when the register says so", async () => {
     filings = { items: [], total_count: 0 };
     expect(await run(slug, byNumber)).toMatchObject({ filings: [], total_filings: 0, events_returned: 0 });
-    for (const body of [{}, { items: null }, { items: [null] }, []]) {
+    const without = (field: string) => ({ items: [{ ...FILING, [field]: undefined }], total_count: 1 });
+    for (const body of [
+      {}, { items: null }, { items: [null], total_count: 1 }, [], { items: [] }, { items: [FILING] }, { items: [FILING], total_count: "1" }, { items: [], total_count: 40 },
+      { items: [FILING, FILING], total_count: 40 }, { items: [{}], total_count: 1 }, without("date"), without("type"), without("description"),
+    ]) {
       instead["filing-history"] = () => json(body);
       expect(await errorOf(slug, byNumber), JSON.stringify(body)).toBeInstanceOf(UpstreamUnavailableError);
     }
+  });
+
+  it("gives as many as were asked for, when the register has them", async () => {
+    const many = (n: number) => Array.from({ length: n }, () => FILING);
+    for (const [max_events, asked] of [[undefined, 15], [3, 3], [2.9, 2], [99, 30], [0, 15], [-5, 15], ["x", 15]] as const) {
+      requests = [];
+      filings = { items: many(asked), total_count: 40 };
+      expect(await run(slug, { ...byNumber, max_events })).toMatchObject({ events_returned: asked, total_filings: 40 });
+      expect(requests).toContain(`/company/00000101/filing-history?items_per_page=${asked}`);
+      filings = { items: many(asked - 1), total_count: asked - 1 };
+      expect(await run(slug, { ...byNumber, max_events })).toMatchObject({ events_returned: asked - 1 });
+      filings = { items: many(asked - 1), total_count: 40 };
+      expect(await errorOf(slug, { ...byNumber, max_events })).toBeInstanceOf(UpstreamUnavailableError);
+    }
+  });
+
+  it("gives no address for a filing that opens only with an API key", async () => {
+    const document_metadata = "https://document-api.company-information.service.gov.uk/document/example";
+    filings = { items: [{ ...FILING, transaction_id: "EXAMPLE1", links: { self: "/company/00000101/filing-history/EXAMPLE1", document_metadata } }], total_count: 1 };
+    expect((await run(slug, byNumber)).filings).toEqual([expect.objectContaining({ filing_url: null })]);
   });
 
   it("is refused when the register has no filing history for the company", async () => {

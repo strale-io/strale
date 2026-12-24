@@ -11,8 +11,9 @@
 import { remainingCallMs } from "./call-cost.js";
 import { inputRefusal, MAX_REFUSAL_CANDIDATES } from "./capability-refusal.js";
 import { classifyNameMatch, foldDiacritics, nameCandidateRefusal } from "./company-name-match.js";
+import { digitClusters, hasOwnLabel, normaliseSeparators, REGISTRATION_NUMBER } from "./register-number.js";
 import { readJsonWithLimit } from "./resource-limits.js";
-import { ukCompanyNumberFrom } from "./uk-company-number.js";
+import { UK_NUMBER_PREFIXES, ukCompanyNumberFrom } from "./uk-company-number.js";
 import { fetchUnavailable, httpUnavailable, UpstreamUnavailableError } from "./upstream-result.js";
 
 const API = "https://api.company-information.service.gov.uk";
@@ -106,7 +107,7 @@ export function openRegister(): Register {
     let ended: number | null = null;
     for (let page = 0; page < maxPages; page += 1) {
       const start = page === 0 ? "" : `&start_index=${items.length}`;
-      const data = await read<{ items: T[]; total_results: number; resigned_count: number }>(
+      const data = await read<{ items: T[]; total_results: number; start_index: number; resigned_count: number }>(
         `${path}?items_per_page=${PAGE_SIZE}${start}`, label,
       );
       if (!data && page === 0) return null;
@@ -114,9 +115,11 @@ export function openRegister(): Register {
       if (!data || !Array.isArray(data.items) || !data.items.every(isObject) || typeof data.total_results !== "number") {
         throw unreadable(label, "the answer has no list or no total.");
       }
+      // The register says where a page starts. Entries that were read before are not counted again.
+      if ((data.start_index ?? items.length) !== items.length) throw unreadable(label, "a page starts at another entry than the one asked for.");
       items.push(...data.items);
       total = data.total_results;
-      ended = data.resigned_count ?? null;
+      ended = typeof data.resigned_count === "number" ? data.resigned_count : null;
       if (items.length >= total) break;
       if (data.items.length === 0) throw unreadable(label, `the list ends after ${items.length} of ${total} entries.`);
     }
@@ -129,12 +132,15 @@ export function openRegister(): Register {
 /** Legal forms as they end a name on the UK register, the Welsh ones included, each with the form it stands for. */
 const LEGAL_FORMS: ReadonlyArray<[RegExp, string]> = [
   [/ (?:public limited company|plc|p l c|cwmni cyfyngedig cyhoeddus|ccc)$/, "plc"],
-  [/ (?:limited liability partnership|llp|l l p|partneriaeth atebolrwydd cyfyngedig)$/, "llp"],
+  [/ (?:limited liability partnership|llp|l l p|partneriaeth atebolrwydd cyfyngedig|pac)$/, "llp"],
   [/ (?:limited partnership|lp|l p|partneriaeth cyfyngedig)$/, "lp"],
-  [/ (?:community interest company|cic|c i c|cwmni buddiant cymunedol)$/, "cic"],
+  [/ (?:community interest company|cic|c i c|cwmni buddiant cymunedol|cbc)$/, "cic"],
   [/ (?:unlimited|anghyfyngedig)$/, "unlimited"],
   [/ (?:limited|ltd|l t d|cyfyngedig|cyf)$/, "ltd"],
 ];
+
+/** Short forms that other names end in as well: "Sample PAC" can be SAMPLE LLP and SAMPLE PAC LIMITED. */
+const FORM_OR_WORD = / (?:ccc|pac|cbc|lp)$/;
 
 /** The words of a text in small letters, without punctuation and accents, after one space. */
 const wordsOf = (text: string) =>
@@ -163,27 +169,50 @@ export function readUkCompanyName(name: string): { base: string; form: string | 
 /** The most words a legal form in LEGAL_FORMS has. */
 const FORM_WORDS = 4;
 
+/** Whether a legal form stands anywhere in a text: "Holdings Limited", "(UK) Ltd, London". */
+function holdsLegalForm(text: string): boolean {
+  const words = text.split(/\s+/).filter(Boolean);
+  return words.some((_, start) =>
+    Array.from({ length: FORM_WORDS }, (_, n) => readUkCompanyName(`x ${words.slice(start, start + n + 1).join(" ")}`))
+      .some(({ base, form }) => base === "x" && form !== null),
+  );
+}
+
+/** What is written around a company number and says no more than that it is one. */
+const NUMBER_WORDS: ReadonlySet<string> = new Set([
+  "company", "co", "no", "nr", "n", "number", "reg", "registration", "registered", "crn", "coh", "gb", "uk",
+]);
+const PREFIXES: ReadonlySet<string> = new Set(UK_NUMBER_PREFIXES.map((prefix) => prefix.toLowerCase()));
+const OWN_NAMES = ["CRN", "COH", "Companies House", REGISTRATION_NUMBER];
+const isNumberWord = (word: string) => NUMBER_WORDS.has(word) || PREFIXES.has(word);
+
 /**
- * The company name a model `picked` out of `text`, as the text has it: with the
- * legal form written after it there, and without one the model added. Null when
- * the text does not hold the name, so that no other company is looked up.
+ * The company number in a text, or null when it holds none or when the digits
+ * belong to a name: "Sample 2010123 (UK) Ltd" is not company 02010123.
+ *
+ * Digits are the number when only words such as "company no." stand with them,
+ * or when the register's own name for the number stands right before them. In a
+ * text with other words they are it only when no legal form follows, and they
+ * are written in full ("SC999999", eight digits from 0) or come right after a
+ * company name that ends in its legal form ("Example Ltd 9999999").
  */
-export function nameAsWritten(picked: string, text: string): string | null {
-  const { base, form } = readUkCompanyName(picked);
-  // "Sample's filings" holds "Sample"; "Sample's Limited" is a name with an s.
-  for (const version of [text, text.replace(/['’]s(?!\p{L})/giu, "")]) {
-    const words = `${joinInitials(wordsOf(version))} `;
-    const start = words.indexOf(` ${base} `);
-    if (start < 0) continue;
-    const after = words.slice(start + base.length + 2).trim().split(" ");
-    for (let n = Math.min(FORM_WORDS, after.length); n > 0; n -= 1) {
-      const written = `${base} ${after.slice(0, n).join(" ")}`;
-      const read = readUkCompanyName(written);
-      if (read.base === base && read.form !== null) return read.form === form ? picked : written;
-    }
-    return form === null ? picked : base;
-  }
-  return null;
+export function companyNumberIn(raw: string, input: Record<string, unknown>): string | null {
+  // First, since it also refuses a text that is too long to hold a number.
+  const number = ukCompanyNumberFrom(raw, input);
+  if (number === null) return null;
+  const text = normaliseSeparators(raw);
+  if ((text.toLowerCase().match(/\p{L}+/gu) ?? []).every(isNumberWord)) return number;
+
+  const significant = (digits: string) => digits.replace(/^0+/, "");
+  const wanted = significant(number.replace(/\D/g, ""));
+  return digitClusters(text).filter((c) => significant(c.digits).startsWith(wanted)).some((c) => {
+    if (hasOwnLabel(c.before, OWN_NAMES)) return true;
+    if (holdsLegalForm(text.slice(c.index + c.text.length))) return false;
+    if (/\D/.test(number) || /^0\d{7}$/.test(c.digits)) return true;
+    const before = text.slice(0, c.index).split(/[\s,;:()#.-]+/).filter(Boolean);
+    while (before.length > 0 && isNumberWord(before[before.length - 1].toLowerCase())) before.pop();
+    return readUkCompanyName(before.join(" ")).form !== null;
+  }) ? number : null;
 }
 
 interface SearchHit { title?: string; company_number?: string; company_status?: string }
@@ -221,11 +250,13 @@ async function companyByName(register: Register, asked: string): Promise<{ numbe
     hits.push(...equal.hits.filter((h) => !seen.has(h.company_number)));
   }
   const want = readUkCompanyName(asked);
+  const words = wordsOf(asked);
+  const wholeName = FORM_OR_WORD.test(words) ? joinInitials(words.trim()) : null;
   const quoted = `"${asked.length > 160 ? `${asked.slice(0, 160)}…` : asked}"`;
   const same = hits.filter((h) => {
     const has = readUkCompanyName(h.title!);
     // The form decides when the caller gave one: X LTD and X PLC are two companies.
-    return has.base === want.base && (want.form === null || has.form === want.form);
+    return has.base === wholeName || (has.base === want.base && (want.form === null || has.form === want.form));
   });
   if (same.length === 1) return { number: same[0].company_number!, title: same[0].title! };
 
@@ -266,10 +297,10 @@ const isSent = (value: unknown) => value !== undefined && value !== null && !(ty
  * number is refused before any read. As a name, "N/A" or "unknown" would find a
  * company that is called so, and the name sent beside it would be passed over.
  */
-export function numberSent(value: unknown, input: Record<string, unknown>): string | null {
+function numberSent(value: unknown, input: Record<string, unknown>): string | null {
   if (!isSent(value)) return null;
   const text = typeof value === "string" || typeof value === "number" ? String(value).trim() : null;
-  const number = text === null ? null : ukCompanyNumberFrom(text, input);
+  const number = text === null ? null : companyNumberIn(text, input);
   if (number) return number;
   const shown = text === null ? "a value that is neither text nor a number" : `"${text.length > 80 ? `${text.slice(0, 80)}…` : text}"`;
   throw inputRefusal(
@@ -291,7 +322,7 @@ export async function findUkCompany(register: Register, asked: UkCompanyAsked, i
   if (!number) {
     const text = asked.name || asked.text || "";
     const isName = Boolean(asked.name) && /\p{L}{3}/u.test(text);
-    number = isName ? null : ukCompanyNumberFrom(text, input);
+    number = isName ? null : companyNumberIn(text, input);
     if (!number) ({ number, title: foundAs } = await companyByName(register, text));
   }
   const profile = await register.read<UkRecord>(

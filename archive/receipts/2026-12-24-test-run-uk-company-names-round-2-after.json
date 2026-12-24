@@ -1,0 +1,2777 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "353f116cafdfb8aa32b9b19ae27ed1e5efd4c976"
+  },
+  "at": "2026-12-24T19:02:31.881Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r2after.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 12,
+    "numPassedTestSuites": 12,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 227,
+    "numPassedTests": 227,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798138950422,
+    "success": true
+  },
+  "topic": "uk-company-names-round-2-after",
+  "raw": {
+    "numTotalTestSuites": 12,
+    "numPassedTestSuites": 12,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 227,
+    "numPassedTests": 227,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798138950422,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name finds the company with that name: \"Sample Trading Limited\"",
+            "status": "passed",
+            "title": "finds the company with that name: \"Sample Trading Limited\"",
+            "duration": 34.23223500000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name finds the company with that name: \"sample trading ltd.\"",
+            "status": "passed",
+            "title": "finds the company with that name: \"sample trading ltd.\"",
+            "duration": 2.2907020000000102,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name finds the company with that name: \"Sample Trading\"",
+            "status": "passed",
+            "title": "finds the company with that name: \"Sample Trading\"",
+            "duration": 1.7986509999999498,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name finds the company with that name: \" SAMPLE  TRADING LTD \"",
+            "status": "passed",
+            "title": "finds the company with that name: \" SAMPLE  TRADING LTD \"",
+            "duration": 1.2314069999999901,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"Sample + Partner\" is refused when the register has \"SAMPLE PARTNER LIMITED\" only",
+            "status": "passed",
+            "title": "\"Sample + Partner\" is refused when the register has \"SAMPLE PARTNER LIMITED\" only",
+            "duration": 2.654566999999929,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"$ample\" is refused when the register has \"AMPLE LIMITED\" only",
+            "status": "passed",
+            "title": "\"$ample\" is refused when the register has \"AMPLE LIMITED\" only",
+            "duration": 0.6895670000000109,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"Sample #1\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "status": "passed",
+            "title": "\"Sample #1\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "duration": 0.5468849999999748,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"Sample 2\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "status": "passed",
+            "title": "\"Sample 2\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "duration": 0.4827349999999342,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"Sample 2 Ltd\" is refused when the register has \"SAMPLE 3 LIMITED\" only",
+            "status": "passed",
+            "title": "\"Sample 2 Ltd\" is refused when the register has \"SAMPLE 3 LIMITED\" only",
+            "duration": 0.8422669999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"Sample Holdings Ltd\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "status": "passed",
+            "title": "\"Sample Holdings Ltd\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "duration": 0.5753689999999096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"Sample Ltd\" is refused when the register has \"SAMPLE GROUP LIMITED\" only",
+            "status": "passed",
+            "title": "\"Sample Ltd\" is refused when the register has \"SAMPLE GROUP LIMITED\" only",
+            "duration": 0.5192899999999554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"Sample Trading PLC\" is refused when the register has \"SAMPLE TRADING LIMITED\" only",
+            "status": "passed",
+            "title": "\"Sample Trading PLC\" is refused when the register has \"SAMPLE TRADING LIMITED\" only",
+            "duration": 0.34570999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"Sample Trading Ltd\" is refused when the register has \"SAMPLE TRADING LLP\" only",
+            "status": "passed",
+            "title": "\"Sample Trading Ltd\" is refused when the register has \"SAMPLE TRADING LLP\" only",
+            "duration": 0.4061309999999594,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"Sample Trading Ltd\" is refused when the register has \"TRADING SAMPLE LIMITED\" only",
+            "status": "passed",
+            "title": "\"Sample Trading Ltd\" is refused when the register has \"TRADING SAMPLE LIMITED\" only",
+            "duration": 0.5362890000000107,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name \"Sample Trading Services Ltd\" is refused when the register has \"SAMPLE TRADING LOGISTICS LIMITED\" only",
+            "status": "passed",
+            "title": "\"Sample Trading Services Ltd\" is refused when the register has \"SAMPLE TRADING LOGISTICS LIMITED\" only",
+            "duration": 4.4526109999999335,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name gives a close name as a candidate with its number",
+            "status": "passed",
+            "title": "gives a close name as a candidate with its number",
+            "duration": 0.8609880000000203,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name reads '&', '+' between words and 'and' as the same word",
+            "status": "passed",
+            "title": "reads '&', '+' between words and 'and' as the same word",
+            "duration": 1.4992889999999761,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name lets the legal form decide, and asks when there is none",
+            "status": "passed",
+            "title": "lets the legal form decide, and asks when there is none",
+            "duration": 1.410252000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name asks when a second company with the name is beyond the first page of hits",
+            "status": "passed",
+            "title": "asks when a second company with the name is beyond the first page of hits",
+            "duration": 2.4825289999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name does not take digits in the name for a company number",
+            "status": "passed",
+            "title": "does not take digits in the name for a company number",
+            "duration": 1.358477999999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name reads the short Welsh forms as legal forms and as words",
+            "status": "passed",
+            "title": "reads the short Welsh forms as legal forms and as words",
+            "duration": 6.483294000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_name"
+            ],
+            "fullName": "uk-company-data: a company_name is used when company_number is empty or null",
+            "status": "passed",
+            "title": "is used when company_number is empty or null",
+            "duration": 1.6719349999999622,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name finds the company with that name: \"Sample Trading Limited\"",
+            "status": "passed",
+            "title": "finds the company with that name: \"Sample Trading Limited\"",
+            "duration": 0.8455629999999701,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name finds the company with that name: \"sample trading ltd.\"",
+            "status": "passed",
+            "title": "finds the company with that name: \"sample trading ltd.\"",
+            "duration": 0.46213399999999183,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name finds the company with that name: \"Sample Trading\"",
+            "status": "passed",
+            "title": "finds the company with that name: \"Sample Trading\"",
+            "duration": 0.3760570000000598,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name finds the company with that name: \" SAMPLE  TRADING LTD \"",
+            "status": "passed",
+            "title": "finds the company with that name: \" SAMPLE  TRADING LTD \"",
+            "duration": 0.48028999999996813,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"Sample + Partner\" is refused when the register has \"SAMPLE PARTNER LIMITED\" only",
+            "status": "passed",
+            "title": "\"Sample + Partner\" is refused when the register has \"SAMPLE PARTNER LIMITED\" only",
+            "duration": 0.3294110000000501,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"$ample\" is refused when the register has \"AMPLE LIMITED\" only",
+            "status": "passed",
+            "title": "\"$ample\" is refused when the register has \"AMPLE LIMITED\" only",
+            "duration": 0.32810600000004797,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"Sample #1\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "status": "passed",
+            "title": "\"Sample #1\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "duration": 0.2971779999999171,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"Sample 2\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "status": "passed",
+            "title": "\"Sample 2\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "duration": 0.3409840000000486,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"Sample 2 Ltd\" is refused when the register has \"SAMPLE 3 LIMITED\" only",
+            "status": "passed",
+            "title": "\"Sample 2 Ltd\" is refused when the register has \"SAMPLE 3 LIMITED\" only",
+            "duration": 0.4073150000000396,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"Sample Holdings Ltd\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "status": "passed",
+            "title": "\"Sample Holdings Ltd\" is refused when the register has \"SAMPLE LIMITED\" only",
+            "duration": 0.32054599999992206,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"Sample Ltd\" is refused when the register has \"SAMPLE GROUP LIMITED\" only",
+            "status": "passed",
+            "title": "\"Sample Ltd\" is refused when the register has \"SAMPLE GROUP LIMITED\" only",
+            "duration": 0.2944049999999834,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"Sample Trading PLC\" is refused when the register has \"SAMPLE TRADING LIMITED\" only",
+            "status": "passed",
+            "title": "\"Sample Trading PLC\" is refused when the register has \"SAMPLE TRADING LIMITED\" only",
+            "duration": 0.33187999999995554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"Sample Trading Ltd\" is refused when the register has \"SAMPLE TRADING LLP\" only",
+            "status": "passed",
+            "title": "\"Sample Trading Ltd\" is refused when the register has \"SAMPLE TRADING LLP\" only",
+            "duration": 0.27986699999996745,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"Sample Trading Ltd\" is refused when the register has \"TRADING SAMPLE LIMITED\" only",
+            "status": "passed",
+            "title": "\"Sample Trading Ltd\" is refused when the register has \"TRADING SAMPLE LIMITED\" only",
+            "duration": 0.3643299999999954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name \"Sample Trading Services Ltd\" is refused when the register has \"SAMPLE TRADING LOGISTICS LIMITED\" only",
+            "status": "passed",
+            "title": "\"Sample Trading Services Ltd\" is refused when the register has \"SAMPLE TRADING LOGISTICS LIMITED\" only",
+            "duration": 0.4825710000000072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name gives a close name as a candidate with its number",
+            "status": "passed",
+            "title": "gives a close name as a candidate with its number",
+            "duration": 0.45658800000001065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name reads '&', '+' between words and 'and' as the same word",
+            "status": "passed",
+            "title": "reads '&', '+' between words and 'and' as the same word",
+            "duration": 1.122724000000062,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name lets the legal form decide, and asks when there is none",
+            "status": "passed",
+            "title": "lets the legal form decide, and asks when there is none",
+            "duration": 0.8160739999999578,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name asks when a second company with the name is beyond the first page of hits",
+            "status": "passed",
+            "title": "asks when a second company with the name is beyond the first page of hits",
+            "duration": 5.33578399999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name does not take digits in the name for a company number",
+            "status": "passed",
+            "title": "does not take digits in the name for a company number",
+            "duration": 1.0361520000000155,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name reads the short Welsh forms as legal forms and as words",
+            "status": "passed",
+            "title": "reads the short Welsh forms as legal forms and as words",
+            "duration": 3.24249999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_name"
+            ],
+            "fullName": "uk-filing-events: a company_name is used when company_number is empty or null",
+            "status": "passed",
+            "title": "is used when company_number is empty or null",
+            "duration": 0.8966239999999743,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number is looked up without a search: \"00000101\"",
+            "status": "passed",
+            "title": "is looked up without a search: \"00000101\"",
+            "duration": 3.3998770000000604,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number is looked up without a search: \"SC000101\"",
+            "status": "passed",
+            "title": "is looked up without a search: \"SC000101\"",
+            "duration": 0.5996430000000146,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number is looked up without a search: \"101000\"",
+            "status": "passed",
+            "title": "is looked up without a search: \"101000\"",
+            "duration": 0.49289599999997336,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number is looked up without a search: 1010000",
+            "status": "passed",
+            "title": "is looked up without a search: 1010000",
+            "duration": 0.4505189999999857,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"unknown\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"unknown\"",
+            "duration": 1.528491000000031,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"N/A\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"N/A\"",
+            "duration": 0.9453120000000581,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"n.a.\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"n.a.\"",
+            "duration": 0.19475599999998394,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"none\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"none\"",
+            "duration": 0.21414099999992686,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"null\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"null\"",
+            "duration": 0.19342999999992116,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"TBC\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"TBC\"",
+            "duration": 0.1587450000000672,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"not provided\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"not provided\"",
+            "duration": 0.2909830000000966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"<null>\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"<null>\"",
+            "duration": 0.12706200000002354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"-\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"-\"",
+            "duration": 0.15533900000002632,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"test\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"test\"",
+            "duration": 0.11657100000002174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"2065\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"2065\"",
+            "duration": 0.21550899999999729,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"SC1234\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"SC1234\"",
+            "duration": 6.582398000000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: 2065",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: 2065",
+            "duration": 0.30757600000004004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"#\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"#\"",
+            "duration": 0.2118159999999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"Tesco\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"Tesco\"",
+            "duration": 0.12874999999996817,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: true",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: true",
+            "duration": 0.09747600000002876,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number without a number in it is refused before any read when a name is sent too: \"00000101\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"00000101\"",
+            "duration": 0.08726100000001225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"unknown\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"unknown\"",
+            "duration": 0.3382759999999507,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"N/A\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"N/A\"",
+            "duration": 0.15243199999997614,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"na\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"na\"",
+            "duration": 0.14687800000001516,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"none\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"none\"",
+            "duration": 0.11650900000006459,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"null\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"null\"",
+            "duration": 0.10551299999997354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"nil\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"nil\"",
+            "duration": 0.09777699999995093,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"undefined\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"undefined\"",
+            "duration": 0.13987399999996342,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"TBC\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"TBC\"",
+            "duration": 0.11210399999993115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"tbd\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"tbd\"",
+            "duration": 0.10090000000002419,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"not available\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"not available\"",
+            "duration": 0.10327399999994213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"Not Applicable\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"Not Applicable\"",
+            "duration": 0.11536999999998443,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"not provided\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"not provided\"",
+            "duration": 0.1217300000000705,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"test\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"test\"",
+            "duration": 0.0967239999999947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"-\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"-\"",
+            "duration": 0.09794600000009268,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"pending\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"pending\"",
+            "duration": 0.0948439999999664,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"Not known\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"Not known\"",
+            "duration": 0.13605600000005325,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"xxx\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"xxx\"",
+            "duration": 0.11022600000001148,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"2065\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"2065\"",
+            "duration": 0.7514159999999492,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"SC1234\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"SC1234\"",
+            "duration": 2.3649169999999913,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: 2065",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: 2065",
+            "duration": 0.18151699999998527,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"#\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"#\"",
+            "duration": 0.1641780000001063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is a placeholder or a short number is refused when sent alone: \"A 12 34\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"A 12 34\"",
+            "duration": 0.35729300000002695,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a company_number"
+            ],
+            "fullName": "uk-company-data: a company_number that is not on the register is refused as the caller's input",
+            "status": "passed",
+            "title": "that is not on the register is refused as the caller's input",
+            "duration": 0.3667689999999766,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number is looked up without a search: \"00000101\"",
+            "status": "passed",
+            "title": "is looked up without a search: \"00000101\"",
+            "duration": 0.4251840000000584,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number is looked up without a search: \"SC000101\"",
+            "status": "passed",
+            "title": "is looked up without a search: \"SC000101\"",
+            "duration": 0.4013759999999138,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number is looked up without a search: \"101000\"",
+            "status": "passed",
+            "title": "is looked up without a search: \"101000\"",
+            "duration": 0.5566330000000335,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number is looked up without a search: 1010000",
+            "status": "passed",
+            "title": "is looked up without a search: 1010000",
+            "duration": 0.5870159999999487,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"unknown\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"unknown\"",
+            "duration": 0.1917590000000473,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"N/A\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"N/A\"",
+            "duration": 0.12076600000000326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"n.a.\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"n.a.\"",
+            "duration": 0.09937400000001162,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"none\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"none\"",
+            "duration": 0.09050300000001243,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"null\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"null\"",
+            "duration": 0.12349300000005314,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"TBC\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"TBC\"",
+            "duration": 0.09812899999997171,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"not provided\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"not provided\"",
+            "duration": 0.10758699999996679,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"<null>\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"<null>\"",
+            "duration": 0.11940400000003137,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"-\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"-\"",
+            "duration": 0.09397999999998774,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"test\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"test\"",
+            "duration": 0.10023700000010649,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"2065\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"2065\"",
+            "duration": 0.11481199999991532,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"SC1234\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"SC1234\"",
+            "duration": 0.16716699999994944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: 2065",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: 2065",
+            "duration": 0.17201399999999012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"#\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"#\"",
+            "duration": 0.10408300000005966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"Tesco\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"Tesco\"",
+            "duration": 0.09243500000002314,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: true",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: true",
+            "duration": 0.08293200000002798,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number without a number in it is refused before any read when a name is sent too: \"00000101\"",
+            "status": "passed",
+            "title": "without a number in it is refused before any read when a name is sent too: \"00000101\"",
+            "duration": 0.08265800000003765,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"unknown\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"unknown\"",
+            "duration": 0.10239999999998872,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"N/A\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"N/A\"",
+            "duration": 0.11146399999995538,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"na\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"na\"",
+            "duration": 0.09507499999995161,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"none\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"none\"",
+            "duration": 0.0907640000000356,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"null\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"null\"",
+            "duration": 0.13238799999999173,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"nil\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"nil\"",
+            "duration": 0.11126100000001315,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"undefined\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"undefined\"",
+            "duration": 0.1007399999999734,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"TBC\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"TBC\"",
+            "duration": 0.09342800000001716,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"tbd\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"tbd\"",
+            "duration": 0.1417180000000826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"not available\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"not available\"",
+            "duration": 0.12113399999998364,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"Not Applicable\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"Not Applicable\"",
+            "duration": 0.10399300000005951,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"not provided\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"not provided\"",
+            "duration": 0.09948599999995622,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"test\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"test\"",
+            "duration": 0.10174599999993461,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"-\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"-\"",
+            "duration": 0.1368929999999864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"pending\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"pending\"",
+            "duration": 0.10682299999996303,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"Not known\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"Not known\"",
+            "duration": 0.13960000000008677,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"xxx\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"xxx\"",
+            "duration": 0.10691799999995055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"2065\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"2065\"",
+            "duration": 0.10748499999999694,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"SC1234\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"SC1234\"",
+            "duration": 0.1831250000000182,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: 2065",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: 2065",
+            "duration": 0.11271199999998771,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"#\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"#\"",
+            "duration": 0.09893299999998817,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is a placeholder or a short number is refused when sent alone: \"A 12 34\"",
+            "status": "passed",
+            "title": "that is a placeholder or a short number is refused when sent alone: \"A 12 34\"",
+            "duration": 0.1995679999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: a company_number"
+            ],
+            "fullName": "uk-filing-events: a company_number that is not on the register is refused as the caller's input",
+            "status": "passed",
+            "title": "that is not on the register is refused as the caller's input",
+            "duration": 0.2598000000000411,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are not the number when they belong to a name: \"Sample 2010123 Holdings Limited\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample 2010123 Holdings Limited\"",
+            "duration": 3.1104309999999487,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are not the number when they belong to a name: \"Sample (2010123) Limited\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample (2010123) Limited\"",
+            "duration": 0.9527209999999968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are not the number when they belong to a name: \"Sample 2010123 (UK) Ltd\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample 2010123 (UK) Ltd\"",
+            "duration": 1.1060579999999618,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are not the number when they belong to a name: \"Sample 201012 Trading Ltd\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample 201012 Trading Ltd\"",
+            "duration": 1.0518369999999777,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are not the number when they belong to a name: \"Sample 20101234 Limited\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample 20101234 Limited\"",
+            "duration": 0.90328999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are not the number when they belong to a name: \"Sample 2010123\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample 2010123\"",
+            "duration": 3.0677169999999023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are not the number when they belong to a name: \"Sample 2010123 Holdings\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample 2010123 Holdings\"",
+            "duration": 1.085333999999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are not the number when they belong to a name: \"2010123 Holdings Ltd\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"2010123 Holdings Ltd\"",
+            "duration": 0.9349509999999555,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are not the number when they belong to a name: \"2010123 Sample\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"2010123 Sample\"",
+            "duration": 0.9665779999999131,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are not the number when they belong to a name: \"Sample No. 2010123 Limited\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample No. 2010123 Limited\"",
+            "duration": 1.00214799999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are not the number when they belong to a name: \"Sample UK 2010123\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample UK 2010123\"",
+            "duration": 0.888370000000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are not the number when they belong to a name: \"Sample 2010123 Cyf\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample 2010123 Cyf\"",
+            "duration": 0.846080000000029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are not the number when they belong to a name: \"Limited 2010123\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Limited 2010123\"",
+            "duration": 0.7867899999999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are not the number when they belong to a name: \"Limited Edition 2010123\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Limited Edition 2010123\"",
+            "duration": 1.1232989999999745,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are not the number when they belong to a name: \"Sample 02010123 Limited\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample 02010123 Limited\"",
+            "duration": 0.8670979999999417,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are not the number when they belong to a name: \"Sample SC201012 Limited\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample SC201012 Limited\"",
+            "duration": 0.9387929999999187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are the number in \"company no. 2010123\"",
+            "status": "passed",
+            "title": "are the number in \"company no. 2010123\"",
+            "duration": 0.5326200000000654,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are the number in \"Company Number: 2010123\"",
+            "status": "passed",
+            "title": "are the number in \"Company Number: 2010123\"",
+            "duration": 0.4386899999999514,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are the number in \"CRN 2010123\"",
+            "status": "passed",
+            "title": "are the number in \"CRN 2010123\"",
+            "duration": 0.40371200000004137,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are the number in \"Reg. No. 201012\"",
+            "status": "passed",
+            "title": "are the number in \"Reg. No. 201012\"",
+            "duration": 0.5745090000000346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are the number in \"UK 2010123\"",
+            "status": "passed",
+            "title": "are the number in \"UK 2010123\"",
+            "duration": 0.4885740000000851,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are the number in \"GB2010123\"",
+            "status": "passed",
+            "title": "are the number in \"GB2010123\"",
+            "duration": 0.5064449999999852,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are the number in \"(2010123)\"",
+            "status": "passed",
+            "title": "are the number in \"(2010123)\"",
+            "duration": 0.3650470000000041,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are the number in \"no 20101234\"",
+            "status": "passed",
+            "title": "are the number in \"no 20101234\"",
+            "duration": 0.502181999999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are the number in \"S.C. 201012\"",
+            "status": "passed",
+            "title": "are the number in \"S.C. 201012\"",
+            "duration": 0.42121499999996104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are the number in \"IP20101R\"",
+            "status": "passed",
+            "title": "are the number in \"IP20101R\"",
+            "duration": 0.497545999999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are the number in \"Sample Ltd 2010123\"",
+            "status": "passed",
+            "title": "are the number in \"Sample Ltd 2010123\"",
+            "duration": 2.2883750000000873,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are the number in \"Sample Ltd (company 2010123), London\"",
+            "status": "passed",
+            "title": "are the number in \"Sample Ltd (company 2010123), London\"",
+            "duration": 0.6898410000000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are the number in \"Sample 2010123 Ltd, company number 3010123\"",
+            "status": "passed",
+            "title": "are the number in \"Sample 2010123 Ltd, company number 3010123\"",
+            "duration": 0.5620409999999083,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are the number in \"Sample Ltd, UK 02010123\"",
+            "status": "passed",
+            "title": "are the number in \"Sample Ltd, UK 02010123\"",
+            "duration": 0.44020799999998417,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are the number in \"Sample Society IP-20101R\"",
+            "status": "passed",
+            "title": "are the number in \"Sample Society IP-20101R\"",
+            "duration": 0.4590849999999591,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are the number in \"Sample Ltd (SC201012), Glasgow\"",
+            "status": "passed",
+            "title": "are the number in \"Sample Ltd (SC201012), Glasgow\"",
+            "duration": 0.447819000000095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are the number in \"CRN 02010123 10115 Berlin\"",
+            "status": "passed",
+            "title": "are the number in \"CRN 02010123 10115 Berlin\"",
+            "duration": 0.7820049999999128,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: digits in company_number"
+            ],
+            "fullName": "uk-company-data: digits in company_number are the number in \"Sample Society 02010123\"",
+            "status": "passed",
+            "title": "are the number in \"Sample Society 02010123\"",
+            "duration": 1.5030109999999013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are not the number when they belong to a name: \"Sample 2010123 Holdings Limited\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample 2010123 Holdings Limited\"",
+            "duration": 0.3895159999999578,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are not the number when they belong to a name: \"Sample (2010123) Limited\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample (2010123) Limited\"",
+            "duration": 0.23990900000001147,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are not the number when they belong to a name: \"Sample 2010123 (UK) Ltd\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample 2010123 (UK) Ltd\"",
+            "duration": 0.3101759999999558,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are not the number when they belong to a name: \"Sample 201012 Trading Ltd\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample 201012 Trading Ltd\"",
+            "duration": 0.2586619999999584,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are not the number when they belong to a name: \"Sample 20101234 Limited\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample 20101234 Limited\"",
+            "duration": 0.20550900000000638,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are not the number when they belong to a name: \"Sample 2010123\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample 2010123\"",
+            "duration": 0.1878439999999273,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are not the number when they belong to a name: \"Sample 2010123 Holdings\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample 2010123 Holdings\"",
+            "duration": 0.28288499999996475,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are not the number when they belong to a name: \"2010123 Holdings Ltd\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"2010123 Holdings Ltd\"",
+            "duration": 0.45545800000002146,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are not the number when they belong to a name: \"2010123 Sample\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"2010123 Sample\"",
+            "duration": 0.3964660000000322,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are not the number when they belong to a name: \"Sample No. 2010123 Limited\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample No. 2010123 Limited\"",
+            "duration": 0.36159300000008443,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are not the number when they belong to a name: \"Sample UK 2010123\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample UK 2010123\"",
+            "duration": 0.31203400000003967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are not the number when they belong to a name: \"Sample 2010123 Cyf\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample 2010123 Cyf\"",
+            "duration": 0.42109900000002654,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are not the number when they belong to a name: \"Limited 2010123\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Limited 2010123\"",
+            "duration": 0.36720100000002276,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are not the number when they belong to a name: \"Limited Edition 2010123\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Limited Edition 2010123\"",
+            "duration": 0.7469470000000911,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are not the number when they belong to a name: \"Sample 02010123 Limited\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample 02010123 Limited\"",
+            "duration": 0.331862000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are not the number when they belong to a name: \"Sample SC201012 Limited\"",
+            "status": "passed",
+            "title": "are not the number when they belong to a name: \"Sample SC201012 Limited\"",
+            "duration": 0.23667199999999866,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are the number in \"company no. 2010123\"",
+            "status": "passed",
+            "title": "are the number in \"company no. 2010123\"",
+            "duration": 0.45820499999990716,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are the number in \"Company Number: 2010123\"",
+            "status": "passed",
+            "title": "are the number in \"Company Number: 2010123\"",
+            "duration": 0.42052799999999024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are the number in \"CRN 2010123\"",
+            "status": "passed",
+            "title": "are the number in \"CRN 2010123\"",
+            "duration": 0.3897909999999456,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are the number in \"Reg. No. 201012\"",
+            "status": "passed",
+            "title": "are the number in \"Reg. No. 201012\"",
+            "duration": 0.3335230000000138,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are the number in \"UK 2010123\"",
+            "status": "passed",
+            "title": "are the number in \"UK 2010123\"",
+            "duration": 0.491779000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are the number in \"GB2010123\"",
+            "status": "passed",
+            "title": "are the number in \"GB2010123\"",
+            "duration": 0.3777270000000499,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are the number in \"(2010123)\"",
+            "status": "passed",
+            "title": "are the number in \"(2010123)\"",
+            "duration": 0.31084499999997206,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are the number in \"no 20101234\"",
+            "status": "passed",
+            "title": "are the number in \"no 20101234\"",
+            "duration": 0.35195999999996275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are the number in \"S.C. 201012\"",
+            "status": "passed",
+            "title": "are the number in \"S.C. 201012\"",
+            "duration": 0.2834010000000262,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are the number in \"IP20101R\"",
+            "status": "passed",
+            "title": "are the number in \"IP20101R\"",
+            "duration": 0.7562460000000328,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are the number in \"Sample Ltd 2010123\"",
+            "status": "passed",
+            "title": "are the number in \"Sample Ltd 2010123\"",
+            "duration": 0.5746139999999968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are the number in \"Sample Ltd (company 2010123), London\"",
+            "status": "passed",
+            "title": "are the number in \"Sample Ltd (company 2010123), London\"",
+            "duration": 0.48839600000007977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are the number in \"Sample 2010123 Ltd, company number 3010123\"",
+            "status": "passed",
+            "title": "are the number in \"Sample 2010123 Ltd, company number 3010123\"",
+            "duration": 0.4138699999999744,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are the number in \"Sample Ltd, UK 02010123\"",
+            "status": "passed",
+            "title": "are the number in \"Sample Ltd, UK 02010123\"",
+            "duration": 0.49014899999997397,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are the number in \"Sample Society IP-20101R\"",
+            "status": "passed",
+            "title": "are the number in \"Sample Society IP-20101R\"",
+            "duration": 0.4386969999999337,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are the number in \"Sample Ltd (SC201012), Glasgow\"",
+            "status": "passed",
+            "title": "are the number in \"Sample Ltd (SC201012), Glasgow\"",
+            "duration": 0.3879459999999426,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are the number in \"CRN 02010123 10115 Berlin\"",
+            "status": "passed",
+            "title": "are the number in \"CRN 02010123 10115 Berlin\"",
+            "duration": 0.4508050000000594,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: digits in company_number"
+            ],
+            "fullName": "uk-filing-events: digits in company_number are the number in \"Sample Society 02010123\"",
+            "status": "passed",
+            "title": "are the number in \"Sample Society 02010123\"",
+            "duration": 0.3501609999999573,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-company-data takes no number from a few letters with digits",
+            "status": "passed",
+            "title": "uk-company-data takes no number from a few letters with digits",
+            "duration": 0.42254000000002634,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-filing-events takes no number from a few letters with digits",
+            "status": "passed",
+            "title": "uk-filing-events takes no number from a few letters with digits",
+            "duration": 0.38011100000005626,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: an answer that is not one"
+            ],
+            "fullName": "uk-company-data: an answer that is not one is the register's failure: search",
+            "status": "passed",
+            "title": "is the register's failure: search",
+            "duration": 1.3919869999999719,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: an answer that is not one"
+            ],
+            "fullName": "uk-company-data: an answer that is not one is the register's failure: profile",
+            "status": "passed",
+            "title": "is the register's failure: profile",
+            "duration": 1.0512710000000425,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: an answer that is not one"
+            ],
+            "fullName": "uk-company-data: an answer that is not one includes the record of another company",
+            "status": "passed",
+            "title": "includes the record of another company",
+            "duration": 0.43782500000008895,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: an answer that is not one"
+            ],
+            "fullName": "uk-filing-events: an answer that is not one is the register's failure: search",
+            "status": "passed",
+            "title": "is the register's failure: search",
+            "duration": 0.6490390000000161,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: an answer that is not one"
+            ],
+            "fullName": "uk-filing-events: an answer that is not one is the register's failure: profile",
+            "status": "passed",
+            "title": "is the register's failure: profile",
+            "duration": 0.8524750000000267,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: an answer that is not one"
+            ],
+            "fullName": "uk-filing-events: an answer that is not one includes the record of another company",
+            "status": "passed",
+            "title": "includes the record of another company",
+            "duration": 0.21265500000004067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a name in company_number"
+            ],
+            "fullName": "uk-company-data: a name in company_number is looked up by the same rule when it is sent alone: \"Sample Trading Ltd\"",
+            "status": "passed",
+            "title": "is looked up by the same rule when it is sent alone: \"Sample Trading Ltd\"",
+            "duration": 0.9450989999999138,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a name in company_number"
+            ],
+            "fullName": "uk-company-data: a name in company_number is looked up by the same rule when it is sent alone: \"Sample Trading\"",
+            "status": "passed",
+            "title": "is looked up by the same rule when it is sent alone: \"Sample Trading\"",
+            "duration": 0.49981499999989865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a name in company_number"
+            ],
+            "fullName": "uk-company-data: a name in company_number can hold digits",
+            "status": "passed",
+            "title": "can hold digits",
+            "duration": 1.4359080000000404,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a name in company_number"
+            ],
+            "fullName": "uk-company-data: a name in company_number is refused with candidates when no company has it",
+            "status": "passed",
+            "title": "is refused with candidates when no company has it",
+            "duration": 0.8035469999999805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a name in company_number"
+            ],
+            "fullName": "uk-company-data: a name in company_number is not read in uk-filing-events, which takes numbers only there",
+            "status": "passed",
+            "title": "is not read in uk-filing-events, which takes numbers only there",
+            "duration": 0.23254800000006526,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: a name in company_number"
+            ],
+            "fullName": "uk-company-data: a name in company_number does not stand in the way of a company called like a placeholder",
+            "status": "passed",
+            "title": "does not stand in the way of a company called like a placeholder",
+            "duration": 0.58868300000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-company-data reads no free text: a field it does not name is not looked at",
+            "status": "passed",
+            "title": "uk-company-data reads no free text: a field it does not name is not looked at",
+            "duration": 0.5123270000000275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-company-data refuses a very long text with digits in company_number at once",
+            "status": "passed",
+            "title": "uk-company-data refuses a very long text with digits in company_number at once",
+            "duration": 0.6982070000000249,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: officers"
+            ],
+            "fullName": "uk-company-data: officers lists the current ones, also beyond the first hundred entries",
+            "status": "passed",
+            "title": "lists the current ones, also beyond the first hundred entries",
+            "duration": 0.78927699999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: officers"
+            ],
+            "fullName": "uk-company-data: officers says so when a very long list was cut, and counts by the register",
+            "status": "passed",
+            "title": "says so when a very long list was cut, and counts by the register",
+            "duration": 5.628225999999927,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: officers"
+            ],
+            "fullName": "uk-company-data: officers has its own words for a cut list without a current officer",
+            "status": "passed",
+            "title": "has its own words for a cut list without a current officer",
+            "duration": 3.186469000000102,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: officers"
+            ],
+            "fullName": "uk-company-data: officers does not count a page twice",
+            "status": "passed",
+            "title": "does not count a page twice",
+            "duration": 0.6936550000000352,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data: officers"
+            ],
+            "fullName": "uk-company-data: officers says that there are none only when the register says so",
+            "status": "passed",
+            "title": "says that there are none only when the register says so",
+            "duration": 1.6088590000000522,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: filings"
+            ],
+            "fullName": "uk-filing-events: filings says that there are none only when the register says so",
+            "status": "passed",
+            "title": "says that there are none only when the register says so",
+            "duration": 2.5544499999999744,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: filings"
+            ],
+            "fullName": "uk-filing-events: filings gives as many as were asked for, when the register has them",
+            "status": "passed",
+            "title": "gives as many as were asked for, when the register has them",
+            "duration": 7.052073999999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: filings"
+            ],
+            "fullName": "uk-filing-events: filings gives no address for a filing that opens only with an API key",
+            "status": "passed",
+            "title": "gives no address for a filing that opens only with an API key",
+            "duration": 0.4753299999999854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events: filings"
+            ],
+            "fullName": "uk-filing-events: filings is refused when the register has no filing history for the company",
+            "status": "passed",
+            "title": "is refused when the register has no filing history for the company",
+            "duration": 0.30218700000000354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-company-data: every field of an answer by name that is new here is declared, with a reliability level",
+            "status": "passed",
+            "title": "uk-company-data: every field of an answer by name that is new here is declared, with a reliability level",
+            "duration": 10.83912399999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uk-filing-events: every field of an answer by name that is new here is declared, with a reliability level",
+            "status": "passed",
+            "title": "uk-filing-events: every field of an answer by name that is new here is declared, with a reliability level",
+            "duration": 1.9683429999998907,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798138951113,
+        "endTime": 1798138951322.9683,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/uk-company-names.test.ts"
+      }
+    ]
+  }
+}

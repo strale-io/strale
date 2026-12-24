@@ -1,12 +1,10 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { isPlaceholder, looksLikeNumber } from "../lib/name-in-number-field.js";
 import {
-  anySent, findUkCompany, firstText, nameAsWritten, numberSent, openRegister, readUkCompanyName, unreadable,
+  anySent, companyNumberIn, findUkCompany, firstText, openRegister, readUkCompanyName, unreadable,
   type UkCompany, type UkCompanyAsked,
 } from "../lib/uk-company-lookup.js";
-import { ukCompanyNumberFrom } from "../lib/uk-company-number.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { extractCompanyName } from "./lib/browserless-extract.js";
 
 // UK VAT validation is handled by vat-validate.ts (which routes GB → HMRC v2),
 // not by this Identity capability. Companies House (the source for this
@@ -16,33 +14,13 @@ import { extractCompanyName } from "./lib/browserless-extract.js";
 /** Pages of 100 officers. Longer lists are cut, and the answer says so. */
 const MAX_OFFICER_PAGES = 5;
 
-const canBeName = (text: string) => !isPlaceholder(text) && !looksLikeNumber(text, readUkCompanyName(text).form !== null);
-
-/**
- * The company number in text, or null. Six or seven digits between a word and a
- * legal form belong to a name: "Sample 2010123 Limited" is not company 02010123.
- */
-function numberIn(text: string, input: CapabilityInput): string | null {
-  // First, since it also refuses a text that is too long to be one of these.
-  const number = ukCompanyNumberFrom(text, input);
-  const inName = [...text.matchAll(/(?<!\d)\d{6,7}\s+/g)].some((digits) => {
-    if (!/\p{L}{3}/u.test(text.slice(0, digits.index))) return false;
-    const after = text.slice(digits.index + digits[0].length).split(/\s+/).slice(0, 4);
-    return after.some((_, i) => {
-      const { base, form } = readUkCompanyName(`x ${after.slice(0, i + 1).join(" ")}`);
-      return base === "x" && form !== null;
-    });
-  });
-  return inName ? null : number;
-}
-
 /** A company name on its own. A value such as "unknown" is refused before any read: a company can be called so. */
 function plainName(name: string): string {
   if (!isPlaceholder(name)) return name;
   throw inputRefusal(
     `'company_name' must be a company name, and it was sent as "${name}". ` +
-      "For a company that is really called that, send its full registered name, legal form included.",
-    "company_name", "Send 'company_name' as the full registered name, legal form included.",
+      "For a company that is really called that, send its full registered name, legal form included, or its 'company_number'.",
+    "company_name", "Send 'company_name' as the full registered name, legal form included, or send 'company_number' instead.",
   );
 }
 
@@ -52,38 +30,19 @@ function plainName(name: string): string {
  */
 function nameInNumberField(input: CapabilityInput): string | null {
   const value = input.company_number;
-  if (typeof value !== "string" || !value.trim()) return null;
-  if (anySent(input.company_name, input.task, input.name, input.company)) return null;
+  if (typeof value !== "string" || anySent(input.company_name, input.name, input.company)) return null;
   const text = value.trim();
-  if (numberIn(text, input)) return null;
-  return canBeName(text) ? text : null;
+  if (companyNumberIn(text, input) || isPlaceholder(text)) return null;
+  return looksLikeNumber(text, readUkCompanyName(text).form !== null) ? null : text;
 }
 
-/** The company name in free text, which a model picks out. Only a name that the text really holds is looked up. */
-async function nameInText(text: string): Promise<string> {
-  if (canBeName(text)) {
-    const picked = await extractCompanyName(text, "UK");
-    const name = canBeName(picked) ? nameAsWritten(picked, text) : null;
-    if (name) return name;
-  }
-  throw inputRefusal(
-    "'company_name' must be sent as the full registered name of a UK company: no company name was found in the text.",
-    "company_name", "Send 'company_name' as the full registered name, legal form included.",
-  );
-}
-
-async function companyAsked(input: CapabilityInput): Promise<UkCompanyAsked> {
+function companyAsked(input: CapabilityInput): UkCompanyAsked {
   if (anySent(input.company_number)) {
     const name = nameInNumberField(input);
-    return name ? { name } : { number: numberSent(input.company_number, input) };
+    return name ? { name } : { number: input.company_number };
   }
   const name = firstText(input.company_name);
   if (name) return { name: plainName(name) };
-  const text = firstText(input.task);
-  if (text) {
-    const number = numberIn(text, input);
-    return number ? { number } : { name: await nameInText(text) };
-  }
   throw inputRefusal(
     "'company_number' or 'company_name' is required. Provide a UK Companies House number (8 digits) or company name.",
     "company_number",
@@ -148,7 +107,7 @@ function recordFields({ number, name, status, record }: UkCompany) {
 }
 
 registerCapability("uk-company-data", async (input: CapabilityInput) => {
-  const asked = await companyAsked(input);
+  const asked = companyAsked(input);
   const register = openRegister();
   const company = await findUkCompany(register, asked, input);
 
@@ -157,9 +116,15 @@ registerCapability("uk-company-data", async (input: CapabilityInput) => {
   if (!list.items.every((o) => typeof o.name === "string" && o.name)) throw unreadable("officers", "an entry has no name.");
   const officers = list.items.filter((o) => !o.resigned_on);
   // When the list was cut, only the register's own counts cover all of it.
-  const cut = list.items.length < list.total;
-  const total = !cut ? officers.length : list.ended === null ? null : list.total - list.ended;
+  const read = list.items.length;
+  const cut = read < list.total;
+  const byRegister = list.ended === null ? null : list.total - list.ended;
+  const total = !cut ? officers.length : byRegister !== null && byRegister >= officers.length ? byRegister : null;
   const complete = officers.length === total;
+  const notRead = ` The list is not complete: ${read} of the register's ${list.total} officer entries were read.`;
+  const noneFound = complete
+    ? "No active officers returned by Companies House for this company."
+    : "None of the officer entries that were read is an active officer.";
 
   return {
     output: {
@@ -172,10 +137,8 @@ registerCapability("uk-company-data", async (input: CapabilityInput) => {
       // An entity with no active officers in the response must not claim that representative data is available.
       tier_2_available: officers.length > 0,
       tier_2_available_reason:
-        (officers.length > 0
-          ? "Legal representatives extracted from UK Companies House Officers register."
-          : "No active officers returned by Companies House for this company.") +
-        (complete ? "" : ` The list is not complete: ${list.items.length} of the register's ${list.total} officer entries were read.`),
+        (officers.length > 0 ? "Legal representatives extracted from UK Companies House Officers register." : noneFound) +
+        (complete ? "" : notRead),
       ubo_availability: "available",
       ubo_availability_reason: "Beneficial ownership data available via UK PSC register.",
     },
