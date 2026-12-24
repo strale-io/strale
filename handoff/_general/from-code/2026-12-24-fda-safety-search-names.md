@@ -22,6 +22,7 @@ openFDA matches exact phrases, so a firm's full legal name gave a convincing, ch
 ## What it does now
 
 - The words are searched as given in product descriptions, recall reasons and firm names. The firm's name without its legal form, a leading "The" or "Koninklijke", "Holding" or "Group", an address or the other side of "dba" is searched **in firm names only**. "Apple" is in 451 food product descriptions, which are not recalls by Apple Inc.
+- A firm typed with its owner ("DePuy Synthes, a division of Johnson & Johnson") or with something in brackets is looked up by its own name. The owner is not looked up too, or all its recalls would count as answers about the firm. Names inside the FDA's own firm field need nothing: openFDA searches the whole field, "dba" and owners included.
 - "&" and "and", initials, accents and a possessive s are tried in each spelling. Numbers keep their comma: "10,000" is one word in openFDA's index.
 - New output: `searched` (the phrases), `summary`, and `matched_in` on each recall (which of the three fields holds the words). Recalls come newest report first.
 - An empty answer says which one of the three domains was searched and that it does not show that there has been no recall. The default domain is still drug, so a device maker searched without `domain` gives 0 with that sentence.
@@ -42,5 +43,6 @@ openFDA matches exact phrases, so a firm's full legal name gave a convincing, ch
 ## Evidence
 
 - `archive/receipts/2026-12-24-test-run-fda-safety-search-names.json`: nine related test files, 646 tests, all passing.
-- `archive/receipts/2026-12-24-test-run-fda-safety-search-names-fail-before.json`: the tool's own 55 tests on the old code; 43 fail.
-- 29 planted faults: 27 were caught at first, and the two that were not have a test now.
+- `archive/receipts/2026-12-24-test-run-fda-safety-search-owner-names.json`: the tool's own file after the owner and bracket names were added, 61 tests, all passing.
+- `archive/receipts/2026-12-24-test-run-fda-safety-search-names-fail-before.json`: the tool's first 55 tests on the old code; 43 fail.
+- 33 planted faults: 31 were caught at first, and the two that were not have a test now.
