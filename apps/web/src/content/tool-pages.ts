@@ -128,7 +128,7 @@ export const toolPages: Partial<Record<string, ToolPage>> = {
       { label: "status and is_active", explanation: "is_active is true when the source status is Registered. It describes that monthly record, not a current trading, solvency or compliance assessment. A failed request or missing match does not establish that an entity is deregistered." },
       { label: "Address and dates", explanation: "registered_address combines the available street and postal code. It is not a full mailing address. uen_issue_date is the source’s UEN issue date. Source fields can be missing; this lookup does not include directors, beneficial owners, financial statements or GST registration." },
     ],
-    inputDescriptions: { uen: "Singapore Unique Entity Number, such as 197200078R. Provide uen or company_name; uen takes priority.", company_name: "Name text, such as DBS BANK. A UEN sent here is looked up as a UEN. Check the selected record’s UEN." },
+    inputDescriptions: { uen: "Singapore Unique Entity Number, such as 197200078R. Provide uen or company_name; uen takes priority.", company_name: "Name text, such as DBS BANK. A UEN sent here is looked up as a UEN. At most 300 characters. Check the selected record’s UEN." },
     outputOverrides: {
       company_name: { appears: "The registered name, same as entity_name. Left out when a name search found a differently named record, or when more than one can have that name" }, vat_number: { appears: "Not returned; this lookup does not check GST registration" },
       entity_name: { type: "string or null", appears: "May be null when the source value is missing" }, entity_type: { type: "string or null", appears: "May be null when the source value is missing" },

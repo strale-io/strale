@@ -1,4 +1,5 @@
 import { classifyNameMatch, foldDiacritics, nameCandidateRefusal } from "../lib/company-name-match.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
 import { asUen, uensInText } from "../lib/singapore-uen.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
@@ -78,18 +79,32 @@ async function lookupByUen(uen: string): Promise<SgRecord> {
   return record;
 }
 
+/** Far longer than any registered name, and short enough for the patterns below. */
+const MAX_INPUT_LENGTH = 300;
+
+/**
+ * Where the source reads a sign as part of a word: "/" inside one ("A/S",
+ * "24/7"), "-" or "+" before a digit ("TOK3D-1", "N+1"), and "-" in a web
+ * address ("MY-SHOP.COM"). It does not find these words without the sign.
+ */
+const SIGN_IN_WORD_RE = /[\p{L}\p{N}]\/[\p{L}\p{N}]|[-+]\p{N}|-[^.]*\.[\p{L}\p{N}]|\.[\p{L}\p{N}][^-]*-/u;
+
 /**
  * The words to search for: without the legal form, which the register writes in
  * several ways ("LIMITED" does not find "LTD."), without accents, and without
- * signs, some of which the search does not accept. "And" and "Company" go too,
- * as the register may have "&" and "CO.". Dots stay: "J.D." is one word there.
+ * the signs that only separate words, some of which the search does not accept.
+ * "And" and "Company" go too, as the register may have "&" and "CO.". Dots
+ * stay: "J.D." is one word there.
  */
 function searchWords(name: string): string {
   const words = foldDiacritics(name.toLowerCase())
     .replace(/\b(pte|private)\.(?=(?:ltd|limited)\b)/g, "$1 ")
-    .replace(/[^\p{L}\p{N}.]+/gu, " ").trim()
-    .replace(/( (pte|private|ltd|limited|llp|lp)\b\.?)+$/, "");
-  return words.split(" ").filter((word) => !/^(and|co\.?|company)$/.test(word)).join(" ") || words;
+    .split(/[^\p{L}\p{N}.\/+-]+/u)
+    .flatMap((part) => (SIGN_IN_WORD_RE.test(part) ? [part] : part.split(/[\/+-]+/)))
+    .filter(Boolean);
+  while (words.length > 1 && /^(pte|private|ltd|limited|llp|lp)\.?$/.test(words.at(-1)!)) words.pop();
+  const telling = words.filter((word) => !/^(and|co\.?|company)$/.test(word));
+  return (telling.length > 0 ? telling : words).join(" ");
 }
 
 /** The ways the register writes a legal form at the end of a name. */
@@ -107,19 +122,29 @@ function registerSpellings(sent: string): string[] {
   return [...new Set([name, ...spellings])];
 }
 
-/** The companies whose name has all the words, and whether the register has more of them than it returned. */
-async function searchByName(name: string): Promise<{ records: SgRecord[]; hasMore: boolean }> {
+/** The companies found. `hasMore`: the register has more than it returned. `sawNamesakes`: every one with exactly the sent name is here. */
+type Found = { records: SgRecord[]; hasMore: boolean; sawNamesakes: boolean };
+
+/** The companies whose name has all the words. */
+async function searchByName(name: string): Promise<Found> {
   const words = searchWords(name);
-  if (!/[\p{L}\p{N}]/u.test(words)) return { records: [], hasMore: false };
+  if (!/[\p{L}\p{N}]/u.test(words)) return { records: [], hasMore: false, sawNamesakes: true };
   // A plain `q` finds every record with any of the words in any field, in no useful order.
   const limit = String(NAME_SEARCH_LIMIT);
   const { records, total } = await callDatastore({ q: JSON.stringify({ entity_name: words }), limit });
   const hasMore = typeof total === "number" ? total > records.length : records.length >= NAME_SEARCH_LIMIT;
-  if (!hasMore) return { records, hasMore };
+  if (!hasMore) return { records, hasMore, sawNamesakes: true };
+  // The source answers 403 to a filter with an apostrophe, so the first answer has to do.
+  if (/['\u2018\u2019]/.test(name)) return { records, hasMore, sawNamesakes: false };
   // The company can be among the records that were not returned, so ask for its name itself.
   const named = await callDatastore({ filters: JSON.stringify({ entity_name: registerSpellings(name) }), limit });
   const uens = new Set(named.records.map((r) => r.uen));
-  return { records: [...named.records, ...records.filter((r) => !uens.has(r.uen))], hasMore };
+  return {
+    records: [...named.records, ...records.filter((r) => !uens.has(r.uen))],
+    hasMore,
+    // A name sent without its legal form can be registered with any of them.
+    sawNamesakes: LEGAL_FORM_RE.test(nameKey(name)),
+  };
 }
 
 function clean(s: string | null | undefined): string | null {
@@ -151,7 +176,9 @@ const isLive = (r: SgRecord) => r.uen_status_desc === "Registered";
 const legalForm = (name: string) => LEGAL_FORM_RE.exec(nameKey(name))?.[2]?.replace("PTE", "LTD");
 /** The words of a name without its legal form. "(S)" stands for Singapore in the names here. */
 const nameWords = (name: string) => bareName(name.replace(/\(s\)/gi, " Singapore ")).split(" ").filter((word) => word !== "&");
-const isOneWord = (words: string[]) => words.filter((word) => word.length > 1).length < 2;
+/** The place does not count, as many companies here have it in their name: "Maersk (S)" and "Nestle Asia Pacific" are names of one word. */
+const isPlace = (word: string, i: number, words: string[]) => word === "SINGAPORE" || word === "ASIA" || word === "ASIA/PACIFIC" || (word === "PACIFIC" && words[i - 1] === "ASIA");
+const isOneWord = (words: string[]) => words.filter((word, i) => word.length > 1 && !isPlace(word, i, words)).length < 2;
 /** Initials and numbers, "II" among them: they tell companies with the same words apart. */
 const marks = (words: string[]) => words.filter((word) => /^\p{L}$|\p{N}|^[IVX]+$/u.test(word)).join(" ");
 
@@ -197,7 +224,7 @@ function pickByName(sent: string, records: SgRecord[], hasMore: boolean): SgReco
   if (found.length === 0) {
     const closest = records.slice(0, 3).map(nameOf).filter(Boolean).join(", ");
     const reason = records.length === 0
-      ? "No name in the monthly ACRA data has all of its words, which does not show that the company is not registered."
+      ? "The search found no name in the monthly ACRA data with all of its words, which does not show that the company is not registered."
       : hasMore
         ? "The register has more names with these words than one search returns, and no Registered company with exactly this name was found."
         : `The search returned only other entities${closest && ` (such as: ${closest})`}.`;
@@ -230,6 +257,11 @@ registerCapability("singapore-company-data", async (input: CapabilityInput) => {
     );
   }
 
+  if (raw.trim().length > MAX_INPUT_LENGTH) {
+    if (input.uen != null) throw inputRefusal("'uen' must be at most 300 characters.", "uen", "Send 'uen' as one Singapore UEN, such as 197200078R.");
+    if (input.company_name != null) throw inputRefusal("'company_name' must be at most 300 characters.", "company_name", "Send 'company_name' as one company name or UEN of at most 300 characters.");
+    throw inputRefusal("'task' must be at most 300 characters.", "task", "Send 'task' as one company name or a text with a UEN, of at most 300 characters.");
+  }
   const trimmed = raw.trim().normalize("NFC");
   if (trimmed.length < 2) {
     throw new Error("Input must be at least 2 characters.");
@@ -248,18 +280,19 @@ registerCapability("singapore-company-data", async (input: CapabilityInput) => {
   // other words.
   const uenInTask = uen === null && input.company_name == null ? (uensInText(trimmed)[0] ?? null) : null;
   const lookedUp = uen ?? uenInTask;
-  const { records, hasMore } = lookedUp ? { records: [await lookupByUen(lookedUp)], hasMore: false } : await searchByName(trimmed);
+  const { records, hasMore, sawNamesakes }: Found = lookedUp
+    ? { records: [await lookupByUen(lookedUp)], hasMore: false, sawNamesakes: true }
+    : await searchByName(trimmed);
   const record = lookedUp ? records[0]! : pickByName(trimmed, records, hasMore);
   const entityName = clean(record.entity_name);
   // The bundles screen `company_name`. A UEN identifies the record, so its
   // registered name is the one to screen. A name search can find a company with
   // a slightly different name ("DBS Group", DBS GROUP HOLDINGS LTD), or one of
   // several with the same name. Then the field is left out and the bundles
-  // screen the name the caller sent. When there are matches we did not see, one
-  // of them can share a name that was sent without its legal form.
+  // screen the name the caller sent. So it is when a company we did not see can
+  // have that name too.
   const sameName = records.filter((r) => isSameName(trimmed, nameOf(r)));
-  const sawEveryNamesake = !hasMore || LEGAL_FORM_RE.test(nameKey(trimmed));
-  const certain = uen !== null || (sameName.length === 1 && sameName[0] === record && sawEveryNamesake);
+  const certain = uen !== null || (sameName.length === 1 && sameName[0] === record && sawNamesakes);
   const registeredName = certain ? entityName : null;
   // As in the other register tools: only for a name search, and "high" when the
   // found name is not the one that was sent.

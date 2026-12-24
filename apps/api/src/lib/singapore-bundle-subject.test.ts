@@ -215,6 +215,11 @@ describe("singapore-company-data company_name", () => {
     ["Acme Property 2", "ACME PROPERTY 2 PTE. LTD.", "same"], ["Acme Property 2", "ACME PROPERTY 2 HOLDINGS PTE. LTD.", "near"],
     ["Tan & Sons Pte Ltd", "K.H. TAN & SONS PTE. LTD.", "refused"], ["Tan & Sons", "K.H. TAN & SONS PTE. LTD.", "refused"], ["K.H. Tan & Sons", "K.L. TAN & SONS PTE. LTD.", "refused"], ["K.H. Tan & Sons", "K.H. TAN & SONS HOLDINGS PTE. LTD.", "near"],
     ["Acme Food", "ACME FOOD (S) PTE. LTD.", "near"], ["AT&T", "AT&T HOLDINGS PTE. LTD.", "refused"], ["Acme Food Company", "ACME FOOD PTE. LTD.", "refused"], ["Tan and Sons", "TAN & SONS PTE. LTD.", "same"],
+    // The place does not make a name of one word longer.
+    ["Acme (S) Pte Ltd", "ACME OFFSHORE (S) PTE LTD", "refused"], ["Acme Singapore", "ACME OFFSHORE SINGAPORE PTE. LTD.", "refused"], ["Acme Asia", "ACME TC ASIA PACIFIC PTE. LTD.", "refused"], ["Acme Asia Pacific", "ACME TC ASIA PACIFIC PTE. LTD.", "refused"],
+    ["Acme Asia/Pacific", "ACME TC ASIA/PACIFIC PTE. LTD.", "refused"], ["Acme Food Asia", "ACME ASIA PTE. LTD.", "refused"], ["Acme Pacific", "ACME PACIFIC TRADING PTE. LTD.", "near"], ["Acme Food Singapore", "ACME FOOD TRADING SINGAPORE PTE. LTD.", "near"],
+    ["Acme (S) Pte Ltd", "ACME (S) PTE. LTD.", "same"], ["Acme Singapore", "ACME SINGAPORE PTE. LTD.", "same"], ["Acme Asia", "ACME ASIA PTE. LTD.", "same"], ["Acme Asia Pacific", "ACME ASIA PACIFIC PTE. LTD.", "same"],
+    ["Acme Danmark A/S (Singapore Branch)", "ACME DANMARK A/S (SINGAPORE BRANCH)", "same"], ["Acme Asia/Pacific", "ACME ASIA/PACIFIC PTE. LTD.", "same"], ["Acme TOK3D-1", "ACME TOK3D-1 PTE. LTD.", "same"],
     ["DBS Group", "DBS GROUP HOLDINGS LTD", "near"], ["Acme Food", "ACME FOOD TRADING PTE. LTD.", "near"], ["Acme Food", "ACME TRADING HOUSE FOOD COURT PTE. LTD.", "refused"],
   ])("a name search for %s that finds only %s: %s", async (sent, found, outcome) => {
     registerAnswers(found);
@@ -263,12 +268,18 @@ describe("singapore-company-data company_name", () => {
     ["DBS BANK LTD.", "dbs bank"], ["Acme Foods Private Limited", "acme foods"], ["Acme (Pte.) Ltd.", "acme"], ["Limited", "limited"], ["Acme-Foods", "acme foods"], ["D'Acme & Sons", "d acme sons"],
     ["J.D. Acme", "j.d. acme"], ["Café Acme", "cafe acme"], ['Acme "Foods"', "acme foods"],
     ["Acme Foods Pte.Ltd.", "acme foods"], ["Acme and Sons", "acme sons"], ["Acme Foods Company", "acme foods"], ["Acme Foods Co. Pte Ltd", "acme foods"],
-    ["Sandford Coats", "sandford coats"], ["Company", "company"],
+    ["Sandford Coats", "sandford coats"], ["Company", "company"], ["Pte Ltd Acme Pte Ltd", "pte ltd acme"],
+    // The source reads these signs as part of a word, so it does not find the word without them.
+    ["Acme Danmark A/S (Singapore Branch)", "acme danmark a/s singapore branch"], ["Acme Asia/Pacific Pte Ltd", "acme asia/pacific"], ["24/7 Acme", "24/7 acme"],
+    ["Acme TOK3D-1 Pte. Ltd.", "acme tok3d-1"], ["1-800-Acme", "1-800-acme"], ["Acme N+1", "acme n+1"], ["My-Acme.com", "my-acme.com"], ["Acme.sg-shop", "acme.sg-shop"],
+    // Here they only separate words, as every other sign does.
+    ["Acme / Foods - Drinks + More", "acme foods drinks more"], ["Acme/ Foods", "acme foods"], ["Acme+Foods", "acme foods"], ["A.B. Acme-Foods", "a.b. acme foods"],
+    ["#1 Acme@Home: 5*Foods_Bar!", "1 acme home 5 foods bar"],
   ])("searches the names for all words of %s: %s", async (sent, words) => {
     const fetcher = registerAnswers(null);
     await expect(run({ company_name: sent })).rejects.toMatchObject({
       name: "CapabilityRefusalError", details: undefined,
-      message: `No confident Singapore registry match for "${sent}". No name in the monthly ACRA data has all of its words, which does not show that the company is not registered. Provide the UEN for an exact lookup.`,
+      message: `No confident Singapore registry match for "${sent}". The search found no name in the monthly ACRA data with all of its words, which does not show that the company is not registered. Provide the UEN for an exact lookup.`,
     });
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(searched(fetcher)).toEqual({ entity_name: words });
@@ -342,6 +353,44 @@ describe("singapore-company-data company_name", () => {
     const fetcher = largeRegister([["SUNRISE", "Deregistered"]], [0], null);
     await expect(run({ company_name: "Sunrise" })).rejects.toThrow("No confident Singapore registry match");
     expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  /** As largeRegister, but like the source it answers 403 to a filter with an apostrophe. */
+  function refusesApostrophes(all: Array<[string, string]>) {
+    const answer = largeRegister(all, all.map((_, i) => i));
+    const fetcher = vi.fn(async (url: unknown) => (/['\u2018\u2019]/.test(new URL(String(url)).searchParams.get("filters") ?? "") ? new Response("", { status: 403 }) : answer(url)));
+    vi.stubGlobal("fetch", fetcher);
+    return fetcher;
+  }
+
+  it.each(["Tan's Food", "Tan’s Food", "Tan‘s Food", "Tan's Food Pte Ltd"])("takes the live company of that name from the first answer when the name has an apostrophe: %s", async (sent) => {
+    const fetcher = refusesApostrophes([["TAN'S FOOD", "Deregistered"], ["TAN'S FOOD PTE. LTD.", "Registered"]]);
+    const output = await run({ company_name: sent });
+    expect(output).toMatchObject({ uen: "200000001A", match_confidence: "exact" });
+    // Others with this name can be among the records that were not returned.
+    expect(output).not.toHaveProperty("company_name");
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses a name with an apostrophe when the first answer has no live company of that name", async () => {
+    refusesApostrophes([["TAN'S FOOD", "Deregistered"], ["TAN'S FOOD HOLDINGS LTD.", "Registered"]]);
+    await expect(run({ company_name: "Tan's Food" })).rejects.toMatchObject({ name: "CapabilityRefusalError", message: expect.stringContaining("no Registered company with exactly this name was found") });
+  });
+
+  it.each(["uen", "company_name", "task"])("refuses more than 300 characters in %s, without a search", async (field) => {
+    const fetcher = registerAnswers(null);
+    for (const value of ["a".repeat(301), `x${" pte".repeat(250_000)} z`]) {
+      const error = await run({ [field]: value }).then(() => null, (e: Error) => e);
+      expect(error).toMatchObject({ name: "CapabilityRefusalError", message: `'${field}' must be at most 300 characters.`, details: { field, fix: expect.stringMatching(new RegExp(`^Send '${field}' as one `)) } });
+      expect(isRefusalMessage(error!.message)).toBe(true);
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("searches for a name of 300 characters", async () => {
+    const fetcher = registerAnswers(null);
+    await expect(run({ company_name: ` ${"a".repeat(300)} ` })).rejects.toThrow("No confident Singapore registry match");
+    expect(searched(fetcher)).toEqual({ entity_name: "a".repeat(300) });
   });
 
   it.each([500, null])("does not when every match was returned (total %s)", async (total) => {

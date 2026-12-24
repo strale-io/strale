@@ -18,11 +18,12 @@ input_schema:
       description: >-
         Registered name, with or without the legal form (Pte Ltd, LLP). One company with a near name can be returned, marked
         match_confidence high. Refused when no company or more than one matches. A UEN sent here is looked up as a UEN.
+        At most 300 characters.
     task:
       type: string
       description: >-
         A UEN, a text that contains one, or an entity name. The first UEN in the text is looked up. Without a UEN, the whole
-        text is searched for as a name, by the rules of company_name.
+        text is searched for as a name, by the rules of company_name. At most 300 characters.
 output_schema:
   type: object
   example:
