@@ -230,7 +230,7 @@ describe("contract validation informs quality without blocking the charge", () =
   // The third defect was that capability-output-contracts.ts was imported only
   // by startup-migrations.ts, so output validation never reached a billing
   // decision at all. It reaches one now — as a recorded observation.
-  // company-id-detect guarantees BOTH `input` and `detected`. Chosen over
+  // company-id-detect guarantees `input` and `detected`, among others. Chosen over
   // iso-country-lookup, whose only guaranteed field is `query` because its
   // response shape is bimodal — a reminder that most fields in this table are
   // deliberately `common`, so `contract_valid: false` is rare by design.
@@ -243,7 +243,9 @@ describe("contract validation informs quality without blocking the charge", () =
   it("passes a contract-satisfying output", () => {
     const assessment = assessOutput("company-id-detect", {
       input: "5593957979",
-      detected: { country: "SE" },
+      detected: true,
+      ambiguous: false,
+      all_matches: [{ country_code: "SE" }],
     });
     expect(assessment.contract_valid).toBe(true);
   });

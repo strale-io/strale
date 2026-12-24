@@ -17,23 +17,49 @@ input_schema:
 output_schema:
   type: object
   example:
-    input: test
-    matches: []
-    message: Could not identify the format of this company ID.
-    detected: false
+    input: "24256790"
+    detected: true
+    ambiguous: true
+    best_match: null
+    all_matches:
+      - country: Denmark
+        country_code: DK
+        id_type: cvr_number
+        description: Danish CVR number
+        confidence: medium
+      - country: United Kingdom
+        country_code: GB
+        id_type: company_number
+        description: UK Companies House number
+        confidence: medium
+      - country: Netherlands
+        country_code: NL
+        id_type: kvk_number
+        description: Dutch KVK number
+        confidence: medium
+      - country: Estonia
+        country_code: EE
+        id_type: registry_code
+        description: Estonian registry code
+        confidence: medium
+      - country: Lithuania
+        country_code: LT
+        id_type: company_code
+        description: Lithuanian company code
+        confidence: medium
   properties:
     input:
       type: string
     detected:
       type: boolean
+    ambiguous:
+      type: boolean
     best_match:
-      type: object
+      type:
+        - object
+        - "null"
     all_matches:
       type: array
-    matches:
-      type: array
-    message:
-      type: string
 data_source: Algorithmic (pattern matching for org number formats across 20+ countries)
 data_source_type: computed
 transparency_tag: algorithmic
@@ -55,10 +81,10 @@ test_fixtures:
         value: boolean
       - field: best_match
         operator: not_null
-        reliability: guaranteed
+        reliability: common
       - field: best_match
         operator: type
-        reliability: guaranteed
+        reliability: common
         value: object
       - field: all_matches
         operator: not_null
@@ -72,15 +98,14 @@ test_fixtures:
 output_field_reliability:
   input: guaranteed
   detected: guaranteed
+  ambiguous: guaranteed
   best_match: common
-  all_matches: common
-  matches: common
-  message: common
+  all_matches: guaranteed
 limitations:
   - title: An identifier can match several countries
     text: >-
-      Pattern-based detection of company IDs — ambiguous formats (e.g., a number matching multiple country patterns) may
-      return multiple candidates
+      Detection goes by format alone and does not check that the number exists. Many countries use plain numbers of the
+      same length, so every covered country that fits is returned and best_match is null when several fit equally well
     category: accuracy
     severity: info
     workaround: Provide the expected country or ID type to disambiguate when the input matches multiple format patterns
