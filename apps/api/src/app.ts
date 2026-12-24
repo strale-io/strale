@@ -45,6 +45,7 @@ import { internalHealthMonitorRoute } from "./routes/internal-health-monitor.js"
 import { replyWebhookRoute } from "./routes/reply-webhook.js";
 import { auditRoute } from "./routes/audit.js";
 import { internalOnboardingRoute, onboardingRunRoute } from "./routes/internal-onboarding.js";
+import { accountNoticeRoute } from "./routes/internal-account-notice.js";
 import { monitorsTrialRoute } from "./routes/internal-monitors-trial.js";
 import { publicTrustRoute } from "./routes/public-trust.js";
 import { x402Cors } from "./lib/x402-cors.js";
@@ -715,6 +716,8 @@ app.route("/v1/public/ops/trust", publicTrustRoute);
 app.route("/v1/internal/onboarding", onboardingRunRoute);
 // The one-week monitors trial: the same guard, and two helpers that need no secret. Temporary.
 app.route("/v1/internal/monitors-trial", monitorsTrialRoute);
+// One email to account holders: the same guard. Steps: docs/operations/account-notice.md.
+app.route("/v1/internal/account-notice", accountNoticeRoute);
 app.use("/v1/internal/*", adminOnly);
 
 // /v1/internal/quality and /v1/internal/trust retired with the SQS engine

@@ -1,0 +1,137 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "d0f78388e2a55c6418088460dc775ebf461d602f"
+  },
+  "at": "2026-12-24T11:19:47.180Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r3w.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 4,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 6,
+    "numPassedTests": 6,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798111184803,
+    "success": true
+  },
+  "topic": "account-notice-workflow-round-3b",
+  "raw": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 4,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 6,
+    "numPassedTests": 6,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798111184803,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "account-notice client"
+            ],
+            "fullName": "account-notice client passes the text and the code on, and says in its own words what happened",
+            "status": "passed",
+            "title": "passes the text and the code on, and says in its own words what happened",
+            "duration": 2.468223999999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "account-notice client"
+            ],
+            "fullName": "account-notice client asks the server for nothing without a recorded approval, an action it knows, a secret and a text",
+            "status": "passed",
+            "title": "asks the server for nothing without a recorded approval, an action it knows, a secret and a text",
+            "duration": 9.548585000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "account-notice client"
+            ],
+            "fullName": "account-notice client prints nothing the server says, whatever it says",
+            "status": "passed",
+            "title": "prints nothing the server says, whatever it says",
+            "duration": 1.3926529999999957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the code Petter types in"
+            ],
+            "fullName": "the code Petter types in is read from the run's event file, and a missing or broken file gives an empty one",
+            "status": "passed",
+            "title": "is read from the run's event file, and a missing or broken file gives an empty one",
+            "duration": 41.20502799999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the code Petter types in"
+            ],
+            "fullName": "the code Petter types in is never printed, whatever the outcome",
+            "status": "passed",
+            "title": "is never printed, whatever the outcome",
+            "duration": 0.6557389999999259,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "account-notice workflow"
+            ],
+            "fullName": "account-notice workflow starts only by hand, from main, after the approval, and defaults to the action that sends nothing",
+            "status": "passed",
+            "title": "starts only by hand, from main, after the approval, and defaults to the action that sends nothing",
+            "duration": 1.2675279999999702,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798111186001,
+        "endTime": 1798111186058.2676,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4ca28b6197cf7ce3/apps/api/src/lib/account-notice-workflow.test.ts"
+      }
+    ]
+  }
+}

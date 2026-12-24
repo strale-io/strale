@@ -139,6 +139,9 @@ const groups: Array<{ reason: string; routes: string[] }> = [
     "GET /v1/internal/onboarding/readiness",
     "POST /v1/internal/onboarding/fix-latency",
   ] },
+  { reason: "An operator action, started by Petter: one notice by email to account holders.", routes: [
+    "POST /v1/internal/account-notice",
+  ] },
   { reason: "The one-week monitors trial on Strale's own account: an operator action and two helper addresses. Temporary.", routes: [
     "POST /v1/internal/monitors-trial",
     "GET /v1/internal/monitors-trial/flip",

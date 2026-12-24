@@ -1880,3 +1880,31 @@ export const monitorRuns = pgTable(
     index("monitor_runs_alert_due_idx").on(table.alertState, table.alertNextAttemptAt),
   ],
 );
+
+// ─── account_notices (lib/account-notice.ts) ────────────────────────────────
+// Who was sent a notice by email, when, and Resend's message id: the proof
+// that notice was given. sent_at and refusal both null = tried, answer unknown.
+export const accountNotices = pgTable(
+  "account_notices",
+  {
+    notice: varchar("notice", { length: 64 }).notNull(),
+    userId: uuid("user_id").notNull().references(() => users.id),
+    textSha256: varchar("text_sha256", { length: 64 }).notNull(),
+    attemptedAt: timestamp("attempted_at", { withTimezone: true }).notNull(),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    providerMessageId: varchar("provider_message_id", { length: 128 }),
+    refusal: varchar("refusal", { length: 64 }),
+  },
+  (table) => [primaryKey({ columns: [table.notice, table.userId] })],
+);
+
+// The codes a test run issued (hashed). A real run needs one that fits its
+// text, cut-off date and number of accounts. No personal data.
+export const accountNoticeCodes = pgTable("account_notice_codes", {
+  codeSha256: varchar("code_sha256", { length: 64 }).primaryKey(),
+  notice: varchar("notice", { length: 64 }).notNull(),
+  textSha256: varchar("text_sha256", { length: 64 }).notNull(),
+  cutoff: timestamp("cutoff", { withTimezone: true }).notNull(),
+  accounts: integer("accounts").notNull(),
+  issuedAt: timestamp("issued_at", { withTimezone: true }).notNull(),
+});

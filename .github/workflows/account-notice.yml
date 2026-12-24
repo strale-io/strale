@@ -1,0 +1,57 @@
+# One email to account holders about the change to free calls. Nothing here
+# sends without Petter: the run waits for approval in the environment
+# account-notice, the script refuses to go on if no approval was recorded, and
+# "send" needs a code that only the test email to Petter contains.
+# Steps: docs/operations/account-notice.md.
+# Everything a step prints is public, and GitHub prints each step's env and run
+# lines. So they hold no number of recipients, no address, no text and no code:
+# the script reads the code from the run's event file and never prints it.
+name: Account notice
+run-name: "Account notice: ${{ inputs.action }}"
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "check sends nothing. test emails only Petter. send emails account holders."
+        required: true
+        type: choice
+        options: [check, test, send]
+        default: check
+      cutoff:
+        description: "Accounts created before this date (YYYY-MM-DD)"
+        required: true
+        type: string
+      code:
+        description: "Only for send: the code from the test email"
+        required: false
+        type: string
+permissions:
+  contents: read
+  actions: read
+# No concurrency group: a run waiting for approval would block the next one. The
+# server refuses a second run while one is going on.
+jobs:
+  approve:
+    if: github.ref == 'refs/heads/main'
+    environment: account-notice
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "This step waits for approval."
+  notice:
+    needs: approve
+    if: github.ref == 'refs/heads/main'
+    environment: production-onboarding
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Run the chosen action
+        env:
+          ONBOARDING_RUN_SECRET: ${{ secrets.ONBOARDING_RUN_SECRET }}
+          ACCOUNT_NOTICE_TEXT: ${{ secrets.ACCOUNT_NOTICE_TEXT }}
+          STRALE_API_URL: ${{ vars.STRALE_API_URL || 'https://api.strale.io' }}
+          GITHUB_TOKEN: ${{ github.token }}
+          INPUT_ACTION: ${{ inputs.action }}
+          INPUT_CUTOFF: ${{ inputs.cutoff }}
+        run: node .github/scripts/account-notice.mjs

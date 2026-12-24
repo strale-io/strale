@@ -18,6 +18,7 @@ import { DURABLE_OVERRIDE_ROW } from "../lib/data-retention.js";
  *   rate_limit_counters       > 7 days; monthly allowance and vendor-cap rows only after month end
  *
  * Does NOT prune: transactions, transaction_quality (EU AI Act audit trail — retained for compliance).
+ * Nor account_notices (the proof that notice was given) and account_notice_codes (a few rows, no personal data).
  * Does NOT VACUUM FULL (takes exclusive locks; disruptive to live API).
  * Plain VACUUM runs implicitly via autovacuum.
  *

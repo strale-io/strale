@@ -334,6 +334,14 @@ export const CLOSURE_PLAN: readonly ClosureRule[] = [
       "It holds no inputs or outputs (those are on the transactions, cleared as above); `changed_fields` names which of the tool's fixed output fields changed, not their values.",
   },
   {
+    table: "account_notices",
+    columns: ["rows", "user_id", "provider_message_id", "refusal"],
+    disposition: "retained",
+    reason:
+      "That we tried to email you a notice about a change to the service: when, and what our email provider answered (its id for the message, or that it was not accepted). " +
+      "It is our record of having given notice. It holds neither your address nor the text, and the user id points at the anonymised users row.",
+  },
+  {
     table: "capability_invocations",
     columns: ["user_id"],
     disposition: "retained",
@@ -372,6 +380,7 @@ export function buildClosureSummary(outcome?: ClosureOutcome): ClosureSummary {
   };
 
   for (const rule of CLOSURE_PLAN) {
+    if (rule.table === "account_notices" && outcome?.accountNotices === 0) continue;
     const text = label(rule);
     // A transaction under a legal hold is not cleared, so on an account whose
     // rows are all held, listing its content as "anonymized" would hand the
@@ -418,6 +427,8 @@ export interface ClosureOutcome {
    * handed a confirmation identical to a complete erasure.
    */
   legalHoldSkipped: number;
+  /** Rows in account_notices. Most accounts have none, and are then not told that we keep one. */
+  accountNotices: number;
 }
 
 export async function applyClosurePlan(
@@ -565,9 +576,12 @@ export async function applyClosurePlan(
        AND legal_hold = true
   `);
 
+  const notices = await tx.execute(sql`SELECT COUNT(*)::int AS n FROM account_notices WHERE user_id = ${params.userId}::uuid`);
+
   return {
     contentRedacted: (cleared as { count?: number }).count ?? 0,
     legalHoldSkipped: readCount(held),
+    accountNotices: readCount(notices),
   };
 }
 
