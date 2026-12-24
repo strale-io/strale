@@ -1,0 +1,781 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "ff69fca6a473dde3cad8cc8aa59129ef76f9eee2"
+  },
+  "at": "2026-12-24T08:58:48.525Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/uptime-rb3-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 7,
+    "numPassedTestSuites": 4,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 59,
+    "numPassedTests": 53,
+    "numFailedTests": 6,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798102119342,
+    "success": false
+  },
+  "topic": "redirect-body-r3-before",
+  "raw": {
+    "numTotalTestSuites": 7,
+    "numPassedTestSuites": 4,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 59,
+    "numPassedTests": 53,
+    "numFailedTests": 6,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798102119342,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a request that goes on as GET"
+            ],
+            "fullName": "a request that goes on as GET after 301 to a POST leaves the body and its headers behind (https://one.test/b)",
+            "status": "passed",
+            "title": "after 301 to a POST leaves the body and its headers behind (https://one.test/b)",
+            "duration": 52.917267999999694,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that goes on as GET"
+            ],
+            "fullName": "a request that goes on as GET after 302 to a POST leaves the body and its headers behind (https://one.test/b)",
+            "status": "passed",
+            "title": "after 302 to a POST leaves the body and its headers behind (https://one.test/b)",
+            "duration": 5.891957999999704,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that goes on as GET"
+            ],
+            "fullName": "a request that goes on as GET after 303 to a POST leaves the body and its headers behind (https://one.test/b)",
+            "status": "passed",
+            "title": "after 303 to a POST leaves the body and its headers behind (https://one.test/b)",
+            "duration": 1.3448520000001736,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that goes on as GET"
+            ],
+            "fullName": "a request that goes on as GET after 302 to a post leaves the body and its headers behind (https://one.test/b)",
+            "status": "passed",
+            "title": "after 302 to a post leaves the body and its headers behind (https://one.test/b)",
+            "duration": 0.9517510000000584,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that goes on as GET"
+            ],
+            "fullName": "a request that goes on as GET after 303 to a PUT leaves the body and its headers behind (https://one.test/b)",
+            "status": "passed",
+            "title": "after 303 to a PUT leaves the body and its headers behind (https://one.test/b)",
+            "duration": 11.218808000000081,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that goes on as GET"
+            ],
+            "fullName": "a request that goes on as GET after 303 to a DELETE leaves the body and its headers behind (https://one.test/b)",
+            "status": "passed",
+            "title": "after 303 to a DELETE leaves the body and its headers behind (https://one.test/b)",
+            "duration": 0.8352600000002894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that goes on as GET"
+            ],
+            "fullName": "a request that goes on as GET after 301 to a POST leaves the body and its headers behind (https://two.test/a)",
+            "status": "passed",
+            "title": "after 301 to a POST leaves the body and its headers behind (https://two.test/a)",
+            "duration": 9.15011000000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that goes on as GET"
+            ],
+            "fullName": "a request that goes on as GET after 302 to a POST leaves the body and its headers behind (https://two.test/a)",
+            "status": "passed",
+            "title": "after 302 to a POST leaves the body and its headers behind (https://two.test/a)",
+            "duration": 0.8181569999997009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that goes on as GET"
+            ],
+            "fullName": "a request that goes on as GET after 303 to a PATCH leaves the body and its headers behind (https://two.test/a)",
+            "status": "passed",
+            "title": "after 303 to a PATCH leaves the body and its headers behind (https://two.test/a)",
+            "duration": 1.0651349999998274,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that goes on as GET"
+            ],
+            "fullName": "a request that goes on as GET leaves a Content-Length the caller set behind",
+            "status": "passed",
+            "title": "leaves a Content-Length the caller set behind",
+            "duration": 5.956478999999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that goes on as GET"
+            ],
+            "fullName": "a request that goes on as GET stays a GET without a body on later steps, at any address",
+            "status": "passed",
+            "title": "stays a GET without a body on later steps, at any address",
+            "duration": 0.9820029999996223,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that goes on as GET"
+            ],
+            "fullName": "a request that goes on as GET also when the POST had no body",
+            "status": "passed",
+            "title": "also when the POST had no body",
+            "duration": 0.4938569999999345,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that keeps its method and body"
+            ],
+            "fullName": "a request that keeps its method and body goes on after 307 to a POST within the same address",
+            "status": "passed",
+            "title": "goes on after 307 to a POST within the same address",
+            "duration": 9.842838999999913,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that keeps its method and body"
+            ],
+            "fullName": "a request that keeps its method and body goes on after 308 to a PUT within the same address",
+            "status": "passed",
+            "title": "goes on after 308 to a PUT within the same address",
+            "duration": 0.6154470000001311,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that keeps its method and body"
+            ],
+            "fullName": "a request that keeps its method and body goes on after 301 to a PUT within the same address",
+            "status": "passed",
+            "title": "goes on after 301 to a PUT within the same address",
+            "duration": 0.6362240000003112,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that keeps its method and body"
+            ],
+            "fullName": "a request that keeps its method and body goes on after 302 to a DELETE within the same address",
+            "status": "passed",
+            "title": "goes on after 302 to a DELETE within the same address",
+            "duration": 0.5791560000002391,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that keeps its method and body"
+            ],
+            "fullName": "a request that keeps its method and body goes on from http to https on the same host",
+            "status": "passed",
+            "title": "goes on from http to https on the same host",
+            "duration": 18.793596999999863,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that keeps its method and body"
+            ],
+            "fullName": "a request that keeps its method and body stops at 307 to a POST when it leads to https://two.test/a",
+            "status": "passed",
+            "title": "stops at 307 to a POST when it leads to https://two.test/a",
+            "duration": 0.7429050000000643,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that keeps its method and body"
+            ],
+            "fullName": "a request that keeps its method and body stops at 308 to a POST when it leads to https://two.test/a",
+            "status": "passed",
+            "title": "stops at 308 to a POST when it leads to https://two.test/a",
+            "duration": 6.781455000000278,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that keeps its method and body"
+            ],
+            "fullName": "a request that keeps its method and body stops at 307 to a POST when it leads to https://one.test:8443/a",
+            "status": "passed",
+            "title": "stops at 307 to a POST when it leads to https://one.test:8443/a",
+            "duration": 0.4604320000003099,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that keeps its method and body"
+            ],
+            "fullName": "a request that keeps its method and body stops at 307 to a POST when it leads to http://one.test/a",
+            "status": "passed",
+            "title": "stops at 307 to a POST when it leads to http://one.test/a",
+            "duration": 0.48448999999982334,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that keeps its method and body"
+            ],
+            "fullName": "a request that keeps its method and body stops at 301 to a PUT when it leads to https://two.test/a",
+            "status": "passed",
+            "title": "stops at 301 to a PUT when it leads to https://two.test/a",
+            "duration": 0.4122170000000551,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that keeps its method and body"
+            ],
+            "fullName": "a request that keeps its method and body stops at 302 to a PATCH when it leads to https://two.test/a",
+            "status": "passed",
+            "title": "stops at 302 to a PATCH when it leads to https://two.test/a",
+            "duration": 4.5592209999999795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that keeps its method and body"
+            ],
+            "fullName": "a request that keeps its method and body throws, and lets go of the answer, when it leads to https://www.trustpilot.com/a",
+            "status": "passed",
+            "title": "throws, and lets go of the answer, when it leads to https://www.trustpilot.com/a",
+            "duration": 10.433180999999877,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that keeps its method and body"
+            ],
+            "fullName": "a request that keeps its method and body throws, and lets go of the answer, when it leads to http://10.0.0.1/a",
+            "status": "passed",
+            "title": "throws, and lets go of the answer, when it leads to http://10.0.0.1/a",
+            "duration": 0.8269740000000638,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request that keeps its method and body"
+            ],
+            "fullName": "a request that keeps its method and body stops at the step that leaves the address, not before",
+            "status": "passed",
+            "title": "stops at the step that leaves the address, not before",
+            "duration": 0.589509000000362,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request without a body"
+            ],
+            "fullName": "a request without a body keeps its method after 301 to a GET",
+            "status": "passed",
+            "title": "keeps its method after 301 to a GET",
+            "duration": 0.37287900000001173,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request without a body"
+            ],
+            "fullName": "a request without a body keeps its method after 303 to a GET",
+            "status": "passed",
+            "title": "keeps its method after 303 to a GET",
+            "duration": 0.303407999999763,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request without a body"
+            ],
+            "fullName": "a request without a body keeps its method after 303 to a HEAD",
+            "status": "passed",
+            "title": "keeps its method after 303 to a HEAD",
+            "duration": 0.2695969999999761,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request without a body"
+            ],
+            "fullName": "a request without a body keeps its method after 302 to a HEAD",
+            "status": "passed",
+            "title": "keeps its method after 302 to a HEAD",
+            "duration": 0.20648799999980838,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request without a body"
+            ],
+            "fullName": "a request without a body keeps its method after 307 to a GET",
+            "status": "passed",
+            "title": "keeps its method after 307 to a GET",
+            "duration": 0.19306800000003932,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request without a body"
+            ],
+            "fullName": "a request without a body keeps its method after 308 to a HEAD",
+            "status": "passed",
+            "title": "keeps its method after 308 to a HEAD",
+            "duration": 0.1787920000001577,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request without a body"
+            ],
+            "fullName": "a request without a body keeps its method after 302 to a DELETE",
+            "status": "passed",
+            "title": "keeps its method after 302 to a DELETE",
+            "duration": 4.515602999999828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request without a body"
+            ],
+            "fullName": "a request without a body keeps its method after 307 to a POST",
+            "status": "passed",
+            "title": "keeps its method after 307 to a POST",
+            "duration": 0.4889159999997901,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a request without a body"
+            ],
+            "fullName": "a request without a body keeps its method after 307 to a undefined",
+            "status": "passed",
+            "title": "keeps its method after 307 to a undefined",
+            "duration": 0.3720479999997224,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unfollowedRedirect"
+            ],
+            "fullName": "unfollowedRedirect reads the address a redirect names, whole",
+            "status": "passed",
+            "title": "reads the address a redirect names, whole",
+            "duration": 0.25050499999997555,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unfollowedRedirect"
+            ],
+            "fullName": "unfollowedRedirect is null for anything else",
+            "status": "passed",
+            "title": "is null for anything else",
+            "duration": 0.30766399999993155,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check, run as in production"
+            ],
+            "fullName": "api-health-check, run as in production answers with the redirect when 307 leads to another address",
+            "status": "failed",
+            "title": "answers with the redirect when 307 leads to another address",
+            "duration": 87.8182670000001,
+            "failureMessages": [
+              "AssertionError: expected { url: 'https://one.test/a', …(13) } to match object { status_code: 307, …(3) }\n(12 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/safe-fetch-redirect-body.test.ts:137:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check, run as in production"
+            ],
+            "fullName": "api-health-check, run as in production answers with the redirect when 308 leads to another address",
+            "status": "failed",
+            "title": "answers with the redirect when 308 leads to another address",
+            "duration": 31.661399999999958,
+            "failureMessages": [
+              "AssertionError: expected { url: 'https://one.test/a', …(13) } to match object { status_code: 308, …(3) }\n(12 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/safe-fetch-redirect-body.test.ts:137:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check, run as in production"
+            ],
+            "fullName": "api-health-check, run as in production reports the last answer when the redirect is followed",
+            "status": "passed",
+            "title": "reports the last answer when the redirect is followed",
+            "duration": 12.15296699999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check, run as in production"
+            ],
+            "fullName": "api-health-check, run as in production says the last request was a GET when an address that takes only POST moved to https",
+            "status": "passed",
+            "title": "says the last request was a GET when an address that takes only POST moved to https",
+            "duration": 14.57669900000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check, run as in production"
+            ],
+            "fullName": "api-health-check, run as in production says so when a POST ends at a page that answers GET",
+            "status": "passed",
+            "title": "says so when a POST ends at a page that answers GET",
+            "duration": 11.17439000000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check, run as in production"
+            ],
+            "fullName": "api-health-check, run as in production does not advise the address that was just sent",
+            "status": "failed",
+            "title": "does not advise the address that was just sent",
+            "duration": 6.810469000000012,
+            "failureMessages": [
+              "AssertionError: expected { url: 'https://one.test/a', …(14) } to match object { is_healthy: true, …(2) }\n(13 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/safe-fetch-redirect-body.test.ts:176:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check, run as in production"
+            ],
+            "fullName": "api-health-check, run as in production says so when that last request fails",
+            "status": "passed",
+            "title": "says so when that last request fails",
+            "duration": 14.800651000000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check, run as in production"
+            ],
+            "fullName": "api-health-check, run as in production adds none of these fields when the method stayed the same",
+            "status": "passed",
+            "title": "adds none of these fields when the method stayed the same",
+            "duration": 16.24547900000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check, run as in production"
+            ],
+            "fullName": "api-health-check, run as in production says when 'expected_schema' was not checked against a redirect",
+            "status": "passed",
+            "title": "says when 'expected_schema' was not checked against a redirect",
+            "duration": 58.737720999999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check, run as in production"
+            ],
+            "fullName": "api-health-check, run as in production throws, as for a followed redirect, when a body would go to a private address",
+            "status": "passed",
+            "title": "throws, as for a followed redirect, when a body would go to a private address",
+            "duration": 6.187061999999969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check, run as in production"
+            ],
+            "fullName": "api-health-check, run as in production throws, as for a followed redirect, when a body would go to a site Strale does not read",
+            "status": "passed",
+            "title": "throws, as for a followed redirect, when a body would go to a site Strale does not read",
+            "duration": 1.3984089999999014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check, run as in production"
+            ],
+            "fullName": "api-health-check, run as in production throws, as for a followed redirect, when a body would go to another scheme",
+            "status": "passed",
+            "title": "throws, as for a followed redirect, when a body would go to another scheme",
+            "duration": 15.873237000000245,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check, run as in production"
+            ],
+            "fullName": "api-health-check, run as in production throws when the robots.txt of the address it leads to disallows it",
+            "status": "passed",
+            "title": "throws when the robots.txt of the address it leads to disallows it",
+            "duration": 10.311555000000226,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "api-health-check lists every output field's reliability",
+            "status": "passed",
+            "title": "api-health-check lists every output field's reliability",
+            "duration": 66.56047799999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uptime-check lists every output field's reliability",
+            "status": "passed",
+            "title": "uptime-check lists every output field's reliability",
+            "duration": 10.78421599999956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check, run as in production"
+            ],
+            "fullName": "uptime-check, run as in production says that the answer is to the GET a POST became",
+            "status": "failed",
+            "title": "says that the answer is to the GET a POST became",
+            "duration": 10.10777700000017,
+            "failureMessages": [
+              "AssertionError: expected { url: 'https://one.test/a', …(9) } to match object { Object (status, status_code, ...) }\n(11 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/safe-fetch-redirect-body.test.ts:238:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check, run as in production"
+            ],
+            "fullName": "uptime-check, run as in production says so when that GET fails",
+            "status": "failed",
+            "title": "says so when that GET fails",
+            "duration": 3.6138550000000578,
+            "failureMessages": [
+              "AssertionError: expected { url: 'https://one.test/a', …(6) } to match object { status: 'down', final_method: 'GET' }\n(6 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/safe-fetch-redirect-body.test.ts:247:54\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check, run as in production"
+            ],
+            "fullName": "uptime-check, run as in production adds nothing when the method stayed the same (undefined after 302)",
+            "status": "passed",
+            "title": "adds nothing when the method stayed the same (undefined after 302)",
+            "duration": 14.357359000000088,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check, run as in production"
+            ],
+            "fullName": "uptime-check, run as in production adds nothing when the method stayed the same (GET after 302)",
+            "status": "passed",
+            "title": "adds nothing when the method stayed the same (GET after 302)",
+            "duration": 7.733764000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check, run as in production"
+            ],
+            "fullName": "uptime-check, run as in production adds nothing when the method stayed the same (HEAD after 303)",
+            "status": "passed",
+            "title": "adds nothing when the method stayed the same (HEAD after 303)",
+            "duration": 0.7525249999998778,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check, run as in production"
+            ],
+            "fullName": "uptime-check, run as in production adds nothing when the method stayed the same (POST after 307)",
+            "status": "passed",
+            "title": "adds nothing when the method stayed the same (POST after 307)",
+            "duration": 0.5118650000003981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check, run as in production"
+            ],
+            "fullName": "uptime-check, run as in production does not show the new field to a monitor as a change",
+            "status": "failed",
+            "title": "does not show the new field to a monitor as a change",
+            "duration": 1.1640529999999671,
+            "failureMessages": [
+              "AssertionError: expected { url: 'https://one.test/a', …(9) } to have property \"final_method\"\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/safe-fetch-redirect-body.test.ts:262:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798102123030,
+        "endTime": 1798102123590.164,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/safe-fetch-redirect-body.test.ts"
+      }
+    ]
+  }
+}
