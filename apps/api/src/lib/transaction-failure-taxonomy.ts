@@ -135,13 +135,17 @@ const CONFIG_ENV_RE = /\b[A-Z][A-Z0-9]+(?:_[A-Z0-9]+)*_(?:KEY|TOKEN|SECRET|GUID|
 // `billing_error`, and the monthly cap a 429 with the error code
 // `enforced_spend_limit_reached`. Each counts only as the provider's own answer:
 // the whole error text, after a bundle's step slug at most, must open as the
-// SDK writes it. The same words from another vendor, or repeated inside any
-// message, are not our account.
+// SDK writes it. The deciding field may stand anywhere in `error`: the fields
+// before it are stepped over whole, strings included, so the same words from
+// another vendor, or repeated inside any message, are not our account.
+const JSON_STRING = String.raw`"[^"\\]*(?:\\.[^"\\]*)*"`;
+const JSON_FIELDS_BEFORE =
+  String.raw`(?:"[a-z0-9_]+":\s*(?:null|true|false|-?[\d.]+|${JSON_STRING}|[{[](?:[^{}[\]"]|${JSON_STRING})*[}\]])\s*,\s*)*`;
 const AI_OUT_OF_MONEY_SOURCE = [
-  String.raw`^(?:[a-z0-9-]+: )?(?:\d{3} )?\{"type":"error","error":\{(?:`,
-  String.raw`"type":"billing_error"`,
-  String.raw`|(?:"type":"[a-z_]+",)?"message":"(?:your credit balance is too low|you have reached your (?:specified )?(?:workspace )?api usage limits)`,
-  String.raw`|"type":"rate_limit_error",(?:"message":"(?:[^"\\]|\\.)*",)?"details":\{[^{}]*"error_code":"enforced_spend_limit_reached"`,
+  String.raw`^(?:[a-z0-9-]+: )?(?:\d{3} )?\{\s*"type":\s*"error",\s*"error":\s*\{\s*${JSON_FIELDS_BEFORE}(?:`,
+  String.raw`"type":\s*"billing_error"`,
+  String.raw`|"message":\s*"(?:your credit balance is too low|you have reached your (?:specified )?(?:workspace )?api usage limits)`,
+  String.raw`|"details":\s*\{\s*${JSON_FIELDS_BEFORE}"error_code":\s*"enforced_spend_limit_reached"`,
   String.raw`)|^your credit balance is too low to access the anthropic api`,
 ].join("");
 /** Part of `OWN_AI_ACCOUNT_RE` below, and what raises the credit alert (anthropic-client.ts). */

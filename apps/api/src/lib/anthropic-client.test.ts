@@ -56,12 +56,33 @@ describe("isAnthropicCreditExhaustedError", () => {
     const body = { type: "error", error, request_id: "req_1" };
     return Object.assign(new Error(`${status} ${JSON.stringify(body)}`), { status, error: body });
   };
+  const vendorError = (error: Record<string, unknown>) =>
+    Object.assign(new Error(`Vendor error 402: ${JSON.stringify({ error })}`), { status: 402, error: { error } });
+  const BALANCE = "Your credit balance is too low to access the Anthropic API.";
+  const LIMIT = "You have reached your specified API usage limits.";
+  const CAP = { error_code: "enforced_spend_limit_reached" };
   it.each([
     ["empty balance", true, sdkError(400, { type: "invalid_request_error", message: "Your credit balance is too low to access the Anthropic API." })],
     ["empty balance, other product name", true, sdkError(400, { type: "invalid_request_error", message: "Your credit balance is too low to access the Claude API." })],
     ["spend limit", true, sdkError(400, { type: "invalid_request_error", message: "You have reached your specified API usage limits." })],
     ["billing stop", true, sdkError(402, { type: "billing_error", message: "x" })],
     ["monthly cap", true, sdkError(429, { type: "rate_limit_error", message: "x", details: { error_code: "enforced_spend_limit_reached" } })],
+    // The provider may add a field or move one: neither may silence the class or the alarm.
+    ["empty balance, details first", true, sdkError(400, { details: null, type: "invalid_request_error", message: BALANCE })],
+    ["empty balance, message first", true, sdkError(400, { message: BALANCE, type: "invalid_request_error" })],
+    ["empty balance, unknown fields first", true, sdkError(400, { new_field: 'a "quoted" } word', codes: ["a", 1], retry: false, type: "invalid_request_error", message: BALANCE })],
+    ["spend limit, message first", true, sdkError(400, { message: LIMIT, type: "invalid_request_error" })],
+    ["spend limit, unknown field between", true, sdkError(400, { type: "invalid_request_error", new_field: { a: "}" }, message: LIMIT })],
+    ["billing stop, message first", true, sdkError(402, { message: "x", type: "billing_error" })],
+    ["billing stop, unknown field first", true, sdkError(402, { new_field: 1.5, type: "billing_error", message: "x" })],
+    ["monthly cap, details first", true, sdkError(429, { details: CAP, type: "rate_limit_error", message: "x" })],
+    ["monthly cap, details between", true, sdkError(429, { message: "x", details: CAP, type: "rate_limit_error" })],
+    ["monthly cap, unknown fields first", true, sdkError(429, { type: "rate_limit_error", new_field: null, message: "x", details: { new_field: "y", ...CAP } })],
+    ["quoted fields after a stepped-over field", false, sdkError(400, { details: null, message: 'x","type":"billing_error","message":"Your credit balance is too low', type: "invalid_request_error" })],
+    ["quoted fields inside details", false, sdkError(400, { details: { value: '"},"type":"billing_error"' }, type: "invalid_request_error", message: "x" })],
+    ["the error code quoted inside details", false, sdkError(429, { details: { value: '","error_code":"enforced_spend_limit_reached"' }, type: "rate_limit_error", message: "x" })],
+    ["another error code", false, sdkError(429, { details: { error_code: "ramp_limit_exceeded" }, type: "rate_limit_error", message: BALANCE.slice(5) })],
+    ["another vendor's reordered answer", false, vendorError({ message: LIMIT, type: "billing_error", details: CAP })],
     ["a message that quotes a billing stop", false, sdkError(400, { type: "invalid_request_error", message: 'bad value {"type":"billing_error"}' })],
     ["a message that quotes a whole answer", false, sdkError(400, { type: "invalid_request_error", message: '{"type":"error","error":{"type":"billing_error","message":"x"}}' })],
     ["a message that quotes the credit words", false, sdkError(400, { type: "invalid_request_error", message: "bad value: your credit balance is too low to access the anthropic api" })],
@@ -71,6 +92,16 @@ describe("isAnthropicCreditExhaustedError", () => {
     expect(isAnthropicCreditExhaustedError(error)).toBe(ours);
     expect(isAnthropicCreditExhaustedError({ status: error.status, error: error.error })).toBe(ours);
     expect(classifyTransactionFailure(error.message) === "own_account").toBe(ours);
+  });
+
+  it("allows white space between fields, and stays linear on a very long answer", () => {
+    const open = '402 { "type": "error", "error": { "message": "x", ';
+    expect(isAnthropicCreditExhaustedError(new Error(`${open}"type": "billing_error" } }`))).toBe(true);
+    const started = performance.now();
+    for (const long of ['"a":"b",'.repeat(250_000), `"details":{${'"a":"b",'.repeat(250_000)}`, `"a":"${'\\"'.repeat(1_000_000)}`]) {
+      expect(isAnthropicCreditExhaustedError(new Error(open + long))).toBe(false);
+    }
+    expect(performance.now() - started).toBeLessThan(5_000);
   });
 
   it("ignores a refused image", () => {
@@ -96,10 +127,11 @@ describe("createAnthropicClient credit-exhaustion alert", () => {
     vi.restoreAllMocks();
   });
 
-  it("fires a deduplicated critical alert when Anthropic rejects due to low credit balance and still rethrows", async () => {
-    const billingErr = new Error(
-      '400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API."}}',
-    );
+  it.each([
+    ["", '{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API."}'],
+    [", with the provider's fields in another order", '{"details":null,"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API."}'],
+  ])("fires a deduplicated critical alert when Anthropic rejects due to low credit balance and still rethrows%s", async (_name, error) => {
+    const billingErr = new Error(`400 {"type":"error","error":${error}}`);
     messagesCreateMock.mockRejectedValueOnce(billingErr);
     alertOnceMock.mockResolvedValueOnce(true);
 
