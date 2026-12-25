@@ -165,6 +165,8 @@ const NARROWED_AFTER_0124 = new Map([
   ["email-deliverability-check", "Score a domain's email deliverability from 0 to 100 from its SPF, DKIM, DMARC, mail servers and one public blocklist (SpamCop)."],
   // 2026-12-24: whois-lookup asks RDAP first and returns no registrant details from it.
   ["whois-lookup", "Look up a domain's WHOIS record: registrar, creation and expiry dates, name servers, status and the raw record."],
+  // 2026-12-24: url-to-text also reads the text layer of a PDF.
+  ["url-to-text", "Get the text of a web page or a PDF quickly, without rendering JavaScript. Suits most content sites. A scanned PDF is refused."],
 ]);
 
 const pinnedManifestDescription = (slug: string, description: string) =>
