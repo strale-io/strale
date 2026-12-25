@@ -54,7 +54,7 @@ const KNOWN: Record<string, string[]> = {
  * another file. Nobody has checked these by hand.
  */
 const UNREAD = `
-address-geocode:3 address-parse adverse-media-check agent-trace-analyze annual-report-extract api-docs-generate api-mock-response
+address-geocode:3 address-parse agent-trace-analyze annual-report-extract api-docs-generate api-mock-response
 au-company-data australian-company-data belgian-company-data blog-post-outline brand-mention-search brazilian-company-data
 bulgarian-company-data business-license-check-se canadian-company-data changelog-generate classify-text code-convert code-review
 commit-message-generate company-enrich:2 company-status-check company-tech-stack competitor-compare:3 container-track:2 contract-extract
@@ -78,16 +78,16 @@ whois-lookup xrp-address-validate youtube-summarize
 `.trim().split(/\s+/);
 
 describe("scan of every executor's answers", () => {
-  const scans = scanCatalogue();
+const scans = scanCatalogue();
 
-  it("finds a missing guaranteed field only where already listed", () => {
-    const found = Object.fromEntries([...scans].filter(([, scan]) => scan.missing.length).map(([slug, scan]) => [slug, scan.missing]));
-    expect(
-      found,
-      "KNOWN no longer matches. A field only in KNOWN is fixed: take it off the list. A field only in the scan is a new fault: " +
-        "return it in every answer of that tool (null, with null allowed in the manifest's output_schema, for what the answer does not know). Never add to KNOWN.",
-    ).toEqual(KNOWN);
-  });
+it("finds a missing guaranteed field only where already listed", () => {
+  const found = Object.fromEntries([...scans].filter(([, scan]) => scan.missing.length).map(([slug, scan]) => [slug, scan.missing]));
+  expect(
+    found,
+    "KNOWN no longer matches. A field only in KNOWN is fixed: take it off the list. A field only in the scan is a new fault: " +
+      "return it in every answer of that tool (null, with null allowed in the manifest's output_schema, for what the answer does not know). Never add to KNOWN.",
+  ).toEqual(KNOWN);
+});
 
   // Without this a tool could slip from "read and complete" to "not read" and
   // the test above would still pass.
