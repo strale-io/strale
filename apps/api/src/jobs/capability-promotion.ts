@@ -62,6 +62,8 @@ import {
   DEFAULT_PROMOTION_CONFIG,
   type PromotionStats,
 } from "../lib/capability-promotion.js";
+import { getDataAccess } from "../lib/data-access.js";
+import { sourceTermsFor } from "../lib/vendor-terms.js";
 import { shouldExecuteAsync } from "../lib/execution-routing.js";
 import { logError, logWarn } from "../lib/log.js";
 import { registerJobSync } from "../lib/job-coordinator.js";
@@ -130,6 +132,7 @@ export function toPromotionStats(rows: PromotionEvidenceRow[]): PromotionStats[]
       wasDelisted && r.last_listing_event === "quarantined" && r.last_listing_event_mode === "enforce";
     return {
       slug: r.slug,
+      sourceTerms: sourceTermsFor(r.slug, getDataAccess(r.slug)?.lane),
       lifecycleState: r.lifecycle_state,
       visible: r.visible,
       x402Enabled: r.x402_enabled,
@@ -164,6 +167,17 @@ export function isEnforceMode(): boolean {
 }
 
 /**
+ * A move between states a tool has before its first listing, in the text
+ * transitionCapability (lib/lifecycle.ts) writes. validate-capability.ts logs
+ * "validating → probation: ..." for every tool it passes; reading that as a
+ * takedown would flag each of them for a human instead of listing it. Such a
+ * move is ignored, not read as "never listed": the event before it still
+ * counts, so a tool pulled from sale and then re-validated stays taken down.
+ * One pattern, read by both Postgres (!~) and JS below.
+ */
+const PRE_LISTING_MOVE = "^(draft|validating|probation) → (draft|validating|probation):";
+
+/**
  * The event_type/action_taken/mode conditions that identify "a listing-state
  * change" for a capability. Shared VERBATIM between PROMOTION_EVIDENCE_SQL's
  * `le` lateral below (reads the latest such event per candidate) and the
@@ -184,7 +198,8 @@ export function isEnforceMode(): boolean {
  * "Suspended", so the old prefix-only match silently never caught a real
  * suspend/restore transition. `Unpublished%`/`Published%` stay as literal
  * prefixes because those two emit sites (internal-health-monitor.ts publish/
- * unpublish) genuinely write that literal text, not arrow-form. ADDING A NEW
+ * unpublish) genuinely write that literal text, not arrow-form. Moves between
+ * states before a first listing are left out (PRE_LISTING_MOVE). ADDING A NEW
  * EMIT SITE for event_type='lifecycle_transition'? Its action_taken string
  * MUST match one of these four shapes, or extend both this constant AND
  * `isListingStateEvent` below (kept in sync by hand) — the "producer
@@ -197,7 +212,7 @@ export const LISTING_EVENT_MATCH_SQL = `(   (e.event_type = 'quality_floor'     
         OR (e.event_type = 'lifecycle_transition' AND (e.action_taken LIKE 'Unpublished%'
                                                     OR e.action_taken LIKE 'Suspended%'
                                                     OR e.action_taken LIKE 'Published%'
-                                                    OR e.action_taken LIKE '%→%')))`;
+                                                    OR (e.action_taken LIKE '%→%' AND e.action_taken !~ '${PRE_LISTING_MOVE}'))))`;
 
 /**
  * Pure JS mirror of LISTING_EVENT_MATCH_SQL's boolean logic. Exists ONLY to
@@ -226,7 +241,7 @@ export function isListingStateEvent(
       actionTaken.startsWith("Unpublished")
       || actionTaken.startsWith("Suspended")
       || actionTaken.startsWith("Published")
-      || actionTaken.includes("→")
+      || (actionTaken.includes("→") && !new RegExp(PRE_LISTING_MOVE).test(actionTaken))
     );
   }
   return false;

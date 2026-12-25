@@ -1,4 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { withinOneCall } from "../lib/time-limit.js";
 import { readStringArray } from "../lib/capability-input.js";
 
 // ── License knowledge base ────────────────────────────────────────────────────
@@ -247,7 +249,12 @@ function isGpl3Only(spdx: string): boolean {
 
 // ── Capability registration ───────────────────────────────────────────────────
 
-registerCapability("license-compatibility-check", async (input: CapabilityInput) => {
+registerCapability("license-compatibility-check", async (input: CapabilityInput) => withinOneCall(
+  () => check(input),
+  () => inputRefusal("'licenses' must be a list that can be compared in one call.", "licenses", "Send 'licenses' with each licence once."),
+));
+
+function check(input: CapabilityInput) {
   const rawLicenses = readStringArray(input.licenses, "licenses");
   if (rawLicenses.length === 0) {
     throw new Error("'licenses' is required — provide an array of SPDX license identifiers (e.g. ['MIT', 'Apache-2.0']).");
@@ -307,4 +314,4 @@ registerCapability("license-compatibility-check", async (input: CapabilityInput)
       fetched_at: new Date().toISOString(),
     },
   };
-});
+}

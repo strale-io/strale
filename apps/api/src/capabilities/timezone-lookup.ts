@@ -514,7 +514,12 @@ registerCapability("timezone-lookup", async (input: CapabilityInput) => {
   return {
     output: {
       query,
-      ...single,
+      timezone: single.timezone,
+      utc_offset: single.utc_offset,
+      utc_offset_hours: single.utc_offset_hours,
+      is_dst: single.is_dst,
+      current_local_time: single.current_local_time,
+      abbreviation: single.abbreviation,
       country_code: found.country,
       timezone_count: timezones.length,
       timezones,

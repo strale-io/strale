@@ -276,7 +276,9 @@ export async function stralePost<T>(
     redirect: "manual",
   });
 
-  const data = (await resp.json().catch(() => ({}))) as T;
+  // An error can repeat what was sent, so the key is taken out of each of its texts.
+  const clean = (_name: string, value: unknown) => typeof value === "string" ? withoutApiKey(value, apiKey) : value;
+  const data = (await resp.text().then((text) => JSON.parse(text, resp.ok ? undefined : clean)).catch(() => ({}))) as T;
   return { data, status: resp.status };
 }
 
@@ -576,8 +578,8 @@ export async function executeCapability(
     }
   }
 
-  // A bundle runs at its own route: POST /v1/do answers a solution slug with
-  // 400 "is a solution" (apps/api/src/routes/do.ts unknownSlugAnswer).
+  // A bundle runs at its own route, which answers with its status and steps.
+  // POST /v1/do runs one too, but only for an API key with an Idempotency-Key.
   const isSolution = context?.isSolution === true;
   const call = { tool, idempotencyKey: context?.idempotencyKey };
   const answer = isSolution
@@ -600,8 +602,9 @@ export async function executeCapability(
   if ("failure" in answer) return answer.failure;
   const { data, status, key, retryNote } = answer;
 
-  // Without a loaded catalogue a bundle slug reaches /v1/do, which names it
-  // as a solution and charges nothing. Run it at the bundle route instead.
+  // Without a loaded catalogue a bundle slug reaches /v1/do. Where that does not
+  // run it (no API key, or an API from before it did), it names the slug as a
+  // solution and charges nothing. Run it at the bundle route instead.
   if (
     !isSolution &&
     status === 400 &&

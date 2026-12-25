@@ -3,7 +3,7 @@
 
 slug: url-to-text
 name: "URL to Text"
-description: "Get the text of a web page quickly, without rendering JavaScript. Suits most content sites."
+description: "Get the text of a web page or a PDF quickly, without rendering JavaScript. Suits most content sites. A scanned PDF is refused."
 category: web-scraping
 cost_class: free_unlimited
 quota_window: none
@@ -16,7 +16,7 @@ input_schema:
   properties:
     url:
       type: string
-      description: URL to extract text from
+      description: URL of the web page, text document or PDF to extract text from
 output_schema:
   type: object
   example:
@@ -34,7 +34,25 @@ output_schema:
       type: string
     meta_description:
       type: string
-data_source: HTTP fetch + HTML-to-plaintext conversion
+    source_type:
+      type: string
+      description: '"pdf" when the URL returned a PDF. This and the fields below are left out for a web page.'
+    page_count:
+      type: integer
+      description: Pages in the PDF
+    pages_read:
+      type: integer
+      description: Pages read, from the first
+    pages_without_text:
+      type: integer
+      description: Pages read that hold no text, for example scanned pages
+    pages_incomplete:
+      type: integer
+      description: Pages read on which some or all of the text is known to be missing, undecodable or out of order
+    truncated:
+      type: boolean
+      description: True when the text is known not to cover the whole PDF, because of the limits or an incomplete page
+data_source: HTTP fetch, then HTML to plain text or the text layer of a PDF
 data_source_type: api
 transparency_tag: algorithmic
 freshness_category: live-fetch
@@ -54,6 +72,10 @@ test_fixtures:
         operator: type
         reliability: guaranteed
         value: string
+      - field: text
+        operator: contains
+        reliability: guaranteed
+        value: Strale
       - field: title
         operator: not_null
         reliability: guaranteed
@@ -61,27 +83,37 @@ test_fixtures:
         operator: type
         reliability: guaranteed
         value: string
+      - field: title
+        operator: contains
+        reliability: guaranteed
+        value: Strale
       - field: language
         operator: not_null
-        reliability: guaranteed
+        reliability: common
       - field: language
         operator: type
-        reliability: guaranteed
+        reliability: common
         value: string
       - field: meta_description
         operator: not_null
-        reliability: guaranteed
+        reliability: common
       - field: meta_description
         operator: type
-        reliability: guaranteed
+        reliability: common
         value: string
   health_check_input:
     url: https://strale.dev
 output_field_reliability:
   text: guaranteed
   title: guaranteed
-  language: guaranteed
-  meta_description: guaranteed
+  language: common
+  meta_description: common
+  source_type: rare
+  page_count: rare
+  pages_read: rare
+  pages_without_text: rare
+  pages_incomplete: rare
+  truncated: rare
 limitations:
   - title: Text includes navigation and page boilerplate
     text: >-
@@ -97,14 +129,47 @@ limitations:
       route.
     category: coverage
     severity: info
-  - title: PDFs and binary files are refused
+  - title: Only the text layer of a PDF is read
     text: >-
-      A URL that returns a PDF (recognised by its %PDF- header, whatever content type the server
-      sends), a binary content type, or a body with more than 16 NUL characters under any content
-      type is refused with an error naming the url field. The call is not charged.
+      A PDF, whatever content type the server sends, is read for the text stored in it: at most the
+      first 100 pages and 50,000 characters, with truncated set to true when that is not all of it.
+      The values of filled text and choice fields and the text of free-text notes follow the text of
+      their page. Check boxes, password fields, stamps, comments and text in images are not read. Tables and columns
+      come out as plain lines. A scan that carries a few printed words, such as a scanner's stamp or
+      page numbers, passes as text: the answer then holds those words and not the scanned page.
+      Arabic and Hebrew can come out in the wrong order, letter by letter, when the file stores them
+      that way.
     category: coverage
     severity: info
-    workaround: Use pdf-extract to read a PDF
+    workaround: Use document-ocr for a scanned PDF, or pdf-extract for fields shaped by your instructions
+  - title: Pages of a PDF with missing text are counted when it shows
+    text: >-
+      A page is counted in pages_incomplete, which sets truncated to true, when a part, a font or a
+      form field cannot be read, when characters could not be decoded, when Arabic or Hebrew letters
+      were stored in reverse order one by one, and when the form exists only in Adobe's XFA format.
+      Not all of it shows: a page with damaged data can come back incomplete without being counted,
+      and a font without a character map can give unreadable text. Text in a hidden layer is returned
+      like other text, and a file that states fewer pages than it has is read only that far.
+    category: coverage
+    severity: info
+    workaround: Use document-ocr, which reads the page as an image
+  - title: Some PDFs are refused
+    text: >-
+      A PDF in which the pages read hold little or no readable text, one that needs a password or
+      forbids copying its text, a damaged one, one over 16 MiB, an XFA form that only Adobe's
+      software can show, and one that takes too much time or memory to read are refused with an error
+      naming the url field. PDFs are read one at a time, so a call can also be refused as busy, with
+      a time to retry. No refused call is charged.
+    category: coverage
+    severity: info
+    workaround: Use document-ocr for a scanned PDF, or pdf-extract for fields shaped by your instructions
+  - title: Other binary files are refused
+    text: >-
+      A URL that returns a binary content type other than PDF, or a body with more than 16 NUL
+      characters under any content type, is refused with an error naming the url field. The call is
+      not charged.
+    category: coverage
+    severity: info
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
