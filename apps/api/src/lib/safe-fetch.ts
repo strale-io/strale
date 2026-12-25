@@ -14,6 +14,8 @@ import { asSourceBlocked, isChallengeResponse, SiteAccessRefusedError, siteAcces
  *   3. `redirect: "manual"` + our own redirect loop — every `Location`
  *      URL is re-validated before we follow it. Raw fetch with
  *      `redirect: "follow"` is the classic SSRF bypass.
+ *      A header that may identify the sender is not sent on to another
+ *      address (`headersAfterRedirect`).
  *   4. `isBlockedIp` covers IPv4-mapped IPv6, 100.64/10 carrier-grade
  *      NAT, and cloud metadata IPv6 ranges (F-0-006 hardening).
  *
@@ -281,6 +283,28 @@ export async function discardBody(response: Response, reason: string): Promise<v
 }
 
 /**
+ * Headers that only describe the request, so they may go to any address. Every
+ * other header may identify the sender (a name such as X-Acme-Key cannot be
+ * recognised as a credential), so it stays with the address it was sent for.
+ */
+const HEADERS_FOR_ANY_ADDRESS: ReadonlySet<string> = new Set([
+  "accept", "accept-encoding", "accept-language", "cache-control", "content-encoding", "content-language",
+  "content-type", "pragma", "range", "user-agent",
+]);
+
+/** The same scheme, host and port, or the same host moving from http to https on the standard ports. */
+function sameAddress(from: URL, to: URL): boolean {
+  if (from.origin === to.origin) return true;
+  return from.protocol === "http:" && to.protocol === "https:" && from.hostname === to.hostname && !from.port && !to.port;
+}
+
+/** The headers to send after a redirect. A dropped header does not come back on a later hop. */
+function headersAfterRedirect(headers: HeadersInit | undefined, from: string, to: string): HeadersInit | undefined {
+  if (!headers || sameAddress(new URL(from), new URL(to))) return headers;
+  return [...new Headers(headers)].filter(([name]) => HEADERS_FOR_ANY_ADDRESS.has(name));
+}
+
+/**
  * Exported for test coverage (F-0-006). Runs the redirect-follow loop with
  * an injectable `validate` function so tests can exercise loop mechanics
  * (cap, Location parsing, per-hop re-validation) against loopback servers
@@ -299,6 +323,7 @@ export async function followRedirects(
   onRequestTiming?: (durationMs: number) => void,
 ): Promise<Response> {
   let current = url;
+  let headers = init.headers;
   let hop = 0;
 
   while (true) {
@@ -310,6 +335,7 @@ export async function followRedirects(
     // about `dispatcher`, hence the local cast.
     const initWithDispatcher: RequestInit & { dispatcher: UndiciAgent } = {
       ...init,
+      headers,
       redirect: "manual",
       dispatcher: safeDispatcher,
     };
@@ -350,7 +376,9 @@ export async function followRedirects(
       );
     }
 
-    current = new URL(location, current).toString();
+    const next = new URL(location, current).toString();
+    headers = headersAfterRedirect(headers, current, next);
+    current = next;
     // A redirect into a ToS-prohibited host is the same policy violation as
     // fetching it directly (bit.ly → linkedin.com must not slip through).
     // Cancel the unconsumed 3xx body before a potential throw (review L-1).

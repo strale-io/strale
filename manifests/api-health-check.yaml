@@ -22,6 +22,9 @@ input_schema:
       type: string
     headers:
       type: object
+      description: >-
+        Optional. Request headers. If the endpoint redirects to another host or port, or from https to http, only
+        general headers such as Accept and Content-Type go along; Authorization, API key and other headers do not.
     expected_schema:
       type: object
     expected_status:
