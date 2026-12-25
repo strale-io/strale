@@ -3,6 +3,7 @@ import { inputRefusal } from "../lib/capability-refusal.js";
 import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
+import { requireHost, splitPort, toBareHost, toTypedHost } from "../lib/target-input.js";
 import { STRALE_USER_AGENT } from "../lib/site-access.js";
 import { fetchRenderedHtml } from "./lib/browserless-extract.js";
 import type Anthropic from "@anthropic-ai/sdk";
@@ -24,15 +25,17 @@ registerCapability("company-tech-stack", async (input: CapabilityInput) => {
   const domain = ((input.domain as string) ?? (input.url as string) ?? (input.task as string) ?? "").trim();
   if (!domain) throw inputRefusal("'domain' is required.", "domain", "Send 'domain' as a DNS hostname such as example.com.");
 
-  const cleanDomain = domain.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  // The page is fetched from the host as typed, with its `www.` and port.
+  const cleanDomain = requireHost(toTypedHost(domain), "domain", domain);
   const fullUrl = `https://${cleanDomain}`;
 
   // Fetch HTML + headers in parallel with DNS
   const [html, dnsResults] = await Promise.all([
     fetchRenderedHtml(fullUrl),
     lookupTechDns({
-      domain: registrableGuess(cleanDomain.replace(/^www\./, "")),
-      cnameHosts: [cleanDomain],
+      domain: registrableGuess(toBareHost(domain)),
+      // `www.` stays: that name can have a CNAME of its own.
+      cnameHosts: [splitPort(cleanDomain).host],
       includeA: true,
     }),
   ]);

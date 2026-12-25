@@ -18,15 +18,25 @@ output_schema:
   type: object
   properties:
     timezone:
-      type: string
+      type:
+        - string
+        - "null"
     utc_offset:
-      type: string
+      type:
+        - string
+        - "null"
     utc_offset_hours:
-      type: number
+      type:
+        - number
+        - "null"
     is_dst:
-      type: boolean
+      type:
+        - boolean
+        - "null"
     current_local_time:
-      type: string
+      type:
+        - string
+        - "null"
     abbreviation:
       type: string
 data_source: IANA timezone database + Intl API

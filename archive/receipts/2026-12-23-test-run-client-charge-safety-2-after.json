@@ -1,0 +1,91 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "ed7a4bd55d458cebbe7727f5928e5304b1b9aac7"
+  },
+  "at": "2026-12-23T18:36:22.971Z",
+  "inputs": {
+    "source": "node --test, mocha, tsx and pytest on named files"
+  },
+  "summary": {
+    "numTotalTests": 447,
+    "numPassedTests": 421,
+    "numFailedTests": 0,
+    "numPendingTests": 26,
+    "note": "All tests of the changed packages. The skipped ones make a real call and need an API key."
+  },
+  "topic": "client-charge-safety-2-after",
+  "raw": {
+    "numTotalTests": 447,
+    "numPassedTests": 421,
+    "numFailedTests": 0,
+    "numPendingTests": 26,
+    "note": "All tests of the changed packages. The skipped ones make a real call and need an API key.",
+    "packages": {
+      "packages/langchain-strale (langchain-core 1.0.0)": {
+        "numTotalTests": 82,
+        "numPassedTests": 73,
+        "numFailedTests": 0,
+        "numPendingTests": 9,
+        "failed": []
+      },
+      "packages/langchain-strale (newest langchain-core 1.x)": {
+        "numTotalTests": 82,
+        "numPassedTests": 73,
+        "numFailedTests": 0,
+        "numPendingTests": 9,
+        "failed": []
+      },
+      "packages/crewai-strale": {
+        "numTotalTests": 46,
+        "numPassedTests": 38,
+        "numFailedTests": 0,
+        "numPendingTests": 8,
+        "failed": []
+      },
+      "packages/cli": {
+        "numTotalTests": 41,
+        "numPassedTests": 41,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      },
+      "packages/ai-sdk-strale": {
+        "numTotalTests": 30,
+        "numPassedTests": 30,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      },
+      "packages/langchain": {
+        "numTotalTests": 6,
+        "numPassedTests": 6,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      },
+      "packages/n8n-nodes-strale": {
+        "numTotalTests": 46,
+        "numPassedTests": 46,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      },
+      "packages/zapier-strale": {
+        "numTotalTests": 67,
+        "numPassedTests": 67,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      },
+      "packages/mcp-server (charge-safety.test.mjs, which compares the shared file)": {
+        "numTotalTests": 47,
+        "numPassedTests": 47,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      }
+    }
+  }
+}

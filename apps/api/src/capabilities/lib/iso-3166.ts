@@ -444,6 +444,7 @@ const ALIASES: Record<string, string> = {
   vatican: "VA",
   "u.s.": "US",
   "u.s.a.": "US",
+  usa: "US",
   "congo-kinshasa": "CD",
   drc: "CD",
   "congo-brazzaville": "CG",
@@ -474,8 +475,13 @@ export function resolveCountryAlpha2(raw: string): string | null {
     (/^\d{3}$/.test(upper) ? resolveNumeric.get(upper) : undefined);
   if (byCode) return byCode;
 
-  const folded = foldName(trimmed);
-  return resolveName.get(folded) ?? ALIASES[folded] ?? null;
+  return resolveCountryName(trimmed);
+}
+
+/** The alpha-2 code of an exact country name or alias above; null for a code, a sentence or a partial name. */
+export function resolveCountryName(raw: string): string | null {
+  const folded = foldName(raw);
+  return resolveName.get(folded) ?? (Object.hasOwn(ALIASES, folded) ? ALIASES[folded] : null);
 }
 
 /**

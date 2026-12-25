@@ -38,6 +38,26 @@ async function manifestOf(slug: string) {
   return source.load();
 }
 
+/**
+ * Fields added to the manifest after block 0169 froze its copy. They are not
+ * published by it; everything else must still be exactly what the block wrote.
+ */
+function withoutLaterFields(slug: string, value: unknown): unknown {
+  if (slug !== "adverse-media-check") return value;
+  const later = new Set(["screened_as", "hit_counts_may_include_duplicates", "matched_as"]); // 2026-12-23
+  return JSON.parse(JSON.stringify(value, (k, v) => (later.has(k) ? undefined : v)));
+}
+
+/** The sentence added to one limitation on 2026-12-23, taken off again; it must be there exactly once. */
+function withoutLaterText(slug: string, limitations: unknown): unknown {
+  if (slug !== "adverse-media-check") return limitations;
+  const later =
+    " When a name is searched both as a person and as a company and only one of the two searches fails, the fallback is used only if the other found nothing; otherwise the call fails.";
+  const text = JSON.stringify(limitations);
+  expect(text.split(later)).toHaveLength(2);
+  return JSON.parse(text.replace(later, ""));
+}
+
 const EXPECTED_SLUGS = [
   "adverse-media-check",
   "beneficial-ownership-lookup",
@@ -80,9 +100,9 @@ describe("block 0169: publish the approved compliance tool texts", () => {
       // Only report-only rows need a block; the sync writes every other one.
       expect(isReportOnly(manifest)).toBe(true);
       const payload = textPayload(manifest);
-      expect(p.limitations).toEqual(payload.limitations);
-      if (p.outputSchema) expect(p.outputSchema).toEqual(payload.patch.outputSchema);
-      if (p.outputFieldReliability) expect(p.outputFieldReliability).toEqual(payload.patch.outputFieldReliability);
+      expect(p.limitations).toEqual(withoutLaterText(p.slug, payload.limitations));
+      if (p.outputSchema) expect(p.outputSchema).toEqual(withoutLaterFields(p.slug, payload.patch.outputSchema));
+      if (p.outputFieldReliability) expect(p.outputFieldReliability).toEqual(withoutLaterFields(p.slug, payload.patch.outputFieldReliability));
     });
   }
 
