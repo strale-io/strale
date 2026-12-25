@@ -168,6 +168,7 @@ import { runMigration0178_relistCobalt } from "../startup-migrations/blocks/0178
 import { runMigration0179_gazetteKnownAnswerWindow } from "../startup-migrations/blocks/0179-gazette-known-answer-window.js";
 import { runMigration0180_undoStaleDateRewrites } from "../startup-migrations/blocks/0180-undo-stale-date-rewrites.js";
 import { runMigration0181_pauseVendorTermsTools } from "../startup-migrations/blocks/0181-pause-vendor-terms-tools.js";
+import { runMigration0182_relistHolidayTools } from "../startup-migrations/blocks/0182-relist-holiday-tools.js";
 import { runMigration0183_narrowEmailAuditCopy } from "../startup-migrations/blocks/0183-narrow-email-audit-copy.js";
 import { runMigration0188_frInsolvencyStepUsCopy } from "../startup-migrations/blocks/0188-fr-insolvency-step-us-copy.js";
 import { runMigration0189_pauseCryptoDataTools } from "../startup-migrations/blocks/0189-pause-crypto-data-tools.js";
@@ -440,6 +441,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0179_gazetteKnownAnswerWindow,
   runMigration0180_undoStaleDateRewrites,
   runMigration0181_pauseVendorTermsTools,
+  runMigration0182_relistHolidayTools,
   runMigration0183_narrowEmailAuditCopy,
   runMigration0188_frInsolvencyStepUsCopy,
   runMigration0189_pauseCryptoDataTools,

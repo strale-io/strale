@@ -258,7 +258,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "ead65ca1952a59e15a9aa59f3ef3fbc929dc5c9b1c9eeabf4b5660aa08b267fa",
+      "sha256": "9d088536c442f4487e9e5e2c8903d9941075c086a9cd9ef929d4787c67a662a9",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
@@ -275,6 +275,7 @@
         "apps/api/scripts/lib/design-system.ts",
         "apps/api/scripts/migration-ledger.test.mjs",
         "apps/api/scripts/pii-identifier-allowlist.txt",
+        "apps/api/src/capabilities/lib/alchemy-client.ts",
         "apps/api/src/capabilities/lib/geoapify.ts",
         "apps/api/src/jobs/revenue-heartbeat.ts",
         "apps/api/src/lib/ai-spend-breaker.ts",
@@ -404,6 +405,7 @@
         "apps/api/src/startup-migrations/blocks/0168-deactivate-vendor-terms-tools.ts",
         "apps/api/src/startup-migrations/blocks/0175-paid-monitors.ts",
         "apps/api/src/startup-migrations/blocks/0181-pause-vendor-terms-tools.ts",
+        "apps/api/src/startup-migrations/blocks/0182-relist-holiday-tools.ts",
         "apps/api/src/startup-migrations/blocks/0189-pause-crypto-data-tools.ts",
         "config/env-manifest.yaml",
         "config/vendors.schema.json",

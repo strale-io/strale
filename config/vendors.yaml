@@ -870,11 +870,7 @@ vendors:
       licensing:
         status: unknown
       redistribution:
-        status: verified
-        verified_at: 2026-09-10
-        verified_by: "vendor-terms audit, read against the live terms pages"
-        evidence: docs/security/2026-09-10-vendor-terms-audit-batch-2.md
-        outcome: permitted
+        status: unknown
     authorization:
       status: unknown
   - id: sourcify
