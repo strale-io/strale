@@ -1104,11 +1104,11 @@ datasets:
   - id: lei-lookup-legal-form-expansions
     harm: D
     file: apps/api/src/capabilities/lei-lookup.ts
-    symbol: LEGAL_FORM_EXPANSIONS
+    symbol: FORMS
     tools:
       - lei-lookup
     active: true
-    holds: Legal-form abbreviations
+    holds: Legal forms of company names, in full and short
     source: null
     recheck_against: GLEIF ELF code list (ISO 20275)
     trigger: Annually

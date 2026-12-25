@@ -1,12 +1,23 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { gleifFetch } from "./lib/gleif.js";
+import { resolveCountryAlpha2 } from "./lib/iso-3166.js";
+import { foldDiacritics } from "../lib/company-name-match.js";
+import {
+  companiesNamed,
+  nameRules,
+  nameWithoutForm,
+  readCompanyName,
+  theCompanyNamed,
+  type FoundCompany,
+  type LegalForm,
+} from "../lib/exact-company-name.js";
 
 /**
  * LEI (Legal Entity Identifier) lookup via GLEIF API.
  * Free, no auth required. Supports lookup by LEI code or company name.
  *
- * Name search disambiguation: fetches multiple candidates and scores by
- * exact name match, jurisdiction match, and entity status (ACTIVE preferred).
+ * A name search answers only for the one entity with exactly the name asked
+ * for, legal form and punctuation aside, an active one before an inactive one.
  */
 
 const LEI_RE = /^[A-Z0-9]{20}$/;
@@ -23,135 +34,165 @@ async function lookupByLei(lei: string): Promise<Record<string, unknown>> {
   return parseGleifRecord(data.data);
 }
 
-// Legal form abbreviation → full name expansion for GLEIF search.
-// GLEIF stores the full legal form in legalName (e.g., "Gesellschaft mit
-// beschränkter Haftung" not "GmbH"), so abbreviations miss exact matches.
-const LEGAL_FORM_EXPANSIONS: Record<string, string> = {
-  // German
-  "GmbH": "Gesellschaft mit beschränkter Haftung",
-  "AG": "Aktiengesellschaft",
-  "KG": "Kommanditgesellschaft",
-  "OHG": "Offene Handelsgesellschaft",
-  "KGaA": "Kommanditgesellschaft auf Aktien",
-  "eG": "eingetragene Genossenschaft",
-  "UG": "Unternehmergesellschaft",
-  // Dutch
-  "B.V.": "Besloten Vennootschap",
-  "BV": "Besloten Vennootschap",
-  "N.V.": "Naamloze Vennootschap",
-  "NV": "Naamloze Vennootschap",
-  // French
-  "SAS": "Société par Actions Simplifiée",
-  "SARL": "Société à Responsabilité Limitée",
-  // Italian
-  "SpA": "Società per Azioni",
-  "S.p.A.": "Società per Azioni",
-  "Srl": "Società a responsabilità limitata",
-  "S.r.l.": "Società a responsabilità limitata",
-  // Spanish
-  "SL": "Sociedad Limitada",
-  "S.L.": "Sociedad Limitada",
-  // Swedish
-  "AB": "Aktiebolag",
-};
+/**
+ * Legal forms of a legal name in GLEIF, in full and short: those this tool
+ * expanded before, those of the register tools (NO, EE, CH, DK, US, UK, LV) and
+ * the Finnish and Hungarian ones. GLEIF holds every country, so forms with
+ * different abbreviations stay apart: an AG is not an SA, an A/S not an AS.
+ * Each spelling is also what GLEIF is searched for.
+ */
+const FORMS: readonly LegalForm[] = [
+  { form: "GmbH", written: ["GmbH", "Gesellschaft mit beschränkter Haftung", "Gesellschaft mit beschraenkter Haftung"] },
+  { form: "AG", written: ["AG", "Aktiengesellschaft"] },
+  { form: "KG", written: ["KG", "Kommanditgesellschaft", "KmG"] },
+  { form: "OHG", written: ["OHG", "Offene Handelsgesellschaft"] },
+  { form: "KGaA", written: ["KGaA", "Kommanditgesellschaft auf Aktien", "Kommanditaktiengesellschaft", "KmAG"] },
+  { form: "eG", written: ["eG", "eingetragene Genossenschaft", "Genossenschaft", "Gen"] },
+  { form: "UG", written: ["UG", "UG (haftungsbeschränkt)", "Unternehmergesellschaft", "Unternehmergesellschaft (haftungsbeschränkt)"] },
+  { form: "BV", written: ["BV", "B.V.", "Besloten Vennootschap", "Besloten Vennootschap met beperkte aansprakelijkheid"] },
+  { form: "NV", written: ["NV", "N.V.", "Naamloze Vennootschap"] },
+  { form: "SA", written: [
+    "SA", "Société Anonyme", "Sociedad Anónima", "Società Anonima", "Societad Anonima", "Sociedade Anónima", "samvirkeforetak",
+  ] },
+  { form: "SAS", written: ["SAS", "Société par Actions Simplifiée"] },
+  { form: "SASU", written: ["SASU", "Société par Actions Simplifiée Unipersonnelle"] },
+  { form: "SARL", written: ["SARL", "Sàrl", "Société à Responsabilité Limitée"] },
+  { form: "Sagl", written: ["Sagl", "Società a garanzia limitata"] },
+  { form: "Scrl", written: ["Scrl", "Societad cun responsabladad limitada"] },
+  { form: "SpA", written: ["SpA", "S.p.A.", "Società per Azioni"] },
+  { form: "Srl", written: ["Srl", "S.r.l.", "Società a responsabilità limitata"] },
+  { form: "SL", written: ["SL", "S.L.", "Sociedad Limitada"] },
+  { form: "SNC", written: [
+    "SNC", "Société en nom collectif", "Società in nome collettivo", "Kollektivgesellschaft", "KlG", "SCL", "Societad collettiva",
+  ] },
+  { form: "SCS", written: ["SCM", "SAC", "Société en commandite", "Società in accomandita", "Societad commanditara"] },
+  { form: "SCA", written: [
+    "SCMA", "SACA", "SACM", "Société en commandite par actions", "Società in accomandita per azioni",
+    "Societad acziunara en commandita",
+  ] },
+  { form: "SCoop", written: ["SCoo", "Société coopérative", "Società cooperativa", "Societad cooperativa"] },
+  { form: "AB", written: ["AB", "Aktiebolag", "Aktiebolaget", "AB (publ)", "Aktiebolag (publ)"] },
+  { form: "AS", written: ["AS", "Aksjeselskap", "Aksjeselskapet", "Aktsiaselts", "Akciju sabiedrība"] },
+  { form: "A/S", written: ["A/S", "Aktieselskab"] },
+  { form: "ApS", written: ["ApS", "Anpartsselskab"] },
+  { form: "ASA", written: ["ASA", "Allmennaksjeselskap"] },
+  { form: "ANS", written: ["ANS", "Ansvarlig selskap"] },
+  { form: "DA", written: ["DA", "Selskap med delt ansvar", "Ansvarlig selskap med delt ansvar"] },
+  { form: "KS", written: ["KS", "Kommandittselskap", "Komandītsabiedrība"] },
+  { form: "BA", written: ["BA", "Selskap med begrenset ansvar"] },
+  { form: "SE", written: ["SE", "Europeisk selskap"] },
+  { form: "SCE", written: ["SCE", "Europeisk samvirkeforetak"] },
+  { form: "STI", written: ["STI", "Stiftelse"] },
+  { form: "SF", written: ["SF", "Statsforetak"] },
+  { form: "IKS", written: ["IKS", "Interkommunalt selskap"] },
+  { form: "KF", written: ["KF", "Kommunalt foretak"] },
+  { form: "FKF", written: ["FKF", "Fylkeskommunalt foretak"] },
+  { form: "RHF", written: ["RHF", "Regionalt helseforetak"] },
+  { form: "HF", written: ["HF", "Helseforetak"] },
+  { form: "NUF", written: ["NUF"] },
+  { form: "OÜ", written: ["OÜ", "Osaühing"] },
+  { form: "TÜ", written: ["TÜ", "Täisühing"] },
+  { form: "UÜ", written: ["UÜ", "Usaldusühing"] },
+  { form: "ühistu", written: ["ühistu", "Tulundusühistu"] },
+  { form: "SIA", written: ["SIA", "Sabiedrība ar ierobežotu atbildību"] },
+  { form: "IK", written: ["IK", "Individuālais komersants"] },
+  { form: "PS", written: ["PS", "Pilnsabiedrība"] },
+  { form: "Oy", written: ["Oy", "Osakeyhtiö"] },
+  { form: "Oyj", written: ["Oyj", "Abp", "Julkinen osakeyhtiö"] },
+  { form: "Kft", written: ["Kft", "Korlátolt felelősségű társaság"] },
+  { form: "Inc", written: ["Inc", "Incorporated"] },
+  { form: "Corp", written: ["Corp", "Corporation"] },
+  { form: "Co", written: ["Co", "Company", "& Co", "& Company"] },
+  { form: "Ltd", written: ["Ltd", "Limited", "Cyfyngedig", "Cyf"] },
+  { form: "LLC", written: ["LLC", "L.L.C.", "Limited Liability Company"] },
+  { form: "LP", written: ["LP", "L.P.", "Limited Partnership", "Partneriaeth Cyfyngedig"] },
+  { form: "LLP", written: ["LLP", "L.L.P.", "Limited Liability Partnership", "Partneriaeth Atebolrwydd Cyfyngedig"] },
+  { form: "PLC", written: ["PLC", "P.L.C.", "Public Limited Company", "Cwmni Cyfyngedig Cyhoeddus"] },
+];
 
-// SA is ambiguous (French, Spanish, Portuguese) — skip expansion, rely on disambiguation
-// SE (Societas Europaea) is already the full form
+/**
+ * Also without accents, except TÜ and UÜ: "tu" and "uu" are words. A name can
+ * open with its form: "AS Example", "Aktiebolaget Example".
+ */
+const LEI_NAMES = nameRules(
+  FORMS.map(({ form, written }) => ({ form, written: written.flatMap((w) => (w.length > 2 ? [w, foldDiacritics(w)] : [w])) })),
+  /^(?:o[üu]|osa[üu]hing|a\/?s|aktsiaselts|ab|aktiebolaget|sia|akciju sabiedr[īi]ba|sabiedr[īi]ba ar ierobe[žz]otu atbild[īi]bu|t[äa]is[üu]hing|usaldus[üu]hing|(?:tulundus)?[üu]histu)\s/i,
+);
 
-function expandLegalForm(name: string): string | null {
-  for (const [abbrev, full] of Object.entries(LEGAL_FORM_EXPANSIONS)) {
-    // Match abbreviation at end of name, with or without trailing dot
-    const pattern = new RegExp(`\\b${abbrev.replace(/\./g, "\\.")}\\s*$`, "i");
-    if (pattern.test(name.trim())) {
-      return name.trim().replace(pattern, full);
-    }
-  }
-  return null;
+const UNITED_KINGDOM = new Set(["england wales", "england and wales"]);
+
+/**
+ * The country to search legal addresses in. Registers send their own values
+ * ("england-wales", "US-DE"); one that names no country is left out.
+ */
+function countryAsked(value: unknown): string | undefined {
+  if (typeof value !== "string" && typeof value !== "number") return undefined;
+  const text = String(value).trim();
+  const words = text.toLowerCase().replace(/&/g, "and").replace(/[\s_-]+/g, " ");
+  if (UNITED_KINGDOM.has(words)) return "GB";
+  const ofSubdivision = /^([A-Za-z]{2})-[A-Za-z0-9]{1,3}$/.exec(text)?.[1];
+  return resolveCountryAlpha2(ofSubdivision ?? text) ?? resolveCountryAlpha2(words) ?? undefined;
 }
 
-async function gleifSearch(name: string, jurisdiction?: string): Promise<any[]> {
-  let url = `/lei-records?filter[entity.legalName]=${encodeURIComponent(name)}&page[size]=10`;
-  if (jurisdiction) {
-    url += `&filter[entity.legalAddress.country]=${encodeURIComponent(jurisdiction)}`;
+/** The most names one search reads. */
+const PAGE_SIZE = 100;
+
+async function gleifSearch(name: string, country: string | undefined): Promise<{ records: any[]; all: boolean }> {
+  let url = `/lei-records?filter[entity.legalName]=${encodeURIComponent(name)}&page[size]=${PAGE_SIZE}`;
+  if (country) {
+    url += `&filter[entity.legalAddress.country]=${encodeURIComponent(country)}`;
   }
   const response = await gleifFetch(url);
   if (!response.ok) throw new Error(`GLEIF API search returned HTTP ${response.status}`);
   const data = (await response.json()) as any;
-  return data?.data ?? [];
+  const records: any[] = data?.data ?? [];
+  const total = data?.meta?.pagination?.total ?? records.length;
+  return { records, all: records.length < PAGE_SIZE && total <= records.length };
 }
 
-async function searchByName(
-  name: string,
-  jurisdiction?: string,
-): Promise<Record<string, unknown>> {
-  // Try original name first
-  let records = await gleifSearch(name, jurisdiction);
-
-  // Always try expanded legal form if an expansion exists.
-  // GLEIF stores full legal forms (e.g., "Gesellschaft mit beschränkter Haftung")
-  // but users query with abbreviations ("GmbH"). The original query may return
-  // subsidiaries that happen to use the abbreviated form in their legal name,
-  // while the parent entity uses the full form.
-  const expanded = expandLegalForm(name);
-  if (expanded) {
-    const expandedRecords = await gleifSearch(expanded, jurisdiction);
-    // Merge: expanded results first (more likely to be the exact parent entity)
-    const seen = new Set(records.map((r: any) => r?.attributes?.lei));
-    for (const r of expandedRecords) {
-      if (!seen.has(r?.attributes?.lei)) {
-        records.unshift(r);
-        seen.add(r?.attributes?.lei);
-      }
-    }
+/**
+ * The one entity with this name. Refuses, uncharged, when none or more than one
+ * has it. GLEIF is searched without the legal form, so that every way of writing
+ * it is found. When that is more than one page, it is asked again with the form
+ * that was sent, in each way it is written.
+ */
+async function searchByName(name: string, country: string | undefined): Promise<Record<string, unknown>> {
+  const text = nameWithoutForm(name, LEI_NAMES);
+  let { records, all } = await gleifSearch(text, country);
+  const { form } = readCompanyName(name, LEI_NAMES);
+  if (!all && form !== null) {
+    const written = FORMS.find((f) => f.form === form)!.written;
+    const searches = new Map([name, ...written.map((w) => `${text} ${w}`)].map((s) => [foldDiacritics(s.toLowerCase()), s]));
+    const pages = await Promise.all([...searches.values()].map((s) => gleifSearch(s, country)));
+    records = [...pages.flatMap((p) => p.records), ...records];
+    all = pages.every((p) => p.all);
   }
 
-  if (records.length === 0) {
-    // Try without jurisdiction filter
-    if (jurisdiction) {
-      return searchByName(name);
-    }
-    throw new Error(`No LEI found matching "${name}".`);
-  }
-
-  if (records.length === 1) {
-    return parseGleifRecord(records[0]);
-  }
-
-  // Disambiguate: score each candidate
-  const nameNorm = name.toLowerCase().trim();
-  const expandedForScoring = expandLegalForm(name);
-  const expandedNorm = expandedForScoring?.toLowerCase().trim();
-  const candidates = records.map((record: any) => {
-    const parsed = parseGleifRecord(record);
-    let score = 0;
-
-    // Exact name match — check both original and expanded forms
-    const legalName = ((parsed.legal_name as string) ?? "").toLowerCase().trim();
-    if (legalName === nameNorm || (expandedNorm && legalName === expandedNorm)) score += 100;
-    else if (legalName.startsWith(nameNorm) || (expandedNorm && legalName.startsWith(expandedNorm))) score += 50;
-
-    // Jurisdiction match
-    if (jurisdiction && (parsed.jurisdiction as string)?.toUpperCase() === jurisdiction.toUpperCase()) {
-      score += 30;
-    }
-
-    // ACTIVE status preferred
-    if ((parsed.status as string)?.toUpperCase() === "ACTIVE") score += 20;
-    if ((parsed.registration_status as string)?.toUpperCase() === "ISSUED") score += 10;
-
-    // Penalty for subsidiary indicators in name
-    const subIndicators = ["krankenhaus", "hospital", "stiftung", "foundation", "holding", "verwaltung"];
-    if (subIndicators.some((s) => legalName.includes(s)) && !nameNorm.includes(subIndicators.find((s) => legalName.includes(s))!)) {
-      score -= 50;
-    }
-
-    return { record: parsed, score, legalName };
-  });
-
-  // Sort by score descending
-  candidates.sort((a: { score: number }, b: { score: number }) => b.score - a.score);
-
-  return candidates[0].record;
+  const entities = new Map(records.map(parseGleifRecord).map((e) => [String(e.lei), e]));
+  const companies: FoundCompany[] = [...entities].map(([id, e]) => ({
+    id,
+    name: String(e.legal_name),
+    organisation: e.category !== "SOLE_PROPRIETOR",
+    ...(e.status === "INACTIVE" ? { status: "INACTIVE" } : {}),
+  }));
+  // Of the entities with the name, an active one is meant over an inactive one.
+  const same = companiesNamed(name, companies, LEI_NAMES);
+  const passedOver = new Set(same.some((c) => !c.status) ? same.filter((c) => c.status).map((c) => c.id) : []);
+  const company = theCompanyNamed(
+    name,
+    {
+      companies: companies.filter((c) => !passedOver.has(c.id)),
+      incomplete: all ? null : "GLEIF has more names than one page holds",
+    },
+    LEI_NAMES,
+    {
+      country: "GLEIF",
+      register: country ? `GLEIF, searched only for a legal address in ${country},` : "GLEIF",
+      idField: "lei",
+      sendId: `Send 'lei' with the 20-character LEI of the intended entity${country ? ", or leave 'jurisdiction' out to search every country" : ""}.`,
+    },
+  );
+  return entities.get(company.id)!;
 }
 
 function parseGleifRecord(record: any): Record<string, unknown> {
@@ -187,12 +228,12 @@ function parseGleifRecord(record: any): Record<string, unknown> {
 }
 
 registerCapability("lei-lookup", async (input: CapabilityInput) => {
-  const lei = (input.lei as string)?.trim() ?? "";
-  const companyName = (input.company_name as string)?.trim() ?? "";
-  const jurisdiction = (input.jurisdiction as string)?.trim().toUpperCase() ?? undefined;
+  const textOf = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+  const lei = textOf(input.lei);
+  const companyName = textOf(input.company_name);
 
   // Also accept from the generic 'task' or fallback chain
-  const raw = lei || companyName || (input.task as string)?.trim() || "";
+  const raw = lei || companyName || textOf(input.task);
   if (!raw) {
     throw new Error("'lei' or 'company_name' is required. Provide a 20-character LEI code or company name.");
   }
@@ -203,7 +244,7 @@ registerCapability("lei-lookup", async (input: CapabilityInput) => {
   if (LEI_RE.test(trimmed)) {
     result = await lookupByLei(trimmed);
   } else {
-    result = await searchByName(raw.trim(), jurisdiction);
+    result = await searchByName(raw, countryAsked(input.jurisdiction));
   }
 
   return {
