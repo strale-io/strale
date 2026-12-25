@@ -18,5 +18,5 @@ Eight answered in 0.2 to 0.6 s. One, for North Korea, took 24 s. Three were the 
 - **country-economic-indicators** sends one request per indicator, five by default. One combined request would lower the chance of a hang, but the "most recent year" rule must be checked for it first.
 - **Its "No World Bank data available" error** is still a plain error, not a refusal.
 - **The hourly unhandled TimeoutError** in production does not come from these two tools: hanging, unread and cancelled answers were tried against a local server and left nothing unhandled.
-- **Package copy**: the `country-economic-indicators` manifest now says that a null value can also mean the API failed for that indicator; the boot sync publishes it. `packages/strale-capabilities/capabilities.json` lists the tool and is regenerated at the next package release.
+- **Package copy**: the `country-economic-indicators` manifest now says that a null value can also mean the API failed for that indicator; the boot sync publishes it. No other file holds that sentence: `packages/strale-capabilities/capabilities.json` lists the tool without its limitations, and is regenerated at the next package release.
 - The sale status was not changed.
