@@ -4,9 +4,12 @@ Intent: no caller of the hosted MCP server should wait for a routine reload of i
 
 `apps/api/src/routes/mcp.ts` no longer fetches the two trust batches: nothing
 read them (`registerStraleTools` declares both parameters and never uses them).
-An expired copy is served while one shared reload runs. A copy older than 30
-minutes makes the caller wait, a failed reload is not retried for 30 seconds
-while a copy exists, and a load that hangs is dropped after 30 seconds.
+An expired copy is served while one shared reload runs, and every caller who
+arrives during that reload gets the old copy, not only the one who started it.
+That copy can be up to 30 minutes old after a quiet spell, older while reloads
+keep failing. A copy older than 30 minutes makes callers wait for the reload, a
+failed reload is not retried for 30 seconds while a copy exists, and a load that
+hangs is dropped after 30 seconds.
 
 The start-up warm-up moved from module import to the `serve()` callback in
 `index.ts`. At import it asked this server's own API before it listened, so it
