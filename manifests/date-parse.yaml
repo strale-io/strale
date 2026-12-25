@@ -32,6 +32,12 @@ output_schema:
     day_of_week: Tuesday
     is_ambiguous: false
   properties:
+    parsed:
+      type: boolean
+      description: Whether the text was read as a date that exists. When false, error says why.
+    error:
+      type: string
+      description: Present only when parsed is false.
     day:
       type:
         - integer
@@ -106,6 +112,8 @@ test_fixtures:
   health_check_input:
     date_string: "2025-03-04"
 output_field_reliability:
+  parsed: guaranteed
+  error: rare
   day: guaranteed
   year: guaranteed
   month: guaranteed

@@ -1,5 +1,6 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { isCalendarDay } from "./lib/calendar-date.js";
 
 const MONTH_NAMES: Record<string, number> = {
   january: 1, february: 2, march: 3, april: 4, may: 5, june: 6,
@@ -17,6 +18,10 @@ const MONTH_NAMES: Record<string, number> = {
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 registerCapability("date-parse", async (input: CapabilityInput) => {
+  const given = input.date_string ?? input.date ?? input.task;
+  if (given != null && typeof given !== "string") {
+    throw inputRefusal("'date_string' must be text.", "date_string", "Send 'date_string' as text, such as 2026-10-27.");
+  }
   const dateString = ((input.date_string as string) ?? (input.date as string) ?? (input.task as string) ?? "").trim();
   if (!dateString) throw inputRefusal("'date_string' is required.", "date_string", "Send 'date_string' as a non-empty date string such as 2026-10-27.");
 
@@ -40,7 +45,7 @@ function parseDate(input: string, preferredFormat: string): Record<string, unkno
   const cleaned = input.trim().replace(/\.$/, "").replace(/\s+/g, " ");
 
   // ISO 8601: 2025-03-04 or 2025-03-04T...
-  const isoMatch = cleaned.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  const isoMatch = cleaned.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)/);
   if (isoMatch) {
     year = Number(isoMatch[1]);
     month = Number(isoMatch[2]);
@@ -56,6 +61,11 @@ function parseDate(input: string, preferredFormat: string): Record<string, unkno
       const weekDay = Number(weekMatch[3] ?? 1);
       const jan4 = new Date(year, 0, 4);
       const start = new Date(jan4.getTime() - (jan4.getDay() || 7) * 86400000 + 86400000);
+      // A week belongs to the year its Thursday is in, so week 0 never exists and week 53 only in some years.
+      const thursday = new Date(start.getTime() + ((week - 1) * 7 + 3) * 86400000);
+      if (thursday.getFullYear() !== year || weekDay < 1 || weekDay > 7) {
+        return notInCalendar(input, cleaned);
+      }
       const target = new Date(start.getTime() + ((week - 1) * 7 + weekDay - 1) * 86400000);
       day = target.getDate();
       month = target.getMonth() + 1;
@@ -120,6 +130,10 @@ function parseDate(input: string, preferredFormat: string): Record<string, unkno
     // Last resort: try native Date parsing
     const d = new Date(input);
     if (!isNaN(d.getTime())) {
+      const [writtenMonth, writtenDay] = monthAndDayIn(cleaned);
+      if (writtenDay && !isCalendarDay(d.getFullYear(), writtenMonth, writtenDay)) {
+        return notInCalendar(input, `${d.getFullYear()}-${pad(writtenMonth)}-${pad(writtenDay)}`);
+      }
       day = d.getDate();
       month = d.getMonth() + 1;
       year = d.getFullYear();
@@ -140,6 +154,7 @@ function parseDate(input: string, preferredFormat: string): Record<string, unkno
 
   if (!year) year = new Date().getFullYear();
   year = expandYear(year);
+  if (!isCalendarDay(year, month, day)) return notInCalendar(input, `${year}-${pad(month)}-${pad(day)}`);
 
   const date = new Date(year, month - 1, day);
   const isoDate = `${year}-${pad(month)}-${pad(day)}`;
@@ -155,6 +170,32 @@ function parseDate(input: string, preferredFormat: string): Record<string, unkno
     day_of_week: dayOfWeek,
     is_ambiguous: isAmbiguous,
     possible_interpretations: possibleInterpretations.length > 0 ? possibleInterpretations : undefined,
+  };
+}
+
+/**
+ * The month and day as written, in the order the native parser reads numbers:
+ * year first when the first number is above 31, else month first. That parser
+ * moves 02/30 on to 2 March, so its own answer cannot show the fault. Texts in
+ * brackets and times are left out, as the parser does.
+ */
+function monthAndDayIn(text: string): number[] {
+  const numbers = (text.replace(/\([^)]*\)/g, " ").replace(/\d+:[\d:.]+/g, " ").match(/\d+/g) ?? []).map(Number);
+  return numbers[0] > 31 ? numbers.slice(1, 3) : numbers.slice(0, 2);
+}
+
+/** The answer for a text that reads as a date, on a day (or in a week) that does not exist. */
+function notInCalendar(input: string, readAs: string): Record<string, unknown> {
+  return {
+    input,
+    parsed: false,
+    iso_date: null,
+    day: null,
+    month: null,
+    year: null,
+    day_of_week: null,
+    is_ambiguous: null,
+    error: `Read as ${readAs}, which does not exist in the calendar.`,
   };
 }
 
