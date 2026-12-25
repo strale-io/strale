@@ -122,8 +122,8 @@ it("a step the platform stopped (withheld, not deployed, guarded refusal) advise
   expect(withheld.details.next_step).toMatch(/same answer/);
   expect(anyStepRetryable([withheld])).toBe(false);
 });
-it("account spend cap advice points to support", () => {
-  expect(apiError("spend_cap_exceeded", "Limit.").details?.fix).toBe("Wait until the rolling hourly spend is below 'limit_cents', or contact support to change the account limit.");
+it("account spend cap advice points to the route that changes it", () => {
+  expect(apiError("spend_cap_exceeded", "Limit.").details?.fix).toBe("Wait until enough earlier spending has left the rolling hour. The account owner can change this limit with PATCH /v1/account/spend-limit, sending 'max_spend_per_hour_cents' with the primary key.");
 });
 it("unknown client IP requires a standard HTTP client", () => {
   const src = source("lib/db-rate-limit");

@@ -86,7 +86,9 @@ export function normalizeCompanyName(s: string): string {
   // normalize to "" — an empty side always classifies `low`, which would make
   // such companies permanently unresolvable on every registry. Fall back to
   // the unstripped form; comparison still works, just without suffix removal.
-  return (stripped || base)
+  const tokens = (stripped || base).split(" ");
+  const hasLongToken = tokens.some((t) => t.length > 1);
+  return tokens
     // Punctuated legal forms shatter into single letters once punctuation is
     // flattened: "Nestlé S.A." -> "nestle s a", "Ørsted A/S" -> "orsted a s",
     // "Heineken N.V." -> "heineken n v". Those stray letters are never part of
@@ -95,13 +97,7 @@ export function normalizeCompanyName(s: string): string {
     //
     // Only dropped when at least one multi-character token survives — a company
     // genuinely named a single letter keeps it rather than normalising to "".
-    .split(" ")
-    .reduce<string[]>((acc, tok, _i, all) => {
-      const hasLongToken = all.some((t) => t.length > 1);
-      if (tok.length === 1 && hasLongToken) return acc;
-      acc.push(tok);
-      return acc;
-    }, [])
+    .filter((tok) => tok.length !== 1 || !hasLongToken)
     .join(" ");
 }
 

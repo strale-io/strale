@@ -1,5 +1,7 @@
 import { createAnthropicClient } from "../lib/anthropic-client.js";
 import { MODELS } from "../lib/models.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { withTimeLimit } from "../lib/time-limit.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
@@ -13,55 +15,13 @@ registerCapability("env-template-generate", async (input: CapabilityInput) => {
   }
 
   // If code is provided, do algorithmic extraction first
-  const detectedVars: Array<{ name: string; source_line: number | null }> = [];
+  let detectedVars: ReturnType<typeof findEnvVars> = [];
 
   if (code) {
-    const lines = code.split("\n");
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-
-      // process.env.VAR_NAME (Node.js)
-      const nodeMatches = line.matchAll(/process\.env\.([A-Z_][A-Z0-9_]*)/g);
-      for (const m of nodeMatches) {
-        detectedVars.push({ name: m[1], source_line: i + 1 });
-      }
-
-      // process.env["VAR_NAME"] or process.env['VAR_NAME']
-      const bracketMatches = line.matchAll(/process\.env\[['"]([A-Z_][A-Z0-9_]*)['"]\]/g);
-      for (const m of bracketMatches) {
-        detectedVars.push({ name: m[1], source_line: i + 1 });
-      }
-
-      // os.environ["VAR"] or os.environ.get("VAR") (Python)
-      const pyMatches = line.matchAll(/os\.(?:environ(?:\[|\.get\())['"]([\w]+)['"]/g);
-      for (const m of pyMatches) {
-        detectedVars.push({ name: m[1], source_line: i + 1 });
-      }
-
-      // os.Getenv("VAR") (Go)
-      const goMatches = line.matchAll(/os\.Getenv\(["'](\w+)["']\)/g);
-      for (const m of goMatches) {
-        detectedVars.push({ name: m[1], source_line: i + 1 });
-      }
-
-      // env::var("VAR") (Rust)
-      const rustMatches = line.matchAll(/env::var\(["'](\w+)["']\)/g);
-      for (const m of rustMatches) {
-        detectedVars.push({ name: m[1], source_line: i + 1 });
-      }
-
-      // System.getenv("VAR") (Java)
-      const javaMatches = line.matchAll(/System\.getenv\(["'](\w+)["']\)/g);
-      for (const m of javaMatches) {
-        detectedVars.push({ name: m[1], source_line: i + 1 });
-      }
-
-      // ${VAR} in config files
-      const templateMatches = line.matchAll(/\$\{([A-Z_][A-Z0-9_]*)\}/g);
-      for (const m of templateMatches) {
-        detectedVars.push({ name: m[1], source_line: i + 1 });
-      }
-    }
+    detectedVars = withTimeLimit(
+      () => findEnvVars(code),
+      () => inputRefusal("'code' must be source code that can be read in one call.", "code", "Send 'code' as the files that read environment variables, not the whole project."),
+    );
   }
 
   // Deduplicate
@@ -122,3 +82,54 @@ Return JSON:
     provenance: { source: "code-analysis+claude-haiku", fetched_at: new Date().toISOString() },
   };
 });
+
+function findEnvVars(code: string): Array<{ name: string; source_line: number | null }> {
+  const detectedVars: Array<{ name: string; source_line: number | null }> = [];
+  const lines = code.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+
+    // process.env.VAR_NAME (Node.js)
+    const nodeMatches = line.matchAll(/process\.env\.([A-Z_][A-Z0-9_]*)/g);
+    for (const m of nodeMatches) {
+      detectedVars.push({ name: m[1], source_line: i + 1 });
+    }
+
+    // process.env["VAR_NAME"] or process.env['VAR_NAME']
+    const bracketMatches = line.matchAll(/process\.env\[['"]([A-Z_][A-Z0-9_]*)['"]\]/g);
+    for (const m of bracketMatches) {
+      detectedVars.push({ name: m[1], source_line: i + 1 });
+    }
+
+    // os.environ["VAR"] or os.environ.get("VAR") (Python)
+    const pyMatches = line.matchAll(/os\.(?:environ(?:\[|\.get\())['"]([\w]+)['"]/g);
+    for (const m of pyMatches) {
+      detectedVars.push({ name: m[1], source_line: i + 1 });
+    }
+
+    // os.Getenv("VAR") (Go)
+    const goMatches = line.matchAll(/os\.Getenv\(["'](\w+)["']\)/g);
+    for (const m of goMatches) {
+      detectedVars.push({ name: m[1], source_line: i + 1 });
+    }
+
+    // env::var("VAR") (Rust)
+    const rustMatches = line.matchAll(/env::var\(["'](\w+)["']\)/g);
+    for (const m of rustMatches) {
+      detectedVars.push({ name: m[1], source_line: i + 1 });
+    }
+
+    // System.getenv("VAR") (Java)
+    const javaMatches = line.matchAll(/System\.getenv\(["'](\w+)["']\)/g);
+    for (const m of javaMatches) {
+      detectedVars.push({ name: m[1], source_line: i + 1 });
+    }
+
+    // ${VAR} in config files
+    const templateMatches = line.matchAll(/\$\{([A-Z_][A-Z0-9_]*)\}/g);
+    for (const m of templateMatches) {
+      detectedVars.push({ name: m[1], source_line: i + 1 });
+    }
+  }
+  return detectedVars;
+}
