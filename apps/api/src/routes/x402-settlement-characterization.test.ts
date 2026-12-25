@@ -286,6 +286,17 @@ describe("follow-up 42: x402 bundle retry advice", () => {
   });
 });
 
+it("a repeated payment for a bundle names the steps that were not done, as the first answer did", async () => {
+  const errors = ["other-capability: No such record."];
+  state.solution.mockResolvedValue({ steps: { "test-capability": output.output, "other-capability": { error: "No such record." } }, errors, failures: [], step_count: 2, basis: {}, latency_ms: 7 });
+  expect((await (await request("solution")).json()).errors).toEqual(errors);
+  const replay = await (await request("solution")).json();
+  expect(replay).toMatchObject({ errors, _meta: { replayed: true } });
+  // Stored as the tool gave it, so it is redacted when it is shown again.
+  state.rows[0].output.errors = ["other-capability: getaddrinfo ENOTFOUND internal.example.test"];
+  expect((await (await request("solution")).json()).errors).toEqual(["other-capability: Service temporarily unreachable"]);
+});
+
 // DEC-20260504-A: these assertions are also run against scratch origin/main
 // production modules. Every H4b regression below must fail there.
 describe("H4b /v1/do x402 parity regressions", () => {
