@@ -29,9 +29,9 @@ Compare `output.reg_number` and `output.company_name` with the company you inten
 
 ## Search by name when needed
 
-Replace the inputs with `{"company_name":"Air Baltic"}`. Supply one lookup field at a time: `reg_number` takes precedence over `company_name`, which takes precedence over `task`. Text containing an 11-digit registration number is treated as an identifier lookup.
+Replace the inputs with `{"company_name":"Air Baltic Corporation"}`. Supply one lookup field at a time: `reg_number` takes precedence over `company_name`, which takes precedence over `task`. Text containing an 11-digit registration number is treated as an identifier lookup.
 
-Name search selects one record from up to ten source matches, preferring records without a termination date. Check the returned registration number and address; this is not a list of candidates or a verified identity match.
+Name search answers only when one company has exactly the name you sent. Capitals, accents and punctuation aside, every word counts, including words such as Group and Holding. You can leave out the legal form (SIA, AS); a form you send must be the registered one. A terminated or closed company is passed over when a current one has the same name. Otherwise the call is refused and not charged: when several companies have the name, when a name is only close, and when the search returns 100 hits or more, so that another company could have the name. Where companies can be listed, the refusal gives their registration numbers. Check the returned registration number and address; a name match does not show that it is the company you meant.
 
 ## Interpret status and officers
 

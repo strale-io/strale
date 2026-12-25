@@ -1319,3 +1319,17 @@ datasets:
     as_of: null
     review_days: 365
     first_review_by: 2027-06-30
+  - id: latvian-company-data-legal-forms
+    harm: C
+    file: apps/api/src/capabilities/latvian-company-data.ts
+    symbol: LATVIAN_NAMES
+    tools:
+      - latvian-company-data
+    active: true
+    holds: Legal forms of Latvian company names
+    source: Commercial Law (Komerclikums); Regulation (EC) 2157/2001
+    recheck_against: Komerclikums on likumi.lv
+    trigger: Annually
+    as_of: null
+    review_days: 365
+    first_review_by: 2027-06-30
