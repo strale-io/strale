@@ -20,7 +20,7 @@ describe("toReceiptError", () => {
   });
 
   it("still masks a host the caller did not send", () => {
-    expect(toReceiptError({ status: "failed", error: "vendor.example.net refused", input, c_input_schema })!.message).toBe("[service] refused");
+    expect(toReceiptError({ status: "failed", error: "api.vendor.test refused", input, c_input_schema })!.message).toBe("[service] refused");
   });
 
   it("masks every host for a bundle, which has no tool schema, as its response does", () => {

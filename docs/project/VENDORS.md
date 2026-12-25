@@ -22,7 +22,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 |---|---|---|---|---|---|
 | acra | ACRA | active | 2026-09-10 | unknown | unknown |
 | adzuna | Adzuna | held | 2026-09-11 | unknown | prohibited (verified 2026-09-10) |
-| alchemy-eth | Alchemy | active | 2026-09-10 | unknown | permitted (verified 2026-09-10) |
+| alchemy-eth | Alchemy | active | 2026-09-10 | unknown | unknown |
 | alternative-me | Alternative.me | active | 2026-09-10 | unknown | conditional (verified 2026-09-10) |
 | anthropic | Anthropic | active | 2026-09-10 | unknown | unknown |
 | ares | ARES | active | 2026-09-10 | unknown | unknown |
@@ -94,6 +94,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | openai-api | OpenAI API (speech-to-text) | evaluating | 2026-10-29 | unknown | permitted (verified 2026-10-29) |
 | openalex | OpenAlex | active | 2026-09-10 | unknown | permitted (verified 2026-09-06) |
 | openapi-com | Openapi.com | active | 2026-09-11 | unknown | unknown |
+| openfigi | OpenFIGI | evaluating | 2026-12-23 | unknown | conditional (verified 2026-12-23) |
 | openmercantil | OpenMercantil.es | active | 2026-09-11 | unknown | unknown |
 | openownership | OpenOwnership | held | 2026-09-11 | unknown | unknown |
 | openregister | OpenRegister | active | 2026-09-10 | unknown | unknown |

@@ -1,0 +1,2930 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "0c52218721226b49cc5efc7d41be81c73f8dc183"
+  },
+  "at": "2026-12-23T20:17:52.265Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/german-status-fix/after.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 7,
+    "numPassedTestSuites": 7,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 238,
+    "numPassedTests": 238,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798057058938,
+    "success": true
+  },
+  "topic": "german-status-fix-signs",
+  "raw": {
+    "numTotalTestSuites": 7,
+    "numPassedTestSuites": 7,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 238,
+    "numPassedTests": 238,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798057058938,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status reads the documented value active",
+            "status": "passed",
+            "title": "reads the documented value active",
+            "duration": 26.38067500000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status reads the documented value inactive",
+            "status": "passed",
+            "title": "reads the documented value inactive",
+            "duration": 0.9660749999998188,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status reads the documented value liquidation",
+            "status": "passed",
+            "title": "reads the documented value liquidation",
+            "duration": 0.7127219999999852,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status never calls the unlisted value not active active",
+            "status": "passed",
+            "title": "never calls the unlisted value not active active",
+            "duration": 0.6026110000000244,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status never calls the unlisted value deactivated active",
+            "status": "passed",
+            "title": "never calls the unlisted value deactivated active",
+            "duration": 0.5682799999999588,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status never calls the unlisted value inaktiv active",
+            "status": "passed",
+            "title": "never calls the unlisted value inaktiv active",
+            "duration": 0.4737289999998211,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status never calls the unlisted value ok active",
+            "status": "passed",
+            "title": "never calls the unlisted value ok active",
+            "duration": 0.8768179999999575,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status never calls the unlisted value pending active",
+            "status": "passed",
+            "title": "never calls the unlisted value pending active",
+            "duration": 0.7545309999998153,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status is unknown when the source gives no status",
+            "status": "passed",
+            "title": "is unknown when the source gives no status",
+            "duration": 1.5211970000000292,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status a company listed active with insolvency status opened reads bankrupt",
+            "status": "passed",
+            "title": "a company listed active with insolvency status opened reads bankrupt",
+            "duration": 2.330052999999907,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status a company listed active with insolvency status mass_insufficient reads bankrupt",
+            "status": "passed",
+            "title": "a company listed active with insolvency status mass_insufficient reads bankrupt",
+            "duration": 7.459526000000096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status a company listed active with insolvency status plan_supervised reads restructuring",
+            "status": "passed",
+            "title": "a company listed active with insolvency status plan_supervised reads restructuring",
+            "duration": 0.48672899999996844,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status a company listed active with insolvency status preliminary reads unknown",
+            "status": "passed",
+            "title": "a company listed active with insolvency status preliminary reads unknown",
+            "duration": 0.34707700000012665,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status a company listed active with insolvency status rejected_no_assets reads unknown",
+            "status": "passed",
+            "title": "a company listed active with insolvency status rejected_no_assets reads unknown",
+            "duration": 0.339078999999856,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status a company listed active with insolvency status lifted reads unknown",
+            "status": "passed",
+            "title": "a company listed active with insolvency status lifted reads unknown",
+            "duration": 0.3533700000000408,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status a company listed active with insolvency status discontinued reads unknown",
+            "status": "passed",
+            "title": "a company listed active with insolvency status discontinued reads unknown",
+            "duration": 0.3805409999999938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status a company listed active with insolvency status unknown reads unknown",
+            "status": "passed",
+            "title": "a company listed active with insolvency status unknown reads unknown",
+            "duration": 0.25574200000005476,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status a company listed active with insolvency status a_value_added_later reads unknown",
+            "status": "passed",
+            "title": "a company listed active with insolvency status a_value_added_later reads unknown",
+            "duration": 0.3531380000001718,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status does not pass on the private debt detail in discharge_pending",
+            "status": "passed",
+            "title": "does not pass on the private debt detail in discharge_pending",
+            "duration": 0.5490629999999328,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status does not pass on the private debt detail in discharge_granted",
+            "status": "passed",
+            "title": "does not pass on the private debt detail in discharge_granted",
+            "duration": 0.41631299999994553,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status does not pass on the private debt detail in discharge_denied",
+            "status": "passed",
+            "title": "does not pass on the private debt detail in discharge_denied",
+            "duration": 0.28882099999987076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status does not pass on the private debt detail in discharge_revoked",
+            "status": "passed",
+            "title": "does not pass on the private debt detail in discharge_revoked",
+            "duration": 0.2640489999998863,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status treats consumer proceedings as private too",
+            "status": "passed",
+            "title": "treats consumer proceedings as private too",
+            "duration": 0.38713899999993373,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status opened under self_administration reads bankrupt",
+            "status": "passed",
+            "title": "opened under self_administration reads bankrupt",
+            "duration": 0.6586069999998472,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status opened under external_administration reads bankrupt",
+            "status": "passed",
+            "title": "opened under external_administration reads bankrupt",
+            "duration": 0.3955740000001242,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status opened under protective_shield reads restructuring",
+            "status": "passed",
+            "title": "opened under protective_shield reads restructuring",
+            "duration": 0.2540999999998803,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status does not call proceedings with a closing date open",
+            "status": "passed",
+            "title": "does not call proceedings with a closing date open",
+            "duration": 0.3916990000000169,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status lets the most serious entry decide, whatever the order",
+            "status": "passed",
+            "title": "lets the most serious entry decide, whatever the order",
+            "duration": 12.226278999999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status keeps a closed company closed and shows the proceeding beside it",
+            "status": "passed",
+            "title": "keeps a closed company closed and shows the proceeding beside it",
+            "duration": 0.7020089999998618,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "german-company-data status"
+            ],
+            "fullName": "german-company-data status reads an empty list as no proceedings, and an unreadable one as unsettled",
+            "status": "passed",
+            "title": "reads an empty list as no proceedings, and an unreadable one as unsettled",
+            "duration": 1.2708419999999023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a current liquidator makes it unknown",
+            "status": "passed",
+            "title": "a current liquidator makes it unknown",
+            "duration": 0.5556750000000648,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a current insolvency administrator makes it unknown",
+            "status": "passed",
+            "title": "a current insolvency administrator makes it unknown",
+            "duration": 0.3712920000000395,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a current preliminary administrator makes it unknown",
+            "status": "passed",
+            "title": "a current preliminary administrator makes it unknown",
+            "duration": 0.3252559999998539,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a liquidator without the exact office makes it unknown",
+            "status": "passed",
+            "title": "a liquidator without the exact office makes it unknown",
+            "duration": 0.2516490000000431,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a liquidator whose office ends later makes it unknown",
+            "status": "passed",
+            "title": "a liquidator whose office ends later makes it unknown",
+            "duration": 0.2921400000000176,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a merger into another company makes it unknown",
+            "status": "passed",
+            "title": "a merger into another company makes it unknown",
+            "duration": 0.2669859999998607,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a name in liquidation makes it unknown",
+            "status": "passed",
+            "title": "a name in liquidation makes it unknown",
+            "duration": 0.2578200000000379,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer an insolvency administrator is named before a liquidator",
+            "status": "passed",
+            "title": "an insolvency administrator is named before a liquidator",
+            "duration": 0.3955200000000332,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a name ending in i. L. is a mark of liquidation",
+            "status": "passed",
+            "title": "a name ending in i. L. is a mark of liquidation",
+            "duration": 0.30858599999987746,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a name ending in iL is a mark of liquidation",
+            "status": "passed",
+            "title": "a name ending in iL is a mark of liquidation",
+            "duration": 0.22305299999993622,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a name ending in i L is a mark of liquidation",
+            "status": "passed",
+            "title": "a name ending in i L is a mark of liquidation",
+            "duration": 0.19242299999996249,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a name ending in I.L. is a mark of liquidation",
+            "status": "passed",
+            "title": "a name ending in I.L. is a mark of liquidation",
+            "duration": 0.2626279999999497,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a name ending in i.Liq. is a mark of liquidation",
+            "status": "passed",
+            "title": "a name ending in i.Liq. is a mark of liquidation",
+            "duration": 0.20719200000007731,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a name ending in i. Liqu. is a mark of liquidation",
+            "status": "passed",
+            "title": "a name ending in i. Liqu. is a mark of liquidation",
+            "duration": 0.26565099999993436,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a name ending in in Liquidation is a mark of liquidation",
+            "status": "passed",
+            "title": "a name ending in in Liquidation is a mark of liquidation",
+            "duration": 0.19467600000007224,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a name ending in IN LIQUIDATION is a mark of liquidation",
+            "status": "passed",
+            "title": "a name ending in IN LIQUIDATION is a mark of liquidation",
+            "duration": 0.21443700000008903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a name ending in (in Liquidation) is a mark of liquidation",
+            "status": "passed",
+            "title": "a name ending in (in Liquidation) is a mark of liquidation",
+            "duration": 0.23112800000012612,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a name ending in in Liqu. is a mark of liquidation",
+            "status": "passed",
+            "title": "a name ending in in Liqu. is a mark of liquidation",
+            "duration": 0.18686899999988782,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a name ending in in Abwicklung is a mark of liquidation",
+            "status": "passed",
+            "title": "a name ending in in Abwicklung is a mark of liquidation",
+            "duration": 0.19425300000011703,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a name ending in i. Abw. is a mark of liquidation",
+            "status": "passed",
+            "title": "a name ending in i. Abw. is a mark of liquidation",
+            "duration": 0.1810760000000755,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a name ending in - in Liquidation - is a mark of liquidation",
+            "status": "passed",
+            "title": "a name ending in - in Liquidation - is a mark of liquidation",
+            "duration": 0.22029199999997218,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer stays active with a past liquidator",
+            "status": "passed",
+            "title": "stays active with a past liquidator",
+            "duration": 0.4476479999998446,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer stays active with a past insolvency administrator",
+            "status": "passed",
+            "title": "stays active with a past insolvency administrator",
+            "duration": 0.27521999999999025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer stays active with another company absorbed",
+            "status": "passed",
+            "title": "stays active with another company absorbed",
+            "duration": 2.8912910000001375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer stays active with the name Liquid Beispiel GmbH",
+            "status": "passed",
+            "title": "stays active with the name Liquid Beispiel GmbH",
+            "duration": 0.4106899999999314,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer stays active with the name Beispiel Liquid",
+            "status": "passed",
+            "title": "stays active with the name Beispiel Liquid",
+            "duration": 0.2796979999998257,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer stays active with the name Beispiel Liquidationsberatung GmbH",
+            "status": "passed",
+            "title": "stays active with the name Beispiel Liquidationsberatung GmbH",
+            "duration": 0.24768200000016805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer stays active with the name Hilfe in Liquidation GmbH",
+            "status": "passed",
+            "title": "stays active with the name Hilfe in Liquidation GmbH",
+            "duration": 0.21598999999991975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer stays active with the name Beispiel i.L. Verwaltungs GmbH",
+            "status": "passed",
+            "title": "stays active with the name Beispiel i.L. Verwaltungs GmbH",
+            "duration": 0.29496999999992113,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer stays active with the name Beispiel IL",
+            "status": "passed",
+            "title": "stays active with the name Beispiel IL",
+            "duration": 0.25837300000011965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer stays active with the name Beispiel Civil",
+            "status": "passed",
+            "title": "stays active with the name Beispiel Civil",
+            "duration": 0.22951499999999214,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer stays active with the name Beispiel Abwicklung GmbH",
+            "status": "passed",
+            "title": "stays active with the name Beispiel Abwicklung GmbH",
+            "duration": 0.21228100000007544,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a German company listed as active, against the rest of the answer"
+            ],
+            "fullName": "a German company listed as active, against the rest of the answer a definite status is not changed by these signs",
+            "status": "passed",
+            "title": "a definite status is not changed by these signs",
+            "duration": 0.6592639999998937,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which German insolvency entry is shown, and how old it is"
+            ],
+            "fullName": "which German insolvency entry is shown, and how old it is gives the closing date of lifted",
+            "status": "passed",
+            "title": "gives the closing date of lifted",
+            "duration": 0.4802509999999529,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which German insolvency entry is shown, and how old it is"
+            ],
+            "fullName": "which German insolvency entry is shown, and how old it is gives the closing date of discontinued",
+            "status": "passed",
+            "title": "gives the closing date of discontinued",
+            "duration": 0.2614330000001246,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which German insolvency entry is shown, and how old it is"
+            ],
+            "fullName": "which German insolvency entry is shown, and how old it is gives the closing date of opened",
+            "status": "passed",
+            "title": "gives the closing date of opened",
+            "duration": 0.21268400000008114,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which German insolvency entry is shown, and how old it is"
+            ],
+            "fullName": "which German insolvency entry is shown, and how old it is gives the closing date of preliminary",
+            "status": "passed",
+            "title": "gives the closing date of preliminary",
+            "duration": 0.20089400000006208,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which German insolvency entry is shown, and how old it is"
+            ],
+            "fullName": "which German insolvency entry is shown, and how old it is gives the closing date of unknown",
+            "status": "passed",
+            "title": "gives the closing date of unknown",
+            "duration": 0.30208300000003874,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which German insolvency entry is shown, and how old it is"
+            ],
+            "fullName": "which German insolvency entry is shown, and how old it is says when an ended proceeding has no closing date",
+            "status": "passed",
+            "title": "says when an ended proceeding has no closing date",
+            "duration": 0.2879040000000259,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which German insolvency entry is shown, and how old it is"
+            ],
+            "fullName": "which German insolvency entry is shown, and how old it is keeps the date of a private person's proceeding out",
+            "status": "passed",
+            "title": "keeps the date of a private person's proceeding out",
+            "duration": 2.11625499999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which German insolvency entry is shown, and how old it is"
+            ],
+            "fullName": "which German insolvency entry is shown, and how old it is shows a pending petition first, then one that may still run, then the latest ended one",
+            "status": "passed",
+            "title": "shows a pending petition first, then one that may still run, then the latest ended one",
+            "duration": 1.772848999999951,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which German insolvency entry is shown, and how old it is"
+            ],
+            "fullName": "which German insolvency entry is shown, and how old it is says what a final refusal for lack of assets normally means, without concluding it",
+            "status": "passed",
+            "title": "says what a final refusal for lack of assets normally means, without concluding it",
+            "duration": 0.3954069999999774,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which German insolvency entry is shown, and how old it is"
+            ],
+            "fullName": "which German insolvency entry is shown, and how old it is reads the kinds whatever their case",
+            "status": "passed",
+            "title": "reads the kinds whatever their case",
+            "duration": 0.6995660000000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status dutch-company-data: ACTIVE reads active",
+            "status": "passed",
+            "title": "dutch-company-data: ACTIVE reads active",
+            "duration": 13.74454999999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status dutch-company-data: DISSOLVED reads dissolved",
+            "status": "passed",
+            "title": "dutch-company-data: DISSOLVED reads dissolved",
+            "duration": 10.928477000000157,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status dutch-company-data: INACTIVE (NO PRECISION) reads inactive",
+            "status": "passed",
+            "title": "dutch-company-data: INACTIVE (NO PRECISION) reads inactive",
+            "duration": 3.5600610000001325,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status dutch-company-data: ACTIVE (DORMANT) reads unknown",
+            "status": "passed",
+            "title": "dutch-company-data: ACTIVE (DORMANT) reads unknown",
+            "duration": 1.6802150000000893,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status dutch-company-data: STATUS UNKNOWN reads unknown",
+            "status": "passed",
+            "title": "dutch-company-data: STATUS UNKNOWN reads unknown",
+            "duration": 3.8193469999998797,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status dutch-company-data: IN LIQUIDATION reads liquidation",
+            "status": "passed",
+            "title": "dutch-company-data: IN LIQUIDATION reads liquidation",
+            "duration": 6.727285000000165,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status dutch-company-data: DISSOLVED (LIQUIDATION) reads dissolved",
+            "status": "passed",
+            "title": "dutch-company-data: DISSOLVED (LIQUIDATION) reads dissolved",
+            "duration": 1.4753339999999753,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status dutch-company-data: ADMINISTRATIVELY SUSPENDED reads unknown",
+            "status": "passed",
+            "title": "dutch-company-data: ADMINISTRATIVELY SUSPENDED reads unknown",
+            "duration": 2.6285620000001018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status dutch-company-data: DISSOLVED (MERGER OR TAKE-OVER) reads dissolved",
+            "status": "passed",
+            "title": "dutch-company-data: DISSOLVED (MERGER OR TAKE-OVER) reads dissolved",
+            "duration": 1.6228589999998349,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status dutch-company-data: DISSOLVED (BANKRUPTCY) reads dissolved",
+            "status": "passed",
+            "title": "dutch-company-data: DISSOLVED (BANKRUPTCY) reads dissolved",
+            "duration": 5.423222000000123,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status dutch-company-data: ACTIVE (ADMINISTRATIVELY NON-COMPLIANT) reads unknown",
+            "status": "passed",
+            "title": "dutch-company-data: ACTIVE (ADMINISTRATIVELY NON-COMPLIANT) reads unknown",
+            "duration": 3.596066999999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status dutch-company-data: BANKRUPTCY reads bankrupt",
+            "status": "passed",
+            "title": "dutch-company-data: BANKRUPTCY reads bankrupt",
+            "duration": 2.530087000000094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status dutch-company-data: ACTIVE (INSOLVENCY PROCEEDINGS) reads unknown",
+            "status": "passed",
+            "title": "dutch-company-data: ACTIVE (INSOLVENCY PROCEEDINGS) reads unknown",
+            "duration": 9.119335000000092,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status dutch-company-data: ACTIVE (DEFAULT OF PAYMENT) reads unknown",
+            "status": "passed",
+            "title": "dutch-company-data: ACTIVE (DEFAULT OF PAYMENT) reads unknown",
+            "duration": 1.2867330000001402,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status dutch-company-data: ACTIVE (REORGANIZATION) reads restructuring",
+            "status": "passed",
+            "title": "dutch-company-data: ACTIVE (REORGANIZATION) reads restructuring",
+            "duration": 1.0345049999998537,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status dutch-company-data: DISSOLVED (DEMERGER) reads dissolved",
+            "status": "passed",
+            "title": "dutch-company-data: DISSOLVED (DEMERGER) reads dissolved",
+            "duration": 1.0373979999999392,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status dutch-company-data: ACTIVE (RESCUE PLAN) reads restructuring",
+            "status": "passed",
+            "title": "dutch-company-data: ACTIVE (RESCUE PLAN) reads restructuring",
+            "duration": 3.015907999999854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status portuguese-company-data: ACTIVE reads active",
+            "status": "passed",
+            "title": "portuguese-company-data: ACTIVE reads active",
+            "duration": 3.9304550000001655,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status portuguese-company-data: DISSOLVED reads dissolved",
+            "status": "passed",
+            "title": "portuguese-company-data: DISSOLVED reads dissolved",
+            "duration": 2.029017999999951,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status portuguese-company-data: INACTIVE (NO PRECISION) reads inactive",
+            "status": "passed",
+            "title": "portuguese-company-data: INACTIVE (NO PRECISION) reads inactive",
+            "duration": 1.3333430000000135,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status portuguese-company-data: ACTIVE (DORMANT) reads unknown",
+            "status": "passed",
+            "title": "portuguese-company-data: ACTIVE (DORMANT) reads unknown",
+            "duration": 1.8688050000000658,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status portuguese-company-data: STATUS UNKNOWN reads unknown",
+            "status": "passed",
+            "title": "portuguese-company-data: STATUS UNKNOWN reads unknown",
+            "duration": 1.090507000000116,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status portuguese-company-data: IN LIQUIDATION reads liquidation",
+            "status": "passed",
+            "title": "portuguese-company-data: IN LIQUIDATION reads liquidation",
+            "duration": 1.6278580000000602,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status portuguese-company-data: DISSOLVED (LIQUIDATION) reads dissolved",
+            "status": "passed",
+            "title": "portuguese-company-data: DISSOLVED (LIQUIDATION) reads dissolved",
+            "duration": 1.9713079999999081,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status portuguese-company-data: ADMINISTRATIVELY SUSPENDED reads unknown",
+            "status": "passed",
+            "title": "portuguese-company-data: ADMINISTRATIVELY SUSPENDED reads unknown",
+            "duration": 5.716649999999845,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status portuguese-company-data: DISSOLVED (MERGER OR TAKE-OVER) reads dissolved",
+            "status": "passed",
+            "title": "portuguese-company-data: DISSOLVED (MERGER OR TAKE-OVER) reads dissolved",
+            "duration": 3.3361159999999472,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status portuguese-company-data: DISSOLVED (BANKRUPTCY) reads dissolved",
+            "status": "passed",
+            "title": "portuguese-company-data: DISSOLVED (BANKRUPTCY) reads dissolved",
+            "duration": 1.071472999999969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status portuguese-company-data: ACTIVE (ADMINISTRATIVELY NON-COMPLIANT) reads unknown",
+            "status": "passed",
+            "title": "portuguese-company-data: ACTIVE (ADMINISTRATIVELY NON-COMPLIANT) reads unknown",
+            "duration": 10.680425999999898,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status portuguese-company-data: BANKRUPTCY reads bankrupt",
+            "status": "passed",
+            "title": "portuguese-company-data: BANKRUPTCY reads bankrupt",
+            "duration": 1.2634669999999915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status portuguese-company-data: ACTIVE (INSOLVENCY PROCEEDINGS) reads unknown",
+            "status": "passed",
+            "title": "portuguese-company-data: ACTIVE (INSOLVENCY PROCEEDINGS) reads unknown",
+            "duration": 0.973889999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status portuguese-company-data: ACTIVE (DEFAULT OF PAYMENT) reads unknown",
+            "status": "passed",
+            "title": "portuguese-company-data: ACTIVE (DEFAULT OF PAYMENT) reads unknown",
+            "duration": 0.9304650000001402,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status portuguese-company-data: ACTIVE (REORGANIZATION) reads restructuring",
+            "status": "passed",
+            "title": "portuguese-company-data: ACTIVE (REORGANIZATION) reads restructuring",
+            "duration": 7.486417999999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status portuguese-company-data: DISSOLVED (DEMERGER) reads dissolved",
+            "status": "passed",
+            "title": "portuguese-company-data: DISSOLVED (DEMERGER) reads dissolved",
+            "duration": 0.9811329999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status portuguese-company-data: ACTIVE (RESCUE PLAN) reads restructuring",
+            "status": "passed",
+            "title": "portuguese-company-data: ACTIVE (RESCUE PLAN) reads restructuring",
+            "duration": 0.9004729999999199,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status hungarian-company-data: ACTIVE reads active",
+            "status": "passed",
+            "title": "hungarian-company-data: ACTIVE reads active",
+            "duration": 1.1652919999999085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status hungarian-company-data: DISSOLVED reads dissolved",
+            "status": "passed",
+            "title": "hungarian-company-data: DISSOLVED reads dissolved",
+            "duration": 5.849744999999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status hungarian-company-data: INACTIVE (NO PRECISION) reads inactive",
+            "status": "passed",
+            "title": "hungarian-company-data: INACTIVE (NO PRECISION) reads inactive",
+            "duration": 0.9905310000001464,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status hungarian-company-data: ACTIVE (DORMANT) reads unknown",
+            "status": "passed",
+            "title": "hungarian-company-data: ACTIVE (DORMANT) reads unknown",
+            "duration": 11.559184000000187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status hungarian-company-data: STATUS UNKNOWN reads unknown",
+            "status": "passed",
+            "title": "hungarian-company-data: STATUS UNKNOWN reads unknown",
+            "duration": 0.988788999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status hungarian-company-data: IN LIQUIDATION reads liquidation",
+            "status": "passed",
+            "title": "hungarian-company-data: IN LIQUIDATION reads liquidation",
+            "duration": 0.9014779999999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status hungarian-company-data: DISSOLVED (LIQUIDATION) reads dissolved",
+            "status": "passed",
+            "title": "hungarian-company-data: DISSOLVED (LIQUIDATION) reads dissolved",
+            "duration": 0.8535260000001017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status hungarian-company-data: ADMINISTRATIVELY SUSPENDED reads unknown",
+            "status": "passed",
+            "title": "hungarian-company-data: ADMINISTRATIVELY SUSPENDED reads unknown",
+            "duration": 1.6925230000001648,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status hungarian-company-data: DISSOLVED (MERGER OR TAKE-OVER) reads dissolved",
+            "status": "passed",
+            "title": "hungarian-company-data: DISSOLVED (MERGER OR TAKE-OVER) reads dissolved",
+            "duration": 0.9576720000000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status hungarian-company-data: DISSOLVED (BANKRUPTCY) reads dissolved",
+            "status": "passed",
+            "title": "hungarian-company-data: DISSOLVED (BANKRUPTCY) reads dissolved",
+            "duration": 0.8973280000000159,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status hungarian-company-data: ACTIVE (ADMINISTRATIVELY NON-COMPLIANT) reads unknown",
+            "status": "passed",
+            "title": "hungarian-company-data: ACTIVE (ADMINISTRATIVELY NON-COMPLIANT) reads unknown",
+            "duration": 0.9038020000000415,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status hungarian-company-data: BANKRUPTCY reads bankrupt",
+            "status": "passed",
+            "title": "hungarian-company-data: BANKRUPTCY reads bankrupt",
+            "duration": 0.8642509999999675,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status hungarian-company-data: ACTIVE (INSOLVENCY PROCEEDINGS) reads unknown",
+            "status": "passed",
+            "title": "hungarian-company-data: ACTIVE (INSOLVENCY PROCEEDINGS) reads unknown",
+            "duration": 0.9122869999998784,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status hungarian-company-data: ACTIVE (DEFAULT OF PAYMENT) reads unknown",
+            "status": "passed",
+            "title": "hungarian-company-data: ACTIVE (DEFAULT OF PAYMENT) reads unknown",
+            "duration": 0.8774200000000292,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status hungarian-company-data: ACTIVE (REORGANIZATION) reads restructuring",
+            "status": "passed",
+            "title": "hungarian-company-data: ACTIVE (REORGANIZATION) reads restructuring",
+            "duration": 0.8415959999999814,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status hungarian-company-data: DISSOLVED (DEMERGER) reads dissolved",
+            "status": "passed",
+            "title": "hungarian-company-data: DISSOLVED (DEMERGER) reads dissolved",
+            "duration": 1.3613430000000335,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status hungarian-company-data: ACTIVE (RESCUE PLAN) reads restructuring",
+            "status": "passed",
+            "title": "hungarian-company-data: ACTIVE (RESCUE PLAN) reads restructuring",
+            "duration": 0.8844329999999445,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status luxembourgish-company-data: ACTIVE reads active",
+            "status": "passed",
+            "title": "luxembourgish-company-data: ACTIVE reads active",
+            "duration": 1.1514190000000326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status luxembourgish-company-data: DISSOLVED reads dissolved",
+            "status": "passed",
+            "title": "luxembourgish-company-data: DISSOLVED reads dissolved",
+            "duration": 0.8689150000000154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status luxembourgish-company-data: INACTIVE (NO PRECISION) reads inactive",
+            "status": "passed",
+            "title": "luxembourgish-company-data: INACTIVE (NO PRECISION) reads inactive",
+            "duration": 1.5393479999997908,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status luxembourgish-company-data: ACTIVE (DORMANT) reads unknown",
+            "status": "passed",
+            "title": "luxembourgish-company-data: ACTIVE (DORMANT) reads unknown",
+            "duration": 0.9431399999998575,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status luxembourgish-company-data: STATUS UNKNOWN reads unknown",
+            "status": "passed",
+            "title": "luxembourgish-company-data: STATUS UNKNOWN reads unknown",
+            "duration": 1.8551919999999882,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status luxembourgish-company-data: IN LIQUIDATION reads liquidation",
+            "status": "passed",
+            "title": "luxembourgish-company-data: IN LIQUIDATION reads liquidation",
+            "duration": 0.9683300000001509,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status luxembourgish-company-data: DISSOLVED (LIQUIDATION) reads dissolved",
+            "status": "passed",
+            "title": "luxembourgish-company-data: DISSOLVED (LIQUIDATION) reads dissolved",
+            "duration": 0.8586549999999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status luxembourgish-company-data: ADMINISTRATIVELY SUSPENDED reads unknown",
+            "status": "passed",
+            "title": "luxembourgish-company-data: ADMINISTRATIVELY SUSPENDED reads unknown",
+            "duration": 0.856164999999919,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status luxembourgish-company-data: DISSOLVED (MERGER OR TAKE-OVER) reads dissolved",
+            "status": "passed",
+            "title": "luxembourgish-company-data: DISSOLVED (MERGER OR TAKE-OVER) reads dissolved",
+            "duration": 5.50572000000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status luxembourgish-company-data: DISSOLVED (BANKRUPTCY) reads dissolved",
+            "status": "passed",
+            "title": "luxembourgish-company-data: DISSOLVED (BANKRUPTCY) reads dissolved",
+            "duration": 0.9491820000000644,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status luxembourgish-company-data: ACTIVE (ADMINISTRATIVELY NON-COMPLIANT) reads unknown",
+            "status": "passed",
+            "title": "luxembourgish-company-data: ACTIVE (ADMINISTRATIVELY NON-COMPLIANT) reads unknown",
+            "duration": 0.8993450000000394,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status luxembourgish-company-data: BANKRUPTCY reads bankrupt",
+            "status": "passed",
+            "title": "luxembourgish-company-data: BANKRUPTCY reads bankrupt",
+            "duration": 0.8526860000001761,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status luxembourgish-company-data: ACTIVE (INSOLVENCY PROCEEDINGS) reads unknown",
+            "status": "passed",
+            "title": "luxembourgish-company-data: ACTIVE (INSOLVENCY PROCEEDINGS) reads unknown",
+            "duration": 0.7877320000000054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status luxembourgish-company-data: ACTIVE (DEFAULT OF PAYMENT) reads unknown",
+            "status": "passed",
+            "title": "luxembourgish-company-data: ACTIVE (DEFAULT OF PAYMENT) reads unknown",
+            "duration": 3.803478999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status luxembourgish-company-data: ACTIVE (REORGANIZATION) reads restructuring",
+            "status": "passed",
+            "title": "luxembourgish-company-data: ACTIVE (REORGANIZATION) reads restructuring",
+            "duration": 3.6267360000001645,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status luxembourgish-company-data: DISSOLVED (DEMERGER) reads dissolved",
+            "status": "passed",
+            "title": "luxembourgish-company-data: DISSOLVED (DEMERGER) reads dissolved",
+            "duration": 5.03443500000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status luxembourgish-company-data: ACTIVE (RESCUE PLAN) reads restructuring",
+            "status": "passed",
+            "title": "luxembourgish-company-data: ACTIVE (RESCUE PLAN) reads restructuring",
+            "duration": 0.9611720000000332,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status maltese-company-data: ACTIVE reads active",
+            "status": "passed",
+            "title": "maltese-company-data: ACTIVE reads active",
+            "duration": 1.0577009999999518,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status maltese-company-data: DISSOLVED reads dissolved",
+            "status": "passed",
+            "title": "maltese-company-data: DISSOLVED reads dissolved",
+            "duration": 0.8556829999999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status maltese-company-data: INACTIVE (NO PRECISION) reads inactive",
+            "status": "passed",
+            "title": "maltese-company-data: INACTIVE (NO PRECISION) reads inactive",
+            "duration": 0.8632890000001225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status maltese-company-data: ACTIVE (DORMANT) reads unknown",
+            "status": "passed",
+            "title": "maltese-company-data: ACTIVE (DORMANT) reads unknown",
+            "duration": 4.129907000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status maltese-company-data: STATUS UNKNOWN reads unknown",
+            "status": "passed",
+            "title": "maltese-company-data: STATUS UNKNOWN reads unknown",
+            "duration": 1.4119329999998627,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status maltese-company-data: IN LIQUIDATION reads liquidation",
+            "status": "passed",
+            "title": "maltese-company-data: IN LIQUIDATION reads liquidation",
+            "duration": 0.8909940000000915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status maltese-company-data: DISSOLVED (LIQUIDATION) reads dissolved",
+            "status": "passed",
+            "title": "maltese-company-data: DISSOLVED (LIQUIDATION) reads dissolved",
+            "duration": 0.8246329999999489,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status maltese-company-data: ADMINISTRATIVELY SUSPENDED reads unknown",
+            "status": "passed",
+            "title": "maltese-company-data: ADMINISTRATIVELY SUSPENDED reads unknown",
+            "duration": 0.823093000000199,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status maltese-company-data: DISSOLVED (MERGER OR TAKE-OVER) reads dissolved",
+            "status": "passed",
+            "title": "maltese-company-data: DISSOLVED (MERGER OR TAKE-OVER) reads dissolved",
+            "duration": 0.8924640000000181,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status maltese-company-data: DISSOLVED (BANKRUPTCY) reads dissolved",
+            "status": "passed",
+            "title": "maltese-company-data: DISSOLVED (BANKRUPTCY) reads dissolved",
+            "duration": 0.8370210000000498,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status maltese-company-data: ACTIVE (ADMINISTRATIVELY NON-COMPLIANT) reads unknown",
+            "status": "passed",
+            "title": "maltese-company-data: ACTIVE (ADMINISTRATIVELY NON-COMPLIANT) reads unknown",
+            "duration": 2.523489000000154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status maltese-company-data: BANKRUPTCY reads bankrupt",
+            "status": "passed",
+            "title": "maltese-company-data: BANKRUPTCY reads bankrupt",
+            "duration": 0.8606429999999818,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status maltese-company-data: ACTIVE (INSOLVENCY PROCEEDINGS) reads unknown",
+            "status": "passed",
+            "title": "maltese-company-data: ACTIVE (INSOLVENCY PROCEEDINGS) reads unknown",
+            "duration": 0.8070080000002235,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status maltese-company-data: ACTIVE (DEFAULT OF PAYMENT) reads unknown",
+            "status": "passed",
+            "title": "maltese-company-data: ACTIVE (DEFAULT OF PAYMENT) reads unknown",
+            "duration": 3.000874999999951,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status maltese-company-data: ACTIVE (REORGANIZATION) reads restructuring",
+            "status": "passed",
+            "title": "maltese-company-data: ACTIVE (REORGANIZATION) reads restructuring",
+            "duration": 0.8971829999998135,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status maltese-company-data: DISSOLVED (DEMERGER) reads dissolved",
+            "status": "passed",
+            "title": "maltese-company-data: DISSOLVED (DEMERGER) reads dissolved",
+            "duration": 0.8009730000001127,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status maltese-company-data: ACTIVE (RESCUE PLAN) reads restructuring",
+            "status": "passed",
+            "title": "maltese-company-data: ACTIVE (RESCUE PLAN) reads restructuring",
+            "duration": 0.8379029999998693,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status romanian-company-data: ACTIVE reads active",
+            "status": "passed",
+            "title": "romanian-company-data: ACTIVE reads active",
+            "duration": 3.14946400000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status romanian-company-data: DISSOLVED reads dissolved",
+            "status": "passed",
+            "title": "romanian-company-data: DISSOLVED reads dissolved",
+            "duration": 0.9106779999999617,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status romanian-company-data: INACTIVE (NO PRECISION) reads inactive",
+            "status": "passed",
+            "title": "romanian-company-data: INACTIVE (NO PRECISION) reads inactive",
+            "duration": 0.8327440000000479,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status romanian-company-data: ACTIVE (DORMANT) reads unknown",
+            "status": "passed",
+            "title": "romanian-company-data: ACTIVE (DORMANT) reads unknown",
+            "duration": 0.8255459999998038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status romanian-company-data: STATUS UNKNOWN reads unknown",
+            "status": "passed",
+            "title": "romanian-company-data: STATUS UNKNOWN reads unknown",
+            "duration": 0.8121130000001813,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status romanian-company-data: IN LIQUIDATION reads liquidation",
+            "status": "passed",
+            "title": "romanian-company-data: IN LIQUIDATION reads liquidation",
+            "duration": 0.793091000000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status romanian-company-data: DISSOLVED (LIQUIDATION) reads dissolved",
+            "status": "passed",
+            "title": "romanian-company-data: DISSOLVED (LIQUIDATION) reads dissolved",
+            "duration": 0.7813540000001922,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status romanian-company-data: ADMINISTRATIVELY SUSPENDED reads unknown",
+            "status": "passed",
+            "title": "romanian-company-data: ADMINISTRATIVELY SUSPENDED reads unknown",
+            "duration": 1.213655000000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status romanian-company-data: DISSOLVED (MERGER OR TAKE-OVER) reads dissolved",
+            "status": "passed",
+            "title": "romanian-company-data: DISSOLVED (MERGER OR TAKE-OVER) reads dissolved",
+            "duration": 0.8677409999997963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status romanian-company-data: DISSOLVED (BANKRUPTCY) reads dissolved",
+            "status": "passed",
+            "title": "romanian-company-data: DISSOLVED (BANKRUPTCY) reads dissolved",
+            "duration": 0.777129000000059,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status romanian-company-data: ACTIVE (ADMINISTRATIVELY NON-COMPLIANT) reads unknown",
+            "status": "passed",
+            "title": "romanian-company-data: ACTIVE (ADMINISTRATIVELY NON-COMPLIANT) reads unknown",
+            "duration": 0.7707650000002104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status romanian-company-data: BANKRUPTCY reads bankrupt",
+            "status": "passed",
+            "title": "romanian-company-data: BANKRUPTCY reads bankrupt",
+            "duration": 8.292342999999846,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status romanian-company-data: ACTIVE (INSOLVENCY PROCEEDINGS) reads unknown",
+            "status": "passed",
+            "title": "romanian-company-data: ACTIVE (INSOLVENCY PROCEEDINGS) reads unknown",
+            "duration": 1.4681080000000293,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status romanian-company-data: ACTIVE (DEFAULT OF PAYMENT) reads unknown",
+            "status": "passed",
+            "title": "romanian-company-data: ACTIVE (DEFAULT OF PAYMENT) reads unknown",
+            "duration": 0.8676920000000337,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status romanian-company-data: ACTIVE (REORGANIZATION) reads restructuring",
+            "status": "passed",
+            "title": "romanian-company-data: ACTIVE (REORGANIZATION) reads restructuring",
+            "duration": 0.8313550000000305,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status romanian-company-data: DISSOLVED (DEMERGER) reads dissolved",
+            "status": "passed",
+            "title": "romanian-company-data: DISSOLVED (DEMERGER) reads dissolved",
+            "duration": 0.7512289999999666,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status romanian-company-data: ACTIVE (RESCUE PLAN) reads restructuring",
+            "status": "passed",
+            "title": "romanian-company-data: ACTIVE (RESCUE PLAN) reads restructuring",
+            "duration": 0.8351539999998749,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status bulgarian-company-data: ACTIVE reads active",
+            "status": "passed",
+            "title": "bulgarian-company-data: ACTIVE reads active",
+            "duration": 1.428608999999824,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status bulgarian-company-data: DISSOLVED reads dissolved",
+            "status": "passed",
+            "title": "bulgarian-company-data: DISSOLVED reads dissolved",
+            "duration": 0.9288199999998596,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status bulgarian-company-data: INACTIVE (NO PRECISION) reads inactive",
+            "status": "passed",
+            "title": "bulgarian-company-data: INACTIVE (NO PRECISION) reads inactive",
+            "duration": 0.8083670000000893,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status bulgarian-company-data: ACTIVE (DORMANT) reads unknown",
+            "status": "passed",
+            "title": "bulgarian-company-data: ACTIVE (DORMANT) reads unknown",
+            "duration": 0.9814159999998537,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status bulgarian-company-data: STATUS UNKNOWN reads unknown",
+            "status": "passed",
+            "title": "bulgarian-company-data: STATUS UNKNOWN reads unknown",
+            "duration": 0.8559260000001814,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status bulgarian-company-data: IN LIQUIDATION reads liquidation",
+            "status": "passed",
+            "title": "bulgarian-company-data: IN LIQUIDATION reads liquidation",
+            "duration": 0.8342379999999139,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status bulgarian-company-data: DISSOLVED (LIQUIDATION) reads dissolved",
+            "status": "passed",
+            "title": "bulgarian-company-data: DISSOLVED (LIQUIDATION) reads dissolved",
+            "duration": 0.8543539999998302,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status bulgarian-company-data: ADMINISTRATIVELY SUSPENDED reads unknown",
+            "status": "passed",
+            "title": "bulgarian-company-data: ADMINISTRATIVELY SUSPENDED reads unknown",
+            "duration": 0.8595550000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status bulgarian-company-data: DISSOLVED (MERGER OR TAKE-OVER) reads dissolved",
+            "status": "passed",
+            "title": "bulgarian-company-data: DISSOLVED (MERGER OR TAKE-OVER) reads dissolved",
+            "duration": 0.837203000000045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status bulgarian-company-data: DISSOLVED (BANKRUPTCY) reads dissolved",
+            "status": "passed",
+            "title": "bulgarian-company-data: DISSOLVED (BANKRUPTCY) reads dissolved",
+            "duration": 0.7838400000000547,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status bulgarian-company-data: ACTIVE (ADMINISTRATIVELY NON-COMPLIANT) reads unknown",
+            "status": "passed",
+            "title": "bulgarian-company-data: ACTIVE (ADMINISTRATIVELY NON-COMPLIANT) reads unknown",
+            "duration": 0.8564369999999144,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status bulgarian-company-data: BANKRUPTCY reads bankrupt",
+            "status": "passed",
+            "title": "bulgarian-company-data: BANKRUPTCY reads bankrupt",
+            "duration": 6.823990000000094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status bulgarian-company-data: ACTIVE (INSOLVENCY PROCEEDINGS) reads unknown",
+            "status": "passed",
+            "title": "bulgarian-company-data: ACTIVE (INSOLVENCY PROCEEDINGS) reads unknown",
+            "duration": 0.9162630000000718,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status bulgarian-company-data: ACTIVE (DEFAULT OF PAYMENT) reads unknown",
+            "status": "passed",
+            "title": "bulgarian-company-data: ACTIVE (DEFAULT OF PAYMENT) reads unknown",
+            "duration": 0.8408620000000155,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status bulgarian-company-data: ACTIVE (REORGANIZATION) reads restructuring",
+            "status": "passed",
+            "title": "bulgarian-company-data: ACTIVE (REORGANIZATION) reads restructuring",
+            "duration": 2.164743000000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status bulgarian-company-data: DISSOLVED (DEMERGER) reads dissolved",
+            "status": "passed",
+            "title": "bulgarian-company-data: DISSOLVED (DEMERGER) reads dissolved",
+            "duration": 0.8775789999999688,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status bulgarian-company-data: ACTIVE (RESCUE PLAN) reads restructuring",
+            "status": "passed",
+            "title": "bulgarian-company-data: ACTIVE (RESCUE PLAN) reads restructuring",
+            "duration": 0.8376979999998184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status italian-company-data: ATTIVA reads active",
+            "status": "passed",
+            "title": "italian-company-data: ATTIVA reads active",
+            "duration": 3.6385139999999865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status italian-company-data: REGISTRATA reads unknown",
+            "status": "passed",
+            "title": "italian-company-data: REGISTRATA reads unknown",
+            "duration": 7.47854499999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status italian-company-data: INATTIVA reads inactive",
+            "status": "passed",
+            "title": "italian-company-data: INATTIVA reads inactive",
+            "duration": 1.0370439999999235,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status italian-company-data: SOSPESA reads unknown",
+            "status": "passed",
+            "title": "italian-company-data: SOSPESA reads unknown",
+            "duration": 0.959374999999909,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status italian-company-data: IN_ISCRIZIONE reads unknown",
+            "status": "passed",
+            "title": "italian-company-data: IN_ISCRIZIONE reads unknown",
+            "duration": 0.9304809999998724,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status italian-company-data: CESSATA reads inactive",
+            "status": "passed",
+            "title": "italian-company-data: CESSATA reads inactive",
+            "duration": 0.9008499999999913,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status the resolver reads bankruptcy and unlisted values for CY",
+            "status": "passed",
+            "title": "the resolver reads bankruptcy and unlisted values for CY",
+            "duration": 1.1330709999999726,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status the resolver reads bankruptcy and unlisted values for ES",
+            "status": "passed",
+            "title": "the resolver reads bankruptcy and unlisted values for ES",
+            "duration": 5.212540999999874,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status",
+              "an Italian company listed as ATTIVA"
+            ],
+            "fullName": "Openapi.com status an Italian company listed as ATTIVA is unknown with a past end date",
+            "status": "passed",
+            "title": "is unknown with a past end date",
+            "duration": 1.6495840000000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status",
+              "an Italian company listed as ATTIVA"
+            ],
+            "fullName": "Openapi.com status an Italian company listed as ATTIVA is unknown with an end date that cannot be read",
+            "status": "passed",
+            "title": "is unknown with an end date that cannot be read",
+            "duration": 0.8552900000001955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status",
+              "an Italian company listed as ATTIVA"
+            ],
+            "fullName": "Openapi.com status an Italian company listed as ATTIVA is unknown with a name in liquidation",
+            "status": "passed",
+            "title": "is unknown with a name in liquidation",
+            "duration": 4.225844999999936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status",
+              "an Italian company listed as ATTIVA"
+            ],
+            "fullName": "Openapi.com status an Italian company listed as ATTIVA is unknown with a native name in liquidation",
+            "status": "passed",
+            "title": "is unknown with a native name in liquidation",
+            "duration": 2.1772349999998823,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status",
+              "an Italian company listed as ATTIVA"
+            ],
+            "fullName": "Openapi.com status an Italian company listed as ATTIVA stays active with no end date",
+            "status": "passed",
+            "title": "stays active with no end date",
+            "duration": 3.036724999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status",
+              "an Italian company listed as ATTIVA"
+            ],
+            "fullName": "Openapi.com status an Italian company listed as ATTIVA stays active with an end date to come",
+            "status": "passed",
+            "title": "stays active with an end date to come",
+            "duration": 0.855054999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status",
+              "an Italian company listed as ATTIVA"
+            ],
+            "fullName": "Openapi.com status an Italian company listed as ATTIVA stays active with the tax office flag, which its documentation leaves unclear",
+            "status": "passed",
+            "title": "stays active with the tax office flag, which its documentation leaves unclear",
+            "duration": 0.871592999999848,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status",
+              "an Italian company listed as ATTIVA"
+            ],
+            "fullName": "Openapi.com status an Italian company listed as ATTIVA stays active with a name about liquidations",
+            "status": "passed",
+            "title": "stays active with a name about liquidations",
+            "duration": 0.7949370000001181,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status",
+              "an Italian company listed as ATTIVA"
+            ],
+            "fullName": "Openapi.com status an Italian company listed as ATTIVA does not claim that there is no proceeding",
+            "status": "passed",
+            "title": "does not claim that there is no proceeding",
+            "duration": 2.9248979999999847,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Openapi.com status"
+            ],
+            "fullName": "Openapi.com status the German manifest lists every status and category the tool can return",
+            "status": "passed",
+            "title": "the German manifest lists every status and category the tool can return",
+            "duration": 1.3329349999999067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule kyb-complete-de: a German company with open insolvency proceedings (bankrupt) is high risk without asking the model",
+            "status": "passed",
+            "title": "kyb-complete-de: a German company with open insolvency proceedings (bankrupt) is high risk without asking the model",
+            "duration": 4.980989000000136,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule kyb-complete-de: a German company with liquidation (liquidation) is high risk without asking the model",
+            "status": "passed",
+            "title": "kyb-complete-de: a German company with liquidation (liquidation) is high risk without asking the model",
+            "duration": 0.799539999999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule kyb-complete-de: a German company with no longer operating (inactive) is high risk without asking the model",
+            "status": "passed",
+            "title": "kyb-complete-de: a German company with no longer operating (inactive) is high risk without asking the model",
+            "duration": 0.7022739999999885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule kyb-complete-de: a German company with a protective shield (restructuring) is high risk without asking the model",
+            "status": "passed",
+            "title": "kyb-complete-de: a German company with a protective shield (restructuring) is high risk without asking the model",
+            "duration": 0.5585909999999785,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule kyb-complete-de: a German company with proceedings that were lifted (unknown) is high risk without asking the model",
+            "status": "passed",
+            "title": "kyb-complete-de: a German company with proceedings that were lifted (unknown) is high risk without asking the model",
+            "duration": 0.7582509999999729,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule kyb-complete-de: a German company with a current liquidator only (unknown) is high risk without asking the model",
+            "status": "passed",
+            "title": "kyb-complete-de: a German company with a current liquidator only (unknown) is high risk without asking the model",
+            "duration": 5.767786999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule kyb-complete-de: a German company with a merger into another company (unknown) is high risk without asking the model",
+            "status": "passed",
+            "title": "kyb-complete-de: a German company with a merger into another company (unknown) is high risk without asking the model",
+            "duration": 0.584440000000086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule kyb-complete-de: a German company with a value that is not on the list (unknown) is high risk without asking the model",
+            "status": "passed",
+            "title": "kyb-complete-de: a German company with a value that is not on the list (unknown) is high risk without asking the model",
+            "duration": 0.511600000000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule invoice-verify-de: a German company with open insolvency proceedings (bankrupt) is high risk without asking the model",
+            "status": "passed",
+            "title": "invoice-verify-de: a German company with open insolvency proceedings (bankrupt) is high risk without asking the model",
+            "duration": 0.6061110000000554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule invoice-verify-de: a German company with liquidation (liquidation) is high risk without asking the model",
+            "status": "passed",
+            "title": "invoice-verify-de: a German company with liquidation (liquidation) is high risk without asking the model",
+            "duration": 0.586371999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule invoice-verify-de: a German company with no longer operating (inactive) is high risk without asking the model",
+            "status": "passed",
+            "title": "invoice-verify-de: a German company with no longer operating (inactive) is high risk without asking the model",
+            "duration": 0.43944199999987177,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule invoice-verify-de: a German company with a protective shield (restructuring) is high risk without asking the model",
+            "status": "passed",
+            "title": "invoice-verify-de: a German company with a protective shield (restructuring) is high risk without asking the model",
+            "duration": 0.5091640000000552,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule invoice-verify-de: a German company with proceedings that were lifted (unknown) is high risk without asking the model",
+            "status": "passed",
+            "title": "invoice-verify-de: a German company with proceedings that were lifted (unknown) is high risk without asking the model",
+            "duration": 0.42125700000019606,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule invoice-verify-de: a German company with a current liquidator only (unknown) is high risk without asking the model",
+            "status": "passed",
+            "title": "invoice-verify-de: a German company with a current liquidator only (unknown) is high risk without asking the model",
+            "duration": 0.48658399999999347,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule invoice-verify-de: a German company with a merger into another company (unknown) is high risk without asking the model",
+            "status": "passed",
+            "title": "invoice-verify-de: a German company with a merger into another company (unknown) is high risk without asking the model",
+            "duration": 0.42771799999991345,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule invoice-verify-de: a German company with a value that is not on the list (unknown) is high risk without asking the model",
+            "status": "passed",
+            "title": "invoice-verify-de: a German company with a value that is not on the list (unknown) is high risk without asking the model",
+            "duration": 0.46269699999993463,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule a source that gave no German status is a medium gap, not a pass",
+            "status": "passed",
+            "title": "a source that gave no German status is a medium gap, not a pass",
+            "duration": 0.4660079999998743,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule a private person's proceeding is flagged without the source's word",
+            "status": "passed",
+            "title": "a private person's proceeding is flagged without the source's word",
+            "duration": 0.5213670000000548,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule a healthy German company raises no flag and goes to the model as before",
+            "status": "passed",
+            "title": "a healthy German company raises no flag and goes to the model as before",
+            "duration": 4.675557000000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule dutch: every reading but active is flagged by rule",
+            "status": "passed",
+            "title": "dutch: every reading but active is flagged by rule",
+            "duration": 16.07358699999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule portuguese: every reading but active is flagged by rule",
+            "status": "passed",
+            "title": "portuguese: every reading but active is flagged by rule",
+            "duration": 11.997634000000062,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule hungarian: every reading but active is flagged by rule",
+            "status": "passed",
+            "title": "hungarian: every reading but active is flagged by rule",
+            "duration": 10.87484100000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule luxembourgish: every reading but active is flagged by rule",
+            "status": "passed",
+            "title": "luxembourgish: every reading but active is flagged by rule",
+            "duration": 11.329469999999901,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule maltese: every reading but active is flagged by rule",
+            "status": "passed",
+            "title": "maltese: every reading but active is flagged by rule",
+            "duration": 12.4004809999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule romanian: every reading but active is flagged by rule",
+            "status": "passed",
+            "title": "romanian: every reading but active is flagged by rule",
+            "duration": 9.519326999999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule bulgarian: every reading but active is flagged by rule",
+            "status": "passed",
+            "title": "bulgarian: every reading but active is flagged by rule",
+            "duration": 10.629844999999932,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule cypriot: every reading but active is flagged by rule",
+            "status": "passed",
+            "title": "cypriot: every reading but active is flagged by rule",
+            "duration": 5.084127999999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the narratives flag it by rule"
+            ],
+            "fullName": "the narratives flag it by rule italian: every reading but active is flagged by rule",
+            "status": "passed",
+            "title": "italian: every reading but active is flagged by rule",
+            "duration": 2.459427000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798057060473,
+        "endTime": 1798057060965.4595,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/provider-company-status.test.ts"
+      }
+    ]
+  }
+}

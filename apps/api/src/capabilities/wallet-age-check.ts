@@ -1,5 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { assetTransfers, hexToNumber, requireAddress, resolveChain, TRANSFER_CHAINS, type AssetTransfer } from "./lib/alchemy-client.js";
+import { assetTransfers, hexToNumber, resolveChain, TRANSFER_CHAINS, type AssetTransfer } from "./lib/alchemy-client.js";
+import { requireAddress } from "./lib/evm-address.js";
 
 // A wallet's first on-chain activity: the earliest transfer to or from it.
 // Rebuilt 2026-09-11 onto Alchemy's transfer index after Etherscan's free API

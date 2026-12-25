@@ -870,11 +870,7 @@ vendors:
       licensing:
         status: unknown
       redistribution:
-        status: verified
-        verified_at: 2026-09-10
-        verified_by: "vendor-terms audit, read against the live terms pages"
-        evidence: docs/security/2026-09-10-vendor-terms-audit-batch-2.md
-        outcome: permitted
+        status: unknown
     authorization:
       status: unknown
   - id: sourcify
@@ -2884,5 +2880,35 @@ vendors:
         evidence: apps/api/src/lib/vendor-terms.data.json
         outcome: conditional
         note: "Commercial reuse and redistribution are permitted with the credit lines."
+    authorization:
+      status: unknown
+  - id: openfigi
+    name: "OpenFIGI"
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2026-12-23
+        decision: unknown
+        reason: "Source of FIGI identifiers for security-identifier-lookup, read per call without a key or account. The tool is not onboarded; this becomes active once it is."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: "The grant covers FIGI identifiers only. No use of the operator's other marks, and no suggestion of endorsement. 25 mapping requests a minute without a key."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: "FIGI identifiers may be redistributed to customers. Names, tickers and other fields in the reply are not covered and are never returned."
     authorization:
       status: unknown

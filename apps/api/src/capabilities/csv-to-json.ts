@@ -1,7 +1,13 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { withinOneCall } from "../lib/time-limit.js";
 
-registerCapability("csv-to-json", async (input: CapabilityInput) => {
+registerCapability("csv-to-json", async (input: CapabilityInput) => withinOneCall(
+  () => convert(input),
+  () => inputRefusal("'csv_string' must be a table that can be converted in one call.", "csv_string", "Send 'csv_string' in smaller parts, or with shorter column names."),
+));
+
+function convert(input: CapabilityInput) {
   const csvString = ((input.csv_string as string) ?? (input.csv as string) ?? (input.task as string) ?? "").trim();
   if (!csvString) throw inputRefusal("'csv_string' is required.", "csv_string", "Send 'csv_string' as a non-empty CSV string.");
 
@@ -73,4 +79,4 @@ registerCapability("csv-to-json", async (input: CapabilityInput) => {
     },
     provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
   };
-});
+}

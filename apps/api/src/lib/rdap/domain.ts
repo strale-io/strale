@@ -17,10 +17,14 @@ interface RdapEvent {
 interface RdapEntity {
   roles?: string[];
   handle?: string;
+  publicIds?: Array<{ type?: string; identifier?: string }>;
   vcardArray?: [string, Array<[string, Record<string, unknown>, string, unknown]>];
 }
 
 interface RdapDomainDocument {
+  ldhName?: string;
+  status?: string[];
+  nameservers?: Array<{ ldhName?: string }>;
   events?: RdapEvent[];
   entities?: RdapEntity[];
 }
@@ -31,6 +35,23 @@ export interface RdapDomainResult {
   created: Date | null;
   expires: Date | null;
   registrar: string | null;
+}
+
+/**
+ * The registration itself, for whois-lookup. Only the registrar is read from
+ * the record's entities: registrant, administrative and technical contacts are
+ * people's details and never leave this file.
+ */
+export interface RdapRegistration {
+  host: string;
+  registrar: string | null;
+  registrarIanaId: string | null;
+  created: Date | null;
+  expires: Date | null;
+  updated: Date | null;
+  nameServers: string[];
+  /** As RDAP words them: "client transfer prohibited", "active". */
+  statuses: string[];
 }
 
 let bootstrapCache: { expiresAt: number; bases: Map<string, string> } | null = null;
@@ -105,33 +126,72 @@ function retryAfterSeconds(header: string | null): number | null {
   return seconds > 0 ? seconds : null;
 }
 
-export async function lookupRdapDomain(base: string, domain: string): Promise<RdapDomainResult> {
+/**
+ * One domain query. A 404 is the registry's "not registered" (RFC 7480,
+ * section 5.3) only when it comes from the RDAP service: a 404 carrying a web
+ * page or other non-JSON body is a wrong address or a proxy, and throws. An
+ * empty 404 with no content type is accepted, as before.
+ */
+async function fetchRdapDomain(
+  base: string,
+  domain: string,
+): Promise<{ host: string; document: RdapDomainDocument | null }> {
   const url = new URL(`domain/${encodeURIComponent(domain)}`, base);
   const response = await safeFetch(url, {
     headers: { Accept: "application/rdap+json" },
     timeoutMs: 8_000,
   });
   const host = url.hostname;
-  if (response.status === 404) {
+  const contentType = response.headers.get("content-type");
+  if (response.status === 404 && (!contentType || /json/i.test(contentType))) {
     await discardBody(response, "RDAP domain not found");
-    return { status: "not_found", host, created: null, expires: null, registrar: null };
+    return { host, document: null };
   }
   if (!response.ok) {
     await discardBody(response, "RDAP registry error");
     throw Object.assign(new Error(`RDAP registry ${host} returned HTTP ${response.status}`), {
+      httpStatus: response.status,
       retryAfterSeconds: retryAfterSeconds(response.headers.get("retry-after")),
     });
   }
-
   const document = await readJsonWithLimit<RdapDomainDocument>(response, MAX_WHOIS_RESPONSE_BYTES, "rdap_response", "the registry RDAP response is");
-  const created = parseDate(document.events?.find((event) => event.eventAction === "registration")?.eventDate);
-  const expires = parseDate(document.events?.find((event) => event.eventAction === "expiration")?.eventDate);
+  return { host, document };
+}
+
+function eventDate(document: RdapDomainDocument, action: string): Date | null {
+  return parseDate(document.events?.find((event) => event.eventAction === action)?.eventDate);
+}
+
+export async function lookupRdapDomain(base: string, domain: string): Promise<RdapDomainResult> {
+  const { host, document } = await fetchRdapDomain(base, domain);
+  if (!document) return { status: "not_found", host, created: null, expires: null, registrar: null };
+  const created = eventDate(document, "registration");
   return {
     status: created ? "found" : "no_registration_event",
     host,
     created,
-    expires,
+    expires: eventDate(document, "expiration"),
     registrar: registrarName(document.entities),
+  };
+}
+
+/** The registration of `domain`, or null when the registry says it is not registered. */
+export async function lookupRdapRegistration(base: string, domain: string): Promise<RdapRegistration | null> {
+  const { host, document } = await fetchRdapDomain(base, domain);
+  if (!document) return null;
+  if (document.ldhName?.toLowerCase().replace(/\.$/, "") !== domain) {
+    throw new Error(`RDAP registry ${host} answered with a record that is not for the queried domain`);
+  }
+  const registrar = document.entities?.find((entity) => entity.roles?.includes("registrar"));
+  return {
+    host,
+    registrar: registrarName(document.entities),
+    registrarIanaId: registrar?.publicIds?.find((id) => id.type === "IANA Registrar ID")?.identifier ?? null,
+    created: eventDate(document, "registration"),
+    expires: eventDate(document, "expiration"),
+    updated: eventDate(document, "last changed"),
+    nameServers: (document.nameservers ?? []).flatMap((ns) => (ns.ldhName ? [ns.ldhName.toLowerCase().replace(/\.$/, "")] : [])),
+    statuses: (document.status ?? []).filter((s) => typeof s === "string"),
   };
 }
 

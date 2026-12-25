@@ -58,7 +58,7 @@ in the Location header and the destination page); capture with it unset (`env -u
 
 12 executors, chosen from the keyless, free, fetch-only network executors by
 most recent customer call (`last_customer_call_at` in the public catalogue).
-Sources: GLEIF (CC0), the ECB, CPSC (U.S. government work), Nominatim (data
+Sources: GLEIF (CC0), the ECB, Crossref (open metadata), Nominatim (data
 © OpenStreetMap contributors, ODbL), Have I Been Pwned, Find that Charity, the
 Czech Ministry of Finance, Nager.Date and PyPI.
 They are kept here as test inputs only.
@@ -119,7 +119,8 @@ Still left out after tightening, with the reason:
 
 | Slug | Reason |
 |---|---|
-| holiday-calendar, public-holiday-lookup | the tools are paused because Nager.Date's terms do not permit our use, and the contract test refuses a recording of a paused tool. When they are relisted, record them again only if they still fetch from an upstream. |
+| holiday-calendar, public-holiday-lookup | both answer from the holiday table bundled in `src/lib/public-holidays.data.json` and call no upstream, so there is nothing to record. `src/capabilities/offline-contract.test.ts` judges their manifests' known_answer checks instead. |
+| us-product-recall-search (2026-12-24) | the tool now reads the CPSC's whole register (28 MB in four answers) and refuses one with fewer than 10,000 recalls, so no answer under 256 KiB replays. Its own test runs on the whole register of 2026-12-23 (`../cpsc-register-2026-12-23.json.br`), and the tool checks the register's size, age and fields each time it reads it. `doi-resolve` (Crossref, one published article) was recorded in its place. |
 
 `meta-extract` and `url-to-text` were recorded in their place, on their
 existing known_answer inputs, so that change left 30 recorded tools;

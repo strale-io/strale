@@ -84,7 +84,7 @@ Pay per call, with no subscription or contract.
 ${facts.price_floor_cents == null ? "No paid-tool price floor is currently available." : `Paid tools start at ${euros(facts.price_floor_cents)} per call in the current catalogue.`}
 The minimum card wallet top-up is ${euros(MIN_TOPUP_CENTS)}.
 A failed call is not charged; an asynchronous call holds its price until it finishes.
-A bundled check is not charged when it cannot deliver; a partial result is charged. Read the current price before calling.
+A bundled check is not charged when it cannot deliver, or when no check returned a result about what was sent; any other partial result is charged. Read the current price before calling.
 
 There are ${free.length} free-tier tools: ${free.length ? free.map((slug) => `\`${slug}\``).join(", ") : "none currently listed"}.
 `;
