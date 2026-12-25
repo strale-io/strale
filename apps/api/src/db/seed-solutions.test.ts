@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { unreadableRef } from "../lib/solution-step-groups.js";
+import { buildAllKybSolutions } from "./kyb-solution-builders.js";
 import { SOLUTIONS } from "./solution-catalogue.js";
 
 /**
@@ -75,32 +77,16 @@ describe("every bundle, structurally", () => {
   });
 
   it("never references a step's output before that step runs", () => {
-    for (const sol of SOLUTIONS) {
-      // Compare against EXECUTION order, not array position. Reordering the
-      // array while leaving stepOrder alone must not be able to slip a
-      // forward reference past this — the array is authoring convenience,
-      // stepOrder is what the runtime obeys.
-      const executionOrder = [...sol.steps].sort((a, b) => a.stepOrder - b.stepOrder);
-      executionOrder.forEach((step, position) => {
-        for (const expr of Object.values(step.inputMap)) {
-          const m = /^\$steps\[(\d+)\]/.exec(expr);
-          if (!m) continue;
-          const refIdx = Number(m[1]);
-          expect(
-            refIdx,
-            `${sol.slug} step ${step.stepOrder} (${step.capabilitySlug}) reads $steps[${refIdx}] before it runs`,
-          ).toBeLessThan(position);
-          // …and must not be racing it in the same parallel group.
-          const source = executionOrder[refIdx];
-          if (source && step.canParallel && source.canParallel) {
-            expect(
-              step.parallelGroup === source.parallelGroup && step.parallelGroup !== null,
-              `${sol.slug}: ${step.capabilitySlug} shares parallel group ${step.parallelGroup} with the step it depends on (${source.capabilitySlug})`,
-            ).toBe(false);
-          }
-        }
-      });
-    }
+    // Against execution order, not array position: stepOrder is what the
+    // runtime obeys. Steps of one parallel group run at the same time, so none
+    // of them can read another, and $all_results would leave its siblings out.
+    const unreadable = [...SOLUTIONS, ...buildAllKybSolutions()].flatMap((sol) => {
+      const steps = [...sol.steps].sort((a, b) => a.stepOrder - b.stepOrder);
+      return steps.flatMap((step, i) => Object.values(step.inputMap)
+        .flatMap((ref) => unreadableRef(steps, i, ref) ?? [])
+        .map((why) => `${sol.slug} step ${step.stepOrder} (${step.capabilitySlug}): ${why}`));
+    });
+    expect(unreadable).toEqual([]);
   });
 
   it("only reads $input fields it declares", () => {

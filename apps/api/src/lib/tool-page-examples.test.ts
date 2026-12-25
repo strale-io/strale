@@ -26,22 +26,31 @@ import "../capabilities/latvian-company-data.js";
 import "../capabilities/protocol-fees-lookup.js";
 
 it("the Latvian example uses an exact register lookup and distinguishes missing officers from failed retrieval", async () => {
-  const record = { regcode: "40003245752", name: "Air Baltic Corporation AS", type: "AS", type_text: "Akciju sabiedrība", registered: "1995-02-08T00:00:00", terminated: null, closed: null };
-  const fetcher = vi.fn(async (url: unknown) => {
-    const request = new URL(String(url));
-    return new Response(JSON.stringify({ success: true, result: { records: request.searchParams.get("resource_id") === "25e80bf3-f107-4ab4-89ef-251b5b9374e9" ? [record] : [], total: 0 } }));
-  });
+  // What data.gov.lv answered for this company on 2026-12-23: its row, nothing in
+  // the insolvency, liquidation and suspension datasets, and their sizes, asked for separately.
+  // It lists two board members; the names here are made up.
+  const record = { regcode: 40003245752, name: "Air Baltic Corporation AS", type: "AS", type_text: "Akciju sabiedrība", registered: "1995-02-08T00:00:00", terminated: null, closed: " " };
+  const board = ["Piemērs Jānis", "Piemēra Anna"].map((name) => ({ at_legal_entity_registration_number: 40003245752, name, position: "BOARD_MEMBER", governing_body: "EXECUTIVE_BOARD", entity_type: "NATURAL_PERSON" }));
+  const answer = (url: unknown) => {
+    const params = new URL(String(url)).searchParams;
+    const records = params.get("resource_id") === "25e80bf3-f107-4ab4-89ef-251b5b9374e9" ? [record] : params.get("resource_id")!.startsWith("e665114a") ? board : [];
+    const sizes: Record<string, number> = { "8065ad80": 18101, "59e7ec49": 9623, "1a077ff6": 10659, "e665114a": 283770 };
+    const datasetSize = params.get("limit") === "0" ? sizes[params.get("resource_id")!.slice(0, 8)] : undefined;
+    return new Response(JSON.stringify({ success: true, result: { records, total: datasetSize ?? records.length } }));
+  };
+  const fetcher = vi.fn(async (url: unknown) => answer(url));
   vi.stubGlobal("fetch", fetcher);
   try {
     const example = toolPages["latvian-company-data"]!.example;
     const result = await getExecutor("latvian-company-data")!(example.input);
     expect(JSON.parse(new URL(String(fetcher.mock.calls[0]![0])).searchParams.get("filters")!)).toEqual({ regcode: "40003245752" });
     expect(result.output).toMatchObject(example.output);
-    expect(result.output).toMatchObject({ vat_number: "LV40003245752", legal_representatives: [], total_legal_representatives: 0, tier_2_available: false });
-    expect(result.output.tier_2_available_reason).toContain("no current");
-    fetcher.mockImplementation(async (url: unknown) => String(url).includes("e665114a") ? new Response("unavailable", { status: 503 }) : new Response(JSON.stringify({ success: true, result: { records: [record] } })));
+    expect(result.output).toMatchObject({ vat_number: "LV40003245752", total_legal_representatives: 2, tier_2_available: true });
+    expect(result.output.legal_representatives).toHaveLength(2);
+    fetcher.mockImplementation(async (url: unknown) => String(url).includes("e665114a") ? new Response("unavailable", { status: 503 }) : answer(url));
     const partial = await getExecutor("latvian-company-data")!(example.input);
-    expect(partial.output).toMatchObject(example.output);
+    // Without the officers an administrator or liquidator is not ruled out, so the status is not settled.
+    expect(partial.output).toMatchObject({ ...example.output, status: "unknown", registration_status: "Reģistrēts" });
     expect(partial.output).toMatchObject({ legal_representatives: null, total_legal_representatives: null, tier_2_available: false });
     expect(partial.output.tier_2_available_reason).toContain("query failed");
   } finally { vi.unstubAllGlobals(); }

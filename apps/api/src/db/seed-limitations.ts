@@ -69,14 +69,6 @@ export const LIMITATIONS: LimitationDef[] = [
     workaround: "Check the report_date field and query PRH's financial statement database for the most recent filing" },
 
   // ── us-company-data ──
-  { capabilitySlug: "us-company-data", category: "coverage", severity: "warning",
-    title: "SEC coverage varies by state — some states have limited registry data",
-    limitationText: "Coverage varies by state — Delaware, California, New York most complete. Some states have limited electronic registry access",
-    workaround: "For states with limited coverage, supplement with the state's Secretary of State website directly" },
-  { capabilitySlug: "us-company-data", category: "freshness", severity: "info",
-    title: "Secretary of State filings may lag 1-5 business days behind actual filing",
-    limitationText: "Secretary of State filings may lag 1-5 business days behind actual filing date",
-    workaround: "For time-critical checks, compare the filing_date in the response against SEC EDGAR for publicly traded companies" },
   { capabilitySlug: "us-company-data", category: "coverage", severity: "info",
     title: "Private company financial data is not included — public filings only",
     limitationText: "Does not include privately held financial data — only publicly filed information",
@@ -144,17 +136,17 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── whois-lookup ──
   { capabilitySlug: "whois-lookup", category: "coverage", severity: "warning",
-    title: "EU domain registrations are commonly GDPR-redacted, showing limited registrant information",
-    limitationText: "GDPR-redacted registrations (common for EU domains) show limited registrant information",
-    workaround: "Use the abuse contact email from the WHOIS response to request registrant details through the registrar's disclosure process" },
+    title: "Redacted registrations have limited owner information",
+    limitationText: "This is not a way to find a domain's owner. RDAP answers leave out all contact details, and in WHOIS answers registrant information is limited or redacted (common for EU domains).",
+    workaround: "Ask the registrar named in the answer through its disclosure process" },
   { capabilitySlug: "whois-lookup", category: "availability", severity: "info",
     title: "Rate-limited or failed lookups are not billed",
-    limitationText: "Registries rate-limit WHOIS queries. When the registry's reply is a rate-limit or refusal notice, or its WHOIS server does not answer, the call fails with an error and is not billed. Any other reply is billed, including one this parser cannot split into fields: some registries answer in their own format, so such a reply is returned in raw_whois with no parsed fields.",
-    workaround: "Batch lookups with 1-2 second delays between requests, or use the RDAP protocol endpoint when available" },
+    limitationText: "Registries rate-limit lookups. When the registry answers with a rate limit or a refusal, or does not answer, the call fails with an error and is not billed. \"Not registered\" is an answer and is billed, as is any other reply, including one this parser cannot split into fields: some registries answer in their own format, so such a reply is returned in raw_whois with no parsed fields.",
+    workaround: "Batch lookups with 1-2 second delays between requests" },
   { capabilitySlug: "whois-lookup", category: "coverage", severity: "info",
     title: "Only TLDs with a known registry server",
-    limitationText: "Each lookup asks the TLD's own registry WHOIS server, for about 38 TLDs, including .com, .net, .org, .io, .se, .de, .uk and .eu. A domain under any other TLD is refused and not billed.",
-    workaround: "For other TLDs, query the registry's RDAP service, or use domain-age-check for the creation date." },
+    limitationText: "Only the domain's own registry is asked: its RDAP service for .com, .net, .org, .info, .ai, .dev, .app, .in and .sg, and its WHOIS server for .io, .us, .biz, .ca, .br, .au, .jp, .hk and many European country endings, including .se, .de, .uk and .eu. A domain under any other ending, such as .co, is refused and not billed.",
+    workaround: "For another ending, domain-age-check gives the creation date if the registry has an RDAP service. Neither tool can look up .co; use its registry's own lookup page." },
 
   // ── ssl-check ──
   { capabilitySlug: "ssl-check", category: "coverage", severity: "info",
@@ -497,8 +489,8 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── brazilian-company-data ──
   { capabilitySlug: "brazilian-company-data", category: "coverage", severity: "info",
-    title: "Data extracted via web scraping — CNPJ coverage may vary and some registrations show limited detail",
-    limitationText: "Data extracted via web scraping — CNPJ lookup coverage may vary and some registrations show limited detail",
+    title: "Monthly snapshot of the CNPJ register — changes from the last few weeks can be missing",
+    limitationText: "Reads Receita Federal's monthly CNPJ open-data files through OpenCNPJ — changes from the last few weeks can be missing",
     workaround: "Use the CNPJ from the response to query the Receita Federal directly for the most complete registration data" },
 
   // ── business-license-check-se ──
@@ -819,9 +811,9 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── public-holiday-lookup ──
   { capabilitySlug: "public-holiday-lookup", category: "coverage", severity: "info",
-    title: "Covers national public holidays via Nager.Date — regional, state, and bank holidays may not be included",
-    limitationText: "Covers national public holidays via Nager.Date API — regional/state holidays and bank holidays may not be included",
-    workaround: "For regional holidays (e.g., German Bundesländer), check the specific state's official holiday calendar" },
+    title: "Regional holidays are listed as such — school days, half days and working-day observances are left out",
+    limitationText: "Regional holidays are listed with global set to false — school days, half days and observances that are ordinary working days are left out",
+    workaround: "Use holiday-calendar to see which regions keep a regional holiday" },
 
   // ── pypi-package-info ──
   { capabilitySlug: "pypi-package-info", category: "coverage", severity: "info",

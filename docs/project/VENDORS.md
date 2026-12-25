@@ -22,7 +22,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 |---|---|---|---|---|---|
 | acra | ACRA | active | 2026-09-10 | unknown | unknown |
 | adzuna | Adzuna | held | 2026-09-11 | unknown | prohibited (verified 2026-09-10) |
-| alchemy-eth | Alchemy | active | 2026-09-10 | unknown | permitted (verified 2026-09-10) |
+| alchemy-eth | Alchemy | active | 2026-09-10 | unknown | unknown |
 | alternative-me | Alternative.me | active | 2026-09-10 | unknown | conditional (verified 2026-09-10) |
 | anthropic | Anthropic | active | 2026-09-10 | unknown | unknown |
 | ares | ARES | active | 2026-09-10 | unknown | unknown |

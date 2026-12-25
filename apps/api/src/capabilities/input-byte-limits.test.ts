@@ -55,6 +55,7 @@ vi.mock("../lib/safe-fetch.js", () => ({
 import { getDirectExecutor } from "./index.js";
 import "./pdf-extract.js";
 import "./invoice-extract.js";
+import sharp from "sharp";
 import "./contract-extract.js";
 import "./resume-parse.js";
 import "./receipt-categorize.js";
@@ -76,7 +77,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const CHUNK = 64 * 1024;
-const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+/** image-to-text reads the image's header, so it needs a real one. Its length is one past a multiple of 3, so its base64 is padded. */
+const SMALL_PNG = await sharp({ create: { width: 20, height: 10, channels: 3, background: "#fff" } }).png().toBuffer()
+  .then((png) => Buffer.concat([png, Buffer.alloc((4 - (png.length % 3)) % 3)]));
 
 // streamingResponse hoisted to lib/streaming-response-testutil.ts (#426) —
 // three test files needed it and two copies had already diverged.
@@ -209,7 +212,7 @@ describe.each(CAPS)("$slug URL path", (cap) => {
 
   it("POSITIVE CONTROL: accepts a small body and forwards exactly those bytes", async () => {
     const body = cap.slug === "image-to-text"
-      ? Buffer.concat([PNG_SIGNATURE, Buffer.alloc(1016)])
+      ? Buffer.concat([SMALL_PNG, Buffer.alloc(1024 - SMALL_PNG.length)])
       : null;
     const { response } = body ? streamingResponseOf(body, {
       declare: 1024,
@@ -229,7 +232,7 @@ describe.each(CAPS)("$slug URL path", (cap) => {
 
   it("still fetches through safeFetch (SSRF wrapper), not raw fetch", async () => {
     const { response } = cap.slug === "image-to-text"
-      ? streamingResponseOf(Buffer.concat([PNG_SIGNATURE, Buffer.alloc(8)]), { contentType: cap.contentType })
+      ? streamingResponseOf(SMALL_PNG, { contentType: cap.contentType })
       : streamingResponse(16, { contentType: cap.contentType });
     safeFetchMock.mockResolvedValue(response);
     mockLlmSuccess(cap.llmJson);
@@ -328,7 +331,7 @@ describe.each(CAPS)("$slug base64 path", (cap) => {
 
   it("MEASURE-EQUALS-USE: what is sent downstream is the exact normalised string", async () => {
     const encoded = cap.slug === "image-to-text"
-      ? PNG_SIGNATURE.toString("base64")
+      ? SMALL_PNG.toString("base64")
       : "aGVsbG8gd29ybGQh";
     const raw = `data:application/pdf;base64,${encoded.slice(0, 4)} ${encoded.slice(4, 8)}\n${encoded.slice(8)}`;
     mockLlmSuccess(cap.llmJson);
@@ -343,7 +346,7 @@ describe.each(CAPS)("$slug base64 path", (cap) => {
   it("accepts an unpadded payload (existing tolerance preserved)", async () => {
     mockLlmSuccess(cap.llmJson);
     const unpadded = cap.slug === "image-to-text"
-      ? PNG_SIGNATURE.toString("base64").replace(/=+$/, "")
+      ? SMALL_PNG.toString("base64").replace(/=+$/, "")
       : "aGVsbG8";
     await run(cap.slug)({ base64: unpadded });
     expect(messagesCreate).toHaveBeenCalledTimes(1);

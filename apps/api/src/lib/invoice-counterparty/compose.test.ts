@@ -300,6 +300,15 @@ describe("deterministic name comparison", () => {
 
 
 describe("Round 2 counterparty regressions", () => {
+  it("a registry number that breaks the register's rule is a finding, not a failed lookup", async () => {
+    const h = harness();
+    h.table["company-status-check"].mockRejectedValue(new CapabilityRefusalError("'identifier' must be a Business ID for FI."));
+    const r = await h.run({ tax_id: "FI01120389", company_id: "0112038-8", company_name: "Nokia Oyj" });
+    expect(r.output.registry_status).toMatchObject({ status: "completed", found: false, identifier: "0112038-8" });
+    expect(r.output.findings).toContain("The registry number does not follow the registry's rule for its numbers, so the registry was not asked");
+    expect(r.output.findings).not.toContain("The registry returned no record for this identifier");
+  });
+
   it.each([
     ["SE556703748501", "556042-7220", "Spotify AB", "H & M Hennes & Mauritz AB"],
     ["FI01120389", "0112038-8", "Nokia Oyj", "Other Supplier Oy"],
