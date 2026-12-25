@@ -7,7 +7,7 @@ import { getStripe } from "../lib/stripe.js";
 import { authMiddleware, requirePrimaryKey } from "../lib/middleware.js";
 import { rateLimitByKey } from "../lib/rate-limit.js";
 import { apiError } from "../lib/errors.js";
-import { MIN_TOPUP_CENTS } from "../lib/pricing-constants.js";
+import { MIN_TOPUP_CENTS, SUGGESTED_TOPUP_CENTS } from "../lib/pricing-constants.js";
 import { topUpBonusCents, topUpOffersLive, TOPUP_BONUS_TIERS } from "../lib/topup-bonus.js";
 import {
   disableAutoTopUp,
@@ -21,7 +21,6 @@ import { logError } from "../lib/log.js";
 import type { AppEnv } from "../types.js";
 
 const MAX_TOPUP_CENTS = 1_000_000; // €10,000 — F-0-016: cap single-session top-ups
-const SUGGESTED_AMOUNTS = [1000, 2500, 5000, 10000]; // €10, €25, €50, €100
 
 // F-0-015: Stripe redirect URLs must be derived from FRONTEND_URL, not from
 // the inbound request path. Fail fast at module load if the var is missing.
@@ -67,7 +66,7 @@ walletRoute.post("/topup", async (c) => {
         { fix: `Send 'amount_cents' as an integer between ${MIN_TOPUP_CENTS} and ${MAX_TOPUP_CENTS}.`, min_topup_cents: MIN_TOPUP_CENTS,
           min_amount_cents: MIN_TOPUP_CENTS,
           max_amount_cents: MAX_TOPUP_CENTS,
-          suggested_amounts: SUGGESTED_AMOUNTS,
+          suggested_amounts: SUGGESTED_TOPUP_CENTS,
         },
       ),
       400,
