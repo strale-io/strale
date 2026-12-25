@@ -280,6 +280,7 @@
       "google-search",
       "keyword-rank-batch",
       "keyword-rank-check",
+      "search-and-read",
       "serp-analyze",
       "serp-related-questions"
     ],
@@ -293,7 +294,8 @@
       "Condition: reselling API access without added value is not permitted — every executor must return processed results in Strale's own schema, one search per request (keyword-rank-batch: up to 12 per paid call, Petter 2026-12-23, DQ-39), never Serper's response passed through as-is.",
       "No separate reseller or partner agreement; standard prepaid tiers apply.",
       "The permission does not grant third-party rights; Serper points to Google's terms (the search-data case DEC-20261023-A already allows for in the vendor lane).",
-      "The published terms were read again on 2026-12-23 and are still silent on resale, so the written reply remains the basis."
+      "The published terms were read again on 2026-12-23 and are still silent on resale, so the written reply remains the basis.",
+      "Read again on 2026-12-24 for search-and-read, which adds the text of result pages it reads itself: unchanged (\"Updated on May 29, 2024\"). They forbid mirroring the material \"as-is with no-value-added\" and misstating its source, and leave third parties' rights with their owners; they say nothing against reading the pages found. One search per request in Strale's own schema stays within the written permission. The page text does not come from Serper, so this record gives no right to it."
     ],
     "decision_ref": "docs/company/DECISION-QUEUE.md DQ-39 (accepted by Petter 2026-10-28)",
     "basis": "written_permission",

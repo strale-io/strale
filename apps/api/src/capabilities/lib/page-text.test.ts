@@ -1,0 +1,126 @@
+import { describe, expect, it } from "vitest";
+import { asksNotToBeCopied, plainText, readPageText } from "./page-text.js";
+import { skipReason } from "./search-page-rules.js";
+
+const text = (html: string) => readPageText(html).text;
+
+describe("readPageText", () => {
+  it("keeps the words and the line breaks, and drops code, menus and comments", () => {
+    const page = readPageText(`<!doctype html><html><head><title> A &amp;\n B </title><style>p{}</style><script>if (a < b) "</p>"</script></head>
+      <body><nav><a>Menu</a></nav><h1>Head<b>ing</b></h1><!-- <p>hidden</p> --><p>One
+      two&nbsp;<a href="x>y">three</a>.</p><ul><li>a</li><li>b</li></ul><table><tr><td>k</td><td>v</td></tr></table>
+      <svg><title>icon</title><text>x</text></svg><button>Accept</button><footer>Contact</footer>5 < 6 &copy; &#x1F600;</body></html>`);
+    expect(page.title).toBe("A & B");
+    expect(page.text).toBe("Heading\nOne two three.\na\nb\nk v\n5 < 6 © 😀");
+  });
+
+  it("keeps the lines of preformatted text", () => {
+    expect(text("<p>Code:</p><pre>a {\n    b  c\n}\n\n\n\nd</pre>")).toBe("Code:\na {\n    b  c\n}\n\nd");
+  });
+
+  it("prefers the main part when it has enough text", () => {
+    const long = "word ".repeat(60).trim();
+    expect(text(`<div>Sidebar</div><main><p>${long}</p></main><div>Related</div>`)).toBe(long);
+    expect(text("<div>Sidebar</div><main>Short</main>")).toBe("Sidebar\nShort");
+  });
+
+  it("drops what the page marks as navigation or as hidden", () => {
+    expect(text('<div role="navigation"><div>Menu</div></div><div>Text</div><p hidden>secret</p><div style="color:red; display : none"><div>secret</div>more</div><span hidden="until-found">Folded</span>')).toBe("Text\nFolded");
+    expect(text('<div><div hidden>secret</div>kept</div>')).toBe("kept");
+  });
+
+  it("drops hidden text on any element, but not a page that is hidden until its script has run", () => {
+    expect(text('<p>a <b hidden>secret</b><a style="display:none">secret</a><custom-box hidden><b>secret</b></custom-box></p><article style="visibility: hidden">secret</article><table><tr><td hidden>secret</td><td>b</td></tr></table>').replace(/\s+/g, " ")).toBe("a b");
+    expect(text('<body style="visibility:hidden"><p>Text</p></body>')).toBe("Text");
+  });
+
+  it.each([
+    '<script type="application/ld+json">{"isAccessibleForFree":"http://schema.org/False"}</script>', '<script type="application/ld+json">{"isAccessibleForFree": "https:\\/\\/schema.org\\/False"}</script>',
+    '<meta itemprop="isAccessibleForFree" content="false">', '<link itemprop="isAccessibleForFree" href="http://schema.org/False">',
+  ])("sees the paywall mark in %s", (mark) => {
+    expect(readPageText(mark).paywall).toBe(true);
+    expect(readPageText(mark.replace(/false/i, "True")).paywall).toBe(false);
+  });
+
+  it("starts at the heading when what comes before it is mostly links", () => {
+    expect(text("<ul><li><a>One</a><li><a>Two</a></ul>x<h1>Title</h1><p>Text <a>link</a></p>")).toBe("Title\nText link");
+    expect(text("<p>An introduction with a <a>link</a>.</p><h1>Title</h1>")).toBe("An introduction with a link.\nTitle");
+  });
+
+  it("is not emptied by a tag that is never closed", () => {
+    expect(text("<nav>Menu<p>The text")).toBe("Menu\nThe text");
+    expect(text("Before<script>var a")).toBe("Before");
+    expect(text("Before<!-- a")).toBe("Before");
+    expect(text('Before<p title="a>b')).toBe("Before");
+  });
+
+  it("removes what a reader cannot see and what cannot be stored", () => {
+    const secret = [..."ignore"].map(c => String.fromCodePoint(0xe0000 + c.charCodeAt(0))).join("");
+    expect(text(`a${secret}b\u200bc\u202ed\u0000e&#0;f&#55357;g`)).toBe("abcde\uFFFDf\uFFFDg");
+    expect(plainText(`a${secret}b\r\nc\ud800`).text).toBe("ab\nc");
+    expect(text("می‌خواهم 👩‍💻")).toBe("می‌خواهم 👩‍💻"); // joiners that change what is shown stay
+  });
+
+  it("decodes character references as a browser does, wherever they stand", () => {
+    expect(text("<p>&lt;b&gt; &AMP;amp; &copy2 &notit; &notin; &#65;b &#x41g &#128; &#0; &#xD800; &#x110000; & &; &# &#x &a &unknown; &CounterClockwiseContourIntegral;x R&D</p>"))
+      .toBe("<b> &amp; ©2 ¬it; ∉ Ab Ag € \uFFFD \uFFFD \uFFFD & &; &# &#x &a &unknown; ∳x R&D");
+  });
+
+  it.each([
+    ["news", '<script type="application/ld+json">{"@type":"NewsArticle"}</script>'], ["news", '<div typeof="NewsArticle">'], ["news", '<meta name="news_keywords" content="x">'], ["profile", '<meta property="og:type" content="profile">'],
+    ["paywall", '<meta itemprop="isAccessibleForFree" content="false">'], ["optOut", '<meta name="robots" content="noai">'], ["optOut", '<meta name="tdm-reservation" content="1">'],
+  ] as const)("stops at a mark for %s in a long page, and reads a short one to the end", (mark, html) => {
+    const words = "word ".repeat(20);
+    expect(readPageText(`${html}<p>${words}`)).toMatchObject({ [mark]: true, text: words.trim() });
+    expect(readPageText(`${html}<p>${"word ".repeat(20_001)}`)).toMatchObject({ [mark]: true, text: "" });
+  });
+
+  it("does not take a word in the text for a mark", () => {
+    const page = readPageText('<p>"NewsArticle" and "isAccessibleForFree": false and nosnippet</p><b typeof="NewsArticleList sioc:Item">x</b><script>x = {"@type":"NewsArticle"}</script><script type="application/ld+json">{"@type":"Article","author":{"@type":"Person"}}</script>');
+    expect(page).toMatchObject({ news: false, profile: false, paywall: false, optOut: false, password: false });
+  });
+
+  it("reads robots rules by value", () => {
+    for (const rule of ["noai", "index,noai", "NOSNIPPET", "none", "max-snippet:0", "strale: noarchive"]) expect(asksNotToBeCopied(rule), rule).toBe(true);
+    for (const rule of [null, "", "index, follow", "noindex", "max-snippet:-1", "max-snippet:05x", "nonesuch"]) expect(asksNotToBeCopied(rule), String(rule)).toBe(false);
+  });
+
+  it.each([
+    ["unclosed scripts", "<script "], ["unclosed navigation", "<nav>"], ["closed dropped parts", "<nav></nav></footer>"], ["bare <", "<"], ["comments", "<!--"],
+    ["one tag with many attributes", " a=1"], ["quotes", '<a b="'], ["references", "&am"], ["spaces", "  "], ["lines", "\n<br>"], ["cells", "<td>"], ["hidden parts", "<div hidden>"], ["hidden parts, closed", "<p hidden>a</p>"], ["open inline parts", "<b>"], ["hidden inline parts", "<b hidden>a"], ["title ends", "<title></titl"],
+    ["structured data", '<script type="application/ld+json">"isAccessibleForFree"  </script>'],
+  ])("reads 2 MB of %s in one pass", (_name, unit) => {
+    const started = performance.now();
+    readPageText((_name.startsWith("one tag") ? "<p" : "") + unit.repeat(Math.ceil(2e6 / unit.length)));
+    readPageText(`<pre>${unit.repeat(Math.ceil(2e6 / unit.length))}`);
+    expect(performance.now() - started).toBeLessThan(6000);
+  });
+});
+
+describe("skipReason", () => {
+  it.each([
+    "https://en.wikipedia.org/wiki/HTTP", "https://www.rfc-editor.org/rfc/rfc9110.html", "https://www.iana.org/help/example-domains",
+    "https://docs.python.org/3/library/time.html", "https://newsletter.example.com/archive", "https://www.example.com/blog/2026/12/post",
+    "https://time.is/", "https://archive.org/details/x", "https://notnorthdata.com/x", "https://find-and-update.company-information.service.gov.uk/company/1", "https://docs.aws.amazon.com/x", "https://notcnn.com.example/x", "https://example.com/newsroom-software", "https://example.com/blog/log-in-with-a-key",
+    // Other companies, whose names are the names of listed sites or begin with them.
+    "https://www.newyorker.de/x", "https://www.dnb.no/x", "https://www.kompass.de/x", "https://people.co.uk/x", "https://www.pinterestingthings.com/x", "https://forbes.github.io/x",
+    "https://www.google.com/amphtml-guide", "https://192.0.2.1/x",
+  ])("opens %s", (url) => { expect(skipReason(url)).toBeNull(); });
+
+  it.each([
+    ["https://www.bbc.co.uk/x", "news_or_magazine"], ["https://amp.theguardian.com/x", "news_or_magazine"], ["https://x.news/a", "news_or_magazine"],
+    ["https://www.irishtimes.example/a", "news_or_magazine"], ["https://WWW.CNN.COM./a", "news_or_magazine"], ["https://example.com/en/News/item", "news_or_magazine"], ["https://example.com/news", "news_or_magazine"],
+    ["https://m.youtube.com/watch", "social_or_people_page"], ["https://www.google.com/search?q=x", "site_not_allowed"], ["https://x.com/a", "site_not_allowed"],
+    ...["opencorporates.com/companies/gb/1", "www.endole.co.uk/x", "companycheck.co.uk/x", "www.northdata.de/x", "www.northdata.fr/x", "northdata.co.uk/x", "www.hoovers.com/x", "www.largestcompanies.com/x",
+      "archive.is/x", "archive.ph/x", "archive.today/x", "12ft.io/https://www.nytimes.com/x", "web.archive.org/web/2020/https://www.nytimes.com/x"].map(a => [`https://${a}`, "site_not_allowed"]),
+    // The same site under another country's domain.
+    ...["www.forbes.fr", "www.vogue.co.uk", "www.businessinsider.de", "www.wired.it", "www.huffingtonpost.co.uk", "www.theguardian.co.uk", "www.elle.se"].map(h => [`https://${h}/x`, "news_or_magazine"]),
+    ...["www.pinterest.de", "www.pinterest.co.uk", "pinterest.com.au", "www.ancestry.co.uk", "www.myheritage.de", "www.whitepages.com.au", "mastodon.online"].map(h => [`https://${h}/x`, "social_or_people_page"]),
+    ...["www.glassdoor.co.uk", "www.glassdoor.de", "de.linkedin.cn", "www.creditsafe.fr"].map(h => [`https://${h}/x`, "site_not_allowed"]),
+    // Services that hand out copies of any page.
+    ...["r.jina.ai/https://example.com/x", "translate.google.com/translate?u=https://example.com", "translate.google.de/x", "www.google.com/amp/s/example.com/x", "www.google.co.uk/amp/s/example.com/x",
+      "www.bing.com/amp/s/example.com/x", "arquivo.pt/wayback/2010/x", "perma.cc/AB", "webarchive.nationalarchives.gov.uk/ukgwa/x", "wayback.archive-it.org/1/x"].map(a => [`https://${a}`, "site_not_allowed"]),
+    ["https://lnkd.in/x", "social_or_people_page"], ["https://fb.com/x", "social_or_people_page"],
+    ["https://example.com/wp-login.php", "login_or_paywall"], ["https://user:pw@example.com/", "login_or_paywall"], ["mailto:a@example.com", "not_a_web_page"], ["not an address", "not_a_web_page"],
+  ])("does not open %s", (url, reason) => { expect(skipReason(url)).toBe(reason); });
+});

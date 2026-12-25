@@ -1,0 +1,319 @@
+/**
+ * The text of a page a search led to, and what the page says about itself: is
+ * it news, a person's profile, behind a login or a paywall, or closed to
+ * copying. For search-and-read.
+ *
+ * It keeps url-to-text's idea of text (no scripts, styles, navigation or
+ * footer; blocks on their own lines), read in one pass over the HTML, because
+ * it runs on the API's own thread and the page is hostile input. It does not
+ * use the Markdown converter, whose worker process search results should not
+ * be able to load or crash.
+ */
+import { parseFragment, type DefaultTreeAdapterMap } from "parse5";
+
+export interface PageText {
+  title: string | null;
+  text: string;
+  /** The page calls itself news or a magazine article. */
+  news: boolean;
+  /** The page calls itself a profile of one person. */
+  profile: boolean;
+  /** The page says it is not free to read. */
+  paywall: boolean;
+  /** The page asks that its text is not copied or shown elsewhere. */
+  optOut: boolean;
+  /** The page has a password field. */
+  password: boolean;
+}
+
+/**
+ * A page longer than this is not read on once a mark has ruled it out, and
+ * comes back without text. A shorter one is: a site's block page can carry the
+ * same marks, and its words say that the whole site has refused.
+ */
+const READ_WHOLE_CHARS = 100_000;
+
+/** Content that is text up to the element's own end tag, and is never shown as page text. */
+const RAW_TEXT = new Set(["script", "style", "xmp", "iframe", "noembed", "noframes", "title", "textarea"]);
+/** Elements whose content is not the page's own text. Dropped only when they are closed, so a missing end tag cannot swallow the page. */
+const DROPPED = new Set(["nav", "footer", "noscript", "template", "svg", "math", "button", "select", "dialog"]);
+/** Elements whose role is looked at: they are dropped the same way when the page marks them as navigation. */
+const CONTAINERS = new Set(["div", "ul", "ol", "section", "aside", "header", "form", "span", "p"]);
+/** Elements that hold no text, and the page itself, which some sites hide until their script has run. */
+const NEVER_HIDDEN = new Set(["html", "body", "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
+const DROPPED_ROLE = /^(?:navigation|banner|contentinfo|search|menu|menubar|dialog|alertdialog)$/i;
+/** Elements that start a new line. */
+const BLOCKS = new Set([
+  "address", "article", "aside", "blockquote", "body", "br", "caption", "dd", "details", "div", "dl", "dt", "fieldset", "figcaption",
+  "figure", "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "legend", "li", "main", "ol", "p", "pre", "section",
+  "summary", "table", "tbody", "tfoot", "thead", "tr", "ul",
+]);
+/** A <main> shorter than this is not trusted to be the page's content. */
+const MIN_MAIN_CHARS = 200;
+
+/** schema.org types of news and magazine content, and of the organisations that publish it. */
+const NEWS_TYPES = "(?:NewsArticle|ReportageNewsArticle|AnalysisNewsArticle|AskPublicNewsArticle|BackgroundNewsArticle|OpinionNewsArticle|ReviewNewsArticle|SatiricalArticle|AdvertiserContentArticle|LiveBlogPosting|NewsMediaOrganization|Newspaper|PublicationIssue)";
+const TYPE_PREFIX = "(?:https?://schema\\.org/|schema:)?";
+const NEWS_IN_JSON = new RegExp(`"${TYPE_PREFIX}${NEWS_TYPES}"`);
+const NEWS_IN_ITEMTYPE = new RegExp(`schema\\.org/${NEWS_TYPES}\\b`);
+/** RDFa's typeof: names with or without schema.org in front, separated by spaces. */
+const NEWS_IN_TYPEOF = new RegExp(`(?:^|\\s)${TYPE_PREFIX}${NEWS_TYPES}(?=$|\\s)`);
+const PROFILE_IN_TYPEOF = new RegExp(`(?:^|\\s)${TYPE_PREFIX}ProfilePage(?=$|\\s)`);
+const PROFILE_IN_JSON = new RegExp(`"${TYPE_PREFIX}ProfilePage"`);
+const PAYWALL_IN_JSON = /"isAccessibleForFree"\s*:\s*"?(?:https?:\/\/schema\.org\/|schema:)?false/i;
+const FALSE_VALUE = /^(?:https?:\/\/schema\.org\/|schema:)?false$/i;
+const NEWS_METAS = ["news_keywords", "syndication-source", "original-source"];
+/** Values of a robots rule by which an owner keeps a page's text out of other services. */
+const OPT_OUT_RULE = /(?:^|[\s,:])(?:noai|nosnippet|noarchive|none|max-snippet:\s*0)(?=$|[\s,])/i;
+
+/** Does a robots meta tag or an X-Robots-Tag header ask that the text is not reused? */
+export const asksNotToBeCopied = (rule: string | null) => rule !== null && OPT_OUT_RULE.test(rule);
+
+const isSpace = (c: number) => c === 0x20 || c === 0x0a || c === 0x09 || c === 0x0d || c === 0x0c;
+const isLetter = (c: number) => (c >= 0x41 && c <= 0x5a) || (c >= 0x61 && c <= 0x7a);
+const GT = 0x3e, SLASH = 0x2f, EQUALS = 0x3d;
+const WANTED = new Set(["type", "name", "property", "content", "itemtype", "typeof", "itemprop", "href", "role", "hidden", "style"]);
+const MAX_VALUE_CHARS = 500;
+
+interface Tag { name: string; attrs: Map<string, string>; selfClosing: boolean; end: number }
+
+/** Read a tag from its name onwards, by the HTML standard's tokenizer rules. `end` is -1 when the page ends inside it. */
+function readTag(html: string, start: number): Tag {
+  let i = start;
+  while (i < html.length && !isSpace(html.charCodeAt(i)) && html.charCodeAt(i) !== SLASH && html.charCodeAt(i) !== GT) i++;
+  const tag: Tag = { name: html.slice(start, Math.min(i, start + 16)).toLowerCase(), attrs: new Map(), selfClosing: false, end: -1 };
+  while (i < html.length) {
+    let c = html.charCodeAt(i);
+    if (isSpace(c)) { i++; continue; }
+    if (c === GT) { tag.end = i + 1; return tag; }
+    if (c === SLASH) {
+      if (html.charCodeAt(i + 1) === GT) { tag.selfClosing = true; tag.end = i + 2; return tag; }
+      i++;
+      continue;
+    }
+    const nameStart = i++;
+    while (i < html.length) {
+      c = html.charCodeAt(i);
+      if (isSpace(c) || c === SLASH || c === GT || c === EQUALS) break;
+      i++;
+    }
+    const nameEnd = i;
+    while (i < html.length && isSpace(html.charCodeAt(i))) i++;
+    if (html.charCodeAt(i) !== EQUALS) {
+      if (nameEnd - nameStart === 6 && html.slice(nameStart, nameEnd).toLowerCase() === "hidden") tag.attrs.set("hidden", "");
+      continue;
+    }
+    i++;
+    while (i < html.length && isSpace(html.charCodeAt(i))) i++;
+    const quote = html[i];
+    let from = i, to: number;
+    if (quote === '"' || quote === "'") {
+      from = i + 1;
+      to = html.indexOf(quote, from);
+      if (to === -1) return tag; // the page ends inside the value
+      i = to + 1;
+    } else {
+      while (i < html.length && !isSpace(html.charCodeAt(i)) && html.charCodeAt(i) !== GT) i++;
+      to = i;
+    }
+    if (nameEnd - nameStart > 8) continue;
+    const name = html.slice(nameStart, nameEnd).toLowerCase();
+    if (WANTED.has(name) && !tag.attrs.has(name)) tag.attrs.set(name, html.slice(from, Math.min(to, from + MAX_VALUE_CHARS)));
+  }
+  return tag;
+}
+
+/** A character reference, or the start of one; the longest name in the standard has 31 letters. */
+const REFERENCE = /&(?:#(?:x[\da-f]+|\d+)|[a-z][a-z\d]{1,30});?/gi;
+/** Stands between references while they are decoded. No reference decodes to it. */
+const BETWEEN = "\ud800";
+
+/** Decode character references. Only the references go through the parser, each once: a whole page would hold the thread. */
+function decode(raw: string): string {
+  const found = [...new Set(raw.match(REFERENCE))];
+  if (found.length === 0) return raw;
+  const node = parseFragment(found.join(BETWEEN)).childNodes[0] as DefaultTreeAdapterMap["textNode"];
+  const values = node.value.split(BETWEEN);
+  const decoded = new Map(found.map((reference, i) => [reference, values[i]!]));
+  return raw.replace(REFERENCE, reference => decoded.get(reference)!);
+}
+
+/**
+ * Drop what cannot be stored (NUL, lone surrogates) and what a reader cannot
+ * see: control, zero-width and direction-changing characters and the Unicode
+ * tag block, all of which can hide instructions to an AI agent in plain text.
+ */
+export function visible(text: string): string {
+  return text
+    .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "")
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u00AD\u200B\u200E\u200F\u202A-\u202E\u2060-\u206F\uFEFF]|[\u{E0000}-\u{E007F}]/gu, "");
+}
+
+const oneLine = (text: string) => visible(decode(text).replace(/\s+/g, " ")).trim();
+
+/** Tidy decoded text: no spaces at line ends, no more than one empty line. */
+function tidy(raw: string): string {
+  return visible(decode(raw).replaceAll("\u00a0", " ").replace(/\r\n?/g, "\n"))
+    .split("\n").map(line => line.trimEnd()).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+/** Text of a page that is not HTML. */
+export const plainText = (body: string): PageText =>
+  ({ title: null, text: visible(body.replace(/\r\n?/g, "\n")).trim(), news: false, profile: false, paywall: false, optOut: false, password: false });
+
+/** What the meta tags read so far say about the page. */
+function judgeMetas(page: PageText, metas: Map<string, string>): void {
+  page.optOut ||= metas.get("tdm-reservation") === "1";
+  page.profile ||= metas.get("og:type") === "profile";
+  page.paywall ||= /^(?:locked|metered)$/i.test(metas.get("article:content_tier") ?? "");
+  // An article filed under a section, with a publication time, is how
+  // newspapers and magazines mark their pages. Some blogs do too, and are then
+  // not read either.
+  page.news ||= NEWS_METAS.some(name => metas.has(name))
+    || (metas.get("og:type") === "article" && metas.has("article:published_time") && metas.has("article:section"));
+}
+
+export function readPageText(html: string): PageText {
+  const page: PageText = { title: null, text: "", news: false, profile: false, paywall: false, optOut: false, password: false };
+  const metas = new Map<string, string>();
+  const pieces: string[] = [];
+  /** For each piece, whether it is the text of a link. */
+  const linked: boolean[] = [];
+  /** Where each open element that may be dropped began, by name; -1 for one that is kept. */
+  const open = new Map<string, number[]>();
+  let headingAt = -1;
+  let mainFrom = -1;
+  let mainTo = -1;
+  let pre = 0;
+  let inLink = false;
+  const push = (text: string) => { pieces.push(text); linked.push(inLink); };
+
+  /** Is the text so far empty, or does it end in a space or a new line? */
+  const atSpace = () => { const last = pieces[pieces.length - 1]; return last === undefined || last.endsWith(" ") || last.endsWith("\n"); };
+  const addText = (from: number, to: number) => {
+    if (to <= from) return;
+    let text = html.slice(from, to);
+    if (pre === 0) {
+      text = text.replace(/\s+/g, " ");
+      if (atSpace()) text = text.trimStart();
+    }
+    if (text) push(text);
+  };
+  const newLine = () => { if (pieces.length > 0 && pieces[pieces.length - 1] !== "\n") push("\n"); };
+  const enter = (name: string, from: number) => {
+    const starts = open.get(name);
+    if (starts) starts.push(from); else open.set(name, [from]);
+  };
+  /** Close an element, and drop what it held if it is one to drop. */
+  const leave = (name: string) => {
+    const from = open.get(name)?.pop() ?? -1;
+    if (from === -1) return;
+    pieces.length = linked.length = Math.min(pieces.length, from);
+    if (headingAt >= from) headingAt = -1;
+    if (mainFrom >= from) mainFrom = mainTo = -1;
+    newLine();
+  };
+
+  let pos = 0;
+  while (pos < html.length) {
+    const lt = html.indexOf("<", pos);
+    if (lt === -1) { addText(pos, html.length); break; }
+    addText(pos, lt);
+    const next = html[lt + 1];
+    if (next === "!" || next === "?") {
+      const end = html.startsWith("<!--", lt) ? /--!?>/g : />/g;
+      end.lastIndex = lt + 2;
+      if (!end.exec(html)) break;
+      pos = end.lastIndex;
+      continue;
+    }
+    const closing = next === "/";
+    const nameAt = closing ? lt + 2 : lt + 1;
+    if (!isLetter(html.charCodeAt(nameAt))) {
+      if (!closing) { push("<"); pos = lt + 1; continue; } // a bare "<"
+      const gt = html.indexOf(">", nameAt);
+      if (gt === -1) break;
+      pos = gt + 1;
+      continue;
+    }
+    const tag = readTag(html, nameAt);
+    if (tag.end === -1) break;
+    pos = tag.end;
+
+    if (tag.name === "pre") pre = closing ? Math.max(0, pre - 1) : pre + 1;
+    if (DROPPED.has(tag.name)) {
+      if (closing) leave(tag.name);
+      else if (!tag.selfClosing || (tag.name !== "svg" && tag.name !== "math")) enter(tag.name, pieces.length);
+      continue;
+    }
+    if (tag.name === "a") inLink = !closing;
+    if (tag.name === "h1" && !closing && headingAt === -1) headingAt = pieces.length;
+    if (tag.name === "main") {
+      if (!closing && mainFrom === -1) mainFrom = pieces.length;
+      else if (closing && mainFrom !== -1 && mainTo === -1) mainTo = pieces.length;
+    }
+    if (BLOCKS.has(tag.name)) newLine();
+    else if (tag.name === "td" || tag.name === "th") { if (!atSpace()) push(" "); }
+    if (!NEVER_HIDDEN.has(tag.name) && !RAW_TEXT.has(tag.name)) {
+      if (closing) leave(tag.name);
+      else {
+        const { attrs } = tag;
+        const drop = (attrs.has("hidden") && attrs.get("hidden") !== "until-found")
+          || (CONTAINERS.has(tag.name) && DROPPED_ROLE.test(attrs.get("role")?.trim() ?? ""))
+          || /display\s*:\s*none|visibility\s*:\s*hidden/i.test(attrs.get("style") ?? "");
+        enter(tag.name, drop ? pieces.length : -1);
+      }
+    }
+    if (closing) continue;
+
+    const rdfaType = tag.attrs.get("typeof");
+    if (rdfaType) {
+      page.news ||= NEWS_IN_TYPEOF.test(rdfaType);
+      page.profile ||= PROFILE_IN_TYPEOF.test(rdfaType);
+    }
+    const itemtype = tag.attrs.get("itemtype");
+    if (itemtype) {
+      page.news ||= NEWS_IN_ITEMTYPE.test(itemtype);
+      page.profile ||= /schema\.org\/ProfilePage\b/.test(itemtype);
+    }
+    if (tag.attrs.get("itemprop")?.trim() === "isAccessibleForFree") {
+      page.paywall ||= FALSE_VALUE.test((tag.attrs.get("content") ?? tag.attrs.get("href") ?? "").trim());
+    }
+    if (tag.name === "input" && tag.attrs.get("type")?.trim().toLowerCase() === "password") page.password = true;
+    if (tag.name === "meta") {
+      const name = (tag.attrs.get("property") ?? tag.attrs.get("name"))?.trim().toLowerCase();
+      if (name && !metas.has(name)) metas.set(name, tag.attrs.get("content")?.trim() ?? "");
+      // A rule for Google's crawler counts too, as it does in an X-Robots-Tag header.
+      if (name === "robots" || name === "googlebot") page.optOut ||= asksNotToBeCopied(tag.attrs.get("content") ?? "");
+      judgeMetas(page, metas);
+    }
+    if (RAW_TEXT.has(tag.name)) {
+      const end = new RegExp(`</${tag.name}(?=[\\s/>])`, "gi");
+      end.lastIndex = pos;
+      const stop = end.exec(html)?.index ?? html.length;
+      if (tag.name === "title" && page.title === null && !open.get("svg")?.length) page.title = oneLine(html.slice(pos, stop)) || null;
+      if (tag.name === "script" && /ld\+json/i.test(tag.attrs.get("type") ?? "")) {
+        const data = html.slice(pos, stop).replaceAll("\\/", "/");
+        page.news ||= NEWS_IN_JSON.test(data);
+        page.profile ||= PROFILE_IN_JSON.test(data);
+        page.paywall ||= PAYWALL_IN_JSON.test(data);
+      }
+      pos = stop;
+    }
+    if (html.length > READ_WHOLE_CHARS && (page.news || page.profile || page.paywall || page.optOut)) return page;
+  }
+
+  /** The text from one piece to another, without a menu that comes before the page's heading. */
+  const between = (from: number, to: number) => {
+    if (headingAt > from && headingAt < to) {
+      let all = 0, links = 0;
+      for (let i = from; i < headingAt; i++) { all += pieces[i]!.length; if (linked[i]) links += pieces[i]!.length; }
+      if (links > all / 2) from = headingAt;
+    }
+    return tidy(pieces.slice(from, to).join(""));
+  };
+  const main = mainTo === -1 ? "" : between(mainFrom, mainTo);
+  page.text = main.length >= MIN_MAIN_CHARS ? main : between(0, pieces.length);
+  return page;
+}
