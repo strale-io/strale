@@ -10,10 +10,14 @@ API key or a wallet over x402. Official-source company and compliance data is th
 flagship (DEC-20261023-B).
 
 - **Stack:** Node.js, TypeScript, Hono, PostgreSQL with Drizzle, Stripe Checkout for
-  wallet top-ups, x402 USDC on Base, Railway (US East), Browserless.io.
+  wallet top-ups, x402 USDC on Base, Railway (US East), self-hosted Chromium.
 - **Layout:** `apps/api` (API, capabilities, database), `apps/web` (strale.io),
   `packages/*` (published SDKs, MCP server, framework packages), `manifests/*.yaml`
   (one per capability).
+- **What to work on:** `docs/plan/PLAN.md` is the one plan. Program files are records.
+- **Commands** (Node 22, from the root): `npm ci`, then `npm --workspace=packages/mcp-server run build`
+  or the API will not load. One test: `cd apps/api && npx vitest run src/lib/<file>.test.ts`.
+  Types: `npm run typecheck`. App: `npm run dev` in `apps/api` (port 3000). Install `apps/web` separately.
 - **Counts, vendors and free-tier facts** come from `GET /v1/platform/facts` or the
   database, never from prose. Stripe is live in production.
 
@@ -69,7 +73,7 @@ flagship (DEC-20261023-B).
 7. **Many sessions share this checkout.**
    - Edit files only in your own worktree. Never switch branches in the main folder.
    - Never use `git stash`: every worktree shares it.
-   - Run `npm install` in each worktree; never link `node_modules`. Remove worktrees with
+   - Run `npm ci` in each worktree; never link `node_modules`. Remove worktrees with
      `git worktree remove`, never `rm -rf`.
    - If committed files suddenly vanish, run `node scripts/guard-tree-integrity.mjs` before
      diagnosing anything else.
@@ -113,7 +117,7 @@ its steps are mandatory even when the request doesn't mention them.
 | Start or close a session, or read or write Notion | `NOTION_AND_SESSION_CLOSE.md` |
 | File a report or add a file at the repo root | `REPORT_FILING.md` |
 | Look up a decision | `docs/decisions/ACTIVE.md`; full text is where the entry points, or in Notion's Decisions DB (`docs/decisions/records/` holds inactive copies) |
-| Supersede or contradict a decision | the Contradiction Protocol in `.claude/PROTOCOL.md`, and `NOTION_AND_SESSION_CLOSE.md` |
+| Supersede or contradict a decision | the Contradiction Protocol in `NOTION_AND_SESSION_CLOSE.md` |
 | Do the daily run or write the CEO brief | `docs/company/DAILY-RUN.md` |
 
 ## How a session runs
@@ -124,13 +128,13 @@ its steps are mandatory even when the request doesn't mention them.
    `docs/programs/<program>/tracks.yaml`. Claude Code prints this at the start; Codex runs
    `npm run handoff:orient`.
 2. **Work** in a worktree named `strale-wt-<track>`, on a `type/kebab-name` branch cut from
-   `origin/main`.
+   `origin/main`. A cloud session has its own clone: use the branch it was given.
 3. **Review.** Changes get the independent review `REVIEW.md` requires for their tier, in a
    separate context. The same provider is fine. Record `GO at <sha>, rounds: <n>` in the
    pull request.
 4. **Ship.** The session that opens a pull request merges it once review and checks pass,
-   then confirms the result in production before calling it shipped. Codex builder lanes
-   never merge.
+   then confirms the result in production before calling it shipped. In a Claude cloud session
+   `gh pr` fails (GraphQL is blocked): use `gh api` REST. Codex builder lanes never merge.
 5. **Close.** `npm run handoff:check` must pass: work committed and pushed, merged branches
    gone, and code changes matched by an updated `next_action` or a note in
    `handoff/_general/from-code/`. Codex runs this itself before finishing. Never delete

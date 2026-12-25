@@ -13,7 +13,7 @@ Run `git diff --name-only main...HEAD` and (if dirty) `git status --porcelain`. 
 
 - **capability** — `apps/api/src/capabilities/*.ts` or `manifests/*.yaml`
 - **api-route** — `apps/api/src/routes/*.ts` or `apps/api/src/app.ts` or `apps/api/src/lib/*.ts`
-- **db** — `apps/api/src/db/**` or `apps/api/drizzle/**`
+- **db** — `apps/api/src/db/**` or `apps/api/src/startup-migrations/**`
 - **sdk** — `packages/sdk-typescript/**`, `packages/mcp-server/**`, `packages/langchain-strale/**`, `packages/crewai-strale/**`, `packages/semantic-kernel-strale/**`
 - **frontend** — anything in `strale-frontend` (separate repo — skip unless user says so)
 - **docs-only** — `*.md`, `AGENTS.md`, `.codex/**` (no code verification, just PR)
@@ -45,7 +45,7 @@ cd apps/api && npx vitest run <touched-test-file>
 If there's no test for the touched route, say so explicitly in the final report. Do not invent tests as part of /go — that's a separate task.
 
 ### db touched
-Confirm a migration file exists in `apps/api/drizzle/` corresponding to the schema change. If schema changed but no migration, STOP.
+Confirm that a new block in `apps/api/src/startup-migrations/blocks/` covers the schema change, is registered in `BLOCKS` (`apps/api/src/lib/startup-migrations.ts`) and has a ledger entry (`docs/governance/protocols/EVIDENCE_RECEIPTS_MIGRATION_LEDGER.md`). If schema changed but no migration, STOP.
 
 ### sdk touched
 ```bash
@@ -108,7 +108,7 @@ Only proceed if every gate in step 2 passed AND no HIGH findings remain from ste
 1. Stage the relevant files by name (never `git add -A`).
 2. Write a commit message that describes *why*, not *what*, ending with the `Co-Authored-By` trailer from the root guidance.
 3. Push. If the branch isn't tracked, use `git push -u origin <branch>`.
-4. Open the PR with `gh pr create` using a HEREDOC body in the standard Strale format:
+4. Open the PR with `gh pr create` (in a Claude cloud session, where GraphQL is blocked: `gh api repos/strale-io/strale/pulls -f title=... -f head=<branch> -f base=main -F body=@<file>`), with the body in the standard Strale format:
    - **Summary** — 1–3 bullets
    - **Verification** — which gates ran and their result
    - **Reviewer findings** — MEDIUM findings from step 4 (or "clean" if none)

@@ -14,6 +14,8 @@ moved_at: 2026-12-21
 >
 > Notion stays in use until the separate move off it (cto-readiness T7) is taken up again.
 > Where the text says to update `CLAUDE.md` with a decision, update `docs/decisions/ACTIVE.md`.
+> Where it calls the Notion To-do the only task list: planned work is in `docs/plan/PLAN.md`,
+> which calls itself the one plan.
 
 ### Session Start
 1. Declare session intent (one sentence: what is this session for?)
@@ -21,7 +23,6 @@ moved_at: 2026-12-21
    - **Quick:** Bug fix, config change, single small component (<2 hours, no design decisions)
    - **Full:** New feature, design exploration, multi-component work, anything requiring decisions
 3. Escalation triggers: second feature touched, design decision emerges, >2hr estimate, contradiction detected.
-See .claude/PROTOCOL.md for full criteria and protocol definitions.
 
 ### Notion Access (REQUIRED)
 - Project Home: https://www.notion.so/31167c87-082c-81fb-96da-d3188d34aa72
@@ -85,6 +86,17 @@ https://www.notion.so/31167c87-082c-81fb-96da-d3188d34aa72
 - Supersessions → ALWAYS use Contradiction Protocol (including CLAUDE.md update)
 
 **Conflict duty:** If the human's request would contradict an active Decision, state the conflict before proceeding. Quote the specific Decision being violated and ask the human to confirm, supersede, or revise.
+
+### Contradiction Protocol
+When a new decision contradicts an existing one:
+1. Quote both, side by side, and say what conflicts.
+2. Get Petter's approval of the supersession. An agent never supersedes a decision silently.
+3. Leave a trail: a new Decision entry with the reason, the old one marked `superseded` with a
+   link to it, and a Journal entry.
+4. Update `docs/decisions/ACTIVE.md` at once if the old decision is listed there.
+
+If Notion is unavailable, read `handoff/*/from-code/` and `handoff/*/from-chat/` for decisions of
+the last 24 hours before saying that nothing conflicts.
 
 ### Degraded Mode
 If Notion unavailable: work continues, log to handoff files with [BACKFILL] prefix.
