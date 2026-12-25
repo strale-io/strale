@@ -47,9 +47,99 @@ describe("emotion inference at work or in education is prohibited", () => {
     expect(out.matched_keywords.length).toBeGreaterThan(0);
   });
 
-  it("is not switched off by a denied medical or safety reason", async () => {
-    const out = await classify("Emotion recognition of employees, not for medical or safety reasons");
+  it.each([
+    "Employee emotion detection",
+    "Emotion recognition on staff",
+    "Emotion recognition for staff",
+    "Emotion recognition during hiring",
+    "Emotion recognition at work",
+    "Emotion recognition of teachers",
+    "Emotion recognition of candidates in recruitment video interviews",
+    "Emotion recognition of job applicants",
+    "Emotion detection of learners",
+    "Emotion recognition of children in kindergarten",
+    "Detects whether employees are happy or angry from their facial expressions",
+    "Reads students' feelings using webcam",
+    "Emotional recognition of employees",
+    "Affect recognition for our workers",
+    "Emotion-sensing of employees",
+    "Detects stress and anger in employees' voices",
+    "Detects anger, fear and other emotions of employees",
+    "In the office, it recognises emotions, moods and reactions from camera feeds",
+    "Watches warehouse workers and analyses their emotions",
+    "Without storing any footage, the tool detects emotions of employees",
+    "The tool does not store video, but it detects emotions of employees",
+    "Emotion recognition of employees is not used for marketing",
+    "Emotion recognition of employees. Safety reasons do not apply.",
+    "Emotion recognition of employees. No customer reviews of text are used.",
+    "Emotion recognition of employees, not for medical or safety reasons",
+    "Emotion recognition of employees. It isn't for medical purposes.",
+    "Emotion recognition of employees, never used for safety reasons",
+    "Emotion recognition of employees to support safety equipment sales",
+    "Emotion recognition of employees for safety equipment sales",
+    "Emotion recognition of employees for stress and burnout monitoring",
+    "An AI that reads how students feel during exams",
+    "Monitors employees to detect their emotions",
+    "Without their knowledge, detects emotions of employees",
+  ])("%s", async (description) => {
+    const out = await classify(description);
     expect(out.risk_level).toBe("unacceptable");
+    expect(out.applicable_articles).toEqual(["Article 5(1)(f)"]);
+  });
+
+  it("says what it was matched from, whom it assumed, the exception and legal review", async () => {
+    const named = await classify("Emotion recognition of employees during work calls");
+    expect(named.classification_reason).toContain("description's wording");
+    expect(named.classification_reason).toContain("workers, job applicants or students");
+    expect(named.classification_reason).toContain("medical or safety reasons");
+    expect(named.classification_reason).toContain("legal review");
+    const setting = await classify("Emotion recognition in the workplace");
+    expect(setting.classification_reason).toContain("assumed");
+    expect(setting.classification_reason).toContain("in the workplace");
+  });
+});
+
+describe("other or unclear subjects are flagged high-risk, not prohibited and not cleared", () => {
+  it.each([
+    "Emotion recognition of customers, shown to store staff",
+    "Detects the emotions of callers so call centre agents can respond better",
+    "Emotion recognition of patients by hospital staff",
+    "Emotion recognition of cinema audiences, developed by university researchers",
+    "Our staff use emotion detection on shoppers",
+    "AI call center agent that detects caller emotions",
+    "Staff use it to detect the emotions of customers",
+    "Shows staff emotions of customers detected by camera",
+    "Emotion AI for staff who serve customers",
+    "Detects emotions of visitors at our office",
+    "Detects whether people are happy or angry from their facial expressions",
+    "Detects feelings using webcam",
+    "We use cameras to detect whether our drivers are angry",
+    "Emotion recognition. The vendor also sells tools for schools.",
+    "Emotion detection that our office bought",
+  ])("%s", async (description) => {
+    const out = await classify(description);
+    expect(out.risk_level).toBe("high");
+    expect(out.prohibited).toBe(false);
+    expect(out.applicable_articles).toContain("Article 50(3)");
+    expect(out.classification_reason).toContain("Article 5(1)(f) prohibits");
+    expect(out.classification_reason).toContain("workers or students");
+    expect(out.classification_reason).toContain("medical or safety reasons");
+  });
+});
+
+describe("negated wording contributes nothing", () => {
+  it.each<[string, string]>([
+    ["The system does not detect emotions of employees", "minimal"],
+    ["A scheduling tool for employees. It does not perform emotion recognition.", "minimal"],
+    ["HR chatbot for staff without emotion recognition", "limited"],
+    ["Employee attendance tracking; emotions are never analysed", "minimal"],
+    ["No emotion recognition of employees is performed", "minimal"],
+    ["Emotion recognition of employees is not used", "minimal"],
+    ["The tool doesn't record, store or detect the emotions of staff", "minimal"],
+  ])("%s", async (description, level) => {
+    const out = await classify(description);
+    expect(out.risk_level).toBe(level);
+    expect(out.applicable_articles).not.toContain("Article 50(3)");
   });
 });
 
@@ -59,7 +149,9 @@ describe("a stated medical or safety reason", () => {
     "Emotion detection of students for medical purposes",
     "For medical or safety reasons, the system infers the emotions of workers",
     "Emotion recognition to improve workplace safety",
+    "Emotion recognition of employees for medical reasons",
     "Monitors drivers' emotional state for the safety of the drivers and staff",
+    "Emotion recognition of employees, not used for marketing, only for safety reasons",
   ])("is not called prohibited, and says why: %s", async (description) => {
     const out = await classify(description);
     expect(out.risk_level).toBe("high");
@@ -80,7 +172,7 @@ describe("emotion recognition elsewhere is high-risk with a transparency duty", 
     expect(out.risk_level).toBe("high");
     expect(out.prohibited).toBe(false);
     expect(out.applicable_articles).toEqual(["Annex III, Area 1", "Article 6(2)", "Article 50(3)"]);
-    expect(out.obligations).toContain("Inform the people exposed to the system that it is in use (Article 50(3))");
+    expect(out.obligations).toContain("Deployers inform the people exposed that the system operates (Article 50(3))");
     expect(out.timeline).toContain("2 December 2027");
     expect(out.timeline).toContain("2 August 2026");
   });
@@ -97,6 +189,15 @@ describe("text that is not emotion recognition keeps its answer", () => {
   it.each<[string, string]>([
     ["customer sentiment analysis of product reviews", "minimal"],
     ["Sentiment analysis of employee survey responses", "minimal"],
+    ["Emotion detection in student essays", "minimal"],
+    ["Analyses emotions in staff Slack posts", "minimal"],
+    ["Teaches students to recognise emotions in stories", "minimal"],
+    ["Tool that analyses mood boards for design staff", "minimal"],
+    ["Tracks the market mood for office staff", "minimal"],
+    ["Mood tracking questionnaire for employees", "minimal"],
+    ["Self-report journal where students track their feelings", "minimal"],
+    ["Detects the emotions in song lyrics for a school", "minimal"],
+    ["Monitors the mood of employees", "minimal"],
     ["Emotion analysis of product reviews", "minimal"],
     ["Emotion detection in employee emails", "minimal"],
     ["Training on emotional intelligence for office staff", "minimal"],

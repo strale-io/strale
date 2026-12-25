@@ -107,7 +107,7 @@ limitations:
     severity: warning
   - title: Article 5(1)(f) and emotion recognition depend on wording
     text: >-
-      Emotion recognition is classed as prohibited when the description names both the inference of emotions and a workplace or education setting, unless it states a medical or safety reason. The description does not show whose emotions are inferred, and whether the medical or safety exception applies needs legal review. Sentiment analysis of written text alone is not treated as emotion recognition.
+      Emotion recognition is read from the wording, one clause at a time. It is classed as prohibited when the wording says the people observed are workers, job applicants or students, or names a workplace, classroom, hiring or exam setting and no other group, unless it states a medical or safety purpose. Other emotion recognition is classed as high-risk, with a note to check who is observed. A negated clause is ignored, including some where the negation concerns something else. Emotions read only from written text, self-reports or stories are not counted. All of these results need legal review.
     category: accuracy
     severity: warning
 
