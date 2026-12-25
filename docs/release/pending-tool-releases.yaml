@@ -29,6 +29,8 @@ tools:
     needs: [strale-capabilities]
   - slug: secure-random
     needs: [strale-capabilities]
+  - slug: us-bank-check
+    needs: [strale-capabilities]
   - slug: uk-planning-constraints-check
     needs: [strale-capabilities]
   - slug: security-identifier-lookup

@@ -2195,6 +2195,37 @@ vendors:
     authorization:
       status: unknown
 
+  - id: fdic-bankfind
+    name: FDIC BankFind
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2026-12-23
+        decision: unknown
+        reason: Official free API for us-bank-check, no key; built under DEC-20261223-A. Production onboarding remains pending.
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: permitted
+        note: US public domain label on the institutions dataset only; the history and failures datasets are not used.
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: permitted
+        note: Copying, publishing, distribution and adaptation allowed; no FDIC logo or endorsement wording.
+    authorization:
+      status: unknown
+
   - id: nta-houjin
     name: NTA Corporate Number Web-API
     aliases: []

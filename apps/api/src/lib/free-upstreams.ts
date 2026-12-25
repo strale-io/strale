@@ -63,6 +63,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "uk-filing-events": "Companies House API (free key)",
   "uk-gazette-notice-search": "The Gazette",
   "uk-planning-constraints-check": "planning.data.gov.uk, Environment Agency flood-monitoring API and ONS Postcode Directory (open data)",
+  "us-bank-check": "FDIC BankFind",
   "us-carrier-check": "FMCSA open data (data.transportation.gov)",
   "us-company-data": "SEC EDGAR",
   "us-medical-device-check": "openFDA",
