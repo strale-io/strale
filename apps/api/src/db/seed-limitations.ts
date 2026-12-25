@@ -847,9 +847,9 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── shipping-track ──
   { capabilitySlug: "shipping-track", category: "coverage", severity: "info",
-    title: "Tracking is scraped from carrier websites and some regional carriers may not be supported",
-    limitationText: "Tracking via carrier websites — supported carriers may vary and some regional carriers are not covered",
-    workaround: "If tracking fails, use the tracking number format to identify the carrier and check their website directly" },
+    title: "The parcel is not tracked: the carrier is recognised from the number's format",
+    limitationText: "Recognises the carrier from the number's format and returns tracking links. No carrier is asked, so the answer has no status, location or delivery date.",
+    workaround: "Open the tracking link for the parcel's status" },
 
   // ── singapore-company-data ──
   { capabilitySlug: "singapore-company-data", category: "coverage", severity: "info",
@@ -1514,8 +1514,8 @@ export const LIMITATIONS: LimitationDef[] = [
   // ── company-id-detect ──
   { capabilitySlug: "company-id-detect", category: "accuracy", severity: "info",
     title: "Ambiguous IDs matching multiple country formats may return multiple candidates requiring manual disambiguation",
-    limitationText: "Pattern-based detection of company IDs — ambiguous formats (e.g., a number matching multiple country patterns) may return multiple candidates",
-    workaround: "Provide the expected country or ID type to disambiguate when the input matches multiple format patterns" },
+    limitationText: "Detection goes by format alone and does not check that the number exists. Many countries use plain numbers of the same length, so every covered country that fits is returned and best_match is null when several fit equally well",
+    workaround: "When several countries fit, use the country you know the company is registered in to pick from all_matches" },
 
   // ── cron-explain ──
   { capabilitySlug: "cron-explain", category: "coverage", severity: "info",
@@ -1597,8 +1597,8 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── vat-format-validate ──
   { capabilitySlug: "vat-format-validate", category: "coverage", severity: "info",
-    title: "Validates VAT number format and check digits only — does not confirm the number is registered or active",
-    limitationText: "Validates format and check digits algorithmically — does not confirm the VAT number is registered or active",
+    title: "Validates the VAT number format only — does not check check digits or confirm the number is registered or active",
+    limitationText: "Validates the number format — does not check check digits or confirm the VAT number is registered or active",
     workaround: "Use vat-validate for VIES database confirmation after format validation passes" },
 
   // ── google-search ──

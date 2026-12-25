@@ -473,12 +473,13 @@ datasets:
       - credit-score-band
     active: true
     holds: FICO, VantageScore, Experian UK, Equifax UK ranges and bands
-    source: null
+    source: experian.com, vantagescore.com, chase.com, experian.co.uk and equifax.co.uk score pages
     recheck_against: FICO, VantageScore, Experian UK, Equifax UK
     trigger: Annually
-    as_of: null
+    as_of: 2026-12-24
     review_days: 90
-    first_review_by: 2026-12-31
+    as_of_symbol: SCORING_SYSTEMS_CHECKED_ON
+    evidence: handoff/_general/from-code/2026-12-24-wrong-facts-1.md
   - id: employment-cost-estimate-country-profiles
     harm: B
     file: apps/api/src/capabilities/employment-cost-estimate.ts
@@ -604,20 +605,23 @@ datasets:
     review_days: 365
     first_review_by: 2027-03-31
     note: The default (first four characters) is a guess for countries not listed.
-  - id: swift-validate-country-codes
+  - id: tax-id-validate-formats
     harm: C
-    file: apps/api/src/capabilities/swift-validate.ts
-    symbol: COUNTRY_CODES
+    file: apps/api/src/lib/tax-id-formats.ts
+    symbol: TAX_FORMATS
     tools:
-      - swift-validate
+      - tax-id-validate
+      - vat-format-validate
     active: true
-    holds: ISO 3166 alpha-2 codes accepted in a BIC
-    source: null
-    recheck_against: ISO 3166 Maintenance Agency
-    trigger: On ISO 3166 newsletter
-    as_of: null
+    holds: Tax number formats per country
+    source: "HMRC, VAT EU country codes, VAT numbers and VAT in other languages (EU rows, gov.uk); Receita Federal, CNPJ alfanumérico (BR); OECD Singapore TIN sheet (SG)"
+    recheck_against: OECD tax identification number sheets
+    trigger: Annually
+    as_of: 2026-12-24
     review_days: 365
-    first_review_by: 2027-03-31
+    as_of_symbol: TAX_FORMATS_CHECKED_ON
+    evidence: handoff/_general/from-code/2026-12-24-wrong-facts-1.md
+    note: "Only the EU, BR and SG rows were checked on this date"
   - id: vat-format-validate-vat-formats
     harm: C
     file: apps/api/src/capabilities/vat-format-validate.ts
@@ -625,13 +629,14 @@ datasets:
     tools:
       - vat-format-validate
     active: true
-    holds: EU VAT number regex and examples
-    source: null
+    holds: Country name and example per VAT prefix; the patterns are in tax-id-validate-formats
+    source: "HMRC, VAT EU country codes, VAT numbers and VAT in other languages (gov.uk)"
     recheck_against: EC VIES technical docs
     trigger: Annually
-    as_of: null
+    as_of: 2026-12-24
     review_days: 365
-    first_review_by: 2027-03-31
+    as_of_symbol: VAT_FORMATS_CHECKED_ON
+    evidence: handoff/_general/from-code/2026-12-24-wrong-facts-1.md
   - id: company-id-detect-patterns
     harm: C
     file: apps/api/src/capabilities/company-id-detect.ts
@@ -640,12 +645,14 @@ datasets:
       - company-id-detect
     active: true
     holds: Registry and tax ID formats per country
-    source: null
+    source: "Companies House URI guide (UK prefixes), FPS Economy (Belgium), ISO 17442 (LEI)"
     recheck_against: National business registers
     trigger: Annually
-    as_of: null
+    as_of: 2026-12-24
     review_days: 365
-    first_review_by: 2027-03-31
+    as_of_symbol: COMPANY_ID_PATTERNS_CHECKED_ON
+    evidence: handoff/_general/from-code/2026-12-24-wrong-facts-1.md
+    note: "GB, BE and LEI rows were checked on this date; the other rows were not checked again"
   - id: whois-servers
     harm: C
     file: apps/api/src/capabilities/lib/whois-servers.ts
@@ -764,17 +771,18 @@ datasets:
   - id: shipping-track-carriers
     harm: C
     file: apps/api/src/capabilities/shipping-track.ts
-    symbol: carriers
+    symbol: CARRIER_FORMATS
     tools:
       - shipping-track
     active: true
     holds: Tracking-number formats and tracking URLs per carrier
-    source: null
+    source: UPU S10-12 and the UPU list of designated operators (postal numbers), USPS Publication 199 and UPS API documentation; the other carriers' number descriptions as quoted by a search engine, never "high"
     recheck_against: Carrier developer docs
     trigger: Annually
-    as_of: null
+    as_of: 2026-12-24
     review_days: 365
-    first_review_by: 2027-03-31
+    as_of_symbol: CARRIER_FORMATS_CHECKED_ON
+    evidence: handoff/_general/from-code/2026-12-24-wrong-facts-1.md
   - id: iban-to-bank-bank-codes
     harm: C
     file: apps/api/src/capabilities/iban-to-bank.ts
@@ -862,17 +870,18 @@ datasets:
   - id: timezone-lookup-country-timezones
     harm: C
     file: apps/api/src/capabilities/timezone-lookup.ts
-    symbol: COUNTRY_TIMEZONES
+    symbol: CURRENT_ZONE_NAMES
     tools:
       - timezone-lookup
     active: true
-    holds: Country and city to IANA zone
-    source: null
+    holds: "Current IANA names for zones the runtime still lists by an older name; the zones of each country come from the runtime"
+    source: IANA tz database 2026e (zone.tab, backward); 2026f changes Cuba, see the manifest limitation
     recheck_against: IANA tz database
     trigger: On each tzdata release
-    as_of: null
+    as_of: 2026-12-24
     review_days: 365
-    first_review_by: 2027-03-31
+    as_of_symbol: TIMEZONE_NAMES_CHECKED_ON
+    evidence: handoff/_general/from-code/2026-12-24-wrong-facts-1.md
   - id: disposable-email-domains
     harm: C
     file: apps/api/src/lib/disposable-domains.ts
@@ -979,6 +988,7 @@ datasets:
     symbol: COUNTRIES
     tools:
       - iso-country-lookup
+      - swift-validate
     active: true
     holds: Country codes, currency, capital, calling code, eu_member / schengen / eurozone flags
     source: the issuing authority named next to each value in the code
@@ -1242,12 +1252,13 @@ datasets:
       - sec-filing-events
     active: true
     holds: SEC Form 8-K item numbers and titles
-    source: null
+    source: SEC Form 8-K (sec.gov/files/form8-k.pdf)
     recheck_against: SEC Form 8-K instructions
     trigger: Annually
-    as_of: null
+    as_of: 2026-12-24
     review_days: 365
-    first_review_by: 2027-06-30
+    as_of_symbol: ITEM_DESCRIPTIONS_CHECKED_ON
+    evidence: handoff/_general/from-code/2026-12-24-wrong-facts-1.md
   - id: c2pa-inspect-ai-assertion-labels
     harm: D
     file: apps/api/src/capabilities/c2pa-inspect.ts

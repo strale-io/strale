@@ -39,7 +39,7 @@ export type Reliability = "guaranteed" | "common" | "rare";
 
 export interface OutputContract {
   /** JSON-schema `properties` for the capability's output. */
-  properties: Record<string, { type: string }>;
+  properties: Record<string, { type: string | string[] }>;
   /** Per-field reliability, keyed by the same names. */
   reliability: Record<string, Reliability>;
   /**
@@ -129,24 +129,23 @@ export const CAPABILITY_OUTPUT_CONTRACTS: Record<string, OutputContract> = {
       "returning `matches` entirely would still fail.",
   },
 
-  // {"id":"559395-7979"} -> {input, detected, best_match, all_matches}
-  // {"id":"test_value"}  -> {input, detected, matches, message}
+  // {"id":"559395-7979"} -> {input, detected, ambiguous, best_match, all_matches}
+  // a format several countries share -> best_match: null
+  // no format fits                   -> refused, unbilled
   "company-id-detect": {
     properties: {
       input: { type: "string" },
       detected: { type: "boolean" },
-      best_match: { type: "object" },
+      ambiguous: { type: "boolean" },
+      best_match: { type: ["object", "null"] },
       all_matches: { type: "array" },
-      matches: { type: "array" },
-      message: { type: "string" },
     },
     reliability: {
       input: "guaranteed",
       detected: "guaranteed",
+      ambiguous: "guaranteed",
       best_match: "common",
-      all_matches: "common",
-      matches: "common",
-      message: "common",
+      all_matches: "guaranteed",
     },
     knownAnswerInput: { id: "559395-7979" },
     note:
