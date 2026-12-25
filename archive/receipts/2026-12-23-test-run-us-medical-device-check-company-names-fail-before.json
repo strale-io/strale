@@ -1,0 +1,1238 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "3b2f3f34d7a5872adb192a02c463daff3ee34fff"
+  },
+  "at": "2026-12-23T20:21:06.249Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/claude-new-tools-us-1/r4-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 92,
+    "numPassedTests": 62,
+    "numFailedTests": 30,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798057008498,
+    "success": false
+  },
+  "topic": "us-medical-device-check-company-names-fail-before",
+  "raw": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 92,
+    "numPassedTests": 62,
+    "numFailedTests": 30,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798057008498,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [success] returns the clearances and listings for a company and device, and says neither is approval",
+            "status": "passed",
+            "title": "[success] returns the clearances and listings for a company and device, and says neither is approval",
+            "duration": 71.285572,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check sends one request to each dataset, at the fixed host, with the caller's words inside quoted phrases",
+            "status": "passed",
+            "title": "sends one request to each dataset, at the fixed host, with the caller's words inside quoted phrases",
+            "duration": 6.747049000000061,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check never returns the contact person, US agent, official correspondent, fax, or any part of an address",
+            "status": "passed",
+            "title": "never returns the contact person, US agent, official correspondent, fax, or any part of an address",
+            "duration": 2.1937840000000506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [not-found] openFDA's NOT_FOUND reply is an answer: nothing on record",
+            "status": "passed",
+            "title": "[not-found] openFDA's NOT_FOUND reply is an answer: nothing on record",
+            "duration": 6.359363999999914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check explains a cleared 510(k) number that no listing cites",
+            "status": "passed",
+            "title": "explains a cleared 510(k) number that no listing cites",
+            "duration": 1.0760000000000218,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [upstream-failure] HTTP 503 on either dataset fails the call and never reads as nothing found",
+            "status": "passed",
+            "title": "[upstream-failure] HTTP 503 on either dataset fails the call and never reads as nothing found",
+            "duration": 5.729406000000154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [upstream-failure] a timeout on either dataset fails the call and never reads as nothing found",
+            "status": "passed",
+            "title": "[upstream-failure] a timeout on either dataset fails the call and never reads as nothing found",
+            "duration": 1.0264420000000882,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [upstream-failure] a refused connection on either dataset fails the call and never reads as nothing found",
+            "status": "passed",
+            "title": "[upstream-failure] a refused connection on either dataset fails the call and never reads as nothing found",
+            "duration": 0.5573729999998704,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [upstream-failure] a 404 that is not NOT_FOUND on either dataset fails the call and never reads as nothing found",
+            "status": "passed",
+            "title": "[upstream-failure] a 404 that is not NOT_FOUND on either dataset fails the call and never reads as nothing found",
+            "duration": 0.9209619999999177,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [upstream-failure] a 200 without a result list on either dataset fails the call and never reads as nothing found",
+            "status": "passed",
+            "title": "[upstream-failure] a 200 without a result list on either dataset fails the call and never reads as nothing found",
+            "duration": 5.492643000000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [upstream-failure] the used-up shared allowance (429) on either dataset fails the call and never reads as nothing found",
+            "status": "passed",
+            "title": "[upstream-failure] the used-up shared allowance (429) on either dataset fails the call and never reads as nothing found",
+            "duration": 0.7433999999998377,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check refuses bad input before any request",
+            "status": "passed",
+            "title": "refuses bad input before any request",
+            "duration": 1.787943999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches both plain spellings of an accented name, because openFDA refuses accents and its records use either",
+            "status": "passed",
+            "title": "searches both plain spellings of an accented name, because openFDA refuses accents and its records use either",
+            "duration": 21.40073600000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check refuses 日本光電, which openFDA cannot search, as the caller's input and before any request",
+            "status": "failed",
+            "title": "refuses 日本光電, which openFDA cannot search, as the caller's input and before any request",
+            "duration": 16.95547499999998,
+            "failureMessages": [
+              "AssertionError: expected 'Error: \\'company_name\\' must be in La…' to match /must be written in plain Latin letter…/\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:190:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check refuses Медтроник, which openFDA cannot search, as the caller's input and before any request",
+            "status": "failed",
+            "title": "refuses Медтроник, which openFDA cannot search, as the caller's input and before any request",
+            "duration": 0.5934210000000348,
+            "failureMessages": [
+              "AssertionError: expected 'Error: \\'company_name\\' must be in La…' to match /must be written in plain Latin letter…/\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:190:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check refuses Nihon 光電, which openFDA cannot search, as the caller's input and before any request",
+            "status": "failed",
+            "title": "refuses Nihon 光電, which openFDA cannot search, as the caller's input and before any request",
+            "duration": 0.4626260000000002,
+            "failureMessages": [
+              "AssertionError: expected 'Error: \\'company_name\\' must be in La…' to match /must be written in plain Latin letter…/\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:190:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Radiometer A/S as Radiometer",
+            "status": "failed",
+            "title": "searches Radiometer A/S as Radiometer",
+            "duration": 4.733516000000009,
+            "failureMessages": [
+              "AssertionError: expected 'Radiometer A S' to be 'Radiometer A/S' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:229:23\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches B. Braun SE as B. Braun",
+            "status": "failed",
+            "title": "searches B. Braun SE as B. Braun",
+            "duration": 2.921276999999918,
+            "failureMessages": [
+              "AssertionError: expected 'B. Braun SE' to be 'B. Braun' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:230:32\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Fresenius Medical Care AG & Co. KGaA as Fresenius Medical Care",
+            "status": "failed",
+            "title": "searches Fresenius Medical Care AG & Co. KGaA as Fresenius Medical Care",
+            "duration": 0.6522710000001553,
+            "failureMessages": [
+              "AssertionError: expected 'Fresenius Medical Care AG & Co. KGaA' to be 'Fresenius Medical Care' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:230:32\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Karl Storz SE & Co. KG as Karl Storz",
+            "status": "failed",
+            "title": "searches Karl Storz SE & Co. KG as Karl Storz",
+            "duration": 0.3693470000000616,
+            "failureMessages": [
+              "AssertionError: expected 'Karl Storz SE' to be 'Karl Storz' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:230:32\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Coloplast A/S as Coloplast",
+            "status": "failed",
+            "title": "searches Coloplast A/S as Coloplast",
+            "duration": 4.783229000000119,
+            "failureMessages": [
+              "AssertionError: expected 'Coloplast A S' to be 'Coloplast A/S' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:229:23\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Novo Nordisk A/S as Novo Nordisk",
+            "status": "failed",
+            "title": "searches Novo Nordisk A/S as Novo Nordisk",
+            "duration": 0.46927800000003117,
+            "failureMessages": [
+              "AssertionError: expected 'Novo Nordisk A S' to be 'Novo Nordisk A/S' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:229:23\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches BIOHIT OYJ as BIOHIT",
+            "status": "failed",
+            "title": "searches BIOHIT OYJ as BIOHIT",
+            "duration": 0.30087300000013784,
+            "failureMessages": [
+              "AssertionError: expected 'BIOHIT OYJ' to be 'BIOHIT' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:230:32\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Palodex Group Oy as Palodex Group",
+            "status": "passed",
+            "title": "searches Palodex Group Oy as Palodex Group",
+            "duration": 0.08501099999989492,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches MEDISTIM ASA as MEDISTIM",
+            "status": "failed",
+            "title": "searches MEDISTIM ASA as MEDISTIM",
+            "duration": 0.2475970000000416,
+            "failureMessages": [
+              "AssertionError: expected 'MEDISTIM ASA' to be 'MEDISTIM' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:230:32\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Agilent Technologies Denmark ApS as Agilent Technologies Denmark",
+            "status": "passed",
+            "title": "searches Agilent Technologies Denmark ApS as Agilent Technologies Denmark",
+            "duration": 0.08162600000014208,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Elekta AB as Elekta",
+            "status": "passed",
+            "title": "searches Elekta AB as Elekta",
+            "duration": 0.055853999999953885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Agfa N.V. as Agfa",
+            "status": "passed",
+            "title": "searches Agfa N.V. as Agfa",
+            "duration": 0.10406800000009753,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches ESAOTE S.P.A. as ESAOTE",
+            "status": "passed",
+            "title": "searches ESAOTE S.P.A. as ESAOTE",
+            "duration": 0.06246499999997468,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches VYGON S A as VYGON",
+            "status": "failed",
+            "title": "searches VYGON S A as VYGON",
+            "duration": 0.27847700000006625,
+            "failureMessages": [
+              "AssertionError: expected 'VYGON S A' to be 'VYGON' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:230:32\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches ALN S.A.R.L. as ALN",
+            "status": "failed",
+            "title": "searches ALN S.A.R.L. as ALN",
+            "duration": 0.22166100000004008,
+            "failureMessages": [
+              "AssertionError: expected 'ALN S.A.R.L.' to be 'ALN' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:230:32\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches MEDOS INTERNATIONAL SARL as MEDOS INTERNATIONAL",
+            "status": "failed",
+            "title": "searches MEDOS INTERNATIONAL SARL as MEDOS INTERNATIONAL",
+            "duration": 0.18778299999985393,
+            "failureMessages": [
+              "AssertionError: expected 'MEDOS INTERNATIONAL SARL' to be 'MEDOS INTERNATIONAL' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:230:32\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Beckman Coulter Mishima K.K. as Beckman Coulter Mishima",
+            "status": "passed",
+            "title": "searches Beckman Coulter Mishima K.K. as Beckman Coulter Mishima",
+            "duration": 0.06308799999987968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches B. BRAUN MEDICAL INDUSTRIES SDN. BHD. as B. BRAUN MEDICAL INDUSTRIES",
+            "status": "failed",
+            "title": "searches B. BRAUN MEDICAL INDUSTRIES SDN. BHD. as B. BRAUN MEDICAL INDUSTRIES",
+            "duration": 0.22731199999998353,
+            "failureMessages": [
+              "AssertionError: expected 'B. BRAUN MEDICAL INDUSTRIES SDN. BHD.' to be 'B. BRAUN MEDICAL INDUSTRIES' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:230:32\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Falcon Surgical Co. (Pvt.) Ltd. as Falcon Surgical",
+            "status": "failed",
+            "title": "searches Falcon Surgical Co. (Pvt.) Ltd. as Falcon Surgical",
+            "duration": 7.150171,
+            "failureMessages": [
+              "AssertionError: expected 'Falcon Surgical Co. Pvt. Ltd.' to be 'Falcon Surgical Co. (Pvt.) Ltd.' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:229:23\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches RESMED PTY LTD. as RESMED",
+            "status": "passed",
+            "title": "searches RESMED PTY LTD. as RESMED",
+            "duration": 0.13554799999997158,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches GENOSS Co., Ltd. as GENOSS",
+            "status": "failed",
+            "title": "searches GENOSS Co., Ltd. as GENOSS",
+            "duration": 0.341186000000107,
+            "failureMessages": [
+              "AssertionError: expected 'GENOSS Co. Ltd.' to be 'GENOSS Co., Ltd.' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:229:23\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Medtronic Mexico S. de R.L. de CV as Medtronic Mexico",
+            "status": "failed",
+            "title": "searches Medtronic Mexico S. de R.L. de CV as Medtronic Mexico",
+            "duration": 0.2799959999999828,
+            "failureMessages": [
+              "AssertionError: expected 'Medtronic Mexico S. de R.L. de CV' to be 'Medtronic Mexico' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:230:32\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches ICAT S.A. de C.V. as ICAT",
+            "status": "failed",
+            "title": "searches ICAT S.A. de C.V. as ICAT",
+            "duration": 0.22659999999996217,
+            "failureMessages": [
+              "AssertionError: expected 'ICAT S.A. de C.V.' to be 'ICAT' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:230:32\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches AESCULAP CHIFA SP. Z O.O. as AESCULAP CHIFA",
+            "status": "failed",
+            "title": "searches AESCULAP CHIFA SP. Z O.O. as AESCULAP CHIFA",
+            "duration": 0.2669349999998758,
+            "failureMessages": [
+              "AssertionError: expected 'AESCULAP CHIFA SP. Z O.O.' to be 'AESCULAP CHIFA' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:230:32\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Merck & Co., Inc. as Merck",
+            "status": "failed",
+            "title": "searches Merck & Co., Inc. as Merck",
+            "duration": 0.1957999999999629,
+            "failureMessages": [
+              "AssertionError: expected 'Merck & Co. Inc.' to be 'Merck & Co., Inc.' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:229:23\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Mölnlycke Health Care AB as Mölnlycke Health Care",
+            "status": "passed",
+            "title": "searches Mölnlycke Health Care AB as Mölnlycke Health Care",
+            "duration": 0.08109599999988859,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches Beispiel İlaç Anonim Şirketi as Beispiel İlaç",
+            "status": "failed",
+            "title": "searches Beispiel İlaç Anonim Şirketi as Beispiel İlaç",
+            "duration": 0.39192899999989095,
+            "failureMessages": [
+              "AssertionError: expected 'Beispiel İlaç Anonim Şirketi' to be 'Beispiel İlaç' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:230:32\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check does not strip SE Medical Inc down to a form, one letter or one everyday word (SE Medical)",
+            "status": "passed",
+            "title": "does not strip SE Medical Inc down to a form, one letter or one everyday word (SE Medical)",
+            "duration": 0.1146089999999731,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check does not strip AS Medizintechnik GmbH down to a form, one letter or one everyday word (AS Medizintechnik)",
+            "status": "passed",
+            "title": "does not strip AS Medizintechnik GmbH down to a form, one letter or one everyday word (AS Medizintechnik)",
+            "duration": 0.051377000000002226,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check does not strip Texas Instruments down to a form, one letter or one everyday word (Texas Instruments)",
+            "status": "passed",
+            "title": "does not strip Texas Instruments down to a form, one letter or one everyday word (Texas Instruments)",
+            "duration": 0.04147100000000137,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check does not strip Costco down to a form, one letter or one everyday word (Costco)",
+            "status": "passed",
+            "title": "does not strip Costco down to a form, one letter or one everyday word (Costco)",
+            "duration": 0.03773799999999028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check does not strip Medisa down to a form, one letter or one everyday word (Medisa)",
+            "status": "passed",
+            "title": "does not strip Medisa down to a form, one letter or one everyday word (Medisa)",
+            "duration": 0.03371500000002925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check does not strip SE down to a form, one letter or one everyday word (SE)",
+            "status": "passed",
+            "title": "does not strip SE down to a form, one letter or one everyday word (SE)",
+            "duration": 0.03447499999992942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check does not strip AB Co down to a form, one letter or one everyday word (AB Co)",
+            "status": "failed",
+            "title": "does not strip AB Co down to a form, one letter or one everyday word (AB Co)",
+            "duration": 0.18528900000001158,
+            "failureMessages": [
+              "AssertionError: expected 'AB' to be 'AB Co' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:244:65\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check does not strip The Company down to a form, one letter or one everyday word (The Company)",
+            "status": "failed",
+            "title": "does not strip The Company down to a form, one letter or one everyday word (The Company)",
+            "duration": 0.19919000000004417,
+            "failureMessages": [
+              "AssertionError: expected 'The' to be 'The Company' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:244:65\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check does not strip Medical Co., Ltd. down to a form, one letter or one everyday word (Medical Co)",
+            "status": "failed",
+            "title": "does not strip Medical Co., Ltd. down to a form, one letter or one everyday word (Medical Co)",
+            "duration": 0.235604000000194,
+            "failureMessages": [
+              "AssertionError: expected 'Medical' to be 'Medical Co' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:244:65\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches '&' and 'and', and initials with and without spaces, because each finds other records",
+            "status": "failed",
+            "title": "searches '&' and 'and', and initials with and without spaces, because each finds other records",
+            "duration": 0.36095300000010866,
+            "failureMessages": [
+              "AssertionError: expected '(applicant:\"Smith and Nephew\")' to be '(applicant:\"Smith & Nephew\" OR applic…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:250:66\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check sends a curly apostrophe as a straight one, which openFDA takes, and reads ½ and Ħ",
+            "status": "failed",
+            "title": "sends a curly apostrophe as a straight one, which openFDA takes, and reads ½ and Ħ",
+            "duration": 0.27799099999992904,
+            "failureMessages": [
+              "AssertionError: expected '(applicant:\"O Brien\")' to be '(applicant:\"O\\'Brien\")' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:263:77\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check names the phrase it searched, and never lets an empty list read as a company without devices",
+            "status": "failed",
+            "title": "names the phrase it searched, and never lets an empty list read as a company without devices",
+            "duration": 17.016025000000127,
+            "failureMessages": [
+              "AssertionError: expected '0 510(k) or De Novo decisions and 0 d…' to contain 'Company name searched: \"Radiometer Me…'\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:273:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check says on every answer that recalls were not checked, and which tool does",
+            "status": "failed",
+            "title": "says on every answer that recalls were not checked, and which tool does",
+            "duration": 5.758636999999908,
+            "failureMessages": [
+              "AssertionError: expected '0 510(k) or De Novo decisions and 0 d…' to contain 'Recalls were not checked; fda-safety-…'\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:292:68\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check drops the legal form from a company name, and keeps names that are only that",
+            "status": "passed",
+            "title": "drops the legal form from a company name, and keeps names that are only that",
+            "duration": 0.21192099999984748,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check reads 510(k) and De Novo numbers, and builds both searches from every field given",
+            "status": "passed",
+            "title": "reads 510(k) and De Novo numbers, and builds both searches from every field given",
+            "duration": 0.29442199999994045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check caps long lists with the matching trade name and product first",
+            "status": "passed",
+            "title": "caps long lists with the matching trade name and product first",
+            "duration": 0.3478529999999864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798057010430,
+        "endTime": 1798057010624.348,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check is registered as every_boot (a waiting return is not completion)",
+            "status": "passed",
+            "title": "is registered as every_boot (a waiting return is not completion)",
+            "duration": 2.1869799999999486,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check lists at the manifest price",
+            "status": "passed",
+            "title": "lists at the manifest price",
+            "duration": 1.1377059999999801,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check is needed: five suites paced as free_quota cannot reach the promotion job's result floor in its seven days",
+            "status": "passed",
+            "title": "is needed: five suites paced as free_quota cannot reach the promotion job's result floor in its seven days",
+            "duration": 0.8357999999998356,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check does not list after one pass per suite, nor before the fifth day of results",
+            "status": "passed",
+            "title": "does not list after one pass per suite, nor before the fifth day of results",
+            "duration": 4311.262019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits until onboarded, then lists once with its event, touches no other row, and binds no Date or Buffer",
+            "status": "passed",
+            "title": "waits until onboarded, then lists once with its event, touches no other row, and binds no Date or Buffer",
+            "duration": 2261.044853999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the onboarding hook failed, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the onboarding hook failed, and lists once that is put right",
+            "duration": 2205.7308200000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the price differs from the manifest, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the price differs from the manifest, and lists once that is put right",
+            "duration": 2278.140494000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when promotion is not armed, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when promotion is not armed, and lists once that is put right",
+            "duration": 2363.655142999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when no executor is registered, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when no executor is registered, and lists once that is put right",
+            "duration": 2168.664901,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when latency is missing, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when latency is missing, and lists once that is put right",
+            "duration": 2154.2942989999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the transparency tag is missing, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the transparency tag is missing, and lists once that is put right",
+            "duration": 2366.1900559999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the input schema has no properties, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the input schema has no properties, and lists once that is put right",
+            "duration": 2134.2029729999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when reliability is missing, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when reliability is missing, and lists once that is put right",
+            "duration": 1844.9818949999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when one output field has no reliability, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when one output field has no reliability, and lists once that is put right",
+            "duration": 1587.4258719999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when there is no active limitation, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when there is no active limitation, and lists once that is put right",
+            "duration": 1590.359121999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when fewer than 95% of the week's results passed, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when fewer than 95% of the week's results passed, and lists once that is put right",
+            "duration": 1587.9096589999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when one known answer failed days ago, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when one known answer failed days ago, and lists once that is put right",
+            "duration": 1545.5697099999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the circuit breaker is open, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the circuit breaker is open, and lists once that is put right",
+            "duration": 1497.8483730000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when its source counts as fragile, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when its source counts as fragile, and lists once that is put right",
+            "duration": 1453.5853920000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when it is not marketplace eligible, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when it is not marketplace eligible, and lists once that is put right",
+            "duration": 1362.3393119999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when it was taken down before, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when it was taken down before, and lists once that is put right",
+            "duration": 1361.4034790000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when a suite is missing, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when a suite is missing, and lists once that is put right",
+            "duration": 1646.9224329999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when a suite has never run, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when a suite has never run, and lists once that is put right",
+            "duration": 2277.375043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the latest known answer failed, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the latest known answer failed, and lists once that is put right",
+            "duration": 1738.8831150000042,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the results are stale, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the results are stale, and lists once that is put right",
+            "duration": 2389.148062,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits while the row is on probation without a green week, and lists it from there once the week is met",
+            "status": "failed",
+            "title": "waits while the row is on probation without a green week, and lists it from there once the week is met",
+            "duration": 2607.021034000005,
+            "failureMessages": [
+              "AssertionError: expected { …(4) } to match object { rows_affected: +0, …(1) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/startup-migration-0191.pglite.test.ts:327:27\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row while no record names it, and lists once the real register permits it",
+            "status": "passed",
+            "title": "waits with no ledger row while no record names it, and lists once the real register permits it",
+            "duration": 2831.1752759999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row while its record is unverified, and lists once the real register permits it",
+            "status": "passed",
+            "title": "waits with no ledger row while its record is unverified, and lists once the real register permits it",
+            "duration": 2306.387563999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row while its record is prohibited, and lists once the real register permits it",
+            "status": "passed",
+            "title": "waits with no ledger row while its record is prohibited, and lists once the real register permits it",
+            "duration": 2354.718471,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check leaves a row that is already listed untouched, and records the ledger",
+            "status": "passed",
+            "title": "leaves a row that is already listed untouched, and records the ledger",
+            "duration": 2330.9388309999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check leaves a row that is suspended untouched, and records the ledger",
+            "status": "passed",
+            "title": "leaves a row that is suspended untouched, and records the ledger",
+            "duration": 2025.9350540000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check leaves a row that is inactive untouched, and records the ledger",
+            "status": "passed",
+            "title": "leaves a row that is inactive untouched, and records the ledger",
+            "duration": 2025.8590369999947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check leaves a row that is deactivated with a reason untouched, and records the ledger",
+            "status": "passed",
+            "title": "leaves a row that is deactivated with a reason untouched, and records the ledger",
+            "duration": 2354.927595000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798057012212,
+        "endTime": 1798057075180.9275,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/startup-migration-0191.pglite.test.ts"
+      }
+    ]
+  }
+}
