@@ -82,8 +82,8 @@ async function fetchIndicator(
   try {
     answer = worldBankRows(data, countryCode, [indicatorCode]);
   } catch (err) {
-    if (!(err instanceof UpstreamUnavailableError)) throw err;
     // degraded-ok: the entry says the source failed and carries the failure, which the call throws when no indicator has a figure.
+    if (!(err instanceof UpstreamUnavailableError)) throw err;
     return { value: null, year: null, unavailable_reason: SOURCE_FAILED, failure: err };
   }
 

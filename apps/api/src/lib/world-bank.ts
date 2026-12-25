@@ -79,7 +79,7 @@ const INVALID_VALUE = "120";
 
 export type WorldBankRow = { indicator: { id: string }; date?: unknown; value: number | null };
 
-const notInShape = () =>
+export const notInShape = () =>
   new UpstreamUnavailableError(WORLD_BANK, "the response was not in the API's shape.", { code: "unparseable", retryable: false });
 
 /**
@@ -87,9 +87,10 @@ const notInShape = () =>
  * indicators. No rows means the World Bank answered and has no figure;
  * `invalid` is its text when it rejected a value. Everything else throws
  * `UpstreamUnavailableError`, so it never reads as "no figure": another
- * message, another shape, a second page, or a row that was not asked for.
+ * message, another shape, or a row that was not asked for. `pages` is how many
+ * pages the answer has; a caller that can get more than one must check it.
  */
-export function worldBankRows(data: unknown, country: string, indicators: readonly string[]): { rows: WorldBankRow[]; invalid?: string } {
+export function worldBankRows(data: unknown, country: string, indicators: readonly string[]): { rows: WorldBankRow[]; pages?: unknown; invalid?: string } {
   // A data answer is [page metadata, rows or null]; a rejected request is [{ message: [...] }].
   if (!Array.isArray(data)) throw notInShape();
   const [meta, rows] = data as [{ message?: unknown; pages?: unknown } | null | undefined, unknown];
@@ -102,8 +103,6 @@ export function worldBankRows(data: unknown, country: string, indicators: readon
       retryable: false,
     });
   }
-  // An answer without rows is recorded with 0 pages.
-  if (typeof meta?.pages !== "number" || meta.pages > 1) throw notInShape();
   if (rows === null) return { rows: [] };
   if (!Array.isArray(rows)) throw notInShape();
   // An alpha-3 code can only be checked when the row carries one; an empty one says nothing.
@@ -114,5 +113,5 @@ export function worldBankRows(data: unknown, country: string, indicators: readon
     isCountry(row?.country?.id, row?.countryiso3code) &&
     (row?.value === null || Number.isFinite(row?.value));
   if (!rows.every(asked)) throw notInShape();
-  return { rows: rows as WorldBankRow[] };
+  return { rows: rows as WorldBankRow[], pages: meta?.pages };
 }

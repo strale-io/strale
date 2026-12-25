@@ -1,6 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
-import { worldBankJson, worldBankRows, type WorldBankRow } from "../lib/world-bank.js";
+import { notInShape, worldBankJson, worldBankRows, type WorldBankRow } from "../lib/world-bank.js";
 
 // Totals from the World Bank; main products from a hand-kept table.
 
@@ -699,7 +699,10 @@ async function fetchWorldBankRows(countryCode: string, years: string): Promise<W
   const data = await worldBankJson(
     `country/${encodeURIComponent(countryCode)}/indicator/${WB_EXPORTS_INDICATOR};${WB_IMPORTS_INDICATOR}?source=2&date=${years}&format=json`,
   );
-  return worldBankRows(data, countryCode, [WB_EXPORTS_INDICATOR, WB_IMPORTS_INDICATOR]).rows;
+  const { rows, pages } = worldBankRows(data, countryCode, [WB_EXPORTS_INDICATOR, WB_IMPORTS_INDICATOR]);
+  // A total on a page we did not read must not be billed as missing.
+  if (rows.length > 0 && pages !== 1) throw notInShape();
+  return rows;
 }
 
 const figure = (row: WorldBankRow | undefined): number | null => (typeof row?.value === "number" ? Math.round(row.value) : null);

@@ -166,9 +166,7 @@ const eachRow = (change: (row: Row, i: number) => object): Alter => ([meta, rows
 const BAD_ANSWERS: [string, Alter][] = [
   ["{}", () => ({})],
   ["null", () => null],
-  ["no page count", ([, rows]) => [{}, rows]],
   ["a rejection that is not 'Invalid value'", () => REJECTED],
-  ["a second page", ([meta, rows]) => [{ ...meta, pages: 2 }, rows]],
   ["another country's rows", eachRow(() => ({ country: { id: "NO" } }))],
   ["another indicator's rows", eachRow(() => ({ indicator: { id: "SP.POP.0014.TO" } }))],
   ["a figure written as text", eachRow(() => ({ value: "42" }))],
@@ -221,6 +219,13 @@ describe("country-economic-indicators with several indicators", () => {
     else expectOutage(await failure(call));
   });
 
+  it("does not give the first of all countries' figures for the code 'all'", async () => {
+    altered = (_url, [meta, [row]]) => [{ ...meta, pages: 6 }, [
+      { ...row, country: { id: "ZH" }, countryiso3code: "AFE" }, { ...row, country: { id: "AW" }, countryiso3code: "ABW" },
+    ]];
+    expectOutage(await failure(run("country-economic-indicators", { country_code: "all", indicators: ["gdp_usd"] })));
+  });
+
   it("asks once per indicator, however often it is named, in the caller's order", async () => {
     const out = await run("country-economic-indicators", { country_code: "SE", indicators: ["population", ...Array(200).fill("gdp_usd"), "population"] });
     expect(asked).toHaveLength(2);
@@ -268,6 +273,14 @@ describe("country-trade-data asks once and reads what is missing", () => {
     });
     expect(asked).toHaveLength(1);
   });
+
+  it.each<[string, Meta]>([["a second page", { pages: 2 }], ["no page count", { pages: undefined }]])(
+    "fails as the World Bank's fault on an answer with %s",
+    async (_label, change) => {
+      altered = (_url, [meta, rows]) => [{ ...meta, ...change }, rows];
+      expectOutage(await failure(run("country-trade-data", { country_code: "SE", year: 2025 })));
+    },
+  );
 
   it("still uses the fifth year back", async () => {
     rowsToServe = (row) => row.date === "2020";
