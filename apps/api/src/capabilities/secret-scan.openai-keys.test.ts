@@ -28,6 +28,28 @@ describe("secret-scan reads OpenAI keys with a prefix", () => {
     expect(findings.map((f) => f.type)).toEqual(["openai_api_key"]);
   });
 
+  it.each([
+    ["a percent escape", "https://example.test/cb?key%3D"],
+    ["a lower-case percent escape", "q=%22key%22%3a%22"],
+    ["a unicode escape", "{\\u0022key\\u0022:\\u0022"],
+    ["a hex escape", "value=\\x22"],
+    ["a written colour code", "\\x1b[32m"],
+    ["a colour code with its escape character", "\x1b[1;32m"],
+    ["a reset code", "\x1b[m"],
+  ])("reads a key right after %s", async (_label, before) => {
+    const findings = await scan(`log ${before}${key("proj")}`);
+    expect(findings.map((f) => [f.type, f.masked_value])).toEqual([["openai_api_key", `sk-p...${body.slice(-4)}`]]);
+  });
+
+  it.each(["%3D", "\\u0022", "\\x22", "[32m"])("still skips a longer word after %s", async (before) => {
+    const word = ["task", "admin", "Dashboard-Sidebar-Navigation-Item-Wrapper-Version-2-Active"].join("-");
+    expect(await scan(`${before}${word}`)).toEqual([]);
+  });
+
+  it.each(["%20sk-proj-", "\\u0022sk-proj-", "[32msk-proj-", "[1;1;1;1;1;1;1;1;"])("reads a long line of repeated %s", async (unit) => {
+    expect(await scan(unit.repeat(20_000))).toEqual([]);
+  });
+
   it("still reports an unprefixed key once", async () => {
     const findings = await scan(`value: ${"sk-" + "aB3d".repeat(12)}`);
     expect(findings.map((f) => f.type)).toEqual(["openai_api_key"]);

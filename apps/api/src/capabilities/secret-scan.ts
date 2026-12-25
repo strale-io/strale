@@ -18,7 +18,9 @@ const PATTERNS: Array<{ type: string; regex: RegExp; severity: "critical" | "hig
   // real one mixes in capitals and digits; a hyphenated class name does not.
   {
     type: "openai_api_key",
-    regex: /(?:(?<![A-Za-z0-9])|(?<=\\[nrt]))sk-(?:proj|svcacct|admin)-[A-Za-z0-9_-]{40,}/g,
+    // A letter or digit before sk- means a longer word, unless it ends an
+    // escape (\n, %3D, \u0022, \x22) or a colour code ([32m).
+    regex: /(?:(?<![A-Za-z0-9])|(?<=\\[nrt]|%[0-9A-Fa-f]{2}|\\u[0-9A-Fa-f]{4}|\\x[0-9A-Fa-f]{2}|\[[0-9;]{0,16}m))sk-(?:proj|svcacct|admin)-[A-Za-z0-9_-]{40,}/g,
     severity: "critical",
     accept: (value) => /[A-Z]/.test(value) && /[0-9]/.test(value),
   },
