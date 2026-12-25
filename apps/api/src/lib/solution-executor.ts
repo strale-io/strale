@@ -383,7 +383,11 @@ export interface SolutionExecutionResult {
    * executed and the caller must not be charged: the bundle could not do the
    * work it was sold for. The answer it CAN give is still in `steps`.
    */
-  gated?: { capabilitySlug: string; field: string; observed: unknown; reason: string };
+  gated?: {
+    capabilitySlug: string; field: string; observed: unknown; reason: string;
+    /** Set when the gate step itself failed, which stops the run the same way: why it gave no result. */
+    failed?: string;
+  };
 }
 
 /** A step's optional precondition. Deliberately a literal comparison and not
@@ -428,6 +432,7 @@ function safeJson(s: string): unknown {
 export interface GateEvaluable {
   capabilitySlug: string;
   gateCondition: unknown;
+  /** The step's result, its error or skip marker included. Null when it never ran. */
   output: Record<string, unknown> | null;
 }
 
@@ -438,6 +443,12 @@ export interface GateEvaluable {
  * these tests would still pass if the whole enforcement block were deleted.
  *
  * Returns the first tripped gate in group order, or null.
+ *
+ * A gate step that failed, was skipped or was withheld stops the run too: the
+ * question every later step depends on has no answer. Continuing ran those
+ * steps against a target nobody had cleared, and one that still answered was
+ * enough to charge the full bundle price (website-launch-check on a site that
+ * redirects to a private address, review of #1321).
  */
 export function evaluateGates(
   group: GateEvaluable[],
@@ -445,6 +456,19 @@ export function evaluateGates(
   for (const step of group) {
     const gate = parseGateCondition(step.gateCondition);
     if (!gate) continue;
+    if (step.output != null && !outcomeFromOutput(step.capabilitySlug, step.output).success) {
+      const { error, reason } = step.output;
+      const failed = sanitizeFailureReason(
+        [error, reason].find((v): v is string => typeof v === "string" && v !== "") ?? "it returned no result",
+      ).replace(/\.$/, "");
+      return {
+        capabilitySlug: step.capabilitySlug,
+        field: gate.field,
+        observed: null,
+        failed,
+        reason: `${step.capabilitySlug} gave no result (${failed}), so the remaining checks were not run. You were not charged.`,
+      };
+    }
     if (!gateTrips(step.output, gate)) continue;
     return {
       capabilitySlug: step.capabilitySlug,
@@ -856,7 +880,9 @@ export async function executeSolution(
 
     await Promise.all(executions);
 
-    // Gate evaluation, after the group settles. A tripped gate stops the run:
+    // Gate evaluation, after the group settles. It reads stepResults, where a
+    // failed, skipped or withheld step is marked as such; completedSteps holds
+    // only {} for the last two. A tripped gate stops the run:
     // the remaining steps are recorded as skipped-by-gate rather than executed,
     // and the caller is refunded upstream (routes/solution-execute.ts). Without
     // this, a bundle whose first step legitimately reports "there is nothing
@@ -864,7 +890,7 @@ export async function executeSolution(
     gated = evaluateGates(groupSteps.map((step) => ({
       capabilitySlug: step.capabilitySlug,
       gateCondition: step.gateCondition,
-      output: completedSteps[stepIndex.get(step)!],
+      output: (stepResults[step.capabilitySlug] ?? null) as Record<string, unknown> | null,
     }))) ?? undefined;
     if (gated) {
       logWarn("solution-executor-gated", "gate condition tripped; skipping remaining steps", {

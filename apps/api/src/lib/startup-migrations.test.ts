@@ -1586,6 +1586,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0188_frInsolvencyStepUsCopy",
       "runMigration0189_pauseCryptoDataTools",
       "runMigration0190_freeRegistryScheduledTests",
+      "runMigration0191_listUsMedicalDeviceCheck",
       "runMigration0193_repricePepCheck",
       "runMigration0197_pauseSwedishBundles",
     ]);
