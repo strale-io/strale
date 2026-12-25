@@ -22,27 +22,30 @@ input_schema:
 output_schema:
   type: object
   example:
+    container_number: TEST
+    valid_format: false
+    check_digit_valid: false
+    owner_code: ''
+    category: ''
+    serial_number: ''
+    check_digit: ''
+    expected_check_digit: null
     error: >-
       Invalid container number format. Expected ISO 6346: 4 letters (3 owner code + U/J/Z) + 6 digits + 1 check digit.
       Example: MAEU1234567.
     carrier: unknown
-    category: ""
-    owner_code: ""
-    check_digit: ""
-    valid_format: false
-    serial_number: ""
     tracking_urls:
-      searates: https://www.searates.com/container/tracking/?number=TEST
       track_trace: https://www.track-trace.com/container?number=TEST
+    status: null
     tracking_status: Container number format is invalid. Cannot track.
-    container_number: TEST
-    check_digit_valid: false
-    expected_check_digit: null
   properties:
     events:
       type: array
     status:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the container number is not in the right format, so no tracking was attempted.
     carrier:
       type: string
     valid_format:

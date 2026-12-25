@@ -25,23 +25,47 @@ output_schema:
     input:
       type: string
     normalized:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the input is not in the expected format.
     is_valid:
       type: boolean
     birth_year:
-      type: integer
+      type:
+        - integer
+        - "null"
+      description: Null when the input is not in the expected format.
     birth_month:
-      type: integer
+      type:
+        - integer
+        - "null"
+      description: Null when the input is not in the expected format.
     birth_day:
-      type: integer
+      type:
+        - integer
+        - "null"
+      description: Null when the input is not in the expected format.
     gender:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the input is not in the expected format.
     date_valid:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: Null when the input is not in the expected format.
     has_check_digit:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: Null when the input is not in the expected format.
     checksum_ok:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: Null when the input is not in the expected format.
     reason:
       type: string
 # SA.2b: per-capability PII classification (F-A-003, F-A-009)

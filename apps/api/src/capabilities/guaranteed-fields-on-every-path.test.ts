@@ -30,17 +30,8 @@ import "./sitemap-parse.js";
 
 /** Found 2026-12-23 and left for their own change. Remove a line when its tool is fixed; never add one. */
 const KNOWN: Record<string, string[]> = {
-  "age-verify": ["age_days", "age_months", "age_years", "meets_minimum", "minimum_age_checked", "reference_date"],
   "charity-lookup-uk": ["charity_name", "charity_number", "latest_income", "status"],
   "crontab-generate": ["next_5_runs"],
-  "cz-bank-account-validate": ["account", "account_checksum_ok", "bank_code", "checksum_algorithm", "prefix", "prefix_checksum_ok"],
-  "cz-birth-number-validate": ["birth_day", "birth_month", "birth_year", "checksum_ok", "date_valid", "gender", "has_check_digit", "normalized"],
-  "cz-ico-validate": ["checksum_algorithm"],
-  "eori-validate": ["trader_name"],
-  "flight-status": ["airline", "arrival", "departure", "status"],
-  "incoterms-explain": ["incoterm", "published_by", "version"],
-  "phone-normalize": ["country_code", "e164", "international_format", "national_format", "type"],
-  "phone-type-detect": ["is_premium", "is_toll_free"],
   "uk-disqualified-director-check": ["candidates", "query", "total_results"],
 };
 

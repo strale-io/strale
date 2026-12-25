@@ -1,0 +1,525 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "e1f4a2a479b17a7a4ff1bded7003db03162de961"
+  },
+  "at": "2026-12-24T06:34:30.726Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/uptime-g-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 34,
+    "numPassedTests": 8,
+    "numFailedTests": 26,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798093781589,
+    "success": false
+  },
+  "topic": "guaranteed-fields-before",
+  "raw": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 34,
+    "numPassedTests": 8,
+    "numFailedTests": 26,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798093781589,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid age-verify: not a date",
+            "status": "failed",
+            "title": "age-verify: not a date",
+            "duration": 21.439106999999694,
+            "failureMessages": [
+              "AssertionError: expected { passed: false, …(2) } to deeply equal { passed: true }\n    at answer (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:47:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:84:12"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid age-verify: a birth after the reference date",
+            "status": "failed",
+            "title": "age-verify: a birth after the reference date",
+            "duration": 9.703501999999844,
+            "failureMessages": [
+              "AssertionError: expected { passed: false, …(2) } to deeply equal { passed: true }\n    at answer (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:47:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:84:12"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid container-track: not a container number",
+            "status": "failed",
+            "title": "container-track: not a container number",
+            "duration": 14.318904999999631,
+            "failureMessages": [
+              "AssertionError: expected { passed: false, …(2) } to deeply equal { passed: true }\n    at answer (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:47:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:84:12"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid container-track: a number without its last digit",
+            "status": "failed",
+            "title": "container-track: a number without its last digit",
+            "duration": 2.2516939999995884,
+            "failureMessages": [
+              "AssertionError: expected { passed: false, …(2) } to deeply equal { passed: true }\n    at answer (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:47:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:84:12"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid cz-bank-account-validate: not an account",
+            "status": "failed",
+            "title": "cz-bank-account-validate: not an account",
+            "duration": 2.4471779999998944,
+            "failureMessages": [
+              "AssertionError: expected { passed: false, …(2) } to deeply equal { passed: true }\n    at answer (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:47:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:84:12"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid cz-birth-number-validate: not a birth number",
+            "status": "failed",
+            "title": "cz-birth-number-validate: not a birth number",
+            "duration": 2.2757659999997486,
+            "failureMessages": [
+              "AssertionError: expected { passed: false, …(2) } to deeply equal { passed: true }\n    at answer (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:47:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:84:12"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid cz-ico-validate: not a company number",
+            "status": "failed",
+            "title": "cz-ico-validate: not a company number",
+            "duration": 5.768238999999994,
+            "failureMessages": [
+              "AssertionError: expected { passed: false, …(2) } to deeply equal { passed: true }\n    at answer (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:47:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:84:12"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid date-parse: not a date",
+            "status": "failed",
+            "title": "date-parse: not a date",
+            "duration": 5.835496000000148,
+            "failureMessages": [
+              "AssertionError: expected { passed: false, …(2) } to deeply equal { passed: true }\n    at answer (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:47:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:84:12"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid email-reputation-score: not an address",
+            "status": "failed",
+            "title": "email-reputation-score: not an address",
+            "duration": 3.710059999999885,
+            "failureMessages": [
+              "AssertionError: expected { passed: false, …(2) } to deeply equal { passed: true }\n    at answer (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:47:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:84:12"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid eori-validate: too long",
+            "status": "failed",
+            "title": "eori-validate: too long",
+            "duration": 8.004750000000058,
+            "failureMessages": [
+              "AssertionError: expected { passed: false, …(2) } to deeply equal { passed: true }\n    at answer (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:47:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:84:12"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid eori-validate: no country letters",
+            "status": "failed",
+            "title": "eori-validate: no country letters",
+            "duration": 3.006754000000001,
+            "failureMessages": [
+              "AssertionError: expected { passed: false, …(2) } to deeply equal { passed: true }\n    at answer (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:47:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:84:12"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid phone-normalize: not a number",
+            "status": "failed",
+            "title": "phone-normalize: not a number",
+            "duration": 2.4928399999998874,
+            "failureMessages": [
+              "AssertionError: expected { passed: false, …(2) } to deeply equal { passed: true }\n    at answer (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:47:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:84:12"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid phone-type-detect: not a number",
+            "status": "failed",
+            "title": "phone-type-detect: not a number",
+            "duration": 3.06841600000007,
+            "failureMessages": [
+              "AssertionError: expected { passed: false, …(2) } to deeply equal { passed: true }\n    at answer (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:47:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:84:12"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid phone-type-detect: a number the plan gives no type for",
+            "status": "failed",
+            "title": "phone-type-detect: a number the plan gives no type for",
+            "duration": 45.29007499999989,
+            "failureMessages": [
+              "AssertionError: expected { input: '+4612345', …(8) } to match object { phone_type: 'unknown', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:84:39\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an answer about input that is not valid"
+            ],
+            "fullName": "an answer about input that is not valid vat-format-validate: no country code",
+            "status": "failed",
+            "title": "vat-format-validate: no country code",
+            "duration": 1.7670610000000124,
+            "failureMessages": [
+              "AssertionError: expected { passed: false, …(2) } to deeply equal { passed: true }\n    at answer (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:47:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:84:12"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema age-verify {\"date_of_birth\":\"2010-01-01\",\"reference_date\":\"2026-01-02\"}",
+            "status": "passed",
+            "title": "age-verify {\"date_of_birth\":\"2010-01-01\",\"reference_date\":\"2026-01-02\"}",
+            "duration": 17.036943000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema credit-score-band {\"score\":750}",
+            "status": "passed",
+            "title": "credit-score-band {\"score\":750}",
+            "duration": 3.683846999999787,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema credit-score-band {\"score\":850}",
+            "status": "failed",
+            "title": "credit-score-band {\"score\":850}",
+            "duration": 2.04406199999994,
+            "failureMessages": [
+              "AssertionError: expected 'data/next_band_threshold must be inte…' to be undefined\n    at answer (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:48:86)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:101:12"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema cz-bank-account-validate {\"account\":\"123456/0100\"}",
+            "status": "failed",
+            "title": "cz-bank-account-validate {\"account\":\"123456/0100\"}",
+            "duration": 8.07670300000018,
+            "failureMessages": [
+              "AssertionError: expected 'data/prefix must be string' to be undefined\n    at answer (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:48:86)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:101:12"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema cz-birth-number-validate {\"birth_number\":\"750519/0110\"}",
+            "status": "passed",
+            "title": "cz-birth-number-validate {\"birth_number\":\"750519/0110\"}",
+            "duration": 7.170540000000074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema cz-ico-validate {\"ico\":\"177041\"}",
+            "status": "passed",
+            "title": "cz-ico-validate {\"ico\":\"177041\"}",
+            "duration": 1.7803279999998267,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema date-parse {\"date_string\":\"4 March 2025\"}",
+            "status": "passed",
+            "title": "date-parse {\"date_string\":\"4 March 2025\"}",
+            "duration": 2.039418999999725,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema incoterms-explain {\"incoterm\":\"free on board\"}",
+            "status": "passed",
+            "title": "incoterms-explain {\"incoterm\":\"free on board\"}",
+            "duration": 2.175297999999657,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema phone-type-detect {\"phone_number\":\"+18005551234\"}",
+            "status": "passed",
+            "title": "phone-type-detect {\"phone_number\":\"+18005551234\"}",
+            "duration": 3.3919780000001083,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema vat-format-validate {\"vat_number\":\"SE12\"}",
+            "status": "passed",
+            "title": "vat-format-validate {\"vat_number\":\"SE12\"}",
+            "duration": 5.6294920000000275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a valid answer still fits the schema"
+            ],
+            "fullName": "a valid answer still fits the schema phone-normalize gives the type, and calls a number outside the plan not valid",
+            "status": "failed",
+            "title": "phone-normalize gives the type, and calls a number outside the plan not valid",
+            "duration": 3.395231999999851,
+            "failureMessages": [
+              "AssertionError: expected 'data/type must be string' to be undefined\n    at answer (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:48:86)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:107:12"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input without a verdict is refused, unbilled"
+            ],
+            "fullName": "input without a verdict is refused, unbilled credit-score-band {\"score\":700,\"system\":\"schufa\"}",
+            "status": "failed",
+            "title": "credit-score-band {\"score\":700,\"system\":\"schufa\"}",
+            "duration": 1.478020000000015,
+            "failureMessages": [
+              "AssertionError: expected undefined to be an instance of Error\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:121:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input without a verdict is refused, unbilled"
+            ],
+            "fullName": "input without a verdict is refused, unbilled credit-score-band {\"score\":700,\"system\":\"constructor\"}",
+            "status": "failed",
+            "title": "credit-score-band {\"score\":700,\"system\":\"constructor\"}",
+            "duration": 0.8891489999996338,
+            "failureMessages": [
+              "AssertionError: expected 'Cannot read properties of undefined (…' to match /^'system' must be one of the scoring …/\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:122:36\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input without a verdict is refused, unbilled"
+            ],
+            "fullName": "input without a verdict is refused, unbilled credit-score-band {\"score\":900}",
+            "status": "failed",
+            "title": "credit-score-band {\"score\":900}",
+            "duration": 0.5334259999999631,
+            "failureMessages": [
+              "AssertionError: expected undefined to be an instance of Error\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:121:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input without a verdict is refused, unbilled"
+            ],
+            "fullName": "input without a verdict is refused, unbilled incoterms-explain {\"incoterm\":\"XYZ\"}",
+            "status": "failed",
+            "title": "incoterms-explain {\"incoterm\":\"XYZ\"}",
+            "duration": 4.841786000000411,
+            "failureMessages": [
+              "AssertionError: expected undefined to be an instance of Error\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:121:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input without a verdict is refused, unbilled"
+            ],
+            "fullName": "input without a verdict is refused, unbilled vat-format-validate {\"vat_number\":\"XI123456789\"}",
+            "status": "failed",
+            "title": "vat-format-validate {\"vat_number\":\"XI123456789\"}",
+            "duration": 0.6617890000002262,
+            "failureMessages": [
+              "AssertionError: expected undefined to be an instance of Error\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:121:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the values a refusal names"
+            ],
+            "fullName": "the values a refusal names are all accepted",
+            "status": "failed",
+            "title": "are all accepted",
+            "duration": 0.8970110000000204,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'details')\n    at named (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:131:21)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:134:19\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "flight-status"
+            ],
+            "fullName": "flight-status gives null for what the source leaves out",
+            "status": "failed",
+            "title": "gives null for what the source leaves out",
+            "duration": 3.9672319999999672,
+            "failureMessages": [
+              "AssertionError: expected { passed: false, …(2) } to deeply equal { passed: true }\n    at answer (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:47:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:152:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "flight-status"
+            ],
+            "fullName": "flight-status does not sell a flight status without a source",
+            "status": "failed",
+            "title": "does not sell a flight status without a source",
+            "duration": 0.8167040000002999,
+            "failureMessages": [
+              "AssertionError: expected undefined to be an instance of Error\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts:163:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798093783939,
+        "endTime": 1798093784142.8167,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/invalid-input-answers.test.ts"
+      }
+    ]
+  }
+}
