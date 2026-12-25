@@ -106,7 +106,8 @@
       "api.fda.gov"
     ],
     "capabilities": [
-      "fda-safety-search"
+      "fda-safety-search",
+      "us-medical-device-check"
     ],
     "resale": "permitted",
     "terms_url": "https://open.fda.gov/terms/",
@@ -114,10 +115,10 @@
     "how_read": "Read the whole Terms of Service page at open.fda.gov/terms/, including the GMDN notice at its end.",
     "deciding_quote": "You can copy, modify, distribute, and perform the work, even for commercial purposes, all without asking permission.",
     "findings": [
-      "The data is dedicated to the public domain under CC0 1.0 \"unless otherwise noted\"; works that are not carry a warning in their documentation. No such warning was seen on the drug, device and food enforcement reports.",
-      "Credit is asked for, not required: \"Data provided by the U.S. Food and Drug Administration (https://open.fda.gov)\". fda-safety-search names openFDA and the FDA as the source.",
-      "\"If FDA reasonably believes that you have attempted to exceed or circumvent these limits, your ability to use openFDA may be temporarily or permanently restricted.\" Without a key: 240 requests a minute and 1,000 a day per IP address. Stop on 429; never spread calls over addresses or keys.",
-      "GMDN terms on the site belong to The GMDN Agency and need its licence for commercial services built on them. fda-safety-search returns no GMDN terms and no contact person."
+      "The data is dedicated to the public domain under CC0 1.0 \"unless otherwise noted\"; works that are not carry a warning in their documentation. No such warning was seen on the drug, device and food enforcement reports, the 510(k) data or the registration and listing data.",
+      "Credit is asked for, not required: \"Data provided by the U.S. Food and Drug Administration (https://open.fda.gov)\". fda-safety-search names openFDA and the FDA as the source; us-medical-device-check returns the credit line as attribution.",
+      "\"If FDA reasonably believes that you have attempted to exceed or circumvent these limits, your ability to use openFDA may be temporarily or permanently restricted.\" Without a key: 240 requests a minute and 1,000 a day per IP address, shared by both tools. Stop on 429; never spread calls over addresses or keys.",
+      "GMDN terms on the site belong to The GMDN Agency and need its licence for commercial services built on them. Neither tool returns GMDN terms or a contact person; us-medical-device-check also drops the US agent and official correspondent, which are personal data."
     ],
     "decision_ref": "DEC-20261023-A; docs/research/2026-12-23-unsold-tools.md",
     "basis": "published_terms"
@@ -826,6 +827,46 @@
       "email-deliverability-check's lookup of this list was removed on 2026-12-23, no executor queries it, and the zone is in PROHIBITED_UPSTREAM_HOSTS."
     ],
     "decision_ref": "DEC-20261023-A (removed 2026-12-23; no open decision)"
+  },
+  {
+    "vendor": "Latvian Enterprise Register (Uzņēmumu reģistrs) open data",
+    "hosts": [
+      "data.gov.lv"
+    ],
+    "capabilities": [
+      "latvian-company-data"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://data.gov.lv/dati/lv/dataset/maksatnespejas-procesi",
+    "accessed": "2026-12-23",
+    "how_read": "Read the portal's own package metadata for the five datasets used (https://data.gov.lv/dati/api/3/action/package_show, ids uz, officers, maksatnespejas-procesi, liquidations and suspensions-prohibitions) on 2026-12-23.",
+    "findings": [
+      "All five packages (companies, officers, insolvency proceedings, liquidations, and suspensions and prohibitions) carry license_id 'CC0-1.0' and organisation 'LR Uzņēmumu reģistrs'. CC0 1.0 permits commercial reuse and asks for no attribution; the tool names the register and the licence in its provenance anyway.",
+      "The packages 'maksatnespejas-procesi', 'liquidations' and 'suspensions-prohibitions' are updated daily (their files were last modified 2026-12-22). Only the entry's type, dates and outcome are requested; the debtor's name and address and the text of the decision are not."
+    ],
+    "decision_ref": "DEC-20261023-A (official registry open data)",
+    "basis": "published_terms"
+  },
+  {
+    "vendor": "DILA (BODACC)",
+    "hosts": [
+      "bodacc-datadila.opendatasoft.com"
+    ],
+    "capabilities": [
+      "fr-bodacc-lookup",
+      "french-insolvency-check"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://www.data.gouv.fr/datasets/bodacc/",
+    "accessed": "2026-12-23",
+    "how_read": "Read the publisher's dataset record through https://www.data.gouv.fr/api/1/datasets/bodacc/ and the licence text (version 2.0, English) at https://github.com/etalab/licence-ouverte on 2026-12-23. The etalab.gouv.fr copy of version 1 did not answer.",
+    "findings": [
+      "The dataset record gives the licence as 'fr-lo' (Licence Ouverte / Open Licence) and links this API as the way to query the data.",
+      "Open Licence 2.0 grants reuse 'for commercial or non-commercial purposes', including 'by including it in his/her own product or application', subject to naming the source and the date of the latest update. Both tools name BODACC and DILA in their provenance and give each notice's publication date.",
+      "The dataset record adds two duties: personal-data law applies to the reuser, and the reuser must take into account the update requests DILA posts in the dataset's forum. Both tools read BODACC live on each call, so a corrected notice is served corrected."
+    ],
+    "decision_ref": "DEC-20261023-A (official registry open data)",
+    "basis": "published_terms"
   },
   {
     "vendor": "DefiLlama",
