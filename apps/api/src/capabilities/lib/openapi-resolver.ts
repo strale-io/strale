@@ -28,6 +28,7 @@
 
 import { assertPaidCallAllowed } from "../../lib/paid-call-guard.js";
 import { log } from "../../lib/log.js";
+import { sleep } from "../../lib/sleep.js";
 import { italianCompanyStatus, openapiCompanyStatus } from "./provider-company-status.js";
 
 export type OpenapiProduct =
@@ -705,7 +706,7 @@ export async function executeOpenapiCapability(
           },
           "openapi-5xx-retry",
         );
-        await new Promise((resolve) => setTimeout(resolve, 200));
+        await sleep(200);
         continue;
       }
 
@@ -735,7 +736,7 @@ export async function executeOpenapiCapability(
           },
           "openapi-network-retry",
         );
-        await new Promise((resolve) => setTimeout(resolve, 200));
+        await sleep(200);
         continue;
       }
       throw err;

@@ -411,12 +411,6 @@
     },
     {
       "file": "apps/api/src/capabilities/lib/vat-providers/vies.ts",
-      "fingerprint": "1c34be2bd58b552fc52534bf7eab77ce518dcdb15bc237360ade7df3f20e8717",
-      "count": 1,
-      "line": 101
-    },
-    {
-      "file": "apps/api/src/capabilities/lib/vat-providers/vies.ts",
       "fingerprint": "2e43d1426e2f4b75d5668b45138ce76ace7d019eac398e0b14a7b1ef12ddd5f8",
       "count": 1,
       "line": 79
