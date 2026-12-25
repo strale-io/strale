@@ -399,7 +399,9 @@ describe("Zapier native app", () => {
     );
     await assert.rejects(
       run("check_eu_vat", { vat_number: "EXAMPLE" }),
-      (e) => e.name === "AppError" && !e.message.includes("<html>")
+      // Halted, so that Zapier does not send it again with a new key: the check
+      // may have been charged (see charge-safety.test.js).
+      (e) => e.name === "HaltedError" && !e.message.includes("<html>")
     );
   });
   it("polls async work without resubmitting and maps the completed output", async () => {
