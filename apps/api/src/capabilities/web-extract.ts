@@ -7,6 +7,7 @@ import { assertTargetAllowed } from "./lib/tos-blocklist.js";
 import { fetchRenderedHtml } from "./lib/browserless-extract.js";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
 import { fenceUntrusted } from "./lib/llm-structured.js";
+import { removeBlocks, replaceTags, textOnlyContent } from "./lib/strip-tags.js";
 
 /** Longest 'extract' instruction accepted. Checked before the page is fetched or the model called. */
 export const WEB_EXTRACT_MAX_INSTRUCTION_CHARS = 2000;
@@ -100,20 +101,17 @@ registerCapability("web-extract", async (input: CapabilityInput) => {
 
   // Step 2: Strip HTML to text for the LLM (reduce token usage)
   // Remove scripts, styles, and SVG
-  html = html.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, "");
-  html = html.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, "");
-  html = html.replace(/<svg[^>]*>[\s\S]*?<\/svg>/gi, "");
+  for (const tag of ["script", "style", "svg"]) html = removeBlocks(html, tag);
 
   // Get title
-  const titleMatch = html.match(/<title[^>]*>([^<]*)<\/title>/i);
-  const pageTitle = titleMatch ? titleMatch[1].trim() : "";
+  const pageTitle = textOnlyContent(html, "title")?.trim() ?? "";
 
   // Convert to text, preserving some structure
-  let text = html
-    .replace(/<\/?(p|div|tr|li|h[1-6]|article|section|header|footer|main|nav|blockquote)[^>]*>/gi, "\n")
-    .replace(/<\/?(td|th)[^>]*>/gi, "\t")
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<[^>]+>/g, " ")
+  let text = replaceTags(html, /<\/?(p|div|tr|li|h[1-6]|article|section|header|footer|main|nav|blockquote)[^>]*>/gi, "\n");
+  text = replaceTags(text, /<\/?(td|th)[^>]*>/gi, "\t");
+  text = replaceTags(text, /<br\s*\/?>/gi, "\n");
+  text = replaceTags(text, /<[^>]+>/g, " ");
+  text = text
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")

@@ -126,6 +126,11 @@ export interface SolutionDef {
   steps: SolutionStep[];
 }
 
+/** SEC data shows that a company files, not that it exists. */
+function registryExample(c: Country): Record<string, boolean> {
+  return c.code === "us" ? { sec_filer_found: true } : { company_exists: true };
+}
+
 export function buildKybEssentials(c: Country): SolutionDef {
   const steps: SolutionStep[] = [
     {
@@ -164,20 +169,36 @@ export function buildKybEssentials(c: Country): SolutionDef {
     inputMap: { company_name: "$steps[0].company_name" },
   });
 
+  // The French registry reports only open or closed. BODACC is free and
+  // official. Production carries this step from startup block 0188.
+  if (c.code === "fr") {
+    group2.push({
+      capabilitySlug: "french-insolvency-check",
+      stepOrder: stepOrder++,
+      canParallel: true,
+      parallelGroup: 1,
+      inputMap: { siren: "$steps[0].siren" },
+    });
+  }
+
   steps.push(...group2);
 
-  const checkCount = c.isEU ? 4 : 3;
+  const isFr = c.code === "fr";
+  const isUs = c.code === "us";
+  const checkCount = steps.length;
 
   return {
     slug: `kyb-essentials-${c.code}`,
     name: `KYB Essentials — ${c.name}`,
     marketingName: `KYB Essentials — ${c.name}`,
-    description: `Quick verification of ${companyPhrase(c)}. Confirms the company exists in the official registry, ${c.isEU ? "validates VAT registration (from registry data or a VAT number you provide), " : ""}screens against international sanctions lists, and checks LEI status.`,
-    longDescription: `Performs ${checkCount} automated checks for ${c.adjective} companies: official registry lookup via ${c.companyDataSlug}, ${c.isEU ? "EU VAT validation via VIES (using the registry's VAT number where the registry publishes one — some registries, e.g. the Austrian Firmenbuch and Slovak RPO, do not — otherwise the optional vat_number input; the step is skipped when neither is available), " : ""}sanctions screening against OFAC/EU/UN lists, and LEI (Legal Entity Identifier) lookup. Returns structured check results with a disclaimer.`,
+    description: `Quick verification of ${companyPhrase(c)}. ${isUs ? "Looks the company up among those that file with the SEC and returns its filing dates (SEC data does not show legal status)" : "Confirms the company exists in the official registry"}, ${c.isEU ? "validates VAT registration (from registry data or a VAT number you provide), " : ""}screens against international sanctions lists, ${isFr ? "checks LEI status, and lists insolvency notices from the official French gazette (BODACC)" : "and checks LEI status"}.`,
+    longDescription: `Performs ${checkCount} automated checks for ${c.adjective} companies: ${isUs ? "SEC filer lookup with filing dates" : "official registry lookup"} via ${c.companyDataSlug}, ${c.isEU ? "EU VAT validation via VIES (using the registry's VAT number where the registry publishes one — some registries, e.g. the Austrian Firmenbuch and Slovak RPO, do not — otherwise the optional vat_number input; the step is skipped when neither is available), " : ""}sanctions screening against OFAC/EU/UN lists, ${isFr ? "LEI (Legal Entity Identifier) lookup, and insolvency notices from the official French gazette (BODACC)" : "and LEI (Legal Entity Identifier) lookup"}. Returns structured check results with a disclaimer.`,
     agentDescription: `verify ${c.name.toLowerCase()} company, kyb ${c.code}, check ${c.name.toLowerCase()} business, ${c.code} company verification, onboard ${c.name.toLowerCase()} customer`,
     category: "compliance-verification",
     priceCents: 150,
-    componentSumCents: c.isEU ? 120 : 100,
+    // France: the sum of its live step prices. The other countries' figures are
+    // the frozen ones in solution-catalogue.integrity.test.ts.
+    componentSumCents: isFr ? 40 : c.isEU ? 120 : 100,
     valueTier: "verification",
     maintenanceLevel: "very-low",
     geography: c.geography,
@@ -208,7 +229,7 @@ export function buildKybEssentials(c: Country): SolutionDef {
     },
     exampleInput: { [c.inputField]: c.exampleId },
     exampleOutput: {
-      checks: { company_exists: true, sanctions_clear: true, lei_found: false },
+      checks: { ...registryExample(c), sanctions_clear: true, lei_found: false },
       disclaimer: DISCLAIMER,
     },
     steps,
@@ -387,8 +408,8 @@ export function buildKybComplete(c: Country): SolutionDef {
     slug: `kyb-complete-${c.code}`,
     name: `KYB Complete — ${c.name}`,
     marketingName: `KYB Complete — ${c.name}`,
-    description: `Comprehensive verification of ${companyPhrase(c)}. Full compliance check including registry verification, sanctions screening, ${pepScreeningPhrase(c)}, adverse media search, digital presence analysis, and a plain-language risk narrative.`,
-    longDescription: `Performs ${checkCount} automated checks for ${c.adjective} companies: official registry lookup, ${c.isEU ? "VAT validation (registry-derived or caller-provided), " : ""}LEI check, GLEIF L2 UBO supplement (parent ownership for LEI-bearing entities), sanctions screening, ${pepScreeningPhrase(c)}, adverse media search, domain reputation, WHOIS, SSL, DNS, and email validation${
+    description: `Comprehensive verification of ${companyPhrase(c)}. Full compliance check including ${c.code === "us" ? "an SEC filer lookup with filing dates (SEC data does not show legal status)" : "registry verification"}, sanctions screening, ${pepScreeningPhrase(c)}, adverse media search, digital presence analysis, and a plain-language risk narrative.`,
+    longDescription: `Performs ${checkCount} automated checks for ${c.adjective} companies: ${c.code === "us" ? "SEC filer lookup with filing dates" : "official registry lookup"}, ${c.isEU ? "VAT validation (registry-derived or caller-provided), " : ""}LEI check, GLEIF L2 UBO supplement (parent ownership for LEI-bearing entities), sanctions screening, ${pepScreeningPhrase(c)}, adverse media search, domain reputation, WHOIS, SSL, DNS, and email validation${
       c.code === "fr" ? " plus BODACC commercial-registry and insolvency events" :
       c.code === "no" ? " plus Brreg bankruptcy / dissolution detail" :
       c.code === "uk" ? " plus Companies House insolvency cases" : ""
@@ -416,7 +437,7 @@ export function buildKybComplete(c: Country): SolutionDef {
     },
     exampleInput: { vat_number: "SE556059030801", [c.inputField]: c.exampleId, domain: "example.com", contact_name: "John Doe", contact_email: "john@example.com" },
     exampleOutput: {
-      checks: { company_exists: true, sanctions_clear: true, pep_clear: true, adverse_media_clear: true },
+      checks: { ...registryExample(c), sanctions_clear: true, pep_clear: true, adverse_media_clear: true },
       narrative: { risk_level: "low", summary: "No risk indicators found in the sources consulted." },
       disclaimer: DISCLAIMER,
     },
@@ -575,8 +596,8 @@ export function buildInvoiceVerify(c: Country): SolutionDef {
     slug: `invoice-verify-${c.code}`,
     name: `Invoice Verify — ${c.name}`,
     marketingName: `Invoice Verify — ${c.name}`,
-    description: `Fraud detection for invoices from ${c.adjective} companies. Verifies the invoicing company exists, validates payment details (IBAN, BIC${c.isEU ? ", VAT" : ""}), screens for sanctions and adverse media, analyzes sender domain trustworthiness, and produces a plain-language fraud assessment.`,
-    longDescription: `Performs ${checkCount} automated checks for invoices from ${c.adjective} companies: company registry verification, ${c.isEU ? "VAT validation, " : ""}IBAN and BIC validation, sanctions screening, adverse media search, invoice format validation, domain reputation, WHOIS, email validation, DNS check, and redirect tracing. Returns a dual-output response with structured checks and a human-readable fraud assessment.`,
+    description: `Fraud detection for invoices from ${c.adjective} companies. ${c.code === "us" ? "Looks the invoicing company up among those that file with the SEC (SEC data does not show legal status)" : "Verifies the invoicing company exists"}, validates payment details (IBAN, BIC${c.isEU ? ", VAT" : ""}), screens for sanctions and adverse media, analyzes sender domain trustworthiness, and produces a plain-language fraud assessment.`,
+    longDescription: `Performs ${checkCount} automated checks for invoices from ${c.adjective} companies: ${c.code === "us" ? "SEC filer lookup with filing dates" : "company registry verification"}, ${c.isEU ? "VAT validation, " : ""}IBAN and BIC validation, sanctions screening, adverse media search, invoice format validation, domain reputation, WHOIS, email validation, DNS check, and redirect tracing. Returns a dual-output response with structured checks and a human-readable fraud assessment.`,
     agentDescription: `verify ${c.name.toLowerCase()} invoice, invoice fraud check ${c.code}, is this ${c.name.toLowerCase()} invoice legitimate, validate ${c.name.toLowerCase()} payment, ${c.code} invoice verification`,
     category: "compliance-verification",
     priceCents: 250,
@@ -603,7 +624,7 @@ export function buildInvoiceVerify(c: Country): SolutionDef {
     },
     exampleInput: { [c.inputField]: c.exampleId, iban: "SE4550000000058398257466", bic: "ESSESESS", sender_domain: "example.com" },
     exampleOutput: {
-      checks: { company_exists: true, iban_valid: true, sanctions_clear: true },
+      checks: { ...registryExample(c), iban_valid: true, sanctions_clear: true },
       narrative: { risk_level: "none", summary: "All automated checks passed." },
       disclaimer: DISCLAIMER,
     },

@@ -1,16 +1,16 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import dns from "node:dns/promises";
 import { dnsOrEmpty, dnsOrNull } from "../lib/upstream-result.js";
+import { requireHost, toBareHost } from "../lib/target-input.js";
 
 // F-0-006 Bucket C: pure DNS resolution on the user domain. No socket
 // to the resolved IP. validateHost not required.
 
 registerCapability("mx-lookup", async (input: CapabilityInput) => {
-  const domain = ((input.domain as string) ?? (input.task as string) ?? "").trim().toLowerCase();
+  const domain = ((input.domain as string) ?? (input.task as string) ?? "").trim();
   if (!domain) throw new Error("'domain' (domain name) is required.");
 
-  // Strip protocol/path if URL provided
-  const cleaned = domain.replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "");
+  const cleaned = requireHost(toBareHost(domain), "domain", domain);
 
   interface DnsResults {
     mx: { exchange: string; priority: number }[];

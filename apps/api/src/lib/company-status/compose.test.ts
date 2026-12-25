@@ -35,6 +35,33 @@ function deps(table: Record<string, CapabilityExecutor>, open: string[] = []): C
 const run = (d: ComposeDeps, input: Record<string, unknown>) => runCompanyStatusCheck(input, d);
 
 describe("success paths", () => {
+  it("LV: an open proceeding from the insolvency dataset is a notice; a dataset that gave no answer is not checked", async () => {
+    const source = "https://example.test/insolvency";
+    const lv = (output: Record<string, unknown>, extra: Record<string, unknown> = {}) => deps({
+      "latvian-company-data": async () => ok({ company_name: "Test SIA", reg_number: "40003245752", insolvency_unconfirmed_reason: null, ...output }, extra),
+    });
+    const open = await run(lv({ status: "bankrupt", register_entries: [{ register: "insolvency", type: "INSOLVENCY", since: "2026-01-02" }], insolvency_register_unavailable: false }, { insolvency_source_url: source }),
+      { country: "LV", identifier: "40003245752" });
+    expect(open.output).toMatchObject({
+      status: "in_insolvency",
+      insolvency: { checked: true, notices_found: 1, notices: [{ date: "2026-01-02", type: "INSOLVENCY", source_url: source }] },
+    });
+    const clean = await run(lv({ status: "Reģistrēts", register_entries: [], insolvency_register_unavailable: false }), { country: "LV", identifier: "40003245752" });
+    expect(clean.output).toMatchObject({ status: "active", insolvency: { checked: true, notices_found: 0 } });
+    const silent = await run(lv({ status: "unknown", status_reason: "The Latvian insolvency register was not reached on this call.", register_entries: [], insolvency_register_unavailable: true }),
+      { country: "LV", identifier: "40003245752" });
+    expect(silent.output).toMatchObject({ status: "unknown", insolvency: { checked: false, reason: expect.stringContaining("not reached") } });
+    const liquidating = await run(lv({ status: "liquidation", register_entries: [{ register: "liquidation", type: "LIQUIDATION", since: "2026-12-22" }], insolvency_register_unavailable: false }),
+      { country: "LV", identifier: "40003245752" });
+    expect(liquidating.output).toMatchObject({ status: "in_liquidation", registry_status_raw: "liquidation", insolvency: { checked: true, notices_found: 0, notices: [] } });
+    const both = await run(lv({ status: "liquidation", register_entries: [{ register: "liquidation", type: "LIQUIDATION", since: "2026-12-22" }, { register: "insolvency", type: "LEGAL_PROTECTION", since: "2026-01-02" }], insolvency_register_unavailable: false }),
+      { country: "LV", identifier: "40003245752" });
+    expect(both.output).toMatchObject({ status: "in_liquidation", insolvency: { checked: true, notices_found: 1, notices: [{ type: "LEGAL_PROTECTION" }] } });
+    const administrator = await run(lv({ status: "suspended", status_reason: null, insolvency_unconfirmed_reason: "The register names an administrator.", register_entries: [{ register: "suspension", type: "ACTIVITY_SUSPENDED", since: "2026-01-02" }], insolvency_register_unavailable: false }),
+      { country: "LV", identifier: "40003245752" });
+    expect(administrator.output).toMatchObject({ status: "inactive", insolvency: { checked: false, reason: "The register names an administrator." } });
+  });
+
   it("SE: an open konkurs sets in_insolvency, read from the same record (no second call)", async () => {
     const d = deps({
       "swedish-company-data": async () =>
@@ -114,6 +141,37 @@ describe("success paths", () => {
     });
     const r = await run(d, { country: "FR", identifier: "542051180" });
     expect((r.output.insolvency as any).window_note).toMatch(/100 most recent/);
+    expect(r.output.insolvency).toMatchObject({ checked: true, notices_found: 0, notices: [] });
+  });
+
+  // The lookup finds the newest collective notice with a query of its own.
+  const newer = Array.from({ length: 100 }, (_, i) => ({ family: "dpc", date: "2025-01-01", url: `https://bodacc/${i}` }));
+  const french = (bodacc: Record<string, unknown>, registry: Record<string, unknown> = {}) => run(deps({
+    "french-company-data": async () => ok({ company_name: "X", status: "active", ...registry }),
+    "fr-bodacc-lookup": async () => ok({ total_announcements: 140, announcements: newer, insolvency_count: 1, has_insolvency_filing: true, ...bodacc }),
+  }), { country: "FR", identifier: "542051180" });
+
+  it("FR: a liquidation older than the 100 newest announcements is still a notice", async () => {
+    const { output } = await french({ most_recent_insolvency: { date: "2012-05-02", judgment_nature: "Jugement d'ouverture de liquidation judiciaire", url: "https://bodacc/old" } });
+    expect(output.insolvency).toMatchObject({
+      checked: true, notices_found: 1, window_note: expect.stringMatching(/100 most recent/),
+      notices: [{ date: "2012-05-02", type: "Jugement d'ouverture de liquidation judiciaire", source_url: "https://bodacc/old" }],
+    });
+    // Without its details it still counts.
+    expect((await french({ most_recent_insolvency: null })).output.insolvency)
+      .toMatchObject({ notices_found: 1, notices: [{ date: null, type: "collective proceeding", source_url: null }] });
+  });
+
+  it("FR: a notice that is in the list is not added twice", async () => {
+    const listed = { family: "collective", date: "2025-02-01", url: "https://bodacc/new", judgment: { nature: "Autre jugement" } };
+    const { output } = await french({ announcements: [listed, ...newer], most_recent_insolvency: { date: "2025-02-01", judgment_nature: "Autre jugement", url: "https://bodacc/new" } });
+    expect(output.insolvency).toMatchObject({ notices_found: 1, notices: [{ source_url: "https://bodacc/new" }] });
+  });
+
+  it("the registry's own words on the status are passed on, and are null when it has none", async () => {
+    expect((await french({}, { status_note: "This does not show insolvency proceedings." })).output)
+      .toMatchObject({ status: "active", status_note: "This does not show insolvency proceedings.", status_reason: null });
+    expect((await french({}, { status_reason: "Not settled." })).output).toMatchObject({ status_note: null, status_reason: "Not settled." });
   });
 
   it("a country with no insolvency source says checked:false with a reason and lists no notices", async () => {
@@ -266,8 +324,22 @@ describe("input validation happens before any upstream call", () => {
     ["SG", "197200078R", "197200078R", "1972"],
   ];
 
+  it.each([
+    ["EE", "99999992"], ["FI", "0999997-5"], ["FR", "999999997"], ["LV", "49999999996"], ["PL", "9999999999"],
+  ])("%s: a number that breaks the register's rule is refused as 'identifier', before the registry tool", async (iso, identifier) => {
+    const s = spy();
+    const err = await run(deps({ [COUNTRY_ROUTES.find((r) => r.iso === iso)!.registry.slug]: s }), { country: iso, identifier }).catch((e) => e);
+    expect(err).toBeInstanceOf(CapabilityRefusalError);
+    expect(err.message).toMatch(/^'identifier' must be /);
+    expect(s).not.toHaveBeenCalled();
+  });
+
   it("covers every routed country", () => {
     expect(CASES.map((c) => c[0]).sort()).toEqual([...SUPPORTED_COUNTRIES].sort());
+  });
+
+  it.each([["GB", "Example Ltd 09999999"], ["EE", "9999-99-94"], ["FR", "99999-9998"]])("%s: refuses %j, a sentence or a number written another way", (iso, raw) => {
+    expect(COUNTRY_ROUTES.find((r) => r.iso === iso)!.normalise_identifier(raw)).toBeNull();
   });
 
   it.each(CASES)("%s: accepts a valid identifier and refuses a malformed one", async (iso, valid, normalised, invalid) => {

@@ -68,6 +68,29 @@ output_schema:
       type: string
     status:
       type: string
+      description: >-
+        active, bankrupt, liquidation, restructuring, dissolved, inactive (registration closed), or
+        unknown when the register entry does not settle it (see status_reason)
+    status_reason:
+      type:
+        - string
+        - "null"
+      description: Why status is unknown; null otherwise
+    legal_situation:
+      type:
+        - string
+        - "null"
+      description: The register's own term for the legal status, in Slovak; null when it lists none
+    legal_situation_code:
+      type:
+        - string
+        - "null"
+      description: Code of the legal status in the official Slovak code list; null when it lists none
+    legal_situation_since:
+      type:
+        - string
+        - "null"
+      description: Date the legal status applies from; null when it lists none
     source_register:
       type: string
     registration_office:
@@ -158,13 +181,20 @@ limitations:
       registering for authenticated access with ŠÚ SR.
     category: throughput
     severity: info
-  - title: Status is derived, not explicit
+  - title: Status combines registry dates and legal-status codes
     text: >-
-      Status is derived rather than explicitly published: it is active only when the current address,
-      legal form and identifier records are all open, and inactive otherwise. Name changes do not
-      affect this assessment.
+      `inactive` means the registration, address, legal form or identifier has an end date. For open
+      registrations, bankruptcy, liquidation and dissolution come from the register's legal-status codes. A
+      code that does not settle it gives `unknown` with a reason, never `active`.
     category: accuracy
     severity: info
+  - title: Restructuring is read from register text
+    text: >-
+      Restructuring was found in this register only as Slovak text, not as a legal-status code. `status` is
+      `restructuring` when the text gives a permission date and no end date, and `unknown` when it is unclear. A
+      restructuring the register has not entered yet does not show.
+    category: coverage
+    severity: warning
   - title: Each company lookup uses two registry requests
     text: >-
       Each IČO lookup uses two RPO requests, so the 60-request-per-minute allowance supports at most
@@ -179,6 +209,11 @@ output_field_reliability:
   legal_form_code: common
   registration_date: guaranteed
   status: guaranteed
+  # Null unless the register lists a legal status (status_reason: unless unknown).
+  status_reason: rare
+  legal_situation: rare
+  legal_situation_code: rare
+  legal_situation_since: rare
   source_register: guaranteed
   registration_office: common
   registration_number: common
