@@ -807,6 +807,78 @@
     }
   },
   {
+    "vendor": "planning.data.gov.uk (Ministry of Housing, Communities and Local Government)",
+    "hosts": [
+      "www.planning.data.gov.uk"
+    ],
+    "capabilities": [
+      "uk-planning-constraints-check"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://www.planning.data.gov.uk/terms-and-conditions",
+    "accessed": "2026-12-23",
+    "how_read": "Terms page (last updated 15 January 2025), the API documentation page and the licence field of every dataset used, read over HTTPS.",
+    "findings": [
+      "\"Most content and data on the site is subject to Crown Copyright protection and is published under the Open Government Licence (OGL), unless we indicate otherwise.\" Each of the 24 datasets read is marked ogl3; its attribution text is returned with every answer.",
+      "The Open Government Licence v3.0 allows commercial use and redistribution with attribution, and no suggestion of official status.",
+      "The terms ask for permission to charge users to click on a link to a page of the service, so answers carry references and entity numbers but no link to the site.",
+      "The documentation asks users to \"make clear to users that an absence of results does not mean no constraints exist - data coverage varies by area\"; coverage_notice and datasets_checked do that."
+    ],
+    "deciding_quote": "Most content and data on the site is subject to Crown Copyright protection and is published under the Open Government Licence (OGL), unless we indicate otherwise.",
+    "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence)"
+  },
+  {
+    "vendor": "Environment Agency real-time flood-monitoring API",
+    "hosts": [
+      "environment.data.gov.uk"
+    ],
+    "url_prefixes": [
+      "https://environment.data.gov.uk/flood-monitoring/"
+    ],
+    "capabilities": [
+      "uk-planning-constraints-check"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://environment.data.gov.uk/flood-monitoring/doc/reference",
+    "accessed": "2026-12-23",
+    "how_read": "API reference page, read over HTTPS.",
+    "findings": [
+      "\"These APIs are provided as open data under the Open Government Licence with no requirement for registration.\"",
+      "Asks for the credit \"this uses Environment Agency flood and river level data from the real-time data API (Beta)\", returned with every answer.",
+      "No service guarantee, and it \"should not be relied upon for safety critical applications\"; stated in the tool's limitations. Data is refreshed every 15 minutes and crawling is discouraged: the current list is read whole and kept five minutes.",
+      "The guide says \"A typical application should maintain a local copy of the geographic information rather that reply on on-demand downloads of the rather large polygon files.\" Only outlines of warnings in force within 100 km are read, at most 40 per call and each kept in memory for a day; area centres are a held copy.",
+      "robots.txt on this host disallows /geoservices. The Agency's map services are not used, and are not an open option for this tool."
+    ],
+    "deciding_quote": "These APIs are provided as open data under the Open Government Licence with no requirement for registration.",
+    "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence)"
+  },
+  {
+    "vendor": "ONS Postcode Directory (Office for National Statistics, Open Geography)",
+    "hosts": [
+      "services1.arcgis.com"
+    ],
+    "url_prefixes": [
+      "https://services1.arcgis.com/ESMARspQHYMw9BZ9/"
+    ],
+    "capabilities": [
+      "uk-planning-constraints-check"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://www.ons.gov.uk/methodology/geography/licences",
+    "accessed": "2026-12-23",
+    "how_read": "Licences page, read over HTTPS. services1.arcgis.com is ArcGIS Online's shared host; this record covers the Office for National Statistics organisation on it only.",
+    "findings": [
+      "\"Our postcode products (derived from Code-Point® Open) are subject to the Open Government Licence.\" \"if you wish to use or re-use ONS material, whether commercially or privately, you may do so freely without a specific application for a licence, subject to the conditions of the Open Government Licence and the Framework.\"",
+      "Northern Ireland (BT) postcodes need a separate commercial licence from Land and Property Services; BT postcodes are refused before any lookup.",
+      "The Ordnance Survey, Royal Mail and National Statistics credit lines the page sets out are returned whenever a postcode was looked up."
+    ],
+    "deciding_quote": "Our postcode products (derived from Code-Point® Open) are subject to the Open Government Licence.",
+    "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence)"
+  },
+  {
     "vendor": "UK Office for National Statistics (time series API)",
     "hosts": [
       "api.beta.ons.gov.uk"

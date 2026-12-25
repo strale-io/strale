@@ -2792,6 +2792,96 @@ vendors:
         note: "Geoapify's written reply of 2026-12-22 allows per-call resale to paying customers, on the Free plan within its limits, with the Geoapify and OpenStreetMap attribution on every answer. Petter accepted it on 2026-12-22 by setting GEOAPIFY_API_KEY (DQ-49)."
     authorization:
       status: unknown
+  - id: planning-data-gov-uk
+    name: "planning.data.gov.uk (Ministry of Housing, Communities and Local Government)"
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2026-12-23
+        decision: unknown
+        reason: "Source of planning constraints and council boundaries for uk-planning-constraints-check, read per call without a key or account. The tool is not onboarded; this becomes active once it is."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: "Open Government Licence v3.0; the dataset credit lines go with every answer. Its terms ask for permission before users are charged to follow a link to its pages, so answers carry no such link."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: "Commercial reuse and redistribution are permitted with the credit lines."
+    authorization:
+      status: unknown
+  - id: environment-agency-flood-monitoring
+    name: "Environment Agency real-time flood-monitoring API"
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2026-12-23
+        decision: unknown
+        reason: "Source of flood warnings and alerts in force for uk-planning-constraints-check, read per call without a key or account. The tool is not onboarded; this becomes active once it is."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: "Open Government Licence; the credit line the API asks for goes with every answer. A beta service with no guarantee, not for safety-critical use."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: "Commercial reuse and redistribution are permitted with the credit lines."
+    authorization:
+      status: unknown
+  - id: ons-open-geography
+    name: "ONS Postcode Directory (Office for National Statistics)"
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2026-12-23
+        decision: unknown
+        reason: "Source of postcode to point lookups for uk-planning-constraints-check, read per call without a key or account. The tool is not onboarded; this becomes active once it is."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: "Open Government Licence; the ONS, Ordnance Survey and Royal Mail credit lines go with every answer. Northern Ireland postcodes need a separate licence and are refused before any lookup."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: "Commercial reuse and redistribution are permitted with the credit lines."
+    authorization:
+      status: unknown
   - id: openfigi
     name: "OpenFIGI"
     aliases: []

@@ -1465,6 +1465,21 @@ datasets:
     as_of: null
     review_days: 365
     first_review_by: 2027-06-30
+  - id: ea-flood-warnings-flood-area-centres
+    harm: C
+    file: apps/api/src/capabilities/lib/ea-flood-warnings.ts
+    symbol: CENTRES
+    tools:
+      - uk-planning-constraints-check
+    active: true
+    holds: Centre points of the Environment Agency's 4,225 flood areas (ea-flood-area-centres.data.json), used only to choose which outlines to read
+    source: Environment Agency flood-monitoring API, /id/floodAreas (Open Government Licence)
+    recheck_against: https://environment.data.gov.uk/flood-monitoring/id/floodAreas
+    trigger: Annually; an area added since the copy is looked up live
+    as_of: 2026-12-23
+    evidence: The whole index read on 2026-12-23 (4,225 areas)
+    review_days: 365
+    as_of_symbol: EA_FLOOD_AREA_CENTRES_AS_OF
   - id: google-structured-data-required-properties
     harm: D
     file: apps/api/src/capabilities/lib/page-metadata/google-required-properties.ts

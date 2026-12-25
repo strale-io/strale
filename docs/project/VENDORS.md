@@ -55,6 +55,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | dilisense | Dilisense | active | 2026-09-10 | DEC-20260429-A | unknown |
 | einsearch | EINsearch | active | 2026-09-10 | unknown | unknown |
 | elevenlabs | ElevenLabs | rejected | 2026-10-29 | unknown | conditional (verified 2026-10-29) |
+| environment-agency-flood-monitoring | Environment Agency real-time flood-monitoring API | evaluating | 2026-12-23 | unknown | conditional (verified 2026-12-23) |
 | esortcode | eSortCode | active | 2026-09-10 | unknown | unknown |
 | etherscan | Etherscan | held | 2026-09-11 | unknown | prohibited (verified 2026-09-10) |
 | eurostat | Eurostat | evaluating | 2026-10-26 | unknown | conditional (verified 2026-10-26) |
@@ -88,6 +89,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | npm | npm | active | 2026-10-27 | unknown | conditional (verified 2026-10-27) |
 | nta-houjin | NTA Corporate Number Web-API | active | 2026-10-27 | unknown | permitted (verified 2026-10-27) |
 | nvd | NVD (NIST) | active | 2026-09-10 | unknown | unknown |
+| ons-open-geography | ONS Postcode Directory (Office for National Statistics) | evaluating | 2026-12-23 | unknown | conditional (verified 2026-12-23) |
 | open-meteo | Open-Meteo (free API) | retired | 2026-12-23 | unknown | prohibited (verified 2026-12-23) |
 | openai-api | OpenAI API (speech-to-text) | evaluating | 2026-10-29 | unknown | permitted (verified 2026-10-29) |
 | openalex | OpenAlex | active | 2026-09-10 | unknown | permitted (verified 2026-09-06) |
@@ -101,6 +103,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | osm-nominatim | OpenStreetMap Nominatim (public OSMF instance) | retired | 2026-12-22 | unknown | prohibited (verified 2026-12-21) |
 | overture-maps | Overture Maps Foundation (places theme) | active | 2026-10-29 | unknown | conditional (verified 2026-10-29) |
 | persona | Persona | rejected | 2026-09-11 | unknown | unknown |
+| planning-data-gov-uk | planning.data.gov.uk (Ministry of Housing, Communities and Local Government) | evaluating | 2026-12-23 | unknown | conditional (verified 2026-12-23) |
 | prh | PRH | active | 2026-09-10 | unknown | unknown |
 | publicnode | PublicNode Ethereum RPC | retired | 2026-09-10 | unknown | prohibited (verified 2026-09-10) |
 | pypi | PyPI | active | 2026-10-27 | unknown | conditional (verified 2026-10-27) |
