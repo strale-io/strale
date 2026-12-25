@@ -16,24 +16,37 @@ const SUFFIXES: Array<[RegExp, string]> = [
   [/\b(gesellschaft mit beschränkter haftung|gmbh)\b/gi, ""],
   [/\b(aktiengesellschaft|ag)\b/gi, ""],
   [/\b(société anonyme|sa)\b/gi, ""],
-  [/\b(société à responsabilité limitée|sarl|s\.?a\.?r\.?l\.?)\b/gi, ""],
-  [/\b(besloten vennootschap|bv|b\.v\.)\b/gi, ""],
-  [/\b(naamloze vennootschap|nv|n\.v\.)\b/gi, ""],
-  [/\b(sociedad limitada|sl|s\.l\.)\b/gi, ""],
-  [/\b(sociedad anónima|sa|s\.a\.)\b/gi, ""],
-  [/\b(società per azioni|spa|s\.p\.a\.)\b/gi, ""],
-  [/\b(società a responsabilità limitata|srl|s\.r\.l\.)\b/gi, ""],
+  [/\b(société à responsabilité limitée|sarl)\b/gi, ""],
+  [/\b(besloten vennootschap|bv)\b/gi, ""],
+  [/\b(naamloze vennootschap|nv)\b/gi, ""],
+  [/\b(sociedad limitada|sl)\b/gi, ""],
+  [/\b(sociedad anónima|sa)\b/gi, ""],
+  [/\b(società per azioni|spa)\b/gi, ""],
+  [/\b(società a responsabilità limitata|srl)\b/gi, ""],
   [/\b(oy|oyj|ab)\b/gi, ""], // Finnish
   [/\b(pty|proprietary)\b/gi, ""], // Australian
   [/\b(plc|public limited company)\b/gi, ""],
-  [/\b(llc|l\.l\.c\.)\b/gi, ""],
-  [/\b(llp|l\.l\.p\.)\b/gi, ""],
+  [/\b(llc)\b/gi, ""],
+  [/\b(llp)\b/gi, ""],
   [/\b(holding|holdings|group)\b/gi, ""],
   [/\b(international|intl\.?)\b/gi, ""],
 ];
 
+// Legal forms written letter by letter (S.A., S. p. A.). "sas" is not stripped,
+// but its dotted form must not be read as "sa".
+const DOTTED_FORMS = new Set(["sa", "sas", "nv", "bv", "sl", "spa", "srl", "sarl", "llc", "llp", "plc", "gmbh"]);
+// A whole run of single letters with dots, so nothing is cut out of a longer one.
+const LETTER_RUN = /(?<![\p{L}\p{N}.])\p{L}\.(?:\s*\p{L}\.)*(?:\p{L}(?![\p{L}\p{N}.])|(?![\p{L}\p{N}]))/gu;
+
+function joinDottedForms(name: string): string {
+  return name.replace(LETTER_RUN, (run) => {
+    const letters = run.replace(/[.\s]/g, "");
+    return DOTTED_FORMS.has(letters) ? letters : run;
+  });
+}
+
 function normalize(name: string): { normalized: string; suffixes: string[] } {
-  let result = name.trim().toLowerCase();
+  let result = joinDottedForms(name.trim().toLowerCase());
   const removed: string[] = [];
 
   for (const [pattern, replacement] of SUFFIXES) {
