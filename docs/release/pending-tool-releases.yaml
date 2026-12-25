@@ -24,5 +24,8 @@ tools:
     needs: [strale-capabilities]
   - slug: secure-random
     needs: [strale-capabilities]
+  # Not on sale until the founder answers on its personal-data classification.
+  - slug: us-drug-label-lookup
+    needs: [strale-capabilities]
   - slug: us-medical-device-check
     needs: [strale-capabilities]
