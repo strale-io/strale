@@ -134,6 +134,12 @@ export interface SafeFetchOptions extends Omit<RequestInit, "redirect"> {
    * SSRF, ToS and honest identification still apply on every hop.
    */
   purpose?: "availability_probe";
+  /**
+   * Headers the customer chose, sent on top of `headers`. Kept apart so that
+   * what Strale itself asks for stays readable at the call
+   * (target-status-accept.test.ts checks the Accept there).
+   */
+  callerHeaders?: Record<string, string>;
   /** Per-hop network time, including failures, measured after robots policy checks. */
   onRequestTiming?: (durationMs: number) => void;
   /** Maximum number of redirects to follow. Default: 3. Set to 0 to refuse. */
@@ -191,7 +197,7 @@ export async function safeFetch(
   url: string | URL,
   opts: SafeFetchOptions = {},
 ): Promise<Response> {
-  const { maxRedirects = DEFAULT_MAX_REDIRECTS, timeoutMs, returnOnRedirectCap, purpose, acquisitionMethod = currentAcquisitionMethod(), onRequestTiming, ...init } = opts;
+  const { maxRedirects = DEFAULT_MAX_REDIRECTS, timeoutMs, returnOnRedirectCap, purpose, acquisitionMethod = currentAcquisitionMethod(), onRequestTiming, callerHeaders, ...init } = opts;
 
   // Per-source ToS policy is enforced at the fetch layer, not only in the
   // capabilities that remember to call it (P2, 2026-08-12 — three separate
@@ -209,6 +215,11 @@ export async function safeFetch(
     init.signal = AbortSignal.timeout(effectiveTimeout);
   }
 
+  if (callerHeaders) {
+    const headers = new Headers(init.headers);
+    for (const [name, value] of Object.entries(callerHeaders)) headers.set(name, value);
+    init.headers = headers;
+  }
   const pageRead = acquisitionMethod === "public_page_read" || acquisitionMethod === "customer_directed_fetch";
   if (pageRead || purpose === "availability_probe") {
     const headers = new Headers(init.headers);

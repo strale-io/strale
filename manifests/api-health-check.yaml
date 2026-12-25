@@ -38,14 +38,21 @@ output_schema:
     error: fetch failed
     method: GET
     is_healthy: false
+    status_code: null
+    schema_valid: null
+    response_body: null
     response_time_ms: 12
   properties:
     is_healthy:
       type: boolean
     status_code:
-      type: integer
+      type:
+        - integer
+        - "null"
     schema_valid:
-      type: boolean
+      type:
+        - boolean
+        - "null"
     response_body: {}
     response_time_ms:
       type: integer
@@ -116,6 +123,31 @@ limitations:
     category: coverage
     severity: info
     workaround: Check endpoints behind bot protection from an allowlisted monitor of your own.
+  - title: No complete answer is reported as unhealthy
+    text: >-
+      is_healthy is false and status_code null when the host name does not exist, when the endpoint redirects more than
+      3 times, and when the site's robots.txt can be read but the endpoint itself fails or does not answer in time. The
+      error field is short and can be just "fetch failed" for a failed connection. When the answer breaks off after the
+      status code, status_code holds that code.
+    category: accuracy
+    severity: info
+    workaround: Raise timeout for endpoints known to be slow
+  - title: A site that is down usually gives an error instead of a health result
+    text: >-
+      The site's robots.txt is read before the endpoint is called. When it cannot be read because the site refuses the
+      connection, has an invalid certificate, does not answer or returns a server error, the call fails saying so and is
+      not billed. It does not report is_healthy false.
+    category: coverage
+    severity: warning
+    workaround: Use uptime-check to find out whether the site answers
+  - title: Some addresses give an error instead of a health result
+    text: >-
+      The call fails with an explanation, and is not billed, when the URL contains a user name or password or uses a
+      port that web requests may not use (such as 22 or 25), when the endpoint redirects to a private address, another
+      scheme or an address that cannot be requested, and when the host name temporarily cannot be looked up.
+    category: coverage
+    severity: info
+    workaround: Send credentials as an Authorization entry in headers, and retry when the error says the lookup failed for now
   - title: API responses are limited to 4 MiB
     text: >-
       API response bodies above 4 MiB are refused during download rather than parsed.
