@@ -13,6 +13,7 @@ import "./irish-company-data.js";
 import "./brazilian-company-data.js";
 import "./au-company-data.js";
 import "./canadian-company-data.js";
+import "./hong-kong-company-data.js";
 import { parseCompany } from "./providers/swiss-company-data.js";
 
 const { messageCreate } = vi.hoisted(() => ({ messageCreate: vi.fn(async () => { throw new Error("No network in registry consumer tests"); }) }));
@@ -147,6 +148,8 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
   const fixtureStatuses: Record<string, { status: string | undefined; evidence: string }> = {
     "german-company-data": { status: recordedGerman.result.steps["german-company-data"].status, evidence: "archive/sessions/bosch-kyb-response-final.json result.steps.german-company-data.status" },
   };
+  // Registers whose output has no status field at all.
+  const withoutStatus = ["hong-kong-company-data", "slovenian-company-data"];
   const companyFiles = readdirSync(import.meta.dirname).filter(f => f.endsWith("-company-data.ts")).sort();
   const living = companyFiles.map(file => {
     const slug = file.slice(0, -3);
@@ -160,14 +163,17 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
       status: manifest.output_schema.example?.status,
       evidence: `manifests/${slug}.yaml output_schema.example for ${JSON.stringify(fixture)}`,
     });
-    return { slug, fixture, ...status };
+    return { slug, fixture, outputs: Object.keys(manifest.output_schema.properties), ...status };
   });
   it("covers every company-data executor with a fixture and a sourced living status (or absent status)", () => {
     expect(living).toHaveLength(companyFiles.length);
     expect(living.length).toBeGreaterThan(30);
     for (const row of living) {
       expect(row.fixture, row.slug).toBeDefined();
-      if (row.slug !== "slovenian-company-data") expect(row.status, row.evidence).toBeTypeOf("string");
+      if (withoutStatus.includes(row.slug)) {
+        expect(row.status, row.evidence).toBeUndefined();
+        expect(row.outputs, row.slug).not.toContain("status");
+      } else expect(row.status, row.evidence).toBeTypeOf("string");
     }
   });
   it.each(living)("$slug living fixture status $status retains both narrative routes", async ({ slug, status }) => {
@@ -201,6 +207,40 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     const { output } = await getDirectExecutor("risk-narrative-generate")!({ check_results: { [slug]: { status } }, context: "kyb" });
     expect(output.flags).toEqual([]);
     expect(output.risk_level).toBe("none");
+  });
+  it("a Hong Kong record, which has no status, is read as neither active nor inactive", async () => {
+    const [clp] = JSON.parse(readFileSync(new URL("./__fixtures__/hong-kong-company-data/local.json", import.meta.url), "utf8"));
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json([clp])));
+    const record = (await getDirectExecutor("hong-kong-company-data")!({ business_registration_number: "21318567" })).output;
+    expect(record).not.toHaveProperty("status");
+    const says = "gives no company status, so that record does not show whether the company is active or inactive.";
+    const narrate = (check_results: Record<string, unknown>) =>
+      getDirectExecutor("risk-narrative-generate")!({ check_results, context: "kyb" });
+    const model = () => messageCreate.mockResolvedValueOnce({ content: [{ type: "text", text: JSON.stringify({ risk_level: "none", risk_score: 0, summary: "No risk indicators found in the sources consulted.", flags: [], passed_checks: [] }) }], model: "synthetic" } as never);
+    const prompt = () => (messageCreate.mock.lastCall as unknown as [{ system: string }])[0].system;
+
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    const fallback = await narrate({ "hong-kong-company-data": record });
+    expect(fallback.output).toMatchObject({ risk_level: "none", flags: [], summary: expect.stringContaining(says) });
+    // Another result can show it. The sentence is about this one record, and must stay true beside it.
+    const beside = await narrate({ "hong-kong-company-data": record, "uk-company-data": { company_status: "dissolved", status: "dissolved" } });
+    expect(beside.output.summary).toContain(says);
+    expect(beside.output.summary).not.toMatch(/these results do not/);
+    const failed = await narrate({ "hong-kong-company-data": { error: "Upstream unavailable" } });
+    expect(failed.output.summary).not.toContain(says);
+
+    vi.stubEnv("ANTHROPIC_API_KEY", "synthetic-no-network-key");
+    model();
+    const ai = await narrate({ "hong-kong-company-data": record });
+    expect(ai.provenance.source).toBe("claude-sonnet");
+    expect(ai.output.summary).toContain(says);
+    expect(prompt()).toContain(says);
+    expect(prompt()).toContain("Do not call the company active, inactive or dissolved on the strength of hong-kong-company-data");
+    model();
+    const other = await narrate({ "finnish-company-data": { status: "active" } });
+    expect(other.output.summary).not.toContain("no company status");
+    expect(prompt()).not.toContain("hong-kong-company-data");
+    expect(other.provenance.prompt_sha256).not.toBe(ai.provenance.prompt_sha256);
   });
   it("a pending end of registration in Canada is reviewed at high, not reported as ended", async () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "");

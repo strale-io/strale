@@ -195,6 +195,11 @@ describe("extractCountryCodes", () => {
   it("keeps vendor-suffixed slugs (us-company-data-cobalt)", () => {
     expect(extractCountryCodes(["us-company-data-cobalt", "sanctions-check"])).toEqual(["us"]);
   });
+
+  it("keeps a country of two words (hong-kong), which counts as its own country", () => {
+    expect(extractCountryCodes(["hong-kong-company-data"])).toEqual(["hong-kong"]);
+    expect(countriesToIso(["hong-kong"])).toEqual(["HK"]);
+  });
 });
 
 describe("countriesToIso", () => {

@@ -1317,6 +1317,52 @@ vendors:
         status: unknown
     authorization:
       status: unknown
+  - id: hong-kong-companies-registry
+    name: Hong Kong Companies Registry (DATA.GOV.HK)
+    aliases: []
+    lifecycle:
+      - state: active
+        date: 2026-12-24
+        decision: unknown
+        reason: "Source of hong-kong-company-data: the Companies Registry's open data on DATA.GOV.HK, no key. Petter accepted the uncapped liability clause of the terms on 2026-12-24, for Hong Kong only (docs/strategy/2026-12-24-hong-kong-register-approval.md). The tool is not on sale until he answers on its personal-data label and the launch."
+    reevaluation_triggers:
+      - kind: licensing
+        condition: The DATA.GOV.HK terms change; version 1.2 of 26 May 2025 was read.
+        source: apps/api/src/lib/vendor-terms.data.json
+      - kind: other
+        condition: The register's slow spells of 38 seconds and longer become common.
+        source: docs/strategy/2026-12-24-hong-kong-register-approval.md
+    verification:
+      terms:
+        status: verified
+        verified_at: 2026-12-24
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: Commercial use and redistribution allowed with credit; uncapped liability clause accepted by the founder on 2026-12-24, for Hong Kong only.
+      pricing:
+        status: verified
+        verified_at: 2026-12-24
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: Free of charge under the terms; no key.
+      licensing:
+        status: verified
+        verified_at: 2026-12-24
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: Commercial use and redistribution allowed with credit; uncapped liability clause accepted by the founder on 2026-12-24, for Hong Kong only.
+      redistribution:
+        status: verified
+        verified_at: 2026-12-24
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: Commercial use and redistribution allowed with credit; uncapped liability clause accepted by the founder on 2026-12-24, for Hong Kong only.
+    authorization:
+      status: unknown
   - id: adzuna
     name: Adzuna
     aliases:

@@ -61,6 +61,8 @@ export const NOT_REQUESTED = {
   "https://www.nationalarchives.gov.uk/doc/open-government-licence/": "names the licence of the data returned",
   "http://os.uk/opendata/licence": "attribution Ordnance Survey requires, word for word",
   "https://data.norge.no/nlod/": "names the licence of the data returned",
+  "https://data.gov.hk/en/terms-and-conditions": "names the terms of the data returned; requests go to data.cr.gov.hk",
+  "https://data.gov.hk/en-data/dataset/": "names the dataset the data is from; requests go to data.cr.gov.hk",
   "https://www.openstreetmap.org/copyright": "attribution OpenStreetMap requires",
   "https://console.anthropic.com/settings/billing": "tells the operator where to add credit, in lib/anthropic-client.ts",
   "https://serper.dev/": "where the price of a search was read, in lib/call-cost.ts; requests go to google.serper.dev",

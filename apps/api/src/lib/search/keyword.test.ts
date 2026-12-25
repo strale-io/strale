@@ -123,6 +123,14 @@ describe("keyword relevance constraints", () => {
     expect(index.search(`${alias} lookup`)[0]?.item.slug).toBe("registry-identity");
     expect([...extractCountries(alias).registryCodes]).toEqual([code]);
   });
+  it.each(["hong kong company", "hongkong company", "HK company"])("finds the Hong Kong register for %s", (query) => {
+    const index = createKeywordIndex([
+      item("singapore-company-data", "Singapore Company Data", "Company", ["company"], "SG"),
+      item("hong-kong-company-data", "Hong Kong Company Data", "", [], "apac"),
+    ]);
+    expect([...extractCountries(query).codes]).toEqual(["HK"]);
+    expect(index.search(query)[0].item.slug).toBe("hong-kong-company-data");
+  });
   it("limits distinct content tokens and typo-eligible tokens independently", () => {
     const index = createKeywordIndex([
       item("gold", "Gold"), item("alpha", "Alpha"), item("bravo", "Bravo"),

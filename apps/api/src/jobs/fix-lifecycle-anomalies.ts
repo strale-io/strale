@@ -1,5 +1,5 @@
 /**
- * One-time fix: 4 capabilities have is_active=false but lifecycle_state='active'.
+ * One-time fix (April 2026): capabilities that had is_active=false but lifecycle_state='active'.
  * They were deactivated via direct DB update, bypassing transitionCapability().
  * This script aligns them.
  *
@@ -22,10 +22,11 @@ import { log, logError } from "../lib/log.js";
 
 const ANOMALOUS = [
   "amazon-price",
-  "hong-kong-company-data",
   "indian-company-data",
   // singapore-company-data retired 2026-04-21 (DEC-20260421-I). State is
   // now intentional per retirement, not an ongoing anomaly.
+  // hong-kong-company-data left out 2026-12-24: it has a source again and is
+  // about to go on sale. This script would switch it off.
 ];
 
 async function main() {

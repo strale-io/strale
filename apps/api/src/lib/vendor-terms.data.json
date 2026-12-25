@@ -1149,5 +1149,27 @@
       "Paused 2026-12-23: the three tools are in DEACTIVATED and block 0189 records the reasons and withholds every solution with one of them as a step (web3-protocol-health). Petter approved it in session on 2026-12-23 (\"Pause the three crypto-data tools? - yes, see if we can find replacements\"), the founder gate for deactivating a revenue earner (DEC-20260812-A); recorded in docs/strategy/2026-12-23-founder-approvals.md. Route back: a source whose terms permit commercial use, or the source's written permission."
     ],
     "decision_ref": "DEC-20261023-A never lane (use not covered by the source's terms); Petter 2026-12-23 'Pause the three crypto-data tools? - yes, see if we can find replacements' (docs/strategy/2026-12-23-founder-approvals.md)"
+  },
+  {
+    "vendor": "Hong Kong Companies Registry open data (DATA.GOV.HK)",
+    "hosts": [
+      "data.cr.gov.hk"
+    ],
+    "capabilities": [
+      "hong-kong-company-data"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://data.gov.hk/en/terms-and-conditions",
+    "accessed": "2026-12-24",
+    "how_read": "Fetched the terms page on 2026-12-24 (HTTP 200; it states version 1.2, last updated 26 May 2025) and read it in full, with the dataset page https://data.gov.hk/en-data/dataset/hk-cr-crdata-list-addr and its data dictionary; the quoted words are copied from the page.",
+    "deciding_quote": "You are allowed to browse, download, distribute, reproduce, hyperlink to, and print the Data for both commercial and non-commercial purposes on a free-of-charge basis on condition that:- you shall comply with the Terms of Use; you shall identify clearly the source of the Data and acknowledge the Government and the Relevant Organisations' ownership of the intellectual property rights in the Data",
+    "findings": [
+      "Conditions: name the source, acknowledge that the Government and the Relevant Organisations own the intellectual property rights in the data, and give proper attribution to the Government, the Relevant Organisations and DATA.GOV.HK. Every answer carries that credit in its attribution field.",
+      "Liability clause without an upper limit: \"you shall indemnify the Government and the Relevant Organisations against any allegations or claims of infringement of the rights of any person and all costs, losses, damages and liabilities incurred by the Government and the Relevant Organisations, which in any case arise directly or indirectly in relation to your use, reproduction and/or distribution of the Data\". Petter accepted it on 2026-12-24, for Hong Kong only (docs/strategy/2026-12-24-hong-kong-register-approval.md).",
+      "The data is provided as it is, without warranty, and can be suspended or changed at any time. The terms can change without notice, and using the data counts as accepting them. Hong Kong law and courts apply.",
+      "The dataset page and its data dictionary state a daily update. No key is needed. The pages read state no rate limit."
+    ],
+    "decision_ref": "DEC-20261023-A preferred lane (official open data); Petter 2026-12-24 'yes' to the uncapped liability clause, Hong Kong only (docs/strategy/2026-12-24-hong-kong-register-approval.md)"
   }
 ]

@@ -382,13 +382,14 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "a459ba965504cda9abd76a87ba148af84677cfeacd07c1612c4c0a3086f86a25",
+      "sha256": "39476c85274e162e764d82ed478b839e9d5b6119453b6d9007883af2c79155ef",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",
         "apps/api/scripts/attribution-rollup.ts",
         "apps/api/scripts/check-vendor-roster-drift.ts",
         "apps/api/src/capabilities/auto-register.ts",
+        "apps/api/src/capabilities/hong-kong-company-data.ts",
         "apps/api/src/db/schema.ts",
         "apps/api/src/lib/attribution.ts",
         "apps/api/src/lib/auto-topup.ts",

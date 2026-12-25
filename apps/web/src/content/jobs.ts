@@ -133,7 +133,7 @@ export const SLUG_GROUP: Record<string, JobId> = {
 };
 
 /** Company-registry tools are named `<country>-company-data[-vendor]`, whatever their API category. */
-const REGISTRY = /^[a-z]+-company-data(?:-[a-z0-9-]+)?$/;
+const REGISTRY = /^[a-z]+(?:-[a-z]+)*-company-data(?:-[a-z0-9-]+)?$/;
 
 export function jobFor(slug: string, category: string): JobId | undefined {
   return SLUG_GROUP[slug] ?? (REGISTRY.test(slug) ? "company" : CATEGORY_GROUP[category]);
