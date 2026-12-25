@@ -4,7 +4,7 @@ import { MAX_WHOIS_RESPONSE_BYTES, createCappedTextSink } from "../lib/resource-
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { MAX_RETRY_AFTER_MS } from "../lib/retry.js";
-import { toRegistrableDomain } from "../lib/target-input.js";
+import { requireHost, toBareHost, toRegistrableDomain } from "../lib/target-input.js";
 import { lookupRdapRegistration, type RdapRegistration } from "../lib/rdap/domain.js";
 import { REVIEWED_RDAP, type RdapRegistry } from "../lib/rdap/registries.js";
 import { WHOIS_SERVERS } from "./lib/whois-servers.js";
@@ -53,7 +53,7 @@ registerCapability("whois-lookup", async (input: CapabilityInput) => {
     throw new Error("'domain' is required. Provide a domain name (e.g. example.com).");
   }
 
-  const cleaned = toRegistrableDomain(typed);
+  const cleaned = toRegistrableDomain(requireHost(toBareHost(typed), "domain", typed));
   if (!cleaned) {
     throw inputRefusal(
       "'domain' must be a domain name such as example.com; an ending on its own, an IP address or other text cannot be looked up.",
