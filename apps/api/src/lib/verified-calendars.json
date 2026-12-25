@@ -228,6 +228,278 @@
    "note": "In 2027 some regional areas will keep the King's Birthday on a date that is not announced yet; it was the first or second Monday of August in 2021 to 2026, and both are refused for 2027. Another date would be answered as a business day until it is announced."
   },
   {
+   "country": "AU",
+   "regions": ["Brisbane"],
+   "state": "QLD",
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Queensland Government, public holidays 2026 and 2027 (qld.gov.au/recreation/travel/holidays/public), and show holidays 2026 and 2027",
+   "url": "https://www.qld.gov.au/recreation/travel/holidays/show",
+   "closed": {
+    "2026": "01-01 01-26 04-03 04-06 05-04 08-12 10-05 12-25 12-28",
+    "2027": "01-01 01-26 03-26 03-29 04-26 05-03 08-11 10-04 12-27 12-28"
+   },
+   "local": {
+    "2026-08-12": "Royal Queensland Show",
+    "2027-08-11": "Royal Queensland Show"
+   },
+   "unsettled": {
+    "2026-12-24": "a public holiday in the evening only",
+    "2027-12-24": "a public holiday in the evening only"
+   },
+   "settled": ["New Year's Day", "Australia Day", "Good Friday", "Easter Monday", "Labour Day", "King's Birthday", "Christmas Day", "Boxing Day", "ANZAC Day"],
+   "note": "Brisbane is the area the state's list calls \"City of Brisbane\". The state's list of bank holidays, which are not public holidays, names no day for it."
+  },
+  {
+   "country": "AU",
+   "regions": ["Cairns"],
+   "state": "QLD",
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Queensland Government, public holidays 2026 and 2027 (qld.gov.au/recreation/travel/holidays/public), and show holidays 2026 and 2027",
+   "url": "https://www.qld.gov.au/recreation/travel/holidays/show",
+   "closed": {
+    "2026": "01-01 01-26 04-03 04-06 05-04 07-17 10-05 12-25 12-28",
+    "2027": "01-01 01-26 03-26 03-29 04-26 05-03 07-16 10-04 12-27 12-28"
+   },
+   "local": {
+    "2026-07-17": "Cairns Annual Show",
+    "2027-07-16": "Cairns Annual Show"
+   },
+   "unsettled": {
+    "2026-12-24": "a public holiday in the evening only",
+    "2027-12-24": "a public holiday in the evening only"
+   },
+   "settled": ["New Year's Day", "Australia Day", "Good Friday", "Easter Monday", "Labour Day", "King's Birthday", "Christmas Day", "Boxing Day", "ANZAC Day"],
+   "note": "Cairns is the area the state's list calls \"Cairns region\". The state's list of bank holidays, which are not public holidays, names no day for it."
+  },
+  {
+   "country": "AU",
+   "regions": ["Central Coast NSW"],
+   "state": "NSW",
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "NSW Government, public holidays 2026 and 2027 (nsw.gov.au/about-nsw/public-holidays), and local public holidays 2026 and 2027",
+   "url": "https://www.nsw.gov.au/about-nsw/public-holidays/local-public-holidays",
+   "closed": {
+    "2026": "01-01 01-26 04-03 04-06 04-27 06-08 10-05 12-25 12-28",
+    "2027": "01-01 01-26 03-26 03-29 04-26 06-14 10-04 12-27 12-28"
+   },
+   "unsettled": {
+    "2026-08-03": "a holiday for banks only",
+    "2027-08-02": "a holiday for banks only"
+   },
+   "settled": ["New Year's Day", "Australia Day", "Good Friday", "Easter Monday", "ANZAC Day", "King's Birthday", "Labour Day", "Christmas Day", "Boxing Day"],
+   "note": "Central Coast NSW is the council area in New South Wales, not the one in Tasmania. The state's list of local public holidays names no part of it in 2026 or 2027; one declared later is not included."
+  },
+  {
+   "country": "AU",
+   "regions": ["Gold Coast"],
+   "state": "QLD",
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Queensland Government, public holidays 2026 and 2027 (qld.gov.au/recreation/travel/holidays/public), and show holidays 2026 and 2027",
+   "url": "https://www.qld.gov.au/recreation/travel/holidays/show",
+   "closed": {
+    "2026": "01-01 01-26 04-03 04-06 05-04 08-28 10-05 12-25 12-28",
+    "2027": "01-01 01-26 03-26 03-29 04-26 05-03 08-27 10-04 12-27 12-28"
+   },
+   "local": {
+    "2026-08-28": "Gold Coast Show",
+    "2027-08-27": "Gold Coast Show"
+   },
+   "unsettled": {
+    "2026-12-24": "a public holiday in the evening only",
+    "2027-12-24": "a public holiday in the evening only"
+   },
+   "settled": ["New Year's Day", "Australia Day", "Good Friday", "Easter Monday", "Labour Day", "King's Birthday", "Christmas Day", "Boxing Day", "ANZAC Day"],
+   "note": "Gold Coast is the area the state's list calls \"City of Gold Coast\". The state's list of bank holidays, which are not public holidays, names no day for it."
+  },
+  {
+   "country": "AU",
+   "regions": ["Ipswich"],
+   "state": "QLD",
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Queensland Government, public holidays 2026 and 2027 (qld.gov.au/recreation/travel/holidays/public), and show holidays 2026 and 2027",
+   "url": "https://www.qld.gov.au/recreation/travel/holidays/show",
+   "closed": {
+    "2026": "01-01 01-26 04-03 04-06 05-04 05-15 10-05 12-25 12-28",
+    "2027": "01-01 01-26 03-26 03-29 04-26 05-03 05-14 10-04 12-27 12-28"
+   },
+   "local": {
+    "2026-05-15": "Ipswich Annual Show",
+    "2027-05-14": "Ipswich Annual Show"
+   },
+   "unsettled": {
+    "2026-12-24": "a public holiday in the evening only",
+    "2027-12-24": "a public holiday in the evening only"
+   },
+   "settled": ["New Year's Day", "Australia Day", "Good Friday", "Easter Monday", "Labour Day", "King's Birthday", "Christmas Day", "Boxing Day", "ANZAC Day"],
+   "note": "Ipswich is the area the state's list calls \"City of Ipswich\". The state's list of bank holidays, which are not public holidays, names no day for it."
+  },
+  {
+   "country": "AU",
+   "regions": ["Logan"],
+   "state": "QLD",
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Queensland Government, public holidays 2026 and 2027 (qld.gov.au/recreation/travel/holidays/public), and show holidays 2026 and 2027",
+   "url": "https://www.qld.gov.au/recreation/travel/holidays/show",
+   "closed": {
+    "2026": "01-01 01-26 04-03 04-06 05-04 08-10 10-05 12-25 12-28",
+    "2027": "01-01 01-26 03-26 03-29 04-26 05-03 08-09 10-04 12-27 12-28"
+   },
+   "local": {
+    "2026-08-10": "Royal Queensland Show",
+    "2027-08-09": "Royal Queensland Show"
+   },
+   "unsettled": {
+    "2026-12-24": "a public holiday in the evening only",
+    "2027-12-24": "a public holiday in the evening only"
+   },
+   "settled": ["New Year's Day", "Australia Day", "Good Friday", "Easter Monday", "Labour Day", "King's Birthday", "Christmas Day", "Boxing Day", "ANZAC Day"],
+   "note": "Logan is the area the state's list calls \"Logan City\". The state's list of bank holidays, which are not public holidays, names no day for it."
+  },
+  {
+   "country": "AU",
+   "regions": ["Moreton Bay"],
+   "state": "QLD",
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Queensland Government, public holidays 2026 and 2027 (qld.gov.au/recreation/travel/holidays/public), and show holidays 2026 and 2027",
+   "url": "https://www.qld.gov.au/recreation/travel/holidays/show",
+   "closed": {
+    "2026": "01-01 01-26 04-03 04-06 05-04 08-10 10-05 12-25 12-28",
+    "2027": "01-01 01-26 03-26 03-29 04-26 05-03 08-09 10-04 12-27 12-28"
+   },
+   "local": {
+    "2026-08-10": "Royal Queensland Show",
+    "2027-08-09": "Royal Queensland Show"
+   },
+   "unsettled": {
+    "2026-12-24": "a public holiday in the evening only",
+    "2027-12-24": "a public holiday in the evening only"
+   },
+   "settled": ["New Year's Day", "Australia Day", "Good Friday", "Easter Monday", "Labour Day", "King's Birthday", "Christmas Day", "Boxing Day", "ANZAC Day"],
+   "note": "Moreton Bay is the area the state's list calls \"City of Moreton Bay\". The state's list of bank holidays, which are not public holidays, names no day for it."
+  },
+  {
+   "country": "AU",
+   "regions": ["Newcastle"],
+   "state": "NSW",
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "NSW Government, public holidays 2026 and 2027 (nsw.gov.au/about-nsw/public-holidays), and local public holidays 2026 and 2027",
+   "url": "https://www.nsw.gov.au/about-nsw/public-holidays/local-public-holidays",
+   "closed": {
+    "2026": "01-01 01-26 04-03 04-06 04-27 06-08 10-05 12-25 12-28",
+    "2027": "01-01 01-26 03-26 03-29 04-26 06-14 10-04 12-27 12-28"
+   },
+   "unsettled": {
+    "2026-08-03": "a holiday for banks only",
+    "2027-08-02": "a holiday for banks only"
+   },
+   "settled": ["New Year's Day", "Australia Day", "Good Friday", "Easter Monday", "ANZAC Day", "King's Birthday", "Labour Day", "Christmas Day", "Boxing Day"],
+   "note": "Newcastle is the council area. The state's list of local public holidays names no part of it in 2026 or 2027; one declared later is not included."
+  },
+  {
+   "country": "AU",
+   "regions": ["Redland"],
+   "state": "QLD",
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Queensland Government, public holidays 2026 and 2027 (qld.gov.au/recreation/travel/holidays/public), and show holidays 2026 and 2027",
+   "url": "https://www.qld.gov.au/recreation/travel/holidays/show",
+   "closed": {
+    "2026": "01-01 01-26 04-03 04-06 05-04 08-10 10-05 12-25 12-28",
+    "2027": "01-01 01-26 03-26 03-29 04-26 05-03 08-09 10-04 12-27 12-28"
+   },
+   "local": {
+    "2026-08-10": "Royal Queensland Show",
+    "2027-08-09": "Royal Queensland Show"
+   },
+   "unsettled": {
+    "2026-12-24": "a public holiday in the evening only",
+    "2027-12-24": "a public holiday in the evening only"
+   },
+   "settled": ["New Year's Day", "Australia Day", "Good Friday", "Easter Monday", "Labour Day", "King's Birthday", "Christmas Day", "Boxing Day", "ANZAC Day"],
+   "note": "Redland is the area the state's list calls \"City of Redland\". The state's list of bank holidays, which are not public holidays, names no day for it."
+  },
+  {
+   "country": "AU",
+   "regions": ["Sydney"],
+   "state": "NSW",
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "NSW Government, public holidays 2026 and 2027 (nsw.gov.au/about-nsw/public-holidays), and local public holidays 2026 and 2027",
+   "url": "https://www.nsw.gov.au/about-nsw/public-holidays/local-public-holidays",
+   "closed": {
+    "2026": "01-01 01-26 04-03 04-06 04-27 06-08 10-05 12-25 12-28",
+    "2027": "01-01 01-26 03-26 03-29 04-26 06-14 10-04 12-27 12-28"
+   },
+   "unsettled": {
+    "2026-08-03": "a holiday for banks only",
+    "2027-08-02": "a holiday for banks only"
+   },
+   "settled": ["New Year's Day", "Australia Day", "Good Friday", "Easter Monday", "ANZAC Day", "King's Birthday", "Labour Day", "Christmas Day", "Boxing Day"],
+   "note": "Sydney is the metropolitan area. The state's list of local public holidays names no part of it in 2026 or 2027; one declared later is not included."
+  },
+  {
+   "country": "AU",
+   "regions": ["Townsville"],
+   "state": "QLD",
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Queensland Government, public holidays 2026 and 2027 (qld.gov.au/recreation/travel/holidays/public), and show holidays 2026 and 2027",
+   "url": "https://www.qld.gov.au/recreation/travel/holidays/show",
+   "closed": {
+    "2026": "01-01 01-26 04-03 04-06 05-04 07-06 10-05 12-25 12-28",
+    "2027": "01-01 01-26 03-26 03-29 04-26 05-03 07-05 10-04 12-27 12-28"
+   },
+   "local": {
+    "2026-07-06": "Townsville Annual Show",
+    "2027-07-05": "Townsville Annual Show"
+   },
+   "unsettled": {
+    "2026-12-24": "a public holiday in the evening only",
+    "2027-12-24": "a public holiday in the evening only"
+   },
+   "settled": ["New Year's Day", "Australia Day", "Good Friday", "Easter Monday", "Labour Day", "King's Birthday", "Christmas Day", "Boxing Day", "ANZAC Day"],
+   "note": "Townsville is the area the state's list calls \"City of Townsville\". The state's list of bank holidays, which are not public holidays, names no day for it."
+  },
+  {
+   "country": "AU",
+   "regions": ["Wollongong"],
+   "state": "NSW",
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "NSW Government, public holidays 2026 and 2027 (nsw.gov.au/about-nsw/public-holidays), and local public holidays 2026 and 2027",
+   "url": "https://www.nsw.gov.au/about-nsw/public-holidays/local-public-holidays",
+   "closed": {
+    "2026": "01-01 01-26 04-03 04-06 04-27 06-08 10-05 12-25 12-28",
+    "2027": "01-01 01-26 03-26 03-29 04-26 06-14 10-04 12-27 12-28"
+   },
+   "unsettled": {
+    "2026-08-03": "a holiday for banks only",
+    "2027-08-02": "a holiday for banks only"
+   },
+   "settled": ["New Year's Day", "Australia Day", "Good Friday", "Easter Monday", "ANZAC Day", "King's Birthday", "Labour Day", "Christmas Day", "Boxing Day"],
+   "note": "Wollongong is the council area. The state's list of local public holidays names no part of it in 2026 or 2027; one declared later is not included."
+  },
+  {
    "country": "BE",
    "regions": null,
    "from": 2026,
