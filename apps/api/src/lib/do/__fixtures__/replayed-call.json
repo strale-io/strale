@@ -1,0 +1,68 @@
+{
+  "completed": {
+    "transaction_id": "t-1",
+    "status": "completed",
+    "capability_used": "vat-validate",
+    "price_cents": 2,
+    "latency_ms": 10,
+    "wallet_balance_cents": 100,
+    "output": { "valid": true },
+    "provenance": { "source": "Example registry", "fetched_at": "2026-10-27T12:00:00.000Z" },
+    "meta": { "idempotency_replay": true, "audit": null }
+  },
+  "failed": {
+    "transaction_id": "t-1",
+    "status": "failed",
+    "capability_used": "vat-validate",
+    "price_cents": 2,
+    "latency_ms": 10,
+    "wallet_balance_cents": 100,
+    "output": null,
+    "provenance": null,
+    "meta": { "idempotency_replay": true, "audit": null }
+  },
+  "bundle_stopped": {
+    "result": {
+      "transaction_id": "t-2",
+      "solution_slug": "domain-check",
+      "status": "completed",
+      "steps": {
+        "domain-reputation": { "resolves": false },
+        "ssl-check": { "skipped": true, "reason": "Not run — the domain does not resolve" }
+      },
+      "price_cents": 0,
+      "latency_ms": 10,
+      "gated": {
+        "stopped_at": "domain-reputation",
+        "field": "resolves",
+        "observed": false,
+        "reason": "the domain does not resolve",
+        "charged": false
+      }
+    },
+    "meta": {
+      "idempotency_replay": true,
+      "audit": {
+        "steps": [
+          { "index": 0, "capabilitySlug": "domain-reputation", "status": "completed", "latencyMs": 5, "error": null },
+          { "index": 1, "capabilitySlug": "ssl-check", "status": "skipped", "latencyMs": 0, "error": "Not run — the domain does not resolve" }
+        ],
+        "stepsSucceeded": 1,
+        "stepsFailed": 0,
+        "refunded": true,
+        "answer": {
+          "status": "completed",
+          "refund_reason": "gate tripped: domain-reputation.resolves",
+          "errors": [],
+          "gated": {
+            "stopped_at": "domain-reputation",
+            "field": "resolves",
+            "observed": false,
+            "reason": "the domain does not resolve",
+            "charged": false
+          }
+        }
+      }
+    }
+  }
+}

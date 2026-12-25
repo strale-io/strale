@@ -138,7 +138,17 @@ function parseDate(input: string, preferredFormat: string): Record<string, unkno
       month = d.getMonth() + 1;
       year = d.getFullYear();
     } else {
-      return { input, parsed: false, error: "Could not parse date string." };
+      return {
+        input,
+        parsed: false,
+        iso_date: null,
+        day: null,
+        month: null,
+        year: null,
+        day_of_week: null,
+        is_ambiguous: null,
+        error: "Could not parse date string.",
+      };
     }
   }
 

@@ -1,53 +1,49 @@
+import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { __pricingMeta } from "./llm-cost-calculate.js";
 
-// Model context windows and pricing (per 1K tokens)
-const MODEL_INFO: Record<string, { context: number; inputPer1K: number; outputPer1K: number }> = {
-  "gpt-4o": { context: 128000, inputPer1K: 0.0025, outputPer1K: 0.01 },
-  "gpt-4o-mini": { context: 128000, inputPer1K: 0.00015, outputPer1K: 0.0006 },
-  "gpt-4-turbo": { context: 128000, inputPer1K: 0.01, outputPer1K: 0.03 },
-  "gpt-4": { context: 8192, inputPer1K: 0.03, outputPer1K: 0.06 },
-  "gpt-3.5-turbo": { context: 16385, inputPer1K: 0.0005, outputPer1K: 0.0015 },
-  "claude-3-opus": { context: 200000, inputPer1K: 0.015, outputPer1K: 0.075 },
-  "claude-3-sonnet": { context: 200000, inputPer1K: 0.003, outputPer1K: 0.015 },
-  "claude-3-haiku": { context: 200000, inputPer1K: 0.00025, outputPer1K: 0.00125 },
-  "claude-3.5-sonnet": { context: 200000, inputPer1K: 0.003, outputPer1K: 0.015 },
-  "claude-3.5-haiku": { context: 200000, inputPer1K: 0.0008, outputPer1K: 0.004 },
-  "gemini-1.5-pro": { context: 2000000, inputPer1K: 0.00125, outputPer1K: 0.005 },
-  "gemini-1.5-flash": { context: 1000000, inputPer1K: 0.000075, outputPer1K: 0.0003 },
-  "mistral-large": { context: 128000, inputPer1K: 0.002, outputPer1K: 0.006 },
-  "llama-3-70b": { context: 8192, inputPer1K: 0.00059, outputPer1K: 0.00079 },
-};
+// Prices and context windows come from llm-cost-calculate's table, so the two
+// tools never disagree about a model.
+const { PRICING, resolveModel, PRICING_VERIFIED_ON } = __pricingMeta;
 
-// Rough tokenization: OpenAI models use ~4 chars/token, Anthropic ~3.5-4
-function estimateTokens(text: string, model: string): number {
-  const isOpenAI = model.startsWith("gpt");
-  const charsPerToken = isOpenAI ? 4 : 3.8;
-  return Math.ceil(text.length / charsPerToken);
+// Characters per token, rules of thumb. OpenAI's 4 is its own ("What are tokens and how to
+// count them?", help.openai.com). Both Claude figures are Anthropic's (platform.claude.com,
+// read 2026-12-24): 2.5 for the tokenizer that came with Opus 4.7 (Models overview: 1M tokens
+// is about 2.5M characters) and 3.5 for the models before it (Glossary, English text). 3.8 for
+// other models is Strale's.
+function charsPerToken(model: string): number {
+  if (/^(gpt|o\d)/.test(model)) return 4;
+  if (!model.startsWith("claude-")) return 3.8;
+  const version = /^claude-(?:fable|mythos|opus|sonnet|haiku)-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?$/.exec(model);
+  const newer = version && (Number(version[1]) >= 5 || (version[1] === "4" && Number(version[2] ?? 0) >= 7));
+  return newer || model === "claude-mythos-preview" ? 2.5 : 3.5;
 }
 
 registerCapability("token-count", async (input: CapabilityInput) => {
   const text = ((input.text as string) ?? (input.task as string) ?? "").trim();
-  if (!text) throw new Error("'text' is required.");
+  if (!text) throw inputRefusal("'text' is required.", "text", "Send 'text' as the text to count tokens in.");
 
-  const model = ((input.model as string) ?? "gpt-4o").trim().toLowerCase();
-  const info = MODEL_INFO[model];
+  const requested = ((input.model as string) ?? "").trim().toLowerCase();
+  const model = requested || "gpt-4o";
+  const key = resolveModel(model);
+  const info = Object.hasOwn(PRICING, key) ? PRICING[key]! : null;
 
-  const tokenCount = estimateTokens(text, model);
-  const contextWindow = info?.context ?? 128000;
-  const costPer1K = info?.inputPer1K ?? 0.003;
-  const estimatedCost = (tokenCount / 1000) * costPer1K;
+  const perToken = charsPerToken(key);
+  const tokenCount = Math.ceil(text.length / perToken);
 
   return {
     output: {
       token_count: tokenCount,
-      estimated_cost_usd: Math.round(estimatedCost * 1000000) / 1000000,
-      fits_context_window: tokenCount <= contextWindow,
-      max_context_for_model: contextWindow,
-      cost_per_1k_tokens: costPer1K,
+      estimated_cost_usd: info ? Math.round((tokenCount / 1000) * info.inputPer1K * 1000000) / 1000000 : null,
+      fits_context_window: info?.context ? tokenCount <= info.context : null,
+      max_context_for_model: info?.context ?? null,
+      cost_per_1k_tokens: info?.inputPer1K ?? null,
+      price_checked_on: !info || info.unverified ? null : (info.checkedOn ?? PRICING_VERIFIED_ON),
       model,
-      model_recognized: !!info,
+      model_recognized: info !== null,
+      model_assumed: !requested,
       text_length: text.length,
-      chars_per_token_used: model.startsWith("gpt") ? 4 : 3.8,
+      chars_per_token_used: perToken,
     },
     provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
   };

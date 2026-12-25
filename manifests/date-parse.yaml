@@ -23,9 +23,14 @@ input_schema:
 output_schema:
   type: object
   example:
-    error: Could not parse date string.
-    input: test
-    parsed: false
+    input: '2025-03-04'
+    parsed: true
+    iso_date: '2025-03-04'
+    day: 4
+    month: 3
+    year: 2025
+    day_of_week: Tuesday
+    is_ambiguous: false
   properties:
     parsed:
       type: boolean
@@ -34,17 +39,35 @@ output_schema:
       type: string
       description: Present only when parsed is false.
     day:
-      type: integer
+      type:
+        - integer
+        - "null"
+      description: Null when the text cannot be read as a date.
     year:
-      type: integer
+      type:
+        - integer
+        - "null"
+      description: Null when the text cannot be read as a date.
     month:
-      type: integer
+      type:
+        - integer
+        - "null"
+      description: Null when the text cannot be read as a date.
     iso_date:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the text cannot be read as a date.
     day_of_week:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the text cannot be read as a date.
     is_ambiguous:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: Null when the text cannot be read as a date.
 data_source: Algorithmic (date/time format normalization, no external data)
 data_source_type: computed
 transparency_tag: algorithmic

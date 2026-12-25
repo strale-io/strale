@@ -1,0 +1,39 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "d606e280d7a4ab078a8af24a619ea10532b16e74"
+  },
+  "at": "2026-12-24T12:45:53.734Z",
+  "inputs": {
+    "runner": "vitest",
+    "note": "this commit's two notice test files with solution-executor.ts and source-notices.ts from 74472dbc"
+  },
+  "summary": {
+    "numTotalTests": 23,
+    "numPassedTests": 20,
+    "numFailedTests": 3,
+    "numPendingTests": 0,
+    "success": false
+  },
+  "topic": "bundle-attributions-2-old-code",
+  "raw": {
+    "files": [
+      {
+        "file": "apps/api/src/lib/source-notices.test.ts",
+        "passed": 8,
+        "failed": 2
+      },
+      {
+        "file": "apps/api/src/routes/bundle-attributions.pglite.test.ts",
+        "passed": 12,
+        "failed": 1
+      }
+    ],
+    "failed_tests": [
+      "wallet names no source for a tool that ran twice and shows its second run's error",
+      "bundleProvenance reads a notice that stands in `license` alone, as breach-exposure-check's does",
+      "bundleProvenance reads the notices of the tools a composed tool ran, as invoice-counterparty-check keeps them"
+    ]
+  }
+}

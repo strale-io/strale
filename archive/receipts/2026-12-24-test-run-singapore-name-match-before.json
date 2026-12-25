@@ -1,0 +1,2539 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "a912426cee2fed202e532af6dca7ba6466d29582"
+  },
+  "at": "2026-12-24T03:04:19.982Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/s/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 20,
+    "numPassedTestSuites": 14,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 196,
+    "numPassedTests": 141,
+    "numFailedTests": 55,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798080686325,
+    "success": false
+  },
+  "topic": "singapore-name-match-before",
+  "raw": {
+    "numTotalTestSuites": 20,
+    "numPassedTestSuites": 14,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 196,
+    "numPassedTests": 141,
+    "numFailedTests": 55,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798080686325,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "ambiguous company names carry candidates as data"
+            ],
+            "fullName": "ambiguous company names carry candidates as data lists each tied entity with its id and the field to resend it in",
+            "status": "passed",
+            "title": "lists each tied entity with its id and the field to resend it in",
+            "duration": 5.269169999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ambiguous company names carry candidates as data"
+            ],
+            "fullName": "ambiguous company names carry candidates as data reaches the caller through refusalDetails, the path every paid rail uses",
+            "status": "passed",
+            "title": "reaches the caller through refusalDetails, the path every paid rail uses",
+            "duration": 1.1071100000000058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ambiguous company names carry candidates as data"
+            ],
+            "fullName": "ambiguous company names carry candidates as data offers no candidates to pick from when nothing matches confidently",
+            "status": "passed",
+            "title": "offers no candidates to pick from when nothing matches confidently",
+            "duration": 0.35153200000002016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ambiguous company names carry candidates as data"
+            ],
+            "fullName": "ambiguous company names carry candidates as data keeps the old shape for a caller that names no id field",
+            "status": "passed",
+            "title": "keeps the old shape for a caller that names no id field",
+            "duration": 0.2531409999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ambiguous company names carry candidates as data"
+            ],
+            "fullName": "ambiguous company names carry candidates as data caps the list and drops duplicate or id-less entries",
+            "status": "passed",
+            "title": "caps the list and drops duplicate or id-less entries",
+            "duration": 0.5993349999999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798080686948,
+        "endTime": 1798080686955.5994,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/company-name-match.candidates.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName"
+            ],
+            "fullName": "normalizeCompanyName strips English corporate suffixes",
+            "status": "passed",
+            "title": "strips English corporate suffixes",
+            "duration": 3.1045369999999934,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName"
+            ],
+            "fullName": "normalizeCompanyName strips Nordic and continental legal forms",
+            "status": "passed",
+            "title": "strips Nordic and continental legal forms",
+            "duration": 0.48254700000001094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName"
+            ],
+            "fullName": "normalizeCompanyName does NOT strip a bare 'as' — it is an ordinary English word",
+            "status": "passed",
+            "title": "does NOT strip a bare 'as' — it is an ordinary English word",
+            "duration": 0.2432609999999613,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName"
+            ],
+            "fullName": "normalizeCompanyName is punctuation- and case-insensitive",
+            "status": "passed",
+            "title": "is punctuation- and case-insensitive",
+            "duration": 0.13544799999999668,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must resolve real single-token queries"
+            ],
+            "fullName": "classifyNameMatch — must resolve real single-token queries \"Telenor\" matches \"TELENOR ASA\"",
+            "status": "passed",
+            "title": "\"Telenor\" matches \"TELENOR ASA\"",
+            "duration": 0.22652800000003026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must resolve real single-token queries"
+            ],
+            "fullName": "classifyNameMatch — must resolve real single-token queries \"Equinor\" matches \"EQUINOR ASA\"",
+            "status": "passed",
+            "title": "\"Equinor\" matches \"EQUINOR ASA\"",
+            "duration": 0.08774599999998145,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must resolve real single-token queries"
+            ],
+            "fullName": "classifyNameMatch — must resolve real single-token queries \"Nokia\" matches \"Nokia Oyj\"",
+            "status": "passed",
+            "title": "\"Nokia\" matches \"Nokia Oyj\"",
+            "duration": 0.11098700000002282,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must resolve real single-token queries"
+            ],
+            "fullName": "classifyNameMatch — must resolve real single-token queries \"Kone\" matches \"Kone Oyj\"",
+            "status": "passed",
+            "title": "\"Kone\" matches \"Kone Oyj\"",
+            "duration": 0.08913299999994706,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must resolve real single-token queries"
+            ],
+            "fullName": "classifyNameMatch — must resolve real single-token queries \"Maersk\" matches \"Maersk\"",
+            "status": "passed",
+            "title": "\"Maersk\" matches \"Maersk\"",
+            "duration": 0.31892299999998386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must resolve real single-token queries"
+            ],
+            "fullName": "classifyNameMatch — must resolve real single-token queries \"Apple\" matches \"Apple Inc.\"",
+            "status": "passed",
+            "title": "\"Apple\" matches \"Apple Inc.\"",
+            "duration": 0.11386699999997063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must resolve real single-token queries"
+            ],
+            "fullName": "classifyNameMatch — must resolve real single-token queries \"Norsk Hydro\" matches \"Norsk Hydro ASA\"",
+            "status": "passed",
+            "title": "\"Norsk Hydro\" matches \"Norsk Hydro ASA\"",
+            "duration": 0.1966600000000085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must refuse the wrong entities"
+            ],
+            "fullName": "classifyNameMatch — must refuse the wrong entities \"Nokia\" does NOT confidently match \"Fysios Mehiläinen Oy\" (PRH returned this for Nokia)",
+            "status": "passed",
+            "title": "\"Nokia\" does NOT confidently match \"Fysios Mehiläinen Oy\" (PRH returned this for Nokia)",
+            "duration": 2.186790999999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must refuse the wrong entities"
+            ],
+            "fullName": "classifyNameMatch — must refuse the wrong entities \"Nokia\" does NOT confidently match \"Nokian Vuokrakodit Oy\" (different company, similar prefix)",
+            "status": "passed",
+            "title": "\"Nokia\" does NOT confidently match \"Nokian Vuokrakodit Oy\" (different company, similar prefix)",
+            "duration": 0.1602179999999862,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must refuse the wrong entities"
+            ],
+            "fullName": "classifyNameMatch — must refuse the wrong entities \"Telenor\" does NOT confidently match \"NITO TELENOR\" (union chapter, not the operator)",
+            "status": "passed",
+            "title": "\"Telenor\" does NOT confidently match \"NITO TELENOR\" (union chapter, not the operator)",
+            "duration": 0.16372800000004872,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must refuse the wrong entities"
+            ],
+            "fullName": "classifyNameMatch — must refuse the wrong entities \"Telenor\" does NOT confidently match \"TEKNA TELENOR\" (union chapter)",
+            "status": "passed",
+            "title": "\"Telenor\" does NOT confidently match \"TEKNA TELENOR\" (union chapter)",
+            "duration": 0.10939000000001897,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must refuse the wrong entities"
+            ],
+            "fullName": "classifyNameMatch — must refuse the wrong entities \"Norsk Hydro\" does NOT confidently match \"NORSK HYDROGENBILFORENING\" (hydrogen-car association)",
+            "status": "passed",
+            "title": "\"Norsk Hydro\" does NOT confidently match \"NORSK HYDROGENBILFORENING\" (hydrogen-car association)",
+            "duration": 0.08937300000002324,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must refuse the wrong entities"
+            ],
+            "fullName": "classifyNameMatch — must refuse the wrong entities \"Statoil\" does NOT confidently match \"NEGOTIA STATOIL\" (union chapter)",
+            "status": "passed",
+            "title": "\"Statoil\" does NOT confidently match \"NEGOTIA STATOIL\" (union chapter)",
+            "duration": 0.10709200000002284,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — must refuse the wrong entities"
+            ],
+            "fullName": "classifyNameMatch — must refuse the wrong entities \"Stripe\" does NOT confidently match \"Stripe Financial Holdings\" (single shared token, different entity)",
+            "status": "passed",
+            "title": "\"Stripe\" does NOT confidently match \"Stripe Financial Holdings\" (single shared token, different entity)",
+            "duration": 0.10809599999998909,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — edge cases"
+            ],
+            "fullName": "classifyNameMatch — edge cases rates a genuine multi-token overlap as high",
+            "status": "passed",
+            "title": "rates a genuine multi-token overlap as high",
+            "duration": 0.13106099999998833,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — edge cases"
+            ],
+            "fullName": "classifyNameMatch — edge cases returns low for empty input on either side",
+            "status": "passed",
+            "title": "returns low for empty input on either side",
+            "duration": 0.23599699999999757,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — edge cases"
+            ],
+            "fullName": "classifyNameMatch — edge cases returns low when a name is nothing but a legal form",
+            "status": "passed",
+            "title": "returns low when a name is nothing but a legal form",
+            "duration": 0.11235199999998713,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — diacritics and punctuated legal forms"
+            ],
+            "fullName": "normalizeCompanyName — diacritics and punctuated legal forms \"Nestlé S.A.\" -> \"nestle\"",
+            "status": "passed",
+            "title": "\"Nestlé S.A.\" -> \"nestle\"",
+            "duration": 0.09048699999999599,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — diacritics and punctuated legal forms"
+            ],
+            "fullName": "normalizeCompanyName — diacritics and punctuated legal forms \"Ørsted A/S\" -> \"orsted\"",
+            "status": "passed",
+            "title": "\"Ørsted A/S\" -> \"orsted\"",
+            "duration": 0.13171800000003486,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — diacritics and punctuated legal forms"
+            ],
+            "fullName": "normalizeCompanyName — diacritics and punctuated legal forms \"Mehiläinen Oy\" -> \"mehilainen\"",
+            "status": "passed",
+            "title": "\"Mehiläinen Oy\" -> \"mehilainen\"",
+            "duration": 0.07642800000002126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — diacritics and punctuated legal forms"
+            ],
+            "fullName": "normalizeCompanyName — diacritics and punctuated legal forms \"Ålandsbanken Abp\" -> \"alandsbanken\"",
+            "status": "passed",
+            "title": "\"Ålandsbanken Abp\" -> \"alandsbanken\"",
+            "duration": 0.06345900000002302,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — diacritics and punctuated legal forms"
+            ],
+            "fullName": "normalizeCompanyName — diacritics and punctuated legal forms \"Heineken N.V.\" -> \"heineken\"",
+            "status": "passed",
+            "title": "\"Heineken N.V.\" -> \"heineken\"",
+            "duration": 0.07060099999995373,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — diacritics and punctuated legal forms"
+            ],
+            "fullName": "normalizeCompanyName — diacritics and punctuated legal forms \"Société Générale\" -> \"societe generale\"",
+            "status": "passed",
+            "title": "\"Société Générale\" -> \"societe generale\"",
+            "duration": 0.06223099999999704,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — diacritics and punctuated legal forms"
+            ],
+            "fullName": "normalizeCompanyName — diacritics and punctuated legal forms keeps a single-letter name rather than normalising it away",
+            "status": "passed",
+            "title": "keeps a single-letter name rather than normalising it away",
+            "duration": 0.08012000000002217,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — diacritics and punctuated legal forms"
+            ],
+            "fullName": "normalizeCompanyName — diacritics and punctuated legal forms keeps an alphanumeric short name",
+            "status": "passed",
+            "title": "keeps an alphanumeric short name",
+            "duration": 0.08353899999997338,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — ASCII query against native spelling"
+            ],
+            "fullName": "classifyNameMatch — ASCII query against native spelling \"Nestle\" matches \"Nestlé S.A.\"",
+            "status": "passed",
+            "title": "\"Nestle\" matches \"Nestlé S.A.\"",
+            "duration": 0.10274500000002718,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — ASCII query against native spelling"
+            ],
+            "fullName": "classifyNameMatch — ASCII query against native spelling \"Orsted\" matches \"Ørsted A/S\"",
+            "status": "passed",
+            "title": "\"Orsted\" matches \"Ørsted A/S\"",
+            "duration": 0.0616099999999733,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — ASCII query against native spelling"
+            ],
+            "fullName": "classifyNameMatch — ASCII query against native spelling \"Mehilainen\" matches \"Mehiläinen Oy\"",
+            "status": "passed",
+            "title": "\"Mehilainen\" matches \"Mehiläinen Oy\"",
+            "duration": 0.058630000000050586,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyNameMatch — ASCII query against native spelling"
+            ],
+            "fullName": "classifyNameMatch — ASCII query against native spelling folding does not make unrelated entities match",
+            "status": "passed",
+            "title": "folding does not make unrelated entities match",
+            "duration": 0.16837699999996403,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — German legal forms (P1 2026-08-12)"
+            ],
+            "fullName": "normalizeCompanyName — German legal forms (P1 2026-08-12) strips German forms so bare queries match full legal names",
+            "status": "passed",
+            "title": "strips German forms so bare queries match full legal names",
+            "duration": 0.13727800000003754,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — German legal forms (P1 2026-08-12)"
+            ],
+            "fullName": "normalizeCompanyName — German legal forms (P1 2026-08-12) a name made entirely of suffix-list tokens must not normalize to empty",
+            "status": "passed",
+            "title": "a name made entirely of suffix-list tokens must not normalize to empty",
+            "duration": 0.0659249999999929,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — German legal forms (P1 2026-08-12)"
+            ],
+            "fullName": "normalizeCompanyName — German legal forms (P1 2026-08-12) sibling German entities must NOT collapse into a false exact match",
+            "status": "passed",
+            "title": "sibling German entities must NOT collapse into a false exact match",
+            "duration": 0.6347509999999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeCompanyName — German legal forms (P1 2026-08-12)"
+            ],
+            "fullName": "normalizeCompanyName — German legal forms (P1 2026-08-12) leading suffix-shaped tokens in real names survive comparison",
+            "status": "passed",
+            "title": "leading suffix-shaped tokens in real names survive comparison",
+            "duration": 0.20723399999997127,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pickByName"
+            ],
+            "fullName": "pickByName resolves an unambiguous exact match",
+            "status": "passed",
+            "title": "resolves an unambiguous exact match",
+            "duration": 0.4398209999999949,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pickByName"
+            ],
+            "fullName": "pickByName refuses when two distinct entities tie at the same confidence",
+            "status": "passed",
+            "title": "refuses when two distinct entities tie at the same confidence",
+            "duration": 0.8064200000000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pickByName"
+            ],
+            "fullName": "pickByName a duplicate listing of the SAME id is not a tie",
+            "status": "passed",
+            "title": "a duplicate listing of the SAME id is not a tie",
+            "duration": 0.15346499999998287,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pickByName"
+            ],
+            "fullName": "pickByName refuses a single-token partial overlap (Stripe-vs-Stripe-Holdings guard)",
+            "status": "passed",
+            "title": "refuses a single-token partial overlap (Stripe-vs-Stripe-Holdings guard)",
+            "duration": 0.17198600000000397,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pickByName"
+            ],
+            "fullName": "pickByName refuses when nothing in the page matches, naming the closest and the disambiguator",
+            "status": "passed",
+            "title": "refuses when nothing in the page matches, naming the closest and the disambiguator",
+            "duration": 0.21975500000002057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pickByName"
+            ],
+            "fullName": "pickByName accepts a high-confidence multi-token match",
+            "status": "passed",
+            "title": "accepts a high-confidence multi-token match",
+            "duration": 0.13813099999998713,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pickByName"
+            ],
+            "fullName": "pickByName skips candidates missing a name or id rather than throwing",
+            "status": "passed",
+            "title": "skips candidates missing a name or id rather than throwing",
+            "duration": 0.07672900000000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSingleResultMatch"
+            ],
+            "fullName": "assertSingleResultMatch returns the confidence band on a genuine match",
+            "status": "passed",
+            "title": "returns the confidence band on a genuine match",
+            "duration": 0.10618599999997969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSingleResultMatch"
+            ],
+            "fullName": "assertSingleResultMatch refuses a low-confidence single result, naming it and the extra clause (Danish shape)",
+            "status": "passed",
+            "title": "refuses a low-confidence single result, naming it and the extra clause (Danish shape)",
+            "duration": 0.14918299999999363,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSingleResultMatch"
+            ],
+            "fullName": "assertSingleResultMatch refuses a low-confidence single result without the extra clause (Canadian shape)",
+            "status": "passed",
+            "title": "refuses a low-confidence single result without the extra clause (Canadian shape)",
+            "duration": 0.11730699999998251,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSingleResultMatch"
+            ],
+            "fullName": "assertSingleResultMatch refuses cleanly when nothing was extracted at all (empty/null returned name)",
+            "status": "passed",
+            "title": "refuses cleanly when nothing was extracted at all (empty/null returned name)",
+            "duration": 0.3170519999999897,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798080686786,
+        "endTime": 1798080686800.3171,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/company-name-match.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "kyb-essentials-sg"
+            ],
+            "fullName": "kyb-essentials-sg screens the registered name when called with the UEN 197200078R",
+            "status": "passed",
+            "title": "screens the registered name when called with the UEN 197200078R",
+            "duration": 22.666261000000077,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-essentials-sg"
+            ],
+            "fullName": "kyb-essentials-sg screens the registered name when called with the UEN 1972 00078-r",
+            "status": "passed",
+            "title": "screens the registered name when called with the UEN 1972 00078-r",
+            "duration": 1.9838130000000547,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-essentials-sg"
+            ],
+            "fullName": "kyb-essentials-sg screens the registered name when the typed name only leaves out the legal form",
+            "status": "passed",
+            "title": "screens the registered name when the typed name only leaves out the legal form",
+            "duration": 2.0562589999999545,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-essentials-sg"
+            ],
+            "fullName": "kyb-essentials-sg screens the typed name when the name search finds only another company, which is not returned",
+            "status": "failed",
+            "title": "screens the typed name when the name search finds only another company, which is not returned",
+            "duration": 10.835653999999977,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ StringContaining{…} ]\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:115:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-essentials-sg"
+            ],
+            "fullName": "kyb-essentials-sg screens the typed name when the register finds nothing",
+            "status": "passed",
+            "title": "screens the typed name when the register finds nothing",
+            "duration": 7.663923999999952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-essentials-sg"
+            ],
+            "fullName": "kyb-essentials-sg screens the typed name when more than one company has it, and names them",
+            "status": "failed",
+            "title": "screens the typed name when more than one company has it, and names them",
+            "duration": 2.2439699999999903,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ StringMatching{…} ]\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:131:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-essentials-sg"
+            ],
+            "fullName": "kyb-essentials-sg a text that is not a UEN as a whole is searched for as a name: Acme Foods 197200078R",
+            "status": "failed",
+            "title": "a text that is not a UEN as a whole is searched for as a name: Acme Foods 197200078R",
+            "duration": 1.4950279999998202,
+            "failureMessages": [
+              "SyntaxError: Unexpected token 'A', \"Acme Foods\"... is not valid JSON\n    at JSON.parse (<anonymous>)\n    at searched (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:82:72)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:138:12\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-essentials-sg"
+            ],
+            "fullName": "kyb-essentials-sg a text that is not a UEN as a whole is searched for as a name: 197200078RX",
+            "status": "failed",
+            "title": "a text that is not a UEN as a whole is searched for as a name: 197200078RX",
+            "duration": 1.3990810000000238,
+            "failureMessages": [
+              "SyntaxError: Unexpected non-whitespace character after JSON at position 9 (line 1 column 10)\n    at JSON.parse (<anonymous>)\n    at searched (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:82:72)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:138:12\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-essentials-sg"
+            ],
+            "fullName": "kyb-essentials-sg screens the typed UEN, not a company name, when the register finds nothing",
+            "status": "passed",
+            "title": "screens the typed UEN, not a company name, when the register finds nothing",
+            "duration": 2.306287999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-essentials-sg"
+            ],
+            "fullName": "kyb-essentials-sg screens the typed UEN, not a company name, when the register returns the company of another UEN",
+            "status": "passed",
+            "title": "screens the typed UEN, not a company name, when the register returns the company of another UEN",
+            "duration": 1.2640489999998863,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-sg"
+            ],
+            "fullName": "kyb-complete-sg screens the registered name when called with the UEN 197200078R",
+            "status": "passed",
+            "title": "screens the registered name when called with the UEN 197200078R",
+            "duration": 1.0724680000000717,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-sg"
+            ],
+            "fullName": "kyb-complete-sg screens the registered name when called with the UEN 1972 00078-r",
+            "status": "passed",
+            "title": "screens the registered name when called with the UEN 1972 00078-r",
+            "duration": 0.8366590000000542,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-sg"
+            ],
+            "fullName": "kyb-complete-sg screens the registered name when the typed name only leaves out the legal form",
+            "status": "passed",
+            "title": "screens the registered name when the typed name only leaves out the legal form",
+            "duration": 0.6237479999999778,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-sg"
+            ],
+            "fullName": "kyb-complete-sg screens the typed name when the name search finds only another company, which is not returned",
+            "status": "failed",
+            "title": "screens the typed name when the name search finds only another company, which is not returned",
+            "duration": 1.457337999999936,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ StringContaining{…} ]\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:115:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-sg"
+            ],
+            "fullName": "kyb-complete-sg screens the typed name when the register finds nothing",
+            "status": "passed",
+            "title": "screens the typed name when the register finds nothing",
+            "duration": 1.1320550000000367,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-sg"
+            ],
+            "fullName": "kyb-complete-sg screens the typed name when more than one company has it, and names them",
+            "status": "failed",
+            "title": "screens the typed name when more than one company has it, and names them",
+            "duration": 4.522588999999925,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ StringMatching{…} ]\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:131:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-sg"
+            ],
+            "fullName": "kyb-complete-sg a text that is not a UEN as a whole is searched for as a name: Acme Foods 197200078R",
+            "status": "failed",
+            "title": "a text that is not a UEN as a whole is searched for as a name: Acme Foods 197200078R",
+            "duration": 1.0259829999999965,
+            "failureMessages": [
+              "SyntaxError: Unexpected token 'A', \"Acme Foods\"... is not valid JSON\n    at JSON.parse (<anonymous>)\n    at searched (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:82:72)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:138:12\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-sg"
+            ],
+            "fullName": "kyb-complete-sg a text that is not a UEN as a whole is searched for as a name: 197200078RX",
+            "status": "failed",
+            "title": "a text that is not a UEN as a whole is searched for as a name: 197200078RX",
+            "duration": 0.8494940000000497,
+            "failureMessages": [
+              "SyntaxError: Unexpected non-whitespace character after JSON at position 9 (line 1 column 10)\n    at JSON.parse (<anonymous>)\n    at searched (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:82:72)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:138:12\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-sg"
+            ],
+            "fullName": "kyb-complete-sg screens the typed UEN, not a company name, when the register finds nothing",
+            "status": "passed",
+            "title": "screens the typed UEN, not a company name, when the register finds nothing",
+            "duration": 1.0152580000001308,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "kyb-complete-sg"
+            ],
+            "fullName": "kyb-complete-sg screens the typed UEN, not a company name, when the register returns the company of another UEN",
+            "status": "passed",
+            "title": "screens the typed UEN, not a company name, when the register returns the company of another UEN",
+            "duration": 1.050420000000031,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-sg"
+            ],
+            "fullName": "invoice-verify-sg screens the registered name when called with the UEN 197200078R",
+            "status": "passed",
+            "title": "screens the registered name when called with the UEN 197200078R",
+            "duration": 0.6810140000000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-sg"
+            ],
+            "fullName": "invoice-verify-sg screens the registered name when called with the UEN 1972 00078-r",
+            "status": "passed",
+            "title": "screens the registered name when called with the UEN 1972 00078-r",
+            "duration": 0.6155099999998583,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-sg"
+            ],
+            "fullName": "invoice-verify-sg screens the registered name when the typed name only leaves out the legal form",
+            "status": "passed",
+            "title": "screens the registered name when the typed name only leaves out the legal form",
+            "duration": 0.5312129999999797,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-sg"
+            ],
+            "fullName": "invoice-verify-sg screens the typed name when the name search finds only another company, which is not returned",
+            "status": "failed",
+            "title": "screens the typed name when the name search finds only another company, which is not returned",
+            "duration": 1.2224569999998494,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ StringContaining{…} ]\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:115:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-sg"
+            ],
+            "fullName": "invoice-verify-sg screens the typed name when the register finds nothing",
+            "status": "passed",
+            "title": "screens the typed name when the register finds nothing",
+            "duration": 1.0168760000001384,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-sg"
+            ],
+            "fullName": "invoice-verify-sg screens the typed name when more than one company has it, and names them",
+            "status": "failed",
+            "title": "screens the typed name when more than one company has it, and names them",
+            "duration": 1.1168579999998656,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ StringMatching{…} ]\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:131:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-sg"
+            ],
+            "fullName": "invoice-verify-sg a text that is not a UEN as a whole is searched for as a name: Acme Foods 197200078R",
+            "status": "failed",
+            "title": "a text that is not a UEN as a whole is searched for as a name: Acme Foods 197200078R",
+            "duration": 0.9309719999998833,
+            "failureMessages": [
+              "SyntaxError: Unexpected token 'A', \"Acme Foods\"... is not valid JSON\n    at JSON.parse (<anonymous>)\n    at searched (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:82:72)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:138:12\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-sg"
+            ],
+            "fullName": "invoice-verify-sg a text that is not a UEN as a whole is searched for as a name: 197200078RX",
+            "status": "failed",
+            "title": "a text that is not a UEN as a whole is searched for as a name: 197200078RX",
+            "duration": 0.7791749999998956,
+            "failureMessages": [
+              "SyntaxError: Unexpected non-whitespace character after JSON at position 9 (line 1 column 10)\n    at JSON.parse (<anonymous>)\n    at searched (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:82:72)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:138:12\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-sg"
+            ],
+            "fullName": "invoice-verify-sg screens the typed UEN, not a company name, when the register finds nothing",
+            "status": "passed",
+            "title": "screens the typed UEN, not a company name, when the register finds nothing",
+            "duration": 1.034448999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-verify-sg"
+            ],
+            "fullName": "invoice-verify-sg screens the typed UEN, not a company name, when the register returns the company of another UEN",
+            "status": "passed",
+            "title": "screens the typed UEN, not a company name, when the register returns the company of another UEN",
+            "duration": 1.0057829999998376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name repeats entity_name for a UEN lookup: {\"uen\":\"197200078R\"}",
+            "status": "passed",
+            "title": "repeats entity_name for a UEN lookup: {\"uen\":\"197200078R\"}",
+            "duration": 0.8521759999998721,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name repeats entity_name for a UEN lookup: {\"company_name\":\"197200078R\"}",
+            "status": "passed",
+            "title": "repeats entity_name for a UEN lookup: {\"company_name\":\"197200078R\"}",
+            "duration": 0.4121629999999641,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name repeats entity_name for a UEN lookup: {\"task\":\"197200078R\"}",
+            "status": "passed",
+            "title": "repeats entity_name for a UEN lookup: {\"task\":\"197200078R\"}",
+            "duration": 0.3335090000000491,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name repeats entity_name for a UEN lookup: {\"company_name\":\" 1972-00078 r \"}",
+            "status": "passed",
+            "title": "repeats entity_name for a UEN lookup: {\"company_name\":\" 1972-00078 r \"}",
+            "duration": 0.286783000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name repeats entity_name for a UEN lookup: {\"company_name\":\"UEN: 197200078R\"}",
+            "status": "passed",
+            "title": "repeats entity_name for a UEN lookup: {\"company_name\":\"UEN: 197200078R\"}",
+            "duration": 0.32493399999998474,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name finds a UEN among other words in free text, without calling the match certain",
+            "status": "passed",
+            "title": "finds a UEN among other words in free text, without calling the match certain",
+            "duration": 1.6345220000000609,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name finds no UEN inside a longer word: check 197200078RX please",
+            "status": "failed",
+            "title": "finds no UEN inside a longer word: check 197200078RX please",
+            "duration": 2.6532179999999244,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(19) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:174:32\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name finds no UEN inside a longer word: check A197200078R please",
+            "status": "failed",
+            "title": "finds no UEN inside a longer word: check A197200078R please",
+            "duration": 1.0216969999999037,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(19) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:174:32\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name looks up 197200078R as a UEN",
+            "status": "passed",
+            "title": "looks up 197200078R as a UEN",
+            "duration": 0.43372900000008485,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name looks up 12345678A as a UEN",
+            "status": "passed",
+            "title": "looks up 12345678A as a UEN",
+            "duration": 0.26392299999997704,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name looks up T08LL1234A as a UEN",
+            "status": "passed",
+            "title": "looks up T08LL1234A as a UEN",
+            "duration": 0.32683300000007875,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name looks up S99FC1234B as a UEN",
+            "status": "passed",
+            "title": "looks up S99FC1234B as a UEN",
+            "duration": 0.24524700000006305,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name looks up F12345678A as a UEN",
+            "status": "passed",
+            "title": "looks up F12345678A as a UEN",
+            "duration": 0.2544279999999617,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches for Starbucks as a name",
+            "status": "failed",
+            "title": "searches for Starbucks as a name",
+            "duration": 0.4657230000000254,
+            "failureMessages": [
+              "SyntaxError: Unexpected token 'S', \"Starbucks\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at searched (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:82:72)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:187:12\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches for Acme Foods as a name",
+            "status": "failed",
+            "title": "searches for Acme Foods as a name",
+            "duration": 0.3797420000000784,
+            "failureMessages": [
+              "SyntaxError: Unexpected token 'A', \"Acme Foods\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at searched (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:82:72)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:187:12\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches for Singapore Airlines as a name",
+            "status": "failed",
+            "title": "searches for Singapore Airlines as a name",
+            "duration": 0.39784499999996115,
+            "failureMessages": [
+              "SyntaxError: Unexpected token 'S', \"Singapore Airlines\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at searched (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:82:72)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:187:12\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches for 1972000789 as a name",
+            "status": "failed",
+            "title": "searches for 1972000789 as a name",
+            "duration": 0.7757549999998901,
+            "failureMessages": [
+              "AssertionError: expected 1972000789 to deeply equal { entity_name: '1972000789' }\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:187:31\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches for F1234567A as a name",
+            "status": "failed",
+            "title": "searches for F1234567A as a name",
+            "duration": 0.5084910000000491,
+            "failureMessages": [
+              "SyntaxError: Unexpected token 'F', \"F1234567A\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at searched (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:82:72)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:187:12\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Food that finds [\"ACME FOOD LLP\",\"ACME FOOD PTE. LTD.\"] repeats undefined, or is refused",
+            "status": "failed",
+            "title": "a name search for Acme Food that finds [\"ACME FOOD LLP\",\"ACME FOOD PTE. LTD.\"] repeats undefined, or is refused",
+            "duration": 1.146782999999914,
+            "failureMessages": [
+              "Error: promise resolved \"{ entity_name: 'ACME FOOD LLP', …(18) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:199:53\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Food that finds [\"ACME FOOD PTE. LTD.\",\"ACME FOOD PTE. LTD.\"] repeats undefined, or is refused",
+            "status": "failed",
+            "title": "a name search for Acme Food that finds [\"ACME FOOD PTE. LTD.\",\"ACME FOOD PTE. LTD.\"] repeats undefined, or is refused",
+            "duration": 0.9330129999998462,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(19) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:199:53\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Food that finds [\"ACME FOOD PTE. LTD.\",\"ACME FOOD HOLDINGS PTE. LTD.\"] repeats ACME FOOD PTE. LTD., or is refused",
+            "status": "passed",
+            "title": "a name search for Acme Food that finds [\"ACME FOOD PTE. LTD.\",\"ACME FOOD HOLDINGS PTE. LTD.\"] repeats ACME FOOD PTE. LTD., or is refused",
+            "duration": 0.39324099999998907,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for ACME FOOD PTE. LTD. that finds [\"ACME FOOD PTE. LTD.\",\"ACME FOOD LLP\"] repeats ACME FOOD PTE. LTD., or is refused",
+            "status": "passed",
+            "title": "a name search for ACME FOOD PTE. LTD. that finds [\"ACME FOOD PTE. LTD.\",\"ACME FOOD LLP\"] repeats ACME FOOD PTE. LTD., or is refused",
+            "duration": 0.3169940000000224,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Food Pte Ltd that finds [\"ACME FOOD LLP\",\"ACME FOOD PTE. LTD.\"] repeats ACME FOOD PTE. LTD., or is refused",
+            "status": "failed",
+            "title": "a name search for Acme Food Pte Ltd that finds [\"ACME FOOD LLP\",\"ACME FOOD PTE. LTD.\"] repeats ACME FOOD PTE. LTD., or is refused",
+            "duration": 0.596463999999969,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'ACME FOOD PTE. LTD.' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:200:46\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for DBS Bank that finds only DBS BANK LTD.: same",
+            "status": "passed",
+            "title": "a name search for DBS Bank that finds only DBS BANK LTD.: same",
+            "duration": 0.44951900000000933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan & Sons that finds only TAN & SONS PTE. LTD.: same",
+            "status": "passed",
+            "title": "a name search for Tan & Sons that finds only TAN & SONS PTE. LTD.: same",
+            "duration": 0.2823639999999159,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for tan & sons private limited that finds only TAN & SONS PTE. LTD.: same",
+            "status": "passed",
+            "title": "a name search for tan & sons private limited that finds only TAN & SONS PTE. LTD.: same",
+            "duration": 0.30134700000007797,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan & Sons that finds only TAN & SONS LLP: same",
+            "status": "passed",
+            "title": "a name search for Tan & Sons that finds only TAN & SONS LLP: same",
+            "duration": 0.24485100000015336,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan & Sons that finds only TAN & SONS LP: same",
+            "status": "passed",
+            "title": "a name search for Tan & Sons that finds only TAN & SONS LP: same",
+            "duration": 0.2844990000000962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan that finds only TAN HOLDINGS LTD: refused",
+            "status": "failed",
+            "title": "a name search for Tan that finds only TAN HOLDINGS LTD: refused",
+            "duration": 0.9879339999999956,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(19) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:218:27\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan that finds only TAN GROUP PTE. LTD.: refused",
+            "status": "failed",
+            "title": "a name search for Tan that finds only TAN GROUP PTE. LTD.: refused",
+            "duration": 0.9430879999999888,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(19) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:218:27\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan 陈 that finds only TAN PTE. LTD.: refused",
+            "status": "failed",
+            "title": "a name search for Tan 陈 that finds only TAN PTE. LTD.: refused",
+            "duration": 1.1325919999999314,
+            "failureMessages": [
+              "Error: promise resolved \"{ entity_name: 'TAN PTE. LTD.', …(18) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:218:27\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan that finds only TAN 陈 PTE. LTD.: refused",
+            "status": "failed",
+            "title": "a name search for Tan that finds only TAN 陈 PTE. LTD.: refused",
+            "duration": 1.027520000000095,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(19) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:218:27\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Müller that finds only M LLER PTE. LTD.: refused",
+            "status": "failed",
+            "title": "a name search for Müller that finds only M LLER PTE. LTD.: refused",
+            "duration": 0.9845370000000457,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(19) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:218:27\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan-Go that finds only TAN GO PTE. LTD.: same",
+            "status": "passed",
+            "title": "a name search for Tan-Go that finds only TAN GO PTE. LTD.: same",
+            "duration": 0.4083860000000641,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme (S) that finds only ACME (S) PTE. LTD.: same",
+            "status": "passed",
+            "title": "a name search for Acme (S) that finds only ACME (S) PTE. LTD.: same",
+            "duration": 0.8516050000000632,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan’s Food that finds only TAN'S FOOD PTE. LTD.: same",
+            "status": "passed",
+            "title": "a name search for Tan’s Food that finds only TAN'S FOOD PTE. LTD.: same",
+            "duration": 0.4477670000001126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for C++ that finds only C++ PTE. LTD.: same",
+            "status": "passed",
+            "title": "a name search for C++ that finds only C++ PTE. LTD.: same",
+            "duration": 0.30266600000004473,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for C++ that finds only C PTE. LTD.: refused",
+            "status": "failed",
+            "title": "a name search for C++ that finds only C PTE. LTD.: refused",
+            "duration": 0.8158489999998437,
+            "failureMessages": [
+              "Error: promise resolved \"{ entity_name: 'C PTE. LTD.', …(18) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:218:27\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan that finds only TAN++ PTE. LTD.: refused",
+            "status": "failed",
+            "title": "a name search for Tan that finds only TAN++ PTE. LTD.: refused",
+            "duration": 0.8377150000001166,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(19) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:218:27\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme+ Food that finds only ACME & FOOD PTE. LTD.: near",
+            "status": "passed",
+            "title": "a name search for Acme+ Food that finds only ACME & FOOD PTE. LTD.: near",
+            "duration": 0.32408299999997325,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan & Sons that finds only TAN SONS PTE. LTD.: near",
+            "status": "passed",
+            "title": "a name search for Tan & Sons that finds only TAN SONS PTE. LTD.: near",
+            "duration": 0.29896400000006906,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for กา that finds only กี PTE. LTD.: refused",
+            "status": "failed",
+            "title": "a name search for กา that finds only กี PTE. LTD.: refused",
+            "duration": 0.8391629999998713,
+            "failureMessages": [
+              "Error: promise resolved \"{ entity_name: 'กี PTE. LTD.', …(18) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:218:27\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Müller that finds only MÜLLER PTE. LTD.: same",
+            "status": "passed",
+            "title": "a name search for Müller that finds only MÜLLER PTE. LTD.: same",
+            "duration": 0.35641199999986384,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Müller that finds only MÜLLER PTE. LTD.: same",
+            "status": "passed",
+            "title": "a name search for Müller that finds only MÜLLER PTE. LTD.: same",
+            "duration": 0.3160159999999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Café that finds only CAFE PTE. LTD.: refused",
+            "status": "failed",
+            "title": "a name search for Café that finds only CAFE PTE. LTD.: refused",
+            "duration": 0.7151840000001357,
+            "failureMessages": [
+              "Error: promise resolved \"{ entity_name: 'CAFE PTE. LTD.', …(18) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:218:27\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Café Acme that finds only CAFE ACME PTE. LTD.: near",
+            "status": "passed",
+            "title": "a name search for Café Acme that finds only CAFE ACME PTE. LTD.: near",
+            "duration": 0.38300200000003315,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan & Sons LLP that finds only TAN & SONS PTE. LTD.: refused",
+            "status": "failed",
+            "title": "a name search for Tan & Sons LLP that finds only TAN & SONS PTE. LTD.: refused",
+            "duration": 0.7327110000001085,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(19) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:218:27\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan & Sons Pte Ltd that finds only TAN & SONS: refused",
+            "status": "failed",
+            "title": "a name search for Tan & Sons Pte Ltd that finds only TAN & SONS: refused",
+            "duration": 0.7921249999999418,
+            "failureMessages": [
+              "Error: promise resolved \"{ entity_name: 'TAN & SONS', …(18) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:218:27\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Foods Pte Ltd that finds only ACME FOODS HOLDINGS LTD.: near",
+            "status": "passed",
+            "title": "a name search for Acme Foods Pte Ltd that finds only ACME FOODS HOLDINGS LTD.: near",
+            "duration": 0.35604299999999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Foods Pte that finds only ACME FOODS HOLDINGS LTD.: near",
+            "status": "passed",
+            "title": "a name search for Acme Foods Pte that finds only ACME FOODS HOLDINGS LTD.: near",
+            "duration": 0.2460590000000593,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan Holdings that finds only TAN LTD.: refused",
+            "status": "failed",
+            "title": "a name search for Tan Holdings that finds only TAN LTD.: refused",
+            "duration": 5.693897000000106,
+            "failureMessages": [
+              "Error: promise resolved \"{ entity_name: 'TAN LTD.', …(18) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:218:27\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan Group that finds only TAN GROUP HOLDINGS LTD.: near",
+            "status": "passed",
+            "title": "a name search for Tan Group that finds only TAN GROUP HOLDINGS LTD.: near",
+            "duration": 0.38028299999996307,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Tan that finds only TAN & SONS PTE. LTD.: refused",
+            "status": "failed",
+            "title": "a name search for Tan that finds only TAN & SONS PTE. LTD.: refused",
+            "duration": 0.8236990000000333,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(19) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:218:27\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for DBS Group that finds only DBS GROUP HOLDINGS LTD: near",
+            "status": "passed",
+            "title": "a name search for DBS Group that finds only DBS GROUP HOLDINGS LTD: near",
+            "duration": 0.6369670000001406,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Food that finds only ACME FOOD TRADING PTE. LTD.: near",
+            "status": "passed",
+            "title": "a name search for Acme Food that finds only ACME FOOD TRADING PTE. LTD.: near",
+            "duration": 0.2943199999999706,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Food that finds only ACME TRADING HOUSE FOOD COURT PTE. LTD.: refused",
+            "status": "failed",
+            "title": "a name search for Acme Food that finds only ACME TRADING HOUSE FOOD COURT PTE. LTD.: refused",
+            "duration": 0.7900930000000699,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(19) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:218:27\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search returns the only registered company of that name",
+            "status": "passed",
+            "title": "a name search returns the only registered company of that name",
+            "duration": 0.5458879999998771,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search returns the company of that name, although it is closed",
+            "status": "failed",
+            "title": "a name search returns the company of that name, although it is closed",
+            "duration": 0.9801749999999174,
+            "failureMessages": [
+              "AssertionError: expected { …(19) } to match object { uen: '200000001A', …(2) }\n(16 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:232:47\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search returns the one with the same initials",
+            "status": "passed",
+            "title": "a name search returns the one with the same initials",
+            "duration": 0.43199600000002647,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Food that finds [[\"ACME FOOD LLP\",\"Registered\"],[\"ACME FOOD\",\"Deregistered\"],[\"ACME FOOD PTE. LTD.\",\"Registered\"]] is refused, with the matching ones as candidates",
+            "status": "failed",
+            "title": "a name search for Acme Food that finds [[\"ACME FOOD LLP\",\"Registered\"],[\"ACME FOOD\",\"Deregistered\"],[\"ACME FOOD PTE. LTD.\",\"Registered\"]] is refused, with the matching ones as candidates",
+            "duration": 0.9937810000001264,
+            "failureMessages": [
+              "Error: promise resolved \"{ entity_name: 'ACME FOOD LLP', …(18) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:241:46\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Food that finds [[\"ACME FOOD LLP\",\"Deregistered\"],[\"ACME FOOD TRADING LTD.\",\"Registered\"],[\"ACME FOOD\",\"Deregistered\"]] is refused, with the matching ones as candidates",
+            "status": "failed",
+            "title": "a name search for Acme Food that finds [[\"ACME FOOD LLP\",\"Deregistered\"],[\"ACME FOOD TRADING LTD.\",\"Registered\"],[\"ACME FOOD\",\"Deregistered\"]] is refused, with the matching ones as candidates",
+            "duration": 0.833456999999953,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(19) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:241:46\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search for Acme Food that finds [[\"K.H. ACME FOOD PTE. LTD.\",\"Deregistered\"],[\"ACME FOOD COURT PTE. LTD.\",\"Registered\"],[\"SUNRISE ACME FOOD LLP\",\"Registered\"],[\"UNRELATED PTE. LTD.\",\"Registered\"]] is refused, with the matching ones as candidates",
+            "status": "failed",
+            "title": "a name search for Acme Food that finds [[\"K.H. ACME FOOD PTE. LTD.\",\"Deregistered\"],[\"ACME FOOD COURT PTE. LTD.\",\"Registered\"],[\"SUNRISE ACME FOOD LLP\",\"Registered\"],[\"UNRELATED PTE. LTD.\",\"Registered\"]] is refused, with the matching ones as candidates",
+            "duration": 0.8286170000001221,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(19) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:241:46\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches the names for all words of DBS BANK LTD.: dbs bank",
+            "status": "failed",
+            "title": "searches the names for all words of DBS BANK LTD.: dbs bank",
+            "duration": 1.241666000000123,
+            "failureMessages": [
+              "SyntaxError: Unexpected token 'D', \"DBS BANK LTD.\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at searched (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:82:72)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:253:12\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches the names for all words of Acme Foods Private Limited: acme foods",
+            "status": "failed",
+            "title": "searches the names for all words of Acme Foods Private Limited: acme foods",
+            "duration": 0.5693209999999453,
+            "failureMessages": [
+              "SyntaxError: Unexpected token 'A', \"Acme Foods\"... is not valid JSON\n    at JSON.parse (<anonymous>)\n    at searched (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:82:72)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:253:12\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches the names for all words of Acme (Pte.) Ltd.: acme",
+            "status": "failed",
+            "title": "searches the names for all words of Acme (Pte.) Ltd.: acme",
+            "duration": 0.5972999999999047,
+            "failureMessages": [
+              "SyntaxError: Unexpected token 'A', \"Acme (Pte.) Ltd.\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at searched (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:82:72)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:253:12\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches the names for all words of Limited: limited",
+            "status": "failed",
+            "title": "searches the names for all words of Limited: limited",
+            "duration": 0.438761999999997,
+            "failureMessages": [
+              "SyntaxError: Unexpected token 'L', \"Limited\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at searched (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:82:72)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:253:12\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches the names for all words of Acme-Foods: acme foods",
+            "status": "failed",
+            "title": "searches the names for all words of Acme-Foods: acme foods",
+            "duration": 0.4735099999998056,
+            "failureMessages": [
+              "SyntaxError: Unexpected token 'A', \"Acme-Foods\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at searched (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:82:72)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:253:12\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches the names for all words of D'Acme & Sons: d acme sons",
+            "status": "failed",
+            "title": "searches the names for all words of D'Acme & Sons: d acme sons",
+            "duration": 0.5224430000000666,
+            "failureMessages": [
+              "SyntaxError: Unexpected token 'D', \"D'Acme & Sons\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at searched (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:82:72)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:253:12\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches the names for all words of J.D. Acme: j.d. acme",
+            "status": "failed",
+            "title": "searches the names for all words of J.D. Acme: j.d. acme",
+            "duration": 0.48216099999990547,
+            "failureMessages": [
+              "SyntaxError: Unexpected token 'J', \"J.D. Acme\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at searched (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:82:72)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:253:12\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches the names for all words of Café Acme: cafe acme",
+            "status": "failed",
+            "title": "searches the names for all words of Café Acme: cafe acme",
+            "duration": 0.4927150000000893,
+            "failureMessages": [
+              "SyntaxError: Unexpected token 'C', \"Café Acme\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at searched (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:82:72)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:253:12\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name searches the names for all words of Acme \"Foods\": acme foods",
+            "status": "failed",
+            "title": "searches the names for all words of Acme \"Foods\": acme foods",
+            "duration": 0.5753910000000815,
+            "failureMessages": [
+              "SyntaxError: Unexpected token 'A', \"Acme \"Foods\"\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at searched (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:82:72)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:253:12\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search when the register has more matches than it returned: Sunrise",
+            "status": "passed",
+            "title": "a name search when the register has more matches than it returned: Sunrise",
+            "duration": 0.5495680000001357,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search when the register returned a full page and gives no total: Sunrise",
+            "status": "passed",
+            "title": "a name search when the register returned a full page and gives no total: Sunrise",
+            "duration": 0.5301289999999881,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search when the legal form was sent: Sunrise LLP",
+            "status": "passed",
+            "title": "a name search when the legal form was sent: Sunrise LLP",
+            "duration": 0.3966880000000401,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search when every match was returned: Sunrise",
+            "status": "failed",
+            "title": "a name search when every match was returned: Sunrise",
+            "duration": 0.6357519999999113,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'SUNRISE LLP' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:267:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name a name search when the page is not full and there is no total: Sunrise",
+            "status": "failed",
+            "title": "a name search when the page is not full and there is no total: Sunrise",
+            "duration": 0.6404359999999087,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'SUNRISE LLP' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:267:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name looks up the one UEN in the uen field: UEN 197200078R",
+            "status": "passed",
+            "title": "looks up the one UEN in the uen field: UEN 197200078R",
+            "duration": 0.4439479999998639,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name looks up the one UEN in the uen field: UEN: 197200078R",
+            "status": "passed",
+            "title": "looks up the one UEN in the uen field: UEN: 197200078R",
+            "duration": 0.28977000000008957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name looks up the one UEN in the uen field: 197200078R (SIA)",
+            "status": "passed",
+            "title": "looks up the one UEN in the uen field: 197200078R (SIA)",
+            "duration": 0.33596299999999246,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name looks up the one UEN in the uen field: 197200078R,",
+            "status": "passed",
+            "title": "looks up the one UEN in the uen field: 197200078R,",
+            "duration": 0.2775289999999586,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name looks up the one UEN in the uen field: uen:197200078r / 197200078R",
+            "status": "passed",
+            "title": "looks up the one UEN in the uen field: uen:197200078r / 197200078R",
+            "duration": 0.33671000000003914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name never searches for a name sent as uen: Microsoft",
+            "status": "passed",
+            "title": "never searches for a name sent as uen: Microsoft",
+            "duration": 0.6377919999999904,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name never searches for a name sent as uen: Starbucks",
+            "status": "passed",
+            "title": "never searches for a name sent as uen: Starbucks",
+            "duration": 0.31160399999998845,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name never searches for a name sent as uen: DBS Bank",
+            "status": "passed",
+            "title": "never searches for a name sent as uen: DBS Bank",
+            "duration": 0.3423930000001292,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name never searches for a name sent as uen: 197200078",
+            "status": "passed",
+            "title": "never searches for a name sent as uen: 197200078",
+            "duration": 0.33087700000010045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name never searches for a name sent as uen: 197200078RX",
+            "status": "passed",
+            "title": "never searches for a name sent as uen: 197200078RX",
+            "duration": 0.3628280000000359,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name never searches for a name sent as uen: 197200078R or 200000001A",
+            "status": "passed",
+            "title": "never searches for a name sent as uen: 197200078R or 200000001A",
+            "duration": 0.40429500000004737,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name does not take a UEN out of a company name",
+            "status": "failed",
+            "title": "does not take a UEN out of a company name",
+            "duration": 0.8989579999999933,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(19) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:286:72\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name treats a record with another UEN, or none, as not found",
+            "status": "passed",
+            "title": "treats a record with another UEN, or none, as not found",
+            "duration": 0.9347859999998036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name does not take a near match when the register has more companies than it returned",
+            "status": "failed",
+            "title": "does not take a near match when the register has more companies than it returned",
+            "duration": 0.8013770000000022,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(19) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:299:53\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name refuses when no record has a name",
+            "status": "failed",
+            "title": "refuses when no record has a name",
+            "duration": 1.0302429999999276,
+            "failureMessages": [
+              "Error: promise resolved \"{ entity_name: null, …(18) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts:306:53\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "singapore-company-data company_name"
+            ],
+            "fullName": "singapore-company-data company_name is left out when the register has no name on the record",
+            "status": "passed",
+            "title": "is left out when the register has no name on the record",
+            "duration": 0.5688219999999546,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798080687496,
+        "endTime": 1798080687633.5688,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/singapore-bundle-subject.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "the Latvian example uses an exact register lookup and distinguishes missing officers from failed retrieval",
+            "status": "passed",
+            "title": "the Latvian example uses an exact register lookup and distinguishes missing officers from failed retrieval",
+            "duration": 21.088668000000098,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the Latvian guide name search picks a source record without a termination date",
+            "status": "passed",
+            "title": "the Latvian guide name search picks a source record without a termination date",
+            "duration": 1.287377000000106,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the protocol fees example preserves USD totals and optional revenue without inventing breakdowns",
+            "status": "passed",
+            "title": "the protocol fees example preserves USD totals and optional revenue without inventing breakdowns",
+            "duration": 9.427310999999918,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the Singapore example maps the source record and does not promise missing details",
+            "status": "passed",
+            "title": "the Singapore example maps the source record and does not promise missing details",
+            "duration": 1.75626299999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the page-speed illustration matches lab-score mapping and units from the executor",
+            "status": "passed",
+            "title": "the page-speed illustration matches lab-score mapping and units from the executor",
+            "duration": 2.0376349999999093,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the documented Singapore name example uses name search, also for a name with a nine-letter word",
+            "status": "failed",
+            "title": "the documented Singapore name example uses name search, also for a name with a nine-letter word",
+            "duration": 2.078679000000193,
+            "failureMessages": [
+              "SyntaxError: Unexpected token 'D', \"DBS BANK\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/tool-page-examples.test.ts:150:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the HTTP example generates equivalent bodyless GET requests without contacting the target",
+            "status": "passed",
+            "title": "the HTTP example generates equivalent bodyless GET requests without contacting the target",
+            "duration": 2.6861129999999775,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the Belgian example preserves the enterprise number and derives the displayed VAT number",
+            "status": "passed",
+            "title": "the Belgian example preserves the enterprise number and derives the displayed VAT number",
+            "duration": 1.2946170000000166,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the SEC example filters for the requested form and builds the documented filing link",
+            "status": "passed",
+            "title": "the SEC example filters for the requested form and builds the documented filing link",
+            "duration": 2.6379199999998946,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the VAT example agrees with the VIES adapter and missing details are empty strings",
+            "status": "passed",
+            "title": "the VAT example agrees with the VIES adapter and missing details are empty strings",
+            "duration": 2.654323000000204,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the AML landing-page example is computed by the real scoring rules",
+            "status": "passed",
+            "title": "the AML landing-page example is computed by the real scoring rules",
+            "duration": 0.5179000000000542,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the labelled sanctions illustration matches the executor's no-match response",
+            "status": "passed",
+            "title": "the labelled sanctions illustration matches the executor's no-match response",
+            "duration": 1.0717369999999846,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798080687764,
+        "endTime": 1798080687812.0718,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/tool-page-examples.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "company-status-check in Singapore"
+            ],
+            "fullName": "company-status-check in Singapore refuses Microsoft, which is not a UEN, and reports no other company's status",
+            "status": "passed",
+            "title": "refuses Microsoft, which is not a UEN, and reports no other company's status",
+            "duration": 5.120539000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-status-check in Singapore"
+            ],
+            "fullName": "company-status-check in Singapore refuses Starbucks, which is not a UEN, and reports no other company's status",
+            "status": "passed",
+            "title": "refuses Starbucks, which is not a UEN, and reports no other company's status",
+            "duration": 0.5590449999999691,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-status-check in Singapore"
+            ],
+            "fullName": "company-status-check in Singapore refuses 1972000789, which is not a UEN, and reports no other company's status",
+            "status": "passed",
+            "title": "refuses 1972000789, which is not a UEN, and reports no other company's status",
+            "duration": 0.3797079999999937,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-status-check in Singapore"
+            ],
+            "fullName": "company-status-check in Singapore refuses F1234567A, which is not a UEN, and reports no other company's status",
+            "status": "passed",
+            "title": "refuses F1234567A, which is not a UEN, and reports no other company's status",
+            "duration": 0.3776399999999853,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-status-check in Singapore"
+            ],
+            "fullName": "company-status-check in Singapore reports the status of the company with the UEN 197200078R",
+            "status": "passed",
+            "title": "reports the status of the company with the UEN 197200078R",
+            "duration": 19.107077000000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-status-check in Singapore"
+            ],
+            "fullName": "company-status-check in Singapore reports the status of the company with the UEN 1972 00078-r",
+            "status": "passed",
+            "title": "reports the status of the company with the UEN 1972 00078-r",
+            "duration": 0.6760550000000194,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-status-check in Singapore"
+            ],
+            "fullName": "company-status-check in Singapore reports the status of the company with the UEN UEN 197200078R",
+            "status": "passed",
+            "title": "reports the status of the company with the UEN UEN 197200078R",
+            "duration": 3.632844999999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-status-check in Singapore"
+            ],
+            "fullName": "company-status-check in Singapore does not report another company's status when the register does not know the UEN",
+            "status": "passed",
+            "title": "does not report another company's status when the register does not know the UEN",
+            "duration": 1.6716539999999895,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-status-check in Singapore"
+            ],
+            "fullName": "company-status-check in Singapore accepts the UEN formats ACRA issues, and no other text",
+            "status": "passed",
+            "title": "accepts the UEN formats ACRA issues, and no other text",
+            "duration": 0.6781799999999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798080687229,
+        "endTime": 1798080687261.6782,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/company-status/singapore-identifier.test.ts"
+      }
+    ]
+  }
+}

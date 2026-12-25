@@ -14,6 +14,7 @@ import httpx
 import pytest
 
 from straleio import DoRequest, Strale, StraleError
+from straleio._charge_safety import without_api_key
 from straleio.errors import ExecutionFailedError, InvalidRequestError, TimeoutExceededError
 from straleio.web3_assurance import Web3AssuranceClient
 
@@ -359,3 +360,25 @@ def test_an_error_page_that_repeats_the_headers_is_quoted_without_the_key(api):
     with pytest.raises(StraleError, match="HTTP 502") as caught:
         client.balance()
     assert KEY not in str(caught.value)
+
+
+@pytest.mark.parametrize("as_json", [True, False])
+def test_an_error_that_repeats_the_headers_is_shown_without_the_key(api, as_json):
+    def answer(handler):
+        sent = f"Bad header {handler.headers['Authorization']}"
+        body = {"error_code": "unauthorized", "message": sent, "details": {"fix": sent, "seen": [sent]}}
+        sends(401, body if as_json else sent)(handler)
+
+    client, _ = api(answer)
+    for call in (lambda: client.do(CALL), client.balance):
+        with pytest.raises(StraleError) as caught:
+            call()
+        assert KEY not in f"{caught.value} {caught.value.details}"
+        # An answer that is not JSON is never quoted.
+        assert ("Bad header Bearer [API key]" in str(caught.value)) is as_json
+
+
+def test_the_key_is_taken_out_of_text_and_of_json():
+    assert without_api_key(f"Bearer {KEY}", KEY) == "Bearer [API key]"
+    assert without_api_key({"a": [f"Bearer {KEY}", 1, None]}, KEY) == {"a": ["Bearer [API key]", 1, None]}
+    assert without_api_key("Bearer ", "") == "Bearer "

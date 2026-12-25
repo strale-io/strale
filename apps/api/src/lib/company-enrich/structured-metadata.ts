@@ -335,7 +335,7 @@ const TITLE_LIMIT = 2 * 1024;
  * `limit` characters. Callers cap how many tags they examine, so the total
  * work is bounded by that cap times `limit`.
  */
-function tagEnd(text: string, start: number, limit: number): number {
+export function tagEnd(text: string, start: number, limit: number): number {
   // A small slice of the HTML tokenizer: a quote opens a value only right
   // after "=" (whitespace allowed), and an unquoted value runs to whitespace,
   // so neither content=O'Brien nor content=x=" opens a quoted span.
@@ -367,7 +367,7 @@ function tagEnd(text: string, start: number, limit: number): number {
   return -1;
 }
 
-function tagAttributes(tag: string): Map<string, string> {
+export function tagAttributes(tag: string): Map<string, string> {
   const attributes = new Map<string, string>();
   for (const match of tag.matchAll(LINK_ATTRIBUTE)) {
     const name = match[1]!.toLowerCase();
