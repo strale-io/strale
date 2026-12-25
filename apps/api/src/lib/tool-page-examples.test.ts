@@ -112,7 +112,7 @@ it("the Singapore example maps the source record and does not promise missing de
     const request = new URL(String(fetcher.mock.calls[0]?.[0]));
     expect(JSON.parse(request.searchParams.get("filters")!)).toEqual({ uen: "197200078R" });
     expect(result.output).toMatchObject(example.output);
-    expect(result.output).not.toHaveProperty("company_name");
+    expect(result.output.company_name).toBe("SINGAPORE AIRLINES LIMITED");
     expect(result.output).not.toHaveProperty("vat_number");
     expect(result.output.uen_issue_date).toBeNull();
     records[0]!.reg_street_name = ""; records[0]!.reg_postal_code = "";
@@ -144,7 +144,7 @@ it("the page-speed illustration matches lab-score mapping and units from the exe
   } finally { vi.unstubAllGlobals(); }
 });
 
-it("the documented Singapore name example uses name search and explains identifier-like names", async () => {
+it("the documented Singapore name example uses name search, also for a name with a nine-letter word", async () => {
   const guide = readFileSync(new URL("../../../web/src/data/guides/singapore-company-lookup-api.md", import.meta.url), "utf8");
   const nameInput = JSON.parse(guide.match(/`(\{"company_name":[^`]+\})`/)![1]!);
   const fetcher = vi.fn(async (_url: unknown) => new Response(JSON.stringify({ success: true, result: { records: [
@@ -159,9 +159,9 @@ it("the documented Singapore name example uses name search and explains identifi
     expect(request.searchParams.get("q")).toBe("DBS BANK");
     expect(request.searchParams.has("filters")).toBe(false);
     expect(result.output.uen).toBe("196800306E");
-    fetcher.mockResolvedValueOnce(new Response(JSON.stringify({ success: true, result: { records: [] } })));
-    await expect(getExecutor("singapore-company-data")!({ company_name: "SINGAPORE AIRLINES LIMITED" })).rejects.toThrow("UEN SINGAPORE");
-    expect(guide).toContain("interpreted as the identifier `SINGAPORE`");
+    await getExecutor("singapore-company-data")!({ company_name: "SINGAPORE AIRLINES LIMITED" });
+    expect(new URL(String(fetcher.mock.calls[1]?.[0])).searchParams.get("q")).toBe("SINGAPORE AIRLINES LIMITED");
+    expect(guide).toContain("looked up as a UEN when all of it is one");
   } finally { vi.unstubAllGlobals(); }
 });
 
