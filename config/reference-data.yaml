@@ -882,6 +882,21 @@ datasets:
     review_days: 365
     as_of_symbol: TIMEZONE_NAMES_CHECKED_ON
     evidence: handoff/_general/from-code/2026-12-24-wrong-facts-1.md
+  - id: timezone-lookup-abbreviations
+    harm: C
+    file: apps/api/src/capabilities/timezone-lookup.ts
+    symbol: FIXED_ABBREVIATIONS
+    tools:
+      - timezone-lookup
+    active: true
+    holds: "Time zone abbreviations with one meaning and their fixed offsets; SEVERAL_MEANINGS holds those that are refused"
+    source: IANA tz database (theory.html) and Wikipedia's List of time zone abbreviations
+    recheck_against: IANA tz database
+    trigger: A country changes its time or takes a new abbreviation
+    as_of: 2026-12-24
+    review_days: 365
+    as_of_symbol: TIMEZONE_NAMES_CHECKED_ON
+    evidence: handoff/_general/from-code/2026-12-24-timezone-fixed-offsets.md
   - id: disposable-email-domains
     harm: C
     file: apps/api/src/lib/disposable-domains.ts
