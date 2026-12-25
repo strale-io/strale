@@ -13,7 +13,7 @@ input_schema:
   properties:
     siren:
       type: string
-      description: 9-digit French SIREN (with or without spaces). Canonical input.
+      description: 9-digit French SIREN (with or without spaces); a 14-digit SIRET is also accepted. Canonical input.
     company_name:
       type: string
       description: Optional fallback input — company name to search BODACC if no SIREN is known. Resolves to SIREN internally.
@@ -37,6 +37,7 @@ output_schema:
         date: "2021-08-27"
         family: modification
         family_label: Modifications diverses
+        notice_type: Avis initial
         court: GREFFE DU TRIBUNAL DE COMMERCE DE BOBIGNY
         entity_name: Société nationale SNCF
         city: Saint-Denis
