@@ -1188,6 +1188,28 @@
     "decision_ref": "DEC-20261023-A never lane (use not covered by the source's terms); Petter 2026-12-23 'Pause the three crypto-data tools? - yes, see if we can find replacements' (docs/strategy/2026-12-23-founder-approvals.md)"
   },
   {
+    "vendor": "OpenFIGI",
+    "hosts": [
+      "api.openfigi.com"
+    ],
+    "capabilities": [
+      "security-identifier-lookup"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://www.openfigi.com/docs/terms-of-service",
+    "accessed": "2026-12-23",
+    "how_read": "Terms of service (last updated 27 November 2018) and API documentation, read in full over HTTPS.",
+    "findings": [
+      "The grant covers \"FIGI Identifiers\", defined as \"a unique string of alphanumeric characters that designate a specific security or other financial instrument\", and dedicates them to the public domain. This row says permitted for those strings only.",
+      "Names, tickers, exchange codes and security types in the same reply are not named in the grant, and ISIN, CUSIP and SEDOL belong to others. The tool returns FIGIs and the values the caller sent, nothing else.",
+      "\"You may make fair use of the \"FIGI\" and “OPENFIGI” marks\" to refer to the identifiers, but not in a way that suggests endorsement, and no other mark of the operator may be used. Answers name OpenFIGI as the source and say there is no affiliation.",
+      "Without a key the API allows 25 mapping requests a minute per IP address. The tool sends at most 4 in 15 seconds, counted in the database across instances, which keeps any 60 seconds at 20 or fewer."
+    ],
+    "deciding_quote": "Bloomberg acknowledges that you are free, on a non-exclusive basis, to use, display, reproduce, distribute and create derivative works from the FIGI Identifiers in the course of your business or otherwise, including redistribution of the FIGI Identifiers to your customers for their use.",
+    "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence)"
+  },
+  {
     "vendor": "Verisign (RDAP: .com, .net)",
     "hosts": [
       "rdap.verisign.com"

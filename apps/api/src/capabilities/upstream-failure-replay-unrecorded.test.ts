@@ -36,6 +36,13 @@ vi.mock("../lib/vendor-monthly-cap.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/vendor-monthly-cap.js")>()),
   reserveMonthlyVendorCall: async () => ({ count: 1, windowStart: "2026-12-01T00:00:00.000Z", release: async () => {} }),
 }));
+// The same for OpenFIGI's published rate limit, which also counts in Postgres
+// and refuses the call when it cannot. The limit itself is tested in
+// security-identifier-lookup.test.ts.
+vi.mock("../lib/db-rate-limit.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/db-rate-limit.js")>()),
+  takeUpstreamSlot: async () => ({ allowed: true, retryAfterSeconds: 0 }),
+}));
 vi.mock("dns/promises", () => {
   const offline = async () => {
     net_.attempts++;

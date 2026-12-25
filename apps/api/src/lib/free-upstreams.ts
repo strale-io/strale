@@ -68,6 +68,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "company-fundamentals": "SEC EDGAR",
   "sec-edgar-filings": "SEC EDGAR",
   "sec-filing-events": "SEC EDGAR",
+  "security-identifier-lookup": "OpenFIGI (no key)",
   "vat-validate": "VIES, HMRC, Brønnøysundregistrene and the Swiss UID register",
   "vasp-non-compliant-check": "ESMA interim MiCA register",
   "vasp-verify": "ESMA interim MiCA register",
