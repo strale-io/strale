@@ -18,10 +18,9 @@ A bundle answers when all its steps are done. `timeout_seconds` does not shorten
 
 ## Known limits
 - The answer for callers without a key still says that `/v1/do` runs capabilities only. It was left word for word.
-- A repeated key on `/v1/do` returns the status and steps, not the first answer's `errors` or `gated`. PR 1312 stores those (`auditTrail.answer`); once both are on `main`, `replayAsDo` should use it, and `answerStatus`, which this change adds to the stored audit, can go. On the solutions route a replayed partial run still reads "completed" until PR 1312.
+- A repeated key on `/v1/do` says the same under `output` as the solutions route does: also `errors`, `details` and `gated`, so a run that was stopped or failed and refunded does not read as a success. A failed run is still HTTP 200 with `status: "failed"` there, as every `/v1/do` replay is. (Fixed on 2026-12-25 with the record PR 1312 stores; `answerStatus` is gone.)
 - A stored result cannot be collected with the same key once the price has risen above the caller's ceiling (402) or the bundle has been paused (404), because both checks come before the key is looked at. `GET /v1/transactions/{id}` still returns it. The solutions route has always worked this way.
 - A bundle with no steps is listed in the transactions at its price although it was refunded. Older than this change, and the same on both routes.
-- `quoteBundle` has its own copy of the spend-limit message that PR 1325 shares. Whichever lands second should use the shared one.
 - A dry run does not look at an additional key's own spend limit, for a bundle or a tool. The run itself does.
 - Under a key whose record was deleted, a free tool still answers 500 until PR 1333, which handles it.
 - The deliberate indentation of `runBundle` keeps the diff small for the open branches.

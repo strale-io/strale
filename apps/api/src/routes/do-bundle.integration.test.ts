@@ -304,8 +304,23 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
       behaviour = "gated";
       const key = `k-${randomUUID()}`;
       expect((await viaDo({}, { key })).body.result.price_cents).toBe(0);
-      expect((await viaDo({}, { key })).body).toMatchObject({ status: "completed", price_cents: 0 });
+      expect((await viaDo({}, { key })).body).toMatchObject({
+        status: "completed", price_cents: 0, output: { gated: { stopped_at: first, reason: "Nothing found.", charged: false } },
+      });
       expect(await balance()).toBe(START);
+    });
+
+    it.each<Behaviour>(["ok", "partial", "gated", "fail"])("a replay of a run that is %s says the same about it on both routes", async (kind) => {
+      behaviour = kind;
+      const key = `k-${randomUUID()}`;
+      await viaDo({}, { key });
+      const { transaction_id, latency_ms, price_cents, ...said } = (await viaSolutions({}, { key })).body.result;
+      const { body } = await viaDo({}, { key });
+      expect(body.output).toEqual(said);
+      expect(body).toMatchObject({ transaction_id, latency_ms, price_cents });
+      // The reasons are in it, so that a refunded run does not read as a success.
+      if (kind === "gated" || kind === "fail") expect(body.output.gated.charged).toBe(false);
+      if (kind === "partial" || kind === "fail") expect(body.output.details.errors.length).toBeGreaterThan(0);
     });
 
     it("a failed run is replayed as failed and free, and is not run again", async () => {

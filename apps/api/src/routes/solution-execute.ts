@@ -405,7 +405,6 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
       }
 
       if (!txResult.ok && "replayOf" in txResult) {
-        if (viaDo) return replayAsDo(c, db, user.id, sol.slug, txResult.replayOf!);
         // The whole point: the bundle is NOT executed again and NOT charged
         // again. Pre-WP6 a retry of a €2.50 solution simply ran and billed a
         // second time.
@@ -416,7 +415,8 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
           .orderBy(solutionSteps.stepOrder);
         const prior = txResult.replayOf!;
         // A STORED audit body — same reason as the do.ts replay path.
-        return c.json(replayedBundle(prior, redactAuditTrail(prior.auditTrail), sol.slug, gates));
+        const replay = replayedBundle(prior, redactAuditTrail(prior.auditTrail), sol.slug, gates);
+        return viaDo ? replayAsDo(c, db, user.id, prior, replay) : c.json(replay);
       }
 
       if (!txResult.ok) {
@@ -651,15 +651,12 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
     // Stored too: the row says "completed" for a partial run, and a retry that
     // collects the answer must be able to say which it was.
     const responseStatus = allFailed ? "failed" : (errorCount > 0 ? "partial" : "completed");
-    const auditTrail: Record<string, unknown> = {
-      ...buildInlineAudit(slug, stepAuditEntries, stepsSucceeded, stepsFailed, latencyMs, refundRequired, c),
-      answerStatus: responseStatus,
-    };
+    const auditTrail: Record<string, unknown> = buildInlineAudit(slug, stepAuditEntries, stepsSucceeded, stepsFailed, latencyMs, refundRequired, c);
 
     // Stored with the run: a repeated key must say what the response below
     // says, and the results alone do not tell it.
     const answer = bundleAnswer(
-      allFailed ? "failed" : (errorCount > 0 ? "partial" : "completed"),
+      responseStatus,
       outcome.error_message,
       execResult.failures,
       gated,
@@ -886,27 +883,31 @@ function answerAsDo(c: Context<AppEnv>, { result, meta }: BundleResponse) {
   });
 }
 
-/** The recorded answer, in the flat shape POST /v1/do gives every replay. */
+/**
+ * The recorded answer, in the flat shape POST /v1/do gives every replay. As in
+ * `answerAsDo`, everything the solutions route says is under `output`: also why
+ * a run was stopped or failed, and that it was not charged.
+ */
 async function replayAsDo(
   c: Context<AppEnv>,
   db: ReturnType<typeof getDb>,
   userId: string,
-  slug: string,
   prior: typeof transactions.$inferSelect,
+  { result, meta }: ReturnType<typeof replayedBundle>,
 ) {
+  const { transaction_id, latency_ms, price_cents, ...output } = result;
   const snap = await walletService.readWalletSnapshot(db, userId);
-  const audit = redactAuditTrail(prior.auditTrail) as { answerStatus?: unknown } | null;
   return c.json({
-    transaction_id: prior.id,
+    transaction_id,
     status: prior.status,
-    capability_used: slug,
-    solution_slug: slug,
-    price_cents: prior.status === "failed" ? 0 : prior.priceCents,
-    latency_ms: prior.latencyMs,
+    capability_used: output.solution_slug,
+    solution_slug: output.solution_slug,
+    price_cents,
+    latency_ms,
     wallet_balance_cents: snap?.balanceCents ?? 0,
-    output: { solution_slug: slug, status: audit?.answerStatus ?? prior.status, steps: prior.output },
-    provenance: bundleProvenance(slug, prior.completedAt),
-    meta: { idempotency_replay: true, audit },
+    output,
+    provenance: bundleProvenance(output.solution_slug, prior.completedAt),
+    meta,
   });
 }
 
@@ -920,9 +921,7 @@ async function quoteBundle(
   if (user.maxSpendPerHourCents != null) {
     const cap = await spendCapWouldExceed(db, user.id, sol.priceCents, user.maxSpendPerHourCents);
     if (cap) {
-      return c.json(apiError("spend_cap_exceeded",
-        "Account hourly spend limit would be exceeded. Raise the account limit or wait for earlier spending to leave the hourly window.",
-        { spent_cents: cap.spent, limit_cents: user.maxSpendPerHourCents, requested_cents: sol.priceCents }), 429);
+      return limitRefusal(c, accountCapError(cap.spent, sol.priceCents, user.maxSpendPerHourCents));
     }
   }
   const snap = await walletService.readWalletSnapshot(db, user.id);
