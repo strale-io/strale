@@ -193,27 +193,36 @@ function rdapResult(domain: string, registry: RdapRegistry, found: RdapRegistrat
     return { output: { domain, registered: false, raw_whois: raw }, provenance };
   }
 
-  const fields: Record<string, unknown> = {};
-  if (found.registrar) fields.registrar = found.registrar;
-  if (found.created) fields.created = whoisDate(found.created);
-  if (found.expires) fields.expires = whoisDate(found.expires);
-  if (found.updated) fields.updated = whoisDate(found.updated);
+  const created = found.created ? whoisDate(found.created) : null;
+  const expires = found.expires ? whoisDate(found.expires) : null;
+  const updated = found.updated ? whoisDate(found.updated) : null;
   const statuses = found.statuses.map(eppStatus);
-  if (found.nameServers.length > 0) fields.name_servers = found.nameServers;
-  if (statuses.length > 0) fields.statuses = statuses;
 
   const raw = [
     ...header,
     `Domain Name: ${domain}`,
-    ...(fields.updated ? [`Updated Date: ${fields.updated}`] : []),
-    ...(fields.created ? [`Creation Date: ${fields.created}`] : []),
-    ...(fields.expires ? [`Registry Expiry Date: ${fields.expires}`] : []),
+    ...(updated ? [`Updated Date: ${updated}`] : []),
+    ...(created ? [`Creation Date: ${created}`] : []),
+    ...(expires ? [`Registry Expiry Date: ${expires}`] : []),
     ...(found.registrar ? [`Registrar: ${found.registrar}`] : []),
     ...(found.registrarIanaId ? [`Registrar IANA ID: ${found.registrarIanaId}`] : []),
     ...statuses.map((s) => `Domain Status: ${s}`),
     ...found.nameServers.map((ns) => `Name Server: ${ns}`),
   ].join("\r\n");
-  return { output: { domain, registered: true, raw_whois: raw.slice(0, 3000), ...fields }, provenance };
+  return {
+    output: {
+      domain,
+      registered: true,
+      raw_whois: raw.slice(0, 3000),
+      ...(found.registrar ? { registrar: found.registrar } : {}),
+      ...(created ? { created } : {}),
+      ...(expires ? { expires } : {}),
+      ...(updated ? { updated } : {}),
+      ...(found.nameServers.length > 0 ? { name_servers: found.nameServers } : {}),
+      ...(statuses.length > 0 ? { statuses } : {}),
+    },
+    provenance,
+  };
 }
 
 /** An RDAP failure in words that say what happened, carrying the wait the registry asked for (lib/retry.ts reads it). */
