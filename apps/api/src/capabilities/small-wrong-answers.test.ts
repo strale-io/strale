@@ -79,8 +79,8 @@ describe("date-parse", () => {
   it.each([
     "2025-02-30", "2025-02-30T10:00:00Z", "2025-04-31", "2025-13-01", "2025-00-10", "2025-03-00", "2025-03-041", "2025/02/30",
     "31/04/2025", "99/99/9999", "30 February 2025", "February 45, 2025", "2025-W00", "2025-W53", "2025-W60", "2025-W14-0", "2025-W14-8",
-    "02/30/2025 10:00", "2025/02/30 10:00", "2025 02 30", "02/30/05", "04/31/05", "2/30", "2/29/2025 10:00", "10:15 02/30/2025", "Sun 02/30/2025", "(5) 2/30",
-    "Feb 30 2025", "30 Feb 2025 10:00", "2025 Feb 30", "Feb 30",
+    "02/30/2025 10:00", "2025/02/30 10:00", "2025 02 30", "02/30/05", "04/31/05", "2/29/2025 10:00", "10:15 02/30/2025", "Sun 02/30/2025",
+    "Feb 30 2025", "30 Feb 2025 10:00", "2025 Feb 30",
   ])("does not return a date for %s", async (date_string) => {
     const out = await run("date-parse", { date_string });
     expect(out).toMatchObject({ input: date_string, parsed: false, iso_date: null, day: null, month: null, year: null, day_of_week: null, is_ambiguous: null });
@@ -90,10 +90,13 @@ describe("date-parse", () => {
   it.each([
     ["2024-02-29", "2024-02-29", "Thursday"], ["2025-03-04T10:00:00Z", "2025-03-04", "Tuesday"], ["4. mars 2025", "2025-03-04", "Tuesday"],
     ["31/12/2025", "2025-12-31", "Wednesday"], ["2025-W14", "2025-03-31", "Monday"], ["2026-W53-7", "2027-01-03", "Sunday"], ["2020-W01-1", "2019-12-30", "Monday"],
-    ["2/29/2024 10:00", "2024-02-29", "Thursday"], ["01/31/05", "2005-01-31", "Monday"], ["01/02/03", "2003-01-02", "Thursday"],
+    ["2/29/2024 10:00", "2024-02-29", "Thursday"], ["01/31/05", "2005-01-31", "Monday"], ["01/02/03", "2003-02-01", "Saturday"],
     ["2:30 12/31/2025", "2025-12-31", "Wednesday"], ["2024 02 29", "2024-02-29", "Thursday"], ["28 Feb 2025 10:00", "2025-02-28", "Friday"],
   ])("still reads %s", async (date_string, iso_date, day_of_week) =>
     expect(await run("date-parse", { date_string })).toMatchObject({ parsed: true, iso_date, day_of_week }));
+
+  it.each([["2/30", /gives no year\.$/], ["Feb 30", /gives no year\.$/], ["(5) 2/30", /holds no date that can be read\.$/]])("refuses %s", async (date_string, message) =>
+    expect(await refusal("date-parse", { date_string })).toMatch(message));
 
   it("refuses a date sent as a number", async () =>
     expect(await refusal("date-parse", { date_string: 20250304 })).toMatch(/^'date_string' must be text\./));

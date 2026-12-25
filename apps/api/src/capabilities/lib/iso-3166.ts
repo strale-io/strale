@@ -483,6 +483,7 @@ export function resolveCountryAlpha2(raw: string): string | null {
 /** The alpha-2 code of an exact country name or alias above; null for a code, a sentence or a partial name. */
 export function resolveCountryName(raw: string): string | null {
   const folded = foldName(raw);
+  // hasOwn: "constructor" is a property of every object, not an alias.
   return resolveName.get(folded) ?? (Object.hasOwn(ALIASES, folded) ? ALIASES[folded] : null);
 }
 

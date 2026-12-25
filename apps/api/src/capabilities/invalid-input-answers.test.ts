@@ -70,8 +70,8 @@ describe("an answer about input that is not valid", () => {
     ["cz-birth-number-validate", "not a birth number", { birth_number: "garbage" },
       { is_valid: false, normalized: null, birth_year: null, birth_month: null, birth_day: null, gender: null, date_valid: null, has_check_digit: null, checksum_ok: null }],
     ["cz-ico-validate", "not a company number", { ico: "garbage" }, { is_valid: false, normalized: null, checksum_algorithm: expect.stringContaining("mod-11") }],
-    ["date-parse", "not a date", { date: "garbage" },
-      { parsed: false, iso_date: null, day: null, month: null, year: null, day_of_week: null, is_ambiguous: null, error: "Could not parse date string." }],
+    ["date-parse", "a day that does not exist", { date: "2025-02-30" },
+      { parsed: false, iso_date: null, day: null, month: null, year: null, day_of_week: null, is_ambiguous: null, error: "Read as 2025-02-30, which does not exist in the calendar." }],
     ["email-reputation-score", "not an address", { email: "garbage" }, { email_valid: false, risk_level: "critical", domain: null, provider_type: null }],
     ["eori-validate", "too long", { eori: "DE12345678901234567890" }, { valid: false, country_code: "DE", trader_name: null, trader_address: null, country: null }],
     ["eori-validate", "no country letters", { eori: "123" }, { valid: false, country_code: null, trader_name: null }],
@@ -165,6 +165,7 @@ describe("input without a verdict is refused, unbilled", () => {
         [slug, { [number]: "020 7946 0958", [country]: "UK" }, country, new RegExp(`^'${country}' must be a two-letter country code\\.$`)],
         [slug, { [number]: "070-123 45 67", [country]: "Sweden" }, country, new RegExp(`^'${country}' must be a two-letter country code\\.$`)],
       ]),
+    ["date-parse", { date_string: "garbage" }, "date_string", /^'date_string' holds no date that can be read\.$/],
     ["vat-format-validate", { vat_number: "LI123456789" }, "vat_number", /^'vat_number' must be from a country /],
   ])("%s %j", async (slug, input, field, message) => {
     const err = await run(slug, input).then(() => undefined, (e: unknown) => e);

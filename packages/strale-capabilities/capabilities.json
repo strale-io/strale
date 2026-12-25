@@ -6066,7 +6066,7 @@
     {
       "slug": "date-parse",
       "name": "Date Parser",
-      "description": "Turn ambiguous dates such as '3/4/25', 'March 4th', '4. mars 2025' or '2025-W14' into ISO 8601, and flag the ambiguous ones.",
+      "description": "Turn ambiguous dates such as '3/4/25', '4. mars 2025' or '2025-W14' into ISO 8601, and flag the ambiguous ones.",
       "category": "data-processing",
       "price_cents": 3,
       "input_schema": {
@@ -6077,11 +6077,11 @@
         "properties": {
           "date_string": {
             "type": "string",
-            "description": "Date string to parse"
+            "description": "Text with one date, in digits or with the month as a word"
           },
           "preferred_format": {
             "type": "string",
-            "description": "DMY, MDY, or YMD (for ambiguous dates)"
+            "description": "DMY, MDY or YMD, for ambiguous dates. Another value is refused."
           }
         }
       }

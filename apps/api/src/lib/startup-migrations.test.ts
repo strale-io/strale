@@ -163,6 +163,8 @@ const NARROWED_AFTER_0124 = new Map([
   ["polish-company-data", "Look up a Polish company in KRS, the National Court Register, by its 10-digit KRS number. Returns name, legal form, address and registration date."],
   // 2026-12-21: sec-edgar-filings gained company_name and since_date (the SEC EDGAR rebuild of us-sec-filings-extended).
   ["sec-edgar-filings", "List a US listed company's SEC filings by ticker, CIK or company name, filtered by form type and date, with accession numbers, document links and SIC code."],
+  // 2026-12-24: date-parse no longer takes the current year for a date without one, so the example 'March 4th' went.
+  ["date-parse", "Turn ambiguous dates such as '3/4/25', '4. mars 2025' or '2025-W14' into ISO 8601, and flag the ambiguous ones."],
   // 2026-12-23: brazilian-company-data paused (block 0181). The prefix alone would pass 160 characters, so the register's name went.
   ["brazilian-company-data", "Currently unavailable. Look up a Brazilian company by its 14-digit CNPJ. Returns name, trade name, status, address, activity codes and partners."],
   // 2026-12-23: us-company-data-cobalt relisted; the description now says an unclear name match is charged.

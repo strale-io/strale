@@ -3,7 +3,7 @@
 
 slug: date-parse
 name: "Date Parser"
-description: "Turn ambiguous dates such as '3/4/25', 'March 4th', '4. mars 2025' or '2025-W14' into ISO 8601, and flag the ambiguous ones."
+description: "Turn ambiguous dates such as '3/4/25', '4. mars 2025' or '2025-W14' into ISO 8601, and flag the ambiguous ones."
 category: data-processing
 cost_class: free_unlimited
 quota_window: none
@@ -16,58 +16,75 @@ input_schema:
   properties:
     date_string:
       type: string
-      description: Date string to parse
+      description: Text with one date, in digits or with the month as a word
     preferred_format:
       type: string
-      description: DMY, MDY, or YMD (for ambiguous dates)
+      description: DMY, MDY or YMD, for ambiguous dates. Another value is refused.
 output_schema:
   type: object
   example:
-    input: '2025-03-04'
+    input: 03/04/2025
     parsed: true
-    iso_date: '2025-03-04'
-    day: 4
-    month: 3
+    iso_date: "2025-04-03"
+    day: 3
+    month: 4
     year: 2025
-    day_of_week: Tuesday
-    is_ambiguous: false
+    day_of_week: Thursday
+    is_ambiguous: true
+    possible_interpretations:
+      - 2025-04-03 (DMY interpretation)
+      - 2025-03-04 (MDY interpretation)
+    note: The order of day and month is not clear; read as DMY. Send preferred_format to choose.
   properties:
+    input:
+      type: string
+      description: The text as it was sent.
     parsed:
       type: boolean
       description: Whether the text was read as a date that exists. When false, error says why.
-    error:
-      type: string
-      description: Present only when parsed is false.
     day:
       type:
         - integer
         - "null"
-      description: Null when the text cannot be read as a date.
+      description: Null when the date does not exist in the calendar.
     year:
       type:
         - integer
         - "null"
-      description: Null when the text cannot be read as a date.
+      description: Null when the date does not exist in the calendar.
     month:
       type:
         - integer
         - "null"
-      description: Null when the text cannot be read as a date.
+      description: Null when the date does not exist in the calendar.
     iso_date:
       type:
         - string
         - "null"
-      description: Null when the text cannot be read as a date.
+      description: The day as written; a time zone in the text does not move it. Null when the date does not exist in the calendar.
     day_of_week:
       type:
         - string
         - "null"
-      description: Null when the text cannot be read as a date.
+      description: Null when the date does not exist in the calendar.
     is_ambiguous:
       type:
         - boolean
         - "null"
-      description: Null when the text cannot be read as a date.
+      description: Whether the text can be read as more than one date. Null when the date does not exist in the calendar.
+    possible_interpretations:
+      type: array
+      items:
+        type: string
+      description: Every date the text can mean or holds, the one given first. Present only when is_ambiguous is true.
+    note:
+      type:
+        - string
+        - "null"
+      description: What had to be assumed to read the text, such as the century of a two-digit year. Null when nothing was.
+    error:
+      type: string
+      description: Present only when parsed is false.
 data_source: Algorithmic (date/time format normalization, no external data)
 data_source_type: computed
 transparency_tag: algorithmic
@@ -112,22 +129,24 @@ test_fixtures:
   health_check_input:
     date_string: "2025-03-04"
 output_field_reliability:
+  input: guaranteed
   parsed: guaranteed
-  error: rare
   day: guaranteed
   year: guaranteed
   month: guaranteed
   iso_date: guaranteed
   day_of_week: guaranteed
   is_ambiguous: guaranteed
+  possible_interpretations: rare
+  note: common
+  error: rare
 limitations:
-  - title: Ambiguous dates need a format or locale hint
+  - title: Ambiguous dates need preferred_format
     text: >-
-      Ambiguous date formats (e.g., 01/02/03) are resolved using locale hints — may misinterpret month/day order without
-      explicit format
+      Ambiguous dates such as 01/02/03 are read day first, or month first when a time or other words stand beside them, unless the numbers are written with dots; quotes and punctuation around the date do not count. is_ambiguous is then true and possible_interpretations lists every reading. A date without a year is refused and not billed, and so are a text with no date in it, several days that share one month or year, a date before year 1, and a preferred_format other than DMY, MDY or YMD. A month without a day gives the first of the month, and note says so. Full month names are read in English, Swedish, German, French, Spanish, Italian, Portuguese, Dutch, Danish, Norwegian, Polish, Romanian, Latvian, Slovenian, Slovak, Hungarian, Turkish and Indonesian, and many of the short ones. Unix time is read only as a whole text of 10 digits (seconds) or 13 digits (milliseconds).
     category: accuracy
     severity: info
-    workaround: Pass the expected date format or locale in the input to eliminate ambiguity for MM/DD vs DD/MM formats
+    workaround: Send preferred_format (DMY, MDY or YMD) to choose the order of day and month
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
