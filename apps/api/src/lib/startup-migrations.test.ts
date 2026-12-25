@@ -171,6 +171,8 @@ const NARROWED_AFTER_0124 = new Map([
   ["whois-lookup", "Look up a domain's WHOIS record: registrar, creation and expiry dates, name servers, status and the raw record."],
   // 2026-12-24: url-to-text also reads the text layer of a PDF.
   ["url-to-text", "Get the text of a web page or a PDF quickly, without rendering JavaScript. Suits most content sites. A scanned PDF is refused."],
+  // 2026-12-23: country-economic-indicators names the figures as people search for them; "US CPI" and "US unemployment rate" did not find it.
+  ["country-economic-indicators", "Get a country's GDP, growth, CPI inflation, unemployment rate and population from the World Bank, for judging a counterparty's jurisdiction."],
 ]);
 
 const pinnedManifestDescription = (slug: string, description: string) =>

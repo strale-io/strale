@@ -95,6 +95,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "nl-housing-stats": "CBS open data",
   "nl-woz-value": "CBS open data",
   "nordic-statistics": "SCB, SSB and Statistics Finland",
+  "official-economic-indicators": "ONS, Bank of Canada, US Treasury Fiscal Data and Canada's statistics agency",
   "paper-details": "OpenAlex",
   "pubmed-search": "NCBI E-utilities",
   "ted-procurement": "TED",
