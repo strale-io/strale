@@ -45,6 +45,9 @@ output_schema:
       type: boolean
     errors:
       type: array
+    errors_note:
+      type: string
+      description: Only present when there are more than 200 errors, which is the most that are listed.
     auto_fixed:
       type: boolean
     parsed_output: {}
@@ -116,6 +119,11 @@ limitations:
     category: accuracy
     severity: info
     workaround: Combine with domain-specific validation (e.g., schema checks, reference lookups) for factual verification
+  - title: At most 200 errors are listed
+    text: >-
+      error_count counts every error. The errors list holds the first 200, and errors_note says so when there are more.
+    category: coverage
+    severity: info
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

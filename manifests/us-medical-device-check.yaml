@@ -15,7 +15,7 @@ category: data-extraction
 # fda-safety-search. One call here makes two requests.
 cost_class: free_quota
 quota_window: daily
-quota_cap: 1000
+quota_cap: 500
 known_rate_limit:
   value: 240
   unit: per_minute

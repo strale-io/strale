@@ -829,6 +829,46 @@
     "decision_ref": "DEC-20261023-A (removed 2026-12-23; no open decision)"
   },
   {
+    "vendor": "Latvian Enterprise Register (Uzņēmumu reģistrs) open data",
+    "hosts": [
+      "data.gov.lv"
+    ],
+    "capabilities": [
+      "latvian-company-data"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://data.gov.lv/dati/lv/dataset/maksatnespejas-procesi",
+    "accessed": "2026-12-23",
+    "how_read": "Read the portal's own package metadata for the five datasets used (https://data.gov.lv/dati/api/3/action/package_show, ids uz, officers, maksatnespejas-procesi, liquidations and suspensions-prohibitions) on 2026-12-23.",
+    "findings": [
+      "All five packages (companies, officers, insolvency proceedings, liquidations, and suspensions and prohibitions) carry license_id 'CC0-1.0' and organisation 'LR Uzņēmumu reģistrs'. CC0 1.0 permits commercial reuse and asks for no attribution; the tool names the register and the licence in its provenance anyway.",
+      "The packages 'maksatnespejas-procesi', 'liquidations' and 'suspensions-prohibitions' are updated daily (their files were last modified 2026-12-22). Only the entry's type, dates and outcome are requested; the debtor's name and address and the text of the decision are not."
+    ],
+    "decision_ref": "DEC-20261023-A (official registry open data)",
+    "basis": "published_terms"
+  },
+  {
+    "vendor": "DILA (BODACC)",
+    "hosts": [
+      "bodacc-datadila.opendatasoft.com"
+    ],
+    "capabilities": [
+      "fr-bodacc-lookup",
+      "french-insolvency-check"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://www.data.gouv.fr/datasets/bodacc/",
+    "accessed": "2026-12-23",
+    "how_read": "Read the publisher's dataset record through https://www.data.gouv.fr/api/1/datasets/bodacc/ and the licence text (version 2.0, English) at https://github.com/etalab/licence-ouverte on 2026-12-23. The etalab.gouv.fr copy of version 1 did not answer.",
+    "findings": [
+      "The dataset record gives the licence as 'fr-lo' (Licence Ouverte / Open Licence) and links this API as the way to query the data.",
+      "Open Licence 2.0 grants reuse 'for commercial or non-commercial purposes', including 'by including it in his/her own product or application', subject to naming the source and the date of the latest update. Both tools name BODACC and DILA in their provenance and give each notice's publication date.",
+      "The dataset record adds two duties: personal-data law applies to the reuser, and the reuser must take into account the update requests DILA posts in the dataset's forum. Both tools read BODACC live on each call, so a corrected notice is served corrected."
+    ],
+    "decision_ref": "DEC-20261023-A (official registry open data)",
+    "basis": "published_terms"
+  },
+  {
     "vendor": "DefiLlama",
     "hosts": [
       "api.llama.fi",
