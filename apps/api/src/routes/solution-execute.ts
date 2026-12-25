@@ -861,7 +861,10 @@ function answerAsDo(c: Context<AppEnv>, { result, meta }: BundleResponse) {
         transaction_id,
         solution_slug: output.solution_slug,
         error: output.errors?.join("; ") ?? output.details?.reason ?? null,
+        charged: false,
         ...output.details,
+        // `next_step` points here when the bundle's first check failed.
+        ...(output.gated ? { gated: output.gated } : {}),
         wallet_balance_cents,
       }),
       500,

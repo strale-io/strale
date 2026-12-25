@@ -177,6 +177,8 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
         expect(doAnswer.body.details).toMatchObject({ solution_slug: bundle, wallet_balance_cents: START, charged: false });
         expect(stored.map((r) => r.id)).toContain(doAnswer.body.details.transaction_id);
         expect(doAnswer.body.details.errors).toEqual(solutionsAnswer.body.result.details.errors);
+        expect(doAnswer.body.details.gated).toMatchObject({ stopped_at: first, charged: false });
+        expect(doAnswer.body.details.gated).toEqual(solutionsAnswer.body.result.gated);
         return;
       }
       // Everything the solutions route says about the bundle is in `output`.
