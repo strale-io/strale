@@ -62,7 +62,7 @@ contract-verify-check croatian-company-data crontab-generate curl-to-code custom
 data-protection-authority-lookup date-parse dependency-audit:2 diff-review dns-lookup dockerfile-generate docstring-generate
 dutch-company-data email-draft email-validate employer-review-summary entity-resolve eori-validate error-explain estonian-company-data
 eu-ai-act-classify eu-court-case-search eu-trademark-search eurostat-data fake-data-generate fear-greed-index finnish-company-data
-french-company-data:2 gas-price-check gdpr-fine-lookup github-actions-generate github-repo-analyze greek-company-data hs-code-lookup
+french-company-data:2 gas-price-check gdpr-fine-lookup german-company-data github-actions-generate github-repo-analyze greek-company-data hs-code-lookup
 hungarian-company-data iban-validate id-number-validate image-to-text insolvency-check:5 invoice-counterparty-check invoice-extract
 irish-company-data italian-company-data japanese-company-data job-posting-analyze jsdoc-generate keyword-rank-check landing-page-roast
 latvian-company-data lei-lookup linkedin-url-validate lithuanian-company-data llm-output-validate luxembourgish-company-data
@@ -128,6 +128,8 @@ describe("the scan itself", () => {
     ["an answer without a literal provenance", `function f() { return { output: { a: 1 }, ...rest }; }`, [], 0, 1],
     ["an executor whose answer comes from another file", `registerCapability("t", async (input) => shared(input));`, [], 0, 1],
     ["an executor whose answer comes from this file", `registerCapability("t", async (input) => own(input));\nfunction own() { return { output: { a: 1, b: 2 }, provenance: {} }; }`, [], 1, 0],
+    ["an executor whose answer comes through the time limit", `registerCapability("t", async (input) => withinOneCall(() => own(input), () => no()));\nfunction own() { return { output: { a: 1, b: 2 }, provenance: {} }; }`, [], 1, 0],
+    ["an executor that passes something unknown through the time limit", `registerCapability("t", async (input) => withTimeLimit(() => shared(input), () => no()));`, [], 0, 1],
   ])("%s", (_name, source, missing, read, unread) => {
     expect(scanSource(source, ["a", "b.c"])).toMatchObject({ missing, read, unread });
   });
