@@ -1,6 +1,6 @@
 slug: country-economic-indicators
 name: "Country Economic Indicators"
-description: "Get a country's GDP, growth, inflation, unemployment and population from the World Bank, for judging a counterparty's jurisdiction."
+description: "Get a country's GDP, growth, CPI inflation, unemployment rate and population from the World Bank, for judging a counterparty's jurisdiction."
 category: finance
 cost_class: free_unlimited
 quota_window: none

@@ -807,6 +807,175 @@
     }
   },
   {
+    "vendor": "planning.data.gov.uk (Ministry of Housing, Communities and Local Government)",
+    "hosts": [
+      "www.planning.data.gov.uk"
+    ],
+    "capabilities": [
+      "uk-planning-constraints-check"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://www.planning.data.gov.uk/terms-and-conditions",
+    "accessed": "2026-12-23",
+    "how_read": "Terms page (last updated 15 January 2025), the API documentation page and the licence field of every dataset used, read over HTTPS.",
+    "findings": [
+      "\"Most content and data on the site is subject to Crown Copyright protection and is published under the Open Government Licence (OGL), unless we indicate otherwise.\" Each of the 24 datasets read is marked ogl3; its attribution text is returned with every answer.",
+      "The Open Government Licence v3.0 allows commercial use and redistribution with attribution, and no suggestion of official status.",
+      "The terms ask for permission to charge users to click on a link to a page of the service, so answers carry references and entity numbers but no link to the site.",
+      "The documentation asks users to \"make clear to users that an absence of results does not mean no constraints exist - data coverage varies by area\"; coverage_notice and datasets_checked do that."
+    ],
+    "deciding_quote": "Most content and data on the site is subject to Crown Copyright protection and is published under the Open Government Licence (OGL), unless we indicate otherwise.",
+    "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence)"
+  },
+  {
+    "vendor": "Environment Agency real-time flood-monitoring API",
+    "hosts": [
+      "environment.data.gov.uk"
+    ],
+    "url_prefixes": [
+      "https://environment.data.gov.uk/flood-monitoring/"
+    ],
+    "capabilities": [
+      "uk-planning-constraints-check"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://environment.data.gov.uk/flood-monitoring/doc/reference",
+    "accessed": "2026-12-23",
+    "how_read": "API reference page, read over HTTPS.",
+    "findings": [
+      "\"These APIs are provided as open data under the Open Government Licence with no requirement for registration.\"",
+      "Asks for the credit \"this uses Environment Agency flood and river level data from the real-time data API (Beta)\", returned with every answer.",
+      "No service guarantee, and it \"should not be relied upon for safety critical applications\"; stated in the tool's limitations. Data is refreshed every 15 minutes and crawling is discouraged: the current list is read whole and kept five minutes.",
+      "The guide says \"A typical application should maintain a local copy of the geographic information rather that reply on on-demand downloads of the rather large polygon files.\" Only outlines of warnings in force within 100 km are read, at most 40 per call and each kept in memory for a day; area centres are a held copy.",
+      "robots.txt on this host disallows /geoservices. The Agency's map services are not used, and are not an open option for this tool."
+    ],
+    "deciding_quote": "These APIs are provided as open data under the Open Government Licence with no requirement for registration.",
+    "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence)"
+  },
+  {
+    "vendor": "ONS Postcode Directory (Office for National Statistics, Open Geography)",
+    "hosts": [
+      "services1.arcgis.com"
+    ],
+    "url_prefixes": [
+      "https://services1.arcgis.com/ESMARspQHYMw9BZ9/"
+    ],
+    "capabilities": [
+      "uk-planning-constraints-check"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://www.ons.gov.uk/methodology/geography/licences",
+    "accessed": "2026-12-23",
+    "how_read": "Licences page, read over HTTPS. services1.arcgis.com is ArcGIS Online's shared host; this record covers the Office for National Statistics organisation on it only.",
+    "findings": [
+      "\"Our postcode products (derived from Code-Point® Open) are subject to the Open Government Licence.\" \"if you wish to use or re-use ONS material, whether commercially or privately, you may do so freely without a specific application for a licence, subject to the conditions of the Open Government Licence and the Framework.\"",
+      "Northern Ireland (BT) postcodes need a separate commercial licence from Land and Property Services; BT postcodes are refused before any lookup.",
+      "The Ordnance Survey, Royal Mail and National Statistics credit lines the page sets out are returned whenever a postcode was looked up."
+    ],
+    "deciding_quote": "Our postcode products (derived from Code-Point® Open) are subject to the Open Government Licence.",
+    "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence)"
+  },
+  {
+    "vendor": "UK Office for National Statistics (time series API)",
+    "hosts": [
+      "api.beta.ons.gov.uk"
+    ],
+    "url_prefixes": [
+      "https://api.beta.ons.gov.uk/v1/"
+    ],
+    "capabilities": [
+      "official-economic-indicators"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://www.ons.gov.uk/help/terms-conditions",
+    "accessed": "2026-12-23",
+    "how_read": "Read the whole terms page (last updated 8 May 2026), the developer hub's pages on access and fair use, and the Open Government Licence v3.0 it links to.",
+    "deciding_quote": "Most content on this website is available under the Open Government Licence (OGL).",
+    "findings": [
+      "The licence lets us \"exploit the Information commercially and non-commercially for example, by combining it with other Information, or by including it in your own product or application.\"",
+      "Credit is required: \"Source: Office for National Statistics licensed under the Open Government Licence v.3.0\". The tool returns it as source_notice. Use no logo and imply no endorsement.",
+      "The exceptions are some photographs, illustrations and videos. The four time series the tool reads are statistics.",
+      "The ONS asks for its permission before charging people to follow a link to its pages. The tool returns no such links.",
+      "The developer hub says the API is open and needs no key. Limits: 120 requests in 10 seconds and 200 a minute; a caller that ignores a 429 can be blocked for up to an hour. The tool stops asking for as long as the 429 says."
+    ],
+    "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence); docs/research/2026-12-23-api-expansion-backlog.md",
+    "basis": "published_terms"
+  },
+  {
+    "vendor": "Statistics Canada (Web Data Service)",
+    "hosts": [
+      "www150.statcan.gc.ca"
+    ],
+    "url_prefixes": [
+      "https://www150.statcan.gc.ca/t1/wds/rest/"
+    ],
+    "capabilities": [
+      "official-economic-indicators"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://www.statcan.gc.ca/en/terms-conditions/open-licence",
+    "accessed": "2026-12-23",
+    "how_read": "Read the whole Statistics Canada Open Licence (modified 2025-07-10) and the Web Data Service user guide.",
+    "deciding_quote": "use, reproduce, publish, freely distribute, or sell the Information;",
+    "findings": [
+      "The licence grants the same rights over products made from the Information.",
+      "Figures passed on as published carry: \"Source: Statistics Canada, name of product, reference date. Reproduced and distributed on an \"as is\" basis with the permission of Statistics Canada.\" Figures worked out from the data (the 12-month CPI change) carry the \"Adapted from\" notice with its no-endorsement sentence.",
+      "Its name, crest, logos, insignia and domain names may not be used on material about our product without authorisation. So its name appears in the notice only: not in the description, website, listings, manifest or messages. A test holds the code to this.",
+      "Do not combine the data with other data to identify a person or business.",
+      "Limits: 25 requests a second per address and 50 for the whole service. It answers 409 while its tables are being updated, which fails the call unbilled."
+    ],
+    "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence); docs/research/2026-12-23-api-expansion-backlog.md",
+    "basis": "published_terms"
+  },
+  {
+    "vendor": "Bank of Canada (Valet API)",
+    "hosts": [
+      "www.bankofcanada.ca"
+    ],
+    "url_prefixes": [
+      "https://www.bankofcanada.ca/valet/"
+    ],
+    "capabilities": [
+      "official-economic-indicators"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://www.bankofcanada.ca/terms/",
+    "accessed": "2026-12-23",
+    "how_read": "Read the whole terms page and the metadata of the series the tool reads.",
+    "deciding_quote": "If You provide content from this website through paid services or incorporate any content in documents for sale (regardless of the medium), You must inform any prospective purchaser, prior to its distribution or sale, that said content was obtained from this website and that such information is available on this website free of charge.",
+    "findings": [
+      "Buyers are told before they pay: the tool's description names bankofcanada.ca and says the data is free there. A test holds the description to this. The answer repeats it in source_notice.",
+      "Covered: series V39079, the target for the overnight rate, only. Third-party content is excluded from the terms: exchange rates come from a commercial supplier, and the benchmark bond yield series are marked proprietary to CanDeal with commercial use not authorised. The tool reads neither.",
+      "Credit the Bank, say what was changed, imply no endorsement, use no logo or wordmark.",
+      "Do not get around the request limits of the Valet API. The tool sends one request per call and stops on 429."
+    ],
+    "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence); docs/research/2026-12-23-api-expansion-backlog.md",
+    "basis": "published_terms"
+  },
+  {
+    "vendor": "US Treasury Fiscal Data (Bureau of the Fiscal Service)",
+    "hosts": [
+      "api.fiscaldata.treasury.gov"
+    ],
+    "capabilities": [
+      "official-economic-indicators"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://fiscaldata.treasury.gov/api-documentation/",
+    "accessed": "2026-12-23",
+    "how_read": "Read the licence and authorisation section of the API documentation.",
+    "deciding_quote": "The data is offered free, without restriction, and available to copy, adapt, redistribute, or otherwise use for non-commercial or commercial purposes.",
+    "findings": [
+      "No key and no credit are required. The tool credits the Treasury anyway and says it does not endorse the tool.",
+      "Read: Debt to the Penny and Average Interest Rates on U.S. Treasury Securities. The auction results were left out because the feed's newest row was from 30 October 2026 when read on 23 December 2026."
+    ],
+    "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence); docs/research/2026-12-23-api-expansion-backlog.md",
+    "basis": "published_terms"
+  },
+  {
     "vendor": "OpenCNPJ",
     "hosts": [
       "api.opencnpj.org"
@@ -1186,6 +1355,31 @@
       "Paused 2026-12-23: the three tools are in DEACTIVATED and block 0189 records the reasons and withholds every solution with one of them as a step (web3-protocol-health). Petter approved it in session on 2026-12-23 (\"Pause the three crypto-data tools? - yes, see if we can find replacements\"), the founder gate for deactivating a revenue earner (DEC-20260812-A); recorded in docs/strategy/2026-12-23-founder-approvals.md. Route back: a source whose terms permit commercial use, or the source's written permission."
     ],
     "decision_ref": "DEC-20261023-A never lane (use not covered by the source's terms); Petter 2026-12-23 'Pause the three crypto-data tools? - yes, see if we can find replacements' (docs/strategy/2026-12-23-founder-approvals.md)"
+  },
+  {
+    "vendor": "FDIC BankFind (Federal Deposit Insurance Corporation)",
+    "hosts": [
+      "api.fdic.gov"
+    ],
+    "url_prefixes": [
+      "https://api.fdic.gov/banks/"
+    ],
+    "capabilities": [
+      "us-bank-check"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://catalog.data.gov/dataset/fdic-institutions-name-and-location",
+    "accessed": "2026-12-23",
+    "how_read": "Read the FDIC's own catalogue entry for its institutions dataset on data.gov, metadata included, and the API documentation at api.fdic.gov/banks/docs/. The API host has no robots.txt (HTTP 404).",
+    "deciding_quote": "It may be copied, published, distributed, transmitted, cited, and adapted consistent with the stated license.",
+    "findings": [
+      "The entry's licence is the US public domain label (www.usa.gov/publicdomain/label/1.0/), its use restriction is \"Unrestricted\" and its access restriction \"Publicly available without access restrictions.\"",
+      "The label is on the FDIC's institutions dataset, and the entry's data dictionary is the BankFind API's own institutions definitions file, so the record covers /banks/institutions only. No licence label was found for the API's history and failures datasets; the tool does not call them, and its test pins the one address it does call.",
+      "The API documentation says users \"are currently not required to register and obtain a unique \"key\"\". It states no request limit and calls the API a beta. Stop on 403 or 429.",
+      "The label covers data, not the FDIC's name, logo or the \"Member FDIC\" sign. The output names the FDIC as the source and says it does not endorse Strale."
+    ],
+    "decision_ref": "DEC-20261023-A; DEC-20261223-A",
+    "basis": "published_terms"
   },
   {
     "vendor": "OpenFIGI",

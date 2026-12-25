@@ -155,22 +155,32 @@ const NARROWED_AFTER_0124 = new Map([
   ["marketplace-fee-calculate", "Work out US seller fees on Amazon, eBay, Etsy and Shopify. Returns total fees, net revenue and the breakdown."],
   ["website-carbon-estimate", "Estimate the CO2 of loading a page's HTML document (images and scripts not counted), with an A+ to F rating and a yearly figure."],
   ["email-reputation-score", "Score an email address from 0 to 100 for risk, from mail server setup, disposable domains, the provider and the form of the address."],
+  // 2026-12-24: credit-score-band gives a percentile for FICO only.
+  ["credit-score-band", "Map a supplied credit score to a risk band using supported scoring systems. Returns the band, next band and interpretation, plus a percentile for FICO."],
+  // 2026-12-24: shipping-track says that it recognises the carrier and does not track the parcel.
+  ["shipping-track", "Recognise possible carriers from a tracking number's format and return their tracking links. Does not track the parcel. Covers UPS, FedEx, USPS, DHL and more."],
   // PR #1205: polish-company-data never searched by company name; the claim went.
   ["polish-company-data", "Look up a Polish company in KRS, the National Court Register, by its 10-digit KRS number. Returns name, legal form, address and registration date."],
   // 2026-12-21: sec-edgar-filings gained company_name and since_date (the SEC EDGAR rebuild of us-sec-filings-extended).
   ["sec-edgar-filings", "List a US listed company's SEC filings by ticker, CIK or company name, filtered by form type and date, with accession numbers, document links and SIC code."],
+  // 2026-12-24: date-parse no longer takes the current year for a date without one, so the example 'March 4th' went.
+  ["date-parse", "Turn ambiguous dates such as '3/4/25', '4. mars 2025' or '2025-W14' into ISO 8601, and flag the ambiguous ones."],
   // 2026-12-23: brazilian-company-data paused (block 0181). The prefix alone would pass 160 characters, so the register's name went.
   ["brazilian-company-data", "Currently unavailable. Look up a Brazilian company by its 14-digit CNPJ. Returns name, trade name, status, address, activity codes and partners."],
   // 2026-12-23: us-company-data-cobalt relisted; the description now says an unclear name match is charged.
   ["us-company-data-cobalt", "Look up a US company in one state's Secretary of State records by ID or name. A no-match or ambiguous answer is a completed search and is charged."],
   // 2026-12-23: weather-lookup moved from Open-Meteo to MET Norway.
   ["weather-lookup", "Get the current weather and a 7-day forecast for a place or coordinates, from MET Norway, the Norwegian Meteorological Institute."],
+  // 2026-12-23: page-speed-test runs Lighthouse itself instead of asking Google PageSpeed.
+  ["page-speed-test", "Test a page's loading speed with Lighthouse on a simulated phone or desktop. Returns the performance score, lab metrics and what to fix first."],
   // 2026-12-23: email-deliverability-check dropped Spamhaus and Barracuda (source terms); only SpamCop is asked.
   ["email-deliverability-check", "Score a domain's email deliverability from 0 to 100 from its SPF, DKIM, DMARC, mail servers and one public blocklist (SpamCop)."],
   // 2026-12-24: whois-lookup asks RDAP first and returns no registrant details from it.
   ["whois-lookup", "Look up a domain's WHOIS record: registrar, creation and expiry dates, name servers, status and the raw record."],
   // 2026-12-24: url-to-text also reads the text layer of a PDF.
   ["url-to-text", "Get the text of a web page or a PDF quickly, without rendering JavaScript. Suits most content sites. A scanned PDF is refused."],
+  // 2026-12-23: country-economic-indicators names the figures as people search for them; "US CPI" and "US unemployment rate" did not find it.
+  ["country-economic-indicators", "Get a country's GDP, growth, CPI inflation, unemployment rate and population from the World Bank, for judging a counterparty's jurisdiction."],
 ]);
 
 const pinnedManifestDescription = (slug: string, description: string) =>

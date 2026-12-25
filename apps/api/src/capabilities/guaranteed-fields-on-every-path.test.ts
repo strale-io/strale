@@ -27,24 +27,12 @@ import "./cron-explain.js";
 import "./exchange-rate.js";
 import "./iban-to-bank.js";
 import "./sitemap-parse.js";
-import "./timezone-lookup.js";
 
 /** Found 2026-12-23 and left for their own change. Remove a line when its tool is fixed; never add one. */
 const KNOWN: Record<string, string[]> = {
-  "age-verify": ["age_days", "age_months", "age_years", "meets_minimum", "minimum_age_checked", "reference_date"],
   "charity-lookup-uk": ["charity_name", "charity_number", "latest_income", "status"],
-  "credit-score-band": ["band", "next_band_threshold", "points_to_next", "score_range", "system_name", "universal_risk_level"],
   "crontab-generate": ["next_5_runs"],
-  "cz-bank-account-validate": ["account", "account_checksum_ok", "bank_code", "checksum_algorithm", "prefix", "prefix_checksum_ok"],
-  "cz-birth-number-validate": ["birth_day", "birth_month", "birth_year", "checksum_ok", "date_valid", "gender", "has_check_digit", "normalized"],
-  "cz-ico-validate": ["checksum_algorithm"],
-  "eori-validate": ["trader_name"],
-  "flight-status": ["airline", "arrival", "departure", "status"],
-  "incoterms-explain": ["incoterm", "published_by", "version"],
-  "phone-normalize": ["country_code", "e164", "international_format", "national_format", "type"],
-  "phone-type-detect": ["is_premium", "is_toll_free"],
   "uk-disqualified-director-check": ["candidates", "query", "total_results"],
-  "vat-format-validate": ["country_code", "country_name", "format_valid"],
 };
 
 /**
@@ -159,7 +147,6 @@ describe("second answers that used to leave fields out", () => {
       () => { throw new TypeError("fetch failed"); }],
     ["exchange-rate", "same currency twice", { from: "EUR", to: "EUR" }, { rate: 1, inverse_rate: 1, rate_source: "none (same currency)" }],
     ["cron-explain", "too few fields", { cron_expression: "* *" }, { is_valid: false, explanation: null, next_runs: [], field_breakdown: [] }],
-    ["timezone-lookup", "unknown place", { query: "Nowhereville-Xyz" }, { found: false, timezone: null, utc_offset: null, is_dst: null }],
     ["bank-bic-lookup", "malformed BIC", { bic: "123" }, { valid: false, bank_name: null, country: null, is_head_office: null }],
     ["bank-bic-lookup", "unknown country in BIC", { bic: "ABCDZZ22" }, { valid: false, bank_name: null, country: null, is_head_office: null }],
     ["iban-to-bank", "unknown country", { iban: "ZZ001234" }, { valid_iban: false, country_name: null, bank_code: null }],

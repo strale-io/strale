@@ -847,9 +847,9 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── shipping-track ──
   { capabilitySlug: "shipping-track", category: "coverage", severity: "info",
-    title: "Tracking is scraped from carrier websites and some regional carriers may not be supported",
-    limitationText: "Tracking via carrier websites — supported carriers may vary and some regional carriers are not covered",
-    workaround: "If tracking fails, use the tracking number format to identify the carrier and check their website directly" },
+    title: "The parcel is not tracked: the carrier is recognised from the number's format",
+    limitationText: "Recognises the carrier from the number's format and returns tracking links. No carrier is asked, so the answer has no status, location or delivery date.",
+    workaround: "Open the tracking link for the parcel's status" },
 
   // ── singapore-company-data ──
   { capabilitySlug: "singapore-company-data", category: "coverage", severity: "info",
@@ -983,9 +983,9 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── date-parse ──
   { capabilitySlug: "date-parse", category: "accuracy", severity: "info",
-    title: "Ambiguous date formats like 01/02/03 may misinterpret month/day order without an explicit locale hint",
-    limitationText: "Ambiguous date formats (e.g., 01/02/03) are resolved using locale hints — may misinterpret month/day order without explicit format",
-    workaround: "Pass the expected date format or locale in the input to eliminate ambiguity for MM/DD vs DD/MM formats" },
+    title: "Ambiguous dates need preferred_format",
+    limitationText: "Ambiguous dates such as 01/02/03 are read day first, or month first when a time or other words stand beside them, unless the numbers are written with dots; quotes and punctuation around the date do not count. is_ambiguous is then true and possible_interpretations lists every reading. A date without a year is refused and not billed, and so are a text with no date in it, several days that share one month or year, a date before year 1, and a preferred_format other than DMY, MDY or YMD. A month without a day gives the first of the month, and note says so. Full month names are read in English, Swedish, German, French, Spanish, Italian, Portuguese, Dutch, Danish, Norwegian, Polish, Romanian, Latvian, Slovenian, Slovak, Hungarian, Turkish and Indonesian, and many of the short ones. Unix time is read only as a whole text of 10 digits (seconds) or 13 digits (milliseconds).",
+    workaround: "Send preferred_format (DMY, MDY or YMD) to choose the order of day and month" },
 
   // ── deduplicate ──
   { capabilitySlug: "deduplicate", category: "accuracy", severity: "info",
@@ -1514,8 +1514,8 @@ export const LIMITATIONS: LimitationDef[] = [
   // ── company-id-detect ──
   { capabilitySlug: "company-id-detect", category: "accuracy", severity: "info",
     title: "Ambiguous IDs matching multiple country formats may return multiple candidates requiring manual disambiguation",
-    limitationText: "Pattern-based detection of company IDs — ambiguous formats (e.g., a number matching multiple country patterns) may return multiple candidates",
-    workaround: "Provide the expected country or ID type to disambiguate when the input matches multiple format patterns" },
+    limitationText: "Detection goes by format alone and does not check that the number exists. Many countries use plain numbers of the same length, so every covered country that fits is returned and best_match is null when several fit equally well",
+    workaround: "When several countries fit, use the country you know the company is registered in to pick from all_matches" },
 
   // ── cron-explain ──
   { capabilitySlug: "cron-explain", category: "coverage", severity: "info",
@@ -1597,8 +1597,8 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── vat-format-validate ──
   { capabilitySlug: "vat-format-validate", category: "coverage", severity: "info",
-    title: "Validates VAT number format and check digits only — does not confirm the number is registered or active",
-    limitationText: "Validates format and check digits algorithmically — does not confirm the VAT number is registered or active",
+    title: "Validates the VAT number format only — does not check check digits or confirm the number is registered or active",
+    limitationText: "Validates the number format — does not check check digits or confirm the VAT number is registered or active",
     workaround: "Use vat-validate for VIES database confirmation after format validation passes" },
 
   // ── google-search ──

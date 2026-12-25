@@ -1773,7 +1773,7 @@
     {
       "slug": "credit-score-band",
       "name": "Credit Score Band",
-      "description": "Map a supplied credit score to a risk band using supported scoring systems. Returns the band, estimated percentile and interpretation.",
+      "description": "Map a supplied credit score to a risk band using supported scoring systems. Returns the band, next band and interpretation, plus a percentile for FICO.",
       "category": "data-processing",
       "price_cents": 2,
       "input_schema": {
@@ -1784,7 +1784,7 @@
         "properties": {
           "score": {
             "type": "number",
-            "description": "Credit score value"
+            "description": "Credit score, a whole number"
           },
           "system": {
             "type": "string",
@@ -4387,7 +4387,7 @@
     {
       "slug": "shipping-track",
       "name": "Shipment Tracking Links",
-      "description": "Work out the carrier from a tracking number and return its tracking link. Covers UPS, FedEx, USPS, DHL, Royal Mail, PostNord and more.",
+      "description": "Recognise possible carriers from a tracking number's format and return their tracking links. Does not track the parcel. Covers UPS, FedEx, USPS, DHL and more.",
       "category": "data-extraction",
       "price_cents": 2,
       "input_schema": {
@@ -6066,7 +6066,7 @@
     {
       "slug": "date-parse",
       "name": "Date Parser",
-      "description": "Turn ambiguous dates such as '3/4/25', 'March 4th', '4. mars 2025' or '2025-W14' into ISO 8601, and flag the ambiguous ones.",
+      "description": "Turn ambiguous dates such as '3/4/25', '4. mars 2025' or '2025-W14' into ISO 8601, and flag the ambiguous ones.",
       "category": "data-processing",
       "price_cents": 3,
       "input_schema": {
@@ -6077,11 +6077,11 @@
         "properties": {
           "date_string": {
             "type": "string",
-            "description": "Date string to parse"
+            "description": "Text with one date, in digits or with the month as a word"
           },
           "preferred_format": {
             "type": "string",
-            "description": "DMY, MDY, or YMD (for ambiguous dates)"
+            "description": "DMY, MDY or YMD, for ambiguous dates. Another value is refused."
           }
         }
       }

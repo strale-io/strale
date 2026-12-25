@@ -1,3 +1,4 @@
+import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
 // ─── SWIFT MT message parsing — pure algorithmic ────────────────────────────
@@ -108,53 +109,51 @@ function extractBlock(message: string, blockNum: number): string | null {
 }
 
 /**
- * Parse Block 1 (Basic Header): F01BANKBICAAXXX0000000000
- * Format: [A/F][01][12-char BIC/LT][session][sequence]
+ * Header layouts and who is who (Microsoft Learn, BizTalk Accelerator for SWIFT,
+ * "SWIFT Headers" and "Sample Message Presentation", read 2026-12-24):
+ *
+ * - Block 1 holds "the logical terminal address of the sender for messages sent
+ *   or the receiver for messages received from the SWIFT network":
+ *   F01 + 12-character address + session (4) + sequence (6).
+ * - Block 2, input (I, sent to SWIFT): I + type (3) + 12-character address of the
+ *   destination + priority.
+ * - Block 2, output (O, received from SWIFT): O + type (3) + input time (4) +
+ *   message input reference + output date (6) + output time (4) + priority. The
+ *   reference is the date (6), "the full LT address of the sender", session (4)
+ *   and sequence (6).
+ *
+ * So without block 2, block 1 alone does not say which side its bank is on.
  */
-function parseBlock1(block: string | null): { sender_bic: string | null } {
-  if (!block) return { sender_bic: null };
-  // BIC is in positions 3-14 (12 chars, BIC8 or BIC11 padded with X)
-  const bic12 = block.slice(3, 15);
-  // Clean trailing X padding to get BIC8 or BIC11
-  const bic = bic12.replace(/X+$/, "") || bic12.slice(0, 8);
-  return { sender_bic: bic || null };
-}
+const BLOCK1 = /^[A-Z]\d{2}([A-Z]{6}[A-Z0-9]{6})\d{10}$/;
+const BLOCK2_INPUT = /^I\d{3}([A-Z]{6}[A-Z0-9]{6})(?:[SUN]\d*)?$/;
+const BLOCK2_OUTPUT = /^O\d{3}\d{4}\d{6}([A-Z]{6}[A-Z0-9]{6})\d{10}\d{10}[SUN]?$/;
 
 /**
- * Parse Block 2 (Application Header):
- * Input: I103BANKBICAXXXXN (I = input, then MT type, then receiver BIC)
- * Output: O103... (O = output)
+ * The BIC in a 12-character logical terminal address: 8 characters, then a
+ * terminal letter that is not part of the BIC, then a 3-character branch
+ * (XXX for none). A header of another length only yields its first 8 characters.
  */
-function parseBlock2(block: string | null): {
-  direction: "input" | "output" | null;
-  message_type: string | null;
-  receiver_bic: string | null;
-} {
-  if (!block) return { direction: null, message_type: null, receiver_bic: null };
+function bicFromHeader(block: string | null, exact: RegExp, start: number): string | null {
+  if (!block) return null;
+  const address = exact.exec(block.trim())?.[1];
+  if (address) return address.endsWith("XXX") ? address.slice(0, 8) : address.slice(0, 8) + address.slice(9);
+  const bic8 = block.trim().slice(start, start + 8);
+  return /^[A-Z]{6}[A-Z0-9]{2}$/.test(bic8) ? bic8 : null;
+}
 
-  const direction = block[0] === "I" ? "input" : block[0] === "O" ? "output" : null;
-
-  // MT type is next 3 digits
-  const mtType = block.slice(1, 4);
-
-  let receiverBic: string | null = null;
-  if (direction === "input") {
-    // For input messages: I + 3 digits MT + 12-char receiver BIC/LT
-    const bic12 = block.slice(4, 16);
-    receiverBic = bic12.replace(/X+$/, "") || bic12.slice(0, 8);
-  } else if (direction === "output") {
-    // For output messages: O + 3 digits MT + 4 digits input time + 28 chars MIR + 6 chars output date + 4 chars output time + 1 char priority
-    // The receiver BIC is part of the MIR at positions 7-18
-    if (block.length >= 18) {
-      const bic12 = block.slice(7, 19);
-      // Only extract if it looks like a BIC (starts with letters)
-      if (/^[A-Z]{4}/.test(bic12)) {
-        receiverBic = bic12.replace(/X+$/, "") || bic12.slice(0, 8);
-      }
-    }
-  }
-
-  return { direction, message_type: mtType || null, receiver_bic: receiverBic };
+function parseHeaders(block1: string | null, block2: string | null) {
+  const direction = block2?.[0] === "I" ? "input" : block2?.[0] === "O" ? "output" : null;
+  const own = bicFromHeader(block1, BLOCK1, 3);
+  const other = direction === "input"
+    ? bicFromHeader(block2, BLOCK2_INPUT, 4)
+    : direction === "output" ? bicFromHeader(block2, BLOCK2_OUTPUT, 14) : null;
+  return {
+    direction,
+    message_type: block2 && /^[IO]\d{3}/.test(block2) ? block2.slice(1, 4) : null,
+    block1_bic: own,
+    sender_bic: direction === "input" ? own : direction === "output" ? other : null,
+    receiver_bic: direction === "input" ? other : direction === "output" ? own : null,
+  };
 }
 
 /**
@@ -255,9 +254,7 @@ registerCapability("swift-message-parse", async (input: CapabilityInput) => {
     "";
 
   if (typeof rawMessage !== "string" || !rawMessage.trim()) {
-    throw new Error(
-      "'message' or 'swift_message' is required. Provide a raw SWIFT MT message string.",
-    );
+    throw inputRefusal("'message' is required. Provide a raw SWIFT MT message string.", "message", "Send 'message' as the raw MT text with its curly braces and line breaks.");
   }
 
   const message = rawMessage.trim();
@@ -269,12 +266,19 @@ registerCapability("swift-message-parse", async (input: CapabilityInput) => {
   const block4Raw = extractBlock(message, 4);
 
   // Parse blocks
-  const block1 = parseBlock1(block1Raw);
-  const block2 = parseBlock2(block2Raw);
+  const headers = parseHeaders(block1Raw, block2Raw);
   const fields = parseBlock4Fields(block4Raw);
 
+  if (!headers.block1_bic && !headers.direction && fields.length === 0) {
+    throw inputRefusal(
+      "'message' must be a SWIFT MT message with its blocks, such as {1:...}{2:...}{4:...-}. No header or field could be read from this one.",
+      "message",
+      "Send 'message' as the raw MT text with its curly braces and line breaks. ISO 20022 (MX) XML is not supported.",
+    );
+  }
+
   // Determine message type
-  const mtNumber = block2.message_type ?? "";
+  const mtNumber = headers.message_type ?? "";
   const messageType = mtNumber ? `MT${mtNumber}` : "unknown";
   const messageDescription = MT_DESCRIPTIONS[mtNumber] ?? null;
 
@@ -301,9 +305,10 @@ registerCapability("swift-message-parse", async (input: CapabilityInput) => {
     output: {
       message_type: messageType,
       message_description: messageDescription,
-      sender_bic: block1.sender_bic,
-      receiver_bic: block2.receiver_bic,
-      direction: block2.direction,
+      sender_bic: headers.sender_bic,
+      receiver_bic: headers.receiver_bic,
+      block1_bic: headers.block1_bic,
+      direction: headers.direction,
       fields,
       reference,
       amount: amountInfo.amount,
