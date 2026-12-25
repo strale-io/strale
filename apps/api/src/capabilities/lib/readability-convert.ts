@@ -175,12 +175,41 @@ function createWorker(options: {
     )}).then((m) => { m.register(); return import(${JSON.stringify(
       entry
     )}); });`;
-    return new Worker(bootstrap, { ...options, eval: true });
+    return trackLoading(new Worker(bootstrap, { ...options, eval: true }));
   }
   const url = new URL("./readability-worker.js", import.meta.url);
   if (!existsSync(fileURLToPath(url)))
     throw new Error(`readability worker missing at ${fileURLToPath(url)}`);
-  return new Worker(url, options);
+  return trackLoading(new Worker(url, options));
+}
+
+/** Workers whose modules may still be loading; resolves when they have, or the worker is gone. */
+const loading = new WeakMap<Worker, Promise<void>>();
+
+function trackLoading(w: Worker): Worker {
+  loading.set(
+    w,
+    new Promise((resolve) => {
+      w.on("message", (m: { ready?: boolean }) => {
+        if (m.ready) resolve();
+      });
+      w.once("error", () => resolve());
+      w.once("exit", () => resolve());
+    })
+  );
+  return w;
+}
+
+/**
+ * Terminates a worker once its modules are loaded. Terminating Node 22 while a
+ * worker is inside require() of an ES module (jsdom's dependencies) aborts the
+ * whole process ("v8::Module::IsGraphAsync must be used on an instantiated
+ * module"), and with it every request the API is serving.
+ */
+async function terminateLoaded(w: Worker): Promise<void> {
+  const loaded = loading.get(w);
+  if (loaded) await loaded;
+  await w.terminate();
 }
 
 type WorkerFactory = typeof createWorker;
@@ -328,7 +357,7 @@ class Slot {
           ).message
         )
       );
-      void w.terminate();
+      void terminateLoaded(w);
       this.watchExit(w);
     }, CONVERSION_LIMITS.timeoutMs);
     w.postMessage({
@@ -376,7 +405,7 @@ class Slot {
     // Bounded: a worker that never exits must not hang shutdown.
     if (w) {
       await Promise.race([
-        w.terminate(),
+        terminateLoaded(w),
         new Promise((resolve) =>
           setTimeout(resolve, CONVERSION_LIMITS.exitWatchdogMs).unref()
         ),

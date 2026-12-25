@@ -16,6 +16,7 @@ import {
   it,
   vi,
 } from "vitest";
+import { EventEmitter } from "node:events";
 import { ResourceLimitError } from "../../lib/resource-limits.js";
 import { runAsCaller } from "../../lib/caller-scope.js";
 import { refusalDetails } from "../../lib/capability-refusal.js";
@@ -530,6 +531,31 @@ describe("htmlToCleanMarkdown in a worker", () => {
     CONVERSION_LIMITS.timeoutMs = DEFAULTS.timeoutMs;
     const result = await htmlToCleanMarkdown(ARTICLE, URL_);
     expect(result.markdown).toContain("# Heading");
+  }, 30_000);
+
+  it("never terminates a worker that is still loading its modules", async () => {
+    // Terminating one inside require() of an ES module aborts the process.
+    await stopConversionWorkers();
+    const { Worker } = await import("node:worker_threads");
+    const events: string[] = [];
+    const emit = vi.spyOn(Worker.prototype, "emit").mockImplementation(function (this: object, ...args: unknown[]) {
+      if (args[0] === "message" && (args[1] as { ready?: boolean }).ready) events.push("ready");
+      return EventEmitter.prototype.emit.apply(this as never, args as never);
+    } as never);
+    const realTerminate = Worker.prototype.terminate;
+    const terminate = vi.spyOn(Worker.prototype, "terminate").mockImplementation(function (this: InstanceType<typeof Worker>) {
+      events.push("terminate");
+      return realTerminate.call(this);
+    });
+    try {
+      CONVERSION_LIMITS.timeoutMs = 1;
+      await expect(htmlToCleanMarkdown(ARTICLE, URL_)).rejects.toBeInstanceOf(HtmlTooComplexError);
+      await vi.waitFor(() => expect(events).toContain("terminate"), 20_000);
+      expect(events).toEqual(["ready", "terminate"]);
+    } finally {
+      emit.mockRestore();
+      terminate.mockRestore();
+    }
   }, 30_000);
 
   it("refuses at once when the queue is full, and never bills it", async () => {

@@ -8,6 +8,8 @@
  *
  * Protocol: the parent posts { id, html, url, options }; the worker answers
  * { id, ok: true, result } or { id, ok: false, tooComplex, message }.
+ * Once its modules are loaded the worker posts { ready: true }: it must not be
+ * terminated before that (readability-convert.ts, terminateLoaded).
  */
 import { parentPort } from "node:worker_threads";
 import { HtmlTooComplexError } from "./html-parse-bound.js";
@@ -30,3 +32,5 @@ port.on("message", (msg: { id: number; html: string; url: string; options?: Mark
     });
   }
 });
+
+port.postMessage({ ready: true });
