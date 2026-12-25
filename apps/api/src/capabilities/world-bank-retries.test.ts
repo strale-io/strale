@@ -189,6 +189,17 @@ describe.each(TOOLS)("%s and an answer with status 200 that is not one", (slug, 
   });
 });
 
+describe.each(TOOLS)("%s and a code for several countries", (slug, input) => {
+  it.each(["all", "ALL", "All", "SE;NO", "SE;", "a;b", "SE,NO", ".."])("refuses '%s' as the caller's input, before asking", async (country_code) => {
+    const err = await failure(run(slug, { ...input, country_code }));
+    expect(outcomeFromError(err)).toMatchObject({ billable: false, failure_class: "capability_refused", fault: "caller", counts_against_capability: false });
+    expect(isUserInputError(err.message)).toBe(true);
+    expect(classifyTransactionFailure(err.message)).toBe("caller_input");
+    expect(refusalDetails(err)).toMatchObject({ field: "country_code", retryable: false, fix: expect.stringMatching(/^Send 'country_code' /) });
+    expect(asked).toHaveLength(0);
+  });
+});
+
 describe("country-economic-indicators with several indicators", () => {
   const isGdp = (url: URL) => url.pathname.includes("NY.GDP.MKTP.CD");
 
@@ -217,13 +228,6 @@ describe("country-economic-indicators with several indicators", () => {
     const call = run("country-economic-indicators", { country_code: "swe", indicators: ["gdp_usd"] });
     if (taken) expect((await call).indicators.gdp_usd.value).toBe(42);
     else expectOutage(await failure(call));
-  });
-
-  it("does not give the first of all countries' figures for the code 'all'", async () => {
-    altered = (_url, [meta, [row]]) => [{ ...meta, pages: 6 }, [
-      { ...row, country: { id: "ZH" }, countryiso3code: "AFE" }, { ...row, country: { id: "AW" }, countryiso3code: "ABW" },
-    ]];
-    expectOutage(await failure(run("country-economic-indicators", { country_code: "all", indicators: ["gdp_usd"] })));
   });
 
   it("asks once per indicator, however often it is named, in the caller's order", async () => {

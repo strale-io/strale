@@ -1,5 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { readStringArray } from "../lib/capability-input.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { worldBankJson, worldBankRows } from "../lib/world-bank.js";
 
@@ -96,8 +97,16 @@ async function fetchIndicator(
 
 registerCapability("country-economic-indicators", async (input: CapabilityInput) => {
   const countryCode = ((input.country_code as string) ?? (input.country as string) ?? (input.task as string) ?? "").trim();
-  if (countryCode.length < 2 || countryCode.length > 3) {
+  if (!countryCode) {
     throw new Error("'country_code' is required (ISO 2-letter or 3-letter code, e.g. SE or SWE).");
+  }
+  // The API reads "all" and lists ("SE;NO") as several countries; this tool answers for one.
+  if (!/^[a-z0-9]{2,3}$/i.test(countryCode) || countryCode.toLowerCase() === "all") {
+    throw inputRefusal(
+      `'country_code' must be the code of one country; "${countryCode}" is not.`,
+      "country_code",
+      "Send 'country_code' as one ISO 2-letter or 3-letter code, such as 'SE' or 'SWE'.",
+    );
   }
 
   const year = (input.year as string | number | undefined) ? String(input.year).trim() : undefined;
