@@ -1,6 +1,7 @@
 /**
  * requirements.txt lines, read as far as PEP 508/440 and pip's file format
- * require: only `==` or `===` without a wildcard gives an exact version.
+ * require. `==` or `===` without a wildcard gives an exact version; a range
+ * with a lower bound is checked at that bound.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CapabilityExecutor } from "./index.js";
@@ -55,6 +56,7 @@ describe("an exact pin is read as that version", () => {
     ["a continued line with hashes", "requests==2.31.0 \\\n    --hash=sha256:0000 \\\n    --hash=sha256:1111"],
     ["a continued specifier", "requests== \\\r\n2.31.0"],
     ["arbitrary equality", "requests===2.31.0"],
+    ["a single equals sign", "requests=2.31.0"],
     ["an extra exclusion", "requests==2.31.0,!=2.30.0"],
     ["parentheses", "requests (==2.31.0)"],
   ])("with %s", async (_label, line) => {
@@ -66,16 +68,40 @@ describe("an exact pin is read as that version", () => {
   });
 });
 
-describe("a range is not an installed version", () => {
+describe("a range with a lower bound is checked at that bound", () => {
   it.each([
-    ["requests>=2.0,<3", ">=2.0,<3"],
-    ["requests>=2.0", ">=2.0"],
-    ["requests~=2.31", "~=2.31"],
+    ["requests>=2.0,<3", "2.0", ">=2.0,<3"],
+    ["requests>=2.0", "2.0", ">=2.0"],
+    ["requests<3,>=2.0", "2.0", "<3,>=2.0"],
+    ["requests~=2.31", "2.31", "~=2.31"],
+    ["requests>=2.0,>=2.10", "2.10", ">=2.0,>=2.10"],
+    ['requests[socks]>=2.0 ; python_version<"3.9"', "2.0", ">=2.0"],
+    ["requests (>=2.0, <3)", "2.0", ">=2.0, <3"],
+    ["requests<=2.31.0", "2.31.0", "<=2.31.0"],
+  ])("for %s", async (line, floor, constraint) => {
+    advisories = { [`requests@${floor}`]: "GHSA-floor" };
+    const out = await audit(line);
+    expect(sent).toEqual([`requests@${floor}`]);
+    expect(out.dependencies[0]).toMatchObject({
+      name: "requests",
+      current_version: floor,
+      checked_version: floor,
+      version_source: "declared",
+      is_outdated: true,
+      declared_constraint: constraint,
+      vulnerability_count: 1,
+    });
+    expect(out.outdated_count).toBe(1);
+  });
+});
+
+describe("a declaration with no usable bound is checked at the latest version", () => {
+  it.each([
     ["requests!=2.31.0", "!=2.31.0"],
     ["requests==2.*", "==2.*"],
+    ["requests>=2.*", ">=2.*"],
+    ["requests>2.0", ">2.0"],
     ["requests<3  # keep below 3", "<3"],
-    ['requests[socks]>=2.0 ; python_version<"3.9"', ">=2.0"],
-    ["requests (>=2.0, <3)", ">=2.0, <3"],
     ["requests @ https://example.test/requests-2.0.tar.gz", "@ direct URL"],
   ])("checks the latest version for %s and reports what was declared", async (line, constraint) => {
     const out = await audit(line);
@@ -97,13 +123,13 @@ describe("a range is not an installed version", () => {
     expect(out.dependencies[0]).not.toHaveProperty("declared_constraint");
   });
 
-  it("reports the constraint when the registry lookup fails, and marks the dependency unchecked", async () => {
+  it("reports the constraint when the registry lookup fails, and marks a dependency with no bound unchecked", async () => {
     const answer = fetchMock.getMockImplementation()!;
     fetchMock.mockImplementation(async (input: unknown, init?: RequestInit) =>
       String(input).endsWith("/pypi/flask/json") ? json({}, 503) : answer(input, init),
     );
-    const out = await audit("flask>=2.0\nrequests==2.31.0");
-    expect(out.dependencies[0]).toMatchObject({ declared_constraint: ">=2.0", checked: false, unavailable: true });
+    const out = await audit("flask<3\nrequests==2.31.0");
+    expect(out.dependencies[0]).toMatchObject({ declared_constraint: "<3", checked: false, unavailable: true });
     expect(sent).toEqual(["requests@2.31.0"]);
   });
 });

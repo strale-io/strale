@@ -63,9 +63,12 @@ output_schema:
       description: >-
         Present when a registry lookup failed or when some OSV vulnerability details could not be fetched. Affected
         registry dependencies carry unavailable true; an advisory without fetched details retains severity unknown,
-        and "OSV vulnerability details" is named here. Dependencies that declare a version are still checked against
-        OSV.dev at that version as written. A PyPI requirement without an exact pin (== or ===) is checked at the
-        registry's latest version, and any range it declares is reported in declared_constraint; a dependency that reaches no OSV query is marked checked false and is not counted as up to date.
+        and "OSV vulnerability details" is named here. A declared range is checked against OSV.dev at its lower
+        bound, and declared_constraint reports the range as written (for a URL, path or workspace value, only that
+        it is one). A PyPI requirement with no version to use (a bare name, !=, >, < or a wildcard) is checked at the
+        registry's latest version. A package.json dependency with no version (such as *, latest, a URL, a file or a
+        workspace) is not checked. A dependency that reaches no OSV query is marked checked false and is not counted
+        as up to date.
 data_source: npm and PyPI registries, plus OSV.dev for known vulnerabilities (declared dependencies only)
 data_source_type: api
 transparency_tag: algorithmic
@@ -147,9 +150,9 @@ limitations:
     text: >-
       If OSV.dev is down, rate-limited or returns an unreadable answer, the call fails and is not charged. If a
       registry lookup fails for a dependency, that dependency is marked unavailable and the registry is named in
-      unavailable_sources. It is still checked against OSV.dev when it declares a version (the version as written).
-      An unpinned PyPI requirement is checked at the latest version reported by the registry; anything that cannot
-      reach OSV is explicitly marked unchecked and is never counted as up to date.
+      unavailable_sources. It is still checked against OSV.dev when it declares a version (for a range, its lower
+      bound). A PyPI requirement with no version to use is checked at the latest version reported by the registry;
+      anything that cannot reach OSV is explicitly marked unchecked and is never counted as up to date.
     category: availability
     severity: info
 
