@@ -628,6 +628,7 @@ solutionExecuteRoute.post(
           .set({
             status: txStatus,
             output: execResult.steps,
+            provenance: execResult.provenance,
             latencyMs,
             completedAt: new Date(),
             priceCents: chargedPrice,
@@ -737,6 +738,7 @@ solutionExecuteRoute.post(
         transaction_id: transactionId,
         solution_slug: sol.slug,
         status: responseStatus,
+        provenance: execResult.provenance,
         steps: execResult.steps,
         errors: execResult.errors.length > 0 ? execResult.errors : undefined,
         // Also without a failed step: a run can be refunded because its steps

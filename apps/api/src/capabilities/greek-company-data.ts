@@ -259,7 +259,13 @@ registerCapability("greek-company-data", async (input: CapabilityInput) => {
     output,
     provenance: {
       source: "opendata-api.businessportal.gr",
+      source_url: "https://opendata.businessportal.gr/",
       fetched_at: new Date().toISOString(),
+      // The licence's own notice wording (ODC-BY 1.0, section 4.3).
+      attribution:
+        "Contains information from the Greek General Commercial Registry (GEMI) open data, which is made available under the ODC Attribution License.",
+      license: "ODC-BY-1.0",
+      license_url: "https://opendatacommons.org/licenses/by/1-0/",
       resolved_from: resolvedFrom,
     },
   };

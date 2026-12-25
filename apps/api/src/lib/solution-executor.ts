@@ -39,6 +39,7 @@ import { enrichCompanyOutput } from "../capabilities/lib/enrich-company-output.j
 import { executeWithTransientRetry } from "./retry.js";
 import { assertNoFilesOffAsyncPath, FileOutputError } from "./jobs/files.js";
 import { logWarn } from "./log.js";
+import { bundleProvenance, type BundleProvenance } from "./source-notices.js";
 
 /**
  * True iff a step's recorded value is real capability output — not an error,
@@ -363,6 +364,8 @@ export interface StepTiming {
 
 export interface SolutionExecutionResult {
   steps: Record<string, unknown>;
+  /** The source notices the steps owe (lib/source-notices.ts). Absent when none does. */
+  provenance?: BundleProvenance;
   errors: string[];
   /**
    * One entry per entry of `errors`, in the same order: the step's own
@@ -576,6 +579,8 @@ export async function executeSolution(
 
   const startMs = Date.now();
   const stepResults: Record<string, unknown> = {};
+  // Kept by output: a tool that runs twice shows one result, and only that one's notice is owed.
+  const provenanceOf = new Map<unknown, unknown>();
   const stepErrors: string[] = [];
   const stepFailures: StepFailure[] = [];
   let gated: SolutionExecutionResult["gated"] = undefined;
@@ -657,6 +662,16 @@ export async function executeSolution(
       .from(capabilities)
       .where(inArray(capabilities.slug, groupSlugs));
     const freshBySlug = new Map(freshRows.map((r) => [r.slug, r]));
+
+    // What a step of this group may read: the results of earlier groups. Its
+    // siblings run beside it, and each waits for a database check before it reads
+    // its inputs, so reading the live results let chance decide whether a
+    // sibling's answer was there yet.
+    const earlierSteps = [...completedSteps];
+    // In step order, not in the order in which the steps finished.
+    const earlierResults = Object.fromEntries(steps
+      .filter((step) => step.capabilitySlug in stepResults)
+      .map((step) => [step.capabilitySlug, stepResults[step.capabilitySlug]]));
 
     const executions = groupSteps.map(async (step) => {
       // WP8: is this capability fit to run at all? Checked BEFORE the executor
@@ -754,7 +769,7 @@ export async function executeSolution(
         const stepInput: Record<string, unknown> = {};
         const inputMap = step.inputMap as Record<string, string>;
         for (const [stepField, sourceExpr] of Object.entries(inputMap)) {
-          stepInput[stepField] = resolveInputRef(sourceExpr, inputs, completedSteps, stepResults);
+          stepInput[stepField] = resolveInputRef(sourceExpr, inputs, earlierSteps, earlierResults);
         }
 
         const missingInput = missingInputReason(inputMap, stepInput);
@@ -767,7 +782,7 @@ export async function executeSolution(
           return;
         }
 
-        const restsOn = stepBasis(inputMap, stepInput, completedSteps, basisOfSteps);
+        const restsOn = stepBasis(inputMap, stepInput, earlierSteps, basisOfSteps);
         const ownBasis = restsOn === "general" && !hasSubject ? "subject" : restsOn;
 
         // A step that only summarises the others has nothing to work on when
@@ -775,7 +790,7 @@ export async function executeSolution(
         // describe a list of failures that the caller is not charged for.
         if (
           ownBasis === "summary" &&
-          !Object.entries(stepResults).some(([slug, output]) => basis[slug] === "subject" && outcomeFromOutput(slug, output).success)
+          !Object.entries(earlierResults).some(([slug, output]) => basis[slug] === "subject" && outcomeFromOutput(slug, output).success)
         ) {
           stepResults[step.capabilitySlug] = { skipped: true, reason: "No other step returned a result to summarise" };
           completedSteps[stepIndex.get(step)!] = {};
@@ -844,6 +859,7 @@ export async function executeSolution(
         // F-B-016: index by step position, not completion order.
         completedSteps[stepIndex.get(step)!] = output;
         stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: Date.now() - stepStartMs });
+        provenanceOf.set(output, result.provenance);
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         await recordPaidInvocation({
@@ -927,9 +943,14 @@ export async function executeSolution(
   });
 
   const latencyMs = Date.now() - startMs;
+  const provenance = bundleProvenance(
+    steps.map((s) => s.capabilitySlug),
+    Object.fromEntries(Object.entries(stepResults).map(([slug, shown]) => [slug, provenanceOf.get(shown)])),
+  );
 
   return {
     steps: stepResults,
+    ...(provenance ? { provenance } : {}),
     errors: stepErrors,
     failures: stepFailures,
     latency_ms: latencyMs,

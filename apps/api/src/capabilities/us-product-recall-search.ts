@@ -100,7 +100,11 @@ registerCapability("us-product-recall-search", async (input: CapabilityInput) =>
     },
     provenance: {
       source: "saferproducts.gov",
+      source_url: "https://www.saferproducts.gov/",
       fetched_at: new Date().toISOString(),
+      attribution: "Source: U.S. Consumer Product Safety Commission (CPSC). CPSC does not endorse this service.",
+      license: "Public information; recall notices may be freely copied and distributed (CPSC website policy)",
+      license_url: "https://www.cpsc.gov/About-CPSC/Policies-Statements-and-Directives/Privacy-Policy",
       upstream_vendor: "U.S. Consumer Product Safety Commission (CPSC)",
       acquisition_method: "direct_api",
       primary_source_reference: "https://www.cpsc.gov/Recalls",

@@ -14,7 +14,7 @@ import { readBodaccPage } from "./lib/bodacc-page.js";
  * count + most-recent-insolvency to top-level fields.
  *
  * Source: data.gouv.fr / Direction de l'information légale et
- * administrative. Free, no auth, Licence Ouverte / Open Licence.
+ * administrative. Free, no auth, Licence Ouverte 2.0 (credit bodacc.fr / DILA).
  */
 
 const BODACC_API =
@@ -176,10 +176,13 @@ registerCapability("fr-bodacc-lookup", async (input: CapabilityInput) => {
     },
     provenance: {
       source: "bodacc-datadila.opendatasoft.com",
+      source_url: "https://www.bodacc.fr/",
       fetched_at: new Date().toISOString(),
-      license: "Licence Ouverte / Open Licence",
-      license_url: "https://github.com/etalab/licence-ouverte/blob/master/open-licence.md",
-      attribution: "Source: BODACC, DILA (Direction de l'information légale et administrative)",
+      attribution: "BODACC, bodacc.fr / DILA (Direction de l'information légale et administrative)",
+      license: "Licence Ouverte 2.0",
+      license_url: "https://github.com/etalab/licence-ouverte/blob/master/LO.md",
+      source_note:
+        "Read from DILA's open data at fetched_at; Strale selected and restructured the fields. Notices can name private individuals: French data-protection law applies to their reuse.",
     },
   };
 });

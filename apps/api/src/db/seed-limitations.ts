@@ -489,8 +489,8 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── brazilian-company-data ──
   { capabilitySlug: "brazilian-company-data", category: "coverage", severity: "info",
-    title: "Data extracted via web scraping — CNPJ coverage may vary and some registrations show limited detail",
-    limitationText: "Data extracted via web scraping — CNPJ lookup coverage may vary and some registrations show limited detail",
+    title: "Monthly snapshot of the CNPJ register — changes from the last few weeks can be missing",
+    limitationText: "Reads Receita Federal's monthly CNPJ open-data files through OpenCNPJ — changes from the last few weeks can be missing",
     workaround: "Use the CNPJ from the response to query the Receita Federal directly for the most complete registration data" },
 
   // ── business-license-check-se ──
@@ -811,9 +811,9 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── public-holiday-lookup ──
   { capabilitySlug: "public-holiday-lookup", category: "coverage", severity: "info",
-    title: "Covers national public holidays via Nager.Date — regional, state, and bank holidays may not be included",
-    limitationText: "Covers national public holidays via Nager.Date API — regional/state holidays and bank holidays may not be included",
-    workaround: "For regional holidays (e.g., German Bundesländer), check the specific state's official holiday calendar" },
+    title: "Regional holidays are listed as such — school days, half days and working-day observances are left out",
+    limitationText: "Regional holidays are listed with global set to false — school days, half days and observances that are ordinary working days are left out",
+    workaround: "Use holiday-calendar to see which regions keep a regional holiday" },
 
   // ── pypi-package-info ──
   { capabilitySlug: "pypi-package-info", category: "coverage", severity: "info",

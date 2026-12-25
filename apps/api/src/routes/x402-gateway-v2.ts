@@ -62,6 +62,7 @@ import { markVerifiedX402Payer, rateLimitByIp } from "../lib/rate-limit.js";
 import { sanitizeFailureReason } from "../lib/sanitize.js";
 import { anyStepRetryable, stepFailureEntries } from "../lib/solution-step-failure.js";
 import { executeSolution, stepsThatRan } from "../lib/solution-executor.js";
+import { storedBundleProvenance, type BundleProvenance } from "../lib/source-notices.js";
 import { redactedStepError } from "../lib/solution-replay.js";
 import * as settlementIntent from "../lib/x402-settlement-intent.js";
 import { isX402RailEligible } from "../lib/x402-eligibility.js";
@@ -836,6 +837,8 @@ interface RecordX402Args {
   slug: string; // surfaced in audit_trail for both kinds
   inputs: Record<string, unknown>;
   output: Record<string, unknown> | null;
+  /** A bundle's source notices, stored so a replay returns them too. */
+  provenance?: BundleProvenance;
   latencyMs: number;
   priceCents: number;
   priceUsd: number;
@@ -1029,6 +1032,7 @@ async function recordX402Transaction(args: RecordX402Args): Promise<string | nul
       // Never the raw value of a never-persisted field (lib/never-persist-inputs.ts).
       input: inputForPersistence(args.slug, args.inputs),
       output: args.output ?? undefined,
+      ...(args.provenance ? { provenance: args.provenance } : {}),
       error: args.error ?? null,
       priceCents: args.priceCents,
       latencyMs: args.latencyMs,
@@ -1399,6 +1403,7 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
             replayed: true,
             note: "Returned from cache — same X-Payment header was already processed.",
             latency_ms: cached.latencyMs,
+            provenance: storedBundleProvenance(cached.provenance),
             payment: cached.settlementId
               ? { method: "x402", settlement_id: cached.settlementId, price_usd: sol.x402PriceUsd }
               : { method: "x402", price_usd: sol.x402PriceUsd },
@@ -1500,6 +1505,7 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
         slug: sol.slug,
         inputs,
         output: { steps: result.steps, errors: result.errors },
+        ...(result.provenance ? { provenance: result.provenance } : {}),
         // Same sources the success path uses below: the executor's own measured
         // latency, and the "mixed" transparency tag a bundle carries because
         // its steps may differ.
@@ -1537,6 +1543,7 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
         failure_class: outcome.failure_class,
         steps: result.steps,
         errors: result.errors,
+        ...(result.provenance ? { _meta: { solution: sol.slug, provenance: result.provenance } } : {}),
       },
       502,
     );
@@ -1583,6 +1590,7 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
     slug: sol.slug,
     inputs,
     output: { steps: result.steps, errors: result.errors },
+    ...(result.provenance ? { provenance: result.provenance } : {}),
     latencyMs: result.latency_ms,
     priceCents: sol.priceCents,
     priceUsd: sol.x402PriceUsd,
@@ -1600,6 +1608,7 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
       solution: sol.slug,
       step_count: result.step_count,
       latency_ms: result.latency_ms,
+      provenance: result.provenance,
       payment: settlementId
         ? { method: "x402", settlement_id: settlementId, price_usd: sol.x402PriceUsd }
         : { method: "x402", price_usd: sol.x402PriceUsd },

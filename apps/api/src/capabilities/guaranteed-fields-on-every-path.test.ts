@@ -54,7 +54,7 @@ const KNOWN: Record<string, string[]> = {
  * another file. Nobody has checked these by hand.
  */
 const UNREAD = `
-address-geocode:3 address-parse adverse-media-check agent-trace-analyze annual-report-extract api-docs-generate api-mock-response
+address-geocode:3 address-parse agent-trace-analyze annual-report-extract api-docs-generate api-mock-response
 au-company-data australian-company-data belgian-company-data blog-post-outline brand-mention-search brazilian-company-data
 bulgarian-company-data business-license-check-se canadian-company-data changelog-generate classify-text code-convert code-review
 commit-message-generate company-enrich:2 company-status-check company-tech-stack competitor-compare:3 container-track:2 contract-extract
