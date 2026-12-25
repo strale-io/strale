@@ -18,3 +18,7 @@ Also changed: a missing or killed unzip fails the run; a shutdown or the run's o
 **Open.** `apps/api/coverage-matrix/estonian-company-data__ee__company-registry.yaml` still says the import has never completed; correct it once step 1 is seen. `validate-capability.ts` and readiness were not run, because they need the catalogue database.
 
 Evidence: `archive/receipts/2026-12-25-test-run-estonian-directors-import-before.json` (new tests on the old code: 16 of 18 fail) and `archive/receipts/2026-12-25-test-run-estonian-directors-import.json`.
+
+## Manifest texts held back
+
+The manifest is unchanged in this pull request. Five of its texts (three field descriptions, the title and the text of the "24 hours" limitation) should follow the new behaviour. They describe company officers to buyers, so the founder sees the wording first. Old and new are in the pull request; the change to `manifests/estonian-company-data.yaml` goes in its own pull request after that.
