@@ -1204,7 +1204,7 @@ export const openApiSpec = {
                     error: { type: "string" as const, nullable: true },
                     price_cents: { type: "integer" as const },
                     latency_ms: { type: "integer" as const },
-                    provenance: { type: "object" as const, nullable: true },
+                    provenance: { type: "object" as const, nullable: true, description: "For a bundle, `attributions` lists the notices its steps' sources ask for; null when no step has one." },
                     audit_trail: { type: "object" as const, nullable: true, description: "Authenticated owner only; absent on a redacted lookup." },
                     transparency_marker: { type: "string" as const },
                     data_jurisdiction: { type: "string" as const },

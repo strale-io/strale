@@ -2,6 +2,7 @@ import { aggregateSolutionOutcome, outcomeFromOutput } from "./execution-outcome
 import { evaluateGates, type SolutionExecutionResult } from "./solution-executor.js";
 import { sanitizeFailureReason } from "./sanitize.js";
 import { stepFailureEntries, type StepFailure } from "./solution-step-failure.js";
+import { storedBundleProvenance } from "./source-notices.js";
 
 /** The columns of a finished bundle run that its replay is built from. */
 export interface RecordedBundle {
@@ -11,6 +12,7 @@ export interface RecordedBundle {
   error: string | null;
   priceCents: number;
   latencyMs: number | null;
+  provenance: unknown;
 }
 
 /** The parts of a bundle's first answer that its results alone do not tell. */
@@ -80,12 +82,14 @@ export function replayedBundle(
 
   const answer = audit?.answer ?? answerFromResults(prior, audit, results, refunded, gates);
   const { gated, refund_reason: reason, errors } = answer;
+  const provenance = storedBundleProvenance(prior.provenance);
 
   return {
     result: {
       transaction_id: prior.id,
       solution_slug: slug,
       status: answer.status,
+      ...(provenance ? { provenance } : {}),
       steps,
       ...(errors.length ? { errors: errors.map((s) => `${s.capability_slug}: ${s.error}`) } : {}),
       ...(errors.length || (refunded && !gated)
