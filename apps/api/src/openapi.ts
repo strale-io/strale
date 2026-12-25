@@ -268,7 +268,7 @@ export const openApiSpec = {
         description: "Provide either capability_slug (direct execution) or task (semantic matching).",
         properties: {
           task: { type: "string" as const, description: "Natural language task description. The system finds the best matching capability.", example: "Validate this IBAN: DE89370400440532013000" },
-          capability_slug: { type: "string" as const, description: "Direct capability slug to execute.", example: "iban-validate" },
+          capability_slug: { type: "string" as const, description: "Direct capability slug to execute. With an API key and an `Idempotency-Key`, the exact slug of a solution (a bundled check) runs that bundle.", example: "iban-validate" },
           inputs: { type: "object" as const, description: "Capability-specific input fields.", example: { iban: "DE89370400440532013000" } },
           max_price_cents: { type: "integer" as const, minimum: 1, maximum: 2000, description: "Maximum price willing to pay (EUR cents). Required on every request that carries an API key, free-tier capabilities included (HTTP 400 invalid_request when missing or not positive); at most 2000 (EUR 20). Optional for anonymous free-tier calls." },
           category: { type: "string" as const, description: "With task: restrict matching to capabilities in this category." },
@@ -337,7 +337,8 @@ export const openApiSpec = {
               price_cents: { type: "integer" as const },
               latency_ms: { type: "integer" as const },
               wallet_balance_cents: { type: "integer" as const, description: "Remaining wallet balance (authenticated only)." },
-              output: { type: "object" as const, nullable: true },
+              solution_slug: { type: "string" as const, description: "Present when a bundled check ran; the same value as capability_used." },
+              output: { type: "object" as const, nullable: true, description: "The tool's output. For a bundled check: solution_slug, status (completed or partial; failed when a repeated Idempotency-Key returns a run that failed), steps by tool, step_count, and errors, details or gated when they apply." },
               provenance: {
                 type: "object" as const,
                 properties: {
@@ -500,6 +501,8 @@ export const openApiSpec = {
           // GET /v1/platform/facts is the canonical list.
           `Free-tier capabilities work without authentication, within ${STATIC_FACTS.free_tier_monthly_limit} calls per calendar month (UTC) per IP. The current list is \`capability_counts.free_tier_slugs\` in GET /v1/platform/facts; GET /v1/capabilities marks them \`is_free_tier: true\`.\n\n` +
           "For long-running capabilities (>10s), the answer is HTTP 202 with `result.status: \"executing\"`, `result.transaction_id` and `result.poll_url`; `meta.audit` carries the audit link. Poll `GET /v1/transactions/{id}` until `status` is `completed` or `failed`.\n\n" +
+          "**Bundled checks**: with an API key, `capability_slug` may be the exact slug of a solution from GET /v1/solutions. An `Idempotency-Key` with a new, unique value for each run is required; without one the answer is HTTP 400 and nothing runs (`dry_run` needs none). It runs as on POST /v1/solutions/{slug}/execute: the same price, `max_price_cents` as a hard ceiling, the same spend limits and refunds, and one `Idempotency-Key` across both routes. `result.output` then holds `solution_slug`, `status` (`completed` or `partial`), `steps` and any `errors`; a run in which no step returned a result is HTTP 500 `execution_failed`, not charged, and repeating its key returns `status: \"failed\"`. `task` never selects a bundle.\n\n" +
+          "A bundle answers when all its steps are done, however long that takes: `timeout_seconds` does not shorten it, `callback_url` is not used, and `require_fresh: true` or `max_latency_ms` is refused with HTTP 400 before anything runs. If your client stops waiting first, the run goes on and is charged if it succeeds. Repeat the call with the same `Idempotency-Key` to collect the result: HTTP 409 `request_in_progress` while it runs, then the recorded answer without a second charge.\n\n" +
           "Supports `Idempotency-Key` header for safe retries.",
         security: [{ BearerAuth: [] }, {}],
         "x-ratelimit": { limit: 10, window: "1s", scope: "per API key" },

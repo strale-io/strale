@@ -12,13 +12,18 @@ import { persistCallCost } from "../lib/persist-call-cost.js";
  *
  * Full failure refunds the wallet. Partial success does NOT refund.
  *
+ * An API-key POST /v1/do that names a bundle runs through `runBundle` below too,
+ * so both routes share one price, one set of limits and one Idempotency-Key.
+ *
  * Part of DEC-20260405-A fix plan, phase 1.4.
  */
 
 import { refusalDetails } from "../lib/capability-refusal.js";
 import { runAsCaller } from "../lib/caller-scope.js";
+import { clearCostDeadline } from "../lib/call-cost.js";
+import { setCreditsHeaders } from "../lib/do/dispatch.js";
 
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { deployCommitOrNull } from "../lib/receipt/deploy-identity.js";
 import { settleExecutionReceipt } from "../lib/receipt/settle.js";
 import { and, eq } from "drizzle-orm";
@@ -62,8 +67,25 @@ solutionExecuteRoute.post(
   "/:slug/execute",
   authMiddleware,
   rateLimitByKey(10, 1000),
-  async (c) => {
-    const slug = c.req.param("slug")!;
+  (c) => runBundle(c, c.req.param("slug")!),
+);
+
+/** What POST /v1/do adds when it hands a named bundle over. */
+export interface BundleViaDo {
+  dryRun: boolean;
+  requireFresh: boolean;
+  maxLatencyMs: number | undefined;
+}
+
+/**
+ * Run one bundle for the signed-in account. The body is POST /v1/do's or the
+ * solutions route's: both carry `inputs` and `max_price_cents`. `viaDo` changes
+ * only the shape of the answer, plus the /v1/do options a bundle cannot honour.
+ *
+ * The body keeps the indentation it had as an inline handler, so that the
+ * branches open against it still merge.
+ */
+export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: BundleViaDo) {
     const user = c.get("user");
     const db = getDb();
 
@@ -122,8 +144,22 @@ solutionExecuteRoute.post(
         400,
       );
     }
+    // Never rounded: 149.6 must not become a ceiling of 150.
     const maxPriceCents: number | undefined =
-      typeof rawMaxPrice === "number" ? Math.round(rawMaxPrice) : undefined;
+      typeof rawMaxPrice === "number" ? rawMaxPrice : undefined;
+
+    // A ceiling on age or time is a condition of the purchase. A bundle has no
+    // figure to hold against it, so say so instead of running and charging.
+    if (viaDo?.requireFresh || viaDo?.maxLatencyMs !== undefined) {
+      const option = viaDo.requireFresh ? "require_fresh" : "max_latency_ms";
+      return c.json(
+        apiError("invalid_request", `'${option}' is not supported for a bundled check. Nothing ran and you were not charged.`, {
+          fix: `Leave out '${option}' to run '${slug}'.`,
+          charged: false,
+        }),
+        400,
+      );
+    }
 
     // ── 2. Look up solution ───────────────────────────────────────────
     const [sol] = await db
@@ -183,6 +219,13 @@ solutionExecuteRoute.post(
         402,
       );
     }
+
+    // ── 3b. Quote only (POST /v1/do with dry_run) ─────────────────────
+    if (viaDo?.dryRun) return quoteBundle(c, db, user, sol);
+
+    // A bundle runs until its steps are done, on either route. POST /v1/do has
+    // already set its single-tool deadline, which would cut the later steps off.
+    clearCostDeadline();
 
     // ── 4. Wallet debit + transaction insert (single DB transaction) ──
     const startTime = Date.now();
@@ -372,7 +415,8 @@ solutionExecuteRoute.post(
           .orderBy(solutionSteps.stepOrder);
         const prior = txResult.replayOf!;
         // A STORED audit body — same reason as the do.ts replay path.
-        return c.json(replayedBundle(prior, redactAuditTrail(prior.auditTrail), sol.slug, gates));
+        const replay = replayedBundle(prior, redactAuditTrail(prior.auditTrail), sol.slug, gates);
+        return viaDo ? replayAsDo(c, db, user.id, prior, replay) : c.json(replay);
       }
 
       if (!txResult.ok) {
@@ -601,14 +645,18 @@ solutionExecuteRoute.post(
     // part of what it needs. The trail lists it as skipped, so it is not counted as failed.
     const stepsFailed = errorCount - stepAuditEntries.filter((s) =>
       s.status === "skipped" && execResult.errors.some((e) => e.startsWith(`${s.capabilitySlug}:`))).length;
-    const auditTrail = buildInlineAudit(
-      slug, stepAuditEntries, stepsSucceeded, stepsFailed, latencyMs, refundRequired, c,
-    );
+    // result.status uses the richer vocabulary for the caller:
+    // "completed" (all ok), "partial" (some failed, or were not run because an
+    // earlier step left out part of what they need), "failed" (all failed).
+    // Stored too: the row says "completed" for a partial run, and a retry that
+    // collects the answer must be able to say which it was.
+    const responseStatus = allFailed ? "failed" : (errorCount > 0 ? "partial" : "completed");
+    const auditTrail: Record<string, unknown> = buildInlineAudit(slug, stepAuditEntries, stepsSucceeded, stepsFailed, latencyMs, refundRequired, c);
 
     // Stored with the run: a repeated key must say what the response below
     // says, and the results alone do not tell it.
     const answer = bundleAnswer(
-      allFailed ? "failed" : (errorCount > 0 ? "partial" : "completed"),
+      responseStatus,
       outcome.error_message,
       execResult.failures,
       gated,
@@ -718,10 +766,6 @@ solutionExecuteRoute.post(
     });
 
     // ── 8. Build response ─────────────────────────────────────────────
-    // result.status uses the richer vocabulary for the caller:
-    // "completed" (all ok), "partial" (some failed, or were not run because an
-    // earlier step left out part of what they need), "failed" (all failed)
-    const responseStatus = allFailed ? "failed" : (errorCount > 0 ? "partial" : "completed");
     // Promise-audit T1 follow-up 42. Retryable only when the run was refunded
     // AND a retry could change at least one failed step. Before, an all-failed
     // bundle said "retry" even when every step was a site refusal, and the
@@ -733,7 +777,7 @@ solutionExecuteRoute.post(
       (s) => (s as { platform_withheld?: unknown } | null)?.platform_withheld === true,
     );
 
-    return c.json({
+    const response = {
       result: {
         transaction_id: transactionId,
         solution_slug: sol.slug,
@@ -776,9 +820,124 @@ solutionExecuteRoute.post(
         wallet_balance_cents: finalBalance,
         audit: auditTrail,
       },
-    });
-  },
-);
+    };
+    return viaDo ? answerAsDo(c, response) : c.json(response);
+}
+
+// ─── The same run, answered in the shape of POST /v1/do ───────────────────────
+
+interface BundleResponse {
+  result: {
+    transaction_id: string;
+    solution_slug: string;
+    status: string;
+    errors?: string[];
+    details?: Record<string, unknown>;
+    latency_ms: number;
+    price_cents: number;
+    wallet_balance_cents: number;
+    [field: string]: unknown;
+  };
+  meta: { audit: Record<string, unknown> };
+}
+
+/** `result.provenance` of a bundle: each step's own sources are in its output. */
+function bundleProvenance(slug: string, completedAt: Date | null) {
+  return { source: `strale-bundle:${slug}`, fetched_at: (completedAt ?? new Date()).toISOString() };
+}
+
+/**
+ * The fields a /v1/do caller reads, with everything specific to a bundle under
+ * `output`: a caller that reads only `output` still sees which steps failed.
+ * A run where no step answered is an error there, as a failed tool is.
+ */
+function answerAsDo(c: Context<AppEnv>, { result, meta }: BundleResponse) {
+  const { transaction_id, latency_ms, price_cents, wallet_balance_cents, ...output } = result;
+  setCreditsHeaders(c, wallet_balance_cents, price_cents);
+  if (output.status === "failed") {
+    return c.json(
+      apiError("execution_failed", "No step of the bundled check returned a result. You were not charged.", {
+        transaction_id,
+        solution_slug: output.solution_slug,
+        error: output.errors?.join("; ") ?? output.details?.reason ?? null,
+        charged: false,
+        ...output.details,
+        // `next_step` points here when the bundle's first check failed.
+        ...(output.gated ? { gated: output.gated } : {}),
+        wallet_balance_cents,
+      }),
+      500,
+    );
+  }
+  return c.json({
+    result: {
+      transaction_id,
+      status: "completed",
+      capability_used: output.solution_slug,
+      solution_slug: output.solution_slug,
+      price_cents,
+      latency_ms,
+      wallet_balance_cents,
+      output,
+      provenance: bundleProvenance(output.solution_slug, null),
+    },
+    meta: { audit: meta.audit },
+  });
+}
+
+/**
+ * The recorded answer, in the flat shape POST /v1/do gives every replay. As in
+ * `answerAsDo`, everything the solutions route says is under `output`: also why
+ * a run was stopped or failed, and that it was not charged.
+ */
+async function replayAsDo(
+  c: Context<AppEnv>,
+  db: ReturnType<typeof getDb>,
+  userId: string,
+  prior: typeof transactions.$inferSelect,
+  { result, meta }: ReturnType<typeof replayedBundle>,
+) {
+  const { transaction_id, latency_ms, price_cents, ...output } = result;
+  const snap = await walletService.readWalletSnapshot(db, userId);
+  return c.json({
+    transaction_id,
+    status: prior.status,
+    capability_used: output.solution_slug,
+    solution_slug: output.solution_slug,
+    price_cents,
+    latency_ms,
+    wallet_balance_cents: snap?.balanceCents ?? 0,
+    output,
+    provenance: bundleProvenance(output.solution_slug, prior.completedAt),
+    meta,
+  });
+}
+
+/** What the run would cost and whether the account can pay for it. Writes nothing. */
+async function quoteBundle(
+  c: Context<AppEnv>,
+  db: ReturnType<typeof getDb>,
+  user: AppEnv["Variables"]["user"],
+  sol: { slug: string; priceCents: number },
+) {
+  if (user.maxSpendPerHourCents != null) {
+    const cap = await spendCapWouldExceed(db, user.id, sol.priceCents, user.maxSpendPerHourCents);
+    if (cap) {
+      return limitRefusal(c, accountCapError(cap.spent, sol.priceCents, user.maxSpendPerHourCents));
+    }
+  }
+  const snap = await walletService.readWalletSnapshot(db, user.id);
+  const available = snap?.availableCents ?? 0;
+  return c.json({
+    dry_run: true,
+    would_execute: sol.slug,
+    price_cents: sol.priceCents,
+    wallet_balance_cents: snap?.balanceCents ?? 0,
+    available_cents: available,
+    held_cents: snap?.heldCents ?? 0,
+    wallet_sufficient: available >= sol.priceCents,
+  });
+}
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
