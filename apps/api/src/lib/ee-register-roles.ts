@@ -17,8 +17,9 @@
  *   KrtS  Apartment Ownership and Apartment Associations Act
  *   IFS   Investment Funds Act (Investeerimisfondide seadus)
  *
- * The file has no field for joint representation, which the registry card does
- * record (ÄRS § 15 p 2, § 20 p 10). Nothing here says a person may act alone.
+ * The file also carries each company's rules on acting alone or jointly
+ * (`esindusoiguse_normaalregulatsioonid`, `esindusoiguse_eritingimused`). We do
+ * not store or return them, and the answer says so.
  */
 import { logWarn } from "./log.js";
 
@@ -35,13 +36,14 @@ const REPRESENTING_ROLES: Record<string, { group: string; why: string }> = {
   AJPH: { group: "liquidation", why: "interim trustee acting as liquidator: winds the company up when bankruptcy abates, PankrS § 29 (8)" },
   PANKR: { group: "bankruptcy", why: "pankrotihaldur: administers and disposes of the assets and appears in court in the debtor's place, PankrS § 35 (1) p 2, § 54¹ (3)" },
   TOSAN: { group: "partnership", why: "täisosanik: a general partner represents the partnership unless its agreement says otherwise" },
-  EUSOS: { group: "partnership", why: "limited partner authorised to represent: the exception in ÄS § 125 (1)" },
+  EUSOS: { group: "partnership", why: "limited partner authorised to represent: the exception in ÄS § 131 (1)" },
   EUSOS2: { group: "partnership", why: "as EUSOS" },
   FIE: { group: "sole_proprietor", why: "füüsilisest isikust ettevõtja: the person is the undertaking, ÄRS § 21" },
   ETTEV: { group: "sole_proprietor", why: "ettevõtja: as FIE" },
   VFILJ: { group: "branch_management", why: "filiaali juhataja: directs and represents the branch, ÄS § 385 (2)" },
   SJESI: { group: "foreign_company", why: "legal representative of the foreign company behind a branch, ÄRS § 20 p 11" },
   VALIT: { group: "association_management", why: "valitseja: manages and represents an apartment association in place of a board, KrtS § 26 (1)" },
+  HNKL: { group: "administrative_council", why: "haldusnõukogu liige: the file's own rule for these companies lets each member represent the company" },
   ASES: { group: "authorised_representative", why: "asutuse esindusõiguslik isik: by its label, the person entitled to represent the institution" },
   ESIS: { group: "authorised_representative", why: "esindama õigustatud isik: person entitled to represent who is not a partner, ÄRS § 15 p 3" },
   ESIS2: { group: "authorised_representative", why: "as ESIS" },
@@ -53,14 +55,13 @@ const OTHER_ROLES: Record<string, string> = {
   MDKPI: "may receive procedural documents, no more",
   ORP: "keeper of the register of shares (osad)",
   ARP: "keeper of the share register (aktsiaraamat)",
-  UOSAN: "limited partner: no right to represent, ÄS § 125 (1)",
+  UOSAN: "limited partner: no right to represent, ÄS § 131 (1)",
   KOAS: "higher authority of an institution: supervises it; the institution's own representative is ASES",
   FV: "fund manager: represents a fund only as far as the management contract gives it, IFS § 20 (2), which the file does not show",
   AJUTPH: "interim trustee before any bankruptcy: examines the debtor's assets and business, PankrS § 22 (2), and does not take its place",
   JPNKR: "trustee in a supervisory role: supervises how a compromise is performed, PankrS § 189",
   YHL: "member of a cooperative",
   YHLLV: "member of a cooperative",
-  HNKL: "member of an administrative council",
   RKL: "member of an audit committee",
   OSAN: "shareholder",
   ASUTAJA: "founder",

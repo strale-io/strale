@@ -57,22 +57,22 @@ describe("legal_representatives", () => {
       JUHL: "management_board", JUHE: "management_board", JUHA: "management_board", JUHJ: "management_board",
       PROK: "procuration", LIKV: "liquidation", LIKVJ: "liquidation", AJPH: "liquidation", PANKR: "bankruptcy",
       TOSAN: "partnership", EUSOS: "partnership", EUSOS2: "partnership", FIE: "sole_proprietor", ETTEV: "sole_proprietor",
-      VFILJ: "branch_management", SJESI: "foreign_company", VALIT: "association_management",
+      VFILJ: "branch_management", SJESI: "foreign_company", VALIT: "association_management", HNKL: "administrative_council",
       ASES: "authorised_representative", ESIS: "authorised_representative", ESIS2: "authorised_representative",
     };
     state.rows = Object.keys(groups).map((code) => row(code, code));
     const out = await run();
     expect(Object.fromEntries(out.legal_representatives.map((r) => [r.role_code, r.role_group]))).toEqual(groups);
-    expect(out.total_legal_representatives).toBe(20);
+    expect(out.total_legal_representatives).toBe(21);
   });
 
   it("leaves out people in other roles", async () => {
-    const others = ["KISIK", "ORP", "ARP", "UOSAN", "KOAS", "MDKPI", "FV", "AJUTPH", "JPNKR", "YHL", "YHLLV", "HNKL", "RKL"];
+    const others = ["KISIK", "ORP", "ARP", "UOSAN", "KOAS", "MDKPI", "FV", "AJUTPH", "JPNKR", "YHL", "YHLLV", "RKL"];
     state.rows = [row("JUHL", "Director"), ...others.map((code) => row(code, code))];
     const out = await run();
     expect(out.legal_representatives.map((r) => r.name)).toEqual(["Example Director"]);
     expect(out.total_legal_representatives).toBe(1);
-    expect(out.tier_2_available_reason).toContain("does not say whether a person may act alone");
+    expect(out.tier_2_available_reason).toContain("does not return the register's rules on acting alone or jointly");
     expect(state.warnings).toEqual([]);
   });
 
@@ -101,7 +101,7 @@ describe("legal_representatives", () => {
     state.lastSuccessAt = null;
     state.rows = [row("JUHL", "Director"), row("JUHL", "Earlier", { lastSyncedAt: READ_OLD })];
     const reason = (await run()).tier_2_available_reason;
-    expect(reason).toContain("No import of the file has completed yet; these entries were read on 2026-12-21T12:00:00.000Z");
+    expect(reason).toContain("No import of the file has completed yet; these entries were read on or after 2026-12-21T12:00:00.000Z");
     expect(reason).not.toContain("Last cache refresh");
   });
 

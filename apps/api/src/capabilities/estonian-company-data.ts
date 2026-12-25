@@ -116,14 +116,14 @@ export function legalRepresentativesReason(
   }
   const importNote = lastCompletedAt
     ? `Last cache refresh: ${lastCompletedAt.toISOString()}.`
-    : `No import of the file has completed yet${oldestReadAt ? `; these entries were read on ${oldestReadAt.toISOString()}` : ""}, ` +
+    : `No import of the file has completed yet${oldestReadAt ? `; these entries were read on or after ${oldestReadAt.toISOString()}` : ""}, ` +
       "so entries may be missing or out of date.";
   if (count > 0) {
     return (
       "Legal representatives sourced from RIK Ariregister Open Data " +
       "(ettevotja_rekvisiidid__kaardile_kantud_isikud, CC BY 4.0). " +
-      "Only roles that represent the company are returned. The file does not say " +
-      "whether a person may act alone or only jointly with others. " +
+      "Only roles that represent the company are returned. This service does " +
+      "not return the register's rules on acting alone or jointly. " +
       "Personal ID codes (isikukood) and date of birth are redacted by RIK " +
       "upstream since 2024-11-01 — fields kept null for canonical-shape parity. " +
       importNote
@@ -145,8 +145,8 @@ export function legalRepresentativesReason(
     );
   }
   return (
-    "ee_directors cache returned no active representatives for this registry code " +
-    `(newly registered entity or all directors resigned). ${importNote}`
+    "The register's open-data file lists no active representative for this registry code and does not say why. " +
+    importNote
   );
 }
 
@@ -325,7 +325,7 @@ registerCapability("estonian-company-data", async (input: CapabilityInput) => {
     otherRoles = result.otherRoles;
     oldestReadAt = result.oldestReadAt;
   } catch (err) {
-    // Cache miss / DB error is non-fatal — tier-1 data still surfaces.
+    // degraded-ok: the live register data still answers the call; the reason text names the failed officer lookup and tier_2_available is false, so the empty list is never read as "no representatives".
     cacheError = err instanceof Error ? err.message : String(err);
   }
 

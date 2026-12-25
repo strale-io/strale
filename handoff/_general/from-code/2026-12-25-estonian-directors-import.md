@@ -22,3 +22,5 @@ Evidence: `archive/receipts/2026-12-25-test-run-estonian-directors-import-before
 ## Manifest texts held back
 
 The manifest is unchanged in this pull request. Five of its texts (three field descriptions, the title and the text of the "24 hours" limitation) should follow the new behaviour. They describe company officers to buyers, so the founder sees the wording first. Old and new are in the pull request; the change to `manifests/estonian-company-data.yaml` goes in its own pull request after that.
+
+After the first success in production, remove the `ingest-ee-directors` entry from `scripts/production-watch/known-failures.json`: until then a failure of this job raises no alarm. The file also holds each company's rules on acting alone or jointly; storing and returning them is a possible follow-up.

@@ -490,6 +490,8 @@ export async function runIngestOnce(maxRunMs = MAX_RUN_MS): Promise<IngestResult
     if (!dlRes.ok || !dlRes.body) {
       throw new Error(`Download HTTP ${dlRes.status} (no body=${!dlRes.body})`);
     }
+    // Past the deadline the cleanup has already run; do not write a new zip.
+    stop.signal.throwIfAborted();
     await pipeline(
       Readable.fromWeb(dlRes.body as unknown as import("node:stream/web").ReadableStream),
       createWriteStream(tmpZipPath),
