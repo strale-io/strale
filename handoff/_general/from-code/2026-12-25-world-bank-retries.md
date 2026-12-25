@@ -3,7 +3,7 @@ Intent: a World Bank request that hangs no longer fails the call at once, for `c
 - `apps/api/src/lib/world-bank.ts` is the one place both tools ask the World Bank: 3 s per try, body included, at most three tries and 10 s together. A timeout, a dropped connection or a 5xx is tried again. A block (401, 403, 429) or another 4xx is not, and after a 429 the rail does not run the tool again either.
 - `country-trade-data` gets both totals and the five earlier years in one request (`A;B?source=2&date=2020:2025`) instead of two or four. Output, year choice and notes are unchanged.
 - A country without totals is now refused: uncharged as before, and no longer counted by the circuit breaker.
-- An answer with status 200 that is not one (another rejection, another shape, a second page, a row for another country or indicator, a figure that is not a number) is a World Bank failure in both tools, never "no data". `country-economic-indicators` still gives the other indicators, and says for that one that the World Bank API failed.
+- An answer with status 200 that is not one (another rejection, another shape, a row for another country or indicator, a figure that is not a number) is a World Bank failure in both tools, never "no data". In `country-trade-data` a second page is one too. `country-economic-indicators` still gives the other indicators, and says for that one that the World Bank API failed.
 - `country-economic-indicators` asks once per indicator, however often it is named. The most requests one call can send, the rail's second run included, is 60 (ten indicators) or 30 (the default five); `country-trade-data` 6.
 - Both tools now name Strale in the user agent. They sent Node's default before.
 

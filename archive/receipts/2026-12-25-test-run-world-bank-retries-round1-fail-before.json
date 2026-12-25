@@ -2,9 +2,9 @@
   "kind": "test-run",
   "produced_by": {
     "script": "scripts/write-receipt.mjs",
-    "commit": "6f092013704bc7fc06beb14c00889c228e92b76b"
+    "commit": "f3ff3cfad2d5d8c9d1b22bbd805b972d918ed509"
   },
-  "at": "2026-12-25T17:32:24.073Z",
+  "at": "2026-12-25T17:25:05.604Z",
   "inputs": {
     "source": "/tmp/claude-0/s/601194999211/scratchpad/wb/r1-before.json"
   },
@@ -13,12 +13,12 @@
     "numPassedTestSuites": 2,
     "numFailedTestSuites": 5,
     "numPendingTestSuites": 0,
-    "numTotalTests": 71,
+    "numTotalTests": 74,
     "numPassedTests": 45,
-    "numFailedTests": 26,
+    "numFailedTests": 29,
     "numPendingTests": 0,
     "numTodoTests": 0,
-    "startTime": 1798219931007,
+    "startTime": 1798219492881,
     "success": false
   },
   "topic": "world-bank-retries-round1-fail-before",
@@ -27,9 +27,9 @@
     "numPassedTestSuites": 2,
     "numFailedTestSuites": 5,
     "numPendingTestSuites": 0,
-    "numTotalTests": 71,
+    "numTotalTests": 74,
     "numPassedTests": 45,
-    "numFailedTests": 26,
+    "numFailedTests": 29,
     "numPendingTests": 0,
     "numTodoTests": 0,
     "snapshot": {
@@ -48,7 +48,7 @@
       "updated": 0,
       "didUpdate": false
     },
-    "startTime": 1798219931007,
+    "startTime": 1798219492881,
     "success": false,
     "testResults": [
       {
@@ -60,7 +60,7 @@
             "fullName": "country-trade-data when the World Bank hangs or fails answers on another try after a hang",
             "status": "passed",
             "title": "answers on another try after a hang",
-            "duration": 433.9972419999999,
+            "duration": 424.5874049999999,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -72,7 +72,7 @@
             "fullName": "country-trade-data when the World Bank hangs or fails answers on another try after a body that never ends",
             "status": "passed",
             "title": "answers on another try after a body that never ends",
-            "duration": 406.5544319999999,
+            "duration": 405.4663690000002,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -84,7 +84,7 @@
             "fullName": "country-trade-data when the World Bank hangs or fails answers on another try after a 5xx",
             "status": "passed",
             "title": "answers on another try after a 5xx",
-            "duration": 257.5739530000001,
+            "duration": 255.85529599999973,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -96,7 +96,7 @@
             "fullName": "country-trade-data when the World Bank hangs or fails answers on another try after a dropped connection",
             "status": "passed",
             "title": "answers on another try after a dropped connection",
-            "duration": 255.91740200000004,
+            "duration": 255.3400190000002,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -108,7 +108,7 @@
             "fullName": "country-trade-data when the World Bank hangs or fails answers on another try after a hang and a 5xx",
             "status": "passed",
             "title": "answers on another try after a hang and a 5xx",
-            "duration": 657.8780809999998,
+            "duration": 656.8226479999998,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -120,7 +120,7 @@
             "fullName": "country-trade-data when the World Bank hangs or fails gives up after three tries when every one hangs, inside 10 seconds",
             "status": "passed",
             "title": "gives up after three tries when every one hangs, inside 10 seconds",
-            "duration": 957.0269520000002,
+            "duration": 954.531422,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -132,7 +132,7 @@
             "fullName": "country-trade-data when the World Bank hangs or fails gives up after three tries when every one never ends the body, inside 10 seconds",
             "status": "passed",
             "title": "gives up after three tries when every one never ends the body, inside 10 seconds",
-            "duration": 957.5256810000001,
+            "duration": 956.2995730000002,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -144,7 +144,7 @@
             "fullName": "country-trade-data when the World Bank hangs or fails gives up after three tries when every one answers 503, inside 10 seconds",
             "status": "passed",
             "title": "gives up after three tries when every one answers 503, inside 10 seconds",
-            "duration": 506.8689720000002,
+            "duration": 507.2304270000004,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -156,7 +156,7 @@
             "fullName": "country-trade-data when the World Bank hangs or fails asks once after HTTP 401, the rail's own retry included",
             "status": "passed",
             "title": "asks once after HTTP 401, the rail's own retry included",
-            "duration": 2.960541999999805,
+            "duration": 3.6461189999999988,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -168,7 +168,7 @@
             "fullName": "country-trade-data when the World Bank hangs or fails asks once after HTTP 403, the rail's own retry included",
             "status": "passed",
             "title": "asks once after HTTP 403, the rail's own retry included",
-            "duration": 1.5420460000004823,
+            "duration": 2.0223860000005516,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -180,7 +180,7 @@
             "fullName": "country-trade-data when the World Bank hangs or fails asks once after HTTP 429, the rail's own retry included",
             "status": "passed",
             "title": "asks once after HTTP 429, the rail's own retry included",
-            "duration": 1.311681000000135,
+            "duration": 1.744789999999739,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -192,7 +192,7 @@
             "fullName": "country-trade-data when the World Bank hangs or fails stops at a block met on a second try",
             "status": "passed",
             "title": "stops at a block met on a second try",
-            "duration": 404.0182599999998,
+            "duration": 403.8377879999998,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -204,7 +204,7 @@
             "fullName": "country-trade-data when the World Bank hangs or fails keeps to the time the caller has left",
             "status": "passed",
             "title": "keeps to the time the caller has left",
-            "duration": 37.392957000000024,
+            "duration": 37.011059999999816,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -216,7 +216,7 @@
             "fullName": "country-economic-indicators when the World Bank hangs or fails answers on another try after a hang",
             "status": "passed",
             "title": "answers on another try after a hang",
-            "duration": 406.6059919999998,
+            "duration": 403.6734830000005,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -228,7 +228,7 @@
             "fullName": "country-economic-indicators when the World Bank hangs or fails answers on another try after a body that never ends",
             "status": "passed",
             "title": "answers on another try after a body that never ends",
-            "duration": 404.06291599999986,
+            "duration": 404.77258900000015,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -240,7 +240,7 @@
             "fullName": "country-economic-indicators when the World Bank hangs or fails answers on another try after a 5xx",
             "status": "passed",
             "title": "answers on another try after a 5xx",
-            "duration": 255.0822160000007,
+            "duration": 254.63898100000006,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -252,7 +252,7 @@
             "fullName": "country-economic-indicators when the World Bank hangs or fails answers on another try after a dropped connection",
             "status": "passed",
             "title": "answers on another try after a dropped connection",
-            "duration": 255.93986199999927,
+            "duration": 255.46036800000002,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -264,7 +264,7 @@
             "fullName": "country-economic-indicators when the World Bank hangs or fails answers on another try after a hang and a 5xx",
             "status": "passed",
             "title": "answers on another try after a hang and a 5xx",
-            "duration": 656.5843299999997,
+            "duration": 657.6680839999999,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -276,7 +276,7 @@
             "fullName": "country-economic-indicators when the World Bank hangs or fails gives up after three tries when every one hangs, inside 10 seconds",
             "status": "passed",
             "title": "gives up after three tries when every one hangs, inside 10 seconds",
-            "duration": 956.5265450000006,
+            "duration": 954.831212000001,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -288,7 +288,7 @@
             "fullName": "country-economic-indicators when the World Bank hangs or fails gives up after three tries when every one never ends the body, inside 10 seconds",
             "status": "passed",
             "title": "gives up after three tries when every one never ends the body, inside 10 seconds",
-            "duration": 955.98452,
+            "duration": 956.2391790000001,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -300,7 +300,7 @@
             "fullName": "country-economic-indicators when the World Bank hangs or fails gives up after three tries when every one answers 503, inside 10 seconds",
             "status": "passed",
             "title": "gives up after three tries when every one answers 503, inside 10 seconds",
-            "duration": 512.6456669999989,
+            "duration": 511.1274859999994,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -312,7 +312,7 @@
             "fullName": "country-economic-indicators when the World Bank hangs or fails asks once after HTTP 401, the rail's own retry included",
             "status": "passed",
             "title": "asks once after HTTP 401, the rail's own retry included",
-            "duration": 2.6810179999993125,
+            "duration": 2.3276909999985946,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -324,7 +324,7 @@
             "fullName": "country-economic-indicators when the World Bank hangs or fails asks once after HTTP 403, the rail's own retry included",
             "status": "passed",
             "title": "asks once after HTTP 403, the rail's own retry included",
-            "duration": 1.9430709999996907,
+            "duration": 1.6706590000012511,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -336,7 +336,7 @@
             "fullName": "country-economic-indicators when the World Bank hangs or fails asks once after HTTP 429, the rail's own retry included",
             "status": "passed",
             "title": "asks once after HTTP 429, the rail's own retry included",
-            "duration": 1.7519270000011602,
+            "duration": 1.605290999999852,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -348,7 +348,7 @@
             "fullName": "country-economic-indicators when the World Bank hangs or fails stops at a block met on a second try",
             "status": "passed",
             "title": "stops at a block met on a second try",
-            "duration": 403.89640099999997,
+            "duration": 403.86388199999965,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -360,7 +360,7 @@
             "fullName": "country-economic-indicators when the World Bank hangs or fails keeps to the time the caller has left",
             "status": "passed",
             "title": "keeps to the time the caller has left",
-            "duration": 36.605029000000286,
+            "duration": 36.90429099999892,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -372,7 +372,7 @@
             "fullName": "country-trade-data and an answer with status 200 that is not one fails as the World Bank's fault on {}",
             "status": "passed",
             "title": "fails as the World Bank's fault on {}",
-            "duration": 3.21730099999877,
+            "duration": 3.7200160000011238,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -384,8 +384,22 @@
             "fullName": "country-trade-data and an answer with status 200 that is not one fails as the World Bank's fault on null",
             "status": "passed",
             "title": "fails as the World Bank's fault on null",
-            "duration": 1.555530000001454,
+            "duration": 1.9615229999999428,
             "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data and an answer with status 200 that is not one"
+            ],
+            "fullName": "country-trade-data and an answer with status 200 that is not one fails as the World Bank's fault on no page count",
+            "status": "failed",
+            "title": "fails as the World Bank's fault on no page count",
+            "duration": 3.8668520000010176,
+            "failureMessages": [
+              "Error: expected a throw, got {\"country_code\":\"SE\",\"country_name\":\"Sweden\",\"year\":2025,\"totals_year\":2025,\"total_exports_usd\":356601256935,\"total_imports_usd\":339447907168,\"trade_balance_usd\":17153349767,\"top_exports\":[{\"product\":\"Refined petroleum\",\"value_usd\":14000000000,\"share_percent\":7.2},{\"product\":\"Automobiles (Volvo)\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Pharmaceuticals\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Iron and steel\",\"value_usd\":8000000000,\"share_percent\":4.1},{\"product\":\"Telecommunications equipment (Ericsson)\",\"value_usd\":8000000000,\"share_percent\":4.1}],\"top_imports\":[{\"product\":\"Crude petroleum\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Automobiles\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Pharmaceuticals\",\"value_usd\":5500000000,\"share_percent\":2.8},{\"product\":\"Broadcasting equipment\",\"value_usd\":5000000000,\"share_percent\":2.6},{\"product\":\"Computers\",\"value_usd\":4500000000,\"share_percent\":2.3}],\"top_partners\":[],\"data_source\":\"World Bank API + embedded product data\",\"totals_basis\":\"goods and services\",\"products_year\":2023,\"note\":\"The products are rough 2023 estimates of goods trade without a recorded source, and share_percent is a share of goods trade, not of the totals here. Trading partners are not covered.\"}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:181:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
             "meta": {},
             "tags": []
           },
@@ -396,8 +410,22 @@
             "fullName": "country-trade-data and an answer with status 200 that is not one fails as the World Bank's fault on a rejection that is not 'Invalid value'",
             "status": "passed",
             "title": "fails as the World Bank's fault on a rejection that is not 'Invalid value'",
-            "duration": 1.7060200000014447,
+            "duration": 1.863789999999426,
             "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data and an answer with status 200 that is not one"
+            ],
+            "fullName": "country-trade-data and an answer with status 200 that is not one fails as the World Bank's fault on a second page",
+            "status": "failed",
+            "title": "fails as the World Bank's fault on a second page",
+            "duration": 1.9101170000012644,
+            "failureMessages": [
+              "Error: expected a throw, got {\"country_code\":\"SE\",\"country_name\":\"Sweden\",\"year\":2025,\"totals_year\":2025,\"total_exports_usd\":356601256935,\"total_imports_usd\":339447907168,\"trade_balance_usd\":17153349767,\"top_exports\":[{\"product\":\"Refined petroleum\",\"value_usd\":14000000000,\"share_percent\":7.2},{\"product\":\"Automobiles (Volvo)\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Pharmaceuticals\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Iron and steel\",\"value_usd\":8000000000,\"share_percent\":4.1},{\"product\":\"Telecommunications equipment (Ericsson)\",\"value_usd\":8000000000,\"share_percent\":4.1}],\"top_imports\":[{\"product\":\"Crude petroleum\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Automobiles\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Pharmaceuticals\",\"value_usd\":5500000000,\"share_percent\":2.8},{\"product\":\"Broadcasting equipment\",\"value_usd\":5000000000,\"share_percent\":2.6},{\"product\":\"Computers\",\"value_usd\":4500000000,\"share_percent\":2.3}],\"top_partners\":[],\"data_source\":\"World Bank API + embedded product data\",\"totals_basis\":\"goods and services\",\"products_year\":2023,\"note\":\"The products are rough 2023 estimates of goods trade without a recorded source, and share_percent is a share of goods trade, not of the totals here. Trading partners are not covered.\"}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:181:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
             "meta": {},
             "tags": []
           },
@@ -408,9 +436,9 @@
             "fullName": "country-trade-data and an answer with status 200 that is not one fails as the World Bank's fault on another country's rows",
             "status": "failed",
             "title": "fails as the World Bank's fault on another country's rows",
-            "duration": 3.4678660000008676,
+            "duration": 1.743704999998954,
             "failureMessages": [
-              "Error: expected a throw, got {\"country_code\":\"SE\",\"country_name\":\"Sweden\",\"year\":2025,\"totals_year\":2025,\"total_exports_usd\":356601256935,\"total_imports_usd\":339447907168,\"trade_balance_usd\":17153349767,\"top_exports\":[{\"product\":\"Refined petroleum\",\"value_usd\":14000000000,\"share_percent\":7.2},{\"product\":\"Automobiles (Volvo)\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Pharmaceuticals\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Iron and steel\",\"value_usd\":8000000000,\"share_percent\":4.1},{\"product\":\"Telecommunications equipment (Ericsson)\",\"value_usd\":8000000000,\"share_percent\":4.1}],\"top_imports\":[{\"product\":\"Crude petroleum\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Automobiles\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Pharmaceuticals\",\"value_usd\":5500000000,\"share_percent\":2.8},{\"product\":\"Broadcasting equipment\",\"value_usd\":5000000000,\"share_percent\":2.6},{\"product\":\"Computers\",\"value_usd\":4500000000,\"share_percent\":2.3}],\"top_partners\":[],\"data_source\":\"World Bank API + embedded product data\",\"totals_basis\":\"goods and services\",\"products_year\":2023,\"note\":\"The products are rough 2023 estimates of goods trade without a recorded source, and share_percent is a share of goods trade, not of the totals here. Trading partners are not covered.\"}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:179:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "Error: expected a throw, got {\"country_code\":\"SE\",\"country_name\":\"Sweden\",\"year\":2025,\"totals_year\":2025,\"total_exports_usd\":356601256935,\"total_imports_usd\":339447907168,\"trade_balance_usd\":17153349767,\"top_exports\":[{\"product\":\"Refined petroleum\",\"value_usd\":14000000000,\"share_percent\":7.2},{\"product\":\"Automobiles (Volvo)\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Pharmaceuticals\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Iron and steel\",\"value_usd\":8000000000,\"share_percent\":4.1},{\"product\":\"Telecommunications equipment (Ericsson)\",\"value_usd\":8000000000,\"share_percent\":4.1}],\"top_imports\":[{\"product\":\"Crude petroleum\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Automobiles\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Pharmaceuticals\",\"value_usd\":5500000000,\"share_percent\":2.8},{\"product\":\"Broadcasting equipment\",\"value_usd\":5000000000,\"share_percent\":2.6},{\"product\":\"Computers\",\"value_usd\":4500000000,\"share_percent\":2.3}],\"top_partners\":[],\"data_source\":\"World Bank API + embedded product data\",\"totals_basis\":\"goods and services\",\"products_year\":2023,\"note\":\"The products are rough 2023 estimates of goods trade without a recorded source, and share_percent is a share of goods trade, not of the totals here. Trading partners are not covered.\"}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:181:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -422,7 +450,7 @@
             "fullName": "country-trade-data and an answer with status 200 that is not one fails as the World Bank's fault on another indicator's rows",
             "status": "passed",
             "title": "fails as the World Bank's fault on another indicator's rows",
-            "duration": 1.8708779999997205,
+            "duration": 1.668681999999535,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -434,9 +462,9 @@
             "fullName": "country-trade-data and an answer with status 200 that is not one fails as the World Bank's fault on a figure written as text",
             "status": "failed",
             "title": "fails as the World Bank's fault on a figure written as text",
-            "duration": 1.6950510000006034,
+            "duration": 1.9976100000003498,
             "failureMessages": [
-              "Error: expected a throw, got {\"country_code\":\"SE\",\"country_name\":\"Sweden\",\"year\":2025,\"totals_year\":2023,\"total_exports_usd\":195000000000,\"total_imports_usd\":195000000000,\"trade_balance_usd\":0,\"top_exports\":[{\"product\":\"Refined petroleum\",\"value_usd\":14000000000,\"share_percent\":7.2},{\"product\":\"Automobiles (Volvo)\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Pharmaceuticals\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Iron and steel\",\"value_usd\":8000000000,\"share_percent\":4.1},{\"product\":\"Telecommunications equipment (Ericsson)\",\"value_usd\":8000000000,\"share_percent\":4.1}],\"top_imports\":[{\"product\":\"Crude petroleum\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Automobiles\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Pharmaceuticals\",\"value_usd\":5500000000,\"share_percent\":2.8},{\"product\":\"Broadcasting equipment\",\"value_usd\":5000000000,\"share_percent\":2.6},{\"product\":\"Computers\",\"value_usd\":4500000000,\"share_percent\":2.3}],\"top_partners\":[],\"data_source\":\"embedded-trade-data\",\"totals_basis\":\"goods only, estimate\",\"products_year\":2023,\"note\":\"The World Bank has no totals for this country and year. The totals are rough 2023 estimates of goods trade, without services. The products are rough 2023 estimates of goods trade without a recorded source, and share_percent is a share of goods trade, not of the totals here. Trading partners are not covered.\"}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:179:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "Error: expected a throw, got {\"country_code\":\"SE\",\"country_name\":\"Sweden\",\"year\":2025,\"totals_year\":2023,\"total_exports_usd\":195000000000,\"total_imports_usd\":195000000000,\"trade_balance_usd\":0,\"top_exports\":[{\"product\":\"Refined petroleum\",\"value_usd\":14000000000,\"share_percent\":7.2},{\"product\":\"Automobiles (Volvo)\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Pharmaceuticals\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Iron and steel\",\"value_usd\":8000000000,\"share_percent\":4.1},{\"product\":\"Telecommunications equipment (Ericsson)\",\"value_usd\":8000000000,\"share_percent\":4.1}],\"top_imports\":[{\"product\":\"Crude petroleum\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Automobiles\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Pharmaceuticals\",\"value_usd\":5500000000,\"share_percent\":2.8},{\"product\":\"Broadcasting equipment\",\"value_usd\":5000000000,\"share_percent\":2.6},{\"product\":\"Computers\",\"value_usd\":4500000000,\"share_percent\":2.3}],\"top_partners\":[],\"data_source\":\"embedded-trade-data\",\"totals_basis\":\"goods only, estimate\",\"products_year\":2023,\"note\":\"The World Bank has no totals for this country and year. The totals are rough 2023 estimates of goods trade, without services. The products are rough 2023 estimates of goods trade without a recorded source, and share_percent is a share of goods trade, not of the totals here. Trading partners are not covered.\"}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:181:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -448,9 +476,9 @@
             "fullName": "country-trade-data and an answer with status 200 that is not one fails as the World Bank's fault on a row without a value",
             "status": "failed",
             "title": "fails as the World Bank's fault on a row without a value",
-            "duration": 1.7258500000007189,
+            "duration": 1.6569129999988945,
             "failureMessages": [
-              "Error: expected a throw, got {\"country_code\":\"SE\",\"country_name\":\"Sweden\",\"year\":2025,\"totals_year\":2023,\"total_exports_usd\":195000000000,\"total_imports_usd\":195000000000,\"trade_balance_usd\":0,\"top_exports\":[{\"product\":\"Refined petroleum\",\"value_usd\":14000000000,\"share_percent\":7.2},{\"product\":\"Automobiles (Volvo)\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Pharmaceuticals\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Iron and steel\",\"value_usd\":8000000000,\"share_percent\":4.1},{\"product\":\"Telecommunications equipment (Ericsson)\",\"value_usd\":8000000000,\"share_percent\":4.1}],\"top_imports\":[{\"product\":\"Crude petroleum\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Automobiles\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Pharmaceuticals\",\"value_usd\":5500000000,\"share_percent\":2.8},{\"product\":\"Broadcasting equipment\",\"value_usd\":5000000000,\"share_percent\":2.6},{\"product\":\"Computers\",\"value_usd\":4500000000,\"share_percent\":2.3}],\"top_partners\":[],\"data_source\":\"embedded-trade-data\",\"totals_basis\":\"goods only, estimate\",\"products_year\":2023,\"note\":\"The World Bank has no totals for this country and year. The totals are rough 2023 estimates of goods trade, without services. The products are rough 2023 estimates of goods trade without a recorded source, and share_percent is a share of goods trade, not of the totals here. Trading partners are not covered.\"}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:179:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "Error: expected a throw, got {\"country_code\":\"SE\",\"country_name\":\"Sweden\",\"year\":2025,\"totals_year\":2023,\"total_exports_usd\":195000000000,\"total_imports_usd\":195000000000,\"trade_balance_usd\":0,\"top_exports\":[{\"product\":\"Refined petroleum\",\"value_usd\":14000000000,\"share_percent\":7.2},{\"product\":\"Automobiles (Volvo)\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Pharmaceuticals\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Iron and steel\",\"value_usd\":8000000000,\"share_percent\":4.1},{\"product\":\"Telecommunications equipment (Ericsson)\",\"value_usd\":8000000000,\"share_percent\":4.1}],\"top_imports\":[{\"product\":\"Crude petroleum\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Automobiles\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Pharmaceuticals\",\"value_usd\":5500000000,\"share_percent\":2.8},{\"product\":\"Broadcasting equipment\",\"value_usd\":5000000000,\"share_percent\":2.6},{\"product\":\"Computers\",\"value_usd\":4500000000,\"share_percent\":2.3}],\"top_partners\":[],\"data_source\":\"embedded-trade-data\",\"totals_basis\":\"goods only, estimate\",\"products_year\":2023,\"note\":\"The World Bank has no totals for this country and year. The totals are rough 2023 estimates of goods trade, without services. The products are rough 2023 estimates of goods trade without a recorded source, and share_percent is a share of goods trade, not of the totals here. Trading partners are not covered.\"}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:181:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -462,7 +490,7 @@
             "fullName": "country-trade-data and an answer with status 200 that is not one fails as the World Bank's fault on an answer over the size limit",
             "status": "passed",
             "title": "fails as the World Bank's fault on an answer over the size limit",
-            "duration": 36.13390299999992,
+            "duration": 33.62263100000018,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -474,9 +502,9 @@
             "fullName": "country-economic-indicators and an answer with status 200 that is not one fails as the World Bank's fault on {}",
             "status": "failed",
             "title": "fails as the World Bank's fault on {}",
-            "duration": 12.642164000000776,
+            "duration": 10.392899999998917,
             "failureMessages": [
-              "AssertionError: expected { success: false, …(7) } to match object { billable: false, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at expectOutage (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:99:33)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:179:5\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "AssertionError: expected { success: false, …(7) } to match object { billable: false, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at expectOutage (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:99:33)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:181:5\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -488,9 +516,23 @@
             "fullName": "country-economic-indicators and an answer with status 200 that is not one fails as the World Bank's fault on null",
             "status": "failed",
             "title": "fails as the World Bank's fault on null",
-            "duration": 5.005174000001716,
+            "duration": 4.564371000000392,
             "failureMessages": [
-              "AssertionError: expected { success: false, …(7) } to match object { billable: false, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at expectOutage (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:99:33)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:179:5\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "AssertionError: expected { success: false, …(7) } to match object { billable: false, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at expectOutage (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:99:33)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:181:5\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators and an answer with status 200 that is not one"
+            ],
+            "fullName": "country-economic-indicators and an answer with status 200 that is not one fails as the World Bank's fault on no page count",
+            "status": "failed",
+            "title": "fails as the World Bank's fault on no page count",
+            "duration": 1.479923000000781,
+            "failureMessages": [
+              "Error: expected a throw, got {\"country_code\":\"SE\",\"requested_year\":\"most_recent\",\"indicators\":{\"gdp_usd\":{\"value\":42,\"year\":\"2025\"}},\"indicator_codes\":{\"gdp_usd\":\"NY.GDP.MKTP.CD\"}}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:181:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -502,9 +544,23 @@
             "fullName": "country-economic-indicators and an answer with status 200 that is not one fails as the World Bank's fault on a rejection that is not 'Invalid value'",
             "status": "failed",
             "title": "fails as the World Bank's fault on a rejection that is not 'Invalid value'",
-            "duration": 2.649381999999605,
+            "duration": 2.205359999999928,
             "failureMessages": [
-              "AssertionError: expected { success: false, …(7) } to match object { billable: false, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at expectOutage (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:99:33)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:179:5\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "AssertionError: expected { success: false, …(7) } to match object { billable: false, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at expectOutage (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:99:33)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:181:5\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators and an answer with status 200 that is not one"
+            ],
+            "fullName": "country-economic-indicators and an answer with status 200 that is not one fails as the World Bank's fault on a second page",
+            "status": "failed",
+            "title": "fails as the World Bank's fault on a second page",
+            "duration": 1.3321880000003148,
+            "failureMessages": [
+              "Error: expected a throw, got {\"country_code\":\"SE\",\"requested_year\":\"most_recent\",\"indicators\":{\"gdp_usd\":{\"value\":42,\"year\":\"2025\"}},\"indicator_codes\":{\"gdp_usd\":\"NY.GDP.MKTP.CD\"}}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:181:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -516,9 +572,9 @@
             "fullName": "country-economic-indicators and an answer with status 200 that is not one fails as the World Bank's fault on another country's rows",
             "status": "failed",
             "title": "fails as the World Bank's fault on another country's rows",
-            "duration": 2.0441379999992932,
+            "duration": 1.3989929999988817,
             "failureMessages": [
-              "Error: expected a throw, got {\"country_code\":\"SE\",\"requested_year\":\"most_recent\",\"indicators\":{\"gdp_usd\":{\"value\":42,\"year\":\"2025\"}},\"indicator_codes\":{\"gdp_usd\":\"NY.GDP.MKTP.CD\"}}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:179:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "Error: expected a throw, got {\"country_code\":\"SE\",\"requested_year\":\"most_recent\",\"indicators\":{\"gdp_usd\":{\"value\":42,\"year\":\"2025\"}},\"indicator_codes\":{\"gdp_usd\":\"NY.GDP.MKTP.CD\"}}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:181:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -530,9 +586,9 @@
             "fullName": "country-economic-indicators and an answer with status 200 that is not one fails as the World Bank's fault on another indicator's rows",
             "status": "failed",
             "title": "fails as the World Bank's fault on another indicator's rows",
-            "duration": 1.376404000000548,
+            "duration": 1.4205189999993308,
             "failureMessages": [
-              "Error: expected a throw, got {\"country_code\":\"SE\",\"requested_year\":\"most_recent\",\"indicators\":{\"gdp_usd\":{\"value\":42,\"year\":\"2025\"}},\"indicator_codes\":{\"gdp_usd\":\"NY.GDP.MKTP.CD\"}}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:179:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "Error: expected a throw, got {\"country_code\":\"SE\",\"requested_year\":\"most_recent\",\"indicators\":{\"gdp_usd\":{\"value\":42,\"year\":\"2025\"}},\"indicator_codes\":{\"gdp_usd\":\"NY.GDP.MKTP.CD\"}}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:181:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -544,9 +600,9 @@
             "fullName": "country-economic-indicators and an answer with status 200 that is not one fails as the World Bank's fault on a figure written as text",
             "status": "failed",
             "title": "fails as the World Bank's fault on a figure written as text",
-            "duration": 1.4442689999996219,
+            "duration": 4.567600000000311,
             "failureMessages": [
-              "Error: expected a throw, got {\"country_code\":\"SE\",\"requested_year\":\"most_recent\",\"indicators\":{\"gdp_usd\":{\"value\":\"42\",\"year\":\"2025\"}},\"indicator_codes\":{\"gdp_usd\":\"NY.GDP.MKTP.CD\"}}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:179:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "Error: expected a throw, got {\"country_code\":\"SE\",\"requested_year\":\"most_recent\",\"indicators\":{\"gdp_usd\":{\"value\":\"42\",\"year\":\"2025\"}},\"indicator_codes\":{\"gdp_usd\":\"NY.GDP.MKTP.CD\"}}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:181:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -558,9 +614,9 @@
             "fullName": "country-economic-indicators and an answer with status 200 that is not one fails as the World Bank's fault on a row without a value",
             "status": "failed",
             "title": "fails as the World Bank's fault on a row without a value",
-            "duration": 5.056875999998738,
+            "duration": 12.215507000000798,
             "failureMessages": [
-              "AssertionError: expected { success: false, …(7) } to match object { billable: false, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at expectOutage (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:99:33)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:179:5\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "AssertionError: expected { success: false, …(7) } to match object { billable: false, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at expectOutage (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:99:33)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:181:5\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -572,7 +628,7 @@
             "fullName": "country-economic-indicators and an answer with status 200 that is not one fails as the World Bank's fault on an answer over the size limit",
             "status": "passed",
             "title": "fails as the World Bank's fault on an answer over the size limit",
-            "duration": 34.90638500000023,
+            "duration": 21.925248999999894,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -584,9 +640,9 @@
             "fullName": "country-economic-indicators with several indicators says the source failed for the one it answered with {}, and gives the others",
             "status": "failed",
             "title": "says the source failed for the one it answered with {}, and gives the others",
-            "duration": 6.881731000001309,
+            "duration": 5.7601919999997335,
             "failureMessages": [
-              "AssertionError: expected { Object (gdp_usd, population) } to deeply equal { Object (gdp_usd, population) }\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:198:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "AssertionError: expected { Object (gdp_usd, population) } to deeply equal { Object (gdp_usd, population) }\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:200:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -598,9 +654,23 @@
             "fullName": "country-economic-indicators with several indicators says the source failed for the one it answered with null, and gives the others",
             "status": "failed",
             "title": "says the source failed for the one it answered with null, and gives the others",
-            "duration": 2.566431000001103,
+            "duration": 2.3909939999994094,
             "failureMessages": [
-              "AssertionError: expected { Object (gdp_usd, population) } to deeply equal { Object (gdp_usd, population) }\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:198:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "AssertionError: expected { Object (gdp_usd, population) } to deeply equal { Object (gdp_usd, population) }\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:200:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators with several indicators"
+            ],
+            "fullName": "country-economic-indicators with several indicators says the source failed for the one it answered with no page count, and gives the others",
+            "status": "failed",
+            "title": "says the source failed for the one it answered with no page count, and gives the others",
+            "duration": 3.652393000000302,
+            "failureMessages": [
+              "AssertionError: expected { gdp_usd: { value: 42, …(1) }, …(1) } to deeply equal { Object (gdp_usd, population) }\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:200:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -612,9 +682,23 @@
             "fullName": "country-economic-indicators with several indicators says the source failed for the one it answered with a rejection that is not 'Invalid value', and gives the others",
             "status": "failed",
             "title": "says the source failed for the one it answered with a rejection that is not 'Invalid value', and gives the others",
-            "duration": 3.066644999998971,
+            "duration": 2.7167179999996733,
             "failureMessages": [
-              "AssertionError: expected { Object (gdp_usd, population) } to deeply equal { Object (gdp_usd, population) }\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:198:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "AssertionError: expected { Object (gdp_usd, population) } to deeply equal { Object (gdp_usd, population) }\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:200:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators with several indicators"
+            ],
+            "fullName": "country-economic-indicators with several indicators says the source failed for the one it answered with a second page, and gives the others",
+            "status": "failed",
+            "title": "says the source failed for the one it answered with a second page, and gives the others",
+            "duration": 6.78144599999905,
+            "failureMessages": [
+              "AssertionError: expected { gdp_usd: { value: 42, …(1) }, …(1) } to deeply equal { Object (gdp_usd, population) }\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:200:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -626,9 +710,9 @@
             "fullName": "country-economic-indicators with several indicators says the source failed for the one it answered with another country's rows, and gives the others",
             "status": "failed",
             "title": "says the source failed for the one it answered with another country's rows, and gives the others",
-            "duration": 2.7771080000002257,
+            "duration": 2.3836350000001403,
             "failureMessages": [
-              "AssertionError: expected { gdp_usd: { value: 42, …(1) }, …(1) } to deeply equal { Object (gdp_usd, population) }\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:198:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "AssertionError: expected { gdp_usd: { value: 42, …(1) }, …(1) } to deeply equal { Object (gdp_usd, population) }\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:200:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -640,9 +724,9 @@
             "fullName": "country-economic-indicators with several indicators says the source failed for the one it answered with another indicator's rows, and gives the others",
             "status": "failed",
             "title": "says the source failed for the one it answered with another indicator's rows, and gives the others",
-            "duration": 11.763120999999956,
+            "duration": 2.167429999999513,
             "failureMessages": [
-              "AssertionError: expected { gdp_usd: { value: 42, …(1) }, …(1) } to deeply equal { Object (gdp_usd, population) }\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:198:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "AssertionError: expected { gdp_usd: { value: 42, …(1) }, …(1) } to deeply equal { Object (gdp_usd, population) }\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:200:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -654,9 +738,9 @@
             "fullName": "country-economic-indicators with several indicators says the source failed for the one it answered with a figure written as text, and gives the others",
             "status": "failed",
             "title": "says the source failed for the one it answered with a figure written as text, and gives the others",
-            "duration": 2.8672480000004725,
+            "duration": 1.8500719999992725,
             "failureMessages": [
-              "AssertionError: expected { Object (gdp_usd, population) } to deeply equal { Object (gdp_usd, population) }\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:198:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "AssertionError: expected { Object (gdp_usd, population) } to deeply equal { Object (gdp_usd, population) }\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:200:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -668,9 +752,9 @@
             "fullName": "country-economic-indicators with several indicators says the source failed for the one it answered with a row without a value, and gives the others",
             "status": "failed",
             "title": "says the source failed for the one it answered with a row without a value, and gives the others",
-            "duration": 2.4568619999990915,
+            "duration": 2.2868490000000747,
             "failureMessages": [
-              "AssertionError: expected { Object (gdp_usd, population) } to deeply equal { Object (gdp_usd, population) }\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:198:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "AssertionError: expected { Object (gdp_usd, population) } to deeply equal { Object (gdp_usd, population) }\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:200:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -682,9 +766,9 @@
             "fullName": "country-economic-indicators with several indicators does not blame the country code when one answer could not be read and the other had no figure",
             "status": "failed",
             "title": "does not blame the country code when one answer could not be read and the other had no figure",
-            "duration": 2.7370630000004894,
+            "duration": 2.5638709999984712,
             "failureMessages": [
-              "AssertionError: expected { success: false, …(7) } to match object { billable: false, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at expectOutage (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:99:33)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:207:5\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "AssertionError: expected { success: false, …(7) } to match object { billable: false, …(3) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at expectOutage (/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:99:33)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:209:5\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -696,7 +780,7 @@
             "fullName": "country-economic-indicators with several indicators still blames the country code when every answer says it is unknown",
             "status": "passed",
             "title": "still blames the country code when every answer says it is unknown",
-            "duration": 4.9990730000008625,
+            "duration": 4.112596000000849,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -708,7 +792,7 @@
             "fullName": "country-economic-indicators with several indicators for SWE, takes rows with the alpha-3 code 'SWE': true",
             "status": "passed",
             "title": "for SWE, takes rows with the alpha-3 code 'SWE': true",
-            "duration": 1.311349000001428,
+            "duration": 1.2049370000004274,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -720,7 +804,7 @@
             "fullName": "country-economic-indicators with several indicators for SWE, takes rows with the alpha-3 code '': true",
             "status": "passed",
             "title": "for SWE, takes rows with the alpha-3 code '': true",
-            "duration": 1.2075409999997646,
+            "duration": 0.9443520000004355,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -732,23 +816,9 @@
             "fullName": "country-economic-indicators with several indicators for SWE, takes rows with the alpha-3 code 'NOR': false",
             "status": "failed",
             "title": "for SWE, takes rows with the alpha-3 code 'NOR': false",
-            "duration": 1.1435899999996764,
+            "duration": 1.1278409999995347,
             "failureMessages": [
-              "Error: expected a throw, got {\"country_code\":\"SWE\",\"requested_year\":\"most_recent\",\"indicators\":{\"gdp_usd\":{\"value\":42,\"year\":\"2025\"}},\"indicator_codes\":{\"gdp_usd\":\"NY.GDP.MKTP.CD\"}}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:219:23\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
-            ],
-            "meta": {},
-            "tags": []
-          },
-          {
-            "ancestorTitles": [
-              "country-economic-indicators with several indicators"
-            ],
-            "fullName": "country-economic-indicators with several indicators does not give the first of all countries' figures for the code 'all'",
-            "status": "failed",
-            "title": "does not give the first of all countries' figures for the code 'all'",
-            "duration": 1.5540909999999712,
-            "failureMessages": [
-              "Error: expected a throw, got {\"country_code\":\"ALL\",\"requested_year\":\"most_recent\",\"indicators\":{\"gdp_usd\":{\"value\":42,\"year\":\"2025\"}},\"indicator_codes\":{\"gdp_usd\":\"NY.GDP.MKTP.CD\"}}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:226:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "Error: expected a throw, got {\"country_code\":\"SWE\",\"requested_year\":\"most_recent\",\"indicators\":{\"gdp_usd\":{\"value\":42,\"year\":\"2025\"}},\"indicator_codes\":{\"gdp_usd\":\"NY.GDP.MKTP.CD\"}}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:221:23\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -760,9 +830,9 @@
             "fullName": "country-economic-indicators with several indicators asks once per indicator, however often it is named, in the caller's order",
             "status": "failed",
             "title": "asks once per indicator, however often it is named, in the caller's order",
-            "duration": 445.5455469999997,
+            "duration": 432.7277900000008,
             "failureMessages": [
-              "AssertionError: expected [ …(246) ] to have a length of 2 but got 246\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:231:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "AssertionError: expected [ …(249) ] to have a length of 2 but got 249\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:226:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -774,9 +844,9 @@
             "fullName": "country-economic-indicators with several indicators refuses a key that every object has, before asking",
             "status": "failed",
             "title": "refuses a key that every object has, before asking",
-            "duration": 2.1132549999983894,
+            "duration": 1.21876500000144,
             "failureMessages": [
-              "Error: expected a throw, got {\"country_code\":\"SE\",\"requested_year\":\"most_recent\",\"indicators\":{\"constructor\":{\"value\":42,\"year\":\"2025\"}},\"indicator_codes\":{}}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:236:13\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "Error: expected a throw, got {\"country_code\":\"SE\",\"requested_year\":\"most_recent\",\"indicators\":{\"constructor\":{\"value\":42,\"year\":\"2025\"}},\"indicator_codes\":{}}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:231:13\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -788,7 +858,7 @@
             "fullName": "country-economic-indicators with several indicators closes the requests still open when one fails",
             "status": "passed",
             "title": "closes the requests still open when one fails",
-            "duration": 57.16083199999957,
+            "duration": 54.89279499999975,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -800,7 +870,7 @@
             "fullName": "country-economic-indicators with several indicators repeats only the one that hung",
             "status": "passed",
             "title": "repeats only the one that hung",
-            "duration": 404.9037529999987,
+            "duration": 405.9289779999999,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -812,7 +882,7 @@
             "fullName": "country-economic-indicators with several indicators stops the others once one has failed",
             "status": "passed",
             "title": "stops the others once one has failed",
-            "duration": 606.2612379999991,
+            "duration": 605.2048899999991,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -824,7 +894,7 @@
             "fullName": "country-trade-data asks once and reads what is missing gets both totals and the five earlier years in one request",
             "status": "passed",
             "title": "gets both totals and the five earlier years in one request",
-            "duration": 2.0921010000001843,
+            "duration": 2.422537000000375,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -836,36 +906,8 @@
             "fullName": "country-trade-data asks once and reads what is missing uses the newest year with both totals when the asked year has no rows",
             "status": "passed",
             "title": "uses the newest year with both totals when the asked year has no rows",
-            "duration": 2.561519999999291,
+            "duration": 2.2844910000003438,
             "failureMessages": [],
-            "meta": {},
-            "tags": []
-          },
-          {
-            "ancestorTitles": [
-              "country-trade-data asks once and reads what is missing"
-            ],
-            "fullName": "country-trade-data asks once and reads what is missing fails as the World Bank's fault on an answer with a second page",
-            "status": "failed",
-            "title": "fails as the World Bank's fault on an answer with a second page",
-            "duration": 1.7539209999995364,
-            "failureMessages": [
-              "Error: expected a throw, got {\"country_code\":\"SE\",\"country_name\":\"Sweden\",\"year\":2025,\"totals_year\":2025,\"total_exports_usd\":356601256935,\"total_imports_usd\":339447907168,\"trade_balance_usd\":17153349767,\"top_exports\":[{\"product\":\"Refined petroleum\",\"value_usd\":14000000000,\"share_percent\":7.2},{\"product\":\"Automobiles (Volvo)\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Pharmaceuticals\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Iron and steel\",\"value_usd\":8000000000,\"share_percent\":4.1},{\"product\":\"Telecommunications equipment (Ericsson)\",\"value_usd\":8000000000,\"share_percent\":4.1}],\"top_imports\":[{\"product\":\"Crude petroleum\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Automobiles\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Pharmaceuticals\",\"value_usd\":5500000000,\"share_percent\":2.8},{\"product\":\"Broadcasting equipment\",\"value_usd\":5000000000,\"share_percent\":2.6},{\"product\":\"Computers\",\"value_usd\":4500000000,\"share_percent\":2.3}],\"top_partners\":[],\"data_source\":\"World Bank API + embedded product data\",\"totals_basis\":\"goods and services\",\"products_year\":2023,\"note\":\"The products are rough 2023 estimates of goods trade without a recorded source, and share_percent is a share of goods trade, not of the totals here. Trading partners are not covered.\"}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:281:20\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
-            ],
-            "meta": {},
-            "tags": []
-          },
-          {
-            "ancestorTitles": [
-              "country-trade-data asks once and reads what is missing"
-            ],
-            "fullName": "country-trade-data asks once and reads what is missing fails as the World Bank's fault on an answer with no page count",
-            "status": "failed",
-            "title": "fails as the World Bank's fault on an answer with no page count",
-            "duration": 1.3796740000016143,
-            "failureMessages": [
-              "Error: expected a throw, got {\"country_code\":\"SE\",\"country_name\":\"Sweden\",\"year\":2025,\"totals_year\":2025,\"total_exports_usd\":356601256935,\"total_imports_usd\":339447907168,\"trade_balance_usd\":17153349767,\"top_exports\":[{\"product\":\"Refined petroleum\",\"value_usd\":14000000000,\"share_percent\":7.2},{\"product\":\"Automobiles (Volvo)\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Pharmaceuticals\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Iron and steel\",\"value_usd\":8000000000,\"share_percent\":4.1},{\"product\":\"Telecommunications equipment (Ericsson)\",\"value_usd\":8000000000,\"share_percent\":4.1}],\"top_imports\":[{\"product\":\"Crude petroleum\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Automobiles\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Pharmaceuticals\",\"value_usd\":5500000000,\"share_percent\":2.8},{\"product\":\"Broadcasting equipment\",\"value_usd\":5000000000,\"share_percent\":2.6},{\"product\":\"Computers\",\"value_usd\":4500000000,\"share_percent\":2.3}],\"top_partners\":[],\"data_source\":\"World Bank API + embedded product data\",\"totals_basis\":\"goods and services\",\"products_year\":2023,\"note\":\"The products are rough 2023 estimates of goods trade without a recorded source, and share_percent is a share of goods trade, not of the totals here. Trading partners are not covered.\"}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:281:20\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
-            ],
             "meta": {},
             "tags": []
           },
@@ -876,7 +918,7 @@
             "fullName": "country-trade-data asks once and reads what is missing still uses the fifth year back",
             "status": "passed",
             "title": "still uses the fifth year back",
-            "duration": 1.472077000000354,
+            "duration": 2.0395530000005238,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -888,7 +930,7 @@
             "fullName": "country-trade-data asks once and reads what is missing fails as the World Bank's fault when one row among good ones has another indicator",
             "status": "passed",
             "title": "fails as the World Bank's fault when one row among good ones has another indicator",
-            "duration": 2.1399469999996654,
+            "duration": 1.7804380000015954,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -900,9 +942,9 @@
             "fullName": "country-trade-data asks once and reads what is missing fails as the World Bank's fault when one row among good ones has another country",
             "status": "failed",
             "title": "fails as the World Bank's fault when one row among good ones has another country",
-            "duration": 2.1287949999987177,
+            "duration": 1.6826209999999264,
             "failureMessages": [
-              "Error: expected a throw, got {\"country_code\":\"SE\",\"country_name\":\"Sweden\",\"year\":2025,\"totals_year\":2025,\"total_exports_usd\":356601256935,\"total_imports_usd\":339447907168,\"trade_balance_usd\":17153349767,\"top_exports\":[{\"product\":\"Refined petroleum\",\"value_usd\":14000000000,\"share_percent\":7.2},{\"product\":\"Automobiles (Volvo)\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Pharmaceuticals\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Iron and steel\",\"value_usd\":8000000000,\"share_percent\":4.1},{\"product\":\"Telecommunications equipment (Ericsson)\",\"value_usd\":8000000000,\"share_percent\":4.1}],\"top_imports\":[{\"product\":\"Crude petroleum\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Automobiles\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Pharmaceuticals\",\"value_usd\":5500000000,\"share_percent\":2.8},{\"product\":\"Broadcasting equipment\",\"value_usd\":5000000000,\"share_percent\":2.6},{\"product\":\"Computers\",\"value_usd\":4500000000,\"share_percent\":2.3}],\"top_partners\":[],\"data_source\":\"World Bank API + embedded product data\",\"totals_basis\":\"goods and services\",\"products_year\":2023,\"note\":\"The products are rough 2023 estimates of goods trade without a recorded source, and share_percent is a share of goods trade, not of the totals here. Trading partners are not covered.\"}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:300:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "Error: expected a throw, got {\"country_code\":\"SE\",\"country_name\":\"Sweden\",\"year\":2025,\"totals_year\":2025,\"total_exports_usd\":356601256935,\"total_imports_usd\":339447907168,\"trade_balance_usd\":17153349767,\"top_exports\":[{\"product\":\"Refined petroleum\",\"value_usd\":14000000000,\"share_percent\":7.2},{\"product\":\"Automobiles (Volvo)\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Pharmaceuticals\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Iron and steel\",\"value_usd\":8000000000,\"share_percent\":4.1},{\"product\":\"Telecommunications equipment (Ericsson)\",\"value_usd\":8000000000,\"share_percent\":4.1}],\"top_imports\":[{\"product\":\"Crude petroleum\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Automobiles\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Pharmaceuticals\",\"value_usd\":5500000000,\"share_percent\":2.8},{\"product\":\"Broadcasting equipment\",\"value_usd\":5000000000,\"share_percent\":2.6},{\"product\":\"Computers\",\"value_usd\":4500000000,\"share_percent\":2.3}],\"top_partners\":[],\"data_source\":\"World Bank API + embedded product data\",\"totals_basis\":\"goods and services\",\"products_year\":2023,\"note\":\"The products are rough 2023 estimates of goods trade without a recorded source, and share_percent is a share of goods trade, not of the totals here. Trading partners are not covered.\"}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:287:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -914,9 +956,9 @@
             "fullName": "country-trade-data asks once and reads what is missing fails as the World Bank's fault when one row among good ones has a figure written as text",
             "status": "failed",
             "title": "fails as the World Bank's fault when one row among good ones has a figure written as text",
-            "duration": 1.9684290000004694,
+            "duration": 1.8207130000009784,
             "failureMessages": [
-              "Error: expected a throw, got {\"country_code\":\"SE\",\"country_name\":\"Sweden\",\"year\":2025,\"totals_year\":2025,\"total_exports_usd\":356601256935,\"total_imports_usd\":339447907168,\"trade_balance_usd\":17153349767,\"top_exports\":[{\"product\":\"Refined petroleum\",\"value_usd\":14000000000,\"share_percent\":7.2},{\"product\":\"Automobiles (Volvo)\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Pharmaceuticals\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Iron and steel\",\"value_usd\":8000000000,\"share_percent\":4.1},{\"product\":\"Telecommunications equipment (Ericsson)\",\"value_usd\":8000000000,\"share_percent\":4.1}],\"top_imports\":[{\"product\":\"Crude petroleum\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Automobiles\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Pharmaceuticals\",\"value_usd\":5500000000,\"share_percent\":2.8},{\"product\":\"Broadcasting equipment\",\"value_usd\":5000000000,\"share_percent\":2.6},{\"product\":\"Computers\",\"value_usd\":4500000000,\"share_percent\":2.3}],\"top_partners\":[],\"data_source\":\"World Bank API + embedded product data\",\"totals_basis\":\"goods and services\",\"products_year\":2023,\"note\":\"The products are rough 2023 estimates of goods trade without a recorded source, and share_percent is a share of goods trade, not of the totals here. Trading partners are not covered.\"}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:300:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+              "Error: expected a throw, got {\"country_code\":\"SE\",\"country_name\":\"Sweden\",\"year\":2025,\"totals_year\":2025,\"total_exports_usd\":356601256935,\"total_imports_usd\":339447907168,\"trade_balance_usd\":17153349767,\"top_exports\":[{\"product\":\"Refined petroleum\",\"value_usd\":14000000000,\"share_percent\":7.2},{\"product\":\"Automobiles (Volvo)\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Pharmaceuticals\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Iron and steel\",\"value_usd\":8000000000,\"share_percent\":4.1},{\"product\":\"Telecommunications equipment (Ericsson)\",\"value_usd\":8000000000,\"share_percent\":4.1}],\"top_imports\":[{\"product\":\"Crude petroleum\",\"value_usd\":12000000000,\"share_percent\":6.2},{\"product\":\"Automobiles\",\"value_usd\":11000000000,\"share_percent\":5.6},{\"product\":\"Pharmaceuticals\",\"value_usd\":5500000000,\"share_percent\":2.8},{\"product\":\"Broadcasting equipment\",\"value_usd\":5000000000,\"share_percent\":2.6},{\"product\":\"Computers\",\"value_usd\":4500000000,\"share_percent\":2.3}],\"top_partners\":[],\"data_source\":\"World Bank API + embedded product data\",\"totals_basis\":\"goods and services\",\"products_year\":2023,\"note\":\"The products are rough 2023 estimates of goods trade without a recorded source, and share_percent is a share of goods trade, not of the totals here. Trading partners are not covered.\"}\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:96:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts:287:18\n    at file:///home/user/strale/.claude/worktrees/agent-aff324301d22faaea/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
             ],
             "meta": {},
             "tags": []
@@ -928,7 +970,7 @@
             "fullName": "country-trade-data asks once and reads what is missing returns one total beside a null when the other indicator has no rows",
             "status": "passed",
             "title": "returns one total beside a null when the other indicator has no rows",
-            "duration": 1.6688709999998537,
+            "duration": 1.5783380000011675,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -940,7 +982,7 @@
             "fullName": "country-trade-data asks once and reads what is missing refuses KP (empty figures), uncharged and not as the tool failing",
             "status": "passed",
             "title": "refuses KP (empty figures), uncharged and not as the tool failing",
-            "duration": 2.333403000000544,
+            "duration": 2.3759809999992285,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -952,14 +994,14 @@
             "fullName": "country-trade-data asks once and reads what is missing refuses XX (no rows), uncharged and not as the tool failing",
             "status": "passed",
             "title": "refuses XX (no rows), uncharged and not as the tool failing",
-            "duration": 12.624465999999302,
+            "duration": 1.593525000000227,
             "failureMessages": [],
             "meta": {},
             "tags": []
           }
         ],
-        "startTime": 1798219932330,
-        "endTime": 1798219943773.6245,
+        "startTime": 1798219493947,
+        "endTime": 1798219505331.5935,
         "status": "failed",
         "message": "",
         "name": "/home/user/strale/.claude/worktrees/agent-aff324301d22faaea/apps/api/src/capabilities/world-bank-retries.test.ts"
