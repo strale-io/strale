@@ -1,0 +1,73 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "0a2da1afd398addd316d33ece7d3e3b1e56eb6e7"
+  },
+  "at": "2026-12-24T09:08:11.811Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/ten.json"
+  },
+  "summary": {
+    "runs": 10,
+    "passed_each": 22,
+    "failed": 0,
+    "ok": true,
+    "tested_commit": "0a2da1af"
+  },
+  "topic": "bundle-step-order-ten-runs",
+  "raw": {
+    "runs": [
+      {
+        "run": 1,
+        "passed": 22,
+        "failed": 0
+      },
+      {
+        "run": 2,
+        "passed": 22,
+        "failed": 0
+      },
+      {
+        "run": 3,
+        "passed": 22,
+        "failed": 0
+      },
+      {
+        "run": 4,
+        "passed": 22,
+        "failed": 0
+      },
+      {
+        "run": 5,
+        "passed": 22,
+        "failed": 0
+      },
+      {
+        "run": 6,
+        "passed": 22,
+        "failed": 0
+      },
+      {
+        "run": 7,
+        "passed": 22,
+        "failed": 0
+      },
+      {
+        "run": 8,
+        "passed": 22,
+        "failed": 0
+      },
+      {
+        "run": 9,
+        "passed": 22,
+        "failed": 0
+      },
+      {
+        "run": 10,
+        "passed": 22,
+        "failed": 0
+      }
+    ]
+  }
+}

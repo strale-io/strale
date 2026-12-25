@@ -105,6 +105,13 @@ describe("the platform's own refusals never open the breaker", () => {
     }
   });
 
+  it("leaves the breaker alone while a copy of a source is still being read, and not once a reading failed", async () => {
+    await recordFailure("us-product-recall-search", "Upstream unavailable: CPSC Recalls API: its register is still being read; send the call again in a minute");
+    expect(dbCalls).toEqual([]);
+    await recordFailure("us-product-recall-search", "Upstream unavailable: CPSC Recalls API: its register could not be read in time; send the call again in a minute");
+    expect(dbCalls).not.toEqual([]);
+  });
+
   it("does not swallow real faults", () => {
     for (const fault of [
       "cvrapi.dk returned HTTP 503",

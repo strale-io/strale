@@ -444,10 +444,13 @@ const ALIASES: Record<string, string> = {
   vatican: "VA",
   "u.s.": "US",
   "u.s.a.": "US",
+  usa: "US",
   "congo-kinshasa": "CD",
   drc: "CD",
   "congo-brazzaville": "CG",
 };
+// So that "constructor" is not found as an alias.
+Object.setPrototypeOf(ALIASES, null);
 
 /**
  * Resolve a caller-supplied country to a canonical ISO 3166-1 alpha-2 code,
@@ -474,7 +477,12 @@ export function resolveCountryAlpha2(raw: string): string | null {
     (/^\d{3}$/.test(upper) ? resolveNumeric.get(upper) : undefined);
   if (byCode) return byCode;
 
-  const folded = foldName(trimmed);
+  return resolveCountryName(trimmed);
+}
+
+/** The alpha-2 code of an exact country name or alias above; null for a code, a sentence or a partial name. */
+export function resolveCountryName(raw: string): string | null {
+  const folded = foldName(raw);
   // hasOwn: "constructor" is a property of every object, not an alias.
   return resolveName.get(folded) ?? (Object.hasOwn(ALIASES, folded) ? ALIASES[folded] : null);
 }

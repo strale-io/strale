@@ -1,5 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { requireAddress } from "./lib/alchemy-client.js";
+import { requireAddress } from "./lib/evm-address.js";
 import { readErrorTextTruncated, readJsonWithLimit } from "../lib/resource-limits.js";
 
 // Source-code verification status from Sourcify (sourcify.dev), the

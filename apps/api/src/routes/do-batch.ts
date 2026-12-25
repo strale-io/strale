@@ -17,6 +17,7 @@ import { authMiddleware } from "../lib/middleware.js";
 import { consumeKeyUnits } from "../lib/rate-limit.js";
 import { isReplayable } from "../lib/idempotency-fingerprint.js";
 import * as walletService from "../lib/wallet-service.js";
+import { accountCapError, limitRefusal } from "../lib/account-spend-limit.js";
 import type { AppEnv } from "../types.js";
 import {
   BATCH_ITEMS_PER_MINUTE,
@@ -247,15 +248,13 @@ doBatchRoute.post("/do/batch", authMiddleware, async (c) => {
         "This Idempotency-Key was already used for a single call. Use a new key for the batch.",
         { conflicting_transaction_id: reserved.transactionId }), 409);
     case "key_policy":
-      return c.json(reserved.error, reserved.error.error_code === "unauthorized" ? 401 : 429);
+      return limitRefusal(c, reserved.error);
     case "insufficient_balance":
       return c.json(apiError("insufficient_balance",
         `Your wallet has €${(reserved.balance / 100).toFixed(2)} available but this batch is quoted at €${(reserved.required / 100).toFixed(2)}.`,
         { wallet_balance_cents: reserved.balance, required_cents: reserved.required, topup_url: "/v1/wallet/topup" }), 402);
     case "spend_cap_exceeded":
-      return c.json(apiError("spend_cap_exceeded",
-        `Hourly spend limit (€${(reserved.limit / 100).toFixed(2)}) would be exceeded. Spent: €${(reserved.spent / 100).toFixed(2)}, requested: €${(reserved.required / 100).toFixed(2)}.`,
-        { spent_cents: reserved.spent, requested_cents: reserved.required, limit_cents: reserved.limit }), 429);
+      return limitRefusal(c, accountCapError(reserved.spent, reserved.required, reserved.limit));
   }
 
   // ── 9. Run, settle per item, answer in input order ─────────────────────
