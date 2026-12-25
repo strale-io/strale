@@ -80,9 +80,14 @@ async function bundles() {
   }
   // The seeder's quality gate wants a recent test pass, and nothing is tested here: put back the
   // bundles whose tools are all on sale, and sell the active ones over x402 as well.
-  await db`UPDATE solutions s SET is_active = true WHERE NOT is_active AND deactivation_reason IS NULL
+  const { wasDeactivatedDeliberately } = await import("../../apps/api/src/lib/solution-activation.ts");
+  const off = await db`SELECT s.id, s.deactivation_reason FROM solutions s WHERE NOT s.is_active
     AND NOT EXISTS (SELECT 1 FROM solution_steps st JOIN capabilities c ON c.slug = st.capability_slug
       WHERE st.solution_id = s.id AND NOT (c.is_active AND c.visible))`;
+  for (const s of off) {
+    if (wasDeactivatedDeliberately(s.deactivation_reason)) continue;
+    await db`UPDATE solutions SET is_active = true WHERE id = ${s.id}`;
+  }
   await db`UPDATE solutions SET x402_enabled = true WHERE is_active`;
   const [{ count }] = await db`SELECT count(*)::int AS count FROM solutions WHERE is_active`;
   console.log(`verify seed: ${count} bundles on sale`);
