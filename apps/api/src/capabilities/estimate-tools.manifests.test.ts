@@ -23,11 +23,12 @@ beforeAll(() => {
   vi.stubGlobal("fetch", async (raw: string) => {
     const url = new URL(raw);
     const [from, to = from] = url.searchParams.get("date")!.split(":").map(Number);
+    const country = { id: url.pathname.split("/")[3] };
     const rows = [];
     for (const id of url.pathname.split("/").at(-1)!.split(";")) {
-      for (let y = to; y >= from; y--) rows.push({ indicator: { id }, date: String(y), value: y === 2023 ? 5e9 : null });
+      for (let y = to; y >= from; y--) rows.push({ indicator: { id }, country, date: String(y), value: y === 2023 ? 5e9 : null });
     }
-    return Response.json([{ page: 1 }, rows]);
+    return Response.json([{ page: 1, pages: 1 }, rows]);
   });
   safeFetch.mockImplementation(async (url: string) =>
     new Response("a".repeat(5000), { status: 200, headers: url.includes("packed") ? { "content-encoding": "br" } : {} }));

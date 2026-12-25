@@ -1,7 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
-import { WORLD_BANK, worldBankJson } from "../lib/world-bank.js";
+import { worldBankJson, worldBankRows, type WorldBankRow } from "../lib/world-bank.js";
 
 // Totals from the World Bank; main products from a hand-kept table.
 
@@ -692,50 +691,18 @@ const WB_EXPORTS_INDICATOR = "NE.EXP.GNFS.CD"; // Exports of goods and services 
 const WB_IMPORTS_INDICATOR = "NE.IMP.GNFS.CD"; // Imports of goods and services (current USD)
 
 /**
- * The World Bank's message id for "Invalid value" (an unknown country code,
- * for example). It means the World Bank has no figure for that request; any
- * other message it returns is a failure (PR #1018 review round 2).
- */
-const WB_INVALID_VALUE = "120";
-
-type WorldBankRow = { indicator?: { id?: unknown } | null; date?: unknown; value?: unknown };
-
-const notInShape = () =>
-  new UpstreamUnavailableError(WORLD_BANK, "the response was not in the API's shape.", { code: "unparseable", retryable: false });
-
-/**
  * Both indicators' rows for a range of years ("2018:2023"), in one request;
- * none when the World Bank answered and has no figure (no data for those
- * years, or an "Invalid value" rejection, message id 120). Every other
- * failure, including any other rejection message, throws.
+ * none when the World Bank answered and has no figure. Every failure throws.
  */
 async function fetchWorldBankRows(countryCode: string, years: string): Promise<WorldBankRow[]> {
   // The API takes several indicators at once only with the database named; 2 is World Development Indicators.
   const data = await worldBankJson(
     `country/${encodeURIComponent(countryCode)}/indicator/${WB_EXPORTS_INDICATOR};${WB_IMPORTS_INDICATOR}?source=2&date=${years}&format=json`,
   );
-  // A data answer is [page metadata, rows or null]; a rejected request is
-  // [{ message: [...] }]. Anything else is not the API's shape.
-  if (!Array.isArray(data)) throw notInShape();
-  const messages = (data[0] as { message?: unknown } | null | undefined)?.message;
-  if (Array.isArray(messages)) {
-    const ids = messages.map((m) => String((m as { id?: unknown } | null)?.id ?? ""));
-    if (ids.length > 0 && ids.every((id) => id === WB_INVALID_VALUE)) return [];
-    throw new UpstreamUnavailableError(WORLD_BANK, `the request was rejected (message ${ids.join(", ") || "without an id"}).`, {
-      code: "rejected",
-      retryable: false,
-    });
-  }
-  if (data[1] === null) return [];
-  if (!Array.isArray(data[1])) throw notInShape();
-  const rows = data[1] as WorldBankRow[];
-  // A row we cannot place must not read as "no figure".
-  if (!rows.every((row) => row?.indicator?.id === WB_EXPORTS_INDICATOR || row?.indicator?.id === WB_IMPORTS_INDICATOR)) throw notInShape();
-  return rows;
+  return worldBankRows(data, countryCode, [WB_EXPORTS_INDICATOR, WB_IMPORTS_INDICATOR]).rows;
 }
 
-const figure = (row: WorldBankRow | undefined): number | null =>
-  typeof row?.value === "number" && Number.isFinite(row.value) ? Math.round(row.value) : null;
+const figure = (row: WorldBankRow | undefined): number | null => (typeof row?.value === "number" ? Math.round(row.value) : null);
 
 interface WorldBankTotals {
   year: number;
@@ -761,7 +728,7 @@ const YEARS_BACK = 5;
  */
 async function fetchWorldBankData(countryCode: string, year: number): Promise<WorldBankTotals> {
   const rows = await fetchWorldBankRows(countryCode, `${year - YEARS_BACK}:${year}`);
-  const of = (indicator: string, y: number) => figure(rows.find((row) => row.indicator?.id === indicator && String(row.date) === String(y)));
+  const of = (indicator: string, y: number) => figure(rows.find((row) => row.indicator.id === indicator && String(row.date) === String(y)));
   const totals = (y: number) => ({ year: y, total_exports_usd: of(WB_EXPORTS_INDICATOR, y), total_imports_usd: of(WB_IMPORTS_INDICATOR, y) });
 
   const found = totals(year);

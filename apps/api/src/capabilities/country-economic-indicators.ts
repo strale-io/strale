@@ -1,7 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { readStringArray } from "../lib/capability-input.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
-import { worldBankJson } from "../lib/world-bank.js";
+import { worldBankJson, worldBankRows } from "../lib/world-bank.js";
 
 /**
  * Country economic indicators — World Bank Indicators (WDI) API. Official,
@@ -43,12 +43,15 @@ interface IndicatorResult {
   unavailable_reason?: string;
 }
 
+/** Never worded as a missing figure: the World Bank may well have one. */
+const SOURCE_FAILED = "the World Bank API failed for this indicator, so it is not known whether it has a figure";
+
 async function fetchIndicator(
   countryCode: string,
   indicatorCode: string,
   year: string | undefined,
   signal: AbortSignal,
-): Promise<IndicatorResult> {
+): Promise<IndicatorResult & { failure?: UpstreamUnavailableError }> {
   // mrv (most-recent-value) and date are mutually exclusive in the World
   // Bank API — sending both silently ignores `date` and returns the most
   // recent observation instead, which would misreport requested_year for
@@ -60,7 +63,7 @@ async function fetchIndicator(
     params.set("mrv", "1");
   }
 
-  let data: any;
+  let data: unknown;
   try {
     data = await worldBankJson(`country/${encodeURIComponent(countryCode)}/indicator/${indicatorCode}?${params.toString()}`, signal);
   } catch (err) {
@@ -75,20 +78,20 @@ async function fetchIndicator(
     throw err;
   }
 
-  // World Bank returns a single-element array with a `message` on invalid
-  // country/indicator combinations, and a two-element [meta, values] array
-  // on success (values may be an empty array if there's no data at all).
-  if (!Array.isArray(data) || data.length < 2 || !Array.isArray(data[1])) {
-    const msg = data?.[0]?.message?.[0]?.value;
-    return { value: null, year: null, unavailable_reason: msg || "no data returned" };
+  let answer: ReturnType<typeof worldBankRows>;
+  try {
+    answer = worldBankRows(data, countryCode, [indicatorCode]);
+  } catch (err) {
+    if (!(err instanceof UpstreamUnavailableError)) throw err;
+    // degraded-ok: the entry says the source failed and carries the failure, which the call throws when no indicator has a figure.
+    return { value: null, year: null, unavailable_reason: SOURCE_FAILED, failure: err };
   }
 
-  const entry = data[1][0];
-  if (!entry || entry.value === null || entry.value === undefined) {
-    return { value: null, year: entry?.date ?? null, unavailable_reason: "no observation for this period" };
-  }
-
-  return { value: entry.value, year: entry.date ?? null };
+  const entry = answer.rows[0];
+  if (!entry) return { value: null, year: null, unavailable_reason: answer.invalid ?? "no data returned" };
+  const date = (entry.date as string | undefined) ?? null;
+  if (entry.value === null) return { value: null, year: date, unavailable_reason: "no observation for this period" };
+  return { value: entry.value, year: date };
 }
 
 registerCapability("country-economic-indicators", async (input: CapabilityInput) => {
@@ -110,13 +113,14 @@ registerCapability("country-economic-indicators", async (input: CapabilityInput)
   const requestedIndicators = readStringArray(input.indicators, "indicators");
   let requestedKeys = DEFAULT_INDICATORS;
   if (requestedIndicators.length > 0) {
-    const invalid = requestedIndicators.filter((k) => !INDICATOR_MAP[k]);
+    const invalid = requestedIndicators.filter((k) => !Object.hasOwn(INDICATOR_MAP, k));
     if (invalid.length > 0) {
       throw new Error(
         `Unknown indicator key(s): ${invalid.join(", ")}. Valid keys: ${Object.keys(INDICATOR_MAP).join(", ")}.`,
       );
     }
-    requestedKeys = requestedIndicators;
+    // Each key once, in the caller's order: never more requests than there are indicators.
+    requestedKeys = [...new Set(requestedIndicators)];
   }
 
   // One failed indicator fails the call, so the others stop asking.
@@ -130,12 +134,16 @@ registerCapability("country-economic-indicators", async (input: CapabilityInput)
 
   const indicators: Record<string, IndicatorResult> = {};
   let anyAvailable = false;
-  for (const [key, result] of results) {
+  let sourceFailure: UpstreamUnavailableError | undefined;
+  for (const [key, { failure, ...result }] of results) {
     indicators[key] = result;
     if (result.value !== null) anyAvailable = true;
+    sourceFailure ??= failure;
   }
 
   if (!anyAvailable) {
+    // With one answer unread, "no data" is not known, so the country code is not blamed.
+    if (sourceFailure) throw sourceFailure;
     throw new Error(
       `No World Bank data available for '${countryCode}'. Verify the ISO country code is valid (e.g. SE, US, DE).`,
     );

@@ -339,7 +339,7 @@ const wbTotals = (exports: number | null, imports: number | null) => async (url:
   const date = new URL(url).searchParams.get("date")!.split(":").at(-1)!;
   const rows = [["NE.EXP.GNFS.CD", exports], ["NE.IMP.GNFS.CD", imports]]
     .filter(([id, value]) => url.includes(id as string) && value !== null)
-    .map(([id, value]) => ({ indicator: { id }, value, date }));
+    .map(([id, value]) => ({ indicator: { id }, country: { id: new URL(url).pathname.split("/")[3] }, value, date }));
   return json([{ page: 1, pages: 1, per_page: 50, total: rows.length }, rows.length ? rows : null]);
 };
 
@@ -362,7 +362,8 @@ describe("failure: country-trade-data does not answer from embedded estimates wh
   }
 
   it("throws when the answer holds a figure it did not ask for, or no list of figures", async () => {
-    for (const body of [[{ page: 1 }, [{ indicator: { id: "SP.POP.TOTL" }, value: 1, date: "2023" }]], [{ page: 1 }], []]) {
+    const meta = { page: 1, pages: 1 };
+    for (const body of [[meta, [{ indicator: { id: "SP.POP.TOTL" }, country: { id: "SE" }, value: 1, date: "2023" }]], [meta], []]) {
       fetchMock.mockImplementation(async () => json(body));
       const err = await expectUnbilledUpstreamFailure(exec("country-trade-data")({ country_code: "SE", year: 2023 }));
       expect(err.message).toContain("not in the API's shape");
