@@ -36,6 +36,7 @@ import {
 } from "./execution-outcome.js";
 import { recordPaidInvocation } from "./invocation-facts.js";
 import { enrichCompanyOutput } from "../capabilities/lib/enrich-company-output.js";
+import { bundleStepOutput } from "./bundle-step-fields.js";
 import { executeWithTransientRetry } from "./retry.js";
 import { assertNoFilesOffAsyncPath, FileOutputError } from "./jobs/files.js";
 import { logWarn } from "./log.js";
@@ -817,9 +818,10 @@ export async function executeSolution(
         }
 
         phase = "executor";
-        const result = await executeWithTransientRetry(executor, stepInput, {
+        const answer = await executeWithTransientRetry(executor, stepInput, {
           slug: step.capabilitySlug, capabilityType: fresh?.capabilityType,
         });
+        const result = { ...answer, output: bundleStepOutput(step.capabilitySlug, answer.output as Record<string, unknown>) };
         // Google round-2 report 07: a step that returns files cannot deliver
         // them inside a bundle (sync path, no job to attach them to). Same
         // guard /v1/do and x402 apply. Thrown into the catch below, which

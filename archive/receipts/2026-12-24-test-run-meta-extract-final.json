@@ -1,0 +1,1106 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "022fe6b602716124303af91795b95ebf67e521ff"
+  },
+  "at": "2026-12-24T09:49:10.014Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/me-tests3.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 18,
+    "numPassedTestSuites": 18,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 83,
+    "numPassedTests": 83,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798105735786,
+    "success": true
+  },
+  "topic": "meta-extract-final",
+  "raw": {
+    "numTotalTestSuites": 18,
+    "numPassedTestSuites": 18,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 83,
+    "numPassedTests": 83,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798105735786,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract [success] keeps the fields it has always returned",
+            "status": "passed",
+            "title": "[success] keeps the fields it has always returned",
+            "duration": 36.4665030000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract [success] adds the language alternates and the JSON-LD details",
+            "status": "passed",
+            "title": "[success] adds the language alternates and the JSON-LD details",
+            "duration": 7.118249000000105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract compares the self-reference with the address the page was finally read at",
+            "status": "passed",
+            "title": "compares the self-reference with the address the page was finally read at",
+            "duration": 5.244278000000122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract [not-found] a page with none of it returns empty lists, not an error",
+            "status": "passed",
+            "title": "[not-found] a page with none of it returns empty lists, not an error",
+            "duration": 12.717139999999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract [upstream-failure] a page that answers with an error fails the call",
+            "status": "passed",
+            "title": "[upstream-failure] a page that answers with an error fails the call",
+            "duration": 1.9663040000000365,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract"
+            ],
+            "fullName": "meta-extract answers a large malformed page in seconds, and says what was not read",
+            "status": "passed",
+            "title": "answers a large malformed page in seconds, and says what was not read",
+            "duration": 256.694741,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798105737288,
+        "endTime": 1798105737608.6948,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/capabilities/meta-extract.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "bundleStepOutput"
+            ],
+            "fullName": "bundleStepOutput a bundle returns meta-extract as it was before its new fields",
+            "status": "passed",
+            "title": "a bundle returns meta-extract as it was before its new fields",
+            "duration": 4.170799999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundleStepOutput"
+            ],
+            "fullName": "bundleStepOutput leaves every other tool's output alone, the same fields included",
+            "status": "passed",
+            "title": "leaves every other tool's output alone, the same fields included",
+            "duration": 0.30475300000000516,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798105739481,
+        "endTime": 1798105739486.3047,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/lib/bundle-step-fields.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the long-standing fields"
+            ],
+            "fullName": "the long-standing fields equal the old reader's on 100,000 generated pages",
+            "status": "passed",
+            "title": "equal the old reader's on 100,000 generated pages",
+            "duration": 4010.686172,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the long-standing fields"
+            ],
+            "fullName": "the long-standing fields equal the old reader's: key first",
+            "status": "passed",
+            "title": "equal the old reader's: key first",
+            "duration": 1.069539999999506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the long-standing fields"
+            ],
+            "fullName": "the long-standing fields equal the old reader's: value first",
+            "status": "passed",
+            "title": "equal the old reader's: value first",
+            "duration": 0.29758099999980914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the long-standing fields"
+            ],
+            "fullName": "the long-standing fields equal the old reader's: value first with a > inside",
+            "status": "passed",
+            "title": "equal the old reader's: value first with a > inside",
+            "duration": 0.2284030000000712,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the long-standing fields"
+            ],
+            "fullName": "the long-standing fields equal the old reader's: commented out",
+            "status": "passed",
+            "title": "equal the old reader's: commented out",
+            "duration": 0.17591099999935977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the long-standing fields"
+            ],
+            "fullName": "the long-standing fields equal the old reader's: cut at an apostrophe",
+            "status": "passed",
+            "title": "equal the old reader's: cut at an apostrophe",
+            "duration": 0.24285999999938213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the long-standing fields"
+            ],
+            "fullName": "the long-standing fields equal the old reader's: canonical with href first",
+            "status": "passed",
+            "title": "equal the old reader's: canonical with href first",
+            "duration": 0.1878900000001522,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the long-standing fields"
+            ],
+            "fullName": "the long-standing fields equal the old reader's: unclosed value",
+            "status": "passed",
+            "title": "equal the old reader's: unclosed value",
+            "duration": 0.13208899999972346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits cuts a very long value and says so",
+            "status": "passed",
+            "title": "cuts a very long value and says so",
+            "duration": 15.01824299999953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits returns a bounded number of feeds and says so",
+            "status": "passed",
+            "title": "returns a bounded number of feeds and says so",
+            "duration": 3.176283999999214,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits reads 2 MiB of opening tags that never close in well under a second",
+            "status": "passed",
+            "title": "reads 2 MiB of opening tags that never close in well under a second",
+            "duration": 16.385972000000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits reads 2 MiB of empty tags in well under a second",
+            "status": "passed",
+            "title": "reads 2 MiB of empty tags in well under a second",
+            "duration": 85.98127799999929,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits reads 2 MiB of values with no name in well under a second",
+            "status": "passed",
+            "title": "reads 2 MiB of values with no name in well under a second",
+            "duration": 32.27857200000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits reads 2 MiB of names with no value in well under a second",
+            "status": "passed",
+            "title": "reads 2 MiB of names with no value in well under a second",
+            "duration": 6.6720329999998285,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits reads 2 MiB of value and name pairs in one tag in well under a second",
+            "status": "passed",
+            "title": "reads 2 MiB of value and name pairs in one tag in well under a second",
+            "duration": 41.419426999999814,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits reads 2 MiB of link tags in well under a second",
+            "status": "passed",
+            "title": "reads 2 MiB of link tags in well under a second",
+            "duration": 7.838673999999628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798105736815,
+        "endTime": 1798105741037.8386,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/capabilities/lib/page-metadata/head-values.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the code lists"
+            ],
+            "fullName": "the code lists have the size of their sources and hold known codes",
+            "status": "passed",
+            "title": "have the size of their sources and hold known codes",
+            "duration": 2.0879099999999653,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "codeIssues"
+            ],
+            "fullName": "codeIssues en → []",
+            "status": "passed",
+            "title": "en → []",
+            "duration": 0.3880970000000161,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "codeIssues"
+            ],
+            "fullName": "codeIssues EN-gb → []",
+            "status": "passed",
+            "title": "EN-gb → []",
+            "duration": 0.16552300000000741,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "codeIssues"
+            ],
+            "fullName": "codeIssues zh-Hant → []",
+            "status": "passed",
+            "title": "zh-Hant → []",
+            "duration": 0.11350399999992078,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "codeIssues"
+            ],
+            "fullName": "codeIssues zh-Hant-TW → []",
+            "status": "passed",
+            "title": "zh-Hant-TW → []",
+            "duration": 0.15983000000005632,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "codeIssues"
+            ],
+            "fullName": "codeIssues x-default → []",
+            "status": "passed",
+            "title": "x-default → []",
+            "duration": 0.09721700000000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "codeIssues"
+            ],
+            "fullName": "codeIssues X-Default → []",
+            "status": "passed",
+            "title": "X-Default → []",
+            "duration": 0.20058899999992263,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "codeIssues"
+            ],
+            "fullName": "codeIssues en-UK → [\"region_not_iso_3166_1\"]",
+            "status": "passed",
+            "title": "en-UK → [\"region_not_iso_3166_1\"]",
+            "duration": 0.4911450000000741,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "codeIssues"
+            ],
+            "fullName": "codeIssues es-419 → [\"region_not_iso_3166_1\"]",
+            "status": "passed",
+            "title": "es-419 → [\"region_not_iso_3166_1\"]",
+            "duration": 0.5366360000000441,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "codeIssues"
+            ],
+            "fullName": "codeIssues en-EU → [\"region_not_iso_3166_1\"]",
+            "status": "passed",
+            "title": "en-EU → [\"region_not_iso_3166_1\"]",
+            "duration": 0.4437629999999899,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "codeIssues"
+            ],
+            "fullName": "codeIssues jp → [\"language_not_iso_639_1\"]",
+            "status": "passed",
+            "title": "jp → [\"language_not_iso_639_1\"]",
+            "duration": 0.14328599999998914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "codeIssues"
+            ],
+            "fullName": "codeIssues eng → [\"language_not_iso_639_1\"]",
+            "status": "passed",
+            "title": "eng → [\"language_not_iso_639_1\"]",
+            "duration": 0.06646499999999378,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "codeIssues"
+            ],
+            "fullName": "codeIssues zz-ZZ → [\"language_not_iso_639_1\",\"region_not_iso_3166_1\"]",
+            "status": "passed",
+            "title": "zz-ZZ → [\"language_not_iso_639_1\",\"region_not_iso_3166_1\"]",
+            "duration": 0.05346699999995508,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "codeIssues"
+            ],
+            "fullName": "codeIssues zh-Abcd → [\"script_not_iso_15924\"]",
+            "status": "passed",
+            "title": "zh-Abcd → [\"script_not_iso_15924\"]",
+            "duration": 0.09920899999997346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "codeIssues"
+            ],
+            "fullName": "codeIssues en_US → [\"format_not_supported\"]",
+            "status": "passed",
+            "title": "en_US → [\"format_not_supported\"]",
+            "duration": 0.10031800000001567,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "codeIssues"
+            ],
+            "fullName": "codeIssues en-US-x → [\"format_not_supported\"]",
+            "status": "passed",
+            "title": "en-US-x → [\"format_not_supported\"]",
+            "duration": 0.08411399999999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "codeIssues"
+            ],
+            "fullName": "codeIssues en- → [\"format_not_supported\"]",
+            "status": "passed",
+            "title": "en- → [\"format_not_supported\"]",
+            "duration": 0.040454999999951724,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "codeIssues"
+            ],
+            "fullName": "codeIssues en-GB-Latn → [\"format_not_supported\"]",
+            "status": "passed",
+            "title": "en-GB-Latn → [\"format_not_supported\"]",
+            "duration": 0.08297700000002806,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "codeIssues"
+            ],
+            "fullName": "codeIssues  → [\"code_missing\"]",
+            "status": "passed",
+            "title": " → [\"code_missing\"]",
+            "duration": 0.043843000000038046,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readHreflang"
+            ],
+            "fullName": "readHreflang lists every alternate with a self-reference and x-default",
+            "status": "passed",
+            "title": "lists every alternate with a self-reference and x-default",
+            "duration": 1.8995139999999537,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readHreflang"
+            ],
+            "fullName": "readHreflang says nothing about a self-reference when the page has no alternates",
+            "status": "passed",
+            "title": "says nothing about a self-reference when the page has no alternates",
+            "duration": 0.19026500000006763,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readHreflang"
+            ],
+            "fullName": "readHreflang reports a missing self-reference, and one that matches only the canonical address",
+            "status": "passed",
+            "title": "reports a missing self-reference, and one that matches only the canonical address",
+            "duration": 0.3072509999999511,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readHreflang"
+            ],
+            "fullName": "readHreflang reports duplicates without regard to case, and how many addresses they give",
+            "status": "passed",
+            "title": "reports duplicates without regard to case, and how many addresses they give",
+            "duration": 0.41218399999991107,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readHreflang"
+            ],
+            "fullName": "readHreflang marks addresses that are relative, without a scheme or missing, and resolves them against the base for the self-reference",
+            "status": "passed",
+            "title": "marks addresses that are relative, without a scheme or missing, and resolves them against the base for the self-reference",
+            "duration": 0.27637300000003506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readHreflang"
+            ],
+            "fullName": "readHreflang marks a tag after the head",
+            "status": "passed",
+            "title": "marks a tag after the head",
+            "duration": 0.1406729999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readHreflang"
+            ],
+            "fullName": "readHreflang reads other quoting and attribute orders, and leaves feeds and other links out",
+            "status": "passed",
+            "title": "reads other quoting and attribute orders, and leaves feeds and other links out",
+            "duration": 0.11662400000000162,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readHreflang"
+            ],
+            "fullName": "readHreflang caps what is returned and what is read, and says so",
+            "status": "passed",
+            "title": "caps what is returned and what is read, and says so",
+            "duration": 94.09286700000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798105738471,
+        "endTime": 1798105738574.0928,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/capabilities/lib/page-metadata/hreflang.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "findJsonError"
+            ],
+            "fullName": "findJsonError \"\": empty at 1:1",
+            "status": "passed",
+            "title": "\"\": empty at 1:1",
+            "duration": 2.6164629999999818,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findJsonError"
+            ],
+            "fullName": "findJsonError \"  \\n \": empty at 2:2",
+            "status": "passed",
+            "title": "\"  \\n \": empty at 2:2",
+            "duration": 0.34020399999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findJsonError"
+            ],
+            "fullName": "findJsonError \"{\\\"a\\\":1\": ends_early at 1:7",
+            "status": "passed",
+            "title": "\"{\\\"a\\\":1\": ends_early at 1:7",
+            "duration": 0.2651740000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findJsonError"
+            ],
+            "fullName": "findJsonError \"{\\\"a\\\":\\\"b\": ends_early at 1:8",
+            "status": "passed",
+            "title": "\"{\\\"a\\\":\\\"b\": ends_early at 1:8",
+            "duration": 0.2184310000000096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findJsonError"
+            ],
+            "fullName": "findJsonError \"{\\\"a\\\":1,}\": trailing_comma at 1:8",
+            "status": "passed",
+            "title": "\"{\\\"a\\\":1,}\": trailing_comma at 1:8",
+            "duration": 0.3141860000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findJsonError"
+            ],
+            "fullName": "findJsonError \"[1,]\": trailing_comma at 1:4",
+            "status": "passed",
+            "title": "\"[1,]\": trailing_comma at 1:4",
+            "duration": 0.11471599999998716,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findJsonError"
+            ],
+            "fullName": "findJsonError \"{\\n  \\\"a\\\": 1\\n  \\\"b\\\": 2}\": comma at 3:3",
+            "status": "passed",
+            "title": "\"{\\n  \\\"a\\\": 1\\n  \\\"b\\\": 2}\": comma at 3:3",
+            "duration": 0.1283770000000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findJsonError"
+            ],
+            "fullName": "findJsonError \"{a:1}\": name at 1:2",
+            "status": "passed",
+            "title": "\"{a:1}\": name at 1:2",
+            "duration": 0.08595499999998424,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findJsonError"
+            ],
+            "fullName": "findJsonError \"{\\\"a\\\" 1}\": colon at 1:6",
+            "status": "passed",
+            "title": "\"{\\\"a\\\" 1}\": colon at 1:6",
+            "duration": 4.542942000000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findJsonError"
+            ],
+            "fullName": "findJsonError \"{\\\"a\\\": x}\": value at 1:7",
+            "status": "passed",
+            "title": "\"{\\\"a\\\": x}\": value at 1:7",
+            "duration": 0.31523599999999874,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findJsonError"
+            ],
+            "fullName": "findJsonError \"{\\\"a\\\":\\\"x\\ny\\\"}\": control at 1:8",
+            "status": "passed",
+            "title": "\"{\\\"a\\\":\\\"x\\ny\\\"}\": control at 1:8",
+            "duration": 0.1629299999999887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findJsonError"
+            ],
+            "fullName": "findJsonError \"{\\\"a\\\":\\\"\\\\x\\\"}\": escape at 1:7",
+            "status": "passed",
+            "title": "\"{\\\"a\\\":\\\"\\\\x\\\"}\": escape at 1:7",
+            "duration": 0.17264400000001956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findJsonError"
+            ],
+            "fullName": "findJsonError \"{} {}\": extra at 1:4",
+            "status": "passed",
+            "title": "\"{} {}\": extra at 1:4",
+            "duration": 0.06588400000001116,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findJsonError"
+            ],
+            "fullName": "findJsonError \"{};\": extra at 1:3",
+            "status": "passed",
+            "title": "\"{};\": extra at 1:3",
+            "duration": 0.046948000000014645,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findJsonError"
+            ],
+            "fullName": "findJsonError \"01\": extra at 1:2",
+            "status": "passed",
+            "title": "\"01\": extra at 1:2",
+            "duration": 0.047911999999996624,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findJsonError"
+            ],
+            "fullName": "findJsonError agrees with JSON.parse on whether a text is valid, on 200,000 generated texts",
+            "status": "passed",
+            "title": "agrees with JSON.parse on whether a text is valid, on 200,000 generated texts",
+            "duration": 1548.6897979999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findJsonError"
+            ],
+            "fullName": "findJsonError never repeats the page's text",
+            "status": "passed",
+            "title": "never repeats the page's text",
+            "duration": 0.40954499999998006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798105736116,
+        "endTime": 1798105737675.4094,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/capabilities/lib/page-metadata/json-error.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "blocks"
+            ],
+            "fullName": "blocks lists every block with its types, and why one does not parse",
+            "status": "passed",
+            "title": "lists every block with its types, and why one does not parse",
+            "duration": 4.9474480000000085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "blocks"
+            ],
+            "fullName": "blocks leaves out commented-out blocks and other scripts, and reads types with parameters",
+            "status": "passed",
+            "title": "leaves out commented-out blocks and other scripts, and reads types with parameters",
+            "duration": 0.7039889999999787,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "blocks"
+            ],
+            "fullName": "blocks does not judge a type outside schema.org",
+            "status": "passed",
+            "title": "does not judge a type outside schema.org",
+            "duration": 1.6069149999999581,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "blocks"
+            ],
+            "fullName": "blocks finds items in lists, @graph and a page's main entity, with their path",
+            "status": "passed",
+            "title": "finds items in lists, @graph and a page's main entity, with their path",
+            "duration": 0.75205799999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google's required properties"
+            ],
+            "fullName": "Google's required properties product: complete, and each absence",
+            "status": "passed",
+            "title": "product: complete, and each absence",
+            "duration": 1.4246069999999236,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google's required properties"
+            ],
+            "fullName": "Google's required properties breadcrumb: the last entry needs no item, wherever it stands",
+            "status": "passed",
+            "title": "breadcrumb: the last entry needs no item, wherever it stands",
+            "duration": 1.0075780000000805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google's required properties"
+            ],
+            "fullName": "Google's required properties event and local business, more specific kinds included",
+            "status": "passed",
+            "title": "event and local business, more specific kinds included",
+            "duration": 0.4665780000000268,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google's required properties"
+            ],
+            "fullName": "Google's required properties types without a list say so instead of looking complete",
+            "status": "passed",
+            "title": "types without a list say so instead of looking complete",
+            "duration": 0.4533050000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google's required properties"
+            ],
+            "fullName": "Google's required properties reads nodes with one @id together, across blocks, and lists them once",
+            "status": "passed",
+            "title": "reads nodes with one @id together, across blocks, and lists them once",
+            "duration": 0.8255139999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Google's required properties"
+            ],
+            "fullName": "Google's required properties never speaks of eligibility",
+            "status": "passed",
+            "title": "never speaks of eligibility",
+            "duration": 0.4736190000000988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits counts every block but returns the first ones, and says so",
+            "status": "passed",
+            "title": "counts every block but returns the first ones, and says so",
+            "duration": 2.8885340000000497,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits stops comparing objects that refer to each other without end, and drops the unfinished item",
+            "status": "passed",
+            "title": "stops comparing objects that refer to each other without end, and drops the unfinished item",
+            "duration": 58.03338899999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "limits"
+            ],
+            "fullName": "limits lets other work run between many blocks",
+            "status": "passed",
+            "title": "lets other work run between many blocks",
+            "duration": 65.4751839999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readJsonLd"
+            ],
+            "fullName": "readJsonLd returns the blocks that parse, as they stand",
+            "status": "passed",
+            "title": "returns the blocks that parse, as they stand",
+            "duration": 0.5690029999999524,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readJsonLd"
+            ],
+            "fullName": "readJsonLd caps the number of blocks and leaves out one that nests too deep",
+            "status": "passed",
+            "title": "caps the number of blocks and leaves out one that nests too deep",
+            "duration": 14.739095999999904,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798105738504,
+        "endTime": 1798105738658.739,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/capabilities/lib/page-metadata/structured-data.test.ts"
+      }
+    ]
+  }
+}
