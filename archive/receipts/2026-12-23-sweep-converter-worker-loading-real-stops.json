@@ -1,0 +1,36 @@
+{
+  "kind": "sweep",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "e8ed899f0005d59cf76c4c06d10cf7011dfd9999"
+  },
+  "at": "2026-12-23T21:43:45.345Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/converter-builder/sweep.json"
+  },
+  "summary": {
+    "node": "22.24.0",
+    "runs": 12,
+    "workers_started": 960,
+    "workers_stopped": 960,
+    "stopped_before_ready": 0,
+    "due_to_stop_while_loading": 930,
+    "due_to_stop_after_loading": 25,
+    "converted_then_stopped": 5,
+    "process_failures": 0,
+    "note": "Compiled converter with a shortened limit, one cold worker per page. Before the change about 1 in 440 failed, so 960 clean stops would happen by chance about 11% of the time."
+  },
+  "topic": "converter-worker-loading-real-stops",
+  "raw": {
+    "node": "22.24.0",
+    "runs": 12,
+    "workers_started": 960,
+    "workers_stopped": 960,
+    "stopped_before_ready": 0,
+    "due_to_stop_while_loading": 930,
+    "due_to_stop_after_loading": 25,
+    "converted_then_stopped": 5,
+    "process_failures": 0,
+    "note": "Compiled converter with a shortened limit, one cold worker per page. Before the change about 1 in 440 failed, so 960 clean stops would happen by chance about 11% of the time."
+  }
+}
