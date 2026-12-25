@@ -537,7 +537,7 @@ solutionExecuteRoute.post(
     // the rule now lives in one place, so the other rail cannot disagree.
     const outcome = aggregateSolutionOutcome(
       Object.entries(execResult.steps).map(([stepSlug, stepOutput]) =>
-        outcomeFromOutput(stepSlug, stepOutput),
+        outcomeFromOutput(stepSlug, stepOutput, undefined, execResult.basis[stepSlug]),
       ),
       execResult.gated,
     );
@@ -603,8 +603,12 @@ solutionExecuteRoute.post(
 
     // TODO: extract to buildFullSolutionAudit() once the shape stabilizes
     // across multiple solution executions in production. See DEC-20260405-B.
+    // `errors` also names a step that never ran because an earlier one left out
+    // part of what it needs. The trail lists it as skipped, so it is not counted as failed.
+    const stepsFailed = errorCount - stepAuditEntries.filter((s) =>
+      s.status === "skipped" && execResult.errors.some((e) => e.startsWith(`${s.capabilitySlug}:`))).length;
     const auditTrail = buildInlineAudit(
-      slug, stepAuditEntries, stepsSucceeded, errorCount, latencyMs, refundRequired, c,
+      slug, stepAuditEntries, stepsSucceeded, stepsFailed, latencyMs, refundRequired, c,
     );
 
     // ── 7. Update transaction row (phase 2 of two-phase write) ────────
@@ -691,7 +695,7 @@ solutionExecuteRoute.post(
         status: txStatus,
         latency_ms: latencyMs,
         steps_succeeded: stepsSucceeded,
-        steps_failed: errorCount,
+        steps_failed: stepsFailed,
         transaction_id: transactionId,
       },
       "solutions-execute-done",
@@ -709,7 +713,8 @@ solutionExecuteRoute.post(
 
     // ── 8. Build response ─────────────────────────────────────────────
     // result.status uses the richer vocabulary for the caller:
-    // "completed" (all ok), "partial" (some failed), "failed" (all failed)
+    // "completed" (all ok), "partial" (some failed, or were not run because an
+    // earlier step left out part of what they need), "failed" (all failed)
     const responseStatus = allFailed ? "failed" : (errorCount > 0 ? "partial" : "completed");
     // Promise-audit T1 follow-up 42. Retryable only when the run was refunded
     // AND a retry could change at least one failed step. Before, an all-failed

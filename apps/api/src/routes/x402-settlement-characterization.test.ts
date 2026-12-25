@@ -146,7 +146,7 @@ beforeEach(() => {
   state.failIntent = false; state.failMark = false; state.failRecorded = false; state.failOrphan = false; state.orphanRows = [];
   state.schema = undefined;
   vi.clearAllMocks(); state.rows = []; state.events = []; state.intents = []; state.failRecord = false; state.failBegin = false; state.capabilityType = "deterministic"; __resetX402CacheForTests();
-  state.solution.mockImplementation(async () => { state.events.push("execute"); return { steps: { "test-capability": output.output }, errors: [], failures: [], step_count: 1, latency_ms: 7 }; });
+  state.solution.mockImplementation(async () => { state.events.push("execute"); return { steps: { "test-capability": output.output }, errors: [], failures: [], step_count: 1, basis: {}, latency_ms: 7 }; });
   state.executor.mockImplementation(async () => { state.events.push("execute"); return output; });
   state.settle.mockImplementation(async () => { state.events.push("settle"); return { valid: true, settlementId: "settled-payment" }; });
 });
@@ -247,7 +247,7 @@ describe.each(routes)("H7b %s settlement characterization", route => {
   });
   it("failed execution never opens an intent or settles", async () => {
     state.executor.mockRejectedValue(new Error("execution failed"));
-    state.solution.mockResolvedValue({ steps: {}, errors: [], failures: [], step_count: 0, latency_ms: 7 });
+    state.solution.mockResolvedValue({ steps: {}, errors: [], failures: [], step_count: 0, basis: {}, latency_ms: 7 });
     const response = await request(route);
     expect(response.status).toBe(route === "do" ? 500 : route === "solution" ? 502 : 400);
     expect(state.intents).toHaveLength(0); expect(state.settle).not.toHaveBeenCalled();
@@ -260,7 +260,7 @@ describe.each(routes)("H7b %s settlement characterization", route => {
 describe("follow-up 42: x402 bundle retry advice", () => {
   const failed = (failures: StepFailure[]) => state.solution.mockResolvedValue({
     steps: Object.fromEntries(failures.map(f => [f.capability_slug, { error: String(f.details.error) }])),
-    errors: failures.map(f => `${f.capability_slug}: ${String(f.details.error)}`), failures, step_count: failures.length, latency_ms: 7,
+    errors: failures.map(f => `${f.capability_slug}: ${String(f.details.error)}`), failures, step_count: failures.length, basis: {}, latency_ms: 7,
   });
   it("every step a site refusal: not retryable, each step's advice listed", async () => {
     failed([stepFailure("test-capability", targetUnavailable("URL", 404))]);
@@ -278,7 +278,7 @@ describe("follow-up 42: x402 bundle retry advice", () => {
   it("a tripped gate is not retryable", async () => {
     // A retryable step failure rides along, so only the gate can make this final.
     const transient = stepFailure("other-capability", targetUnavailable("URL", 503));
-    state.solution.mockResolvedValue({ steps: { "test-capability": { found: false } }, errors: ["other-capability: HTTP 503"], failures: [transient], step_count: 2, latency_ms: 7,
+    state.solution.mockResolvedValue({ steps: { "test-capability": { found: false } }, errors: ["other-capability: HTTP 503"], failures: [transient], step_count: 2, basis: {}, latency_ms: 7,
       gated: { capabilitySlug: "test-capability", field: "found", observed: false, reason: "not found" } });
     const body = await (await request("solution")).json();
     expect(body.failure_class).toBe("gate_tripped");
