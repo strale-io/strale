@@ -39,10 +39,39 @@ describe("company-name-match: dotted legal forms", () => {
     }
   });
 
-  it("reads a dotted form before a bracket or comma, and at the start", async () => {
+  it("reads a dotted form before a bracket, comma, &, slash or another legal form", async () => {
     expect((await compare("Nordvik,S.A., Holding", "Nordvik")).normalized_a).toBe("nordvik");
     expect((await compare("Nordvik (B.V.)", "Nordvik")).confidence).toBe(1);
-    expect((await compare("N.V. Nordvik", "Nordvik NV")).confidence).toBe(1);
+    for (const tail of ["& Co", "/ Nordia", "Holding", "Ltd", "de C.V."]) {
+      const dotted = await compare(`Nordvik S.A. ${tail}`, `Nordvik SA ${tail}`);
+      expect(dotted.normalized_a, tail).toBe(dotted.normalized_b);
+    }
+  });
+
+  // At the start of a name, dotted letters may be a person's initials. These
+  // score as they did before dotted forms were joined.
+  it.each<[string, string, number]>([
+    ["S.A. Smith Ltd", "Smith Ltd", 0.46],
+    ["N.V. Patel & Co", "Patel & Co", 0.27],
+    ["P.L.C. Systems Inc", "S.A. Systems Inc", 0.59],
+    ["S.A. Smith Ltd", "S.L. Smith Ltd", 0.79],
+    ["(S.A.) Smith Ltd", "Smith Ltd", 0.46],
+  ])("keeps the initials in %j against %j", async (a, b, confidence) => {
+    expect((await compare(a, b)).confidence).toBe(confidence);
+  });
+
+  it.each<[string, string]>([
+    ["Cemex S.A.B. de C.V.", "Cemex SAB de CV"],
+    ["Nordvik C.V.", "Nordvik CV"],
+    ["Nordvik S.L.U.", "Nordvik SLU"],
+    ["Nordvik S.A.U.", "Nordvik SAU"],
+    ["Nordvik B.V.B.A.", "Nordvik BVBA"],
+    ["Heineken N.V.", "Heineken NV"],
+    ["Telefonica S.A.", "Telefonica SA"],
+  ])("matches %j with %j", async (a, b) => {
+    const out = await compare(a, b);
+    expect(out.normalized_a).toBe(out.normalized_b);
+    expect(out.confidence).toBe(1);
   });
 
   it.each([
@@ -52,6 +81,8 @@ describe("company-name-match: dotted legal forms", () => {
     ["Nordvik S.A.Mills", "nordvik s a mills"],
     ["Nordviks. a firm", "nordviks a firm"],
     ["A.B.V. Nordvik", "a b v nordvik"],
+    ["S.A. Nordvik", "s a nordvik"],
+    ["Nordvik S.A. Mills", "nordvik s a mills"],
   ])("strips nothing from inside %j", async (name, normalized) => {
     expect((await compare(name, name)).normalized_a).toBe(normalized);
   });
