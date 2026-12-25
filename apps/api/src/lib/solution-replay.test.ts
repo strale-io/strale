@@ -10,7 +10,7 @@ const { bundle_stopped: stopped } = JSON.parse(readFileSync(new URL("./do/__fixt
 
 const step = (capabilitySlug: string, status: string, error: string | null = null) => ({ capabilitySlug, status, error });
 const recorded = (over: object) =>
-  ({ id: "t-2", status: "completed", output: {}, error: null, priceCents: 250, latencyMs: 10, ...over });
+  ({ id: "t-2", status: "completed", output: {}, error: null, priceCents: 250, latencyMs: 10, provenance: null, ...over });
 const replay = ({ audit, ...over }: { audit: object } & Record<string, unknown>, gates: Parameters<typeof replayedBundle>[3] = []) =>
   replayedBundle(recorded(over), audit, "domain-check", gates).result;
 

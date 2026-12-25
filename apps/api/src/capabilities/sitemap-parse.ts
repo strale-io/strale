@@ -106,6 +106,10 @@ registerCapability("sitemap-parse", async (input: CapabilityInput) => {
         type: "sitemap_index",
         child_sitemaps: sitemapUrls,
         child_count: sitemapUrls.length,
+        // The pages are in the child sitemaps, which are not read: null, not 0.
+        total_urls: null,
+        sample_urls: [],
+        top_path_segments: [],
       },
       provenance: { source: "http-fetch", fetched_at: new Date().toISOString() },
     };

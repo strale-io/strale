@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { ORG_NR, REGISTER_CHECKS, registerNumberFrom } from "../lib/register-number.js";
 import { deriveVatLV } from "../lib/vat-derivation.js";
 import { logWarn } from "../lib/log.js";
 import {
@@ -33,13 +34,10 @@ const LV_OFFICERS_RESOURCE_ID = "e665114a-73c2-4375-9470-55874b4cfa6b";
 const LV_OFFICERS_MINIMUM_ROWS = 140_000;
 
 // Latvian unified registration number: 11 digits.
-const REG_RE = /^\d{11}$/;
 
 function findReg(input: string): string | null {
-  const cleaned = input.replace(/[\s.-]/g, "");
-  if (REG_RE.test(cleaned)) return cleaned;
-  const match = input.match(/\d{11}/);
-  return match && REG_RE.test(match[0]) ? match[0] : null;
+  // A Latvian VAT number is LV and the registration number.
+  return registerNumberFrom(input, { lengths: [11], names: ["re[gģ](?:istrācijas)?\\.? ?(?:nr|numurs)"], labels: ["LV", "VAT", "PVN", ORG_NR], valid: REGISTER_CHECKS.latvian }, "reg_number", "a Latvian registration number (11 digits)");
 }
 
 interface LvRecord {

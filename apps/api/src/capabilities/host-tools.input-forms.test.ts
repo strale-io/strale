@@ -52,6 +52,10 @@ vi.mock("../lib/vetted-connect.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/vetted-connect.js")>()),
   connectTlsVetted: ({ host, port }: { host: string; port: number }) => stop(`tls ${host} ${port}`),
 }));
+vi.mock("../lib/rdap/domain.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/rdap/domain.js")>()),
+  lookupRdapRegistration: async (_registry: unknown, domain: string) => stop(`rdap ${domain}`),
+}));
 vi.mock("./lib/browserless-extract.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./lib/browserless-extract.js")>()),
   fetchRenderedHtml: async (url: string) => stop(`page ${url}`),
@@ -92,8 +96,8 @@ const TOOLS: Record<string, { field: string; asks: (bare: string, typed: string)
   "ssl-certificate-chain": { field: "host", asks: (_bare, typed) => [`tls ${typed} 443`] },
   "ssl-check": { field: "domain", asks: (bare) => [`tls ${bare} 443`] },
   "trustpilot-score": { field: "domain", asks: (bare) => [`page https://www.trustpilot.com/review/${bare}`] },
-  "website-to-company": { field: "url", asks: (bare) => [`whois whois.verisign-grs.com ${bare}`] },
-  "whois-lookup": { field: "domain", asks: (bare) => [`whois whois.verisign-grs.com ${bare}`] },
+  "website-to-company": { field: "url", asks: (bare) => [`rdap ${bare}`] },
+  "whois-lookup": { field: "domain", asks: (bare) => [`rdap ${bare}`] },
 };
 const SLUGS = Object.keys(TOOLS);
 

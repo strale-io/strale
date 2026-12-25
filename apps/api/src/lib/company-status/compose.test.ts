@@ -324,8 +324,22 @@ describe("input validation happens before any upstream call", () => {
     ["SG", "197200078R", "197200078R", "1972"],
   ];
 
+  it.each([
+    ["EE", "99999992"], ["FI", "0999997-5"], ["FR", "999999997"], ["LV", "49999999996"], ["PL", "9999999999"],
+  ])("%s: a number that breaks the register's rule is refused as 'identifier', before the registry tool", async (iso, identifier) => {
+    const s = spy();
+    const err = await run(deps({ [COUNTRY_ROUTES.find((r) => r.iso === iso)!.registry.slug]: s }), { country: iso, identifier }).catch((e) => e);
+    expect(err).toBeInstanceOf(CapabilityRefusalError);
+    expect(err.message).toMatch(/^'identifier' must be /);
+    expect(s).not.toHaveBeenCalled();
+  });
+
   it("covers every routed country", () => {
     expect(CASES.map((c) => c[0]).sort()).toEqual([...SUPPORTED_COUNTRIES].sort());
+  });
+
+  it.each([["GB", "Example Ltd 09999999"], ["EE", "9999-99-94"], ["FR", "99999-9998"]])("%s: refuses %j, a sentence or a number written another way", (iso, raw) => {
+    expect(COUNTRY_ROUTES.find((r) => r.iso === iso)!.normalise_identifier(raw)).toBeNull();
   });
 
   it.each(CASES)("%s: accepts a valid identifier and refuses a malformed one", async (iso, valid, normalised, invalid) => {

@@ -611,9 +611,12 @@ export function outcomeFromPlatformFault(error: unknown): ExecutionOutcome {
   };
 }
 
-/** A gate step reported the bundle cannot do what it was sold for. */
+/**
+ * A gate step reported the bundle cannot do what it was sold for, or failed
+ * (`failed` says why), so nobody knows whether it can. Neither is charged.
+ */
 export function outcomeFromGate(
-  gate: { capabilitySlug: string; field: string },
+  gate: { capabilitySlug: string; field: string; failed?: string },
 ): ExecutionOutcome {
   return {
     success: false,
@@ -621,12 +624,16 @@ export function outcomeFromGate(
     // The single most important line in this module. The wallet rail already
     // refunded here; the x402 rail settled in full. Both now read this.
     billable: false,
-    retryable: false,
-    // The gate step answered correctly — it is not the capability's failure.
+    // A gate that answered gives the same answer again. One that failed may
+    // not; both rails also ask whether the step's own failure can be retried.
+    retryable: gate.failed !== undefined,
+    // The gate step's own failure is recorded on the step, never on the bundle.
     fault: "provider",
     output_assessment: null,
     counts_against_capability: false,
-    error_message: `gate tripped: ${gate.capabilitySlug}.${gate.field}`,
+    error_message: gate.failed === undefined
+      ? `gate tripped: ${gate.capabilitySlug}.${gate.field}`
+      : `${gate.capabilitySlug} gave no result (${gate.failed}), so the remaining checks were not run`,
   };
 }
 
@@ -647,7 +654,7 @@ export interface SolutionOutcome extends ExecutionOutcome {
  */
 export function aggregateSolutionOutcome(
   stepOutcomes: ExecutionOutcome[],
-  gate?: { capabilitySlug: string; field: string },
+  gate?: { capabilitySlug: string; field: string; failed?: string },
 ): SolutionOutcome {
   const steps_total = stepOutcomes.length;
   const steps_succeeded = stepOutcomes.filter((o) => o.success).length;

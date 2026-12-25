@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, getTableColumns, gte, inArray, isNull, sql } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { createHash } from "node:crypto";
 import { checkCallbackUrl } from "../lib/jobs/callbacks.js";
@@ -35,6 +35,7 @@ import type { AppEnv } from "../types.js";
 import { executeAsync, executeFreeTier, executeFreeTierAuthenticated, executeSync } from "../lib/do/dispatch.js";
 import { doTimeoutSeconds, X402_VERIFY_TIMEOUT_MS } from "../lib/do/timeout.js";
 import { replaySyncRequest } from "../lib/do/idempotency.js";
+import { runBundle } from "./solution-execute.js";
 import { envelopeKeysIn } from "../lib/do/envelope-keys.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
 import { accountCapError, limitRefusal } from "../lib/account-spend-limit.js";
@@ -106,6 +107,18 @@ async function anonymousPaidRefusal(
   );
 }
 
+/** The answer when a bundle's slug comes from a caller this route does not run it for. */
+export function bundleSlugRefusal(slug: string) {
+  return apiError(
+    "invalid_request",
+    `'${slug}' is a solution (a bundle of checks), not a single capability. POST /v1/do runs capabilities only.`,
+    {
+      solution_slug: slug,
+      fix: `Run it with POST /v1/solutions/${slug}/execute. GET /v1/solutions/${slug} lists its price and inputs.`,
+    },
+  );
+}
+
 /**
  * The answer for a `capability_slug` that names no capability this route
  * serves, or null when the slug is a live capability and the caller's usual
@@ -118,12 +131,13 @@ async function anonymousPaidRefusal(
  * Inactive and hidden capabilities get the same 404 as a slug that never
  * existed, and suggestions come only from active, visible, servable slugs, so
  * nothing withdrawn or internal is revealed. A live solution slug is named as
- * one and pointed at the route that runs it.
+ * one and pointed at the route that runs it. A caller with an API key never
+ * gets that answer: the handler runs the bundle instead.
  */
 async function unknownSlugAnswer(
   db: ReturnType<typeof getDb>,
   slug: string,
-): Promise<{ status: 400 | 404; body: ReturnType<typeof apiError> } | null> {
+): Promise<{ status: 400 | 404; bundle?: true; body: ReturnType<typeof apiError> } | null> {
   const [cap] = await db
     .select({ isActive: capabilities.isActive, visible: capabilities.visible })
     .from(capabilities)
@@ -137,17 +151,7 @@ async function unknownSlugAnswer(
     .where(and(eq(solutions.slug, slug), eq(solutions.isActive, true)))
     .limit(1);
   if (solution) {
-    return {
-      status: 400,
-      body: apiError(
-        "invalid_request",
-        `'${slug}' is a solution (a bundle of checks), not a single capability. POST /v1/do runs capabilities only.`,
-        {
-          solution_slug: slug,
-          fix: `Run it with POST /v1/solutions/${slug}/execute. GET /v1/solutions/${slug} lists its price and inputs.`,
-        },
-      ),
-    };
+    return { status: 400, bundle: true, body: bundleSlugRefusal(slug) };
   }
 
   const live = await db
@@ -371,20 +375,31 @@ doRoute.post(
 
   if (idempotencyKey && user) {
     const [existing] = await db
-      .select()
+      .select({
+        ...getTableColumns(transactions),
+        // A row from before fingerprints were stored replays for any request. It
+        // must not answer for a bundle: true when the slug this call names is a
+        // bundle's and not that of the tool the row is for.
+        toolRunForBundle: typeof capabilitySlug === "string"
+          ? sql<boolean>`${transactions.solutionSlug} is null
+              and exists (select 1 from ${solutions} s where s.slug = ${capabilitySlug} and s.is_active)
+              and not exists (select 1 from ${capabilities} t where t.slug = ${capabilitySlug} and t.id = ${transactions.capabilityId})`
+          : sql<boolean>`false`,
+      })
       .from(transactions)
-      // Scoped to the capability rail. A key is per-customer, but it is not
-      // per-PLATFORM: without this, a prior solution row could be replayed as a
-      // capability result. The solutions route carries the mirror of this.
+      // A bundle's row is included, because the key is unique over the account:
+      // replaySyncRequest refuses it. Left out, a free tool under such a key
+      // failed on the unique index.
       .where(and(
         eq(transactions.idempotencyKey, idempotencyKey),
         eq(transactions.userId, user.id),
-        isNull(transactions.solutionSlug),
         isNull(transactions.deletedAt),
       ))
       .limit(1);
 
-    if (existing) return replaySyncRequest(c, db, existing, idempotencyFingerprint, capabilitySlug, user.id);
+    // A run of the bundle this call names is left to runBundle, which replays it.
+    const ownRun = !!existing?.solutionSlug && existing.solutionSlug === capabilitySlug;
+    if (existing && !ownRun) return replaySyncRequest(c, db, existing, idempotencyFingerprint, capabilitySlug, user.id);
 
     // Keys are account-wide. A key already spent on a batch (POST /v1/do/batch,
     // whose item rows carry no key) is not a retry of this call; running it
@@ -528,6 +543,25 @@ doRoute.post(
       );
     }
 
+    // A named slug that is no capability we serve. With an API key a bundle's
+    // exact slug runs that bundle, by the solutions route's own code. Only the
+    // slug decides: words in `task` never pick a bundle.
+    const unknown = capabilitySlug ? await unknownSlugAnswer(db, capabilitySlug) : null;
+    if (user && typeof capabilitySlug === "string" && unknown?.bundle) {
+      // Clients stop waiting before a long bundle is done, and it is then still
+      // charged. Naming a bundle here was a 400 before, so nobody relies on a
+      // run without a key, and requiring one keeps a repeat from buying it twice.
+      if (!idempotencyKey && !dryRun) {
+        return c.json(apiError("invalid_request",
+          `'${capabilitySlug}' is a bundled check, which can take longer than a client waits. It needs an Idempotency-Key header, so that repeating the call never buys it twice. Nothing ran and you were not charged.`,
+          {
+            fix: `Send an Idempotency-Key header with a new, unique value for each run. If no answer comes, repeat the call with the same value. POST /v1/solutions/${capabilitySlug}/execute also runs it, and does not require that header.`,
+            solution_slug: capabilitySlug,
+          }), 400);
+      }
+      return runBundle(c, capabilitySlug, { dryRun, requireFresh, maxLatencyMs });
+    }
+
     // Log the failed request for demand analysis (DEC-20260225-P-c5d6)
     // Now captures both authenticated and unauthenticated failures
     const clientIp = getClientIp(c);
@@ -545,13 +579,9 @@ doRoute.post(
       { label: "failed-request-log", context: { failureType: "no_match", userId: user?.id ?? null } },
     );
 
-    // A named slug that is no capability we serve: say so, with the nearest
-    // slugs, before any answer about keys or payment (which would tell the
-    // caller to pay for something that does not exist).
-    if (capabilitySlug) {
-      const unknown = await unknownSlugAnswer(db, capabilitySlug);
-      if (unknown) return c.json(unknown.body, unknown.status);
-    }
+    // Say so, with the nearest slugs, before any answer about keys or payment
+    // (which would tell the caller to pay for something that does not exist).
+    if (unknown) return c.json(unknown.body, unknown.status);
 
     // Unauthenticated task-based requests that found no free-tier match
     if (!user) {

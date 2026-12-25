@@ -2,12 +2,16 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { createConnection } from "node:net";
 import { MAX_WHOIS_RESPONSE_BYTES, createCappedTextSink } from "../lib/resource-limits.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
-import { requireHost, toBareHost } from "../lib/target-input.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { MAX_RETRY_AFTER_MS } from "../lib/retry.js";
+import { requireHost, toBareHost, toRegistrableDomain } from "../lib/target-input.js";
+import { lookupRdapRegistration, type RdapRegistration } from "../lib/rdap/domain.js";
+import { REVIEWED_RDAP, type RdapRegistry } from "../lib/rdap/registries.js";
+import { WHOIS_SERVERS } from "./lib/whois-servers.js";
 import { WHOIS_NOT_REGISTERED, WHOIS_RATE_LIMITED, WHOIS_REFUSED } from "./lib/whois-replies.js";
 
 // F-0-006 Bucket D: opens a WHOIS TCP connection to a HARDCODED server
-// (TLD map elsewhere in the file). The user domain is the query payload
+// (lib/whois-servers.ts). The user domain is the query payload
 // only; the TCP target is never user-controlled.
 
 // Upstream failures (2026-11-06 swallowed-failures audit, row 28). A WHOIS
@@ -24,46 +28,14 @@ import { WHOIS_NOT_REGISTERED, WHOIS_RATE_LIMITED, WHOIS_REFUSED } from "./lib/w
 //     with no parsed field is still returned, raw, because some registries
 //     (JPRS for .jp, say) answer in a format this parser does not split.
 
-const TLD_SERVERS: Record<string, string> = {
-  com: "whois.verisign-grs.com",
-  net: "whois.verisign-grs.com",
-  org: "whois.pir.org",
-  io: "whois.nic.io",
-  dev: "whois.nic.google",
-  app: "whois.nic.google",
-  co: "whois.nic.co",
-  se: "whois.iis.se",
-  no: "whois.norid.no",
-  dk: "whois.dk-hostmaster.dk",
-  fi: "whois.fi",
-  de: "whois.denic.de",
-  fr: "whois.nic.fr",
-  nl: "whois.domain-registry.nl",
-  uk: "whois.nic.uk",
-  eu: "whois.eu",
-  ch: "whois.nic.ch",
-  at: "whois.nic.at",
-  be: "whois.dns.be",
-  es: "whois.nic.es",
-  it: "whois.nic.it",
-  pt: "whois.dns.pt",
-  pl: "whois.dns.pl",
-  ie: "whois.weare.ie",
-  lv: "whois.nic.lv",
-  lt: "whois.domreg.lt",
-  ee: "whois.tld.ee",
-  us: "whois.nic.us",
-  ca: "whois.cira.ca",
-  au: "whois.auda.org.au",
-  in: "whois.registry.in",
-  sg: "whois.sgnic.sg",
-  hk: "whois.hkirc.hk",
-  jp: "whois.jprs.jp",
-  br: "whois.registro.br",
-  ai: "whois.nic.ai",
-  info: "whois.afilias.net",
-  biz: "whois.biz",
-};
+//
+// RDAP first (2026-12-24). Where the registry runs an official RDAP service
+// whose terms we may use (lib/rdap/registries.ts), that is asked, over HTTPS,
+// and WHOIS is asked only when RDAP did not answer at all: a timeout, a lost
+// connection, a 5xx. A 401, 403 or 429 is the registry declining, and asking
+// the same registry by another route would be getting around it
+// (DEC-20261023-A), so the call fails there, unbilled. .com and .net never go
+// to WHOIS (`whoisBarred`). Every ending without RDAP here still does.
 
 /** Keys (lower-cased) whose value is the registrar's name itself. */
 const REGISTRAR_NAME_KEYS = new Set(["registrar", "sponsoring registrar", "registrar name"]);
@@ -76,20 +48,44 @@ const REGISTRAR_NAME_KEYS = new Set(["registrar", "sponsoring registrar", "regis
 const REGISTRAR_DETAIL_KEY = /whois|server|url|abuse|iana|\bid\b|phone|email|contact|date|expir|creat|updat/;
 
 registerCapability("whois-lookup", async (input: CapabilityInput) => {
-  const domain = ((input.domain as string) ?? (input.task as string) ?? "").trim();
-  if (!domain) {
+  const typed = String(input.domain ?? input.task ?? "").trim();
+  if (!typed) {
     throw new Error("'domain' is required. Provide a domain name (e.g. example.com).");
   }
 
-  const cleaned = requireHost(toBareHost(domain), "domain", domain);
-  const tld = cleaned.split(".").pop() ?? "";
-  const server = TLD_SERVERS[tld];
-  if (!server) {
+  requireHost(toBareHost(typed), "domain", typed);
+  // From the text as typed: it drops one leading `www.` itself.
+  const cleaned = toRegistrableDomain(typed);
+  if (!cleaned) {
     throw inputRefusal(
-      `'domain' must be under a TLD Strale has a WHOIS registry server for; .${tld} is not one of them, so this domain cannot be looked up.`,
+      "'domain' must be a domain name such as example.com; an ending on its own, an IP address or other text cannot be looked up.",
       "domain",
-      "Send 'domain' under a TLD with a known registry server, such as .com, .net, .org, .io, .se, .de, .uk or .eu.",
+      "Send 'domain' as a registrable domain such as example.com or example.co.uk.",
     );
+  }
+  const tld = cleaned.slice(cleaned.lastIndexOf(".") + 1);
+  const rdap = REVIEWED_RDAP[tld];
+  const server = rdap?.whoisBarred ? "" : WHOIS_SERVERS[tld];
+  if (!rdap && !server) {
+    throw inputRefusal(
+      `'domain' must be under an ending whose registry Strale can ask; .${tld} is not one of them, so this domain cannot be looked up.`,
+      "domain",
+      "Send 'domain' under a supported ending, such as .com, .net, .org, .io, .ai, .dev, .app, .se, .de, .uk or .eu.",
+    );
+  }
+
+  if (rdap) {
+    try {
+      const registration = await lookupRdapRegistration(rdap.base, cleaned);
+      return rdapResult(cleaned, rdap, registration);
+    } catch (error) {
+      // degraded-ok: rethrown as an unbilled failure unless WHOIS may be asked instead.
+      const { httpStatus, retryAfterSeconds } = error as { httpStatus?: number; retryAfterSeconds?: number | null };
+      const declined = httpStatus === 401 || httpStatus === 403 || httpStatus === 429;
+      if (declined || !server) {
+        throw rdapFailure(new URL(rdap.base).hostname, httpStatus ?? null, retryAfterSeconds ?? null, error);
+      }
+    }
   }
 
   const rawText = await queryWhois(server, cleaned);
@@ -162,11 +158,96 @@ registerCapability("whois-lookup", async (input: CapabilityInput) => {
     }
   }
 
+  // Said only when the reply shows it: some registries answer in a format this
+  // parser does not split, and then neither is known.
+  if (output.created || output.expires || output.registrar || output.name_servers) output.registered = true;
+  else if (WHOIS_NOT_REGISTERED.test(rawText)) output.registered = false;
+
   return {
     output,
     provenance: { source: `whois (${server})`, fetched_at: new Date().toISOString() },
   };
 });
+
+/** "client transfer prohibited" to the form WHOIS uses: "clientTransferProhibited https://icann.org/epp#...". */
+function eppStatus(status: string): string {
+  const words = status.trim().toLowerCase();
+  // RFC 8056: RDAP's "active" is EPP's "ok".
+  const code = words === "active" ? "ok" : words.replace(/ +([a-z])/g, (_, c: string) => c.toUpperCase());
+  return `${code} https://icann.org/epp#${code}`;
+}
+
+/** WHOIS's date form, without RDAP's milliseconds, so a monitor sees no change when the source does. */
+const whoisDate = (date: Date) => date.toISOString().replace(/\.\d{3}Z$/, "Z");
+
+/** The RDAP record under the keys, and in the formats, a WHOIS answer has. `raw_whois` is built from these fields. */
+function rdapResult(domain: string, registry: RdapRegistry, found: RdapRegistration | null) {
+  const host = new URL(registry.base).hostname;
+  const header = [
+    `% From the registry's RDAP service (${host}), written as WHOIS lines by Strale. Contact details are left out.`,
+    `% Terms of use: ${registry.terms}`,
+  ];
+  const provenance = { source: `rdap (${host})`, fetched_at: new Date().toISOString() };
+  if (!found) {
+    const raw = [...header, `No match for "${domain}".`].join("\r\n");
+    return { output: { domain, registered: false, raw_whois: raw }, provenance };
+  }
+
+  const created = found.created ? whoisDate(found.created) : null;
+  const expires = found.expires ? whoisDate(found.expires) : null;
+  const updated = found.updated ? whoisDate(found.updated) : null;
+  const statuses = found.statuses.map(eppStatus);
+
+  const raw = [
+    ...header,
+    `Domain Name: ${domain}`,
+    ...(updated ? [`Updated Date: ${updated}`] : []),
+    ...(created ? [`Creation Date: ${created}`] : []),
+    ...(expires ? [`Registry Expiry Date: ${expires}`] : []),
+    ...(found.registrar ? [`Registrar: ${found.registrar}`] : []),
+    ...(found.registrarIanaId ? [`Registrar IANA ID: ${found.registrarIanaId}`] : []),
+    ...statuses.map((s) => `Domain Status: ${s}`),
+    ...found.nameServers.map((ns) => `Name Server: ${ns}`),
+  ].join("\r\n");
+  return {
+    output: {
+      domain,
+      registered: true,
+      raw_whois: raw.slice(0, 3000),
+      ...(found.registrar ? { registrar: found.registrar } : {}),
+      ...(created ? { created } : {}),
+      ...(expires ? { expires } : {}),
+      ...(updated ? { updated } : {}),
+      ...(found.nameServers.length > 0 ? { name_servers: found.nameServers } : {}),
+      ...(statuses.length > 0 ? { statuses } : {}),
+    },
+    provenance,
+  };
+}
+
+/** An RDAP failure in words that say what happened, carrying the wait the registry asked for (lib/retry.ts reads it). */
+function rdapFailure(host: string, status: number | null, retryAfterSeconds: number | null, cause: unknown) {
+  const [detail, code] =
+    status === 429
+      ? [`the registry is rate-limiting queries; ${retryAdvice(retryAfterSeconds)}.`, "rate_limited"]
+      : status === 401 || status === 403
+        ? ["the registry refused the query.", "refused"]
+        : ["the registry did not give a usable answer; retry shortly.", status ? `HTTP ${status}` : null];
+  const error = new UpstreamUnavailableError(`RDAP registry ${host}`, detail as string, {
+    code,
+    retryable: code !== "refused",
+    cause,
+  });
+  return retryAfterSeconds === null ? error : Object.assign(error, { retryAfterSeconds });
+}
+
+/** A registry can ask for most of a day, and "shortly" would then be false. */
+function retryAdvice(seconds: number | null): string {
+  if (seconds === null || seconds * 1000 <= MAX_RETRY_AFTER_MS) return "retry shortly";
+  const [amount, unit] =
+    seconds < 120 ? [seconds, "seconds"] : seconds < 7200 ? [Math.ceil(seconds / 60), "minutes"] : [Math.ceil(seconds / 3600), "hours"];
+  return `it asks for a wait of ${amount} ${unit} before the next one`;
+}
 
 function registry(server: string): string {
   return `WHOIS registry ${server}`;

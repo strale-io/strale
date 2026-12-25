@@ -7,19 +7,15 @@
  *   lacked ten registry countries.
  * - business-day-check treated the UAE as a Friday-Saturday weekend; the UAE
  *   moved to Saturday-Sunday on 1 January 2022, so Fridays are business days.
- *
- * Holidays are stubbed so the business-day test makes no network call.
  */
 
-import { describe, expect, it, vi } from "vitest";
-
-vi.mock("./holiday-calendar.js", () => ({ getHolidays: vi.fn(async () => []) }));
+import { describe, expect, it } from "vitest";
 
 import { getExecutor } from "./index.js";
 import { IBAN_LENGTHS, IBAN_REGISTRY_AS_OF } from "../lib/iban-registry.js";
 import "./iban-validate.js";
 import "./iban-to-bank.js";
-import { FRI_ONLY_OFF, FRI_SAT_WEEKEND } from "./business-day-check.js";
+import { FRI_ONLY_OFF, FRI_SAT_WEEKEND, isWeekend } from "./business-day-check.js";
 
 const ibanValidate = getExecutor("iban-validate")!;
 const ibanToBank = getExecutor("iban-to-bank")!;
@@ -61,11 +57,6 @@ describe("IBAN registry lengths", () => {
   });
 });
 
-// The UAE and Saudi Arabia themselves are refused: Nager.Date holds no holiday
-// calendar for either (checked 2026-11-12), so a weekends-only answer could
-// call a public holiday a business day (business-day-eori.upstream-failures.test.ts).
-// Their rows are pinned in the table; the executor is exercised on Bahrain, a
-// Friday-Saturday country Nager.Date does cover.
 describe("business-day-check weekends", () => {
   it("holds the UAE as Saturday-Sunday and Saudi Arabia as Friday-Saturday", () => {
     expect(FRI_SAT_WEEKEND.has("AE")).toBe(false);
@@ -73,17 +64,13 @@ describe("business-day-check weekends", () => {
     expect(FRI_SAT_WEEKEND.has("SA")).toBe(true);
   });
 
-  it("treats a Bahrain Friday as a weekend day", async () => {
-    const { output } = await businessDay({ date: "2026-11-06", country_code: "BH" });
-    expect(output.is_business_day).toBe(false);
-    expect(output.reason).toBe("weekend");
-    expect(output.next_business_day).toBe("2026-11-08");
+  // The tool refuses Bahrain until its calendar has been checked against an official list; the weekend table still has to be right.
+  it("treats a Bahrain Friday as a weekend day and a Sunday as a working day", () => {
+    const weekend = ["2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08"].map((d) => isWeekend(new Date(d), "BH"));
+    expect(weekend).toEqual([false, true, true, false]);
   });
 
-  it("treats a Bahrain Sunday as a business day", async () => {
-    const { output } = await businessDay({ date: "2026-11-08", country_code: "BH" });
-    expect(output.is_business_day).toBe(true);
-    expect(output.reason).toBeNull();
-    expect(output.previous_business_day).toBe("2026-11-05");
+  it("refuses a Bahrain date, whose calendar has not been checked", async () => {
+    await expect(businessDay({ date: "2026-11-06", country_code: "BH" })).rejects.toThrow(/for 'BH' we have not checked this country's calendar/);
   });
 });

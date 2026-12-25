@@ -136,13 +136,19 @@ const latestDescriptions = new Map([...PUBLIC_DESCRIPTIONS_0124, ...UNLISTED_DES
 // Tools delisted after blocks 0123/0124 froze their copy. Their manifests gain
 // the "Currently unavailable. " prefix that public-descriptions.test.ts
 // requires of every DEACTIVATED slug; the frozen block data does not change.
-const DELISTED_AFTER_0124 = new Set(["price-compare", "eu-trademark-search", "gdpr-fine-lookup", "us-sec-filings-extended", "stock-quote", "ticker-lookup", "public-holiday-lookup", "holiday-calendar", "business-day-check", "protocol-tvl-lookup", "protocol-fees-lookup", "stablecoin-flow-check"]);
+const DELISTED_AFTER_0124 = new Set(["price-compare", "eu-trademark-search", "gdpr-fine-lookup", "us-sec-filings-extended", "stock-quote", "ticker-lookup", "protocol-tvl-lookup", "protocol-fees-lookup", "stablecoin-flow-check"]);
 // Descriptions narrowed in a manifest after blocks 0123/0124 froze their copy.
 // The boot text sync publishes the manifest (not a compliance tool), and
 // neither block's guard matches the new text, so nothing writes it back.
 const NARROWED_AFTER_0124 = new Map([
+  // PR #1276: business-day-check answers only for calendars checked against an official list; the two list tools say whether theirs was.
+  ["business-day-check", "Check whether a date is a business day, for countries whose calendar was checked against an official list. Returns the next and previous business day."],
+  ["holiday-calendar", "List public holidays for a supported country and year: dates, names, types, regions, and whether the list was checked against an official one."],
+  ["public-holiday-lookup", "Look up public holidays for a supported country and year, with the next upcoming one, and whether the list was checked against an official one."],
   // PR #1017: backlink-check dropped its Common Crawl leg; "web archives" went with it.
   ["backlink-check", "Find possible backlinks to a domain from Google search results. Returns linking pages and available link details."],
+  // 2026-12-24: meta-extract also returns hreflang alternates and says which JSON-LD blocks do not parse.
+  ["meta-extract", "Read a page's metadata: title, Open Graph and Twitter tags, canonical, robots, feeds, hreflang alternates, and JSON-LD with parse errors."],
   // PR #1018: country-trade-data's totals fall back to embedded 2023 estimates, and its product and partner breakdown is always those estimates (review round 4, T2).
   ["country-trade-data", "Get a country's trade figures: World Bank totals where available, else 2023 estimates, plus 2023 product and partner estimates."],
   // PR #1205: polish-company-data never searched by company name; the claim went.
@@ -157,6 +163,8 @@ const NARROWED_AFTER_0124 = new Map([
   ["weather-lookup", "Get the current weather and a 7-day forecast for a place or coordinates, from MET Norway, the Norwegian Meteorological Institute."],
   // 2026-12-23: email-deliverability-check dropped Spamhaus and Barracuda (source terms); only SpamCop is asked.
   ["email-deliverability-check", "Score a domain's email deliverability from 0 to 100 from its SPF, DKIM, DMARC, mail servers and one public blocklist (SpamCop)."],
+  // 2026-12-24: whois-lookup asks RDAP first and returns no registrant details from it.
+  ["whois-lookup", "Look up a domain's WHOIS record: registrar, creation and expiry dates, name servers, status and the raw record."],
   // 2026-12-24: url-to-text also reads the text layer of a PDF.
   ["url-to-text", "Get the text of a web page or a PDF quickly, without rendering JavaScript. Suits most content sites. A scanned PDF is refused."],
 ]);
@@ -1579,10 +1587,12 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0179_gazetteKnownAnswerWindow",
       "runMigration0180_undoStaleDateRewrites",
       "runMigration0181_pauseVendorTermsTools",
+      "runMigration0182_relistHolidayTools",
       "runMigration0183_narrowEmailAuditCopy",
       "runMigration0188_frInsolvencyStepUsCopy",
       "runMigration0189_pauseCryptoDataTools",
       "runMigration0190_freeRegistryScheduledTests",
+      "runMigration0191_listUsMedicalDeviceCheck",
       "runMigration0193_repricePepCheck",
       "runMigration0197_pauseSwedishBundles",
     ]);
@@ -1822,6 +1832,7 @@ describe("startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invaria
       "wallet-balance-lookup": "Etherscan → Alchemy, 2026-09-11 (vendor-terms audit batch 2)",
       "wallet-transactions-lookup": "Etherscan → Alchemy, 2026-09-11 (vendor-terms audit batch 2)",
       "contract-verify-check": "Etherscan → Sourcify, 2026-09-11 (vendor-terms audit batch 2)",
+      "brazilian-company-data": "ReceitaWS → OpenCNPJ, 2026-12-23 (states no fixed limit for single lookups)",
     };
     // Slugs that moved to an upstream with its own published limit, so the
     // manifest carries that new citation instead of the block's. Same reason
@@ -2507,8 +2518,9 @@ describe("startup-migrations — block identity is unique, not just the function
     // fields), or block 0162's exact listing key (its once-only listing of
     // officer-pep-screen inside an every_boot block), or block 0170's, the
     // same shape for us-company-data-cobalt, block 0177's, the same shape
-    // for keyword-rank-batch, or block 0178's once-only relist.
-    const lookups = [...src.matchAll(/FROM startup_migration_ledger WHERE block = \$\{(?:BLOCK|SQS_RETIREMENT_MARKER|SQS_RETIREMENT_LAST_BEAT|LISTING_LEDGER_KEY|COBALT_LISTING_LEDGER_KEY|KEYWORD_BATCH_LISTING_LEDGER_KEY|COBALT_RELIST_LEDGER_KEY)\}/g)];
+    // for keyword-rank-batch, block 0178's once-only relist, or block
+    // 0182's exact key per holiday tool.
+    const lookups = [...src.matchAll(/FROM startup_migration_ledger WHERE block = \$\{(?:BLOCK|SQS_RETIREMENT_MARKER|SQS_RETIREMENT_LAST_BEAT|LISTING_LEDGER_KEY|COBALT_LISTING_LEDGER_KEY|KEYWORD_BATCH_LISTING_LEDGER_KEY|COBALT_RELIST_LEDGER_KEY|HOLIDAY_RELIST_LEDGER_KEY)\}/g)];
     const anyLedgerRead = [...src.matchAll(/FROM startup_migration_ledger WHERE /g)];
     expect(lookups.length).toBe(anyLedgerRead.length);
     expect(lookups.length).toBeGreaterThanOrEqual(2);
