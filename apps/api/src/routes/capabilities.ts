@@ -6,13 +6,53 @@ import { apiError } from "../lib/errors.js";
 import { authMiddleware } from "../lib/middleware.js";
 import { getAllHealth } from "../lib/circuit-breaker.js";
 import { internalAccountEmailExclusionSql } from "../lib/internal-accounts.js";
+import { logError } from "../lib/log.js";
 import type { AppEnv } from "../types.js";
 
 // Capabilities are public — no auth required (lets developers browse before signing up)
 export const capabilitiesRoute = new Hono<AppEnv>();
 
-// GET /v1/capabilities — List available capabilities
-capabilitiesRoute.get("/", async (c) => {
+// The list is the same for every caller and costly to build, so it is kept in
+// memory. From LIST_FRESH_MS a request still gets the kept copy and starts one
+// shared rebuild; from LIST_MAX_AGE_MS requests wait for the rebuild.
+const LIST_FRESH_MS = 60_000;
+const LIST_MAX_AGE_MS = 120_000;
+
+type CapabilityList = Awaited<ReturnType<typeof loadCapabilityList>>;
+let keptList: { list: CapabilityList; asOf: number } | null = null;
+let listRebuild: Promise<CapabilityList> | null = null;
+
+export function __resetCapabilityListCacheForTests(): void {
+  keptList = null;
+  listRebuild = null;
+}
+
+function rebuildCapabilityList(): Promise<CapabilityList> {
+  if (listRebuild) return listRebuild;
+  const asOf = Date.now();
+  const rebuild: Promise<CapabilityList> = loadCapabilityList()
+    .then((list) => {
+      keptList = { list, asOf };
+      return list;
+    })
+    .finally(() => {
+      listRebuild = null;
+    });
+  listRebuild = rebuild;
+  return rebuild;
+}
+
+async function capabilityList(): Promise<CapabilityList> {
+  const age = keptList ? Date.now() - keptList.asOf : Infinity;
+  if (!keptList || age >= LIST_MAX_AGE_MS) return rebuildCapabilityList();
+  if (age >= LIST_FRESH_MS && !listRebuild) {
+    // Nobody waits for this one, so its failure is handled here.
+    rebuildCapabilityList().catch((err) => logError("capability-list-rebuild-failed", err));
+  }
+  return keptList.list;
+}
+
+async function loadCapabilityList() {
   const db = getDb();
   const rows = await db
     .select({
@@ -56,11 +96,8 @@ capabilitiesRoute.get("/", async (c) => {
   // Strale's own accounts (lib/internal-accounts.ts), the test runner's
   // included. Customer paths set user_id = real_user or NULL (free-tier).
   //
-  // Performance note: the new compound index
-  // `transactions_capability_id_created_at_idx` (Block 0078, added in this
-  // PR) makes the GROUP BY an index-only aggregate. Without it the query
-  // would seq-scan the status='completed' filtered set, which is fine at
-  // pre-launch scale but degrades as transactions grow.
+  // This reads every completed transaction: the index on
+  // (capability_id, created_at) does not cover the status and user_id filters.
   const lccRows = await db.execute(sql`
     SELECT t.capability_id, MAX(t.created_at) AS last_customer_call_at
       FROM transactions t
@@ -80,7 +117,7 @@ capabilitiesRoute.get("/", async (c) => {
     }
   }
 
-  const capabilitiesList = rows.map((r) => ({
+  return rows.map((r) => ({
     slug: r.slug,
     name: r.name,
     description: r.description,
@@ -98,8 +135,11 @@ capabilitiesRoute.get("/", async (c) => {
     cost_class: r.cost_class,
     last_customer_call_at: lccByCapId.get(r.id) ?? null,
   }));
+}
 
-  return c.json({ capabilities: capabilitiesList });
+// GET /v1/capabilities — List available capabilities
+capabilitiesRoute.get("/", async (c) => {
+  return c.json({ capabilities: await capabilityList() });
 });
 
 // GET /v1/capabilities/health — Circuit breaker health status (auth required)

@@ -34,14 +34,14 @@
  * Per DEC-20260513-A open follow-up.
  */
 
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
 import { useTestDatabase } from "../test-support/integration-db.js";
 import { randomUUID } from "node:crypto";
 
-import { capabilitiesRoute } from "./capabilities.js";
+import { capabilitiesRoute, __resetCapabilityListCacheForTests } from "./capabilities.js";
 import { capabilities } from "../db/schema.js";
 
 // WP1: routes exercised here resolve getDb() through DATABASE_URL, so the
@@ -109,6 +109,10 @@ describeMaybe("Capability endpoint contract: list ↔ detail field parity", () =
 
   afterAll(async () => {
     await client.end({ timeout: 2 });
+  });
+
+  beforeEach(() => {
+    __resetCapabilityListCacheForTests();
   });
 
   afterEach(async () => {
