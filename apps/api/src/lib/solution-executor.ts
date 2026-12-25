@@ -32,6 +32,7 @@ import {
   outcomeFromError,
   outcomeFromOutput,
   outcomeFromPlatformFault,
+  type StepBasis,
 } from "./execution-outcome.js";
 import { recordPaidInvocation } from "./invocation-facts.js";
 import { enrichCompanyOutput } from "../capabilities/lib/enrich-company-output.js";
@@ -227,6 +228,135 @@ export function resolveInputRef(
   return sourceExpr;
 }
 
+/** A value that comes from the caller or another step, not one fixed in the definition. */
+const isReference = (ref: string) => INPUT_REF.test(ref) || STEP_REF.test(ref) || ref === ALL_RESULTS_REF;
+
+/** Input fields that name something to check. */
+export const SUBJECT_INPUTS: ReadonlySet<string> = new Set([
+  "abn", "address", "bic", "birth_date", "brand_username", "business_id", "city", "company", "company_name",
+  "company_number", "competitor_url", "contact_email", "contact_name", "contract_address", "cvr_number",
+  "description", "diff", "domain", "email", "enterprise_number", "entity_name", "entity_website", "gemi_number",
+  "huisnummer", "iban", "invoice_data", "keyword", "krs_number", "lockfile", "name", "oib", "org_number",
+  "phone_number", "postcode", "project_domain", "protocol", "protocol_domain", "protocol_name", "protocol_url",
+  "repo", "resume_text", "sender_domain", "sender_email", "sender_url", "siren", "spec", "token_id", "url",
+  "vat_number", "wallet_address", "website", "workflow_yaml",
+]);
+
+/**
+ * Input fields that say how to check, not what to check. An answer that rests on
+ * these alone tells the caller nothing about what they sent. An input on neither
+ * list counts as something to check. solution-step-basis.test.ts fails until a
+ * new input of a seeded bundle is sorted; one of a bundle that exists only in
+ * the database is logged when it runs (`warnUnsortedInputs`).
+ */
+export const SETTING_INPUTS: ReadonlySet<string> = new Set([
+  "chain_id", "context", "country_code", "deployment_country", "ecosystem",
+  "source_currency", "target_currency", "use_case", "version",
+]);
+
+/** The first field of a path such as `license.spdx_list` or `items[0].name`. */
+const topField = (path: string) => /^[^.[]*/.exec(path)![0];
+
+const isSubjectInput = (path: string | undefined) => path !== undefined && !SETTING_INPUTS.has(topField(path));
+
+/**
+ * Does the bundle take something to check? One that does not (a market
+ * snapshot, the rules of a country) is sold for its general information, and
+ * its answers count as what the caller asked about.
+ */
+export const takesSubject = (inputMaps: Array<Record<string, string>>) =>
+  inputMaps.some((inputMap) => Object.values(inputMap).some((ref) => isSubjectInput(INPUT_REF.exec(ref)?.[1])));
+
+const warnedInputs = new Set<string>();
+
+/** Log each input of a bundle that is on neither list, once per bundle and name. */
+export function warnUnsortedInputs(solutionId: string, inputMaps: Array<Record<string, string>>): void {
+  for (const ref of inputMaps.flatMap((inputMap) => Object.values(inputMap))) {
+    const path = INPUT_REF.exec(ref)?.[1];
+    if (path === undefined) continue;
+    const name = topField(path);
+    const key = `${solutionId}:${name}`;
+    if (SUBJECT_INPUTS.has(name) || SETTING_INPUTS.has(name) || warnedInputs.has(key)) continue;
+    warnedInputs.add(key);
+    logWarn(
+      "solution-executor-unsorted-input",
+      "a bundle input is on neither SUBJECT_INPUTS nor SETTING_INPUTS, so an answer about it is charged",
+      { solution_id: solutionId, field: name },
+    );
+  }
+}
+
+/** What a step's answer rests on, given its definition and the values it got, in a bundle that takes a subject. */
+export function stepBasis(
+  inputMap: Record<string, string>,
+  stepInput: Record<string, unknown>,
+  completedSteps: Array<Record<string, unknown> | null>,
+  basisOfSteps: ReadonlyArray<StepBasis | undefined>,
+): StepBasis {
+  if (Object.values(inputMap).includes(ALL_RESULTS_REF)) return "summary";
+  const aboutSubject = Object.entries(inputMap).some(([field, ref]) => {
+    if (isAbsentStepInput(stepInput[field])) return false;
+    const fromStep = STEP_REF.exec(ref);
+    // Resolved without the caller's inputs, so a value here is the step's own
+    // and not the `$input` fallback.
+    if (fromStep && !isAbsentStepInput(resolveInputRef(ref, {}, completedSteps, {}))) {
+      return basisOfSteps[Number(fromStep[1])] === "subject";
+    }
+    return isSubjectInput(fromStep?.[2] ?? INPUT_REF.exec(ref)?.[1]);
+  });
+  return aboutSubject ? "subject" : "general";
+}
+
+/**
+ * Does this reference name something to check: the caller's own input, or a
+ * field of an earlier result such as `$steps[0].company_name`? A result field
+ * that is on no list (an amount, a currency) does not count.
+ */
+const namesSubject = (ref: string) =>
+  isSubjectInput(INPUT_REF.exec(ref)?.[1]) || SUBJECT_INPUTS.has(topField(STEP_REF.exec(ref)?.[2] ?? ""));
+
+/** Every mapped value is missing. There must be one: a step that maps nothing runs as it is. */
+const hasNoValue = (stepInput: Record<string, unknown>) =>
+  Object.keys(stepInput).length > 0 && Object.values(stepInput).every(isAbsentStepInput);
+
+/**
+ * Why a step must not run, or null when it can.
+ *
+ * Its inputs are optional one by one, so a missing one is left out. Two gaps
+ * would make the tool answer from its own defaults instead of the caller's
+ * values: every referenced input is missing, or one that an earlier step was to
+ * supply is, and no value left names what to check. A sanctions check with a
+ * name but no birth date from the register still runs. An empty list counts as
+ * missing: a registry that lists no officers returns [] where another omits the
+ * field, and the officer screen in KYB Complete must skip on both rather than
+ * fail the bundle.
+ */
+export function missingInputReason(inputMap: Record<string, string>, stepInput: Record<string, unknown>): string | null {
+  const nothing = "All required inputs were not provided";
+  if (hasNoValue(stepInput)) return nothing;
+  const referenced = Object.entries(inputMap).filter(([, ref]) => isReference(ref));
+  const missing = referenced.filter(([field]) => isAbsentStepInput(stepInput[field]));
+  const fromSteps = missing.filter(([, ref]) => STEP_REF.test(ref)).map(([field]) => `'${field}'`);
+  const subjectLeft = referenced.some(([field, ref]) => namesSubject(ref) && !isAbsentStepInput(stepInput[field]));
+  if (fromSteps.length > 0 && !subjectLeft) return `An earlier step returned no value for ${fromSteps.join(", ")}`;
+  return referenced.length > 0 && missing.length === referenced.length ? nothing : null;
+}
+
+/**
+ * The earlier steps (by index) that gave no value for an input of a step that
+ * has other values. Run without it, the tool would answer from its own defaults or
+ * fail, so skipping the step must not hide the gap. A step with no value at all
+ * (the VAT check when neither the register nor the caller gives a number, the
+ * officer screen when nobody is listed) is skipped without being reported.
+ */
+export function stepsWithoutValue(inputMap: Record<string, string>, stepInput: Record<string, unknown>): number[] {
+  if (hasNoValue(stepInput)) return [];
+  return Object.entries(inputMap).flatMap(([field, ref]) => {
+    const fromStep = STEP_REF.exec(ref);
+    return fromStep && isAbsentStepInput(stepInput[field]) ? [Number(fromStep[1])] : [];
+  });
+}
+
 export interface StepTiming {
   capabilitySlug: string;
   latencyMs: number;
@@ -246,6 +376,11 @@ export interface SolutionExecutionResult {
   latency_ms: number;
   step_count: number;
   stepTimings: StepTiming[];
+  /**
+   * What each answer rests on, by slug: hand it to `outcomeFromOutput` with
+   * the step's output, or an answer about nothing the caller sent is charged.
+   */
+  basis: Record<string, StepBasis>;
   /**
    * Set when a gate step's precondition tripped. The remaining steps were not
    * executed and the caller must not be charged: the bundle could not do the
@@ -435,6 +570,13 @@ export async function executeSolution(
   const stepIndex = new Map<typeof steps[number], number>();
   for (let i = 0; i < steps.length; i++) stepIndex.set(steps[i], i);
   const stepTimings: StepTiming[] = [];
+  const basisOfSteps: Array<StepBasis | undefined> = new Array(steps.length).fill(undefined);
+  const basis: Record<string, StepBasis> = {};
+  const inputMaps = steps.map((step) => (step.inputMap ?? {}) as Record<string, string>);
+  const hasSubject = takesSubject(inputMaps);
+  warnUnsortedInputs(solutionId, inputMaps);
+  /** By step index: why a step was skipped, and the earlier steps that gave it no value. */
+  const starved: Array<{ reason: string; by: number[] } | undefined> = new Array(steps.length).fill(undefined);
 
   // Group steps for execution ordering:
   // - Steps with parallelGroup != null share a group and run concurrently
@@ -596,27 +738,25 @@ export async function executeSolution(
           stepInput[stepField] = resolveInputRef(sourceExpr, inputs, completedSteps, stepResults);
         }
 
-        // Skip steps where ALL mapped inputs resolved to null (optional
-        // fields the caller didn't provide). No point calling a capability
-        // with entirely empty inputs — it would just error. An empty list
-        // counts as nothing provided too: a registry that lists no officers
-        // returns [] where another omits the field, and the officer screen
-        // in KYB Complete must skip on both rather than fail the bundle.
-        const allNull = Object.values(stepInput).every(isAbsentStepInput);
-        if (allNull && Object.keys(stepInput).length > 0) {
-          stepResults[step.capabilitySlug] = { skipped: true, reason: "All required inputs were not provided" };
+        const missingInput = missingInputReason(inputMap, stepInput);
+        if (missingInput) {
+          stepResults[step.capabilitySlug] = { skipped: true, reason: missingInput };
+          starved[stepIndex.get(step)!] = { reason: missingInput, by: stepsWithoutValue(inputMap, stepInput) };
           // F-B-016: index by step position, not append order.
           completedSteps[stepIndex.get(step)!] = {};
           stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: 0 });
           return;
         }
 
+        const restsOn = stepBasis(inputMap, stepInput, completedSteps, basisOfSteps);
+        const ownBasis = restsOn === "general" && !hasSubject ? "subject" : restsOn;
+
         // A step that only summarises the others has nothing to work on when
-        // none of them returned a result. Running it would pay a model to
+        // none of them returned a result about what was sent. Running it would pay a model to
         // describe a list of failures that the caller is not charged for.
         if (
-          Object.values(inputMap).includes(ALL_RESULTS_REF) &&
-          !Object.entries(stepResults).some(([slug, output]) => outcomeFromOutput(slug, output).success)
+          ownBasis === "summary" &&
+          !Object.entries(stepResults).some(([slug, output]) => basis[slug] === "subject" && outcomeFromOutput(slug, output).success)
         ) {
           stepResults[step.capabilitySlug] = { skipped: true, reason: "No other step returned a result to summarise" };
           completedSteps[stepIndex.get(step)!] = {};
@@ -680,6 +820,8 @@ export async function executeSolution(
           outcome: outcomeFromOutput(step.capabilitySlug, output),
         });
         stepResults[step.capabilitySlug] = output;
+        basisOfSteps[stepIndex.get(step)!] = ownBasis;
+        basis[step.capabilitySlug] = ownBasis;
         // F-B-016: index by step position, not completion order.
         completedSteps[stepIndex.get(step)!] = output;
         stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: Date.now() - stepStartMs });
@@ -752,6 +894,18 @@ export async function executeSolution(
     }
   }
 
+  // A step that had values of its own and was skipped because an earlier one
+  // gave no value is a gap in what was bought, so it is listed and the run
+  // reads as partial. Not when every such earlier step is listed itself: its
+  // own entry says why. Read here and not at the skip: the steps of one
+  // parallel group have not all answered by then.
+  starved.forEach((gap, index) => {
+    if (!gap || gap.by.every((n) => stepFailures.some((f) => f.capability_slug === steps[n]?.capabilitySlug))) return;
+    const { capabilitySlug } = steps[index]!;
+    stepErrors.push(`${capabilitySlug}: ${gap.reason}`);
+    stepFailures.push(stepFailure(capabilitySlug, gap.reason, { final: true }));
+  });
+
   const latencyMs = Date.now() - startMs;
   const provenance = bundleProvenance(
     steps.map((s) => s.capabilitySlug),
@@ -766,6 +920,7 @@ export async function executeSolution(
     latency_ms: latencyMs,
     step_count: steps.length,
     stepTimings,
+    basis,
     ...(gated ? { gated } : {}),
   };
 }

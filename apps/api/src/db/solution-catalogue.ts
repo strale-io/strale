@@ -572,7 +572,7 @@ export const SOLUTIONS: SolutionDef[] = [
     name: "US Company Verify",
     marketingName: "US Company Verification",
     description:
-      "Look up any US company using SEC EDGAR data, screen it against international sanctions lists, and scan for adverse media coverage. Filing data, company status, sanctions and media check.",
+      "Look up a US company that files with the SEC, using EDGAR data, screen it against international sanctions lists, and scan for adverse media coverage. Filing data and dates, sanctions and media check. SEC data does not show a company's legal status.",
     longDescription:
       "Queries SEC EDGAR for official filing data using a company name, ticker symbol, or CIK number, then screens the company against OFAC, EU, and UN sanctions lists. Returns company name, CIK, state of incorporation, and sanctions status. Use before doing business with a US entity.",
     agentDescription:

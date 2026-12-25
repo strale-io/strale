@@ -118,7 +118,6 @@ const LEGACY_COMPONENT_SUM: Record<string, number> = {
   "kyb-essentials-de": 120,
   "kyb-complete-de": 195,
   "invoice-verify-de": 180,
-  "kyb-essentials-fr": 120,
   "kyb-complete-fr": 195,
   "invoice-verify-fr": 180,
   "kyb-essentials-nl": 120,

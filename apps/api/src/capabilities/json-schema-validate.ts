@@ -1,4 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { ErrorList } from "../lib/error-list.js";
+import { withTimeLimit } from "../lib/time-limit.js";
 
 registerCapability("json-schema-validate", async (input: CapabilityInput) => {
   const data = input.data;
@@ -7,13 +10,17 @@ registerCapability("json-schema-validate", async (input: CapabilityInput) => {
   if (data === undefined) throw new Error("'data' is required.");
   if (!schema || typeof schema !== "object") throw new Error("'schema' is required. Provide a JSON Schema object.");
 
-  const errors = validateNode(data, schema as SchemaNode, "#");
+  const errors = new ErrorList();
+  withTimeLimit(
+    () => validateNode(data, schema as SchemaNode, "#", errors),
+    () => inputRefusal("'schema' must be a schema that can be checked in one call.", "schema", "Send 'schema' with simpler patterns, without repeats inside repeats, with less nesting, or check less data at a time."),
+  );
 
   return {
     output: {
-      valid: errors.length === 0,
-      error_count: errors.length,
-      errors,
+      valid: errors.count === 0,
+      error_count: errors.count,
+      ...errors.toOutput(),
     },
     provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
   };
@@ -41,24 +48,23 @@ interface SchemaNode {
   additionalProperties?: boolean | SchemaNode;
 }
 
-interface ValidationError {
-  path: string;
-  message: string;
+function matches(data: unknown, schema: SchemaNode, path: string): boolean {
+  const errors = new ErrorList(0);
+  validateNode(data, schema, path, errors);
+  return errors.count === 0;
 }
 
-function validateNode(data: unknown, schema: SchemaNode, path: string): ValidationError[] {
-  const errors: ValidationError[] = [];
-
+function validateNode(data: unknown, schema: SchemaNode, path: string, errors: ErrorList): void {
   // const
   if ("const" in schema && data !== schema.const) {
-    errors.push({ path, message: `Expected constant value ${JSON.stringify(schema.const)}, got ${JSON.stringify(data)}` });
-    return errors;
+    errors.add(path, () => `Expected constant value ${JSON.stringify(schema.const)}, got ${JSON.stringify(data)}`);
+    return;
   }
 
   // enum
   if (schema.enum && !schema.enum.some((v) => JSON.stringify(v) === JSON.stringify(data))) {
-    errors.push({ path, message: `Value must be one of: ${schema.enum.map((v) => JSON.stringify(v)).join(", ")}` });
-    return errors;
+    errors.add(path, () => `Value must be one of: ${schema.enum!.map((v) => JSON.stringify(v)).join(", ")}`);
+    return;
   }
 
   // type
@@ -66,44 +72,46 @@ function validateNode(data: unknown, schema: SchemaNode, path: string): Validati
     const types = Array.isArray(schema.type) ? schema.type : [schema.type];
     const actualType = getJsonType(data);
     if (!types.includes(actualType)) {
-      errors.push({ path, message: `Expected type ${types.join("|")}, got ${actualType}` });
-      return errors;
+      errors.add(path, () => `Expected type ${types.join("|")}, got ${actualType}`);
+      return;
     }
   }
 
   // string validations
   if (typeof data === "string") {
     if (schema.minLength !== undefined && data.length < schema.minLength) {
-      errors.push({ path, message: `String length ${data.length} is less than minimum ${schema.minLength}` });
+      errors.add(path, () => `String length ${data.length} is less than minimum ${schema.minLength}`);
     }
     if (schema.maxLength !== undefined && data.length > schema.maxLength) {
-      errors.push({ path, message: `String length ${data.length} exceeds maximum ${schema.maxLength}` });
+      errors.add(path, () => `String length ${data.length} exceeds maximum ${schema.maxLength}`);
     }
     if (schema.pattern) {
       try {
         if (!new RegExp(schema.pattern).test(data)) {
-          errors.push({ path, message: `String does not match pattern: ${schema.pattern}` });
+          errors.add(path, () => `String does not match pattern: ${schema.pattern}`);
         }
-      } catch { /* invalid regex in schema */ }
+      } catch {
+        // degraded-ok: no upstream here; a pattern that is not a valid regular expression cannot be checked and is left out, as before.
+      }
     }
     if (schema.format === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data)) {
-      errors.push({ path, message: "Invalid email format" });
+      errors.add(path, () => "Invalid email format");
     }
     if (schema.format === "uri" && !/^https?:\/\/.+/.test(data)) {
-      errors.push({ path, message: "Invalid URI format" });
+      errors.add(path, () => "Invalid URI format");
     }
     if (schema.format === "date" && isNaN(Date.parse(data))) {
-      errors.push({ path, message: "Invalid date format" });
+      errors.add(path, () => "Invalid date format");
     }
   }
 
   // number validations
   if (typeof data === "number") {
     if (schema.minimum !== undefined && data < schema.minimum) {
-      errors.push({ path, message: `Value ${data} is less than minimum ${schema.minimum}` });
+      errors.add(path, () => `Value ${data} is less than minimum ${schema.minimum}`);
     }
     if (schema.maximum !== undefined && data > schema.maximum) {
-      errors.push({ path, message: `Value ${data} exceeds maximum ${schema.maximum}` });
+      errors.add(path, () => `Value ${data} exceeds maximum ${schema.maximum}`);
     }
   }
 
@@ -114,7 +122,7 @@ function validateNode(data: unknown, schema: SchemaNode, path: string): Validati
     if (schema.required) {
       for (const key of schema.required) {
         if (!(key in obj)) {
-          errors.push({ path: `${path}/${key}`, message: `Required property '${key}' is missing` });
+          errors.add(`${path}/${key}`, () => `Required property '${key}' is missing`);
         }
       }
     }
@@ -122,7 +130,7 @@ function validateNode(data: unknown, schema: SchemaNode, path: string): Validati
     if (schema.properties) {
       for (const [key, propSchema] of Object.entries(schema.properties)) {
         if (key in obj) {
-          errors.push(...validateNode(obj[key], propSchema, `${path}/${key}`));
+          validateNode(obj[key], propSchema, `${path}/${key}`, errors);
         }
       }
     }
@@ -131,7 +139,7 @@ function validateNode(data: unknown, schema: SchemaNode, path: string): Validati
       const allowed = new Set(Object.keys(schema.properties));
       for (const key of Object.keys(obj)) {
         if (!allowed.has(key)) {
-          errors.push({ path: `${path}/${key}`, message: `Additional property '${key}' is not allowed` });
+          errors.add(`${path}/${key}`, () => `Additional property '${key}' is not allowed`);
         }
       }
     }
@@ -140,14 +148,14 @@ function validateNode(data: unknown, schema: SchemaNode, path: string): Validati
   // array validations
   if (Array.isArray(data)) {
     if (schema.minItems !== undefined && data.length < schema.minItems) {
-      errors.push({ path, message: `Array length ${data.length} is less than minimum ${schema.minItems}` });
+      errors.add(path, () => `Array length ${data.length} is less than minimum ${schema.minItems}`);
     }
     if (schema.maxItems !== undefined && data.length > schema.maxItems) {
-      errors.push({ path, message: `Array length ${data.length} exceeds maximum ${schema.maxItems}` });
+      errors.add(path, () => `Array length ${data.length} exceeds maximum ${schema.maxItems}`);
     }
     if (schema.items) {
       for (let i = 0; i < data.length; i++) {
-        errors.push(...validateNode(data[i], schema.items, `${path}/${i}`));
+        validateNode(data[i], schema.items, `${path}/${i}`, errors);
       }
     }
   }
@@ -155,23 +163,21 @@ function validateNode(data: unknown, schema: SchemaNode, path: string): Validati
   // Combinators
   if (schema.allOf) {
     for (const sub of schema.allOf) {
-      errors.push(...validateNode(data, sub, path));
+      validateNode(data, sub, path, errors);
     }
   }
   if (schema.anyOf) {
-    const anyValid = schema.anyOf.some((sub) => validateNode(data, sub, path).length === 0);
+    const anyValid = schema.anyOf.some((sub) => matches(data, sub, path));
     if (!anyValid) {
-      errors.push({ path, message: "Value does not match any of the anyOf schemas" });
+      errors.add(path, () => "Value does not match any of the anyOf schemas");
     }
   }
   if (schema.oneOf) {
-    const matchCount = schema.oneOf.filter((sub) => validateNode(data, sub, path).length === 0).length;
+    const matchCount = schema.oneOf.filter((sub) => matches(data, sub, path)).length;
     if (matchCount !== 1) {
-      errors.push({ path, message: `Value must match exactly one of oneOf schemas (matched ${matchCount})` });
+      errors.add(path, () => `Value must match exactly one of oneOf schemas (matched ${matchCount})`);
     }
   }
-
-  return errors;
 }
 
 function getJsonType(value: unknown): string {

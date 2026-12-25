@@ -29,7 +29,7 @@ import {
 } from "../lib/idempotency-fingerprint.js";
 import { inputForPersistence } from "../lib/never-persist-inputs.js";
 import { extractClientMeta } from "../lib/attribution.js";
-import { solutions, walletTransactions, transactions, batchOrders } from "../db/schema.js";
+import { solutions, solutionSteps, walletTransactions, transactions, batchOrders } from "../db/schema.js";
 import { pgErrorCode } from "../lib/db-error.js";
 import { authMiddleware } from "../lib/middleware.js";
 import { rateLimitByKey } from "../lib/rate-limit.js";
@@ -39,7 +39,7 @@ import { spendCapWouldExceed } from "./do.js";
 import { validateDispatchInput } from "../lib/input-validation.js";
 import { validateX402Input } from "../lib/x402-input-validation.js";
 import { stepsThatRan, executeSolution } from "../lib/solution-executor.js";
-import { storedBundleProvenance } from "../lib/source-notices.js";
+import { bundleAnswer, replayedBundle } from "../lib/solution-replay.js";
 import { anyStepRetryable, stepFailureEntries } from "../lib/solution-step-failure.js";
 import {
   aggregateSolutionOutcome,
@@ -47,12 +47,14 @@ import {
   outcomeFromOutput,
 } from "../lib/execution-outcome.js";
 import { sanitizeFailureReason, redactAuditTrail } from "../lib/sanitize.js";
+import { toStorableJson } from "../lib/storable-json.js";
 import { logError, logWarn } from "../lib/log.js";
 import * as walletService from "../lib/wallet-service.js";
 import * as reservations from "../lib/wallet-reservations.js";
 import { getProcessingJurisdictions } from "../lib/provenance-builder.js";
 import type { AppEnv } from "../types.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
+import { accountCapError, limitRefusal } from "../lib/account-spend-limit.js";
 
 export const solutionExecuteRoute = new Hono<AppEnv>();
 
@@ -254,9 +256,7 @@ solutionExecuteRoute.post(
         // buy bundles past the cap. A cap of 0 means no paid spend at all.
         if (user.maxSpendPerHourCents != null) {
           const cap = await spendCapWouldExceed(tx, user.id, sol.priceCents, user.maxSpendPerHourCents);
-          if (cap) return { ok: false as const, policyError: apiError("spend_cap_exceeded",
-            "Account hourly spend limit would be exceeded. Raise the account limit or wait for earlier spending to leave the hourly window.",
-            { spent_cents: cap.spent, limit_cents: user.maxSpendPerHourCents, requested_cents: sol.priceCents }) };
+          if (cap) return { ok: false as const, policyError: accountCapError(cap.spent, sol.priceCents, user.maxSpendPerHourCents) };
         }
 
         // Insert transaction row at "executing" — two-phase write per /v1/do pattern
@@ -330,7 +330,7 @@ solutionExecuteRoute.post(
       // very different things to the caller. Discriminate before assuming the
       // wallet one, or a replay would be reported as insufficient funds.
       if (!txResult.ok && "policyError" in txResult) {
-        return c.json(txResult.policyError!, txResult.policyError!.error_code === "unauthorized" ? 401 : 429);
+        return limitRefusal(c, txResult.policyError!);
       }
 
       if (!txResult.ok && "keyConflictWith" in txResult) {
@@ -365,22 +365,14 @@ solutionExecuteRoute.post(
         // The whole point: the bundle is NOT executed again and NOT charged
         // again. Pre-WP6 a retry of a €2.50 solution simply ran and billed a
         // second time.
+        const gates = await db
+          .select({ capabilitySlug: solutionSteps.capabilitySlug, gateCondition: solutionSteps.gateCondition })
+          .from(solutionSteps)
+          .where(eq(solutionSteps.solutionId, sol.id))
+          .orderBy(solutionSteps.stepOrder);
         const prior = txResult.replayOf!;
-        return c.json({
-          result: {
-            transaction_id: prior.id,
-            solution_slug: sol.slug,
-            status: prior.status,
-            provenance: storedBundleProvenance(prior.provenance),
-            steps: (prior.output as { steps?: unknown } | null)?.steps ?? prior.output,
-            // A failed run was not charged; showing its list price next to
-            // status:"failed" would read as a charge or a success.
-            price_cents: prior.status === "failed" ? 0 : prior.priceCents,
-            latency_ms: prior.latencyMs,
-          },
-          // A STORED audit body — same reason as the do.ts replay path.
-          meta: { idempotency_replay: true, audit: redactAuditTrail(prior.auditTrail) },
-        });
+        // A STORED audit body — same reason as the do.ts replay path.
+        return c.json(replayedBundle(prior, redactAuditTrail(prior.auditTrail), sol.slug, gates));
       }
 
       if (!txResult.ok) {
@@ -539,7 +531,7 @@ solutionExecuteRoute.post(
     // the rule now lives in one place, so the other rail cannot disagree.
     const outcome = aggregateSolutionOutcome(
       Object.entries(execResult.steps).map(([stepSlug, stepOutput]) =>
-        outcomeFromOutput(stepSlug, stepOutput),
+        outcomeFromOutput(stepSlug, stepOutput, undefined, execResult.basis[stepSlug]),
       ),
       execResult.gated,
     );
@@ -605,9 +597,24 @@ solutionExecuteRoute.post(
 
     // TODO: extract to buildFullSolutionAudit() once the shape stabilizes
     // across multiple solution executions in production. See DEC-20260405-B.
+    // `errors` also names a step that never ran because an earlier one left out
+    // part of what it needs. The trail lists it as skipped, so it is not counted as failed.
+    const stepsFailed = errorCount - stepAuditEntries.filter((s) =>
+      s.status === "skipped" && execResult.errors.some((e) => e.startsWith(`${s.capabilitySlug}:`))).length;
     const auditTrail = buildInlineAudit(
-      slug, stepAuditEntries, stepsSucceeded, errorCount, latencyMs, refundRequired, c,
+      slug, stepAuditEntries, stepsSucceeded, stepsFailed, latencyMs, refundRequired, c,
     );
+
+    // Stored with the run: a repeated key must say what the response below
+    // says, and the results alone do not tell it.
+    const answer = bundleAnswer(
+      allFailed ? "failed" : (errorCount > 0 ? "partial" : "completed"),
+      outcome.error_message,
+      execResult.failures,
+      gated,
+    );
+    // A step's details can hold text that jsonb refuses.
+    auditTrail.answer = toStorableJson(answer).value;
 
     // ── 7. Update transaction row (phase 2 of two-phase write) ────────
     // F-B-022: AWAIT the phase-2 UPDATE. If it fails, the wallet was debited
@@ -694,7 +701,7 @@ solutionExecuteRoute.post(
         status: txStatus,
         latency_ms: latencyMs,
         steps_succeeded: stepsSucceeded,
-        steps_failed: errorCount,
+        steps_failed: stepsFailed,
         transaction_id: transactionId,
       },
       "solutions-execute-done",
@@ -712,7 +719,8 @@ solutionExecuteRoute.post(
 
     // ── 8. Build response ─────────────────────────────────────────────
     // result.status uses the richer vocabulary for the caller:
-    // "completed" (all ok), "partial" (some failed), "failed" (all failed)
+    // "completed" (all ok), "partial" (some failed, or were not run because an
+    // earlier step left out part of what they need), "failed" (all failed)
     const responseStatus = allFailed ? "failed" : (errorCount > 0 ? "partial" : "completed");
     // Promise-audit T1 follow-up 42. Retryable only when the run was refunded
     // AND a retry could change at least one failed step. Before, an all-failed
@@ -759,17 +767,7 @@ solutionExecuteRoute.post(
         // Present only when a precondition stopped the run. Says which step
         // stopped it, what it saw, and — because the caller's next question is
         // always "was I charged?" — that they were not.
-        ...(gated
-          ? {
-              gated: {
-                stopped_at: gated.capabilitySlug,
-                field: gated.field,
-                observed: gated.observed,
-                reason: gated.reason,
-                charged: false,
-              },
-            }
-          : {}),
+        ...(gated ? { gated: answer.gated } : {}),
       },
       meta: {
         solution_used: sol.slug,
