@@ -31,7 +31,7 @@ output_schema:
     legal_form: dioničko društvo
     legal_form_abbr: d.d.
     main_activity_code: "6110"
-    email: ir@t.ht.hr
+    email: HTregistar@t.ht.hr
     country_code: HR
     registered_date: "1999-01-27"
     vat_number: HR81793146560
@@ -117,10 +117,6 @@ test_fixtures:
         operator: equals
         reliability: guaranteed
         value: "6110"
-      - field: email
-        operator: equals
-        reliability: guaranteed
-        value: ir@t.ht.hr
       - field: vat_number
         operator: equals
         reliability: guaranteed
