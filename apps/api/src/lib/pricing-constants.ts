@@ -2,6 +2,13 @@
 export const MIN_TOPUP_CENTS = 1000;
 
 /**
+ * Suggested top-up amounts in EUR cents, smallest first: the one list behind
+ * POST /v1/wallet/topup, GET /v1/pricing and the /topup page (apps/web reads
+ * it at build time, src/lib/code-facts.ts). Keep it a plain list of numbers.
+ */
+export const SUGGESTED_TOPUP_CENTS = [1000, 2500, 5000, 10_000, 25_000, 50_000];
+
+/**
  * Top-up bonus (growth bet 1, docs/strategy/2026-12-19-growth-decisions.md):
  * a single top-up of at least the tier's minimum earns that percentage extra,
  * credited as a separate `top_up_bonus` ledger row. Bonus credit has no cash

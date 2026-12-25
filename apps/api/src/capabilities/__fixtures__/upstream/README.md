@@ -119,7 +119,7 @@ Still left out after tightening, with the reason:
 
 | Slug | Reason |
 |---|---|
-| holiday-calendar, public-holiday-lookup | the tools are paused because Nager.Date's terms do not permit our use, and the contract test refuses a recording of a paused tool. When they are relisted, record them again only if they still fetch from an upstream. |
+| holiday-calendar, public-holiday-lookup | both answer from the holiday table bundled in `src/lib/public-holidays.data.json` and call no upstream, so there is nothing to record. `src/capabilities/offline-contract.test.ts` judges their manifests' known_answer checks instead. |
 
 `meta-extract` and `url-to-text` were recorded in their place, on their
 existing known_answer inputs, so that change left 30 recorded tools;

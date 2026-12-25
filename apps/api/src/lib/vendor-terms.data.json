@@ -106,7 +106,8 @@
       "api.fda.gov"
     ],
     "capabilities": [
-      "fda-safety-search"
+      "fda-safety-search",
+      "us-medical-device-check"
     ],
     "resale": "permitted",
     "terms_url": "https://open.fda.gov/terms/",
@@ -114,10 +115,10 @@
     "how_read": "Read the whole Terms of Service page at open.fda.gov/terms/, including the GMDN notice at its end.",
     "deciding_quote": "You can copy, modify, distribute, and perform the work, even for commercial purposes, all without asking permission.",
     "findings": [
-      "The data is dedicated to the public domain under CC0 1.0 \"unless otherwise noted\"; works that are not carry a warning in their documentation. No such warning was seen on the drug, device and food enforcement reports.",
-      "Credit is asked for, not required: \"Data provided by the U.S. Food and Drug Administration (https://open.fda.gov)\". fda-safety-search names openFDA and the FDA as the source.",
-      "\"If FDA reasonably believes that you have attempted to exceed or circumvent these limits, your ability to use openFDA may be temporarily or permanently restricted.\" Without a key: 240 requests a minute and 1,000 a day per IP address. Stop on 429; never spread calls over addresses or keys.",
-      "GMDN terms on the site belong to The GMDN Agency and need its licence for commercial services built on them. fda-safety-search returns no GMDN terms and no contact person."
+      "The data is dedicated to the public domain under CC0 1.0 \"unless otherwise noted\"; works that are not carry a warning in their documentation. No such warning was seen on the drug, device and food enforcement reports, the 510(k) data or the registration and listing data.",
+      "Credit is asked for, not required: \"Data provided by the U.S. Food and Drug Administration (https://open.fda.gov)\". fda-safety-search names openFDA and the FDA as the source; us-medical-device-check returns the credit line as attribution.",
+      "\"If FDA reasonably believes that you have attempted to exceed or circumvent these limits, your ability to use openFDA may be temporarily or permanently restricted.\" Without a key: 240 requests a minute and 1,000 a day per IP address, shared by both tools. Stop on 429; never spread calls over addresses or keys.",
+      "GMDN terms on the site belong to The GMDN Agency and need its licence for commercial services built on them. Neither tool returns GMDN terms or a contact person; us-medical-device-check also drops the US agent and official correspondent, which are personal data."
     ],
     "decision_ref": "DEC-20261023-A; docs/research/2026-12-23-unsold-tools.md",
     "basis": "published_terms"
@@ -388,40 +389,64 @@
   },
   {
     "vendor": "Statistics Sweden",
-    "hosts": ["api.scb.se"],
-    "url_prefixes": ["https://api.scb.se/OV0104/v1/"],
-    "capabilities": ["nordic-statistics"],
+    "hosts": [
+      "api.scb.se"
+    ],
+    "url_prefixes": [
+      "https://api.scb.se/OV0104/v1/"
+    ],
+    "capabilities": [
+      "nordic-statistics"
+    ],
     "resale": "permitted",
     "terms_url": "https://www.scb.se/en/services/open-data-api/",
     "accessed": "2026-11-06",
     "how_read": "Fetched the official English Statistics Sweden Open data via API page (https://www.scb.se/en/services/open-data-api/) directly on 2026-11-06 and read the licence statement; the API host was also exercised live (metadata GET and json-stat2 POST for all eight allowlisted tables).",
-    "findings": ["The official page says SCB uses CC0 for API data, allowing use and dissemination without source attribution. If attribution is chosen it recommends ‘Source: Statistics Sweden’. Statistics attributed to another agency require that agency to be named, and processed data must not be presented as sourced by Statistics Sweden."],
+    "findings": [
+      "The official page says SCB uses CC0 for API data, allowing use and dissemination without source attribution. If attribution is chosen it recommends ‘Source: Statistics Sweden’. Statistics attributed to another agency require that agency to be named, and processed data must not be presented as sourced by Statistics Sweden."
+    ],
     "decision_ref": "DEC-20261023-A; portfolio plan item 2.10",
     "basis": "published_terms"
   },
   {
     "vendor": "Statistics Norway",
-    "hosts": ["data.ssb.no"],
-    "url_prefixes": ["https://data.ssb.no/api/v0/"],
-    "capabilities": ["nordic-statistics"],
+    "hosts": [
+      "data.ssb.no"
+    ],
+    "url_prefixes": [
+      "https://data.ssb.no/api/v0/"
+    ],
+    "capabilities": [
+      "nordic-statistics"
+    ],
     "resale": "permitted",
     "terms_url": "https://www.ssb.no/en/api",
     "accessed": "2026-11-06",
     "how_read": "Fetched Statistics Norway’s official English Public APIs page (https://www.ssb.no/en/api) directly on 2026-11-06 and read the licence statement (“Like the rest of ssb.no, the APIs use the license CC BY 4.0”); the v0 API host was also exercised live for all eight allowlisted tables.",
-    "findings": ["Statistics Norway’s Public APIs page says its open, registration-free APIs use CC BY 4.0. The linked current PxWebApi v2 guide repeats CC BY 4.0 and identifies v2 as current; the executor conservatively attributes Statistics Norway, links the licence and identifies Strale’s reshaping."],
+    "findings": [
+      "Statistics Norway’s Public APIs page says its open, registration-free APIs use CC BY 4.0. The linked current PxWebApi v2 guide repeats CC BY 4.0 and identifies v2 as current; the executor conservatively attributes Statistics Norway, links the licence and identifies Strale’s reshaping."
+    ],
     "decision_ref": "DEC-20261023-A; portfolio plan item 2.10",
     "basis": "published_terms"
   },
   {
     "vendor": "Statistics Finland",
-    "hosts": ["pxdata.stat.fi"],
-    "url_prefixes": ["https://pxdata.stat.fi/PxWeb/api/v1/"],
-    "capabilities": ["nordic-statistics"],
+    "hosts": [
+      "pxdata.stat.fi"
+    ],
+    "url_prefixes": [
+      "https://pxdata.stat.fi/PxWeb/api/v1/"
+    ],
+    "capabilities": [
+      "nordic-statistics"
+    ],
     "resale": "permitted",
     "terms_url": "https://stat.fi/en/services/statistical-data-services/open-data-and-interfaces",
     "accessed": "2026-11-06",
     "how_read": "Fetched Statistics Finland’s official English Open data and interfaces page (https://stat.fi/en/services/statistical-data-services/open-data-and-interfaces) directly on 2026-11-06 and read the licence statement (“uses the open data licence – CC BY 4.0 … provided that the source is mentioned”); the page links the PxWeb database at pxdata.stat.fi, which was exercised live for all eight allowlisted tables.",
-    "findings": ["Statistics Finland states that it uses the CC BY 4.0 open-data licence and permits use in every way provided the source is mentioned. Its published terms require the source, table or product, material version date, CC BY 4.0 reference and licence hyperlink; Strale identifies its reshaping."],
+    "findings": [
+      "Statistics Finland states that it uses the CC BY 4.0 open-data licence and permits use in every way provided the source is mentioned. Its published terms require the source, table or product, material version date, CC BY 4.0 reference and licence hyperlink; Strale identifies its reshaping."
+    ],
     "decision_ref": "DEC-20261023-A; portfolio plan item 2.10",
     "basis": "published_terms"
   },
@@ -451,9 +476,17 @@
   },
   {
     "vendor": "Frankfurter",
-    "hosts": ["api.frankfurter.dev"],
-    "url_prefixes": ["https://api.frankfurter.dev/v2/rate/"],
-    "capabilities": ["exchange-rate", "currency-convert", "forex-history"],
+    "hosts": [
+      "api.frankfurter.dev"
+    ],
+    "url_prefixes": [
+      "https://api.frankfurter.dev/v2/rate/"
+    ],
+    "capabilities": [
+      "exchange-rate",
+      "currency-convert",
+      "forex-history"
+    ],
     "resale": "permitted",
     "terms_url": "https://frankfurter.dev/license/",
     "accessed": "2026-11-08",
@@ -467,11 +500,16 @@
     ],
     "decision_ref": "DEC-20261023-A",
     "basis": "published_terms"
-    },
+  },
   {
     "vendor": "CMS (GDPR Enforcement Tracker)",
-    "hosts": ["www.enforcementtracker.com", "enforcementtracker.com"],
-    "capabilities": ["gdpr-fine-lookup"],
+    "hosts": [
+      "www.enforcementtracker.com",
+      "enforcementtracker.com"
+    ],
+    "capabilities": [
+      "gdpr-fine-lookup"
+    ],
     "resale": "prohibited",
     "basis": "published_terms",
     "terms_url": "https://www.enforcementtracker.com/license",
@@ -603,9 +641,7 @@
     "hosts": [
       "receitaws.com.br"
     ],
-    "capabilities": [
-      "brazilian-company-data"
-    ],
+    "capabilities": [],
     "resale": "prohibited",
     "basis": "published_terms",
     "terms_url": "https://receitaws.com.br/terms.pdf",
@@ -614,7 +650,8 @@
     "findings": [
       "Clause 8: 'Os dados retornados através das APIs podem ser utilizados apenas para benefício próprio do usuário, não sendo permitida qualquer comercialização através de outros sites ou qualquer outro meio.'",
       "brazilian-company-data sold each lookup at EUR 0.05: reselling against vendor terms, a never item under DEC-20261023-A.",
-      "Paused 2026-12-23: brazilian-company-data is in DEACTIVATED and block 0181 records the reason and withholds any solution with it as a step. Petter approved it in session on 2026-12-23 (\"Pause all four tools\"), the founder gate for deactivating a revenue earner (DEC-20260812-A); recorded in docs/strategy/2026-12-23-founder-approvals.md. Route back: a source of Brazilian CNPJ register data whose terms permit commercial use."
+      "Paused 2026-12-23: brazilian-company-data is in DEACTIVATED and block 0181 records the reason and withholds any solution with it as a step. Petter approved it in session on 2026-12-23 (\"Pause all four tools\"), the founder gate for deactivating a revenue earner (DEC-20260812-A); recorded in docs/strategy/2026-12-23-founder-approvals.md. Route back: a source of Brazilian CNPJ register data whose terms permit commercial use.",
+      "Replaced 2026-12-23: brazilian-company-data reads OpenCNPJ (its own row). No executor calls this host and it stays in PROHIBITED_UPSTREAM_HOSTS."
     ],
     "decision_ref": "DEC-20261023-A never lane (reselling against vendor terms); Petter 2026-12-23 'Pause all four tools' (docs/strategy/2026-12-23-founder-approvals.md)"
   },
@@ -623,10 +660,7 @@
     "hosts": [
       "date.nager.at"
     ],
-    "capabilities": [
-      "business-day-check",
-      "holiday-calendar"
-    ],
+    "capabilities": [],
     "resale": "prohibited",
     "basis": "published_terms",
     "terms_url": "https://nagerholidays.com/legal/termsofservice",
@@ -635,7 +669,8 @@
     "findings": [
       "Terms of service: 'The Web API can be used for private or non-profit projects. For commercial purposes we require active sponsorship.' No sponsorship is on record.",
       "holiday-calendar and business-day-check call the host; public-holiday-lookup reaches it through holiday-calendar's code. They sold each call at EUR 0.02, 0.02 and 0.03: reselling against vendor terms, a never item under DEC-20261023-A.",
-      "Paused 2026-12-23: all three are in DEACTIVATED and block 0181 records the reasons and withholds any solution with one of them as a step. Petter approved it in session on 2026-12-23 (\"Pause all four tools\"), the founder gate for deactivating a revenue earner (DEC-20260812-A); recorded in docs/strategy/2026-12-23-founder-approvals.md. Route back: a holiday source whose terms permit commercial use."
+      "Paused 2026-12-23: all three are in DEACTIVATED and block 0181 records the reasons and withholds any solution with one of them as a step. Petter approved it in session on 2026-12-23 (\"Pause all four tools\"), the founder gate for deactivating a revenue earner (DEC-20260812-A); recorded in docs/strategy/2026-12-23-founder-approvals.md. Route back: a holiday source whose terms permit commercial use.",
+      "Replaced 2026-12-23: the three holiday tools read a table generated from vacanza/holidays (its own row). No executor calls this host and it stays in PROHIBITED_UPSTREAM_HOSTS."
     ],
     "decision_ref": "DEC-20261023-A never lane (reselling against vendor terms); Petter 2026-12-23 'Pause all four tools' (docs/strategy/2026-12-23-founder-approvals.md)"
   },
@@ -772,6 +807,287 @@
     }
   },
   {
+    "vendor": "OpenCNPJ",
+    "hosts": [
+      "api.opencnpj.org"
+    ],
+    "capabilities": [
+      "brazilian-company-data"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://opencnpj.org/",
+    "accessed": "2026-12-23",
+    "how_read": "Read the FAQ on opencnpj.org, the service's published API description and the MIT licence and README of github.com/Hitmasu/OpenCNPJ (all HTTP 200), and the text of Decreto 8.777/2016 on the Chamber of Deputies' site.",
+    "findings": [
+      "FAQ, on using the service in a company or service: 'Sim. O uso é gratuito, inclusive para fins comerciais. Não oferecemos suporte dedicado.'",
+      "Not settled: the FAQ names commercial use, not resale, so whether each lookup may be sold is the open question in DQ-54. brazilian-company-data stays paused (DEACTIVATED, block 0181) until it is answered.",
+      "FAQ, on limits: 'O OpenCNPJ não trabalha com uma cota pública fixa para o uso normal da API. O endpoint não exige chave, cadastro ou plano pago, e picos temporários, inclusive acima de 100 requisições por segundo, são aceitos quando o padrão de uso continua sendo consulta pontual por CNPJ.' Strale asks for one CNPJ per customer call and never sweeps.",
+      "The data is the tax authority's open CNPJ dataset. Decreto 8.777/2016 art. 4: open data '…são de livre utilização pelos Poderes Públicos e pela sociedade'; art. 3 IV: 'permissão irrestrita de reuso das bases de dados publicadas em formato aberto'; art. 2 III: reuse is limited only to crediting the author or source. The answer credits both.",
+      "Not found: a licence statement specific to the CNPJ dataset. The tax authority's own open-data page answered 404 on the address tried, so the general open-data decree is the basis for the data itself.",
+      "The copy is refreshed monthly, not live; the answer carries its date in data_as_of. No service level is promised. Personal names of partners stay subject to Brazilian data-protection law."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-54 (open); DEC-20261023-A"
+  },
+  {
+    "vendor": "vacanza/holidays (public-holiday library)",
+    "hosts": [
+      "github.com"
+    ],
+    "url_prefixes": [
+      "https://github.com/vacanza/holidays/"
+    ],
+    "capabilities": [
+      "business-day-check",
+      "holiday-calendar",
+      "public-holiday-lookup"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://github.com/vacanza/holidays/blob/v0.111/LICENSE",
+    "accessed": "2026-12-23",
+    "how_read": "Read the LICENSE and README of release 0.111 on GitHub (HTTP 200) and the LICENSE file inside the published package.",
+    "findings": [
+      "MIT: 'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software'.",
+      "Duty: 'The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.' Met by apps/api/src/lib/public-holidays.LICENSE.txt beside the table and by the attribution, license and license_url fields of each answer.",
+      "README: 'Code and documentation are available according to the MIT License'. The holiday rules are code in that repository; no separate, share-alike data licence was found.",
+      "The three tools read a table generated in advance (apps/api/scripts/holidays/generate-public-holidays.py). No request leaves Strale when a customer calls."
+    ],
+    "decision_ref": "DEC-20261023-A",
+    "basis": "published_terms"
+  },
+  {
+    "vendor": "OpenHolidays API",
+    "hosts": [
+      "openholidaysapi.org"
+    ],
+    "capabilities": [],
+    "resale": "unverified",
+    "terms_url": "https://raw.githubusercontent.com/openpotato/openholidaysapi.data/main/LICENSE",
+    "accessed": "2026-12-23",
+    "how_read": "Read the LICENSE and README of github.com/openpotato/openholidaysapi.data and the site's front page (all HTTP 200).",
+    "findings": [
+      "The data repository's licence is the 'ODC Open Database License (ODbL)', whose share-alike duty covers databases derived from it.",
+      "Compared as a holiday source and not used. Unverified here means nobody has settled how share-alike would apply to a per-call answer."
+    ],
+    "decision_ref": "DEC-20261023-A"
+  },
+  {
+    "vendor": "CNPJ.ws",
+    "hosts": [
+      "publica.cnpj.ws"
+    ],
+    "capabilities": [],
+    "resale": "prohibited",
+    "terms_url": "https://www.cnpj.ws/termos-de-uso",
+    "accessed": "2026-12-23",
+    "how_read": "Read the terms page (HTTP 200) and the public API documentation. Prices of the commercial API were not visible.",
+    "findings": [
+      "Terms, clause 9: the information may be used only for the user's own benefit, with no commercialisation allowed ('podem ser utilizados apenas para benefício próprio do usuário, não sendo permitida qualquer comercialização').",
+      "Compared as a source for Brazilian company data and not used."
+    ],
+    "decision_ref": "DEC-20261023-A",
+    "basis": "published_terms"
+  },
+  {
+    "vendor": "BrasilAPI",
+    "hosts": [
+      "brasilapi.com.br"
+    ],
+    "capabilities": [],
+    "resale": "unverified",
+    "terms_url": "https://brasilapi.com.br/docs",
+    "accessed": "2026-12-23",
+    "how_read": "Read the documentation page (HTTP 200), the README and the MIT licence of the code on GitHub.",
+    "findings": [
+      "Documentation: 'Estamos em beta e ainda elaborando os Termos de Uso' and 'O volume de consultas deve ter a natureza de uma pessoa real'. There are no finished terms, and the volume rule describes a person's use rather than a service's.",
+      "The MIT licence covers the code, not use of the hosted API. Compared as a source for Brazilian company data and not used."
+    ],
+    "decision_ref": "DEC-20261023-A"
+  },
+  {
+    "vendor": "Minha Receita",
+    "hosts": [
+      "minhareceita.org"
+    ],
+    "capabilities": [],
+    "resale": "unverified",
+    "terms_url": "https://docs.minhareceita.org/",
+    "accessed": "2026-12-23",
+    "how_read": "Read the front page and three documentation pages (HTTP 200).",
+    "findings": [
+      "Front page: 'nenhuma consulta por CNPJ é ou será recusada por limite de uso: sem cadastro, sem chave, sem cobrança'. Nothing on the pages read says whether the hosted API may be used in a paid service.",
+      "Compared as a source for Brazilian company data and not used."
+    ],
+    "decision_ref": "DEC-20261023-A"
+  },
+  {
+    "vendor": "findthatcharity.uk (Kane Data Ltd)",
+    "hosts": [
+      "findthatcharity.uk"
+    ],
+    "capabilities": [
+      "charity-lookup-uk"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://findthatcharity.uk/about",
+    "accessed": "2026-12-23",
+    "how_read": "Read the about page (HTTP 200).",
+    "findings": [
+      "'The data is used directly from regulatory sources.' The page lists each source with its licence; the register of charities in England and Wales is listed under the Open Government Licence, which allows commercial use with a credit.",
+      "The site's code is under the MIT License. The page states no terms for paid or automated use of the hosted service itself, so that question is open.",
+      "Free of charge and without a key; Strale reads one charity per customer call."
+    ],
+    "decision_ref": "DEC-20261023-A; docs/company/DECISION-QUEUE.md DQ-51 (open: ask the operator, or move to the Charity Commission's own API)"
+  },
+  {
+    "vendor": "Sudreg (Croatian court register open data)",
+    "hosts": [
+      "sudreg-data.gov.hr"
+    ],
+    "capabilities": [
+      "croatian-company-data"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://data.gov.hr/otvorena-dozvola",
+    "accessed": "2026-12-23",
+    "how_read": "The dataset page (https://data.gov.hr/ckan/dataset/sudski-registar, HTTP 200) names the licence as 'Otvorena dozvola (OD)'. data.gov.hr shows the licence text only with JavaScript, so the text was read from the copy published by HERA (https://www.hera.hr/hr/docs/PPI/Otvorena_dozvola.pdf).",
+    "findings": [
+      "Section I: 'Informacije i metapodaci mogu se koristiti u komercijalnu i nekomercijalnu svrhu' (commercial and non-commercial use).",
+      "Section II duties: a source statement and the date of the last change; where the source sets none, 'Sadrži informacije tijela javne vlasti u skladu s Otvorenom dozvolom' with a link; and a link to the dataset. Section III: mark changes. No suggestion of official support. The answer carries these in attribution, license_url, source_url, source_note and fetched_at.",
+      "The register's reply gives no date of last change, so the answer states when it was read."
+    ],
+    "decision_ref": "DEC-20261023-A",
+    "basis": "published_terms"
+  },
+  {
+    "vendor": "BODACC (DILA)",
+    "hosts": [
+      "bodacc-datadila.opendatasoft.com"
+    ],
+    "capabilities": [
+      "fr-bodacc-lookup",
+      "french-insolvency-check"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://github.com/etalab/licence-ouverte/blob/master/LO.md",
+    "accessed": "2026-12-23",
+    "how_read": "Read DILA's PDF on reuse of BODACC data and the Licence Ouverte 2.0 text on GitHub (HTTP 200). The licence page on etalab.gouv.fr reset the connection and was left there.",
+    "findings": [
+      "DILA: 'Les données sont réutilisables gratuitement sous licence ouverte v2.0', and reuse must state 'la paternité des données (bodacc.fr/ DILA)'. Licence Ouverte 2.0 allows commercial use and asks for the source and the date of the last update.",
+      "DILA's dataset record (https://www.data.gouv.fr/datasets/bodacc/) links this API as the way to query the data and asks reusers to follow the update requests in its forum. Both tools give each notice's publication date.",
+      "DILA adds that personal-data law still applies to reuse and that corrections and withdrawals must be honoured. Strale reads each notice live and keeps no copy for later answers; source_note tells the customer that notices can name private individuals."
+    ],
+    "decision_ref": "DEC-20261023-A",
+    "basis": "published_terms"
+  },
+  {
+    "vendor": "Food Standards Agency (food hygiene ratings)",
+    "hosts": [
+      "api.ratings.food.gov.uk"
+    ],
+    "capabilities": [
+      "food-safety-rating-uk"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://ratings.food.gov.uk/terms-and-conditions",
+    "accessed": "2026-12-23",
+    "how_read": "Read the terms page and the Open Government Licence v3.0 (both HTTP 200).",
+    "findings": [
+      "The terms page places the ratings data under the Open Government Licence v3.0, which allows commercial use with a credit: 'Contains public sector information licensed under the Open Government Licence v3.0.'",
+      "It is the user's responsibility to make sure the current rating is used or to indicate the date. The answer has rating_date per business and source_note says to show it.",
+      "The scheme's name, logo and rating images have separate conditions; the answer uses none of them."
+    ],
+    "decision_ref": "DEC-20261023-A",
+    "basis": "published_terms"
+  },
+  {
+    "vendor": "ESMA (MiCA registers)",
+    "hosts": [
+      "www.esma.europa.eu"
+    ],
+    "capabilities": [
+      "vasp-non-compliant-check",
+      "vasp-verify"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://www.esma.europa.eu/legal-notice",
+    "accessed": "2026-12-23",
+    "how_read": "Read the legal notice (HTTP 200).",
+    "findings": [
+      "'Reproduction of all information on this site (ESMA Library) is authorised except as otherwise stated, provided the source is acknowledged'.",
+      "Where the material is part of something sold, 'the publisher must inform buyers that it may be obtained free of charge through ESMA website'; transformed material must carry 'This document has been drafted using material downloaded from ESMA's website' and that 'ESMA does not endorse this publication'. All three are in attribution."
+    ],
+    "decision_ref": "DEC-20261023-A",
+    "basis": "published_terms"
+  },
+  {
+    "vendor": "CPSC (saferproducts.gov)",
+    "hosts": [
+      "www.saferproducts.gov"
+    ],
+    "capabilities": [
+      "us-product-recall-search"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://www.cpsc.gov/About-CPSC/Policies-Statements-and-Directives/Privacy-Policy",
+    "accessed": "2026-12-23",
+    "how_read": "Read CPSC's website policy page (HTTP 200).",
+    "findings": [
+      "'You may freely copy and distribute recall notices, including photographs of recalled items, without permission.'",
+      "'the information may not be used in a way that states or implies CPSC endorsement. If you distribute, copy or link to any of this information, please credit CPSC.' Both are in attribution. The answer returns no photographs."
+    ],
+    "decision_ref": "DEC-20261023-A",
+    "basis": "published_terms"
+  },
+  {
+    "vendor": "European Commission (Taxes in Europe Database)",
+    "hosts": [
+      "ec.europa.eu"
+    ],
+    "url_prefixes": [
+      "https://ec.europa.eu/taxation_customs/tedb/"
+    ],
+    "capabilities": [
+      "vat-rate-lookup"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://commission.europa.eu/legal-notice_en",
+    "accessed": "2026-12-23",
+    "how_read": "Read the Commission's legal notice (HTTP 200).",
+    "findings": [
+      "Content is under 'Creative Commons Attribution 4.0 International (CC BY 4.0) licence. This means that reuse is allowed, provided appropriate credit is given and changes are indicated.'",
+      "Used by vat-rate-lookup for the EU member states, as a table compiled by hand and dated VAT_RATES_AS_OF; no request is made when a customer calls. The answer credits the database, says Strale changed it and links the licence.",
+      "The table's four non-EU rows come from the tax authorities of the United Kingdom, Norway, Switzerland and Iceland. Their reuse terms were not read; those rows credit the authority and claim no licence."
+    ],
+    "decision_ref": "DEC-20261023-A",
+    "basis": "published_terms"
+  },
+  {
+    "vendor": "Alchemy",
+    "hosts": [
+      "g.alchemy.com"
+    ],
+    "capabilities": [
+      "ens-resolve",
+      "ens-reverse-lookup",
+      "gas-price-check",
+      "wallet-age-check",
+      "wallet-balance-lookup",
+      "wallet-transactions-lookup"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://legal.alchemy.com/",
+    "accessed": "2026-12-23",
+    "how_read": "Read the Terms of Service on legal.alchemy.com (HTTP 200, plain request) and its PDF (https://alchemy.pactsafe.io/versions/6af61c093196bb4ba18adad1.pdf): version 3.0, effective 12 November 2026, text headed 'Last Updated: June 27, 2025'. The page was also searched for the wording quoted in the code until 2026-12-23; it is not there.",
+    "findings": [
+      "2.1: 'the right to Use the Services solely for your internal business purposes in accordance with, and subject to, the Licensed Volume'.",
+      "2.2(v): not to 'frame, mirror, sell, resell, rent or lease use of the Services to any other Third Party, or otherwise allow any Third Party to use the Services for any purpose other than for your benefit in accordance with this Agreement, unless otherwise agreed in writing by Alchemy'.",
+      "1.5: 'End User' means 'a third-party individual or entity that utilizes or accesses applications you provide or create using the Services', so applications with outside users are foreseen.",
+      "Not settled: the terms do not say on which side a paid API falls that returns its own answer built on Alchemy's data. Written confirmation is being requested; the earlier reading in docs/security/2026-09-10-vendor-terms-audit-batch-2.md is superseded by this row.",
+      "Strale returns its own answer per call (a balance, fee levels, a wallet's age, a name) and gives no customer access to Alchemy or its key."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-53 (open: ask Alchemy in writing); DEC-20261023-A, allowed with checks, checks pending"
+  },
+  {
     "vendor": "SpamCop (Cisco)",
     "hosts": [
       "bl.spamcop.net"
@@ -828,6 +1144,25 @@
     "decision_ref": "DEC-20261023-A (removed 2026-12-23; no open decision)"
   },
   {
+    "vendor": "Latvian Enterprise Register (Uzņēmumu reģistrs) open data",
+    "hosts": [
+      "data.gov.lv"
+    ],
+    "capabilities": [
+      "latvian-company-data"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://data.gov.lv/dati/lv/dataset/maksatnespejas-procesi",
+    "accessed": "2026-12-23",
+    "how_read": "Read the portal's own package metadata for the five datasets used (https://data.gov.lv/dati/api/3/action/package_show, ids uz, officers, maksatnespejas-procesi, liquidations and suspensions-prohibitions) on 2026-12-23.",
+    "findings": [
+      "All five packages (companies, officers, insolvency proceedings, liquidations, and suspensions and prohibitions) carry license_id 'CC0-1.0' and organisation 'LR Uzņēmumu reģistrs'. CC0 1.0 permits commercial reuse and asks for no attribution; the tool names the register and the licence in its provenance anyway.",
+      "The packages 'maksatnespejas-procesi', 'liquidations' and 'suspensions-prohibitions' are updated daily (their files were last modified 2026-12-22). Only the entry's type, dates and outcome are requested; the debtor's name and address and the text of the decision are not."
+    ],
+    "decision_ref": "DEC-20261023-A (official registry open data)",
+    "basis": "published_terms"
+  },
+  {
     "vendor": "DefiLlama",
     "hosts": [
       "api.llama.fi",
@@ -873,5 +1208,219 @@
     ],
     "deciding_quote": "Bloomberg acknowledges that you are free, on a non-exclusive basis, to use, display, reproduce, distribute and create derivative works from the FIGI Identifiers in the course of your business or otherwise, including redistribution of the FIGI Identifiers to your customers for their use.",
     "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence)"
+  },
+  {
+    "vendor": "Verisign (RDAP: .com, .net)",
+    "hosts": [
+      "rdap.verisign.com"
+    ],
+    "capabilities": [
+      "whois-lookup"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://www.verisign.com/domain-names/registration-data-access-protocol/terms-service/index.xhtml",
+    "accessed": "2026-12-24",
+    "how_read": "Read the RDAP terms page that each .com answer links to.",
+    "findings": [
+      "'you agree to use the data in Verisign's RDAP database only for lawful purposes', and not to '(1) allow, enable, or otherwise support the transmission of mass unsolicited, commercial advertising or solicitations'; or '(2) enable high volume, automated, electronic processes that send queries or data to the systems of Verisign or an ICANN-accredited registrar'.",
+      "Verisign's WHOIS notice on the same data is stricter: 'The compilation, repackaging, dissemination or other use of this Data is expressly prohibited without the prior written consent of VeriSign.' The RDAP terms have no such line, so whois-lookup never asks that WHOIS server: while RDAP is down, a .com or .net lookup fails, unbilled. domain-age-check still asks it when RDAP fails (DQ-56).",
+      "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+  },
+  {
+    "vendor": "Public Interest Registry (RDAP: .org)",
+    "hosts": [
+      "rdap.publicinterestregistry.org"
+    ],
+    "capabilities": [
+      "whois-lookup"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://thenew.org/org-people/about-pir/policies/",
+    "accessed": "2026-12-24",
+    "how_read": "Read the 'Terms of Service' notice inside a live .org RDAP answer (iana.org), which links to this page.",
+    "findings": [
+      "'agree to use the data only for lawful purposes, and under no circumstances may this data be used to: a) allow, enable, or otherwise support the transmission by e-mail, telephone, or facsimile of mass unsolicited, commercial advertising or solicitations to entities other than the registrar's own existing customers and b) enable high volume, automated, electronic processes that send queries or data to the systems of Public Interest Registry or any ICANN-accredited registrar, except as reasonably necessary to register domain names or modify existing registrations.'",
+      "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+  },
+  {
+    "vendor": "Identity Digital (RDAP: .info, .ai)",
+    "hosts": [
+      "rdap.identitydigital.services"
+    ],
+    "capabilities": [
+      "whois-lookup"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://www.identity.digital/policies/rdds-access-policy",
+    "accessed": "2026-12-24",
+    "how_read": "Read the RDDS Access Policy page, and the 'Terms of Service' notice inside live answers for .ai, .live, .digital, .email, .agency, .today and .media.",
+    "findings": [
+      "'This service is intended only for query-based access'; 'only for lawful purposes', and not to '(a) allow, enable, or otherwise support the transmission by e-mail, telephone, or facsimile of mass unsolicited, commercial advertising or solicitations'; '(b) enable high volume, automated, electronic processes that send queries or data to the systems of' the registry or a registrar.",
+      "The notice covers 'a TLD not operated by Identity Digital' that it runs the service for.",
+      "'Queries to the RDAP services are throttled. If too many queries are received from a single IP address within a specified time, the service will begin to reject further queries for a period of time'. A few queries from the build container were answered HTTP 429; during review one named a Retry-After of 79720 seconds (about 22 hours).",
+      "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+  },
+  {
+    "vendor": "Google Registry (RDAP: .dev, .app)",
+    "hosts": [
+      "pubapi.registry.google"
+    ],
+    "capabilities": [
+      "whois-lookup"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://www.registry.google/policies/rdap-terms/",
+    "accessed": "2026-12-24",
+    "how_read": "Read the RDAP terms page and the same text inside live .dev and .app answers.",
+    "findings": [
+      "'It is intended solely for query-based access on an experimental basis and should not be used for or relied upon for any other purpose.' whois-lookup makes one query per call, but selling the answer can be read as another purpose, so this line may bar our use.",
+      "'You may only use the information contained in the RDAP Domain Database for lawful purposes.' Mass solicitation and 'high volume, automated electronic processes' are barred.",
+      "'Do not compile, repackage, disseminate, or otherwise use the information contained in the RDAP Domain Database in its entirety, or in any substantial portion, without our prior written permission.' One record per call is not a substantial portion; collecting records would be.",
+      "Whether an answer may be passed on in a paid API is not settled by these terms, so resale is recorded as unverified and put to Petter in DQ-56. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+  },
+  {
+    "vendor": "NIXI (RDAP: .in)",
+    "hosts": [
+      "rdap.nixiregistry.in"
+    ],
+    "capabilities": [
+      "whois-lookup"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://rdap.nixiregistry.in/",
+    "accessed": "2026-12-24",
+    "how_read": "Read the terms page and the notice inside a live .in answer (nixi.in).",
+    "findings": [
+      "'This service is intended only for query-based access'; data 'only for lawful purposes', no mass solicitation, no 'high volume, automated, electronic processes that send queries or data to the systems of any Registrar or any Registry'.",
+      "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+  },
+  {
+    "vendor": "SGNIC (RDAP: .sg)",
+    "hosts": [
+      "rdap.sgnic.sg"
+    ],
+    "capabilities": [
+      "whois-lookup"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://www.sgnic.sg/docs/default-source/policies-and-agreements/whois-policy.pdf",
+    "accessed": "2026-12-24",
+    "how_read": "Read the WHOIS/RDAP Policy PDF that .sg answers link to.",
+    "findings": [
+      "The service 'enables the public to check the existence and status of .sg Domain Names'. Bulk access, harmful high-volume querying and marketing use are barred.",
+      "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+  },
+  {
+    "vendor": "Nominet (WHOIS: .uk)",
+    "hosts": [
+      "whois.nic.uk"
+    ],
+    "capabilities": [
+      "domain-age-check",
+      "whois-lookup"
+    ],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://nominet.uk/rdap-tos",
+    "accessed": "2026-12-24",
+    "how_read": "Read the 'Terms of Service' notice inside a live .uk RDAP answer, which links to this page; the page itself answered HTTP 403. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
+    "findings": [
+      "'You are explicitly prohibited from extracting, copying and/or using or re-using in any form and by any means (electronically or not) all or part (quantitatively or qualitatively) of the contents of the RDAP database without prior and explicit permission from the Registry Operator. Any copying or transmission of data for commercial purposes violates this prohibition.'",
+      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-56; nothing was changed."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+  },
+  {
+    "vendor": "Norid (WHOIS: .no)",
+    "hosts": [
+      "whois.norid.no"
+    ],
+    "capabilities": [
+      "domain-age-check",
+      "whois-lookup"
+    ],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://www.norid.no/en/domeneoppslag/vilkar",
+    "accessed": "2026-12-24",
+    "how_read": "Read the terms page of the domain lookup service in English; the Norwegian version takes precedence. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
+    "findings": [
+      "'Any and all commercial use of data from the lookup service, including targeted advertising, is forbidden.'",
+      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-56; nothing was changed."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+  },
+  {
+    "vendor": "Afnic (WHOIS: .fr)",
+    "hosts": [
+      "whois.nic.fr"
+    ],
+    "capabilities": [
+      "domain-age-check",
+      "whois-lookup"
+    ],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://www.afnic.fr/en/domain-names-and-support/everything-there-is-to-know-about-domain-names/find-a-domain-name-or-a-holder-using-whois/",
+    "accessed": "2026-12-24",
+    "how_read": "Read the 'Afnic Whois Terms of Use' on Afnic's WHOIS page. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
+    "findings": [
+      "'Complete or partial reproduction and/or use of the Afnic database without the express permission of Afnic is strictly forbidden.'",
+      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-56; nothing was changed."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+  },
+  {
+    "vendor": "Nic.br (WHOIS: .br)",
+    "hosts": [
+      "whois.registro.br"
+    ],
+    "capabilities": [
+      "domain-age-check",
+      "whois-lookup"
+    ],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://registro.br/upp",
+    "accessed": "2026-12-24",
+    "how_read": "Read the 'Use and Privacy Policy' notice inside a live .br RDAP answer, which links to this page. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
+    "findings": [
+      "'Distribution, commercialization, reproduction, and use for advertising or similar purposes are expressly prohibited.'",
+      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-56; nothing was changed."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+  },
+  {
+    "vendor": "GoDaddy Registry (WHOIS: .biz)",
+    "hosts": [
+      "whois.nic.biz"
+    ],
+    "capabilities": [
+      "domain-age-check",
+      "whois-lookup"
+    ],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://www.registry.godaddy/rdap",
+    "accessed": "2026-12-24",
+    "how_read": "Read the 'RDAP Terms of Service' notice inside a live .biz RDAP answer, which links to this page. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
+    "findings": [
+      "'the copying, compilation, repackaging, dissemination or other use of the information provided by the Service is explicitly forbidden without prior and explicit permission by Registry Services LLC.'",
+      "GoDaddy Registry also runs .us, which IANA lists no RDAP service for; no terms for its WHOIS were found, and the same may apply.",
+      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-56; nothing was changed."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
   }
 ]

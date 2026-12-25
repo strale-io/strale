@@ -5,7 +5,8 @@ import { validateDispatchInput } from "../lib/input-validation.js";
 import { claimX402Payment, beginX402Execution, releaseX402Claim, findCachedX402Response, x402PaymentBoundElsewhere } from "../lib/x402-payment-claims.js";
 import { persistCallCost } from "../lib/persist-call-cost.js";
 import { setCostDeadline } from "../lib/call-cost.js";
-import { x402CallBudgetMs } from "../lib/do/timeout.js";
+import { defaultTimeoutSeconds, x402CallBudgetMs } from "../lib/do/timeout.js";
+import { openBreaker, recordFailedCall, recordServedAnswer } from "../lib/answer-health.js";
 /**
  * x402 Scalable Gateway — DB-driven capability exposure via USDC payments.
  *
@@ -61,6 +62,8 @@ import { markVerifiedX402Payer, rateLimitByIp } from "../lib/rate-limit.js";
 import { sanitizeFailureReason } from "../lib/sanitize.js";
 import { anyStepRetryable, stepFailureEntries } from "../lib/solution-step-failure.js";
 import { executeSolution, stepsThatRan } from "../lib/solution-executor.js";
+import { storedBundleProvenance, type BundleProvenance } from "../lib/source-notices.js";
+import { redactedStepError } from "../lib/solution-replay.js";
 import * as settlementIntent from "../lib/x402-settlement-intent.js";
 import { isX402RailEligible } from "../lib/x402-eligibility.js";
 import {
@@ -834,6 +837,8 @@ interface RecordX402Args {
   slug: string; // surfaced in audit_trail for both kinds
   inputs: Record<string, unknown>;
   output: Record<string, unknown> | null;
+  /** A bundle's source notices, stored so a replay returns them too. */
+  provenance?: BundleProvenance;
   latencyMs: number;
   priceCents: number;
   priceUsd: number;
@@ -1027,6 +1032,7 @@ async function recordX402Transaction(args: RecordX402Args): Promise<string | nul
       // Never the raw value of a never-persisted field (lib/never-persist-inputs.ts).
       input: inputForPersistence(args.slug, args.inputs),
       output: args.output ?? undefined,
+      ...(args.provenance ? { provenance: args.provenance } : {}),
       error: args.error ?? null,
       priceCents: args.priceCents,
       latencyMs: args.latencyMs,
@@ -1385,14 +1391,19 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
     }
     if (!claimId) {
       if (cached?.status === "completed") {
+        const { steps, errors = [] } = (cached.output ?? {}) as { steps?: unknown; errors?: string[] };
         return c.json({
           solution: sol.slug,
-          steps: (cached.output as { steps?: unknown })?.steps ?? cached.output,
+          steps: steps ?? cached.output,
+          // The first answer named the steps that were not done. Without them
+          // this one reads as a complete run.
+          ...(errors.length ? { errors: errors.map(redactedStepError) } : {}),
           _meta: {
             solution: sol.slug,
             replayed: true,
             note: "Returned from cache — same X-Payment header was already processed.",
             latency_ms: cached.latencyMs,
+            provenance: storedBundleProvenance(cached.provenance),
             payment: cached.settlementId
               ? { method: "x402", settlement_id: cached.settlementId, price_usd: sol.x402PriceUsd }
               : { method: "x402", price_usd: sol.x402PriceUsd },
@@ -1459,7 +1470,7 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
   // available here the whole time; nothing read it.
   const outcome = aggregateSolutionOutcome(
     Object.entries(result.steps).map(([stepSlug, stepOutput]) =>
-      outcomeFromOutput(stepSlug, stepOutput),
+      outcomeFromOutput(stepSlug, stepOutput, undefined, result.basis[stepSlug]),
     ),
     result.gated,
   );
@@ -1494,6 +1505,7 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
         slug: sol.slug,
         inputs,
         output: { steps: result.steps, errors: result.errors },
+        ...(result.provenance ? { provenance: result.provenance } : {}),
         // Same sources the success path uses below: the executor's own measured
         // latency, and the "mixed" transparency tag a bundle carries because
         // its steps may differ.
@@ -1531,6 +1543,7 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
         failure_class: outcome.failure_class,
         steps: result.steps,
         errors: result.errors,
+        ...(result.provenance ? { _meta: { solution: sol.slug, provenance: result.provenance } } : {}),
       },
       502,
     );
@@ -1577,6 +1590,7 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
     slug: sol.slug,
     inputs,
     output: { steps: result.steps, errors: result.errors },
+    ...(result.provenance ? { provenance: result.provenance } : {}),
     latencyMs: result.latency_ms,
     priceCents: sol.priceCents,
     priceUsd: sol.x402PriceUsd,
@@ -1594,6 +1608,7 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
       solution: sol.slug,
       step_count: result.step_count,
       latency_ms: result.latency_ms,
+      provenance: result.provenance,
       payment: settlementId
         ? { method: "x402", settlement_id: settlementId, price_usd: sol.x402PriceUsd }
         : { method: "x402", price_usd: sol.x402PriceUsd },
@@ -1685,6 +1700,29 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
   let claimId: string | null = null;
   let releaseClaim = true;
   let executionStarted = false;
+
+  // An open breaker refuses the call before the payment is verified, as POST
+  // /v1/do does before it touches the wallet. Two requests still get through:
+  // one without a payment gets its 402 quote (a discovery crawler drops a
+  // resource that answers anything else), and one whose payment already has a
+  // stored call goes on to the replay path below, so a buyer can still collect
+  // an answer they paid for.
+  const sentPayment = isFree ? null : extractPaymentHeader(c.req.raw.headers);
+  if (isFree || (sentPayment && isX402Configured())) {
+    const open = await openBreaker(cap.slug);
+    if (open && !(sentPayment && await findCachedX402Response(hashPaymentHeader(sentPayment)))) {
+      return c.json(apiError(
+        "capability_unavailable",
+        `${open.reason ?? `Capability '${cap.slug}' is temporarily suspended.`} No payment was taken.`,
+        {
+          circuit_state: open.state,
+          next_retry_at: open.next_retry_at ?? null,
+          // The signed payment sent now may have expired by then.
+          ...(sentPayment ? { next_step: `Retry ${open.next_retry_at ? `after ${open.next_retry_at}` : "later"} with a freshly signed payment.` } : {}),
+        },
+      ), 503);
+    }
+  }
 
   // Payment check FIRST — before any input validation. CDP's Bazaar crawler
   // sends an empty request to discover endpoints and requires HTTP 402 back.
@@ -1896,7 +1934,7 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
       // x402 callers have no account -- payment IS the auth, so never free.
       userId: null,
       latencyMs: Date.now() - startMs,
-      outcome: outcomeFromOutput(cap.slug, result.output),
+      outcome: outcomeFromOutput(cap.slug, result.output, { inputSchema: cap.inputSchema, inputs }),
     });
     factRecorded = true;
     // WP4 remediation: the capability rail was missed in the first pass while
@@ -1931,7 +1969,7 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
         rail: "x402_gateway",
         userId: null,
           latencyMs,
-        outcome: outcomeFromError(err),
+        outcome: outcomeFromError(err, { inputSchema: cap.inputSchema, inputs }),
       });
     }
     try {
@@ -1971,6 +2009,11 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
     } catch (recordErr) {
       logError("x402-failure-record-failed", recordErr, { slug: cap.slug });
     }
+    // Same breaker signal as the wallet rail, where a call that ran out of
+    // time does not count either. The limit is the tool's own x402 budget if it
+    // has one, else the time a wallet call gets by default.
+    const limitMs = x402CallBudgetMs(cap.slug) ?? defaultTimeoutSeconds(cap.slug) * 1000;
+    if (latencyMs < limitMs) recordFailedCall(cap.slug, err, { inputSchema: cap.inputSchema, inputs });
     // Attach input_schema/example even on an executor-thrown error — an
     // agent that got a validation-shaped message from inside the executor
     // (e.g. "Provide 'url' or 'domain'") should still learn the schema
@@ -2041,6 +2084,10 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
       outputSchema: cap.outputSchema,
     },
   });
+
+  // Paid for, recorded and about to be sent: the same answer check and breaker
+  // signal the wallet rail records. Not awaited, and it cannot throw here.
+  recordServedAnswer({ slug: cap.slug, output: result.output, outputSchema: cap.outputSchema, latencyMs });
 
   return c.json({
     ...result.output,

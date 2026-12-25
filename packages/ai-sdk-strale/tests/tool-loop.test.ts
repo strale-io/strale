@@ -192,7 +192,7 @@ test("a paying fetch that refuses returns a readable error", async () => {
 
 test("a solution whose steps all failed is not reported as ok", async () => {
   const { fetchImpl } = mockBackend({
-    "POST /v1/solutions/kyb-essentials-uk/execute": () => [200, { result: { status: "failed", price_cents: 0, steps: [], errors: ["uk-company-data: upstream down"] } }],
+    "POST /v1/solutions/kyb-essentials-uk/execute": () => [200, { result: { transaction_id: "tx-3", status: "failed", price_cents: 0, steps: [], errors: ["uk-company-data: upstream down"] } }],
   });
   const execute = straleExecute({ apiKey: "sk_test_x", fetch: fetchImpl }).execute!;
   const out = (await execute({ slug: "kyb-essentials-uk", type: "solution", inputs: {} }, ctx)) as Record<string, unknown>;

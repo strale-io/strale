@@ -1,0 +1,1270 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "1467fd8347c89b809e6363ead06245195a3099e0"
+  },
+  "at": "2026-12-24T01:14:15.763Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/lookup-pdf/a-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 13,
+    "numPassedTestSuites": 6,
+    "numFailedTestSuites": 7,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 95,
+    "numPassedTests": 70,
+    "numFailedTests": 25,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798074785088,
+    "success": false
+  },
+  "topic": "whois-registry-servers-before",
+  "raw": {
+    "numTotalTestSuites": 13,
+    "numPassedTestSuites": 6,
+    "numFailedTestSuites": 7,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 95,
+    "numPassedTests": 70,
+    "numFailedTests": 25,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798074785088,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback uses a registration event and registrar vCard from RDAP",
+            "status": "passed",
+            "title": "uses a registration event and registrar vCard from RDAP",
+            "duration": 113.26966500000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback treats RDAP 404 as a successful not-registered answer and cancels its body",
+            "status": "passed",
+            "title": "treats RDAP 404 as a successful not-registered answer and cancels its body",
+            "duration": 17.642475999999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback falls back to WHOIS after an RDAP HTTP 503",
+            "status": "passed",
+            "title": "falls back to WHOIS after an RDAP HTTP 503",
+            "duration": 2.267314999999826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback falls back to WHOIS after an RDAP timeout",
+            "status": "passed",
+            "title": "falls back to WHOIS after an RDAP timeout",
+            "duration": 10.402669999999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback cancels an unread RDAP error body before WHOIS fallback",
+            "status": "passed",
+            "title": "cancels an unread RDAP error body before WHOIS fallback",
+            "duration": 1.227579999999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback goes straight to WHOIS when the bootstrap has no TLD entry",
+            "status": "passed",
+            "title": "goes straight to WHOIS when the bootstrap has no TLD entry",
+            "duration": 0.8213620000001356,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback still succeeds through WHOIS when the bootstrap fetch fails",
+            "status": "passed",
+            "title": "still succeeds through WHOIS when the bootstrap fetch fails",
+            "duration": 0.4685469999999441,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback refuses, unbilled, a TLD with neither an RDAP service nor a WHOIS server",
+            "status": "passed",
+            "title": "refuses, unbilled, a TLD with neither an RDAP service nor a WHOIS server",
+            "duration": 4.475042999999914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback throws the RDAP failure when the TLD has no WHOIS fallback",
+            "status": "passed",
+            "title": "throws the RDAP failure when the TLD has no WHOIS fallback",
+            "duration": 2.1494619999998577,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback reads a nested fetch cause code ECONNRESET",
+            "status": "passed",
+            "title": "reads a nested fetch cause code ECONNRESET",
+            "duration": 0.74727699999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback reads a nested fetch cause code ECONNREFUSED",
+            "status": "passed",
+            "title": "reads a nested fetch cause code ECONNREFUSED",
+            "duration": 0.41650300000014795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback reads a nested fetch cause code ETIMEDOUT",
+            "status": "passed",
+            "title": "reads a nested fetch cause code ETIMEDOUT",
+            "duration": 1.9855779999998049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback names both public registry paths and the reset without sanitizer masking",
+            "status": "passed",
+            "title": "names both public registry paths and the reset without sanitizer masking",
+            "duration": 1.893835000000081,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback caches the IANA bootstrap for 24 hours across calls",
+            "status": "passed",
+            "title": "caches the IANA bootstrap for 24 hours across calls",
+            "duration": 5.211377999999968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback shares one in-flight IANA bootstrap fetch between concurrent calls",
+            "status": "passed",
+            "title": "shares one in-flight IANA bootstrap fetch between concurrent calls",
+            "duration": 0.6627109999999448,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback does not refetch a failed bootstrap within 60 seconds",
+            "status": "passed",
+            "title": "does not refetch a failed bootstrap within 60 seconds",
+            "duration": 0.4862000000000535,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback names a remembered bootstrap failure for a TLD without WHOIS inside the 60-second window",
+            "status": "passed",
+            "title": "names a remembered bootstrap failure for a TLD without WHOIS inside the 60-second window",
+            "duration": 0.5466280000000552,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback does not refetch a failed bootstrap just before 60 seconds",
+            "status": "passed",
+            "title": "does not refetch a failed bootstrap just before 60 seconds",
+            "duration": 2.128645000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback retries a failed bootstrap after 60 seconds",
+            "status": "passed",
+            "title": "retries a failed bootstrap after 60 seconds",
+            "duration": 1.3954559999999674,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback refuses an oversized RDAP body cleanly",
+            "status": "passed",
+            "title": "refuses an oversized RDAP body cleanly",
+            "duration": 1.5140710000000581,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails (HTTP 503) and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails (HTTP 503) and the TLD has no WHOIS server",
+            "duration": 1.2121280000001207,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails (HTTP 429) and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails (HTTP 429) and the TLD has no WHOIS server",
+            "duration": 0.5003249999999753,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails (network error) and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails (network error) and the TLD has no WHOIS server",
+            "duration": 0.42392100000006394,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails (timeout) and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails (timeout) and the TLD has no WHOIS server",
+            "duration": 0.44764200000008714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 with Retry-After 7 reaches the rail's retry",
+            "status": "passed",
+            "title": "a registry's 429 with Retry-After 7 reaches the rail's retry",
+            "duration": 0.6294339999999465,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 with Retry-After 120 reaches the rail's retry",
+            "status": "passed",
+            "title": "a registry's 429 with Retry-After 120 reaches the rail's retry",
+            "duration": 0.3696810000001278,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 with Retry-After 0 reaches the rail's retry",
+            "status": "passed",
+            "title": "a registry's 429 with Retry-After 0 reaches the rail's retry",
+            "duration": 0.42180499999994936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 with Retry-After -1 reaches the rail's retry",
+            "status": "passed",
+            "title": "a registry's 429 with Retry-After -1 reaches the rail's retry",
+            "duration": 4.493363999999929,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)",
+              "a registry's 429 names a wait, and the WHOIS half fails"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 names a wait, and the WHOIS half fails longer than the rail's retry waits: WHOIS alone is asked again (reset)",
+            "status": "passed",
+            "title": "longer than the rail's retry waits: WHOIS alone is asked again (reset)",
+            "duration": 1001.481217,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)",
+              "a registry's 429 names a wait, and the WHOIS half fails"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 names a wait, and the WHOIS half fails longer than the rail's retry waits: WHOIS alone is asked again (text)",
+            "status": "passed",
+            "title": "longer than the rail's retry waits: WHOIS alone is asked again (text)",
+            "duration": 1001.8550010000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)",
+              "a registry's 429 names a wait, and the WHOIS half fails"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 names a wait, and the WHOIS half fails does not ask WHOIS again when the call has too little time left",
+            "status": "passed",
+            "title": "does not ask WHOIS again when the call has too little time left",
+            "duration": 1.4660449999996672,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)",
+              "a registry's 429 names a wait, and the WHOIS half fails"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 names a wait, and the WHOIS half fails asks WHOIS twice at most, and the rail still sees the registry's wait",
+            "status": "passed",
+            "title": "asks WHOIS twice at most, and the rail still sees the registry's wait",
+            "duration": 1002.3176290000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)",
+              "a registry's 429 names a wait, and the WHOIS half fails"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 names a wait, and the WHOIS half fails does not ask WHOIS again here: a wait the rail's own retry keeps",
+            "status": "passed",
+            "title": "does not ask WHOIS again here: a wait the rail's own retry keeps",
+            "duration": 2.0540320000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)",
+              "a registry's 429 names a wait, and the WHOIS half fails"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 names a wait, and the WHOIS half fails does not ask WHOIS again here: WHOIS says it is rate limited",
+            "status": "passed",
+            "title": "does not ask WHOIS again here: WHOIS says it is rate limited",
+            "duration": 1.2274600000000646,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails and the WHOIS connection resets",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails and the WHOIS connection resets",
+            "duration": 3.9881509999995615,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when the WHOIS reply is empty",
+            "status": "passed",
+            "title": "throws unbilled when the WHOIS reply is empty",
+            "duration": 4.237842999999884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when the WHOIS registry answers with a rate-limit notice",
+            "status": "passed",
+            "title": "throws unbilled when the WHOIS registry answers with a rate-limit notice",
+            "duration": 9.186225999999806,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled, not retryable, when the WHOIS reply carries no creation date",
+            "status": "passed",
+            "title": "throws unbilled, not retryable, when the WHOIS reply carries no creation date",
+            "duration": 0.6119879999996556,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) keeps the not-registered WHOIS answer exactly as before (real negative)",
+            "status": "passed",
+            "title": "keeps the not-registered WHOIS answer exactly as before (real negative)",
+            "duration": 0.906420999999682,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) reads SWITCH's (.ch/.li) not-registered reply as the real negative",
+            "status": "passed",
+            "title": "reads SWITCH's (.ch/.li) not-registered reply as the real negative",
+            "duration": 0.6058539999994537,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date refuses, unbilled and not counted, when DENIC (.de) answers without a creation date",
+            "status": "passed",
+            "title": "refuses, unbilled and not counted, when DENIC (.de) answers without a creation date",
+            "duration": 0.7604630000005272,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date refuses, unbilled and not counted, when EURid (.eu) answers without a creation date",
+            "status": "passed",
+            "title": "refuses, unbilled and not counted, when EURid (.eu) answers without a creation date",
+            "duration": 4.75709199999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date refuses, unbilled and not counted, when nic.at (.at) answers without a creation date",
+            "status": "passed",
+            "title": "refuses, unbilled and not counted, when nic.at (.at) answers without a creation date",
+            "duration": 0.6222669999997379,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date refuses when the RDAP record has no registration event and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "refuses when the RDAP record has no registration event and the TLD has no WHOIS server",
+            "duration": 3.5283500000005006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date still throws upstream unavailable when DENIC rate-limits or answers empty",
+            "status": "passed",
+            "title": "still throws upstream unavailable when DENIC rate-limits or answers empty",
+            "duration": 0.6275649999997768,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date keeps DENIC's not-registered reply as the real negative",
+            "status": "passed",
+            "title": "keeps DENIC's not-registered reply as the real negative",
+            "duration": 0.5174499999993714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats https://www.Example.COM/path?x=1 as example.com",
+            "status": "passed",
+            "title": "treats https://www.Example.COM/path?x=1 as example.com",
+            "duration": 2.245057999999517,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats www.Example.com. as example.com",
+            "status": "passed",
+            "title": "treats www.Example.com. as example.com",
+            "duration": 0.4517969999997149,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats example.com:443 as example.com",
+            "status": "passed",
+            "title": "treats example.com:443 as example.com",
+            "duration": 0.3591919999998936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats HTTPS://user@example.com:8443/#top as example.com",
+            "status": "passed",
+            "title": "treats HTTPS://user@example.com:8443/#top as example.com",
+            "duration": 0.3082490000006146,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats   EXAMPLE.com/   as example.com",
+            "status": "passed",
+            "title": "treats   EXAMPLE.com/   as example.com",
+            "duration": 0.42741500000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) reads 'url' when 'domain' is empty",
+            "status": "passed",
+            "title": "reads 'url' when 'domain' is empty",
+            "duration": 7.467153999999937,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check asks no WHOIS server that no longer exists"
+            ],
+            "fullName": "domain-age-check asks no WHOIS server that no longer exists .co, with no RDAP service, is refused, unbilled, without a connection",
+            "status": "failed",
+            "title": ".co, with no RDAP service, is refused, unbilled, without a connection",
+            "duration": 4.468821000000389,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/domain-age-check.test.ts:502:40\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check asks no WHOIS server that no longer exists"
+            ],
+            "fullName": "domain-age-check asks no WHOIS server that no longer exists .dev names the RDAP failure instead of trying a dead WHOIS host",
+            "status": "failed",
+            "title": ".dev names the RDAP failure instead of trying a dead WHOIS host",
+            "duration": 13.167249000000083,
+            "failureMessages": [
+              "Error: promise resolved \"{ output: { …(8) }, …(1) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1570:27)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/domain-age-check.test.ts:510:52\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798074786832,
+        "endTime": 1798074790082.1672,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/domain-age-check.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the endings whose WHOIS server no longer exists"
+            ],
+            "fullName": "the endings whose WHOIS server no longer exists google.dev is answered by the registry's RDAP service",
+            "status": "failed",
+            "title": "google.dev is answered by the registry's RDAP service",
+            "duration": 13.95616999999993,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'on')\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:191:12\n    at new Promise (<anonymous>)\n    at queryWhois (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:177:10)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:96:25\n    at run (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:29:66)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:104:42\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the endings whose WHOIS server no longer exists"
+            ],
+            "fullName": "the endings whose WHOIS server no longer exists example.app is answered by the registry's RDAP service",
+            "status": "failed",
+            "title": "example.app is answered by the registry's RDAP service",
+            "duration": 0.9822520000000168,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'on')\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:191:12\n    at new Promise (<anonymous>)\n    at queryWhois (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:177:10)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:96:25\n    at run (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:29:66)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:104:42\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the endings whose WHOIS server no longer exists"
+            ],
+            "fullName": "the endings whose WHOIS server no longer exists example.in is answered by the registry's RDAP service",
+            "status": "failed",
+            "title": "example.in is answered by the registry's RDAP service",
+            "duration": 0.7417880000000423,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'on')\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:191:12\n    at new Promise (<anonymous>)\n    at queryWhois (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:177:10)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:96:25\n    at run (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:29:66)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:104:42\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the endings whose WHOIS server no longer exists"
+            ],
+            "fullName": "the endings whose WHOIS server no longer exists .co, whose registry forbids reproducing its answers, is refused without asking anyone",
+            "status": "failed",
+            "title": ".co, whose registry forbids reproducing its answers, is refused without asking anyone",
+            "duration": 4.9563080000000355,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:113:40\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the endings whose WHOIS server no longer exists"
+            ],
+            "fullName": "the endings whose WHOIS server no longer exists no server in the map is one of the dead ones",
+            "status": "passed",
+            "title": "no server in the map is one of the dead ones",
+            "duration": 0.47895199999993565,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an RDAP answer reads like a WHOIS answer"
+            ],
+            "fullName": "an RDAP answer reads like a WHOIS answer has the same keys and the same formats",
+            "status": "failed",
+            "title": "has the same keys and the same formats",
+            "duration": 0.5772729999998774,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'on')\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:191:12\n    at new Promise (<anonymous>)\n    at queryWhois (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:177:10)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:96:25\n    at run (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:29:66)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:128:30\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an RDAP answer reads like a WHOIS answer"
+            ],
+            "fullName": "an RDAP answer reads like a WHOIS answer carries no contact's name, email or phone",
+            "status": "failed",
+            "title": "carries no contact's name, email or phone",
+            "duration": 0.5039560000000165,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'on')\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:191:12\n    at new Promise (<anonymous>)\n    at queryWhois (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:177:10)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:96:25\n    at run (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:29:66)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:151:39\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "not registered is an answer; a registry that did not answer is not"
+            ],
+            "fullName": "not registered is an answer; a registry that did not answer is not RDAP 404 with an RDAP error body is a billed 'not registered'",
+            "status": "failed",
+            "title": "RDAP 404 with an RDAP error body is a billed 'not registered'",
+            "duration": 0.48906399999987116,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'on')\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:191:12\n    at new Promise (<anonymous>)\n    at queryWhois (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:177:10)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:96:25\n    at run (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:29:66)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:159:30\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "not registered is an answer; a registry that did not answer is not"
+            ],
+            "fullName": "not registered is an answer; a registry that did not answer is not RDAP 404 with an empty body is a billed 'not registered'",
+            "status": "failed",
+            "title": "RDAP 404 with an empty body is a billed 'not registered'",
+            "duration": 0.6188939999999548,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'on')\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:191:12\n    at new Promise (<anonymous>)\n    at queryWhois (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:177:10)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:96:25\n    at run (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:29:66)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:159:30\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "not registered is an answer; a registry that did not answer is not"
+            ],
+            "fullName": "not registered is an answer; a registry that did not answer is not a 404 web page is not 'not registered'",
+            "status": "failed",
+            "title": "a 404 web page is not 'not registered'",
+            "duration": 2.3449309999998604,
+            "failureMessages": [
+              "AssertionError: expected 'TypeError' to be 'UpstreamUnavailableError' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:169:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "not registered is an answer; a registry that did not answer is not"
+            ],
+            "fullName": "not registered is an answer; a registry that did not answer is not HTTP 429 fails unbilled and does not ask the same registry over WHOIS",
+            "status": "failed",
+            "title": "HTTP 429 fails unbilled and does not ask the same registry over WHOIS",
+            "duration": 1.2283399999998892,
+            "failureMessages": [
+              "Error: expected a throw, got {\"output\":{\"domain\":\"example.com\",\"raw_whois\":\"Domain Name: EXAMPLE.COM\\r\\nRegistrar: X\\r\\n\",\"registrar\":\"X\"},\"provenance\":{\"source\":\"whois (whois.verisign-grs.com)\",\"fetched_at\":\"2026-12-24T01:13:07.079Z\"}}\n    at error (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:85:20)\n    at failure (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:84:17)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:178:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "not registered is an answer; a registry that did not answer is not"
+            ],
+            "fullName": "not registered is an answer; a registry that did not answer is not HTTP 403 fails unbilled and does not ask the same registry over WHOIS",
+            "status": "failed",
+            "title": "HTTP 403 fails unbilled and does not ask the same registry over WHOIS",
+            "duration": 8.700155999999879,
+            "failureMessages": [
+              "Error: expected a throw, got {\"output\":{\"domain\":\"example.com\",\"raw_whois\":\"Domain Name: EXAMPLE.COM\\r\\nRegistrar: X\\r\\n\",\"registrar\":\"X\"},\"provenance\":{\"source\":\"whois (whois.verisign-grs.com)\",\"fetched_at\":\"2026-12-24T01:13:07.088Z\"}}\n    at error (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:85:20)\n    at failure (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:84:17)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:178:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "not registered is an answer; a registry that did not answer is not"
+            ],
+            "fullName": "not registered is an answer; a registry that did not answer is not HTTP 401 fails unbilled and does not ask the same registry over WHOIS",
+            "status": "failed",
+            "title": "HTTP 401 fails unbilled and does not ask the same registry over WHOIS",
+            "duration": 0.6784569999999803,
+            "failureMessages": [
+              "Error: expected a throw, got {\"output\":{\"domain\":\"example.com\",\"raw_whois\":\"Domain Name: EXAMPLE.COM\\r\\nRegistrar: X\\r\\n\",\"registrar\":\"X\"},\"provenance\":{\"source\":\"whois (whois.verisign-grs.com)\",\"fetched_at\":\"2026-12-24T01:13:07.088Z\"}}\n    at error (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:85:20)\n    at failure (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:84:17)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:178:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "not registered is an answer; a registry that did not answer is not"
+            ],
+            "fullName": "not registered is an answer; a registry that did not answer is not an RDAP outage falls back to WHOIS where the ending has a server",
+            "status": "failed",
+            "title": "an RDAP outage falls back to WHOIS where the ending has a server",
+            "duration": 8.431718000000046,
+            "failureMessages": [
+              "AssertionError: expected { domain: 'example.com', …(2) } to match object { …(2) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:192:20\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "not registered is an answer; a registry that did not answer is not"
+            ],
+            "fullName": "not registered is an answer; a registry that did not answer is not an RDAP outage fails unbilled where it has none",
+            "status": "failed",
+            "title": "an RDAP outage fails unbilled where it has none",
+            "duration": 0.9036029999999755,
+            "failureMessages": [
+              "AssertionError: expected 'TypeError' to be 'UpstreamUnavailableError' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:199:24\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "not registered is an answer; a registry that did not answer is not"
+            ],
+            "fullName": "not registered is an answer; a registry that did not answer is not a record for another domain is not passed on",
+            "status": "passed",
+            "title": "a record for another domain is not passed on",
+            "duration": 0.3817990000000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "not registered is an answer; a registry that did not answer is not"
+            ],
+            "fullName": "not registered is an answer; a registry that did not answer is not WHOIS 'not registered' says so in the same field",
+            "status": "failed",
+            "title": "WHOIS 'not registered' says so in the same field",
+            "duration": 1.0442279999999755,
+            "failureMessages": [
+              "AssertionError: expected undefined to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:211:31\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "not registered is an answer; a registry that did not answer is not"
+            ],
+            "fullName": "not registered is an answer; a registry that did not answer is not WHOIS 'Status: free' is not registered",
+            "status": "failed",
+            "title": "WHOIS 'Status: free' is not registered",
+            "duration": 0.60402699999986,
+            "failureMessages": [
+              "AssertionError: expected undefined to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:217:69\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what is asked for"
+            ],
+            "fullName": "what is asked for https://user:pw@shop.google.dev:8443/a?b=c asks about google.dev",
+            "status": "failed",
+            "title": "https://user:pw@shop.google.dev:8443/a?b=c asks about google.dev",
+            "duration": 0.8231179999997948,
+            "failureMessages": [
+              "CapabilityRefusalError: 'domain' must be under a TLD Strale has a WHOIS registry server for; .dev:8443 is not one of them, so this domain cannot be looked up.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:89:11\n    at run (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:29:66)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:228:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what is asked for"
+            ],
+            "fullName": "what is asked for www.google.dev. asks about google.dev",
+            "status": "failed",
+            "title": "www.google.dev. asks about google.dev",
+            "duration": 0.4032729999998992,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'on')\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:191:12\n    at new Promise (<anonymous>)\n    at queryWhois (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:177:10)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:96:25\n    at run (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:29:66)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:228:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what is asked for"
+            ],
+            "fullName": "what is asked for bücher.dev asks about xn--bcher-kva.dev",
+            "status": "failed",
+            "title": "bücher.dev asks about xn--bcher-kva.dev",
+            "duration": 0.33633099999997285,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'on')\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:191:12\n    at new Promise (<anonymous>)\n    at queryWhois (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:177:10)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.ts:96:25\n    at run (/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:29:66)\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:228:19\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what is asked for"
+            ],
+            "fullName": "what is asked for keeps a two-part ending: shop.example.co.uk asks about example.co.uk",
+            "status": "failed",
+            "title": "keeps a two-part ending: shop.example.co.uk asks about example.co.uk",
+            "duration": 0.9437850000001617,
+            "failureMessages": [
+              "AssertionError: expected 'shop.example.co.uk' to be 'example.co.uk' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:234:61\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what is asked for"
+            ],
+            "fullName": "what is asked for \"co.uk\" is refused, uncharged, and asks nobody",
+            "status": "failed",
+            "title": "\"co.uk\" is refused, uncharged, and asks nobody",
+            "duration": 0.5705980000000181,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:238:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what is asked for"
+            ],
+            "fullName": "what is asked for \"192.0.2.1\" is refused, uncharged, and asks nobody",
+            "status": "passed",
+            "title": "\"192.0.2.1\" is refused, uncharged, and asks nobody",
+            "duration": 0.4168859999999768,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what is asked for"
+            ],
+            "fullName": "what is asked for \"not a domain\" is refused, uncharged, and asks nobody",
+            "status": "passed",
+            "title": "\"not a domain\" is refused, uncharged, and asks nobody",
+            "duration": 0.25577799999996387,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what is asked for"
+            ],
+            "fullName": "what is asked for \"com\" is refused, uncharged, and asks nobody",
+            "status": "failed",
+            "title": "\"com\" is refused, uncharged, and asks nobody",
+            "duration": 0.5296599999999216,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:238:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what is asked for"
+            ],
+            "fullName": "what is asked for \"a.dev\\r\\nb.dev\" is refused, uncharged, and asks nobody",
+            "status": "failed",
+            "title": "\"a.dev\\r\\nb.dev\" is refused, uncharged, and asks nobody",
+            "duration": 0.4824659999999312,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts:238:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what is asked for"
+            ],
+            "fullName": "what is asked for example.cl is refused, uncharged",
+            "status": "passed",
+            "title": "example.cl is refused, uncharged",
+            "duration": 0.19950999999991836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what is asked for"
+            ],
+            "fullName": "what is asked for example.co.il is refused, uncharged",
+            "status": "passed",
+            "title": "example.co.il is refused, uncharged",
+            "duration": 0.09040000000004511,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what is asked for"
+            ],
+            "fullName": "what is asked for example.id is refused, uncharged",
+            "status": "passed",
+            "title": "example.id is refused, uncharged",
+            "duration": 0.06891200000018216,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what is asked for"
+            ],
+            "fullName": "what is asked for example.co.za is refused, uncharged",
+            "status": "passed",
+            "title": "example.co.za is refused, uncharged",
+            "duration": 0.06619100000011713,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what is asked for"
+            ],
+            "fullName": "what is asked for example.xyz is refused, uncharged",
+            "status": "passed",
+            "title": "example.xyz is refused, uncharged",
+            "duration": 0.06852200000002995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which registries are asked over RDAP"
+            ],
+            "fullName": "which registries are asked over RDAP .com: HTTPS, with a record of its terms that does not prohibit the use",
+            "status": "passed",
+            "title": ".com: HTTPS, with a record of its terms that does not prohibit the use",
+            "duration": 0.3550239999999576,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which registries are asked over RDAP"
+            ],
+            "fullName": "which registries are asked over RDAP .net: HTTPS, with a record of its terms that does not prohibit the use",
+            "status": "passed",
+            "title": ".net: HTTPS, with a record of its terms that does not prohibit the use",
+            "duration": 0.20632500000010623,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which registries are asked over RDAP"
+            ],
+            "fullName": "which registries are asked over RDAP .org: HTTPS, with a record of its terms that does not prohibit the use",
+            "status": "passed",
+            "title": ".org: HTTPS, with a record of its terms that does not prohibit the use",
+            "duration": 0.1018380000000434,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which registries are asked over RDAP"
+            ],
+            "fullName": "which registries are asked over RDAP .info: HTTPS, with a record of its terms that does not prohibit the use",
+            "status": "passed",
+            "title": ".info: HTTPS, with a record of its terms that does not prohibit the use",
+            "duration": 0.10312100000010105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which registries are asked over RDAP"
+            ],
+            "fullName": "which registries are asked over RDAP .ai: HTTPS, with a record of its terms that does not prohibit the use",
+            "status": "passed",
+            "title": ".ai: HTTPS, with a record of its terms that does not prohibit the use",
+            "duration": 0.09903699999995297,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which registries are asked over RDAP"
+            ],
+            "fullName": "which registries are asked over RDAP .dev: HTTPS, with a record of its terms that does not prohibit the use",
+            "status": "passed",
+            "title": ".dev: HTTPS, with a record of its terms that does not prohibit the use",
+            "duration": 0.08559900000000198,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which registries are asked over RDAP"
+            ],
+            "fullName": "which registries are asked over RDAP .app: HTTPS, with a record of its terms that does not prohibit the use",
+            "status": "passed",
+            "title": ".app: HTTPS, with a record of its terms that does not prohibit the use",
+            "duration": 0.18684800000005453,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which registries are asked over RDAP"
+            ],
+            "fullName": "which registries are asked over RDAP .in: HTTPS, with a record of its terms that does not prohibit the use",
+            "status": "passed",
+            "title": ".in: HTTPS, with a record of its terms that does not prohibit the use",
+            "duration": 0.1058259999999791,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "which registries are asked over RDAP"
+            ],
+            "fullName": "which registries are asked over RDAP .sg: HTTPS, with a record of its terms that does not prohibit the use",
+            "status": "passed",
+            "title": ".sg: HTTPS, with a record of its terms that does not prohibit the use",
+            "duration": 0.13655000000017026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798074787052,
+        "endTime": 1798074787107.1365,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae61e015820cca39e/apps/api/src/capabilities/whois-lookup.test.ts"
+      }
+    ]
+  }
+}

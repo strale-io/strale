@@ -1,0 +1,50 @@
+{
+  "kind": "sweep",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "664d938b13f0aaacb3754eee893ad67e9a2b3fef"
+  },
+  "at": "2026-12-23T14:16:23.103Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/new-tool-gate/sw-raw.json"
+  },
+  "summary": {
+    "tools": 362,
+    "meet_all": 0
+  },
+  "topic": "new-tool-gate-delta-existing",
+  "raw": {
+    "tools": 362,
+    "meet_all": 0,
+    "fail_condition": {
+      "TERMS": 286,
+      "TESTS": 362,
+      "WEBSITE": 40,
+      "TEXT": 360,
+      "PRICE": 116
+    },
+    "fail_code": {
+      "PRICE.COST_UNKNOWN": 105,
+      "PRICE.FREE_TOOL": 11,
+      "TERMS.CHECKS_PENDING": 109,
+      "TERMS.COMPUTED_CALLS_OUT": 4,
+      "TERMS.NOT_ON_TERMS_RECORD": 5,
+      "TERMS.NO_DATA_ACCESS": 28,
+      "TERMS.NO_DECIDING_QUOTE": 52,
+      "TERMS.NO_EXECUTOR": 1,
+      "TERMS.NO_TERMS_RECORD": 233,
+      "TERMS.NO_UPSTREAM_NOTE": 77,
+      "TERMS.RESALE_NOT_PERMITTED": 9,
+      "TESTS.NO_COST_CLASS": 11,
+      "TESTS.NO_KNOWN_ANSWER": 22,
+      "TESTS.NO_TEST_FILE": 290,
+      "TESTS.PAID_NOT_PROBED": 10,
+      "TESTS.TEST_CASES_MISSING": 72,
+      "TEXT.PACKAGED_CATALOGUE": 65,
+      "TEXT.PACKAGE_RELEASE": 51,
+      "TEXT.SEARCH_TERMS": 359,
+      "WEBSITE.DEACTIVATED": 39,
+      "WEBSITE.HIDDEN": 1
+    }
+  }
+}

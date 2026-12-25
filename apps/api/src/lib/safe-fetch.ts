@@ -14,6 +14,8 @@ import { asSourceBlocked, isChallengeResponse, SiteAccessRefusedError, siteAcces
  *   3. `redirect: "manual"` + our own redirect loop — every `Location`
  *      URL is re-validated before we follow it. Raw fetch with
  *      `redirect: "follow"` is the classic SSRF bypass.
+ *      A header that may identify the sender is not sent on to another
+ *      address (`headersAfterRedirect`).
  *   4. `isBlockedIp` covers IPv4-mapped IPv6, 100.64/10 carrier-grade
  *      NAT, and cloud metadata IPv6 ranges (F-0-006 hardening).
  *
@@ -92,8 +94,19 @@ function safeLookup(hostname: string, options: LookupOptions, callback: any): vo
 // This is what actually protects the `fetch()` call against DNS rebinding.
 // Node 18+ `fetch` is undici; it takes a `dispatcher`, not an `agent`.
 
+/**
+ * How long one address of a site gets before the next is tried. Node gives
+ * 250 ms, and then never returns to that address: a working IPv4 site that is
+ * slow to accept was given up on for an IPv6 address there is no route to.
+ * 1500 ms covers a first packet that is lost, which is sent again after 1 s.
+ * It stays under the shortest fixed limit of a caller (2 s, paid-api-preflight),
+ * so a dead first address still leaves time for the second. The last address
+ * is not cut off by this.
+ */
+export const ADDRESS_ATTEMPT_MS = 1_500;
+
 const safeDispatcher = new UndiciAgent({
-  connect: { lookup: safeLookup },
+  connect: { lookup: safeLookup, autoSelectFamilyAttemptTimeout: ADDRESS_ATTEMPT_MS },
   // Keep-alive ok here — undici manages its own pool.
 });
 
@@ -107,6 +120,18 @@ export const safeHttpAgent = new HttpAgent({ lookup: safeLookup, keepAlive: true
 export const safeHttpsAgent = new HttpsAgent({ lookup: safeLookup, keepAlive: true });
 export { safeDispatcher };
 
+/**
+ * The time limit passed while the name was being looked up. Still a
+ * TimeoutError with the same message, but its cause has the code Node gives a
+ * name server that does not answer (ETIMEOUT, not the connection's ETIMEDOUT),
+ * so a tool that reports on the site can tell that it was not asked.
+ */
+function lookupTimedOut(reason: unknown): unknown {
+  if (!(reason instanceof DOMException) || reason.name !== "TimeoutError") return reason;
+  const cause = Object.assign(new Error("The host name was not looked up within the time limit."), { code: "ETIMEOUT" });
+  return Object.assign(new DOMException(reason.message, "TimeoutError"), { cause });
+}
+
 /** Bound DNS validation too, before fetch can observe its AbortSignal.
  * A late DNS result cannot resume the rejected request or open a socket.
  */
@@ -114,7 +139,7 @@ async function validateBeforeFetch(target: string, signal: AbortSignal | null | 
   signal?.throwIfAborted();
   if (!signal) return validateUrl(target);
   await new Promise<void>((resolve, reject) => {
-    const onAbort = () => reject(signal.reason);
+    const onAbort = () => reject(lookupTimedOut(signal.reason));
     signal.addEventListener("abort", onAbort, { once: true });
     validateUrl(target).then(
       () => { signal.removeEventListener("abort", onAbort); resolve(); },
@@ -134,6 +159,12 @@ export interface SafeFetchOptions extends Omit<RequestInit, "redirect"> {
    * SSRF, ToS and honest identification still apply on every hop.
    */
   purpose?: "availability_probe";
+  /**
+   * Headers the customer chose, sent on top of `headers`. Kept apart so that
+   * what Strale itself asks for stays readable at the call
+   * (target-status-accept.test.ts checks the Accept there).
+   */
+  callerHeaders?: Record<string, string>;
   /** Per-hop network time, including failures, measured after robots policy checks. */
   onRequestTiming?: (durationMs: number) => void;
   /** Maximum number of redirects to follow. Default: 3. Set to 0 to refuse. */
@@ -145,6 +176,13 @@ export interface SafeFetchOptions extends Omit<RequestInit, "redirect"> {
    * cases, never for normal capability fetches).
    */
   timeoutMs?: number;
+  /**
+   * Time limit for the site's own answer: every hop and the reading of the
+   * body, without the time spent reading robots.txt, which has a limit of its
+   * own. For a tool that reports how the site did within the customer's limit;
+   * used instead of `signal` and `timeoutMs`.
+   */
+  siteTimeoutMs?: number;
   /**
    * Phase-4 tail fix: when the hop count exceeds `maxRedirects`, RETURN the
    * 3xx response at the cap instead of throwing. Default false, so every
@@ -174,6 +212,25 @@ const DEFAULT_MAX_REDIRECTS = 3;
 const DEFAULT_TIMEOUT_MS = 60_000;
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
+/** A time limit like AbortSignal.timeout that can stand still for a while. */
+function pausableTimeout(limitMs: number): { signal: AbortSignal; pause: () => void; resume: () => void } {
+  const controller = new AbortController();
+  let leftMs = limitMs;
+  let since = 0;
+  let timer: NodeJS.Timeout | undefined;
+  const resume = () => {
+    since = performance.now();
+    timer = setTimeout(() => controller.abort(new DOMException("The operation was aborted due to timeout", "TimeoutError")), leftMs);
+    timer.unref();
+  };
+  const pause = () => {
+    clearTimeout(timer);
+    leftMs = Math.max(0, leftMs - (performance.now() - since));
+  };
+  resume();
+  return { signal: controller.signal, pause, resume };
+}
+
 /**
  * Drop-in replacement for `fetch()` that validates the URL (and every
  * redirect target) and routes through an undici Dispatcher that re-checks
@@ -191,7 +248,7 @@ export async function safeFetch(
   url: string | URL,
   opts: SafeFetchOptions = {},
 ): Promise<Response> {
-  const { maxRedirects = DEFAULT_MAX_REDIRECTS, timeoutMs, returnOnRedirectCap, purpose, acquisitionMethod = currentAcquisitionMethod(), onRequestTiming, ...init } = opts;
+  const { maxRedirects = DEFAULT_MAX_REDIRECTS, timeoutMs, siteTimeoutMs, returnOnRedirectCap, purpose, acquisitionMethod = currentAcquisitionMethod(), onRequestTiming, callerHeaders, ...init } = opts;
 
   // Per-source ToS policy is enforced at the fetch layer, not only in the
   // capabilities that remember to call it (P2, 2026-08-12 — three separate
@@ -204,11 +261,18 @@ export async function safeFetch(
   // stuck upstream can't pin a connection or pool slot indefinitely.
   // Caller's own signal wins if provided; otherwise apply DEFAULT_TIMEOUT_MS.
   // `timeoutMs: 0` opts out (long-poll endpoints only).
+  const siteLimit = siteTimeoutMs === undefined ? undefined : pausableTimeout(siteTimeoutMs);
+  if (siteLimit) init.signal = siteLimit.signal;
   const effectiveTimeout = timeoutMs ?? DEFAULT_TIMEOUT_MS;
   if (!init.signal && effectiveTimeout > 0) {
     init.signal = AbortSignal.timeout(effectiveTimeout);
   }
 
+  if (callerHeaders) {
+    const headers = new Headers(init.headers);
+    for (const [name, value] of Object.entries(callerHeaders)) headers.set(name, value);
+    init.headers = headers;
+  }
   const pageRead = acquisitionMethod === "public_page_read" || acquisitionMethod === "customer_directed_fetch";
   if (pageRead || purpose === "availability_probe") {
     const headers = new Headers(init.headers);
@@ -224,12 +288,15 @@ export async function safeFetch(
       if (pageRead && purpose !== "availability_probe") {
         // Lazy import keeps robots.txt's own safeFetch dependency acyclic at load time.
         const { assertRobotsAllowed } = await import("./robots-txt.js");
+        siteLimit?.pause();
         try { await assertRobotsAllowed(target); }
         catch (err) {
           if (acquisitionMethod === "public_page_read" && err instanceof SiteAccessRefusedError) {
             throw asSourceBlocked(err, target);
           }
           throw err;
+        } finally {
+          siteLimit?.resume();
         }
       }
     },
@@ -270,6 +337,28 @@ export async function discardBody(response: Response, reason: string): Promise<v
 }
 
 /**
+ * Headers that only describe the request, so they may go to any address. Every
+ * other header may identify the sender (a name such as X-Acme-Key cannot be
+ * recognised as a credential), so it stays with the address it was sent for.
+ */
+const HEADERS_FOR_ANY_ADDRESS: ReadonlySet<string> = new Set([
+  "accept", "accept-encoding", "accept-language", "cache-control", "content-encoding", "content-language",
+  "content-type", "pragma", "range", "user-agent",
+]);
+
+/** The same scheme, host and port, or the same host moving from http to https on the standard ports. */
+function sameAddress(from: URL, to: URL): boolean {
+  if (from.origin === to.origin) return true;
+  return from.protocol === "http:" && to.protocol === "https:" && from.hostname === to.hostname && !from.port && !to.port;
+}
+
+/** The headers to send after a redirect. A dropped header does not come back on a later hop. */
+function headersAfterRedirect(headers: HeadersInit | undefined, from: string, to: string): HeadersInit | undefined {
+  if (!headers || sameAddress(new URL(from), new URL(to))) return headers;
+  return [...new Headers(headers)].filter(([name]) => HEADERS_FOR_ANY_ADDRESS.has(name));
+}
+
+/**
  * Exported for test coverage (F-0-006). Runs the redirect-follow loop with
  * an injectable `validate` function so tests can exercise loop mechanics
  * (cap, Location parsing, per-hop re-validation) against loopback servers
@@ -288,6 +377,7 @@ export async function followRedirects(
   onRequestTiming?: (durationMs: number) => void,
 ): Promise<Response> {
   let current = url;
+  let headers = init.headers;
   let hop = 0;
 
   while (true) {
@@ -299,6 +389,7 @@ export async function followRedirects(
     // about `dispatcher`, hence the local cast.
     const initWithDispatcher: RequestInit & { dispatcher: UndiciAgent } = {
       ...init,
+      headers,
       redirect: "manual",
       dispatcher: safeDispatcher,
     };
@@ -339,7 +430,9 @@ export async function followRedirects(
       );
     }
 
-    current = new URL(location, current).toString();
+    const next = new URL(location, current).toString();
+    headers = headersAfterRedirect(headers, current, next);
+    current = next;
     // A redirect into a ToS-prohibited host is the same policy violation as
     // fetching it directly (bit.ly → linkedin.com must not slip through).
     // Cancel the unconsumed 3xx body before a potential throw (review L-1).

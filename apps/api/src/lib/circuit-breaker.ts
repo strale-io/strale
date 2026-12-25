@@ -12,6 +12,12 @@ type CircuitState = "closed" | "open" | "half_open";
 
 // Thresholds
 const CONSECUTIVE_FAILURE_THRESHOLD = 3;
+/**
+ * Failures a retry cannot fix open a closed breaker sooner, but never on one
+ * call alone. A breaker on trial (half-open, or open past its retry time) is
+ * different: any one failure reopens it.
+ */
+const NON_RETRYABLE_FAILURE_THRESHOLD = 2;
 const INITIAL_BACKOFF_MINUTES = 5;
 const MAX_BACKOFF_MINUTES = 30;
 
@@ -56,10 +62,9 @@ export async function checkCircuitBreaker(
 
     if (state === "open") {
       const now = new Date();
-      const nextRetry = health.nextRetryAt;
 
       // Check if it's time to transition to half_open
-      if (nextRetry && now >= nextRetry) {
+      if (retryTimePassed(health, now)) {
         // Transition to half_open — allow one test request
         await tx
           .update(sourceHealth)
@@ -70,17 +75,40 @@ export async function checkCircuitBreaker(
       }
 
       // Still in backoff period
-      return {
-        allowed: false,
-        state: "open",
-        reason: `Capability '${slug}' is temporarily suspended due to repeated failures.`,
-        next_retry_at: nextRetry?.toISOString(),
-      };
+      return suspended(slug, health.nextRetryAt);
     }
 
     // half_open — allow the test request through
     return { allowed: true, state: "half_open" };
   });
+}
+
+/**
+ * The same answer as `checkCircuitBreaker`, without writing: an open breaker
+ * past its retry time is allowed through and stays open until the call's own
+ * result closes or reopens it. For a rail that asks before it knows the call
+ * is paid for, where an unverified request must not change the breaker.
+ */
+export async function peekCircuitBreaker(slug: string): Promise<CircuitBreakerCheck> {
+  const [health] = await getDb().select().from(sourceHealth).where(eq(sourceHealth.capabilitySlug, slug)).limit(1);
+  if (!health || health.state !== "open") {
+    return { allowed: true, state: (health?.state ?? "closed") as CircuitState };
+  }
+  if (retryTimePassed(health, new Date())) return { allowed: true, state: "open" };
+  return suspended(slug, health.nextRetryAt);
+}
+
+function retryTimePassed(health: { nextRetryAt: Date | null }, now: Date): boolean {
+  return health.nextRetryAt !== null && now >= health.nextRetryAt;
+}
+
+function suspended(slug: string, nextRetryAt: Date | null): CircuitBreakerCheck {
+  return {
+    allowed: false,
+    state: "open",
+    reason: `Capability '${slug}' is temporarily suspended due to repeated failures.`,
+    next_retry_at: nextRetryAt?.toISOString(),
+  };
 }
 
 /**
@@ -241,8 +269,10 @@ export function isUserInputError(reason: string): boolean {
 /**
  * Record a failed execution. May trip the circuit breaker open.
  * Non-retryable failures (permanent_move, endpoint_gone, auth_expired, etc.)
- * trip the breaker immediately with max backoff. Transient failures use the
- * normal 3-consecutive threshold with exponential backoff.
+ * trip the breaker on the second consecutive failure, with max backoff; one call
+ * alone never suspends a tool for everyone. Transient failures use the normal
+ * 3-consecutive threshold with exponential backoff. A failure while the breaker
+ * is being retried (half_open, or open past its retry time) reopens it at once.
  *
  * User-input errors (non-existent domains, 404s on target URLs, missing fields)
  * are silently ignored — the capability worked correctly, it's the input that's
@@ -270,7 +300,7 @@ export async function recordFailure(slug: string, failureReason?: string): Promi
   // structured `guaranteed_field_missing:*` reason for triage visibility,
   // but the customer-facing breaker stays closed. Real upstream failures
   // (HTTP 5xx, exception, timeout) continue to trip via the unchanged
-  // non-retryable / 3-consecutive-retryable branches below.
+  // consecutive-failure thresholds below.
   if (category === "manifest_drift") {
     return;
   }
@@ -290,24 +320,7 @@ export async function recordFailure(slug: string, failureReason?: string): Promi
       .for("update");
 
     if (!health) {
-      // First failure — non-retryable trips immediately, transient stays closed
-      if (!retryable) {
-        const nextRetry = new Date(now.getTime() + MAX_BACKOFF_MINUTES * 60_000);
-        await tx.insert(sourceHealth).values({
-          capabilitySlug: slug,
-          state: "open",
-          consecutiveFailures: 1,
-          totalFailures: 1,
-          totalSuccesses: 0,
-          lastFailureAt: now,
-          openedAt: now,
-          nextRetryAt: nextRetry,
-          backoffMinutes: MAX_BACKOFF_MINUTES,
-          updatedAt: now,
-        });
-        return { action: "first-tripped-immediate" as const };
-      }
-
+      // First failure: counted, and the breaker stays closed.
       await tx.insert(sourceHealth).values({
         capabilitySlug: slug,
         state: "closed",
@@ -324,15 +337,14 @@ export async function recordFailure(slug: string, failureReason?: string): Promi
     const newConsecutive = health.consecutiveFailures + 1;
     const newTotalFailures = health.totalFailures + 1;
 
-    // Non-retryable failures trip immediately; transient failures use threshold
-    const shouldTrip = !retryable
-      || health.state === "half_open"
-      || newConsecutive >= CONSECUTIVE_FAILURE_THRESHOLD;
+    const onTrial = health.state === "half_open" || (health.state === "open" && retryTimePassed(health, now));
+    const shouldTrip = onTrial
+      || newConsecutive >= (retryable ? CONSECUTIVE_FAILURE_THRESHOLD : NON_RETRYABLE_FAILURE_THRESHOLD);
 
     if (shouldTrip) {
       const backoff = !retryable
         ? MAX_BACKOFF_MINUTES
-        : health.state === "half_open"
+        : onTrial
           ? Math.min(health.backoffMinutes * 2, MAX_BACKOFF_MINUTES)
           : INITIAL_BACKOFF_MINUTES;
 
@@ -355,7 +367,7 @@ export async function recordFailure(slug: string, failureReason?: string): Promi
       return { action: "tripped" as const, newConsecutive, backoff };
     }
 
-    // Increment failure count but stay closed (transient failure, below threshold)
+    // Increment failure count but stay closed (below threshold)
     await tx
       .update(sourceHealth)
       .set({
@@ -370,21 +382,9 @@ export async function recordFailure(slug: string, failureReason?: string): Promi
   });
 
   // Emit logs after the tx commits
-  if (result.action === "first-tripped-immediate") {
-    fireAndForget(
-      () =>
-        logHealthEvent({
-          eventType: "circuit_breaker",
-          capabilitySlug: slug,
-          tier: 1,
-          actionTaken: `Circuit breaker tripped immediately: ${category} failure`,
-          details: { state: "open", category, backoff_minutes: MAX_BACKOFF_MINUTES },
-        }),
-      { label: "health-event-log", context: { slug, event: "tripped-immediate", category } },
-    );
-  } else if (result.action === "tripped") {
+  if (result.action === "tripped") {
     const tripReason = !retryable
-      ? `non-retryable ${category} failure`
+      ? `repeated non-retryable ${category} failures`
       : `${result.newConsecutive} consecutive failures`;
 
     fireAndForget(
@@ -403,11 +403,13 @@ export async function recordFailure(slug: string, failureReason?: string): Promi
 
 /**
  * Record a successful test execution as evidence of capability health.
- * Only called for test types that prove end-to-end functionality
- * (known_answer, edge_case) — NOT for dry-run schema checks.
+ * Only called for known_answer tests, which prove end-to-end functionality
+ * (`shouldRecordTestEvidence` in test-runner.ts) — NOT for edge cases or
+ * dry-run schema checks.
  *
  * Transitions: open (past retry) → closed, open (in backoff) → half_open,
- * half_open → closed, closed → no-op.
+ * half_open → closed, closed → no-op. A closed breaker keeps its failure
+ * count: a passing scheduled test never clears customers' consecutive failures.
  */
 export async function recordTestEvidence(slug: string): Promise<void> {
   const db = getDb();

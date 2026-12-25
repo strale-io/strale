@@ -64,6 +64,13 @@ export const PROHIBITED_UPSTREAM_HOSTS: ReadonlyMap<string, string> = new Map([
   // 2026-12-22: the address tools moved to Geoapify (DQ-49) and the
   // Nominatim path was removed. Recorded in VENDOR_TERMS_RECORDS below.
   ["nominatim.openstreetmap.org", "OSMF Nominatim usage policy forbids reselling geocoding results and API resellers"],
+  // 2026-12-23: compared as sources for Brazilian company data and public
+  // holidays, and not used. Listed so none is picked up later without a
+  // recorded licence answer. Recorded in VENDOR_TERMS_RECORDS below.
+  ["publica.cnpj.ws", "CNPJ.ws terms allow use only for the user's own benefit, with no commercialisation"],
+  ["brasilapi.com.br", "BrasilAPI's terms of use are still being written, and its volume rule describes a person's use"],
+  ["minhareceita.org", "nothing on Minha Receita's pages says whether its hosted API may be used in a paid service"],
+  ["openholidaysapi.org", "OpenHolidays data is under the ODbL, whose share-alike duty on per-call answers is not settled"],
   // 2026-12-23: weather-lookup moved to MET Norway and Geoapify. The paid
   // customer-*.open-meteo.com hosts are not barred. Recorded below.
   ["api.open-meteo.com", "Open-Meteo's free API is for non-commercial purposes only"],
@@ -115,6 +122,9 @@ interface VendorTermsFields {
   /** How the text was obtained, and its limits. */
   how_read: string;
   findings: readonly string[];
+  /** The sentence in the terms that settles resale, in the vendor's own words.
+   *  Required before a new tool may use the vendor (`npm run new-tools:check`). */
+  deciding_quote?: string;
   /** Where the open question or the decision lives. */
   decision_ref: string;
 }
@@ -149,3 +159,26 @@ export type VendorTermsRecord = VendorTermsFields & {
 // JSON strings widen on import. The register tests and vendor-terms:check
 // validate the data contract, including repository evidence and Git history.
 export const VENDOR_TERMS_RECORDS: readonly VendorTermsRecord[] = records as readonly VendorTermsRecord[];
+
+/**
+ * May a tool be sold on what its source's terms say, as recorded?
+ *   - "no_source": the manifest says it fetches nothing (lane not_applicable);
+ *   - "permitted": at least one record names it, and every record that does
+ *     says resale is permitted;
+ *   - "not_permitted": a record that names it says prohibited or unverified;
+ *   - "unrecorded": no record names it. An unknown lane counts as a source.
+ * It knows only what is recorded: a tool with two sources and a record for one
+ * reads as permitted.
+ */
+export type SourceTerms = "no_source" | "permitted" | "not_permitted" | "unrecorded";
+
+export function sourceTermsFor(
+  slug: string,
+  lane: string | undefined,
+  register: readonly Pick<VendorTermsRecord, "capabilities" | "resale">[] = VENDOR_TERMS_RECORDS,
+): SourceTerms {
+  const naming = register.filter((r) => r.capabilities.includes(slug));
+  if (naming.some((r) => r.resale !== "permitted")) return "not_permitted";
+  if (naming.length > 0) return "permitted";
+  return lane === "not_applicable" ? "no_source" : "unrecorded";
+}

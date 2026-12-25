@@ -543,6 +543,51 @@ datasets:
     evidence: "PR #961"
     review_days: 365
     note: "Merged from two copies in PR #961 (they disagreed on Andorra). Bank and branch code positions in iban-validate.ts are not covered by this row."
+  - id: slovak-legal-status-codes
+    harm: A
+    file: apps/api/src/capabilities/lib/slovak-legal-situation.ts
+    symbol: SLOVAK_LEGAL_STATUS_CODES
+    tools:
+      - slovak-company-data
+    active: true
+    holds: The 20 legal-status codes of the Slovak Register of Legal Persons and the company status each gives
+    source: Slovak code list CL010108 (metais.slovensko.sk)
+    recheck_against: The same code list, plus a few live register records in liquidation and in bankruptcy
+    trigger: When the code list changes; annually
+    as_of: 2026-12-23
+    evidence: "All 20 codes of CL010108 read 2026-12-23 at https://metais.slovensko.sk (code list repository); codes 2 and 3 seen on live register records the same day; all 20 pinned in sk-lv-fr-company-status.test.ts"
+    review_days: 365
+    as_of_symbol: SLOVAK_LEGAL_STATUS_AS_OF
+  - id: french-judgment-forms
+    harm: A
+    file: apps/api/src/capabilities/lib/french-judgment-forms.ts
+    symbol: FRENCH_JUDGMENT_FORMS
+    tools:
+      - risk-narrative-generate
+    active: true
+    holds: The judgment forms of the French legal gazette (BODACC) and what each settles about insolvency; an unlisted form reads unclear
+    source: BODACC open data, insolvency notices (bodacc-datadila.opendatasoft.com)
+    recheck_against: The distinct judgment forms in the same dataset
+    trigger: When the gazette adds or renames a form; annually
+    as_of: 2026-12-23
+    evidence: "Distinct forms of 145,949 insolvency notices read 2026-12-23: 120,000 published since January 2025, and 25,949 older ones left after excluding the common forms; pinned in register-findings.test.ts"
+    review_days: 365
+    as_of_symbol: FRENCH_JUDGMENT_FORMS_AS_OF
+  - id: latvian-legal-situations
+    harm: A
+    file: apps/api/src/capabilities/lib/latvian-legal-situation.ts
+    symbol: LATVIAN_LEGAL_SITUATIONS
+    tools:
+      - latvian-company-data
+    active: true
+    holds: The proceeding, liquidation and suspension types in three datasets of the Latvian register and the company status each gives
+    source: Latvian Enterprise Register open data, datasets maksatnespejas-procesi, liquidations and suspensions-prohibitions (data.gov.lv)
+    recheck_against: The distinct proceeding, liquidation and suspension types in the same datasets
+    trigger: When a dataset changes its columns or types; annually
+    as_of: 2026-12-23
+    evidence: "All rows read 2026-12-23 (18,101 proceedings, 9,623 liquidations, 10,659 suspensions, under https://data.gov.lv/dati/lv/dataset/): three, six and three types; pinned in sk-lv-fr-company-status.test.ts. Officers of all 222,817 registered companies read the same day: 141 point to an insolvency or winding-up that no dataset lists"
+    review_days: 365
+    as_of_symbol: LATVIAN_LEGAL_SITUATIONS_AS_OF
   - id: iban-validate-bank-code-positions
     harm: C
     file: apps/api/src/capabilities/iban-validate.ts
@@ -600,20 +645,37 @@ datasets:
     as_of: null
     review_days: 365
     first_review_by: 2027-03-31
-  - id: whois-lookup-tld-servers
+  - id: whois-servers
     harm: C
-    file: apps/api/src/capabilities/whois-lookup.ts
-    symbol: TLD_SERVERS
+    file: apps/api/src/capabilities/lib/whois-servers.ts
+    symbol: WHOIS_SERVERS
+    tools:
+      - whois-lookup
+      - domain-age-check
+    active: true
+    holds: WHOIS server per ending (all of whois-lookup's; the fallback for some of domain-age-check's)
+    source: IANA root zone database
+    recheck_against: "IANA root zone database: the WHOIS Server line of each ending's page; and that the name exists in DNS"
+    trigger: Quarterly
+    as_of: 2026-12-24
+    as_of_symbol: WHOIS_SERVERS_AS_OF
+    evidence: "IANA's page for every ending in the map read 2026-12-24; every server name resolved. Port 43 not checked."
+    review_days: 90
+  - id: whois-lookup-rdap-registries
+    harm: C
+    file: apps/api/src/lib/rdap/registries.ts
+    symbol: REVIEWED_RDAP
     tools:
       - whois-lookup
     active: true
-    holds: WHOIS server per TLD
-    source: null
-    recheck_against: IANA root zone database
-    trigger: Quarterly
-    as_of: null
-    review_days: 365
-    first_review_by: 2027-03-31
+    holds: Official RDAP base and terms page per ending, for registries whose terms were read
+    source: IANA RDAP bootstrap file and each registry's terms
+    recheck_against: "https://data.iana.org/rdap/dns.json, and each registry's terms page"
+    trigger: Quarterly, or when a registry changes its terms
+    as_of: 2026-12-24
+    as_of_symbol: REVIEWED_RDAP_AS_OF
+    evidence: "IANA list published 2026-12-02 and six registries' terms read 2026-12-24 (apps/api/src/lib/vendor-terms.data.json)"
+    review_days: 90
   - id: bank-bic-lookup-known-bics
     harm: C
     file: apps/api/src/capabilities/bank-bic-lookup.ts
@@ -733,7 +795,7 @@ datasets:
     symbol: FRI_SAT_WEEKEND
     tools:
       - business-day-check
-    active: false
+    active: true
     holds: Countries with a Fri-Sat (or Fri) weekend
     source: national government and central-bank sources named next to each country in the code
     recheck_against: National labour law / government gazettes
@@ -742,7 +804,60 @@ datasets:
     as_of_symbol: WEEKEND_TABLE_AS_OF
     evidence: "PR #961"
     review_days: 365
-    note: "UAE corrected to Saturday-Sunday in PR #961; several rows still marked unverified in the code."
+    note: "UAE corrected to Saturday-Sunday in PR #961; several rows still marked unverified in the code. The code also holds the countries whose weekend has no source and the start date of changed weekends (2026-12-23); neither may enter the checked calendars (verified-calendars.test.ts). business-day-check.test.ts compares every weekend with the holiday library's."
+  - id: business-day-decisions
+    harm: C
+    file: apps/api/src/lib/business-day-decisions.ts
+    symbol: DAY_DECISIONS
+    tools:
+      - business-day-check
+    active: true
+    holds: Whether optional, bank-only, government-office and half days are business days, and which countries are answered without a region
+    source: central banks, governments and laws named in each row
+    recheck_against: The source named in each row; new lists for Denmark (yearly), Hong Kong, Macao, Indonesia and India
+    trigger: Annually, and when the public-holidays table is updated
+    as_of: 2026-12-23
+    as_of_symbol: BUSINESS_DAY_DECISIONS_AS_OF
+    evidence: "Hong Kong and Macao 2024 to 2027 and Denmark 2026 to 2027 compared in full with the official lists in business-day-check.test.ts"
+    review_days: 365
+    note: "A day without a decision is refused by the tool, so a missing row costs an answer, not a wrong one."
+  - id: verified-calendars
+    harm: C
+    file: apps/api/src/lib/verified-calendars.ts
+    symbol: VERIFIED_CALENDARS
+    tools:
+      - business-day-check
+      - holiday-calendar
+      - public-holiday-lookup
+    active: true
+    holds: Official closing days of 40 countries, by region and year, that the holiday table was compared with; business-day-check answers for these alone
+    source: Governments, central banks and official journals named with a link in each entry of verified-calendars.json
+    recheck_against: The source named in each entry; most publish the next year's list between June and December
+    trigger: Annually when new lists are published, and when a listed country declares a one-off holiday
+    as_of: 2026-12-23
+    as_of_symbol: VERIFIED_CALENDARS_AS_OF
+    evidence: "verified-calendars.test.ts compares every day of every entry with the holiday table"
+    review_days: 180
+    note: "To add a country or year: enter its official dates in verified-calendars.json, then run apps/api/scripts/holidays/write-checked-countries.ts. Most entries end with 2027."
+  - id: public-holidays-table
+    harm: C
+    file: apps/api/src/lib/public-holidays.ts
+    symbol: PUBLIC_HOLIDAY_COUNTRIES
+    tools:
+      - business-day-check
+      - holiday-calendar
+      - public-holiday-lookup
+    active: true
+    holds: Public holidays of 247 countries and territories, 1976 to 2076 where the source has them
+    source: vacanza/holidays 0.111 (MIT License), generated by apps/api/scripts/holidays/generate-public-holidays.py
+    recheck_against: The library's latest release; gov.uk, opm.gov and calendrier.api.gouv.fr for a sample
+    trigger: Quarterly, and before each new year (governments announce and move holidays)
+    as_of: 2026-12-15
+    as_of_symbol: PUBLIC_HOLIDAYS_AS_OF
+    checked_on: 2026-12-23
+    evidence: "2021 to 2029 matched gov.uk for England, Scotland, Wales and Northern Ireland; 2021 to 2030 matched opm.gov; 2026 matched calendrier.api.gouv.fr"
+    review_days: 90
+    note: "To update: raise VERSION and RELEASED in the script, run it, and move PUBLIC_HOLIDAYS_AS_OF and the licence link with it. The table can lack declared days; which lists were compared is in the verified-calendars row."
   - id: timezone-lookup-country-timezones
     harm: C
     file: apps/api/src/capabilities/timezone-lookup.ts
@@ -768,20 +883,6 @@ datasets:
     source: null
     recheck_against: disposable-email-domains community list
     trigger: Monthly
-    as_of: null
-    review_days: 365
-    first_review_by: 2027-03-31
-  - id: domain-age-check-tld-servers
-    harm: C
-    file: apps/api/src/capabilities/domain-age-check.ts
-    symbol: TLD_SERVERS
-    tools:
-      - domain-age-check
-    active: true
-    holds: WHOIS fallback server per TLD; RDAP bases come from the live IANA bootstrap
-    source: null
-    recheck_against: IANA root zone database
-    trigger: Quarterly
     as_of: null
     review_days: 365
     first_review_by: 2027-03-31
@@ -1305,6 +1406,31 @@ datasets:
     evidence: "https://cvrapi.dk/documentation, https://www.jusline.at/gesetz/io/paragraf/77a, the KRS Act (https://api.sejm.gov.pl/eli/acts/DU/1997/769, articles 41 and 44), the Bankruptcy Law (https://api.sejm.gov.pl/eli/acts/DU/2003/535, articles 13, 361 and 368) and the Restructuring Law (https://api.sejm.gov.pl/eli/acts/DU/2015/978, articles 324 to 326) read 2026-12-23; over 200 live KRS extracts read the same day"
     review_days: 365
     as_of_symbol: REGISTRY_LEGAL_SITUATIONS_AS_OF
+  - id: provider-company-status-de-openapi
+    harm: A
+    file: apps/api/src/capabilities/lib/provider-company-status.ts
+    symbol: OPENAPI
+    tools:
+      - german-company-data
+      - dutch-company-data
+      - portuguese-company-data
+      - hungarian-company-data
+      - luxembourgish-company-data
+      - maltese-company-data
+      - romanian-company-data
+      - bulgarian-company-data
+      - cypriot-company-data
+      - italian-company-data
+      - risk-narrative-generate
+    active: true
+    holds: The company-status and insolvency values of two data providers, OpenRegister (Germany) and Openapi.com (nine other countries), and the status each gives
+    source: OpenRegister company documentation and Openapi.com's company OpenAPI file; the meaning of the German insolvency values follows the Insolvenzordnung
+    recheck_against: The value lists in the same two documents
+    trigger: When a provider changes its value list; annually
+    as_of: 2026-12-23
+    evidence: "https://docs.openregister.de/endpoint/company.md and https://console.openapi.com/oas/en/company.openapi.json read 2026-12-23; every listed value is pinned in provider-company-status.test.ts. Neither provider defines its values one by one. The liquidator and administrator offices are listed at https://docs.openregister.de/roles.md, and that a final refusal for lack of assets dissolves a GmbH in GmbHG § 60(1) no. 5 at https://www.gesetze-im-internet.de/gmbhg/__60.html, both read 2026-12-23."
+    review_days: 365
+    as_of_symbol: PROVIDER_COMPANY_STATUS_AS_OF
   - id: eurostat-data-eurostat-allowed-datasets
     harm: D
     file: apps/api/src/capabilities/eurostat-data.ts
@@ -1319,3 +1445,33 @@ datasets:
     as_of: null
     review_days: 365
     first_review_by: 2027-06-30
+  - id: google-structured-data-required-properties
+    harm: D
+    file: apps/api/src/capabilities/lib/page-metadata/google-required-properties.ts
+    symbol: PAGES_BY_TYPE
+    tools:
+      - meta-extract
+    active: true
+    holds: Which properties Google's documentation lists as required for Organization, Article, Product, BreadcrumbList, FAQPage, LocalBusiness and Event, and schema.org's kinds of the last two. The rules of each list are in required-properties.ts beside it
+    source: Google Search Central structured data pages (last updated 2026-09-08 by their own date); schema.org vocabulary version 30
+    recheck_against: The same pages, linked in GOOGLE_PAGES
+    trigger: When Google changes a page (https://developers.google.com/search/updates); semi-annually
+    as_of: 2026-12-24
+    evidence: "https://developers.google.com/search/docs/appearance/structured-data/product-snippet, merchant-listing, breadcrumb, local-business, event, organization and article under the same path, and https://developers.google.com/search/updates#removing-faq-rich-result, read 2026-12-24"
+    review_days: 180
+    as_of_symbol: GOOGLE_REQUIRED_AS_OF
+  - id: hreflang-language-and-script-codes
+    harm: D
+    file: apps/api/src/capabilities/lib/page-metadata/language-codes.ts
+    symbol: ISO_639_1
+    tools:
+      - meta-extract
+    active: true
+    holds: The ISO 639-1 language codes and ISO 15924 script codes that hreflang values are checked against
+    source: Library of Congress ISO 639-2 code table; Unicode ISO 15924 registry file (latest entry 2025-04-24)
+    recheck_against: The same two files
+    trigger: Annually
+    as_of: 2026-12-24
+    evidence: "https://www.loc.gov/standards/iso639-2/ISO-639-2_utf-8.txt and https://www.unicode.org/iso15924/iso15924.txt read 2026-12-24"
+    review_days: 365
+    as_of_symbol: LANGUAGE_CODES_AS_OF

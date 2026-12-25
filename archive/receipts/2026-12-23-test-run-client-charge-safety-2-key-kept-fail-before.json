@@ -1,0 +1,99 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "1fad7cec5c20cdf34d65278c31dd2a3a04fdbccd"
+  },
+  "at": "2026-12-23T18:59:55.745Z",
+  "inputs": {
+    "source": "node --test, tsx --test, mocha and pytest on named files"
+  },
+  "summary": {
+    "numTotalTests": 219,
+    "numPassedTests": 196,
+    "numFailedTests": 23,
+    "numPendingTests": 0,
+    "note": "The charge-safety tests of each package (node.test.js for n8n), run against the client code at commit 3e91f9f9. straleio-langchain has no change of its own: the rule comes with straleio. The blank or damaged key tests fail only on the added advice, and test_every_package_keeps_the_same_file only because the copy in sdk-python was already the new one."
+  },
+  "topic": "client-charge-safety-2-key-kept-fail-before",
+  "raw": {
+    "numTotalTests": 219,
+    "numPassedTests": 196,
+    "numFailedTests": 23,
+    "numPendingTests": 0,
+    "note": "The charge-safety tests of each package (node.test.js for n8n), run against the client code at commit 3e91f9f9. straleio-langchain has no change of its own: the rule comes with straleio. The blank or damaged key tests fail only on the added advice, and test_every_package_keeps_the_same_file only because the copy in sdk-python was already the new one.",
+    "packages": {
+      "packages/langchain-strale (langchain-core 1.0.0)": {
+        "numTotalTests": 65,
+        "numPassedTests": 57,
+        "numFailedTests": 8,
+        "numPendingTests": 0,
+        "failed": [
+          "test_a_retry_that_never_reached_the_earlier_call_keeps_the_key[no payment taken-vat-validate]",
+          "test_a_retry_that_never_reached_the_earlier_call_keeps_the_key[no payment taken-strale_execute]",
+          "test_a_retry_that_never_reached_the_earlier_call_keeps_the_key[wallet busy-vat-validate]",
+          "test_a_retry_that_never_reached_the_earlier_call_keeps_the_key[wallet busy-strale_execute]",
+          "test_a_blank_or_damaged_key_is_refused_before_sending[vat-validate]",
+          "test_a_blank_or_damaged_key_is_refused_before_sending[strale_execute]",
+          "test_a_tool_the_catalogue_calls_free_gives_the_key_too",
+          "test_every_package_keeps_the_same_file[_charge_safety.py]"
+        ]
+      },
+      "packages/crewai-strale": {
+        "numTotalTests": 38,
+        "numPassedTests": 33,
+        "numFailedTests": 5,
+        "numPendingTests": 0,
+        "failed": [
+          "test_a_retry_that_never_reached_the_earlier_call_keeps_the_key[no payment taken-vat-validate]",
+          "test_a_retry_that_never_reached_the_earlier_call_keeps_the_key[wallet busy-vat-validate]",
+          "test_a_blank_or_damaged_key_is_refused_before_sending[vat-validate]",
+          "test_a_tool_the_catalogue_calls_free_gives_the_key_too",
+          "test_every_package_keeps_the_same_file[_charge_safety.py]"
+        ]
+      },
+      "packages/cli": {
+        "numTotalTests": 24,
+        "numPassedTests": 21,
+        "numFailedTests": 3,
+        "numPendingTests": 0,
+        "failed": [
+          "a retry answered by a payment that could not be taken keeps the key",
+          "a retry answered by a busy wallet keeps the key",
+          "a blank or damaged idempotency key is refused before anything is sent"
+        ]
+      },
+      "packages/ai-sdk-strale": {
+        "numTotalTests": 22,
+        "numPassedTests": 19,
+        "numFailedTests": 3,
+        "numPendingTests": 0,
+        "failed": [
+          "a retry answered by a payment that could not be taken keeps the key",
+          "a retry answered by a busy wallet keeps the key",
+          "a blank or damaged idempotency key is refused before anything is sent"
+        ]
+      },
+      "packages/n8n-nodes-strale": {
+        "numTotalTests": 46,
+        "numPassedTests": 44,
+        "numFailedTests": 2,
+        "numPendingTests": 0,
+        "failed": [
+          "a repeated run answered by execution_failed without a transaction keeps its key",
+          "a repeated run answered by timeout_exceeded without a transaction keeps its key"
+        ]
+      },
+      "packages/zapier-strale": {
+        "numTotalTests": 24,
+        "numPassedTests": 22,
+        "numFailedTests": 2,
+        "numPendingTests": 0,
+        "failed": [
+          "keeps the key after execution_failed without a transaction",
+          "keeps the key after timeout_exceeded without a transaction"
+        ]
+      }
+    }
+  }
+}

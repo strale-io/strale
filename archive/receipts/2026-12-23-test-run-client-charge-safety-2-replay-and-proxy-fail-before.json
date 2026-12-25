@@ -1,0 +1,110 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "c7e8b151c1b67e232211480bf8e455787c0a753d"
+  },
+  "at": "2026-12-23T19:38:39.459Z",
+  "inputs": {
+    "source": "node --test, tsx --test, mocha, vitest and pytest on named files"
+  },
+  "summary": {
+    "numTotalTests": 284,
+    "numPassedTests": 265,
+    "numFailedTests": 19,
+    "numPendingTests": 0,
+    "note": "The charge-safety tests of each package (node.test.js for n8n), with the answer to a repeated key taken from apps/api/src/lib/do/__fixtures__/replayed-call.json, run against the client code at commit c7e8b151. The Zapier and n8n clients could not read a repeated key's result. The Python clients called an answer lost through a proxy a request that was never sent. The Zapier suite stops at the first unused mock, so its tests were run one at a time."
+  },
+  "topic": "client-charge-safety-2-replay-and-proxy-fail-before",
+  "raw": {
+    "numTotalTests": 284,
+    "numPassedTests": 265,
+    "numFailedTests": 19,
+    "numPendingTests": 0,
+    "note": "The charge-safety tests of each package (node.test.js for n8n), with the answer to a repeated key taken from apps/api/src/lib/do/__fixtures__/replayed-call.json, run against the client code at commit c7e8b151. The Zapier and n8n clients could not read a repeated key's result. The Python clients called an answer lost through a proxy a request that was never sent. The Zapier suite stops at the first unused mock, so its tests were run one at a time.",
+    "packages": {
+      "packages/zapier-strale (the five new or changed tests, each run alone)": {
+        "numTotalTests": 5,
+        "numPassedTests": 0,
+        "numFailedTests": 5,
+        "numPendingTests": 0,
+        "failed": [
+          "collects the result with the key of the earlier run",
+          "runs only the failed check anew when a screening is repeated",
+          "collects the first screening check and runs the second one that never ran",
+          "keeps the key of a repeated run that ends without a charge",
+          "offers the key field on every action, marked as optional"
+        ]
+      },
+      "packages/n8n-nodes-strale": {
+        "numTotalTests": 49,
+        "numPassedTests": 44,
+        "numFailedTests": 5,
+        "numPendingTests": 0,
+        "failed": [
+          "the key of the earlier run collects its result",
+          "a repeated screening collects the first check and runs the second one that never ran",
+          "a repeated item that ends without a charge keeps its key",
+          "a new key is made without the global crypto, which Node 18 does not have",
+          "a repeated screening runs only the failed check anew"
+        ]
+      },
+      "packages/cli": {
+        "numTotalTests": 24,
+        "numPassedTests": 23,
+        "numFailedTests": 1,
+        "numPendingTests": 0,
+        "failed": [
+          "the key of a failed call says that it was not charged"
+        ]
+      },
+      "packages/ai-sdk-strale": {
+        "numTotalTests": 22,
+        "numPassedTests": 22,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "failed": []
+      },
+      "packages/langchain": {
+        "numTotalTests": 6,
+        "numPassedTests": 3,
+        "numFailedTests": 3,
+        "numPendingTests": 0,
+        "failed": [
+          "after a gateway 502, the agent gets the key and collects the result with it",
+          "after a cut-off 200, the agent gets the key and collects the result with it",
+          "after a dropped connection, the agent gets the key and collects the result with it"
+        ]
+      },
+      "packages/langchain-strale (requests 2.28.0, urllib3 1.26.0)": {
+        "numTotalTests": 69,
+        "numPassedTests": 67,
+        "numFailedTests": 2,
+        "numPendingTests": 0,
+        "failed": [
+          "test_an_answer_lost_through_a_proxy_gives_the_key[vat-validate]",
+          "test_an_answer_lost_through_a_proxy_gives_the_key[strale_execute]"
+        ]
+      },
+      "packages/langchain-strale (requests 2.34.2, urllib3 2.8.1)": {
+        "numTotalTests": 69,
+        "numPassedTests": 67,
+        "numFailedTests": 2,
+        "numPendingTests": 0,
+        "failed": [
+          "test_an_answer_lost_through_a_proxy_gives_the_key[vat-validate]",
+          "test_an_answer_lost_through_a_proxy_gives_the_key[strale_execute]"
+        ]
+      },
+      "packages/crewai-strale (requests 2.34.2, urllib3 2.8.1)": {
+        "numTotalTests": 40,
+        "numPassedTests": 39,
+        "numFailedTests": 1,
+        "numPendingTests": 0,
+        "failed": [
+          "test_an_answer_lost_through_a_proxy_gives_the_key[vat-validate]"
+        ]
+      }
+    }
+  }
+}
