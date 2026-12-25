@@ -69,4 +69,10 @@ describe("seed-limitations.ts: sanitizeLimitationTitle wiring", () => {
       .filter((w) => w.title === "undefined" || w.title === "null" || w.title === "NaN");
     expect(bad).toEqual([]);
   });
+
+  it("us-company-data limitations are about SEC data, not state registers it never reads", () => {
+    const us = LIMITATIONS.filter((l) => l.capabilitySlug === "us-company-data");
+    expect(us).toHaveLength(1);
+    expect(JSON.stringify(us)).not.toMatch(/Secretary of State|varies by state/);
+  });
 });

@@ -92,6 +92,10 @@ const exemptIn = (file: string) => new Set((NEVER_A_4XX[file] ?? []).map(e => e.
 // shows up as a count that no longer matches; update a count only after
 // reading the new call.
 const EXPECTED_CALLS: Record<string, number> = {
+  // api-health-check and uptime-check file a temporary failure of the target's
+  // name lookup as the target's (2026-12-23). Neither sends an Accept of its
+  // own; api-health-check passes the customer's headers as `callerHeaders`.
+  "api-health-check.ts": 1,
   "base64-encode-url.ts": 1,
   "cookie-scan.ts": 1,
   "domain-contact-extract.ts": 2,
@@ -114,10 +118,17 @@ const EXPECTED_CALLS: Record<string, number> = {
   // not answer (failure-billing audit, 2026-12-21); its one fetch accepts */*.
   "social-post-generate.ts": 1,
   "tech-stack-detect.ts": 1,
+  "uptime-check.ts": 1,
   "url-to-markdown.ts": 1,
   "url-to-text.ts": 1,
   "website-carbon-estimate.ts": 1,
 };
+/**
+ * Files that may pass safeFetch `callerHeaders`, which this checker does not
+ * read: they must hold only what the customer sent (plus a Content-Type for
+ * the customer's body), never an Accept Strale chose.
+ */
+const PASSES_CUSTOMER_HEADERS = ["api-health-check.ts"];
 const EXPECTED_FILES = Object.keys(EXPECTED_CALLS).sort();
 
 function nodes<T extends ts.Node>(root: ts.Node, predicate: (n: ts.Node) => n is T): T[] {
@@ -268,6 +279,9 @@ describe("a tool that files a site's status as the target's sends an Accept the 
         const init = call.arguments[1];
         if (!init) continue;
         expect(ts.isObjectLiteralExpression(init), `${where}: options must be an object literal to verify`).toBe(true);
+        const callerHeaders = member(init as ts.ObjectLiteralExpression, "callerheaders");
+        expect(callerHeaders.value !== undefined || callerHeaders.unreadable !== undefined, `${where}: passes callerHeaders`)
+          .toBe(PASSES_CUSTOMER_HEADERS.includes(file));
         const headers = member(init as ts.ObjectLiteralExpression, "headers");
         expect(headers.unreadable, `${where}: options contain ${headers.unreadable}, which hides the headers`).toBeUndefined();
         if (!headers.value) continue;

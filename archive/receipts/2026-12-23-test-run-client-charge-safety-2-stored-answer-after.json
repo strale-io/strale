@@ -1,0 +1,58 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "4fc4dee3e9f9c405afdbad5d938230ef1202bcf8"
+  },
+  "at": "2026-12-23T21:05:03.251Z",
+  "inputs": {
+    "source": "the same test files run against the fixed source files"
+  },
+  "summary": {
+    "numTotalTests": 288,
+    "numPassedTests": 288,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "note": "The same test files against the changed source files. The database test ran on a throwaway local PostgreSQL 16."
+  },
+  "topic": "client-charge-safety-2-stored-answer-after",
+  "raw": {
+    "numTotalTests": 288,
+    "numPassedTests": 288,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "note": "The same test files against the changed source files. The database test ran on a throwaway local PostgreSQL 16.",
+    "suites": {
+      "apps/api: solution-replay, x402-settlement-characterization": {
+        "passed": 77,
+        "failed": 0,
+        "failing": []
+      },
+      "apps/api, database: solution-idempotency": {
+        "passed": 13,
+        "failed": 0,
+        "failing": []
+      },
+      "packages/langchain": {
+        "passed": 57,
+        "failed": 0,
+        "failing": []
+      },
+      "packages/cli": {
+        "passed": 25,
+        "failed": 0,
+        "failing": []
+      },
+      "packages/n8n-nodes-strale": {
+        "passed": 70,
+        "failed": 0,
+        "failing": []
+      },
+      "packages/zapier-strale": {
+        "passed": 46,
+        "failed": 0,
+        "failing": []
+      }
+    }
+  }
+}

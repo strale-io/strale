@@ -1,3 +1,4 @@
+import { printJson } from "../lib/json-shape.js";
 import { createAnthropicClient } from "../lib/anthropic-client.js";
 import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
@@ -22,7 +23,7 @@ registerCapability("structured-scrape", async (input: CapabilityInput) => {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new Error("ANTHROPIC_API_KEY is required.");
 
-  const schemaStr = typeof schema === "string" ? schema : JSON.stringify(schema, null, 2);
+  const schemaStr = typeof schema === "string" ? schema : printJson(schema);
 
   const client = createAnthropicClient({ apiKey });
   const r = await client.messages.create({

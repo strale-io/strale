@@ -111,10 +111,20 @@
  * - Fragile maintenance classes are never auto-promoted — they are flagged for
  *   a human, because a scraping target that passed all week is exactly the
  *   thing that breaks the week after.
+ * - Source terms (DEC-20261223-A, 2026-12-23): green tests say a tool works,
+ *   not that Strale may sell it. A first listing needs a permitted record in
+ *   vendor-terms.data.json, or a manifest that says the tool fetches nothing.
+ *   A record that says prohibited or unverified holds every listing. A tool
+ *   the floor took down was already on sale before records were required, so a
+ *   missing record alone does not stop its recovery.
  */
+
+import type { SourceTerms } from "./vendor-terms.js";
 
 export interface PromotionStats {
   slug: string;
+  /** What the vendor-terms register says about selling this tool's source. */
+  sourceTerms: SourceTerms;
   lifecycleState: string;
   visible: boolean;
   x402Enabled: boolean;
@@ -281,6 +291,16 @@ export function evaluatePromotion(
         lifecycleState: r.lifecycleState, maintenanceClass: r.maintenanceClass,
         lastListingEventId: r.lastListingEventId,
       });
+
+    // Source terms: unclear counts as no.
+    if (r.sourceTerms === "not_permitted" || (r.sourceTerms === "unrecorded" && !r.wasFloorQuarantine)) {
+      hold(
+        r.sourceTerms === "not_permitted"
+          ? `${pct(r.passRate)} over ${r.totalTests}, but its vendor-terms record does not permit resale`
+          : `${pct(r.passRate)} over ${r.totalTests}, but no vendor-terms record permits selling its source; add one to vendor-terms.data.json`,
+      );
+      continue;
+    }
 
     // Correctness gate. An aggregate pass rate is dominated by schema,
     // negative and dependency-health suites; a capability can be 97% green

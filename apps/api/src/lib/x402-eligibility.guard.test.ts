@@ -85,6 +85,11 @@ const REVIEWED_NOT_DECIDING = new Set([
   // 0178 restores the row the billing pause switched off, only while its
   // lifecycle is already 'active'.
   "startup-migrations/blocks/0178-relist-cobalt.ts",
+  // 0191 WRITES one transition, once: us-medical-device-check from 'validating'
+  // to 'active' after a finished onboarding. It names states only to match the
+  // hidden row onboarding leaves, and to see that the row was moved another way
+  // and must be left alone. No request path calls it.
+  "startup-migrations/blocks/0191-list-us-medical-device-check.ts",
   // Writes and reverses vendor-owned suspensions. It never gates a request;
   // the shared serving predicates observe the resulting capability state.
   "lib/vendor-control-tower.ts",

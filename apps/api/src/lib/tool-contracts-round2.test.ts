@@ -169,7 +169,7 @@ describe("6: a failed upstream leg is marked, never silent", () => {
       const officers = String(url).includes("e665114a");
       if (officers && !officersOk) return new Response("{}", { status: 500 });
       const records = officers ? [] : [{ regcode: 40003245752, name: "AIR BALTIC", type: "SIA", type_text: "Sabiedrība ar ierobežotu atbildību", registered: "1995-01-01", terminated: null, closed: null, address: "Rīga", index: 1053, atvk: 1, sepa: null }];
-      return new Response(JSON.stringify({ success: true, result: { records, total: records.length } }), { status: 200 });
+      return new Response(JSON.stringify({ success: true, result: { records, total: officers && !String(url).includes("filters=") ? 283_770 : records.length } }), { status: 200 });
     });
   it("latvian-company-data marks officers_unavailable when the officers query fails", async () => {
     vi.stubGlobal("fetch", lv(false));

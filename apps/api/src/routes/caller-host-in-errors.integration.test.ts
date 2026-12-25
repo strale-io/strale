@@ -39,11 +39,11 @@ vi.mock("../lib/x402-gateway.js", async (importOriginal) => ({
   settleX402Payment: settleSpy,
 }));
 
-const RAW = "example.com was not found by vendor.example.net";
-const SHOWN = "example.com was not found by [service]";
+const RAW = "caller.test was not found by api.vendor.test";
+const SHOWN = "caller.test was not found by [service]";
 const MASKED = "[service] was not found by [service]";
 /** `url` is not a field of the tool: naming a host there must not reveal it. */
-const INPUT = { domain: "example.com", url: "https://vendor.example.net" };
+const INPUT = { domain: "caller.test", url: "https://api.vendor.test" };
 
 const DATABASE_URL_TEST = useTestDatabase();
 const describeMaybe = DATABASE_URL_TEST ? describe : describe.skip;
@@ -130,7 +130,7 @@ describeMaybe("a failed call shows the caller's own domain and no other host", (
     await seed();
     const body = await post(`/x402/${slug}`, INPUT, { "X-PAYMENT": `caller-host-${randomUUID()}` });
     expect(JSON.stringify(body)).toContain(SHOWN);
-    expect(JSON.stringify(body)).not.toContain("vendor.example.net");
+    expect(JSON.stringify(body)).not.toContain("api.vendor.test");
     expect(settleSpy).not.toHaveBeenCalled();
   }, 60_000);
 
