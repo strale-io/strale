@@ -1,6 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 
-const PATTERNS: Array<{ type: string; regex: RegExp; severity: "critical" | "high" | "medium" }> = [
+const PATTERNS: Array<{ type: string; regex: RegExp; severity: "critical" | "high" | "medium"; accept?: (value: string) => boolean }> = [
   // AWS
   { type: "aws_access_key", regex: /AKIA[0-9A-Z]{16}/g, severity: "critical" },
   { type: "aws_secret_key", regex: /(?:aws)?_?(?:secret)?_?(?:access)?_?key['":\s=]*['"]?([A-Za-z0-9/+=]{40})['"]?/gi, severity: "critical" },
@@ -14,6 +14,14 @@ const PATTERNS: Array<{ type: string; regex: RegExp; severity: "critical" | "hig
   { type: "anthropic_api_key", regex: /sk-ant-[A-Za-z0-9_-]{40,}/g, severity: "critical" },
   // OpenAI
   { type: "openai_api_key", regex: /sk-[A-Za-z0-9]{20,}/g, severity: "critical" },
+  // Project, service-account and admin keys: the body also holds - and _. A
+  // real one mixes in capitals and digits; a hyphenated class name does not.
+  {
+    type: "openai_api_key",
+    regex: /(?:(?<![A-Za-z0-9])|(?<=\\[nrt]))sk-(?:proj|svcacct|admin)-[A-Za-z0-9_-]{40,}/g,
+    severity: "critical",
+    accept: (value) => /[A-Z]/.test(value) && /[0-9]/.test(value),
+  },
   // Generic API keys / bearer tokens
   { type: "bearer_token", regex: /Bearer\s+[A-Za-z0-9_\-.~+/]+=*/g, severity: "high" },
   { type: "authorization_header", regex: /[Aa]uthorization['":\s]*['"]?(?:Bearer|Basic|Token)\s+[A-Za-z0-9_\-.~+/]+/g, severity: "high" },
@@ -53,7 +61,7 @@ registerCapability("secret-scan", async (input: CapabilityInput) => {
       let match: RegExpExecArray | null;
       while ((match = pattern.regex.exec(line)) !== null) {
         const key = `${pattern.type}:${i}:${match.index}`;
-        if (seen.has(key)) continue;
+        if (seen.has(key) || pattern.accept?.(match[0]) === false) continue;
         seen.add(key);
         findings.push({
           type: pattern.type,
