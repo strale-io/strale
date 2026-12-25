@@ -1,6 +1,13 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { withinOneCall } from "../lib/time-limit.js";
 
-registerCapability("schema-infer", async (input: CapabilityInput) => {
+registerCapability("schema-infer", async (input: CapabilityInput) => withinOneCall(
+  () => infer(input),
+  () => inputRefusal("'data' must be rows that can be read in one call.", "data", "Send 'data' as a smaller sample, with the same fields in every row."),
+));
+
+function infer(input: CapabilityInput) {
   const rawData = input.data;
   if (!rawData) throw new Error("'data' (JSON array or CSV string) is required.");
 
@@ -64,8 +71,8 @@ registerCapability("schema-infer", async (input: CapabilityInput) => {
     };
 
     if (numericValues.length > 0) {
-      field.min = Math.min(...numericValues);
-      field.max = Math.max(...numericValues);
+      field.min = numericValues.reduce((a, b) => Math.min(a, b));
+      field.max = numericValues.reduce((a, b) => Math.max(a, b));
       field.mean = Math.round((numericValues.reduce((a, b) => a + b, 0) / numericValues.length) * 100) / 100;
     }
 
@@ -81,7 +88,7 @@ registerCapability("schema-infer", async (input: CapabilityInput) => {
     },
     provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
   };
-});
+}
 
 function parseCsv(csv: string): Record<string, unknown>[] {
   const lines = csv.split("\n").map((l) => l.trim()).filter(Boolean);

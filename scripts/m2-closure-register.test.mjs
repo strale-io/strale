@@ -31,7 +31,8 @@ const root = repoRootFrom(import.meta.url);
 const schema = loadRegisterSchema(root);
 const context = buildContext(root);
 const withBase = (register) => ({ ...context, base: { available: true, ref: "test", register } });
-const base = () => loadRegister(root);
+const committedRegister = loadRegister(root);
+const base = () => structuredClone(committedRegister);
 const codes = (register, ctx = context) => validateClosureRegister(register, ctx, { schema }).map((f) => f.code);
 const has = (register, code, ctx) => assert.ok(codes(register, ctx).includes(code), `expected ${code}, got ${codes(register, ctx).join(",")}`);
 // COMMIT_UNVERIFIABLE is shared with the pre-existing git-qualified-record

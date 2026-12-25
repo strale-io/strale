@@ -1,6 +1,13 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { withinOneCall } from "../lib/time-limit.js";
 
-registerCapability("json-to-csv", async (input: CapabilityInput) => {
+registerCapability("json-to-csv", async (input: CapabilityInput) => withinOneCall(
+  () => convert(input),
+  () => inputRefusal("'data' must be rows that can be converted in one call.", "data", "Send 'data' in smaller parts, with the same fields in every row."),
+));
+
+function convert(input: CapabilityInput) {
   const data = input.data ?? input.json;
   if (!data) {
     throw new Error("'data' is required. Provide a JSON array of objects to convert to CSV.");
@@ -68,7 +75,7 @@ registerCapability("json-to-csv", async (input: CapabilityInput) => {
     },
     provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
   };
-});
+}
 
 function escapeCsvField(field: string, delimiter: string): string {
   if (field.includes(delimiter) || field.includes('"') || field.includes("\n") || field.includes("\r")) {

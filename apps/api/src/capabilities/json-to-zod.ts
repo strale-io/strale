@@ -1,6 +1,13 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { withinOneCall } from "../lib/time-limit.js";
 
-registerCapability("json-to-zod", async (input: CapabilityInput) => {
+registerCapability("json-to-zod", async (input: CapabilityInput) => withinOneCall(
+  () => generate(input),
+  () => inputRefusal("'json' must be an example that can be converted in one call.", "json", "Send 'json' as one example record, with less nesting or shorter names."),
+));
+
+function generate(input: CapabilityInput) {
   const jsonInput = input.json ?? input.data ?? input.task;
   let data: unknown;
 
@@ -90,4 +97,4 @@ registerCapability("json-to-zod", async (input: CapabilityInput) => {
     },
     provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
   };
-});
+}

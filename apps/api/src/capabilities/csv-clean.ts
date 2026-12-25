@@ -1,6 +1,9 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
+/** Cells added to fill short rows; a wide header on many short rows multiplies. */
+const MAX_PADDED_CELLS = 2_000_000;
+
 registerCapability("csv-clean", async (input: CapabilityInput) => {
   const raw = ((input.csv as string) ?? (input.data as string) ?? (input.task as string) ?? "").trim();
   if (!raw) throw inputRefusal("'csv' is required. Provide a CSV string to clean.", "csv", "Send 'csv' as a CSV string with at least one non-empty row.");
@@ -41,8 +44,11 @@ registerCapability("csv-clean", async (input: CapabilityInput) => {
   if (trimmedCount > 0) issuesFixed.push(`Trimmed whitespace in ${trimmedCount} fields`);
 
   // Normalize column count (pad short rows, flag long rows)
-  const maxCols = Math.max(...rows.map((r) => r.length));
   const headerCols = rows[0]?.length ?? 0;
+  const missingCells = rows.reduce((sum, row) => sum + Math.max(0, headerCols - row.length), 0);
+  if (missingCells > MAX_PADDED_CELLS) {
+    throw inputRefusal(`'csv' must be rows that fit its header: filling them up to ${headerCols} columns would add ${missingCells} empty cells.`, "csv", "Send 'csv' with a header that has as many columns as the rows, or in smaller parts.");
+  }
   let paddedRows = 0;
   let truncatedRows = 0;
   for (const row of rows) {
