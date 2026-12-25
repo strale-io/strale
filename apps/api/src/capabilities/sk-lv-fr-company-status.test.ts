@@ -170,17 +170,17 @@ describe("latvian-company-data", () => {
   type Register = keyof typeof DATASETS;
   const REGISTERS = Object.keys(DATASETS) as Register[];
   const row = (extra: Record<string, unknown>) => ({
-    debtor_registration_number: 40000000001, proceeding_started_on: "2026-03-01T00:00:00", proceeding_ended_on: null,
+    debtor_registration_number: 49999999994, proceeding_started_on: "2026-03-01T00:00:00", proceeding_ended_on: null,
     proceeding_form: "INSOLVENCY", proceeding_resolution_type: null, ...extra,
   });
-  const liquidation = (type: string | null, since = "2026-12-22", company = 40000000001) =>
+  const liquidation = (type: string | null, since = "2026-12-22", company = 49999999994) =>
     ({ legal_entity_registration_number: company, liquidation_type: type, date_from: `${since}T00:00:00` });
-  const suspension = (code: string | null, since = "2026-12-20", company = 40000000001) =>
+  const suspension = (code: string | null, since = "2026-12-20", company = 49999999994) =>
     ({ legal_entity_registration_number: company, suspension_code: code, date_from: `${since}T00:00:00` });
   type Answer = unknown[] | ((init?: RequestInit) => Response | Promise<Response>);
   const size = (total: unknown) => () => json({ success: true, result: { records: [], total } });
   type Sizes = Partial<Record<Register | "officers", () => Response>>;
-  const officer = (position: string, body = "", company = 40000000001) =>
+  const officer = (position: string, body = "", company = 49999999994) =>
     ({ at_legal_entity_registration_number: company, position, governing_body: body, name: "Piemērs Jānis", entity_type: "NATURAL_PERSON" });
   const BOARD = [officer("BOARD_MEMBER", "EXECUTIVE_BOARD")];
   /** What each register answers for the company; a register left out lists nothing. */
@@ -190,7 +190,7 @@ describe("latvian-company-data", () => {
       const register = REGISTERS.find((r) => url.includes(DATASETS[r].id));
       if (register && !url.includes("filters=")) return (sizes[register] ?? size(DATASETS[register].size))();
       if (register) {
-        expect(url).toContain(`{"${DATASETS[register].company}":40000000001}`);
+        expect(url).toContain(`{"${DATASETS[register].company}":49999999994}`);
         const answer = answers[register] ?? [];
         return Array.isArray(answer) ? json({ success: true, result: { records: answer, total: answer.length } }) : answer(init);
       }
@@ -198,10 +198,10 @@ describe("latvian-company-data", () => {
         if (!url.includes("filters=")) return (sizes.officers ?? size(283_770))();
         return Array.isArray(officers) ? json({ success: true, result: { records: officers, total: officers.length } }) : officers(init);
       }
-      return json({ success: true, result: { records: [{ regcode: 40000000001, name: "SIA Piemērs", type: "SIA", registered: "2010-01-01T00:00:00", ...company }] } });
+      return json({ success: true, result: { records: [{ regcode: 49999999994, name: "SIA Piemērs", type: "SIA", registered: "2010-01-01T00:00:00", ...company }] } });
     });
     vi.stubGlobal("fetch", fetchMock);
-    const result = await run("latvian-company-data", { reg_number: "40000000001" });
+    const result = await run("latvian-company-data", { reg_number: "49999999994" });
     return { ...result, calls: fetchMock.mock.calls.map(([u]) => decodeURIComponent(String(u))) };
   }
   const lookup = (insolvency: Answer, company?: Record<string, unknown>, datasetSize?: () => Response) =>
@@ -325,7 +325,7 @@ describe("latvian-company-data", () => {
   // The officers can say more than the three datasets, as for 172 registered companies on 2026-12-23.
   const statusCheck = async (output: Record<string, unknown>) => {
     const { runCompanyStatusCheck } = await import("../lib/company-status/compose.js");
-    const { output: status } = await runCompanyStatusCheck({ country: "LV", identifier: "40000000001" }, {
+    const { output: status } = await runCompanyStatusCheck({ country: "LV", identifier: "49999999994" }, {
       getExecutor: () => async () => ({ output, provenance: { source: "data.gov.lv", fetched_at: "2026-12-23T00:00:00Z" } }),
       isCircuitOpen: async () => false, now: () => new Date("2026-12-23T00:00:00Z"),
     } as never);
@@ -581,17 +581,17 @@ describe("latvian-company-data", () => {
 describe("french-company-data", () => {
   it.each([["A", "active", /does not show insolvency proceedings; use french-insolvency-check/], ["C", "closed", null]])(
     "state %s reads %s, and only an active status carries the note", async (state, status, note) => {
-      vi.stubGlobal("fetch", vi.fn(async () => json({ results: [{ siren: "123456789", nom_complet: "EXEMPLE SARL", etat_administratif: state }] })));
-      const { output } = await run("french-company-data", { siren: "123456789" });
+      vi.stubGlobal("fetch", vi.fn(async () => json({ results: [{ siren: "999999998", nom_complet: "EXEMPLE SARL", etat_administratif: state }] })));
+      const { output } = await run("french-company-data", { siren: "999999998" });
       expect(output).toMatchObject({ status, status_note: note && expect.stringMatching(note) });
     });
 });
 
 describe("French insolvency notices in the narrative", () => {
   type Row = [date: string, famille: string, nature: string, type?: string, extra?: { typeavis_lib?: string; complementJugement?: string }];
-  async function both(rows: Row[], input: CapabilityInput = { siren: "123456789" }) {
+  async function both(rows: Row[], input: CapabilityInput = { siren: "999999998" }) {
     const results = rows.map(([dateparution, famille, nature, type = "initial", { typeavis_lib = "Avis initial", complementJugement } = {}], i) => ({
-      id: `B${i}`, dateparution, commercant: "EXEMPLE SARL", registre: ["123 456 789", "123456789"],
+      id: `B${i}`, dateparution, commercant: "EXEMPLE SARL", registre: ["999 999 998", "999999998"],
       familleavis: "collective", familleavis_lib: "Procédures collectives", typeavis_lib, jugement: JSON.stringify({ famille, nature, type, complementJugement }),
     }));
     const calls: string[] = [];
@@ -681,7 +681,7 @@ describe("French insolvency notices in the narrative", () => {
   ])("an answer with %s is a failed lookup, not a clean record", async (_label, body) => {
     vi.stubGlobal("fetch", vi.fn(async () => json(body)));
     for (const slug of ["french-insolvency-check", "fr-bodacc-lookup"]) {
-      await expect(run(slug, { siren: "123456789" }), slug).rejects.toThrow(/without a usable list of notices/);
+      await expect(run(slug, { siren: "999999998" }), slug).rejects.toThrow(/without a usable list of notices/);
     }
   });
 
@@ -692,10 +692,10 @@ describe("French insolvency notices in the narrative", () => {
   });
 
   it("a 14-digit SIRET is looked up by its SIREN, and other lengths are refused", async () => {
-    const { calls, ...answers } = await both([OPENED], { siren: "123 456 789 00012" });
-    expect(answers["french-insolvency-check"].output.query.siren).toBe("123456789");
-    for (const url of calls) expect(url).not.toContain("12345678900012");
-    await expect(run("french-insolvency-check", { siren: "1234567890" })).rejects.toThrow(/9 digits/);
+    const { calls, ...answers } = await both([OPENED], { siren: "999 999 998 00012" });
+    expect(answers["french-insolvency-check"].output.query.siren).toBe("999999998");
+    for (const url of calls) expect(url).not.toContain("99999999800012");
+    await expect(run("french-insolvency-check", { siren: "9999999980" })).rejects.toThrow(/9 digits/);
   });
 
   it("the provenance carries the licence and the attribution", async () => {
