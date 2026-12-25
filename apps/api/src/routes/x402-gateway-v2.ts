@@ -62,6 +62,7 @@ import { markVerifiedX402Payer, rateLimitByIp } from "../lib/rate-limit.js";
 import { sanitizeFailureReason } from "../lib/sanitize.js";
 import { anyStepRetryable, stepFailureEntries } from "../lib/solution-step-failure.js";
 import { executeSolution, stepsThatRan } from "../lib/solution-executor.js";
+import { redactedStepError } from "../lib/solution-replay.js";
 import * as settlementIntent from "../lib/x402-settlement-intent.js";
 import { isX402RailEligible } from "../lib/x402-eligibility.js";
 import {
@@ -1386,9 +1387,13 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
     }
     if (!claimId) {
       if (cached?.status === "completed") {
+        const { steps, errors = [] } = (cached.output ?? {}) as { steps?: unknown; errors?: string[] };
         return c.json({
           solution: sol.slug,
-          steps: (cached.output as { steps?: unknown })?.steps ?? cached.output,
+          steps: steps ?? cached.output,
+          // The first answer named the steps that were not done. Without them
+          // this one reads as a complete run.
+          ...(errors.length ? { errors: errors.map(redactedStepError) } : {}),
           _meta: {
             solution: sol.slug,
             replayed: true,

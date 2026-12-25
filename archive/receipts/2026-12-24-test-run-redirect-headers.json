@@ -1,0 +1,1097 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "f150074c6b43def7493e55a24afeae4ed3c9766b"
+  },
+  "at": "2026-12-24T01:21:30.249Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/uptime-h-a.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 10,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 85,
+    "numPassedTests": 85,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798075284828,
+    "success": true
+  },
+  "topic": "redirect-headers",
+  "raw": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 10,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 85,
+    "numPassedTests": 85,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798075284828,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch stops a * disallow before requesting the page",
+            "status": "passed",
+            "title": "stops a * disallow before requesting the page",
+            "duration": 127.43004599999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch stops a StraleBot disallow before requesting the page",
+            "status": "passed",
+            "title": "stops a StraleBot disallow before requesting the page",
+            "duration": 1.7737480000000687,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch allows a longer Allow rule and sends the honest agent on both requests",
+            "status": "passed",
+            "title": "allows a longer Allow rule and sends the honest agent on both requests",
+            "duration": 22.3393430000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch matches wildcard rules",
+            "status": "passed",
+            "title": "matches wildcard rules",
+            "duration": 1.4344989999999598,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch caches for an hour per origin and checks each page path",
+            "status": "passed",
+            "title": "caches for an hour per origin and checks each page path",
+            "duration": 56.28039200000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch robots HTTP 400 allows the page",
+            "status": "passed",
+            "title": "robots HTTP 400 allows the page",
+            "duration": 1.1820569999999861,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch robots HTTP 401 allows the page",
+            "status": "passed",
+            "title": "robots HTTP 401 allows the page",
+            "duration": 8.468151999999918,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch robots HTTP 403 allows the page",
+            "status": "passed",
+            "title": "robots HTTP 403 allows the page",
+            "duration": 3.0613610000000335,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch robots HTTP 404 allows the page",
+            "status": "passed",
+            "title": "robots HTTP 404 allows the page",
+            "duration": 14.359278999999788,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch robots HTTP 429 allows the page",
+            "status": "passed",
+            "title": "robots HTTP 429 allows the page",
+            "duration": 10.055550999999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch robots 5xx stops before the page",
+            "status": "passed",
+            "title": "robots 5xx stops before the page",
+            "duration": 312.92803700000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch robots timeout is bounded and conservative",
+            "status": "passed",
+            "title": "robots timeout is bounded and conservative",
+            "duration": 302.6315589999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch vendor_api skips robots even within a page executor",
+            "status": "passed",
+            "title": "vendor_api skips robots even within a page executor",
+            "duration": 0.5817409999999654,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch direct_api skips robots even within a page executor",
+            "status": "passed",
+            "title": "direct_api skips robots even within a page executor",
+            "duration": 0.3010980000003656,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 robots enforcement inside safeFetch"
+            ],
+            "fullName": "H6 robots enforcement inside safeFetch checks a redirected path before requesting it",
+            "status": "passed",
+            "title": "checks a redirected path before requesting it",
+            "duration": 8.413010000000213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 0.1.2.3 before fetch",
+            "status": "passed",
+            "title": "refuses 0.1.2.3 before fetch",
+            "duration": 15.714194000000134,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 100.64.0.1 before fetch",
+            "status": "passed",
+            "title": "refuses 100.64.0.1 before fetch",
+            "duration": 0.4532490000001417,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 198.18.0.1 before fetch",
+            "status": "passed",
+            "title": "refuses 198.18.0.1 before fetch",
+            "duration": 0.29166699999996126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 198.19.255.254 before fetch",
+            "status": "passed",
+            "title": "refuses 198.19.255.254 before fetch",
+            "duration": 0.31146199999966484,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 224.0.0.1 before fetch",
+            "status": "passed",
+            "title": "refuses 224.0.0.1 before fetch",
+            "duration": 0.2473790000003646,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 239.255.255.255 before fetch",
+            "status": "passed",
+            "title": "refuses 239.255.255.255 before fetch",
+            "duration": 0.2545000000000073,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 240.0.0.1 before fetch",
+            "status": "passed",
+            "title": "refuses 240.0.0.1 before fetch",
+            "duration": 0.2860920000002807,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 255.255.255.255 before fetch",
+            "status": "passed",
+            "title": "refuses 255.255.255.255 before fetch",
+            "duration": 0.3223969999999099,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 192.0.2.1 before fetch",
+            "status": "passed",
+            "title": "refuses 192.0.2.1 before fetch",
+            "duration": 0.35040600000002087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 198.51.100.1 before fetch",
+            "status": "passed",
+            "title": "refuses 198.51.100.1 before fetch",
+            "duration": 0.31904400000030364,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 203.0.113.1 before fetch",
+            "status": "passed",
+            "title": "refuses 203.0.113.1 before fetch",
+            "duration": 1.0274060000001555,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses ::ffff:10.0.0.1 before fetch",
+            "status": "passed",
+            "title": "refuses ::ffff:10.0.0.1 before fetch",
+            "duration": 0.5213810000000194,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses ::ffff:c612:1 before fetch",
+            "status": "passed",
+            "title": "refuses ::ffff:c612:1 before fetch",
+            "duration": 0.4043299999998453,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 0:0:0:0:0:ffff:c612:1 before fetch",
+            "status": "passed",
+            "title": "refuses 0:0:0:0:0:ffff:c612:1 before fetch",
+            "duration": 0.27617499999996653,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 64:ff9b::808:808 before fetch",
+            "status": "passed",
+            "title": "refuses 64:ff9b::808:808 before fetch",
+            "duration": 10.017293999999765,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 2002:0808:0808::1 before fetch",
+            "status": "passed",
+            "title": "refuses 2002:0808:0808::1 before fetch",
+            "duration": 10.148297000000184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses 2001:db8::1 before fetch",
+            "status": "passed",
+            "title": "refuses 2001:db8::1 before fetch",
+            "duration": 0.4412739999997939,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution refuses ff02::1 before fetch",
+            "status": "passed",
+            "title": "refuses ff02::1 before fetch",
+            "duration": 0.2689460000001418,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 0.1.2.3",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 0.1.2.3",
+            "duration": 10.323941999999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 100.64.0.1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 100.64.0.1",
+            "duration": 0.4653520000001663,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 198.18.0.1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 198.18.0.1",
+            "duration": 10.440294999999878,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 198.19.255.254",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 198.19.255.254",
+            "duration": 0.4625920000003134,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 224.0.0.1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 224.0.0.1",
+            "duration": 0.3148909999999887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 239.255.255.255",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 239.255.255.255",
+            "duration": 0.2665380000003097,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 240.0.0.1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 240.0.0.1",
+            "duration": 0.21630999999979394,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 255.255.255.255",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 255.255.255.255",
+            "duration": 0.27272099999981947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 192.0.2.1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 192.0.2.1",
+            "duration": 0.44454399999995076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 198.51.100.1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 198.51.100.1",
+            "duration": 0.23168699999996534,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 203.0.113.1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 203.0.113.1",
+            "duration": 5.729670000000169,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses ::ffff:10.0.0.1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses ::ffff:10.0.0.1",
+            "duration": 0.2523989999999685,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses ::ffff:c612:1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses ::ffff:c612:1",
+            "duration": 0.268275999999787,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 0:0:0:0:0:ffff:c612:1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 0:0:0:0:0:ffff:c612:1",
+            "duration": 0.17869199999995544,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 64:ff9b::808:808",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 64:ff9b::808:808",
+            "duration": 0.15477199999986624,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 2002:0808:0808::1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 2002:0808:0808::1",
+            "duration": 0.18867699999964316,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses 2001:db8::1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses 2001:db8::1",
+            "duration": 0.14052500000025248,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 SSRF DNS resolution"
+            ],
+            "fullName": "H6 SSRF DNS resolution connection-time lookup also refuses ff02::1",
+            "status": "passed",
+            "title": "connection-time lookup also refuses ff02::1",
+            "duration": 0.14105500000005122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "H6 a robots transport failure advises bounded retry on object and string error paths",
+            "status": "passed",
+            "title": "H6 a robots transport failure advises bounded retry on object and string error paths",
+            "duration": 307.49150299999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "H6 the robots deadline includes stalled DNS and never fetches after late resolution",
+            "status": "passed",
+            "title": "H6 the robots deadline includes stalled DNS and never fetches after late resolution",
+            "duration": 357.2938610000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798075287240,
+        "endTime": 1798075288849.294,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/safe-fetch-hardening.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "headers after a redirect"
+            ],
+            "fullName": "headers after a redirect sends only the describing headers to another host",
+            "status": "passed",
+            "title": "sends only the describing headers to another host",
+            "duration": 34.947385999999824,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "headers after a redirect"
+            ],
+            "fullName": "headers after a redirect sends only the describing headers to a subdomain",
+            "status": "passed",
+            "title": "sends only the describing headers to a subdomain",
+            "duration": 1.2175309999997808,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "headers after a redirect"
+            ],
+            "fullName": "headers after a redirect sends only the describing headers to the parent domain",
+            "status": "passed",
+            "title": "sends only the describing headers to the parent domain",
+            "duration": 0.7881939999997485,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "headers after a redirect"
+            ],
+            "fullName": "headers after a redirect sends only the describing headers to another port",
+            "status": "passed",
+            "title": "sends only the describing headers to another port",
+            "duration": 12.99788400000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "headers after a redirect"
+            ],
+            "fullName": "headers after a redirect sends only the describing headers to http instead of https",
+            "status": "passed",
+            "title": "sends only the describing headers to http instead of https",
+            "duration": 0.9681860000000597,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "headers after a redirect"
+            ],
+            "fullName": "headers after a redirect sends only the describing headers to https on another port",
+            "status": "passed",
+            "title": "sends only the describing headers to https on another port",
+            "duration": 0.5225359999999455,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "headers after a redirect"
+            ],
+            "fullName": "headers after a redirect sends only the describing headers to https from a port of its own",
+            "status": "passed",
+            "title": "sends only the describing headers to https from a port of its own",
+            "duration": 7.3261429999997745,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "headers after a redirect"
+            ],
+            "fullName": "headers after a redirect sends only the describing headers to https on another host",
+            "status": "passed",
+            "title": "sends only the describing headers to https on another host",
+            "duration": 0.5488660000000891,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "headers after a redirect"
+            ],
+            "fullName": "headers after a redirect keeps every header for another path",
+            "status": "passed",
+            "title": "keeps every header for another path",
+            "duration": 1.0659160000000156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "headers after a redirect"
+            ],
+            "fullName": "headers after a redirect keeps every header for the same address with its standard port written out",
+            "status": "passed",
+            "title": "keeps every header for the same address with its standard port written out",
+            "duration": 0.4916550000002644,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "headers after a redirect"
+            ],
+            "fullName": "headers after a redirect keeps every header for https on the same host",
+            "status": "passed",
+            "title": "keeps every header for https on the same host",
+            "duration": 5.481426000000283,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "headers after a redirect"
+            ],
+            "fullName": "headers after a redirect does not send a dropped header again when the route leads back",
+            "status": "passed",
+            "title": "does not send a dropped header again when the route leads back",
+            "duration": 0.7000990000001366,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "headers after a redirect"
+            ],
+            "fullName": "headers after a redirect does not send a dropped header again when the route goes on at the new address",
+            "status": "passed",
+            "title": "does not send a dropped header again when the route goes on at the new address",
+            "duration": 0.43139000000019223,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "headers after a redirect"
+            ],
+            "fullName": "headers after a redirect reads a Headers object",
+            "status": "passed",
+            "title": "reads a Headers object",
+            "duration": 6.648979999999938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "headers after a redirect"
+            ],
+            "fullName": "headers after a redirect reads a list of pairs",
+            "status": "passed",
+            "title": "reads a list of pairs",
+            "duration": 0.5568180000000211,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "headers after a redirect"
+            ],
+            "fullName": "headers after a redirect follows a redirect of a request without headers",
+            "status": "passed",
+            "title": "follows a redirect of a request without headers",
+            "duration": 0.46373899999980495,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "api-health-check, run as in production, keeps the customer's headers from another host",
+            "status": "passed",
+            "title": "api-health-check, run as in production, keeps the customer's headers from another host",
+            "duration": 54.41297900000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798075287701,
+        "endTime": 1798075287831.413,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/safe-fetch-redirect-headers.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "safeFetch — scheme rejection (F-0-006)"
+            ],
+            "fullName": "safeFetch — scheme rejection (F-0-006) rejects file://",
+            "status": "passed",
+            "title": "rejects file://",
+            "duration": 25.416914000000133,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "safeFetch — scheme rejection (F-0-006)"
+            ],
+            "fullName": "safeFetch — scheme rejection (F-0-006) rejects gopher://",
+            "status": "passed",
+            "title": "rejects gopher://",
+            "duration": 0.6934299999998075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "safeFetch — scheme rejection (F-0-006)"
+            ],
+            "fullName": "safeFetch — scheme rejection (F-0-006) rejects javascript:",
+            "status": "passed",
+            "title": "rejects javascript:",
+            "duration": 28.867976999999883,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "safeFetch — scheme rejection (F-0-006)"
+            ],
+            "fullName": "safeFetch — scheme rejection (F-0-006) rejects data:",
+            "status": "passed",
+            "title": "rejects data:",
+            "duration": 0.5662509999997383,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "safeFetch — literal private-IP refusal (F-0-006)"
+            ],
+            "fullName": "safeFetch — literal private-IP refusal (F-0-006) rejects loopback 127.0.0.1",
+            "status": "passed",
+            "title": "rejects loopback 127.0.0.1",
+            "duration": 0.47145899999986796,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "safeFetch — literal private-IP refusal (F-0-006)"
+            ],
+            "fullName": "safeFetch — literal private-IP refusal (F-0-006) rejects IPv4-mapped IPv6 private host",
+            "status": "passed",
+            "title": "rejects IPv4-mapped IPv6 private host",
+            "duration": 67.14136099999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "safeFetch — literal private-IP refusal (F-0-006)"
+            ],
+            "fullName": "safeFetch — literal private-IP refusal (F-0-006) rejects cloud metadata IP",
+            "status": "passed",
+            "title": "rejects cloud metadata IP",
+            "duration": 0.5441620000001421,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "followRedirects — loop mechanics (F-0-006)"
+            ],
+            "fullName": "followRedirects — loop mechanics (F-0-006) follows a short chain and returns the final 200 response",
+            "status": "passed",
+            "title": "follows a short chain and returns the final 200 response",
+            "duration": 144.6236899999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "followRedirects — loop mechanics (F-0-006)"
+            ],
+            "fullName": "followRedirects — loop mechanics (F-0-006) throws when more than maxRedirects hops are required",
+            "status": "passed",
+            "title": "throws when more than maxRedirects hops are required",
+            "duration": 103.76955499999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "followRedirects — loop mechanics (F-0-006)"
+            ],
+            "fullName": "followRedirects — loop mechanics (F-0-006) refuses a redirect whose Location is a blocked URL (re-validation happens per hop)",
+            "status": "passed",
+            "title": "refuses a redirect whose Location is a blocked URL (re-validation happens per hop)",
+            "duration": 16.12305400000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "followRedirects — loop mechanics (F-0-006)"
+            ],
+            "fullName": "followRedirects — loop mechanics (F-0-006) returns the response as-is when it's a redirect without a Location header",
+            "status": "passed",
+            "title": "returns the response as-is when it's a redirect without a Location header",
+            "duration": 18.59413799999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "followRedirects — returnOnCap (Phase-4 tail fix)"
+            ],
+            "fullName": "followRedirects — returnOnCap (Phase-4 tail fix) returns the 3xx response at the cap instead of throwing when returnOnCap is true",
+            "status": "passed",
+            "title": "returns the 3xx response at the cap instead of throwing when returnOnCap is true",
+            "duration": 20.08559400000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "followRedirects — returnOnCap (Phase-4 tail fix)"
+            ],
+            "fullName": "followRedirects — returnOnCap (Phase-4 tail fix) still throws past the cap when returnOnCap is false (default) — existing callers unaffected",
+            "status": "passed",
+            "title": "still throws past the cap when returnOnCap is false (default) — existing callers unaffected",
+            "duration": 2.59431799999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "followRedirects — returnOnCap (Phase-4 tail fix)"
+            ],
+            "fullName": "followRedirects — returnOnCap (Phase-4 tail fix) does not return early when the response at the cap boundary is not a redirect",
+            "status": "passed",
+            "title": "does not return early when the response at the cap boundary is not a redirect",
+            "duration": 14.242828999999801,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "followRedirects — returnOnCap (Phase-4 tail fix)"
+            ],
+            "fullName": "followRedirects — returnOnCap (Phase-4 tail fix) validates every hop's URL before fetching it, even in returnOnCap mode",
+            "status": "passed",
+            "title": "validates every hop's URL before fetching it, even in returnOnCap mode",
+            "duration": 22.36229000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798075287136,
+        "endTime": 1798075287603.3623,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/safe-fetch.test.ts"
+      }
+    ]
+  }
+}

@@ -276,7 +276,9 @@ export async function stralePost<T>(
     redirect: "manual",
   });
 
-  const data = (await resp.json().catch(() => ({}))) as T;
+  // An error can repeat what was sent, so the key is taken out of each of its texts.
+  const clean = (_name: string, value: unknown) => typeof value === "string" ? withoutApiKey(value, apiKey) : value;
+  const data = (await resp.text().then((text) => JSON.parse(text, resp.ok ? undefined : clean)).catch(() => ({}))) as T;
   return { data, status: resp.status };
 }
 

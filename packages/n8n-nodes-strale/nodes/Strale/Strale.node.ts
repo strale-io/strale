@@ -5,14 +5,14 @@ import type {
 	INodeType,
 	INodeTypeDescription,
 } from 'n8n-workflow';
-import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
+import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
 import { checkVatNumber, companyRoutes, JobInputError, lookUpCompany, screenName } from './jobs';
 import type { Execute } from './jobs';
-import { billingAdvice, ITEM_DEADLINE_MS, runTool, withAdvice } from './transport';
+import { PaidItem } from './transport';
 
 const rerunNotice =
-	'Each run is billed to your Strale wallet. Retrying or rerunning a workflow repeats completed checks and their charges.';
+	'Each run is billed to your Strale wallet. Retrying or rerunning a workflow repeats its checks and their charges, unless you fill in the Idempotency Key of the earlier run.';
 
 export class Strale implements INodeType {
 	description: INodeTypeDescription = {
@@ -203,6 +203,14 @@ export class Strale implements INodeType {
 					},
 				],
 			},
+			{
+				displayName: 'Idempotency Key',
+				name: 'idempotencyKey',
+				type: 'string',
+				default: '',
+				description:
+					'Leave empty for a new paid run. To repeat an item that ended without a result, enter the Idempotency Key from its error and keep the other fields the same: a check that was already paid for is not charged again. A key belongs to one item: with several items, run only that item. A key works for 90 days, or until you delete the transaction.',
+			},
 		],
 	};
 
@@ -211,13 +219,18 @@ export class Strale implements INodeType {
 		const returnData: INodeExecutionData[] = [];
 
 		for (let i = 0; i < items.length; i++) {
-			const submitted: string[] = [];
+			let item: PaidItem | undefined;
 			try {
 				const resource = this.getNodeParameter('resource', i) as string;
 				const operation = this.getNodeParameter('operation', i) as string;
-				const deadline = Date.now() + ITEM_DEADLINE_MS;
+				const paid = await PaidItem.start(
+					this,
+					i,
+					String(this.getNodeParameter('idempotencyKey', i, '') ?? ''),
+				);
+				item = paid;
 				const execute: Execute = async (slug, inputs) =>
-					await runTool(this, i, deadline, submitted, slug, inputs as IDataObject);
+					await paid.check(slug, inputs as IDataObject);
 
 				let json: IDataObject;
 				if (resource === 'company' && operation === 'lookUp') {
@@ -264,22 +277,18 @@ export class Strale implements INodeType {
 
 				returnData.push({ json, pairedItem: { item: i } });
 			} catch (error) {
-				// runTool's errors already name the checks submitted for this item;
-				// any other failure after a billed check is given the same advice.
+				// The errors of PaidItem already say what was charged.
 				const wrapped =
 					error instanceof JobInputError
 						? new NodeOperationError(this.getNode(), error.message, { itemIndex: i })
-						: submitted.length &&
-							  !(error instanceof NodeApiError) &&
-							  !(error instanceof NodeOperationError)
-							? withAdvice(this, error, i, billingAdvice(submitted))
-							: error;
+						: error;
 				if (this.continueOnFail()) {
 					returnData.push({
 						json: {
 							error: (wrapped as Error).message,
 							description: (wrapped as { description?: string | null }).description ?? null,
-							transaction_ids: submitted,
+							transaction_ids: item?.transactions ?? [],
+							idempotency_key: item?.keyToRepeat ?? null,
 						},
 						pairedItem: { item: i },
 					});

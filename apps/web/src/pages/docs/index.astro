@@ -13,7 +13,6 @@ import { API as API_HOST, API_PATHS } from "../../lib/machine-readable.ts";
 import { firstCallTool, firstCallSnippets, KEY_REQUESTS_PER_SECOND, IDEMPOTENCY_KEY_MAX, DEFAULT_TIMEOUT_SECONDS, MAX_TIMEOUT_SECONDS, PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS, COBALT_DEFAULT_TIMEOUT_SECONDS, COBALT_MIN_TIMEOUT_SECONDS, ASYNC_THRESHOLD_SECONDS, HOURLY_SPEND_CAP_CENTS } from "../../content/docs-facts.ts";
 
 const data = await getSiteData();
-const contact = data.facts.static.controller?.contact_email;
 const { tool, output } = firstCallTool(data);
 const snippets = firstCallSnippets(data);
 const x402Tools = data.x402.capabilities.length;
@@ -126,8 +125,8 @@ const toc = [
           <tr><th scope="row"><code>budget_exceeded</code></th><td>402</td><td>The tool costs more than <code>max_price_cents</code>. <code>details.actual_price_cents</code> has the price.</td><td>Raise <code>max_price_cents</code> if the price is acceptable.</td></tr>
           <tr><th scope="row"><code>not_found</code></th><td>404</td><td>The <code>capability_slug</code> does not exist or is not available. <code>details.did_you_mean</code> lists close slugs.</td><td>Check the slug on the <a class="link" href="/tools">tools page</a>.</td></tr>
           <tr><th scope="row"><code>no_matching_capability</code></th><td>404</td><td>No tool matches the <code>task</code> within the budget.</td><td>Rephrase the task or raise <code>max_price_cents</code>.</td></tr>
-          <tr><th scope="row"><code>rate_limited</code></th><td>429</td><td>A key may send {KEY_REQUESTS_PER_SECOND} requests a second. Without a key, free tools allow {FREE_TIER_MONTHLY_LIMIT} calls a month per IP address.</td><td>Wait for the <code>Retry-After</code> seconds, then retry. After the monthly allowance, use a key.</td></tr>
-          <tr><th scope="row"><code>spend_cap_exceeded</code></th><td>429</td><td>The call would take the account past its hourly spend limit. <code>details</code> has <code>spent_cents</code>, <code>requested_cents</code> and <code>limit_cents</code>.</td><td>Wait for the hour to roll over, or ask for a higher limit.</td></tr>
+          <tr><th scope="row"><code>rate_limited</code></th><td>429</td><td>A key may send {KEY_REQUESTS_PER_SECOND} requests a second. Without a key, free tools allow {FREE_TIER_MONTHLY_LIMIT} calls a month per IP address.</td><td>Wait for the <code>Retry-After</code> seconds, then retry. Each key has its own limit. After the monthly allowance, use a key.</td></tr>
+          <tr><th scope="row"><code>spend_cap_exceeded</code></th><td>429</td><td>The call would take the account past its hourly spend limit. <code>details</code> has <code>spent_cents</code>, <code>requested_cents</code> and <code>limit_cents</code>.</td><td>Wait for the <code>Retry-After</code> seconds, or <a class="link" href="#safety">change the limit</a>.</td></tr>
           <tr><th scope="row"><code>execution_failed</code></th><td>500</td><td>The tool ran and failed, usually because its source did not answer. <code>details.error</code> says why. Not charged.</td><td>Retry with backoff. If the same input fails again, the input is the cause.</td></tr>
           <tr><th scope="row"><code>capability_unavailable</code></th><td>503</td><td>The tool is switched off for now. Not charged.</td><td>Retry later, or use another tool for the job.</td></tr>
           <tr><th scope="row"><code>timeout_exceeded</code></th><td>503</td><td>The call ran past its time limit, or waited too long on a busy wallet. Not charged.</td><td>Retry with backoff.</td></tr>
@@ -153,7 +152,7 @@ const toc = [
     <h3 class="t-subhead">Spend caps</h3>
     <ul class="doc-list t-body">
       <li><strong>Per call.</strong> <code>max_price_cents</code> is a ceiling on one call. A tool that costs more is refused with <code>budget_exceeded</code> before it runs.</li>
-      <li><strong>Per hour.</strong> Each account has an hourly spend limit, {formatEur(HOURLY_SPEND_CAP_CENTS)} by default. Calls past it are refused with <code>spend_cap_exceeded</code>.{contact && <> To change it, write to <a class="link" href={`mailto:${contact}`}>{contact}</a>.</>}</li>
+      <li><strong>Per hour.</strong> Each account has an hourly spend limit, {formatEur(HOURLY_SPEND_CAP_CENTS)} by default. Calls past it are refused with <code>spend_cap_exceeded</code>. To read or change it, use <code>GET</code> or <code>PATCH /v1/account/spend-limit</code> with the account's primary key. A change applies from the next call; a call already in progress finishes under the old limit.</li>
       <li><strong>Your balance.</strong> Calls are paid from a prepaid wallet. When it is empty, calls are refused with <code>insufficient_balance</code>.</li>
       <li><strong>Preview a price.</strong> Add <code>"dry_run": true</code> to see which tool would run and what it costs.</li>
     </ul>

@@ -24,3 +24,5 @@ tools:
     needs: [strale-capabilities]
   - slug: secure-random
     needs: [strale-capabilities]
+  - slug: us-medical-device-check
+    needs: [strale-capabilities]

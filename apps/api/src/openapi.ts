@@ -7,6 +7,7 @@ import {
   AUTO_TOPUP_MIN_AMOUNT_CENTS,
   AUTO_TOPUP_MIN_THRESHOLD_CENTS,
 } from "./lib/auto-topup.js";
+import { ACCOUNT_SPEND_LIMIT_MAX_CENTS, ACCOUNT_SPEND_LIMIT_MIN_CENTS } from "./lib/account-spend-limit.js";
 import { TOPUP_BONUS_TIERS } from "./lib/topup-bonus.js";
 import { monitorsLaunched } from "./lib/monitors/config.js";
 import { monitorPaths, monitorsTag } from "./openapi-monitors.js";
@@ -100,6 +101,20 @@ const keyMetadataSchema = {
     revoked_at: { type: ["string", "null"], format: "date-time" }, last_used_at: { type: ["string", "null"], format: "date-time" },
   },
 };
+/** A refusal by a request limit or a spend limit: one status, told apart by error_code. */
+const limitResponse = (message: string) => ({
+  ...errorResponse("rate_limited", message),
+  headers: { "Retry-After": { description: "Seconds until a retry can succeed. Absent when waiting does not help: a request that costs more than the whole hourly limit, or a key's lifetime cap.", schema: { type: "integer" as const, minimum: 1 } } },
+});
+const spendLimitSchema = {
+  type: "object" as const,
+  required: ["max_spend_per_hour_cents", "spent_hour_cents", "min_cents", "max_cents"],
+  properties: {
+    max_spend_per_hour_cents: { type: "integer" as const, description: "The most the whole account can spend in a rolling 60 minutes, in EUR cents, across every key." },
+    spent_hour_cents: { type: "integer" as const, description: "What counts against the limit now, calls still running included." },
+    min_cents: { type: "integer" as const }, max_cents: { type: "integer" as const },
+  },
+};
 const keyResponse = (description: string, schema: object) => ({ description, content: { "application/json": { schema } } });
 const primaryKeyError = { "403": errorResponse("primary_key_required", "Use the account's primary key for this action") };
 
@@ -152,6 +167,11 @@ const keyErrors = {
   "400": errorResponse("invalid_request", "Supply a valid label and non-negative integer caps in cents, or null to remove a cap."),
   "401": errorResponse("unauthorized", "Invalid API key."),
   "429": errorResponse("rate_limited", "Key management is limited to 5 requests per second per account."),
+};
+const spendLimitErrors = {
+  ...primaryKeyError,
+  "401": keyErrors["401"],
+  "429": errorResponse("rate_limited", "This route and key management share 5 requests per second per account."),
 };
 
 // Paid monitors join the public document only at launch. Read once, at boot,
@@ -379,6 +399,21 @@ export const openApiSpec = {
         responses: { ...keyErrors, "200": keyResponse("Revoked key metadata", keyMetadataSchema), "404": errorResponse("not_found", "Key not found.") },
       },
     },
+    "/v1/account/spend-limit": {
+      get: {
+        tags: ["auth"], summary: "Read the account's hourly spend limit",
+        description: "Primary key required. The limit covers the whole account over a rolling 60 minutes. Additional keys can carry lower limits of their own.",
+        security: [{ BearerAuth: [] }],
+        responses: { ...spendLimitErrors, "200": keyResponse("The limit and what counts against it", spendLimitSchema) },
+      },
+      patch: {
+        tags: ["auth"], summary: "Change the account's hourly spend limit",
+        description: `Primary key required; additional keys are refused. Applies from the next call; a call already in progress finishes under the old limit. 0 blocks paid calls and leaves free tools. At most ${ACCOUNT_SPEND_LIMIT_MAX_CENTS} cents; the limit cannot be removed.`,
+        security: [{ BearerAuth: [] }],
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", additionalProperties: false, required: ["max_spend_per_hour_cents"], properties: { max_spend_per_hour_cents: { type: "integer", minimum: ACCOUNT_SPEND_LIMIT_MIN_CENTS, maximum: ACCOUNT_SPEND_LIMIT_MAX_CENTS } } } } } },
+        responses: { ...spendLimitErrors, "400": errorResponse("invalid_request", `Supply only max_spend_per_hour_cents, a whole number from ${ACCOUNT_SPEND_LIMIT_MIN_CENTS} to ${ACCOUNT_SPEND_LIMIT_MAX_CENTS}.`), "200": keyResponse("The new limit and what counts against it", spendLimitSchema) },
+      },
+    },
     // ─── Capabilities ──────────────────────────────────────────────────
     "/v1/capabilities": {
       get: {
@@ -506,7 +541,7 @@ export const openApiSpec = {
                 details: { fix: "Send a new Idempotency-Key for different inputs or a different capability." } } },
             } } },
           },
-          "429": errorResponse("rate_limited", "Rate limit exceeded."),
+          "429": limitResponse("The key sent too many requests (rate_limited), or the call would pass the account's hourly spend limit (spend_cap_exceeded) or a limit on this key (key_hourly_cap_exceeded, key_total_cap_exceeded). The call did not run and was not charged."),
           "503": errorResponse("capability_unavailable", "Capability is temporarily unavailable (circuit breaker open)."),
         },
       },
@@ -605,7 +640,7 @@ export const openApiSpec = {
           "402": errorResponse("insufficient_balance", "The wallet cannot fund the whole quote, or the quote exceeds max_total_price_cents (budget_exceeded)."),
           "404": errorResponse("no_matching_capability", "No servable capability with this slug."),
           "409": errorResponse("idempotency_key_reused", "The Idempotency-Key was used for other work, or the original batch is still running (request_in_progress)."),
-          "429": errorResponse("rate_limited", "Item rate limit, hourly spend cap or key spend limit would be exceeded."),
+          "429": limitResponse("The item rate limit (rate_limited), the account's hourly spend limit (spend_cap_exceeded) or a limit on this key (key_hourly_cap_exceeded, key_total_cap_exceeded) would be exceeded. Nothing ran and nothing was charged."),
           "503": errorResponse("capability_unavailable", "Capability is temporarily unavailable, or the wallet was busy and nothing was reserved (timeout_exceeded)."),
         },
       },

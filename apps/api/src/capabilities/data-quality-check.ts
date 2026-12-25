@@ -6,6 +6,8 @@ import { inputRefusal } from "../lib/capability-refusal.js";
 
 registerCapability("data-quality-check", async (input: CapabilityInput) => {
   const data = readArray(input.data, "data") as Array<Record<string, unknown>>;
+  // `rules` is optional, so `rules: null` reads as not given (readArray). A null
+  // inside the list is different: a rule was sent and is unreadable.
   const rules = readArray(input.rules, "rules") as Array<{
     field: string;
     check: string;
@@ -16,6 +18,15 @@ registerCapability("data-quality-check", async (input: CapabilityInput) => {
 
   if (data.length === 0) {
     throw new Error("'data' (JSON array of objects) is required.");
+  }
+
+  const badRule = rules.findIndex((rule) => typeof rule !== "object" || rule === null || Array.isArray(rule));
+  if (badRule !== -1) {
+    throw inputRefusal(
+      `'rules' must be a list of objects, but item ${badRule} is not one.`,
+      "rules",
+      "Send 'rules' as a list of objects, each naming a field and the check to run on it, or leave 'rules' out to let the check look for problems itself.",
+    );
   }
 
   return withTimeLimit(
