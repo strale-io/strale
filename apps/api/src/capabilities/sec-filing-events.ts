@@ -1,5 +1,9 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { loadSecTickerMap } from "../lib/sec-ticker-map.js";
+import { inputRefusal, MAX_REFUSAL_CANDIDATES } from "../lib/capability-refusal.js";
+import { nameCandidateRefusal } from "../lib/company-name-match.js";
+import { companiesNamed, quoteName, theCompanyNamed } from "../lib/exact-company-name.js";
+import { shownValue } from "../lib/name-in-number-field.js";
+import { companiesAlike, listedCompanies, loadSecTickerMap, resolveByTicker, SEC_NAMES } from "../lib/sec-ticker-map.js";
 
 /**
  * SEC Filing Events — company events from SEC EDGAR 8-K filings.
@@ -60,65 +64,80 @@ function categorizeItems(items: string[]): string[] {
   return Array.from(new Set(categories));
 }
 
-// Ticker/CIK/title map loading now lives in ../lib/sec-ticker-map.ts (shared
-// with officer-search.ts and us-company-data.ts). This function preserves
-// this capability's own (more permissive — prefix/contains) resolution
-// behaviour, unchanged.
-async function resolveCompanyToCik(query: string): Promise<{ cik: string; name: string; ticker: string } | null> {
-  const tickers = await loadSecTickerMap();
-  const queryLower = query.toLowerCase().trim();
+// Outside the `ticker` field, only text that is already in capitals is looked
+// up as a ticker: "Ford" is a name, and the ticker FORD is another company's.
+const TICKER_SHAPE_RE = /^[A-Z0-9.-]{1,10}$/;
 
-  // Try exact ticker match first
-  for (const v of Object.values(tickers)) {
-    if (v.ticker.toLowerCase() === queryLower) {
-      return { cik: String(v.cik_str), name: v.title, ticker: v.ticker };
+interface Found { cik: string; name: string; ticker: string | null }
+
+/** The holder of a ticker. SEC writes a share class with a hyphen (BRK-B), others with a dot. */
+async function holderOf(symbol: string): Promise<Found | null> {
+  const holder = (await resolveByTicker(symbol)) ?? (await resolveByTicker(symbol.replace(/\./g, "-")));
+  return holder && { cik: holder.cik, name: holder.title, ticker: holder.ticker };
+}
+
+/**
+ * The one listed company with exactly this name, or, for text in capitals that
+ * no listed company has as its name, the holder of that ticker. A close name is
+ * refused, uncharged, with its CIK: a subsidiary is not its parent.
+ */
+async function companyNamed(name: string): Promise<Found> {
+  // The map is loaded by now, so the list is never null.
+  const listed = (await listedCompanies(name))!;
+  if (companiesNamed(name, listed, SEC_NAMES).length === 0) {
+    const holder = TICKER_SHAPE_RE.test(name) ? await holderOf(name) : null;
+    if (holder) return holder;
+    const alike = companiesAlike(name, listed);
+    if (alike.length > 0) {
+      const shown = alike.slice(0, MAX_REFUSAL_CANDIDATES).map((c) => `${c.name} (${[c.id, c.ticker].filter(Boolean).join(", ")})`);
+      throw nameCandidateRefusal(
+        `No confident US registry match for ${quoteName(name)}: no company in the SEC ticker list has exactly this name. ` +
+          `Close names: ${shown.join("; ")}. Send 'cik' with the CIK of the intended company.`,
+        "cik",
+        alike.map((c) => ({ ...c, match: "close" as const })),
+      );
     }
   }
-
-  // Try exact company name match
-  for (const v of Object.values(tickers)) {
-    if (v.title.toLowerCase() === queryLower) {
-      return { cik: String(v.cik_str), name: v.title, ticker: v.ticker };
-    }
-  }
-
-  // Try prefix/contains match
-  for (const v of Object.values(tickers)) {
-    if (v.title.toLowerCase().startsWith(queryLower)) {
-      return { cik: String(v.cik_str), name: v.title, ticker: v.ticker };
-    }
-  }
-  for (const v of Object.values(tickers)) {
-    if (v.title.toLowerCase().includes(queryLower)) {
-      return { cik: String(v.cik_str), name: v.title, ticker: v.ticker };
-    }
-  }
-
-  return null;
+  const company = theCompanyNamed(name, { companies: listed, incomplete: null }, SEC_NAMES, {
+    country: "US", register: "the SEC ticker list", idField: "cik",
+    sendId: "Send 'cik' with the CIK of the intended company. A company without a listed ticker is found by 'cik' only.",
+  });
+  return { cik: company.id, name: company.name, ticker: company.ticker ?? null };
 }
 
 registerCapability("sec-filing-events", async (input: CapabilityInput) => {
-  const companyName = (input.company_name as string)?.trim() ?? "";
-  const cikInput = (input.cik as string)?.trim() ?? "";
-  const ticker = (input.ticker as string)?.trim() ?? "";
+  const textOf = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+  const companyName = textOf(input.company_name);
+  const cikInput = typeof input.cik === "number" ? String(input.cik) : textOf(input.cik);
+  const ticker = textOf(input.ticker);
   const maxEvents = Math.min(Number(input.max_events) || 10, 25);
 
-  const query = cikInput || ticker || companyName;
-  if (!query) {
+  if (!cikInput && !ticker && !companyName) {
     throw new Error("Provide 'company_name', 'ticker', or 'cik' to look up SEC filing events.");
   }
 
-  // Resolve to CIK
+  // Resolve to CIK. `ticker` matches tickers only; when it is unknown and a
+  // name was sent too, the name is used.
   let cik = cikInput;
   let companyDisplayName = companyName;
+  let tickerHint: string | null = ticker || null;
 
   if (!cik) {
-    const resolved = await resolveCompanyToCik(query);
-    if (!resolved) {
-      throw new Error(`No SEC filings found for "${query}". This capability covers US public companies that file with the SEC.`);
+    // Loaded first: a list that cannot be read is not "no such ticker".
+    await loadSecTickerMap();
+    let found = ticker ? await holderOf(ticker) : null;
+    if (!found) {
+      if (!companyName) {
+        throw inputRefusal(
+          `'ticker' must be a ticker symbol in the SEC ticker list, and it was sent as ${shownValue(ticker)}.`,
+          "ticker", "Send 'ticker' as a listed ticker symbol, 'company_name' as the registered company name, or 'cik'.",
+        );
+      }
+      found = await companyNamed(companyName);
     }
-    cik = resolved.cik;
-    companyDisplayName = resolved.name;
+    cik = found.cik;
+    companyDisplayName = found.name;
+    tickerHint = found.ticker;
   }
 
   // Pad CIK to 10 digits
@@ -173,7 +192,7 @@ registerCapability("sec-filing-events", async (input: CapabilityInput) => {
     output: {
       company_name: companyDisplayName,
       cik: paddedCik,
-      ticker: subData.tickers?.[0] || ticker || null,
+      ticker: subData.tickers?.[0] || tickerHint,
       exchange: subData.exchanges?.[0] || null,
       sic: subData.sic || null,
       sic_description: subData.sicDescription || null,

@@ -4,7 +4,6 @@ import { inputRefusal, MAX_REFUSAL_CANDIDATES } from "../lib/capability-refusal.
 import { refuseOtherCountry } from "../lib/country-sent.js";
 import {
   canBeName,
-  companiesClose,
   companiesNamed,
   hasName,
   nameWithoutForm,
@@ -40,7 +39,7 @@ function findCik(input: string): string | null {
 
 export { normalizeCompanyName, classifyNameMatch } from "../lib/company-name-match.js";
 export type { MatchConfidence } from "../lib/company-name-match.js";
-import { listedCompanies, resolveByTicker, SEC_NAMES, stripSecTitleAnnotation } from "../lib/sec-ticker-map.js";
+import { companiesAlike, listedCompanies, resolveByTicker, SEC_NAMES, stripSecTitleAnnotation } from "../lib/sec-ticker-map.js";
 
 // Outside the `ticker` field, only text that is already in capitals is looked
 // up as a ticker. "Ford" is a name: the ticker FORD is Forward Industries, Inc.
@@ -151,14 +150,6 @@ async function searchFilings(name: string): Promise<NameSearch> {
   return { companies, incomplete: all ? null : "too many filings mention it to read them all" };
 }
 
-/** The organisations a name could mean, the likeliest first: this name, a close one, and one that holds its words. */
-function guesses(name: string, companies: readonly FoundCompany[]): FoundCompany[] {
-  const { base } = readCompanyName(name, SEC_NAMES);
-  const holding = companies.filter((c) => ` ${readCompanyName(c.name, SEC_NAMES).whole} `.includes(` ${base} `));
-  const ranked = [...companiesNamed(name, companies, SEC_NAMES), ...companiesClose(name, companies, SEC_NAMES), ...holding];
-  return [...new Map(ranked.map((c) => [c.id, c])).values()].filter((c) => c.organisation);
-}
-
 /** The one company with the name. Otherwise a refusal, or the likeliest company when the caller asked for a guess. */
 function decide(name: string, search: NameSearch, method: Resolved["method"], allowGuess: boolean): Resolved {
   const found = (c: FoundCompany) => ({ cik: c.id, searchedName: name, matchedName: c.name, method });
@@ -169,7 +160,7 @@ function decide(name: string, search: NameSearch, method: Resolved["method"], al
     }));
   } catch (refusal) {
     // degraded-ok: a refusal of the name, not a failed call. It is thrown again unless the caller asked for a guess, which the answer marks as "low".
-    const [best, ...others] = allowGuess ? guesses(name, search.companies) : [];
+    const [best, ...others] = allowGuess ? companiesAlike(name, search.companies) : [];
     if (!best) throw refusal;
     return { ...found(best), others: others.slice(0, MAX_REFUSAL_CANDIDATES) };
   }
@@ -187,7 +178,7 @@ async function companyNamed(name: string, method: "title" | "title_in_text", all
     );
   }
   const search = await searchFilings(name);
-  const companies = [...search.companies, ...guesses(name, listed ?? [])];
+  const companies = [...search.companies, ...companiesAlike(name, listed ?? [])];
   if (listed === null && companiesNamed(name, companies, SEC_NAMES).length === 0) {
     throw new UpstreamUnavailableError("SEC ticker list", "it could not be read, and no company with the name was found without it.");
   }
