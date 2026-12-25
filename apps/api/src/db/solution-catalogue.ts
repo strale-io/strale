@@ -1951,7 +1951,7 @@ export const SOLUTIONS: SolutionDef[] = [
       "screen job candidate, HR background check, recruitment compliance, verify candidate email phone sanctions PEP, candidate screening pipeline",
     category: "data-research",
     priceCents: 80,
-    componentSumCents: 30,
+    componentSumCents: 75,
     valueTier: "verification",
     maintenanceLevel: "low",
     geography: "global",
