@@ -53,7 +53,9 @@ registerCapability("whois-lookup", async (input: CapabilityInput) => {
     throw new Error("'domain' is required. Provide a domain name (e.g. example.com).");
   }
 
-  const cleaned = toRegistrableDomain(requireHost(toBareHost(typed), "domain", typed));
+  requireHost(toBareHost(typed), "domain", typed);
+  // From the text as typed: it drops one leading `www.` itself.
+  const cleaned = toRegistrableDomain(typed);
   if (!cleaned) {
     throw inputRefusal(
       "'domain' must be a domain name such as example.com; an ending on its own, an IP address or other text cannot be looked up.",

@@ -247,6 +247,7 @@ describe("what is asked for", () => {
     ["https://user:pw@shop.google.dev:8443/a?b=c", "google.dev"],
     ["www.google.dev.", "google.dev"],
     ["bücher.dev", "xn--bcher-kva.dev"],
+    ["www.www.com", "www.com"],
   ])("%s asks about %s", async (typed, domain) => {
     safeFetch.mockResolvedValue(rdap(record(domain)));
     expect((await run(typed)).output.domain).toBe(domain);
