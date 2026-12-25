@@ -2,6 +2,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { createConnection } from "node:net";
 import { MAX_WHOIS_RESPONSE_BYTES, createCappedTextSink } from "../lib/resource-limits.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
+import { requireHost, toBareHost } from "../lib/target-input.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { WHOIS_NOT_REGISTERED, WHOIS_RATE_LIMITED, WHOIS_REFUSED } from "./lib/whois-replies.js";
 
@@ -75,14 +76,12 @@ const REGISTRAR_NAME_KEYS = new Set(["registrar", "sponsoring registrar", "regis
 const REGISTRAR_DETAIL_KEY = /whois|server|url|abuse|iana|\bid\b|phone|email|contact|date|expir|creat|updat/;
 
 registerCapability("whois-lookup", async (input: CapabilityInput) => {
-  const domain = ((input.domain as string) ?? (input.task as string) ?? "").trim().toLowerCase();
+  const domain = ((input.domain as string) ?? (input.task as string) ?? "").trim();
   if (!domain) {
     throw new Error("'domain' is required. Provide a domain name (e.g. example.com).");
   }
 
-  // A fully qualified name's trailing dot ("example.com.") would leave an
-  // empty TLD, so it is stripped with the scheme, path and www.
-  const cleaned = domain.replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "").replace(/\.$/, "");
+  const cleaned = requireHost(toBareHost(domain), "domain", domain);
   const tld = cleaned.split(".").pop() ?? "";
   const server = TLD_SERVERS[tld];
   if (!server) {

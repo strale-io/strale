@@ -153,6 +153,7 @@ export const COUNTRY_ROUTES: readonly CountryRoute[] = [
     follows_rule: REGISTER_CHECKS.latvian,
     identifier_help: "an 11-digit registration number with a valid check digit",
     normalise_identifier: exactDigits(11),
+    insolvency: { kind: "same_record", name: "Latvian insolvency register (open proceedings)" },
   },
   {
     iso: "NO",
@@ -213,8 +214,8 @@ export const EXCLUDED_COUNTRIES: Readonly<Record<string, string>> = {
   JP: "the official NTA API credential and live status verification are pending; enable Japan routing after the orchestrator verifies the replacement",
   GR: "the status field in the underlying executor does not report deleted / deregistered / liquidating entities (deriveStatus tests the Greek word for active before the one for inactive, so an inactive company is reported active); fix tracked separately",
   SI: "the Slovenian open dataset carries no status column",
-  SK: "the Slovak register publishes no status flag; the executor infers one from validity dates",
-  US: "the US executor reads SEC EDGAR, which is a filer index and has no company status; it sets \"active\" for any match",
+  SK: "restructuring reaches the Slovak executor only as register text, and its status words are not mapped here yet",
+  US: "the US executor reads SEC EDGAR, which is a filer index and has no company status; its status is always \"unknown\"",
 };
 
 export const SUPPORTED_COUNTRIES: readonly string[] = COUNTRY_ROUTES.map((r) => r.iso);

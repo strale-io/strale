@@ -78,13 +78,24 @@ export function loadReceiptFiles(root) {
   });
 }
 
+// Compiling the schema costs far more than validating one receipt, and the
+// check validates every receipt against the same schema object.
+const compiledSchemas = new WeakMap();
+function compiledReceiptSchema(schema) {
+  let validate = compiledSchemas.get(schema);
+  if (!validate) {
+    validate = new Ajv2020({ allErrors: true, strict: false }).compile(schema);
+    compiledSchemas.set(schema, validate);
+  }
+  return validate;
+}
+
 /**
  * Validates one receipt's JSON body against the schema. Returns a list of
  * finding strings (empty means valid).
  */
 export function validateReceiptSchema(metadata, schema) {
-  const ajv = new Ajv2020({ allErrors: true, strict: false });
-  const validate = ajv.compile(schema);
+  const validate = compiledReceiptSchema(schema);
   if (validate(metadata)) return [];
   return (validate.errors ?? []).map((e) => `${e.instancePath || "/"} ${e.message}`);
 }
@@ -138,6 +149,47 @@ function commitResolves(root, ref) {
 }
 
 /**
+ * Receipts one pass over history proves untouched: exactly one event, an add
+ * whose blob is the blob at HEAD. Everything else (a second event, a rename,
+ * a merge-only file, a failed read) is left out, and findMutatedReceipts
+ * examines it on its own. Renames are detected across the whole tree, because
+ * a receipt renamed in from elsewhere has no add at its own path.
+ */
+export function provenUntouchedReceipts(root) {
+  const read = (args) =>
+    execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1024 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] })
+      .split("\0");
+  const events = new Map(); // path -> [{ status, blob }]
+  const headBlobs = new Map();
+  try {
+    // -z output: ":<modes> <old> <new> <status>", path, and for a rename or copy a second path.
+    const tokens = read(["log", "--format=", "--raw", "--no-abbrev", "-M", "-l0", "-z", "HEAD"]);
+    for (let i = 0; i < tokens.length; i++) {
+      const meta = /^\n*:\d+ \d+ [0-9a-f]+ ([0-9a-f]+) ([A-Z])\d*$/.exec(tokens[i]);
+      if (!meta) continue;
+      const [, blob, status] = meta;
+      for (let n = status === "R" || status === "C" ? 2 : 1; n > 0; n--) {
+        const path = tokens[++i];
+        if (!path.startsWith(`${RECEIPTS_DIR}/`)) continue;
+        if (!events.has(path)) events.set(path, []);
+        events.get(path).push({ status, blob });
+      }
+    }
+    for (const line of read(["ls-tree", "-r", "-z", "HEAD", "--", RECEIPTS_DIR])) {
+      const entry = /^\d+ blob ([0-9a-f]+)\t(.+)$/.exec(line);
+      if (entry) headBlobs.set(entry[2], entry[1]);
+    }
+  } catch {
+    return new Set();
+  }
+  const proven = new Set();
+  for (const [path, list] of events) {
+    if (list.length === 1 && list[0].status === "A" && list[0].blob === headBlobs.get(path)) proven.add(path);
+  }
+  return proven;
+}
+
+/**
  * For every tracked archive/receipts/*.json file, finds the commit that
  * first added it and compares the blob at that commit to the blob at HEAD.
  * A mismatch means the receipt was edited after being committed — the
@@ -146,9 +198,11 @@ function commitResolves(root, ref) {
  */
 export function findMutatedReceipts(root, tracked) {
   const findings = [];
+  const untouched = provenUntouchedReceipts(root);
   for (const name of listReceiptFiles(root)) {
     const path = `${RECEIPTS_DIR}/${name}`;
     if (tracked && !tracked.has(path)) continue; // uncommitted new receipt: fine
+    if (untouched.has(path)) continue;
 
     let introShas;
     try {

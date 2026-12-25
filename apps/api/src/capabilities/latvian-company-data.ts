@@ -2,6 +2,10 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { ORG_NR, REGISTER_CHECKS, registerNumberFrom } from "../lib/register-number.js";
 import { deriveVatLV } from "../lib/vat-derivation.js";
 import { logWarn } from "../lib/log.js";
+import {
+  assertDatasetLoaded, fetchLatvianLegalSituation, LATVIAN_REGISTERS, latvianDatasetUrl, silenceNotConfirmed,
+  type LatvianOfficer, type LatvianRegister,
+} from "./lib/latvian-legal-situation.js";
 
 /**
  * Latvian company data via the data.gov.lv CKAN datastore API.
@@ -26,6 +30,8 @@ const LV_RESOURCE_ID = "25e80bf3-f107-4ab4-89ef-251b5b9374e9";
 // queryable. Lists CURRENT representation-entitled persons only (no history).
 // Verified live 2026-08-12: airBaltic (40003245752) → 2 board members.
 const LV_OFFICERS_RESOURCE_ID = "e665114a-73c2-4375-9470-55874b4cfa6b";
+/** About half of the 283,770 rows on 2026-12-23: with fewer, the dataset is only partly loaded. */
+const LV_OFFICERS_MINIMUM_ROWS = 140_000;
 
 // Latvian unified registration number: 11 digits.
 
@@ -80,6 +86,7 @@ async function callDatastore(qs: URLSearchParams): Promise<LvRecord[]> {
 }
 
 interface LvOfficerRecord {
+  at_legal_entity_registration_number?: string | number | null;
   name?: string | null;
   position?: string | null;
   governing_body?: string | null;
@@ -126,6 +133,8 @@ const LV_BODY_GROUPS = new Map<string, string>([
 
 interface LvOfficersResult {
   representatives: LegalRepresentative[];
+  /** Every row that was read, also one without a name: the position alone can say administrator. */
+  officers: LatvianOfficer[];
   total: number;
 }
 
@@ -144,10 +153,14 @@ async function fetchLegalRepresentatives(regcode: string): Promise<LvOfficersRes
       filters,
       limit: "50",
     });
-    const res = await fetch(`${LV_DATASTORE_API}?${qs.toString()}`, {
-      headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(15000),
-    });
+    // The size is asked for side by side, so a partly loaded dataset costs no extra wait.
+    const [res] = await Promise.all([
+      fetch(`${LV_DATASTORE_API}?${qs.toString()}`, {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(15000),
+      }),
+      assertDatasetLoaded(LV_OFFICERS_RESOURCE_ID, LV_OFFICERS_MINIMUM_ROWS, AbortSignal.timeout(10000)),
+    ]);
     if (!res.ok) {
       logWarn("lv-officers-fetch", `officers datastore returned HTTP ${res.status}`, { regcode });
       return null;
@@ -160,7 +173,17 @@ async function fetchLegalRepresentatives(regcode: string): Promise<LvOfficersRes
       logWarn("lv-officers-fetch", "officers datastore returned success=false", { regcode });
       return null;
     }
-    const records = data.result?.records ?? [];
+    const records = data.result?.records;
+    const total = data.result?.total;
+    if (
+      !Array.isArray(records) || (records.length === 0 && total !== 0) ||
+      records.some((r) => Number(r.at_legal_entity_registration_number) !== Number(regcode)) ||
+      // A renamed column would otherwise read as "no administrator" and "no board".
+      records.some((r) => !("position" in r) || !("governing_body" in r))
+    ) {
+      logWarn("lv-officers-fetch", "officers datastore gave no usable answer", { regcode });
+      return null;
+    }
     const representatives = records
       .filter((r) => clean(r.name ?? null))
       .map((r): LegalRepresentative => {
@@ -182,7 +205,11 @@ async function fetchLegalRepresentatives(regcode: string): Promise<LvOfficersRes
       });
     // CKAN reports the true total; if it exceeds our page the count field
     // stays honest even though the array is truncated.
-    return { representatives, total: data.result?.total ?? representatives.length };
+    return {
+      representatives,
+      officers: records.map((r) => ({ position: clean(r.position), body: clean(r.governing_body) })),
+      total: total ?? representatives.length,
+    };
   } catch (err) {
     logWarn("lv-officers-fetch", `officers datastore query failed: ${(err as Error).message}`, { regcode });
     return null;
@@ -222,7 +249,8 @@ function clean(s: string | null | undefined): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-function deriveStatus(record: LvRecord): string {
+/** Registered or removed. Insolvency, liquidation and suspension are in separate datasets. */
+function registrationStatus(record: LvRecord): string {
   if (record.terminated) return "Likvidēts";
   if (clean(record.closed)) return "Slēgts";
   return "Reģistrēts";
@@ -249,14 +277,39 @@ registerCapability("latvian-company-data", async (input: CapabilityInput) => {
   const record = reg ? await lookupByRegcode(reg) : await lookupByName(trimmed);
 
   const regNum = String(record.regcode);
-  const officersResult = await fetchLegalRepresentatives(regNum);
+  const [officersResult, legal] = await Promise.all([
+    fetchLegalRepresentatives(regNum),
+    fetchLatvianLegalSituation(regNum),
+  ]);
+  const registration = registrationStatus(record);
+  const registered = registration === "Reģistrēts";
+  const unconfirmed = registered ? silenceNotConfirmed(officersResult?.officers ?? null, clean(record.type), legal) : null;
+  // A removed company keeps its removal status. For a registered one a current
+  // entry decides. A register that was not reached, or an officer that the
+  // registers do not explain, is never clean.
+  const status = (registered && (legal.status ?? (unconfirmed && "unknown"))) || registration;
+  const unavailable = (register: LatvianRegister) => legal.unavailable.includes(register);
   const output = {
     company_name: clean(record.name),
     reg_number: regNum,
     company_type: clean(record.type_text),
     company_type_code: clean(record.type),
     register_type: clean(record.regtype_text),
-    status: deriveStatus(record),
+    status,
+    status_reason: status === "unknown" ? [legal.reason, unconfirmed].filter(Boolean).join(" ") : null,
+    registration_status: registration,
+    legal_situation: legal.deciding?.type ?? null,
+    legal_situation_since: legal.deciding?.since ?? null,
+    // Everything the three registers list now. The entry above decides the status.
+    register_entries: legal.entries,
+    // true when that register gave no usable answer: an entry missing from the
+    // list above then does not mean that the register holds none.
+    insolvency_register_unavailable: unavailable("insolvency"),
+    liquidation_register_unavailable: unavailable("liquidation"),
+    suspension_register_unavailable: unavailable("suspension"),
+    // Set when the officers say more than the registers do, or were not reached:
+    // a missing insolvency entry then does not mean that there is no proceeding.
+    insolvency_unconfirmed_reason: unconfirmed,
     address: clean(record.address),
     postal_index: record.index != null ? String(record.index) : null,
     registration_date: toIsoDate(record.registered),
@@ -316,11 +369,13 @@ registerCapability("latvian-company-data", async (input: CapabilityInput) => {
       fetched_at: new Date().toISOString(),
       acquisition_method: "direct_api" as const,
       primary_source_reference: primarySourceUrl,
+      insolvency_source_url: unavailable("insolvency") ? null : latvianDatasetUrl("insolvency"),
       license: "CC0 1.0",
       license_url: "https://creativecommons.org/publicdomain/zero/1.0/",
       attribution: "Uzņēmumu reģistrs (Latvian Enterprise Register) — data.gov.lv",
       source_note:
-        "Daily snapshot from the Latvian Open Data Portal (data.gov.lv) — Uzņēmumu reģistra atvērtie dati. Real-time API via CKAN datastore_search.",
+        "Daily snapshot from the Latvian Open Data Portal (data.gov.lv) — Uzņēmumu reģistra atvērtie dati. Real-time API via CKAN datastore_search. " +
+        `Open insolvency proceedings, current liquidations and current suspensions from three more datasets of the register (CC0 1.0): ${LATVIAN_REGISTERS.map((r) => `${latvianDatasetUrl(r)}${unavailable(r) ? " (no usable answer on this call)" : ""}`).join(", ")}.`,
     },
   };
 });
