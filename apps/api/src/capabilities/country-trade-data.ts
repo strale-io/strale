@@ -1,7 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { discardBody } from "../lib/safe-fetch.js";
-import { fetchUnavailable, httpUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
+import { WORLD_BANK, worldBankJson } from "../lib/world-bank.js";
 
 // Totals from the World Bank; main products from a hand-kept table.
 
@@ -691,8 +691,6 @@ function resolveCountryCode(input: string): string | null {
 const WB_EXPORTS_INDICATOR = "NE.EXP.GNFS.CD"; // Exports of goods and services (current USD)
 const WB_IMPORTS_INDICATOR = "NE.IMP.GNFS.CD"; // Imports of goods and services (current USD)
 
-const WORLD_BANK = "World Bank API";
-
 /**
  * The World Bank's message id for "Invalid value" (an unknown country code,
  * for example). It means the World Bank has no figure for that request; any
@@ -700,42 +698,25 @@ const WORLD_BANK = "World Bank API";
  */
 const WB_INVALID_VALUE = "120";
 
-type WorldBankRow = { date?: unknown; value?: unknown };
+type WorldBankRow = { indicator?: { id?: unknown } | null; date?: unknown; value?: unknown };
+
+const notInShape = () =>
+  new UpstreamUnavailableError(WORLD_BANK, "the response was not in the API's shape.", { code: "unparseable", retryable: false });
 
 /**
- * One indicator's rows for a year ("2023") or a range ("2018:2022"), newest
- * first; none when the World Bank answered and has no figure (no data for that
- * year, or an "Invalid value" rejection, message id 120). Every other failure, including any other rejection
- * message, throws.
+ * Both indicators' rows for a range of years ("2018:2023"), in one request;
+ * none when the World Bank answered and has no figure (no data for those
+ * years, or an "Invalid value" rejection, message id 120). Every other
+ * failure, including any other rejection message, throws.
  */
-async function fetchWorldBankIndicator(countryCode: string, indicator: string, date: string): Promise<WorldBankRow[]> {
-  let res: Response;
-  try {
-    res = await fetch(
-      `https://api.worldbank.org/v2/country/${encodeURIComponent(countryCode)}/indicator/${encodeURIComponent(indicator)}?date=${date}&format=json`,
-      { signal: AbortSignal.timeout(8000) },
-    );
-  } catch (err) {
-    throw fetchUnavailable(WORLD_BANK, err);
-  }
-  if (!res.ok) {
-    await discardBody(res, "country-trade-data: World Bank request failed");
-    throw httpUnavailable(WORLD_BANK, res.status);
-  }
-  let data: unknown;
-  try {
-    data = await res.json();
-  } catch (err) {
-    throw fetchUnavailable(WORLD_BANK, err);
-  }
+async function fetchWorldBankRows(countryCode: string, years: string): Promise<WorldBankRow[]> {
+  // The API takes several indicators at once only with the database named; 2 is World Development Indicators.
+  const data = await worldBankJson(
+    `country/${encodeURIComponent(countryCode)}/indicator/${WB_EXPORTS_INDICATOR};${WB_IMPORTS_INDICATOR}?source=2&date=${years}&format=json`,
+  );
   // A data answer is [page metadata, rows or null]; a rejected request is
   // [{ message: [...] }]. Anything else is not the API's shape.
-  if (!Array.isArray(data)) {
-    throw new UpstreamUnavailableError(WORLD_BANK, "the response was not in the API's shape.", {
-      code: "unparseable",
-      retryable: false,
-    });
-  }
+  if (!Array.isArray(data)) throw notInShape();
   const messages = (data[0] as { message?: unknown } | null | undefined)?.message;
   if (Array.isArray(messages)) {
     const ids = messages.map((m) => String((m as { id?: unknown } | null)?.id ?? ""));
@@ -745,7 +726,12 @@ async function fetchWorldBankIndicator(countryCode: string, indicator: string, d
       retryable: false,
     });
   }
-  return Array.isArray(data[1]) ? (data[1] as WorldBankRow[]) : [];
+  if (data[1] === null) return [];
+  if (!Array.isArray(data[1])) throw notInShape();
+  const rows = data[1] as WorldBankRow[];
+  // A row we cannot place must not read as "no figure".
+  if (!rows.every((row) => row?.indicator?.id === WB_EXPORTS_INDICATOR || row?.indicator?.id === WB_IMPORTS_INDICATOR)) throw notInShape();
+  return rows;
 }
 
 const figure = (row: WorldBankRow | undefined): number | null =>
@@ -774,25 +760,16 @@ const YEARS_BACK = 5;
  * domain-age-check (row 27) too.
  */
 async function fetchWorldBankData(countryCode: string, year: number): Promise<WorldBankTotals> {
-  const both = async (date: string) => {
-    const settled = await Promise.allSettled([
-      fetchWorldBankIndicator(countryCode, WB_EXPORTS_INDICATOR, date),
-      fetchWorldBankIndicator(countryCode, WB_IMPORTS_INDICATOR, date),
-    ]);
-    const failed = settled.find((r): r is PromiseRejectedResult => r.status === "rejected");
-    if (failed) throw failed.reason;
-    return settled.map((r) => (r as PromiseFulfilledResult<WorldBankRow[]>).value);
-  };
+  const rows = await fetchWorldBankRows(countryCode, `${year - YEARS_BACK}:${year}`);
+  const of = (indicator: string, y: number) => figure(rows.find((row) => row.indicator?.id === indicator && String(row.date) === String(y)));
+  const totals = (y: number) => ({ year: y, total_exports_usd: of(WB_EXPORTS_INDICATOR, y), total_imports_usd: of(WB_IMPORTS_INDICATOR, y) });
 
-  const [exports, imports] = await both(String(year));
-  const found = { year, total_exports_usd: figure(exports[0]), total_imports_usd: figure(imports[0]) };
+  const found = totals(year);
   if (found.total_exports_usd !== null && found.total_imports_usd !== null) return { ...found, gap: null };
   const gap = found.total_exports_usd === null && found.total_imports_usd === null ? "no totals" : "not both totals";
 
-  const [earlierExports, earlierImports] = await both(`${year - YEARS_BACK}:${year - 1}`);
-  const of = (rows: WorldBankRow[], y: number) => figure(rows.find((row) => String(row.date) === String(y)));
   for (let y = year - 1; y >= year - YEARS_BACK; y--) {
-    const earlier = { year: y, total_exports_usd: of(earlierExports, y), total_imports_usd: of(earlierImports, y) };
+    const earlier = totals(y);
     if (earlier.total_exports_usd !== null && earlier.total_imports_usd !== null) return { ...earlier, gap };
   }
   return { ...found, gap };
@@ -852,8 +829,11 @@ registerCapability("country-trade-data", async (input: CapabilityInput) => {
   const estimate = !liveData && embedded && Math.abs(year - embedded.year) <= YEARS_BACK ? embedded : null;
 
   if (!embedded && !liveData) {
-    throw new Error(
-      `No trade data available for country code "${countryCode}".`,
+    // The World Bank answered and has nothing: the tool worked, so this is a refusal, not a failure.
+    throw inputRefusal(
+      `'country_code' must be a country with trade totals. No trade data available for country code "${countryCode}" for ${year}, and none of the five years before it has both totals.`,
+      "country_code",
+      "Send 'country_code' for a country the World Bank has trade totals for, or an earlier 'year'.",
     );
   }
 

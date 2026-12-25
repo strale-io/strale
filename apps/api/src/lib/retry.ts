@@ -64,6 +64,12 @@ const NON_RETRYABLE: RegExp[] = [
  */
 const retriedInside = new WeakSet<Error>();
 
+/** Marks a final failure the rail must not answer with a second run, such as a source asking us to slow down. */
+export function noSecondRun<E extends Error>(error: E): E {
+  retriedInside.add(error);
+  return error;
+}
+
 function isRetryable(error: Error, extraPatterns: RegExp[]): boolean {
   // The executor repeated the failed lookup itself. Running the whole tool
   // again would buy the lookups that did answer a second time.

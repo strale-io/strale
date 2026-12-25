@@ -1,6 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { readStringArray } from "../lib/capability-input.js";
-import { fetchUnavailable, httpUnavailable } from "../lib/upstream-result.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { worldBankJson } from "../lib/world-bank.js";
 
 /**
  * Country economic indicators — World Bank Indicators (WDI) API. Official,
@@ -12,8 +13,6 @@ import { fetchUnavailable, httpUnavailable } from "../lib/upstream-result.js";
  *
  * API docs: https://datahelpdesk.worldbank.org/knowledgebase/articles/889392
  */
-
-const WB_API = "https://api.worldbank.org/v2";
 
 // Friendly key → World Bank indicator code. Curated for KYB/country-risk
 // relevance rather than exhaustively covering the ~16,000 WDI indicators.
@@ -48,6 +47,7 @@ async function fetchIndicator(
   countryCode: string,
   indicatorCode: string,
   year: string | undefined,
+  signal: AbortSignal,
 ): Promise<IndicatorResult> {
   // mrv (most-recent-value) and date are mutually exclusive in the World
   // Bank API — sending both silently ignores `date` and returns the most
@@ -60,33 +60,18 @@ async function fetchIndicator(
     params.set("mrv", "1");
   }
 
-  const url = `${WB_API}/country/${encodeURIComponent(countryCode)}/indicator/${indicatorCode}?${params.toString()}`;
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(10000),
-    });
-  } catch (err) {
-    throw fetchUnavailable("World Bank API", err);
-  }
-
   // Only a 400/404 can be about the caller's country or indicator. Any other
   // non-OK status (5xx, 429, 401/403) is the World Bank failing, and must not
   // be reported later as "verify the ISO country code" (failure-billing audit,
   // 2026-12-21): it throws, so the call is not billed.
-  if (!response.ok) {
-    if (response.status === 400 || response.status === 404) {
-      return { value: null, year: null, unavailable_reason: `HTTP ${response.status}` };
-    }
-    throw httpUnavailable("World Bank API", response.status);
-  }
-
   let data: any;
   try {
-    data = await response.json();
+    data = await worldBankJson(`country/${encodeURIComponent(countryCode)}/indicator/${indicatorCode}?${params.toString()}`, signal);
   } catch (err) {
-    throw fetchUnavailable("World Bank API", err);
+    if (err instanceof UpstreamUnavailableError && (err.code === "HTTP 400" || err.code === "HTTP 404")) {
+      return { value: null, year: null, unavailable_reason: err.code };
+    }
+    throw err;
   }
 
   // World Bank returns a single-element array with a `message` on invalid
@@ -133,13 +118,14 @@ registerCapability("country-economic-indicators", async (input: CapabilityInput)
     requestedKeys = requestedIndicators;
   }
 
+  // One failed indicator fails the call, so the others stop asking.
+  const others = new AbortController();
   const results = await Promise.all(
-    requestedKeys.map(async (key) => {
-      const wbCode = INDICATOR_MAP[key];
-      const result = await fetchIndicator(countryCode, wbCode, year);
-      return [key, result] as const;
-    }),
-  );
+    requestedKeys.map(async (key) => [key, await fetchIndicator(countryCode, INDICATOR_MAP[key], year, others.signal)] as const),
+  ).catch((err: unknown) => {
+    others.abort();
+    throw err;
+  });
 
   const indicators: Record<string, IndicatorResult> = {};
   let anyAvailable = false;

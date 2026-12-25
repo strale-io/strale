@@ -334,8 +334,14 @@ describe("negative: company-fundamentals keeps the SEC's real answers", () => {
 
 // ─── country-trade-data (row 26) ───────────────────────────────────────────
 
-const wbValue = (value: number | null) =>
-  json([{ page: 1, pages: 1, per_page: 50, total: value === null ? 0 : 1 }, value === null ? null : [{ value, date: "2023" }]]);
+/** The World Bank's answer to `url`: these figures for the newest year asked for, or none at all. */
+const wbTotals = (exports: number | null, imports: number | null) => async (url: string) => {
+  const date = new URL(url).searchParams.get("date")!.split(":").at(-1)!;
+  const rows = [["NE.EXP.GNFS.CD", exports], ["NE.IMP.GNFS.CD", imports]]
+    .filter(([id, value]) => url.includes(id as string) && value !== null)
+    .map(([id, value]) => ({ indicator: { id }, value, date }));
+  return json([{ page: 1, pages: 1, per_page: 50, total: rows.length }, rows.length ? rows : null]);
+};
 
 describe("failure: country-trade-data does not answer from embedded estimates when the World Bank fails", () => {
   const failures: Array<[string, () => Promise<Response>, boolean]> = [
@@ -355,9 +361,12 @@ describe("failure: country-trade-data does not answer from embedded estimates wh
     });
   }
 
-  it("throws when only one of the two indicators fails", async () => {
-    fetchMock.mockImplementation(async (url: string) => (url.includes("NE.IMP") ? status(502) : wbValue(200_000_000_000)));
-    await expectUnbilledUpstreamFailure(exec("country-trade-data")({ country_code: "SE", year: 2023 }));
+  it("throws when the answer holds a figure it did not ask for, or no list of figures", async () => {
+    for (const body of [[{ page: 1 }, [{ indicator: { id: "SP.POP.TOTL" }, value: 1, date: "2023" }]], [{ page: 1 }], []]) {
+      fetchMock.mockImplementation(async () => json(body));
+      const err = await expectUnbilledUpstreamFailure(exec("country-trade-data")({ country_code: "SE", year: 2023 }));
+      expect(err.message).toContain("not in the API's shape");
+    }
   });
 
   it("throws an outage, not 'no trade data', for a country without embedded data", async () => {
@@ -382,26 +391,24 @@ describe("failure: country-trade-data checks 'year' before it reaches the World 
   });
 
   it("accepts a year sent as a string of digits, and sends it encoded", async () => {
-    fetchMock.mockImplementation(async (url: string) => wbValue(url.includes("NE.EXP") ? 300_000_000_000 : 280_000_000_000));
+    fetchMock.mockImplementation(wbTotals(300_000_000_000, 280_000_000_000));
     await billed("country-trade-data", exec("country-trade-data")({ country_code: "SE", year: "2023" }));
     expect(fetchMock.mock.calls.map(([url]) => url as string)).toEqual(
-      expect.arrayContaining([expect.stringMatching(/\/country\/SE\/indicator\/NE\.EXP\.GNFS\.CD\?date=2023&format=json$/)]),
+      expect.arrayContaining([expect.stringMatching(/\/country\/SE\/indicator\/NE\.EXP\.GNFS\.CD;NE\.IMP\.GNFS\.CD\?source=2&date=2018:2023&format=json$/)]),
     );
   });
 });
 
 describe("negative: country-trade-data keeps the World Bank's answers", () => {
   it("bills the embedded estimates when the World Bank has no figure for the year", async () => {
-    fetchMock.mockImplementation(async () => wbValue(null));
+    fetchMock.mockImplementation(wbTotals(null, null));
     const out = await billed("country-trade-data", exec("country-trade-data")({ country_code: "SE", year: 2025 }));
     expect(out.data_source).toBe("embedded-trade-data");
     expect(out.top_exports.length).toBeGreaterThan(0);
   });
 
   it("bills live totals when the World Bank answers", async () => {
-    fetchMock.mockImplementation(async (url: string) =>
-      wbValue(url.includes("NE.EXP") ? 300_000_000_000 : 280_000_000_000),
-    );
+    fetchMock.mockImplementation(wbTotals(300_000_000_000, 280_000_000_000));
     const out = await billed("country-trade-data", exec("country-trade-data")({ country_code: "SE", year: 2023 }));
     expect(out).toMatchObject({
       data_source: "World Bank API + embedded product data",
@@ -414,7 +421,7 @@ describe("negative: country-trade-data keeps the World Bank's answers", () => {
     fetchMock.mockImplementation(async () =>
       json([{ message: [{ id: "120", key: "Invalid value", value: "The provided parameter value is not valid" }] }]),
     );
-    const err = await thrown(exec("country-trade-data")({ country_code: "ZW", year: 2023 }));
+    const err = await expectRefusal(exec("country-trade-data")({ country_code: "ZW", year: 2023 }));
     expect(err.message).toContain('No trade data available for country code "ZW"');
   });
 
@@ -427,7 +434,7 @@ describe("negative: country-trade-data keeps the World Bank's answers", () => {
   });
 
   it("returns the World Bank's one figure beside a null when nothing is embedded for the country", async () => {
-    fetchMock.mockImplementation(async (url: string) => wbValue(url.includes("NE.EXP") ? 9_000_000_000 : null));
+    fetchMock.mockImplementation(wbTotals(9_000_000_000, null));
     const out = await billed("country-trade-data", exec("country-trade-data")({ country_code: "ZW", year: 2023 }));
     expect(out).toMatchObject({
       data_source: "World Bank API",
@@ -440,9 +447,9 @@ describe("negative: country-trade-data keeps the World Bank's answers", () => {
 
 describe("failure: country-trade-data never mixes a live total with an embedded one (review round 2)", () => {
   it("answers both totals from the embedded estimates when the World Bank has only one figure", async () => {
-    fetchMock.mockImplementation(async () => wbValue(null));
+    fetchMock.mockImplementation(wbTotals(null, null));
     const embedded = await billed("country-trade-data", exec("country-trade-data")({ country_code: "SE", year: 2023 }));
-    fetchMock.mockImplementation(async (url: string) => wbValue(url.includes("NE.EXP") ? 123_000_000_000 : null));
+    fetchMock.mockImplementation(wbTotals(123_000_000_000, null));
     const out = await billed("country-trade-data", exec("country-trade-data")({ country_code: "SE", year: 2023 }));
     expect(out.data_source).toBe("embedded-trade-data");
     expect(out.total_exports_usd).toBe(embedded.total_exports_usd);
@@ -462,13 +469,13 @@ describe("failure: country-trade-data never mixes a live total with an embedded 
 
 describe("failure: country-trade-data says which year its totals are for (review round 4, T3)", () => {
   it("labels embedded totals as 2023 when another year was requested", async () => {
-    fetchMock.mockImplementation(async () => wbValue(null));
+    fetchMock.mockImplementation(wbTotals(null, null));
     const out = await billed("country-trade-data", exec("country-trade-data")({ country_code: "SE", year: 2025 }));
     expect(out).toMatchObject({ year: 2025, totals_year: 2023, data_source: "embedded-trade-data" });
   });
 
   it("labels live totals with the requested year", async () => {
-    fetchMock.mockImplementation(async (url: string) => wbValue(url.includes("NE.EXP") ? 300_000_000_000 : 280_000_000_000));
+    fetchMock.mockImplementation(wbTotals(300_000_000_000, 280_000_000_000));
     const out = await billed("country-trade-data", exec("country-trade-data")({ country_code: "SE", year: 2020 }));
     expect(out).toMatchObject({ year: 2020, totals_year: 2020, data_source: "World Bank API + embedded product data" });
   });
@@ -476,7 +483,7 @@ describe("failure: country-trade-data says which year its totals are for (review
 
 describe("failure: country-trade-data does not read a two-letter code as part of a country name (review round 4, T3)", () => {
   it("asks the World Bank for KE, not Turkey", async () => {
-    fetchMock.mockImplementation(async (url: string) => wbValue(url.includes("NE.EXP") ? 15_000_000_000 : 25_000_000_000));
+    fetchMock.mockImplementation(wbTotals(15_000_000_000, 25_000_000_000));
     const out = await billed("country-trade-data", exec("country-trade-data")({ country_code: "KE", year: 2023 }));
     expect(out.country_code).toBe("KE");
     expect(out.country_name).toBe("KE");
@@ -488,19 +495,19 @@ describe("failure: country-trade-data does not read a two-letter code as part of
   });
 
   it("says there is no trade data for an unknown code with nothing embedded and no World Bank figure", async () => {
-    fetchMock.mockImplementation(async () => wbValue(null));
-    const err = await thrown(exec("country-trade-data")({ country_code: "KE", year: 2023 }));
+    fetchMock.mockImplementation(wbTotals(null, null));
+    const err = await expectRefusal(exec("country-trade-data")({ country_code: "KE", year: 2023 }));
     expect(err.message).toContain('No trade data available for country code "KE"');
   });
 
   it("still resolves the start of a country name of four letters or more", async () => {
-    fetchMock.mockImplementation(async () => wbValue(null));
+    fetchMock.mockImplementation(wbTotals(null, null));
     const out = await billed("country-trade-data", exec("country-trade-data")({ country: "swed", year: 2023 }));
     expect(out.country_code).toBe("SE");
   });
 
   it("names World Bank API alone as the source when nothing is embedded for the country (review round 5)", async () => {
-    fetchMock.mockImplementation(async (url: string) => wbValue(url.includes("NE.EXP") ? 15_000_000_000 : 25_000_000_000));
+    fetchMock.mockImplementation(wbTotals(15_000_000_000, 25_000_000_000));
     const out = await billed("country-trade-data", exec("country-trade-data")({ country_code: "KE", year: 2023 }));
     expect(out.data_source).toBe("World Bank API");
   });
@@ -542,7 +549,7 @@ describe("failure: country-trade-data refuses a country it cannot name with cert
     ["USA", "US"],
     ["Türkiye", "TR"],
   ])("still resolves %s to %s", async (country, code) => {
-    fetchMock.mockImplementation(async () => wbValue(null));
+    fetchMock.mockImplementation(wbTotals(null, null));
     const out = await billed("country-trade-data", exec("country-trade-data")({ country, year: 2023 }));
     expect(out.country_code).toBe(code);
   });

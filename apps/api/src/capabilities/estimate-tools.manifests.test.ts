@@ -21,9 +21,12 @@ await import("./email-reputation-score.js");
 beforeAll(() => {
   // The World Bank has both totals for 2023 and nothing else.
   vi.stubGlobal("fetch", async (raw: string) => {
-    const [from, to = from] = new URL(raw).searchParams.get("date")!.split(":").map(Number);
+    const url = new URL(raw);
+    const [from, to = from] = url.searchParams.get("date")!.split(":").map(Number);
     const rows = [];
-    for (let y = to; y >= from; y--) rows.push({ date: String(y), value: y === 2023 ? 5e9 : null });
+    for (const id of url.pathname.split("/").at(-1)!.split(";")) {
+      for (let y = to; y >= from; y--) rows.push({ indicator: { id }, date: String(y), value: y === 2023 ? 5e9 : null });
+    }
     return Response.json([{ page: 1 }, rows]);
   });
   safeFetch.mockImplementation(async (url: string) =>

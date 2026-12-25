@@ -17,9 +17,11 @@ function worldBank(exports: Record<number, number>, imports: Record<number, numb
   fetchMock.mockImplementation(async (raw: string) => {
     const url = new URL(raw);
     const [from, to = from] = url.searchParams.get("date")!.split(":").map(Number);
-    const figures = url.pathname.includes("NE.EXP") ? exports : imports;
     const rows = [];
-    for (let y = to; y >= from; y--) rows.push({ date: String(y), value: figures[y] ?? null });
+    for (const id of url.pathname.split("/").at(-1)!.split(";")) {
+      const figures = id.startsWith("NE.EXP") ? exports : imports;
+      for (let y = to; y >= from; y--) rows.push({ indicator: { id }, date: String(y), value: figures[y] ?? null });
+    }
     return Response.json([{ page: 1 }, rows]);
   });
 }
