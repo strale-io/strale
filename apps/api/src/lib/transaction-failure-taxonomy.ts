@@ -128,10 +128,32 @@ const CONFIG_ENV_RE = /\b[A-Z][A-Z0-9]+(?:_[A-Z0-9]+)*_(?:KEY|TOKEN|SECRET|GUID|
 // The Anthropic SDK's own error text (`400 {"type":"error",...}`) is our account's
 // state, not the caller's: an empty credit balance or a refused key is ours to fix
 // (failed-calls review 2026-12-21: translate and web-extract, 11 of 11 failed).
-export const OWN_AI_ACCOUNT_SOURCE =
-  'credit balance is too low to access the anthropic api|invalid x-api-key|"type":\\s*"(?:authentication|permission)_error"';
+//
+// The provider words "no money left" in several ways (platform.claude.com,
+// "Errors" and "Rate limits", read 2026-12-24): an empty balance or a spend
+// limit we set is a 400 `invalid_request_error`, a billing stop a 402
+// `billing_error`, and the monthly cap a 429 with the error code
+// `enforced_spend_limit_reached`. Each counts only as the provider's own answer:
+// the whole error text, after a bundle's step slug at most, must open as the
+// SDK writes it. The deciding field may stand anywhere in `error`: the fields
+// before it are stepped over whole, strings included, so the same words from
+// another vendor, or repeated inside any message, are not our account.
+const JSON_STRING = String.raw`"[^"\\]*(?:\\.[^"\\]*)*"`;
+const JSON_FIELDS_BEFORE =
+  String.raw`(?:"[a-z0-9_]+":\s*(?:null|true|false|-?[\d.]+|${JSON_STRING}|[{[](?:[^{}[\]"]|${JSON_STRING})*[}\]])\s*,\s*)*`;
+const AI_OUT_OF_MONEY_SOURCE = [
+  String.raw`^(?:[a-z0-9-]+: )?(?:\d{3} )?\{\s*"type":\s*"error",\s*"error":\s*\{\s*${JSON_FIELDS_BEFORE}(?:`,
+  String.raw`"type":\s*"billing_error"`,
+  String.raw`|"message":\s*"(?:your credit balance is too low|you have reached your (?:specified )?(?:workspace )?api usage limits)`,
+  String.raw`|"details":\s*\{\s*${JSON_FIELDS_BEFORE}"error_code":\s*"enforced_spend_limit_reached"`,
+  String.raw`)|^your credit balance is too low to access the anthropic api`,
+].join("");
+/** Part of `OWN_AI_ACCOUNT_RE` below, and what raises the credit alert (anthropic-client.ts). */
+export const AI_OUT_OF_MONEY_RE = new RegExp(AI_OUT_OF_MONEY_SOURCE, "i");
+const OWN_AI_ACCOUNT_SOURCE =
+  `invalid x-api-key|"type":\\s*"(?:authentication|permission)_error"|${AI_OUT_OF_MONEY_SOURCE}`;
 /**
- * Our own account state at the model vendor (empty credit, refused key; the
+ * Our own account state at the model vendor (no money left, refused key; the
  * "invalid x-api-key" wording is the SDK's, whoever sends it). Claimed by
  * `outcomeFromError` as fault "strale", not counted against the capability:
  * an empty balance must not trip the circuit breaker or quality floor of every

@@ -1,0 +1,160 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "d606e280d7a4ab078a8af24a619ea10532b16e74"
+  },
+  "at": "2026-12-24T12:45:53.881Z",
+  "inputs": {
+    "runner": "vitest",
+    "note": "the code of this commit"
+  },
+  "summary": {
+    "numTotalTests": 1143,
+    "numPassedTests": 1139,
+    "numFailedTests": 0,
+    "numPendingTests": 4,
+    "success": true
+  },
+  "topic": "bundle-attributions-2",
+  "raw": {
+    "files": [
+      {
+        "file": "apps/api/src/lib/call-cost-settlement.test.ts",
+        "passed": 7,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/receipt/rail-coverage.test.ts",
+        "passed": 8,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/solution-executor-retry.test.ts",
+        "passed": 16,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/solution-executor.test.ts",
+        "passed": 28,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/solution-gate.test.ts",
+        "passed": 34,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/source-notices.test.ts",
+        "passed": 10,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/x402-settlement-pending.test.ts",
+        "passed": 4,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/openapi-async-contract.test.ts",
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/openapi-monitors.test.ts",
+        "passed": 4,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/openapi-routes.test.ts",
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/a2a-card.test.ts",
+        "passed": 9,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/agent-surfaces.test.ts",
+        "passed": 10,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/audit.test.ts",
+        "passed": 10,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/bundle-attributions.pglite.test.ts",
+        "passed": 13,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/mcp-connector.test.ts",
+        "passed": 33,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/screening-retry-cost.pglite.test.ts",
+        "passed": 12,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/solution-execute.test.ts",
+        "passed": 23,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/solution-execute.validation.test.ts",
+        "passed": 10,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/transactions.test.ts",
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/verify.test.ts",
+        "passed": 19,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/x402-gateway-v2.answer-health.test.ts",
+        "passed": 30,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/x402-gateway-v2.call-deadline.test.ts",
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/x402-gateway-v2.catalog.test.ts",
+        "passed": 754,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/x402-gateway-v2.never-persist.test.ts",
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/x402-gateway-v2.settlement-order.test.ts",
+        "passed": 13,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/x402-money-path.test.ts",
+        "passed": 16,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/x402-settlement-characterization.test.ts",
+        "passed": 64,
+        "failed": 0
+      }
+    ],
+    "failed_tests": []
+  }
+}

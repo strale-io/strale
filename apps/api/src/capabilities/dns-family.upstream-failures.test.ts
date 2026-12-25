@@ -379,17 +379,17 @@ describe("a real negative keeps today's output, and is still billed", () => {
     });
   });
 
-  it("email-reputation-score: NXDOMAIN keeps the mx_lookup_failed factor", async () => {
+  it("email-reputation-score: a domain that does not exist cannot receive mail", async () => {
     await expectBilledNegative("email-reputation-score", { email: "jane@example.com" }, {
       email: "jane@example.com",
       email_valid: true,
-      reputation_score: 40,
-      risk_level: "medium",
+      reputation_score: 15,
+      risk_level: "critical",
       domain: "example.com",
       provider_type: "custom",
       factors: [
-        { factor: "custom_domain", impact: 5, detail: "Custom domain — likely corporate email" },
-        { factor: "mx_lookup_failed", impact: -15, detail: "MX lookup failed — domain may not exist" },
+        { factor: "custom_domain", impact: 5, detail: "Not a large or known disposable email provider" },
+        { factor: "mx_lookup_failed", impact: -40, detail: "The domain does not exist in DNS, so it cannot receive email" },
       ],
     });
   });

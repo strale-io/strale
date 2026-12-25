@@ -163,11 +163,17 @@ export const STATUS_MAP_ROWS: readonly StatusMapRow[] = [
   { slug: IE, raw: "Ceased", status: "inactive", source: IE_SRC },
   { slug: IE, raw: "Ceased IRL", status: "inactive", source: IE_SRC },
 
-  // Latvia. deriveStatus() in latvian-company-data.ts: terminated flag -> "Likvidēts"
+  // Latvia. registrationStatus() in latvian-company-data.ts: terminated flag -> "Likvidēts"
   // (liquidated), a closed date -> "Slēgts" (closed), otherwise "Reģistrēts" (registered).
-  { slug: LV, raw: "Reģistrēts", status: "active", source: "executor: latvian-company-data.ts deriveStatus; manifest fixture" },
-  { slug: LV, raw: "Slēgts", status: "inactive", source: "executor: latvian-company-data.ts deriveStatus (closed date set)" },
-  { slug: LV, raw: "Likvidēts", status: "dissolved", source: "executor: latvian-company-data.ts deriveStatus (terminated: liquidation completed)" },
+  { slug: LV, raw: "Reģistrēts", status: "active", source: "executor: latvian-company-data.ts (registered, no entry in the insolvency, liquidation or suspension register, no administrator or liquidator); manifest fixture" },
+  { slug: LV, raw: "Slēgts", status: "inactive", source: "executor: latvian-company-data.ts registrationStatus (closed date set)" },
+  { slug: LV, raw: "Likvidēts", status: "dissolved", source: "executor: latvian-company-data.ts registrationStatus (terminated: liquidation completed)" },
+  { slug: LV, raw: "bankrupt", status: "in_insolvency", source: "executor: lib/latvian-legal-situation.ts (open INSOLVENCY proceeding)" },
+  { slug: LV, raw: "restructuring", status: "in_insolvency", source: "executor: lib/latvian-legal-situation.ts (open legal-protection proceeding)" },
+  { slug: LV, raw: "liquidation", status: "in_liquidation", source: "executor: lib/latvian-legal-situation.ts (current entry in the liquidation dataset)" },
+  // Still registered, but barred from operating, mostly by the tax authority.
+  { slug: LV, raw: "suspended", status: "inactive", source: "executor: lib/latvian-legal-situation.ts (current entry in the suspension dataset)" },
+  { slug: LV, raw: "unknown", status: "unknown", source: "executor: lib/latvian-legal-situation.ts (register not reached, or an entry or officer that does not settle the question)" },
 
   // Norway: deleted tombstones take precedence over live-unit flags.
   { slug: NO, raw: "deleted", status: "struck_off", source: "executor: norwegian-company-data.ts:120-121 (SlettetEnhet or slettedato)" },

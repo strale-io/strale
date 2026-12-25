@@ -1,8 +1,10 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { nextCronRuns, parseCronSchedule } from "../lib/cron-schedule.js";
 
 const FIELD_NAMES = ["minute", "hour", "day of month", "month", "day of week"];
 const MONTH_NAMES = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 registerCapability("cron-explain", async (input: CapabilityInput) => {
   const cronExpression = ((input.cron_expression as string) ?? (input.cron as string) ?? (input.task as string) ?? "").trim();
@@ -16,14 +18,31 @@ registerCapability("cron-explain", async (input: CapabilityInput) => {
   const parts = cronExpression.split(/\s+/);
   if (parts.length < 5 || parts.length > 7) {
     return {
-      output: { cron_expression: cronExpression, is_valid: false, error: "Cron expression must have 5-7 fields." },
+      output: {
+        cron_expression: cronExpression,
+        is_valid: false,
+        error: "Cron expression must have 5-7 fields.",
+        explanation: null,
+        next_runs: [],
+        field_breakdown: [],
+      },
       provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
     };
   }
 
-  // Validate and explain each field
-  const explanation = explainCron(parts);
-  const nextRuns = getNextRuns(parts, numNext);
+  const read = parseCronSchedule(parts);
+  if ("problem" in read && !mayBeAnotherDialect(parts)) {
+    throw inputRefusal(
+      `'cron_expression' must be readable field by field. ${read.problem}`,
+      "cron_expression",
+      "Send 'cron_expression' as minute, hour, day of month, month and day of week, for example */15 9-17 * * 1-5.",
+    );
+  }
+
+  // Explain each field
+  const schedule = "schedule" in read && parts.length === 5 ? read.schedule : null;
+  const explanation = explainCron(parts, schedule?.eitherDay ?? false);
+  const nextRuns = schedule ? nextCronRuns(schedule, numNext) : [];
 
   return {
     output: {
@@ -49,7 +68,18 @@ registerCapability("cron-explain", async (input: CapabilityInput) => {
   };
 });
 
-function explainCron(parts: string[]): string {
+/**
+ * Six and seven fields, and L, W and #, belong to other cron dialects (see the
+ * limitations). Those are explained as before, without run times. No dialect
+ * has a step below 1.
+ */
+function mayBeAnotherDialect(parts: string[]): boolean {
+  const steps = parts.flatMap((part) => part.split(",")).filter((item) => item.includes("/")).map((item) => Number(item.split("/")[1]));
+  if (steps.some((step) => !(step >= 1))) return false;
+  return parts.length > 5 || parts.some((part) => /(?:^|\d|[A-Z]{3})L|W$|#/i.test(part));
+}
+
+function explainCron(parts: string[], eitherDay: boolean): string {
   const [min, hour, dom, month, dow] = parts;
   const pieces: string[] = [];
 
@@ -106,6 +136,12 @@ function explainCron(parts: string[]): string {
     }
   }
 
+  // Both day fields set: cron runs when either one matches.
+  if (eitherDay) {
+    const inWeek = pieces.pop()!;
+    pieces[1] += ` or ${inWeek}`;
+  }
+
   return pieces.join(", ");
 }
 
@@ -121,57 +157,4 @@ function explainField(value: string, fieldIndex: number): string {
   if (fieldIndex === 3 && MONTH_NAMES[Number(value)]) return MONTH_NAMES[Number(value)];
   if (fieldIndex === 4 && DAY_NAMES[Number(value)]) return DAY_NAMES[Number(value)];
   return `at ${value}`;
-}
-
-function getNextRuns(parts: string[], count: number): Date[] {
-  const runs: Date[] = [];
-  const now = new Date();
-  const check = new Date(now);
-  check.setSeconds(0, 0);
-  check.setMinutes(check.getMinutes() + 1);
-
-  const maxIterations = 525960; // ~1 year of minutes
-  let iterations = 0;
-
-  while (runs.length < count && iterations < maxIterations) {
-    if (matchesCron(check, parts)) {
-      runs.push(new Date(check));
-    }
-    check.setMinutes(check.getMinutes() + 1);
-    iterations++;
-  }
-
-  return runs;
-}
-
-function matchesCron(date: Date, parts: string[]): boolean {
-  const [min, hour, dom, month, dow] = parts;
-  return (
-    matchesField(date.getMinutes(), min, 0, 59) &&
-    matchesField(date.getHours(), hour, 0, 23) &&
-    matchesField(date.getDate(), dom, 1, 31) &&
-    matchesField(date.getMonth() + 1, month, 1, 12) &&
-    matchesField(date.getDay(), dow, 0, 6)
-  );
-}
-
-function matchesField(value: number, pattern: string, min: number, max: number): boolean {
-  if (pattern === "*" || pattern === "?") return true;
-
-  for (const part of pattern.split(",")) {
-    if (part.includes("/")) {
-      const [range, stepStr] = part.split("/");
-      const step = Number(stepStr);
-      const start = range === "*" ? min : Number(range);
-      for (let v = start; v <= max; v += step) {
-        if (v === value) return true;
-      }
-    } else if (part.includes("-")) {
-      const [s, e] = part.split("-").map(Number);
-      if (value >= s && value <= e) return true;
-    } else {
-      if (Number(part) === value) return true;
-    }
-  }
-  return false;
 }
