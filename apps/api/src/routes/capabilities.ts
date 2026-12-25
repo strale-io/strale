@@ -7,6 +7,7 @@ import { authMiddleware } from "../lib/middleware.js";
 import { getAllHealth } from "../lib/circuit-breaker.js";
 import { internalAccountEmailExclusionSql } from "../lib/internal-accounts.js";
 import { logError } from "../lib/log.js";
+import { withDeadline } from "../lib/with-deadline.js";
 import type { AppEnv } from "../types.js";
 
 // Capabilities are public — no auth required (lets developers browse before signing up)
@@ -14,9 +15,12 @@ export const capabilitiesRoute = new Hono<AppEnv>();
 
 // The list is the same for every caller and costly to build, so it is kept in
 // memory. From LIST_FRESH_MS a request still gets the kept copy and starts one
-// shared rebuild; from LIST_MAX_AGE_MS requests wait for the rebuild.
+// shared rebuild; from LIST_MAX_AGE_MS requests wait for the rebuild. A rebuild
+// is given up after LIST_REBUILD_DEADLINE_MS: statement_timeout does not end a
+// query on a connection that stops answering, and everyone would wait on it.
 const LIST_FRESH_MS = 60_000;
 const LIST_MAX_AGE_MS = 120_000;
+const LIST_REBUILD_DEADLINE_MS = 35_000;
 
 type CapabilityList = Awaited<ReturnType<typeof loadCapabilityList>>;
 let keptList: { list: CapabilityList; asOf: number } | null = null;
@@ -30,7 +34,11 @@ export function __resetCapabilityListCacheForTests(): void {
 function rebuildCapabilityList(): Promise<CapabilityList> {
   if (listRebuild) return listRebuild;
   const asOf = Date.now();
-  const rebuild: Promise<CapabilityList> = loadCapabilityList()
+  const rebuild: Promise<CapabilityList> = withDeadline(
+    "capability-list-rebuild",
+    LIST_REBUILD_DEADLINE_MS,
+    loadCapabilityList(),
+  )
     .then((list) => {
       keptList = { list, asOf };
       return list;

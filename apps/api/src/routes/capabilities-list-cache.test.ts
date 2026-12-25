@@ -1,8 +1,8 @@
 /**
- * GET /v1/capabilities keeps the built list in memory. These tests pin the four
+ * GET /v1/capabilities keeps the built list in memory. These tests pin the five
  * things that can go wrong with that: a rebuild per request, more than one
- * rebuild at a time, a copy served past its maximum age, and a failed rebuild
- * being kept or left unhandled.
+ * rebuild at a time, a copy served past its maximum age, a failed rebuild
+ * being kept or left unhandled, and a rebuild that never settles.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -53,7 +53,7 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 describe("GET /v1/capabilities list cache", () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
     vi.setSystemTime(0);
     __resetCapabilityListCacheForTests();
     currentName = "first";
@@ -129,5 +129,27 @@ describe("GET /v1/capabilities list cache", () => {
 
     gate = null;
     expect(await get()).toEqual({ status: 200, name: "second" });
+  });
+
+  it("gives up on a rebuild that never settles, and ignores its late answer", async () => {
+    await get();
+    currentName = "second";
+    vi.setSystemTime(60_000);
+    const stuck = hold();
+    expect((await get()).name).toBe("first");
+
+    vi.setSystemTime(120_000);
+    const waiting = get();
+    await vi.advanceTimersByTimeAsync(35_000);
+    expect((await waiting).status).toBe(500);
+
+    currentName = "third";
+    gate = null;
+    expect(await get()).toEqual({ status: 200, name: "third" });
+    expect(builds).toBe(3);
+
+    stuck.open();
+    await settle();
+    expect((await get()).name).toBe("third");
   });
 });
