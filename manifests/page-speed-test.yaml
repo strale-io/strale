@@ -105,6 +105,7 @@ output_field_reliability:
   measurement: guaranteed
   opportunities: guaranteed
   performance_score: common
+  performance_score_missing_reason: common
 limitations:
   - title: Lab results, not data from real visitors
     text: >-

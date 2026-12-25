@@ -149,9 +149,10 @@ function commitResolves(root, ref) {
 }
 
 /**
- * Receipts one pass over history proves untouched: exactly one event, an add
- * whose blob is the blob at HEAD. Everything else (a second event, a rename,
- * a merge-only file, a failed read) is left out, and findMutatedReceipts
+ * Receipts one pass over history proves untouched: every event is an add whose
+ * blob is the blob at HEAD. Several adds happen when a branch holds both a
+ * pull request's own commit and its squash on main. Everything else (an edit, a
+ * delete, a rename, a merge-only file, a failed read) is left out, and findMutatedReceipts
  * examines it on its own. Renames are detected across the whole tree, because
  * a receipt renamed in from elsewhere has no add at its own path.
  */
@@ -184,7 +185,7 @@ export function provenUntouchedReceipts(root) {
   }
   const proven = new Set();
   for (const [path, list] of events) {
-    if (list.length === 1 && list[0].status === "A" && list[0].blob === headBlobs.get(path)) proven.add(path);
+    if (list.every((e) => e.status === "A" && e.blob === headBlobs.get(path))) proven.add(path);
   }
   return proven;
 }
