@@ -187,7 +187,7 @@ securely: it is shown once and never included in list/update/revoke responses.
   EUR cents from 0 through 2147483647. Labels are 1–64 characters after trimming; control characters are rejected, including before trimming.
 - `DELETE /v1/api-keys/{id}` revokes idempotently. Only the primary key can revoke additional keys. The primary key remains available or recoverable through email recovery.
 
-All four endpoints require the primary key as Bearer auth and share a 5 requests/second/account
+These endpoints and `/v1/account/spend-limit` (below) require the primary key as Bearer auth and share a 5 requests/second/account
 management limit. A revoked key gets exactly the same 401 body as an unknown key.
 The primary key and its account cap remain in place. Every additional-key paid
 capability or solution call must pass both the account cap and its own caps.
@@ -201,6 +201,25 @@ Spending includes open undebited sync holds plus ledger purchases (including
 open async reservations), less refunds
 linked to the original purchase. A refund restores that purchase's budget; its
 hour follows the purchase time. No balance/counter is stored on the key.
+
+When an hourly limit is hit, the `Retry-After` header and
+`details.retry_after_seconds` say when enough earlier spending has left the hour,
+if nothing else is bought until then. They are left out when waiting does not
+help: a request that costs more than the whole limit, or a key's lifetime cap.
+A refused call does not run and is not charged.
+
+Read or change the account hourly limit with the primary key:
+
+```bash
+curl https://api.strale.io/v1/account/spend-limit -H "Authorization: Bearer $STRALE_PRIMARY_KEY"
+curl -X PATCH https://api.strale.io/v1/account/spend-limit \
+  -H "Authorization: Bearer $STRALE_PRIMARY_KEY" -H 'Content-Type: application/json' \
+  -d '{"max_spend_per_hour_cents": 5000}'
+```
+
+The limit is a whole number of EUR cents from 0 (blocks paid calls) through
+1000000, and applies from the next call; a call already in progress finishes
+under the old limit. Additional keys cannot read or change it.
 
 Last-used timestamps update at most once a minute per key across replicas.
 Revocation/cap updates serialize with reservations on the wallet row lock; a
