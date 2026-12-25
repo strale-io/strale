@@ -186,6 +186,9 @@ function keysOf(expression: ts.Expression, depth = 0): Keys[] | null {
   return sets;
 }
 
+/** lib/time-limit.ts: these return what the function given first returns. */
+const RETURNS_ITS_FIRST_ARGUMENT = new Set(["withTimeLimit", "withinOneCall"]);
+
 const propertyOf = (node: ts.ObjectLiteralExpression, name: string) => node.properties.find((p) => p.name && nameOf(p.name) === name);
 
 /**
@@ -211,7 +214,8 @@ function unseenReturns(file: ts.SourceFile): number {
     } else if (ts.isObjectLiteralExpression(node)) {
       if (!propertyOf(node, "output")) unseen++;
     } else {
-      const called = ts.isCallExpression(node) ? functionBehind(node.expression) : null;
+      const passesOn = ts.isCallExpression(node) && ts.isIdentifier(node.expression) && RETURNS_ITS_FIRST_ARGUMENT.has(node.expression.text);
+      const called = ts.isCallExpression(node) ? functionBehind(passesOn ? node.arguments[0]! : node.expression) : null;
       if (called) follow(called);
       else unseen++;
     }

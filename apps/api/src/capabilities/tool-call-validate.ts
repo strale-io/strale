@@ -1,6 +1,13 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { withinOneCall } from "../lib/time-limit.js";
 
-registerCapability("tool-call-validate", async (input: CapabilityInput) => {
+registerCapability("tool-call-validate", async (input: CapabilityInput) => withinOneCall(
+  () => validate(input),
+  () => inputRefusal("'tool_input' must be an object that can be checked in one call.", "tool_input", "Send 'tool_input' with less nesting or shorter names, or check one part at a time."),
+));
+
+function validate(input: CapabilityInput) {
   const toolName = ((input.tool_name as string) ?? "").trim();
   const toolInput = input.tool_input;
   const expectedSchema = input.expected_schema as Record<string, unknown> | undefined;
@@ -44,7 +51,7 @@ registerCapability("tool-call-validate", async (input: CapabilityInput) => {
     },
     provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
   };
-});
+}
 
 function validateAndFix(
   data: unknown,
