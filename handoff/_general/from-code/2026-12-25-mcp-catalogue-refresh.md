@@ -20,5 +20,13 @@ the same unused trust fetches at start.
 
 ## After deploy
 
-The deploy log should show `mcp-http-catalog-loaded` and then
-`mcp-http-prewarm-done` just after start, with no `mcp-http-catalog-load-failed`.
+The warm-up only fills memory, so only the start-up log shows that it ran.
+Whoever merges reports these on the pull request:
+
+1. `GET /health` shows the merged commit.
+2. The first `mcp-http-catalog-loaded` line after `Strale API running` has a
+   `capabilities` number equal to the number of entries in
+   `GET /v1/capabilities`. `mcp-http-prewarm-done` follows it, and there is no
+   `mcp-http-catalog-load-failed`.
+3. `strale_ping` on `/mcp` reports the same non-zero `capabilities_available`.
+   This does not show that the warm-up ran: a ping loads an empty cache itself.
