@@ -1,10 +1,17 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { withinOneCall } from "../lib/time-limit.js";
 
 // F-0-006 Bucket D: generates a curl/fetch code snippet as a STRING.
 // This capability performs NO network I/O itself. The 'fetch(' occurrences
 // below are literals in the generated output, not runtime calls.
 
-registerCapability("http-to-curl", async (input: CapabilityInput) => {
+registerCapability("http-to-curl", async (input: CapabilityInput) => withinOneCall(
+  () => convert(input),
+  () => inputRefusal("'headers' must be names with text values that can be printed in one call.", "headers", "Send 'headers' as names with text values, and 'body' with less nesting."),
+));
+
+function convert(input: CapabilityInput) {
   const method = ((input.method as string) ?? "GET").trim().toUpperCase();
   const url = ((input.url as string) ?? "").trim();
   const headers = (input.headers as Record<string, string>) ?? {};
@@ -74,4 +81,4 @@ registerCapability("http-to-curl", async (input: CapabilityInput) => {
     },
     provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
   };
-});
+}

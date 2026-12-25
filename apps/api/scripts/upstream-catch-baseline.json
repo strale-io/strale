@@ -260,12 +260,6 @@
       "line": 35
     },
     {
-      "file": "apps/api/src/capabilities/json-schema-validate.ts",
-      "fingerprint": "f74ebe491d60e001860361863b7e5551ca6050fa25dd25f26884dc0653681f4c",
-      "count": 1,
-      "line": 87
-    },
-    {
       "file": "apps/api/src/capabilities/keyword-suggest.ts",
       "fingerprint": "b6bf4a660e18e79fb4c6e9442ac9ed5d198ae7d886f156ec9badf49b54bfaed2",
       "count": 1,
@@ -453,45 +447,15 @@
     },
     {
       "file": "apps/api/src/capabilities/llm-output-validate.ts",
-      "fingerprint": "311421055e5a11384a2aeee0be628be616ec66b2996a746c1f0041e41587ba9a",
-      "count": 1,
-      "line": 18
-    },
-    {
-      "file": "apps/api/src/capabilities/llm-output-validate.ts",
       "fingerprint": "9720fa5561b6a7c9b4e171af5f9d071829e1ac2b215bfc0ab1adc5d4fd9dc660",
       "count": 1,
       "line": 48
-    },
-    {
-      "file": "apps/api/src/capabilities/llm-output-validate.ts",
-      "fingerprint": "c67f0a570cf88fc6f38125253de98cd882110e141f33d42f9cb84fddbb388208",
-      "count": 1,
-      "line": 38
-    },
-    {
-      "file": "apps/api/src/capabilities/llm-output-validate.ts",
-      "fingerprint": "d490fe9e605803bf15bba65867a586b3bd8988e5c4a2618fb7734ac1f5111c3b",
-      "count": 1,
-      "line": 178
     },
     {
       "file": "apps/api/src/capabilities/log-parse.ts",
       "fingerprint": "3d7d93e4c3123a6a9dca35a56b7318754c9833029184ca8eb9f1d36617d14ddf",
       "count": 1,
       "line": 45
-    },
-    {
-      "file": "apps/api/src/capabilities/meta-extract.ts",
-      "fingerprint": "502652664d70d1a1a3597cf57a71e72f2c6f3c60632456c8ed0b058a1c808cf4",
-      "count": 1,
-      "line": 78
-    },
-    {
-      "file": "apps/api/src/capabilities/meta-extract.ts",
-      "fingerprint": "526f78c8f4b4345b7dd021cf944aedad06ace662cf698c658a2774bcbc9be7a0",
-      "count": 1,
-      "line": 124
     },
     {
       "file": "apps/api/src/capabilities/nl-bag-address.ts",
