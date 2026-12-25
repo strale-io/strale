@@ -1,6 +1,6 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { safeFetch } from "../lib/safe-fetch.js";
+import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { toFetchUrl } from "../lib/target-input.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import {
@@ -8,14 +8,13 @@ import {
   readTextWithLimit,
   ResourceLimitError,
 } from "../lib/resource-limits.js";
-import { assertSendable, failureText, LOOKUP_FAILED_FOR_NOW, lookupFailedForNow, refusalFor } from "./lib/site-probe.js";
+import { assertSendable, couldNotAsk, downReason, readHeaders, readMethod, refusalFor, robotsGaveNoAnswer } from "./lib/site-probe.js";
 
 registerCapability("api-health-check", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? "").trim();
   if (!url) throw new Error("'url' is required.");
 
-  const method = ((input.method as string) ?? "GET").toUpperCase();
-  const headers = (input.headers as Record<string, string>) ?? {};
+  const method = readMethod(input.method);
   const body = input.body;
   const expectedStatus = (input.expected_status as number) ?? undefined;
   const expectedSchema = (input.expected_schema as Record<string, unknown>) ?? undefined;
@@ -37,6 +36,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
   // SSRF bypass (validateUrl on the first URL, then follow to private IP).
   let networkMs = 0;
   const sentBody = body && method !== "GET" && method !== "HEAD" ? (typeof body === "string" ? body : JSON.stringify(body)) : undefined;
+  const headers = readHeaders(input.headers, sentBody);
   const callerHeaders = { ...headers };
   if (sentBody !== undefined && !Object.keys(headers).some((name) => name.toLowerCase() === "content-type")) callerHeaders["Content-Type"] = "application/json";
 
@@ -56,7 +56,9 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
       headers: { "User-Agent": "Strale/1.0 (api-health-check; admin@strale.io)" },
       callerHeaders,
       body: sentBody,
-      signal: AbortSignal.timeout(timeout),
+      // Not a signal of our own: a slow robots.txt would use up the endpoint's
+      // time, and the endpoint would be called unhealthy without being asked.
+      siteTimeoutMs: timeout,
     });
     bodyStart = Date.now();
     statusCode = response.status;
@@ -90,12 +92,37 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
       if (!(err instanceof ResourceLimitError)) throw err;
       responseBody = { note: err.message };
     }
-  } catch (err) {
-    // degraded-ok: the endpoint under test not answering (timeout, connection or TLS failure) is this check's finding, is_healthy false with the error; what says nothing about the endpoint (a refusal, an SSRF/URL rejection, a failed name lookup) is thrown, unbilled.
+  } catch (caught) {
+    // degraded-ok: the endpoint under test not answering (timeout, connection or TLS failure) is this check's finding, is_healthy false with the error; what says nothing about the endpoint (a refusal, an SSRF/URL rejection, a failed name lookup, no connection from Strale's side) is thrown, unbilled.
+    let err: unknown = caught;
+    if (robotsGaveNoAnswer(caught)) {
+      try {
+        // Does the endpoint answer at all? As uptime-check asks it: nothing the
+        // customer sent goes along and nothing of the answer is used. A redirect
+        // is followed only when this is the customer's own request: another
+        // method, or one without their headers (a login), may be sent elsewhere.
+        const reads = method === "GET" || method === "HEAD";
+        const sameRequest = reads && Object.keys(headers).length === 0;
+        networkMs = 0; // The probe starts over at the first address.
+        const probe = await safeFetch(fullUrl, {
+          purpose: "availability_probe",
+          method: reads ? method : "GET",
+          maxRedirects: sameRequest ? 3 : 0,
+          returnOnRedirectCap: true,
+          onRequestTiming: ms => { networkMs += ms; },
+          signal: AbortSignal.timeout(timeout),
+        });
+        await discardBody(probe, "api-health-check: only whether the site answers");
+      } catch (probeErr) {
+        // degraded-ok: this failure is the finding; it is judged below in place of the unread robots.txt, by the same rules as a failure of the endpoint itself. When the site does answer, the robots.txt refusal stands, unbilled.
+        err = probeErr;
+      }
+    }
     const refusal = refusalFor(err);
     if (refusal) throw refusal;
-    if (lookupFailedForNow(err)) {
-      throw new UpstreamUnavailableError("the requested site", LOOKUP_FAILED_FOR_NOW, { code: "EAI_AGAIN", targetFault: true });
+    const unasked = couldNotAsk(err);
+    if (unasked) {
+      throw new UpstreamUnavailableError("the requested site", unasked.detail, { code: unasked.code, targetFault: !unasked.ours, retryable: unasked.retryable });
     }
     const responseTimeMs = networkMs + (bodyStart === undefined ? 0 : Date.now() - bodyStart);
     return {
@@ -103,7 +130,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
         url: fullUrl,
         method,
         is_healthy: false,
-        error: failureText(err),
+        error: downReason(err),
         // The code when the endpoint answered and its body then broke off,
         // else null. Never absent: the manifest promises these.
         status_code: statusCode,

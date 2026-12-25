@@ -94,8 +94,9 @@ const exemptIn = (file: string) => new Set((NEVER_A_4XX[file] ?? []).map(e => e.
 const EXPECTED_CALLS: Record<string, number> = {
   // api-health-check and uptime-check file a temporary failure of the target's
   // name lookup as the target's (2026-12-23). Neither sends an Accept of its
-  // own; api-health-check passes the customer's headers as `callerHeaders`.
-  "api-health-check.ts": 1,
+  // own; api-health-check passes the customer's headers as `callerHeaders`. Its
+  // second call only asks whether the site answers when robots.txt did not.
+  "api-health-check.ts": 2,
   "base64-encode-url.ts": 1,
   "cookie-scan.ts": 1,
   "domain-contact-extract.ts": 2,
@@ -126,9 +127,10 @@ const EXPECTED_CALLS: Record<string, number> = {
 /**
  * Files that may pass safeFetch `callerHeaders`, which this checker does not
  * read: they must hold only what the customer sent (plus a Content-Type for
- * the customer's body), never an Accept Strale chose.
+ * the customer's body), never an Accept Strale chose. With the number of calls
+ * that do; every other call may not.
  */
-const PASSES_CUSTOMER_HEADERS = ["api-health-check.ts"];
+const PASSES_CUSTOMER_HEADERS: Record<string, number> = { "api-health-check.ts": 1 };
 const EXPECTED_FILES = Object.keys(EXPECTED_CALLS).sort();
 
 function nodes<T extends ts.Node>(root: ts.Node, predicate: (n: ts.Node) => n is T): T[] {
@@ -273,6 +275,7 @@ describe("a tool that files a site's status as the target's sends an Accept the 
       for (const use of indirect) {
         expect.fail(`${at(use)}: safeFetch is used other than as a direct call, so its Accept cannot be verified`);
       }
+      let passing = 0;
       for (const call of fetches) {
         const where = at(call);
         expect(call.arguments.some(ts.isSpreadElement), `${where}: spread arguments hide the options`).toBe(false);
@@ -280,8 +283,7 @@ describe("a tool that files a site's status as the target's sends an Accept the 
         if (!init) continue;
         expect(ts.isObjectLiteralExpression(init), `${where}: options must be an object literal to verify`).toBe(true);
         const callerHeaders = member(init as ts.ObjectLiteralExpression, "callerheaders");
-        expect(callerHeaders.value !== undefined || callerHeaders.unreadable !== undefined, `${where}: passes callerHeaders`)
-          .toBe(PASSES_CUSTOMER_HEADERS.includes(file));
+        if (callerHeaders.value !== undefined || callerHeaders.unreadable !== undefined) passing++;
         const headers = member(init as ts.ObjectLiteralExpression, "headers");
         expect(headers.unreadable, `${where}: options contain ${headers.unreadable}, which hides the headers`).toBeUndefined();
         if (!headers.value) continue;
@@ -292,6 +294,7 @@ describe("a tool that files a site's status as the target's sends an Accept the 
         expect(ts.isStringLiteralLike(accept.value), `${where}: Accept must be a string literal to verify`).toBe(true);
         expect(acceptsAnything((accept.value as ts.StringLiteralLike).text), `${where}: Accept must allow */*`).toBe(true);
       }
+      expect(passing, `${file}: safeFetch calls that pass callerHeaders`).toBe(PASSES_CUSTOMER_HEADERS[file] ?? 0);
     });
   }
 });
