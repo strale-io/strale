@@ -66,7 +66,7 @@ french-company-data:2 gas-price-check gdpr-fine-lookup german-company-data githu
 hungarian-company-data iban-validate id-number-validate image-to-text insolvency-check:5 invoice-counterparty-check invoice-extract
 irish-company-data italian-company-data japanese-company-data job-posting-analyze jsdoc-generate keyword-rank-check landing-page-roast
 latvian-company-data lei-lookup linkedin-url-validate lithuanian-company-data llm-output-validate luxembourgish-company-data
-maltese-company-data marketplace-fee-calculate meeting-notes-extract meta-extract name-parse nginx-config-generate nordic-statistics
+maltese-company-data marketplace-fee-calculate meeting-notes-extract name-parse nginx-config-generate nordic-statistics
 norwegian-company-data npm-package-info openapi-generate package-docs page-exists patent-search pii-redact polish-company-data
 portuguese-company-data pr-description-generate price-compare pricing-page-extract privacy-policy-analyze product-reviews-extract
 product-search prompt-compress prompt-optimize readme-generate receipt-categorize regex-explain regex-generate release-notes-generate
@@ -78,16 +78,16 @@ whois-lookup xrp-address-validate youtube-summarize
 `.trim().split(/\s+/);
 
 describe("scan of every executor's answers", () => {
-  const scans = scanCatalogue();
+const scans = scanCatalogue();
 
-  it("finds a missing guaranteed field only where already listed", () => {
-    const found = Object.fromEntries([...scans].filter(([, scan]) => scan.missing.length).map(([slug, scan]) => [slug, scan.missing]));
-    expect(
-      found,
-      "KNOWN no longer matches. A field only in KNOWN is fixed: take it off the list. A field only in the scan is a new fault: " +
-        "return it in every answer of that tool (null, with null allowed in the manifest's output_schema, for what the answer does not know). Never add to KNOWN.",
-    ).toEqual(KNOWN);
-  });
+it("finds a missing guaranteed field only where already listed", () => {
+  const found = Object.fromEntries([...scans].filter(([, scan]) => scan.missing.length).map(([slug, scan]) => [slug, scan.missing]));
+  expect(
+    found,
+    "KNOWN no longer matches. A field only in KNOWN is fixed: take it off the list. A field only in the scan is a new fault: " +
+      "return it in every answer of that tool (null, with null allowed in the manifest's output_schema, for what the answer does not know). Never add to KNOWN.",
+  ).toEqual(KNOWN);
+});
 
   // Without this a tool could slip from "read and complete" to "not read" and
   // the test above would still pass.
