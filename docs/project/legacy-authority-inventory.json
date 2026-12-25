@@ -6,7 +6,7 @@
     {
       "path": "AGENTS.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "643972499c2475208dd8386a367842d3220970748b56f2d342b05ecfd1d5a9dc",
+      "sha256": "727d3af18f46adb21e3608f5c57f86dc7c8f6a9dea357204841b073d61d50ecf",
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -153,7 +153,6 @@
         ".claude/BUILD.md",
         ".claude/DISPATCH.yaml",
         ".claude/RUNBOOK.md",
-        "AGENTS.md",
         "docs/strategy/2026-08-31-notion-consumer-migration-inventory.md",
         "docs/strategy/2026-10-23-way-of-working-review.md",
         "scripts/m2-closure-register-lib.mjs"
@@ -229,7 +228,7 @@
     {
       "path": ".agents/skills",
       "owner_area": "shared-agent-skills",
-      "sha256": "98ebcd144721772f6ae29bdef0324aad410eb5041be3852a199722faa78509a0",
+      "sha256": "21dd7a703fae20a92910de48869421eb3f7c604adb72c87c3083b4f4bb1dc622",
       "detected_references": [
         ".github/workflows/ci.yml",
         "CLAUDE.md",
