@@ -232,18 +232,21 @@ limitations:
   - title: At most 5 officers are screened
     text: >-
       The first 5 people on the list are screened, with directors, board members and managers taken
-      before other roles. Everyone left out is listed in skipped with the reason over_limit, and
-      all_people_screened is then false. Only the first 500 entries of a list are read; any beyond are
-      counted in not_read_count. Screen the rest one by one with pep-check when every officer must be covered.
+      before other roles. Within each of these two groups, clear personal names come before names that may
+      be a company's, such as those ending in SA, LLC or LIMITED. Everyone who does not fit is listed in
+      skipped with the reason over_limit, and all_people_screened is then false. Only the first 500
+      entries of a list are read; any beyond are counted in not_read_count. Screen the rest one by one
+      with pep-check when every officer must be covered.
     category: coverage
     severity: warning
     workaround: Call pep-check for each officer listed in skipped.
   - title: Organisations are recognised by registry type or legal form
     text: >-
       An entry is treated as an organisation, and not screened, when the registry marks it as one or
-      its name ends in a legal form that is never a surname, such as Ltd, GmbH or Oyj. Short forms that
-      are also surnames (SA, AS, AG and the like) do not exclude a name, so a company named that way, or
-      without any legal form, is screened as if it were a person and uses one of the 5 places.
+      its name ends in a legal form that cannot be a surname or initials, such as Ltd, GmbH or Oyj. Other
+      forms (SA, AS, LLC, PLC, N.V., & Co and the like), trading names and names written all in capitals do
+      not exclude an entry, so a company named that way, or without any legal form, is screened as if it
+      were a person and uses one of the 5 places.
     category: accuracy
     severity: info
     workaround: Check the skipped list, and screen any person in it with pep-check.

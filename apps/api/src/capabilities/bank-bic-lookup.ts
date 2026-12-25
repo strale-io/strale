@@ -68,7 +68,7 @@ registerCapability("bank-bic-lookup", async (input: CapabilityInput) => {
 
   if (!/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(raw)) {
     return {
-      output: { bic: raw, valid: false, error: "Invalid BIC format. Must be 8 or 11 alphanumeric characters: 4 bank + 2 country + 2 location + optional 3 branch." },
+      output: { bic: raw, valid: false, error: "Invalid BIC format. Must be 8 or 11 alphanumeric characters: 4 bank + 2 country + 2 location + optional 3 branch.", bank_name: null, country: null, is_head_office: null },
       provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
     };
   }
@@ -82,7 +82,7 @@ registerCapability("bank-bic-lookup", async (input: CapabilityInput) => {
 
   if (!country) {
     return {
-      output: { bic: raw, valid: false, error: `Invalid country code '${countryCode}' in BIC.` },
+      output: { bic: raw, valid: false, error: `Invalid country code '${countryCode}' in BIC.`, bank_name: null, country: null, is_head_office: null },
       provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
     };
   }

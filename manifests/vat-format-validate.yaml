@@ -44,6 +44,15 @@ output_schema:
       description: Null when the number does not start with a country code.
     format_valid:
       type: boolean
+    expected_format:
+      type: string
+      description: An example of the country's format. Missing when the number does not start with a country code
+    note:
+      type: string
+      description: Missing when the number does not start with a country code
+    error:
+      type: string
+      description: Only present when the number does not start with a country code
 data_source: Algorithmic validation (EU VAT number format rules per country)
 data_source_type: computed
 transparency_tag: algorithmic
@@ -93,6 +102,9 @@ output_field_reliability:
   country_code: guaranteed
   country_name: guaranteed
   format_valid: guaranteed
+  expected_format: common
+  note: common
+  error: rare
 limitations:
   - title: Format checks do not confirm VAT registration
     text: Validates the number format against country patterns only. It does not check check digits or confirm that the number is registered or active

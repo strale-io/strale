@@ -1,3 +1,4 @@
+import { printJson } from "../lib/json-shape.js";
 import { createAnthropicClient } from "../lib/anthropic-client.js";
 import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
@@ -19,7 +20,7 @@ registerCapability("api-mock-response", async (input: CapabilityInput) => {
   if (!apiKey) throw new Error("ANTHROPIC_API_KEY is required.");
 
   const schemaSection = responseSchema
-    ? `Response schema:\n${JSON.stringify(responseSchema, null, 2).slice(0, 3000)}`
+    ? `Response schema:\n${printJson(responseSchema).slice(0, 3000)}`
     : "No schema provided — generate a plausible response based on the URL pattern.";
 
   const client = createAnthropicClient({ apiKey });

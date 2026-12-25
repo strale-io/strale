@@ -32,6 +32,4 @@ nl-energy-label
 nl-housing-price-index
 nl-housing-stats
 nl-woz-value
-sec-filing-events
-timezone-lookup
 uk-filing-events

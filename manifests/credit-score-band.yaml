@@ -1,6 +1,6 @@
 slug: credit-score-band
 name: "Credit Score Band"
-description: "Map a supplied credit score to a risk band using supported scoring systems. Returns the band, estimated percentile and interpretation."
+description: "Map a supplied credit score to a risk band using supported scoring systems. Returns the band, next band and interpretation, plus a percentile for FICO."
 category: data-processing
 cost_class: free_unlimited
 quota_window: none
@@ -30,8 +30,18 @@ output_schema:
       type: string
     universal_risk_level:
       type: string
-    percentile_estimate:
+    typical_characteristics:
       type: string
+    next_band_name:
+      type:
+        - string
+        - "null"
+      description: Null in the top band.
+    percentile_estimate:
+      type:
+        - string
+        - "null"
+      description: Share of US consumers at or below the band. Known for FICO only, otherwise null.
     next_band_threshold:
       type:
         - integer
@@ -87,6 +97,10 @@ output_field_reliability:
   points_to_next: guaranteed
   score_range: guaranteed
 limitations:
+  - title: UK scores use the current scales
+    text: "Experian UK is read on its 0-1250 scale and Equifax UK on its 0-1000 scale. A score from an older scale gets the wrong band."
+    category: accuracy
+    severity: warning
   - title: Reference data
     text: Score band ranges are based on published guidelines — actual lender thresholds may vary
     category: accuracy

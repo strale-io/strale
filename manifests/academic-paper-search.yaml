@@ -4,11 +4,13 @@ description: "Search scholarly works by keyword, year and open-access status. Re
 category: data-extraction
 cost_class: free_quota
 quota_window: daily
-quota_cap: 36000
+# Without a key, OpenAlex's daily budget for one network address covers 100
+# searches. Every call here is one search, and citation-graph spends the same budget.
+quota_cap: 100
 known_rate_limit:
-  value: 10
-  unit: per_second
-  source_url: https://docs.openalex.org/how-to-use-the-api/rate-limits-and-authentication
+  value: 100
+  unit: per_day
+  source_url: https://help.openalex.org/api/authentication/
 price_cents: 3
 is_free_tier: false
 input_schema:

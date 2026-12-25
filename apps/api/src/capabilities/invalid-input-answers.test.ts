@@ -165,7 +165,7 @@ describe("input without a verdict is refused, unbilled", () => {
         [slug, { [number]: "020 7946 0958", [country]: "UK" }, country, new RegExp(`^'${country}' must be a two-letter country code\\.$`)],
         [slug, { [number]: "070-123 45 67", [country]: "Sweden" }, country, new RegExp(`^'${country}' must be a two-letter country code\\.$`)],
       ]),
-    ["vat-format-validate", { vat_number: "XI123456789" }, "vat_number", /^'vat_number' must be from a country /],
+    ["vat-format-validate", { vat_number: "LI123456789" }, "vat_number", /^'vat_number' must be from a country /],
   ])("%s %j", async (slug, input, field, message) => {
     const err = await run(slug, input).then(() => undefined, (e: unknown) => e);
     expect(err).toBeInstanceOf(Error);
@@ -191,8 +191,8 @@ describe("the values a refusal names", () => {
     const systems = await named("credit-score-band", { score: 700, system: "schufa" }, /\b(?:fico|vantagescore|experian|equifax)\b/g);
     expect(new Set(systems).size).toBe(4);
     for (const system of systems) await answer("credit-score-band", { score: 600, system });
-    const prefixes = (await named("vat-format-validate", { vat_number: "XI123456789" }, /prefixes: [^(]+/g))[0]!.match(/\b[A-Z]{2}\b/g)!;
-    expect(prefixes).toHaveLength(30);
+    const prefixes = (await named("vat-format-validate", { vat_number: "LI123456789" }, /prefixes: [^(]+/g))[0]!.match(/\b[A-Z]{2}\b/g)!;
+    expect(prefixes).toHaveLength(31);
     for (const prefix of prefixes) expect(await answer("vat-format-validate", { vat_number: `${prefix}1` })).toMatchObject({ country_code: prefix, valid: false });
   });
 });

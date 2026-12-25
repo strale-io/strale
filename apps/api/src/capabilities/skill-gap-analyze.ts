@@ -96,21 +96,14 @@ function parseSkillList(raw: unknown): string[] {
   return [];
 }
 
-function findOriginalAlias(
-  normalizedRequired: string,
-  candidateSkills: string[],
-): { found: string; exact: boolean } | null {
-  // Check each candidate skill
-  for (const cs of candidateSkills) {
-    const normalizedCandidate = normalize(cs);
-    if (normalizedCandidate === normalizedRequired) {
-      return {
-        found: cs,
-        exact: cs.toLowerCase() === normalizedRequired,
-      };
-    }
+/** Each skill by its normalised name; the first one listed wins. */
+function byNormalizedName(skills: string[]): Map<string, string> {
+  const names = new Map<string, string>();
+  for (const skill of skills) {
+    const name = normalize(skill);
+    if (!names.has(name)) names.set(name, skill);
   }
-  return null;
+  return names;
 }
 
 registerCapability("skill-gap-analyze", async (input: CapabilityInput) => {
@@ -146,20 +139,22 @@ registerCapability("skill-gap-analyze", async (input: CapabilityInput) => {
   }> = [];
   const missing: string[] = [];
 
+  const candidateNames = byNormalizedName(candidateSkills);
   for (const req of requiredSkills) {
     const normalizedReq = normalize(req);
-    const match = findOriginalAlias(normalizedReq, candidateSkills);
+    const found = candidateNames.get(normalizedReq);
 
-    if (match) {
+    if (found !== undefined) {
+      const exact = found.toLowerCase() === normalizedReq;
       matched.push({
         required: req,
-        found: match.found,
-        exact: match.exact,
+        found,
+        exact,
       });
-      if (!match.exact) {
+      if (!exact) {
         fuzzyMatches.push({
           required: req,
-          found: match.found,
+          found,
           confidence: 0.9, // Alias match = high confidence
         });
       }

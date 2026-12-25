@@ -170,12 +170,6 @@
       "line": 212
     },
     {
-      "file": "apps/api/src/capabilities/email-reputation-score.ts",
-      "fingerprint": "9de9b93d4f40830d290f9290e0c029e38ad6c1b0cfeafc3ac2eb7fc432079ef7",
-      "count": 1,
-      "line": 92
-    },
-    {
       "file": "apps/api/src/capabilities/email-validate-bulk.ts",
       "fingerprint": "824378878fcc1c7b69bb87ee167004442b86520f89ecc24293f62ebf0c2ba8d1",
       "count": 1,
@@ -258,12 +252,6 @@
       "fingerprint": "4dd677281fb4a4ad432d93bbdc59e6d9212ea703a7d4fd3d2195d81373087466",
       "count": 1,
       "line": 35
-    },
-    {
-      "file": "apps/api/src/capabilities/json-schema-validate.ts",
-      "fingerprint": "f74ebe491d60e001860361863b7e5551ca6050fa25dd25f26884dc0653681f4c",
-      "count": 1,
-      "line": 87
     },
     {
       "file": "apps/api/src/capabilities/keyword-suggest.ts",
@@ -453,45 +441,15 @@
     },
     {
       "file": "apps/api/src/capabilities/llm-output-validate.ts",
-      "fingerprint": "311421055e5a11384a2aeee0be628be616ec66b2996a746c1f0041e41587ba9a",
-      "count": 1,
-      "line": 18
-    },
-    {
-      "file": "apps/api/src/capabilities/llm-output-validate.ts",
       "fingerprint": "9720fa5561b6a7c9b4e171af5f9d071829e1ac2b215bfc0ab1adc5d4fd9dc660",
       "count": 1,
       "line": 48
-    },
-    {
-      "file": "apps/api/src/capabilities/llm-output-validate.ts",
-      "fingerprint": "c67f0a570cf88fc6f38125253de98cd882110e141f33d42f9cb84fddbb388208",
-      "count": 1,
-      "line": 38
-    },
-    {
-      "file": "apps/api/src/capabilities/llm-output-validate.ts",
-      "fingerprint": "d490fe9e605803bf15bba65867a586b3bd8988e5c4a2618fb7734ac1f5111c3b",
-      "count": 1,
-      "line": 178
     },
     {
       "file": "apps/api/src/capabilities/log-parse.ts",
       "fingerprint": "3d7d93e4c3123a6a9dca35a56b7318754c9833029184ca8eb9f1d36617d14ddf",
       "count": 1,
       "line": 45
-    },
-    {
-      "file": "apps/api/src/capabilities/meta-extract.ts",
-      "fingerprint": "502652664d70d1a1a3597cf57a71e72f2c6f3c60632456c8ed0b058a1c808cf4",
-      "count": 1,
-      "line": 78
-    },
-    {
-      "file": "apps/api/src/capabilities/meta-extract.ts",
-      "fingerprint": "526f78c8f4b4345b7dd021cf944aedad06ace662cf698c658a2774bcbc9be7a0",
-      "count": 1,
-      "line": 124
     },
     {
       "file": "apps/api/src/capabilities/nl-bag-address.ts",
@@ -662,12 +620,6 @@
       "line": 21
     },
     {
-      "file": "apps/api/src/capabilities/swedish-company-data.ts",
-      "fingerprint": "0754652176d685a019b6ab2d9fe421d169478d1379463b04d1db894e69bffc9f",
-      "count": 1,
-      "line": 207
-    },
-    {
       "file": "apps/api/src/capabilities/ted-procurement.ts",
       "fingerprint": "2e43d1426e2f4b75d5668b45138ce76ace7d019eac398e0b14a7b1ef12ddd5f8",
       "count": 1,
@@ -690,12 +642,6 @@
       "fingerprint": "d6a5b153810e93c7e32accaed80918aa782cf7ab74aa72c74f549f0f7634a741",
       "count": 1,
       "line": 47
-    },
-    {
-      "file": "apps/api/src/capabilities/timezone-lookup.ts",
-      "fingerprint": "617e493dc960a6f61a3c69c4c9cc3ced7a34e0a92e693d8106b6fd4806816391",
-      "count": 1,
-      "line": 88
     },
     {
       "file": "apps/api/src/capabilities/tron-address-validate.ts",

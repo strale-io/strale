@@ -1,6 +1,6 @@
 slug: email-reputation-score
 name: "Email Reputation Score"
-description: "Score an email address from 0 to 100 for risk, from domain age, mail server setup, disposable domains and the provider's reputation."
+description: "Score an email address from 0 to 100 for risk, from mail server setup, disposable domains, the provider and the form of the address."
 category: validation
 cost_class: free_unlimited
 quota_window: none
@@ -74,11 +74,13 @@ output_field_reliability:
   factors: guaranteed
 limitations:
   - title: Heuristic scoring
-    text: Score is based on domain signals — not a guarantee of email deliverability or sender trustworthiness
+    text: >-
+      The weights behind the score are Strale's own judgement, not measured against real mail. The score does not show
+      that the mailbox exists or that the sender can be trusted
     category: accuracy
     severity: info
-  - title: MX lookup may fail
-    text: DNS MX lookup can fail due to network issues — score adjusts accordingly
+  - title: A failed DNS lookup gives no score
+    text: When the DNS resolver does not answer, the call fails and is not charged
     category: dependency
     severity: info
 

@@ -1,0 +1,1047 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "a89813a32db2d0e822e699dc90dd3137d574ca63"
+  },
+  "at": "2026-12-24T01:05:31.833Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/uptime-r/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 5,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 86,
+    "numPassedTests": 0,
+    "numFailedTests": 9,
+    "numPendingTests": 77,
+    "numTodoTests": 0,
+    "startTime": 1798074293208,
+    "success": false
+  },
+  "topic": "cron-explain-input-before",
+  "raw": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 5,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 86,
+    "numPassedTests": 0,
+    "numFailedTests": 9,
+    "numPendingTests": 77,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798074293208,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish an unclosed CDATA section",
+            "status": "skipped",
+            "title": "an unclosed CDATA section",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish an unclosed comment",
+            "status": "skipped",
+            "title": "an unclosed comment",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish an unclosed processing instruction",
+            "status": "skipped",
+            "title": "an unclosed processing instruction",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish an unclosed closing tag",
+            "status": "skipped",
+            "title": "an unclosed closing tag",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a very long first company name",
+            "status": "failed",
+            "title": "a very long first company name",
+            "duration": 12.390669000000003,
+            "failureMessages": [
+              "Error: promise resolved \"{ match: false, confidence: +0, …(6) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:45:35\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a very long second company name",
+            "status": "failed",
+            "title": "a very long second company name",
+            "duration": 1.4794130000000223,
+            "failureMessages": [
+              "Error: promise resolved \"{ match: false, confidence: +0, …(6) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:45:35\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a very long person name",
+            "status": "failed",
+            "title": "a very long person name",
+            "duration": 1.9731179999999995,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(7) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:45:35\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish more than 100 timezones",
+            "status": "failed",
+            "title": "more than 100 timezones",
+            "duration": 42.066867,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(5) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:45:35\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a wide header over many short rows",
+            "status": "skipped",
+            "title": "a wide header over many short rows",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish two very long cells",
+            "status": "skipped",
+            "title": "two very long cells",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a slow pattern in a rule",
+            "status": "skipped",
+            "title": "a slow pattern in a rule",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a slow pattern in a schema",
+            "status": "skipped",
+            "title": "a slow pattern in a schema",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish a slow pattern in an expected schema",
+            "status": "skipped",
+            "title": "a slow pattern in an expected schema",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refuses input it cannot finish"
+            ],
+            "fullName": "refuses input it cannot finish many brackets that never close",
+            "status": "skipped",
+            "title": "many brackets that never close",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "answers long input"
+            ],
+            "fullName": "answers long input many brackets that never close",
+            "status": "skipped",
+            "title": "many brackets that never close",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "answers long input"
+            ],
+            "fullName": "answers long input a long run of digits",
+            "status": "skipped",
+            "title": "a long run of digits",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "answers long input"
+            ],
+            "fullName": "answers long input more rows than fit in one call's arguments",
+            "status": "failed",
+            "title": "more rows than fit in one call's arguments",
+            "duration": 98.03427299999998,
+            "failureMessages": [
+              "RangeError: Maximum call stack size exceeded\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/csv-clean.ts:44:24\n    at run (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:23:99)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts:59:18\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2031:69\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "answers long input"
+            ],
+            "fullName": "answers long input normalises a very long name of single letters",
+            "status": "skipped",
+            "title": "normalises a very long name of single letters",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before xml-to-json",
+            "status": "skipped",
+            "title": "xml-to-json",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before company-name-match",
+            "status": "skipped",
+            "title": "company-name-match",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before llm-output-validate",
+            "status": "skipped",
+            "title": "llm-output-validate",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before json-schema-validate",
+            "status": "skipped",
+            "title": "json-schema-validate",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before data-quality-check",
+            "status": "skipped",
+            "title": "data-quality-check",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before markdown-to-html",
+            "status": "skipped",
+            "title": "markdown-to-html",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before name-parse",
+            "status": "skipped",
+            "title": "name-parse",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary input is answered as before"
+            ],
+            "fullName": "ordinary input is answered as before deduplicate",
+            "status": "skipped",
+            "title": "deduplicate",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "withTimeLimit"
+            ],
+            "fullName": "withTimeLimit stops synchronous work at the limit",
+            "status": "skipped",
+            "title": "stops synchronous work at the limit",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "withTimeLimit"
+            ],
+            "fullName": "withTimeLimit returns the result, and passes on an error from the work itself",
+            "status": "skipped",
+            "title": "returns the result, and passes on an error from the work itself",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "withTimeLimit"
+            ],
+            "fullName": "withTimeLimit can be used inside itself, and again after a stop",
+            "status": "skipped",
+            "title": "can be used inside itself, and again after a stop",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance  / ",
+            "status": "skipped",
+            "title": " / ",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance  / abc",
+            "status": "skipped",
+            "title": " / abc",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance abc / ",
+            "status": "skipped",
+            "title": "abc / ",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance kitten / sitting",
+            "status": "skipped",
+            "title": "kitten / sitting",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance flaw / lawn",
+            "status": "skipped",
+            "title": "flaw / lawn",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance same / same",
+            "status": "skipped",
+            "title": "same / same",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "editDistance"
+            ],
+            "fullName": "editDistance is not affected by a longer comparison before it",
+            "status": "skipped",
+            "title": "is not affected by a longer comparison before it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798074294148,
+        "endTime": 1798074294304.0342,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/bounded-input-work.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns every 15 minutes",
+            "status": "skipped",
+            "title": "every 15 minutes",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns the next minute, never the current one",
+            "status": "skipped",
+            "title": "the next minute, never the current one",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns weekdays, over a weekend",
+            "status": "skipped",
+            "title": "weekdays, over a weekend",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns weekdays by name",
+            "status": "skipped",
+            "title": "weekdays by name",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns 7 as Sunday",
+            "status": "skipped",
+            "title": "7 as Sunday",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns a stepped range",
+            "status": "skipped",
+            "title": "a stepped range",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns a start with a step",
+            "status": "skipped",
+            "title": "a start with a step",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns either day field when both are set",
+            "status": "skipped",
+            "title": "either day field when both are set",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns both day fields when one starts with *",
+            "status": "skipped",
+            "title": "both day fields when one starts with *",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns 29 February only in leap years",
+            "status": "skipped",
+            "title": "29 February only in leap years",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns a month by name",
+            "status": "skipped",
+            "title": "a month by name",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "nextCronRuns"
+            ],
+            "fullName": "nextCronRuns returns no runs for a date that never comes",
+            "status": "skipped",
+            "title": "returns no runs for a date that never comes",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron */0 * * * *",
+            "status": "skipped",
+            "title": "*/0 * * * *",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron */-1 * * * *",
+            "status": "skipped",
+            "title": "*/-1 * * * *",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron */0.00001 * * * *",
+            "status": "skipped",
+            "title": "*/0.00001 * * * *",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 60 * * * *",
+            "status": "skipped",
+            "title": "60 * * * *",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 0 24 * * *",
+            "status": "skipped",
+            "title": "0 24 * * *",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 0 0 0 * *",
+            "status": "skipped",
+            "title": "0 0 0 * *",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 0 0 * 13 *",
+            "status": "skipped",
+            "title": "0 0 * 13 *",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 0 0 * * 8",
+            "status": "skipped",
+            "title": "0 0 * * 8",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 30-10 * * * *",
+            "status": "skipped",
+            "title": "30-10 * * * *",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron *-5 * * * *",
+            "status": "skipped",
+            "title": "*-5 * * * *",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron a * * * *",
+            "status": "skipped",
+            "title": "a * * * *",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 1,,2 * * * *",
+            "status": "skipped",
+            "title": "1,,2 * * * *",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron 0 0 L * *",
+            "status": "skipped",
+            "title": "0 0 L * *",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseCronSchedule refuses what is not standard cron"
+            ],
+            "fullName": "parseCronSchedule refuses what is not standard cron * * *",
+            "status": "skipped",
+            "title": "* * *",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a zero step",
+            "status": "skipped",
+            "title": "refuses a zero step",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a negative step",
+            "status": "skipped",
+            "title": "refuses a negative step",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a fractional step",
+            "status": "skipped",
+            "title": "refuses a fractional step",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses an empty step",
+            "status": "skipped",
+            "title": "refuses an empty step",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a step that is not a number",
+            "status": "failed",
+            "title": "refuses a step that is not a number",
+            "duration": 19.822788999999943,
+            "failureMessages": [
+              "Error: promise resolved \"{ cron_expression: '*/x * * * *', …(5) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/cron-schedule.test.ts:62:38\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a zero step in six fields",
+            "status": "skipped",
+            "title": "refuses a zero step in six fields",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a value out of range",
+            "status": "failed",
+            "title": "refuses a value out of range",
+            "duration": 195.91698900000006,
+            "failureMessages": [
+              "Error: promise resolved \"{ cron_expression: '60 * * * *', …(5) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/cron-schedule.test.ts:62:38\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a negative start",
+            "status": "skipped",
+            "title": "refuses a negative start",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a huge range",
+            "status": "failed",
+            "title": "refuses a huge range",
+            "duration": 1.2985180000000582,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(6) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/cron-schedule.test.ts:62:38\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a reversed range",
+            "status": "failed",
+            "title": "refuses a reversed range",
+            "duration": 246.61813700000005,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(6) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/cron-schedule.test.ts:62:38\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain refuses a long list of values out of range",
+            "status": "skipped",
+            "title": "refuses a long list of values out of range",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain names the field and shows what to send",
+            "status": "skipped",
+            "title": "names the field and shows what to send",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain still explains another cron dialect, without run times: 0 0 L * *",
+            "status": "skipped",
+            "title": "still explains another cron dialect, without run times: 0 0 L * *",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain still explains another cron dialect, without run times: 0 0 15W * *",
+            "status": "skipped",
+            "title": "still explains another cron dialect, without run times: 0 0 15W * *",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain still explains another cron dialect, without run times: 0 0 * * 5L",
+            "status": "skipped",
+            "title": "still explains another cron dialect, without run times: 0 0 * * 5L",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain still explains another cron dialect, without run times: 0 0 * * MON#2",
+            "status": "skipped",
+            "title": "still explains another cron dialect, without run times: 0 0 * * MON#2",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain still explains another cron dialect, without run times: 0 30 9 15 1 ?",
+            "status": "skipped",
+            "title": "still explains another cron dialect, without run times: 0 30 9 15 1 ?",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain still explains another cron dialect, without run times: 0 30 9 L 1 ? 2027",
+            "status": "skipped",
+            "title": "still explains another cron dialect, without run times: 0 30 9 L 1 ? 2027",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain reads long lists in every field",
+            "status": "skipped",
+            "title": "reads long lists in every field",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain answers with no run times for a date that never comes",
+            "status": "skipped",
+            "title": "answers with no run times for a date that never comes",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain num_next -1 gives 0 run times",
+            "status": "skipped",
+            "title": "num_next -1 gives 0 run times",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain num_next 1000000000 gives 20 run times",
+            "status": "skipped",
+            "title": "num_next 1000000000 gives 20 run times",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain num_next x gives 0 run times",
+            "status": "skipped",
+            "title": "num_next x gives 0 run times",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain"
+            ],
+            "fullName": "cron-explain num_next null gives 5 run times",
+            "status": "skipped",
+            "title": "num_next null gives 5 run times",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798074294007,
+        "endTime": 1798074294470.6182,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/cron-schedule.test.ts"
+      }
+    ]
+  }
+}
