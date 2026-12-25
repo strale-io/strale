@@ -1,0 +1,1968 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "d51df67860e2fdc2ea1a1b98af07f002f57d2b7b"
+  },
+  "at": "2026-12-24T07:04:50.487Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/uptime-r3-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 20,
+    "numPassedTestSuites": 8,
+    "numFailedTestSuites": 12,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 151,
+    "numPassedTests": 120,
+    "numFailedTests": 31,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798095499546,
+    "success": false
+  },
+  "topic": "health-check-site-down-r3-before",
+  "raw": {
+    "numTotalTestSuites": 20,
+    "numPassedTestSuites": 8,
+    "numFailedTestSuites": 12,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 151,
+    "numPassedTests": 120,
+    "numFailedTests": 31,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798095499546,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs throws, rather than returning is_healthy:false, for a private address",
+            "status": "passed",
+            "title": "throws, rather than returning is_healthy:false, for a private address",
+            "duration": 33.29265299999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout -1 up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout -1 up front as an input refusal",
+            "duration": 0.9980160000000069,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout 0 up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout 0 up front as an input refusal",
+            "duration": 0.46253100000012637,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout 5 up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout 5 up front as an input refusal",
+            "duration": 4.398511000000326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout 31000 up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout 31000 up front as an input refusal",
+            "duration": 0.303787000000284,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout NaN up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout NaN up front as an input refusal",
+            "duration": 0.24662099999977727,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout abc up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout abc up front as an input refusal",
+            "duration": 0.22323400000004767,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs refuses https://user:s3cret@site.test/?token=abc before any request, without repeating it",
+            "status": "passed",
+            "title": "refuses https://user:s3cret@site.test/?token=abc before any request, without repeating it",
+            "duration": 1.0482109999998102,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs refuses http://site.test:22/?token=abc before any request, without repeating it",
+            "status": "passed",
+            "title": "refuses http://site.test:22/?token=abc before any request, without repeating it",
+            "duration": 0.6739459999998871,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check checks the method and headers before it asks anything"
+            ],
+            "fullName": "api-health-check checks the method and headers before it asks anything refuses a bad method, unbilled and without repeating it: {\"method\":\"TRACE\"}",
+            "status": "failed",
+            "title": "refuses a bad method, unbilled and without repeating it: {\"method\":\"TRACE\"}",
+            "duration": 188.86936800000012,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/api-health-check.input.test.ts:57:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check checks the method and headers before it asks anything"
+            ],
+            "fullName": "api-health-check checks the method and headers before it asks anything refuses a bad method, unbilled and without repeating it: {\"method\":\"CONNECT\"}",
+            "status": "failed",
+            "title": "refuses a bad method, unbilled and without repeating it: {\"method\":\"CONNECT\"}",
+            "duration": 6.188220999999885,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/api-health-check.input.test.ts:57:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check checks the method and headers before it asks anything"
+            ],
+            "fullName": "api-health-check checks the method and headers before it asks anything refuses a bad method, unbilled and without repeating it: {\"method\":\"s3cret x\"}",
+            "status": "failed",
+            "title": "refuses a bad method, unbilled and without repeating it: {\"method\":\"s3cret x\"}",
+            "duration": 2.3570559999998295,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/api-health-check.input.test.ts:57:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check checks the method and headers before it asks anything"
+            ],
+            "fullName": "api-health-check checks the method and headers before it asks anything refuses a bad method, unbilled and without repeating it: {\"method\":7}",
+            "status": "failed",
+            "title": "refuses a bad method, unbilled and without repeating it: {\"method\":7}",
+            "duration": 0.8769299999999021,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/api-health-check.input.test.ts:57:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check checks the method and headers before it asks anything"
+            ],
+            "fullName": "api-health-check checks the method and headers before it asks anything refuses a bad headers, unbilled and without repeating it: {\"headers\":{\"s3cret name\":\"x\"}}",
+            "status": "failed",
+            "title": "refuses a bad headers, unbilled and without repeating it: {\"headers\":{\"s3cret name\":\"x\"}}",
+            "duration": 2.072610000000168,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/api-health-check.input.test.ts:57:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check checks the method and headers before it asks anything"
+            ],
+            "fullName": "api-health-check checks the method and headers before it asks anything refuses a bad headers, unbilled and without repeating it: {\"headers\":{\"Authorization\":\"Bearer s3cret\\nX-Other: 1\"}}",
+            "status": "failed",
+            "title": "refuses a bad headers, unbilled and without repeating it: {\"headers\":{\"Authorization\":\"Bearer s3cret\\nX-Other: 1\"}}",
+            "duration": 4.022805000000062,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/api-health-check.input.test.ts:57:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check checks the method and headers before it asks anything"
+            ],
+            "fullName": "api-health-check checks the method and headers before it asks anything refuses a bad headers, unbilled and without repeating it: {\"headers\":{\"Transfer-Encoding\":\"s3cret\"}}",
+            "status": "failed",
+            "title": "refuses a bad headers, unbilled and without repeating it: {\"headers\":{\"Transfer-Encoding\":\"s3cret\"}}",
+            "duration": 4.07885000000033,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/api-health-check.input.test.ts:57:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check checks the method and headers before it asks anything"
+            ],
+            "fullName": "api-health-check checks the method and headers before it asks anything refuses a bad headers, unbilled and without repeating it: {\"headers\":{\"Expect\":\"s3cret\"}}",
+            "status": "failed",
+            "title": "refuses a bad headers, unbilled and without repeating it: {\"headers\":{\"Expect\":\"s3cret\"}}",
+            "duration": 5.0614989999999125,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/api-health-check.input.test.ts:57:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check checks the method and headers before it asks anything"
+            ],
+            "fullName": "api-health-check checks the method and headers before it asks anything refuses a bad headers, unbilled and without repeating it: {\"headers\":{\"Upgrade\":\"s3cret\"}}",
+            "status": "failed",
+            "title": "refuses a bad headers, unbilled and without repeating it: {\"headers\":{\"Upgrade\":\"s3cret\"}}",
+            "duration": 1.4711630000001605,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/api-health-check.input.test.ts:57:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check checks the method and headers before it asks anything"
+            ],
+            "fullName": "api-health-check checks the method and headers before it asks anything refuses a bad headers, unbilled and without repeating it: {\"headers\":{\"Content-Length\":\"5\"},\"method\":\"POST\",\"body\":\"ab\"}",
+            "status": "failed",
+            "title": "refuses a bad headers, unbilled and without repeating it: {\"headers\":{\"Content-Length\":\"5\"},\"method\":\"POST\",\"body\":\"ab\"}",
+            "duration": 1.1019710000000487,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/api-health-check.input.test.ts:57:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check checks the method and headers before it asks anything"
+            ],
+            "fullName": "api-health-check checks the method and headers before it asks anything refuses a bad headers, unbilled and without repeating it: {\"headers\":\"Authorization: s3cret\"}",
+            "status": "failed",
+            "title": "refuses a bad headers, unbilled and without repeating it: {\"headers\":\"Authorization: s3cret\"}",
+            "duration": 3.2367669999998725,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/api-health-check.input.test.ts:57:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check request"
+            ],
+            "fullName": "api-health-check request sends the caller's headers, and no Accept of its own",
+            "status": "passed",
+            "title": "sends the caller's headers, and no Accept of its own",
+            "duration": 5.191989999999805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check request"
+            ],
+            "fullName": "api-health-check request labels a body as JSON unless the caller says otherwise",
+            "status": "passed",
+            "title": "labels a body as JSON unless the caller says otherwise",
+            "duration": 13.034928000000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else explains a private address found at connection time",
+            "status": "passed",
+            "title": "explains a private address found at connection time",
+            "duration": 0.9760559999999714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else reports a name that does not exist as unhealthy, although robots.txt cannot be read either",
+            "status": "passed",
+            "title": "reports a name that does not exist as unhealthy, although robots.txt cannot be read either",
+            "duration": 0.7132279999996172,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else reports an endpoint that drops the connection as unhealthy when robots.txt can be read",
+            "status": "passed",
+            "title": "reports an endpoint that drops the connection as unhealthy when robots.txt can be read",
+            "duration": 3.584871999999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else throws, unbilled, when a redirect leads to a private address",
+            "status": "passed",
+            "title": "throws, unbilled, when a redirect leads to a private address",
+            "duration": 1.2315920000000915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else throws, unbilled, when a redirect leads to a malformed address",
+            "status": "passed",
+            "title": "throws, unbilled, when a redirect leads to a malformed address",
+            "duration": 1.0461150000000998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else does not sell name servers that never answer",
+            "status": "failed",
+            "title": "does not sell name servers that never answer",
+            "duration": 112.03392899999972,
+            "failureMessages": [
+              "AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/api-health-check.input.test.ts:117:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else does not sell a temporary name lookup failure",
+            "status": "passed",
+            "title": "does not sell a temporary name lookup failure",
+            "duration": 1.5412320000000364,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else reports a redirect loop as unhealthy, without repeating the address",
+            "status": "passed",
+            "title": "reports a redirect loop as unhealthy, without repeating the address",
+            "duration": 18.12761300000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check never calls an endpoint unhealthy for something else"
+            ],
+            "fullName": "api-health-check never calls an endpoint unhealthy for something else keeps the status code when the answer breaks off after it",
+            "status": "passed",
+            "title": "keeps the status code when the answer breaks off after it",
+            "duration": 2.2914599999999155,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check's timeout is the endpoint's"
+            ],
+            "fullName": "api-health-check's timeout is the endpoint's does not count the reading of a slow robots.txt",
+            "status": "passed",
+            "title": "does not count the reading of a slow robots.txt",
+            "duration": 313.73372100000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check's timeout is the endpoint's"
+            ],
+            "fullName": "api-health-check's timeout is the endpoint's does not count it on the way to a second host either",
+            "status": "passed",
+            "title": "does not count it on the way to a second host either",
+            "duration": 606.3068309999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check's timeout is the endpoint's"
+            ],
+            "fullName": "api-health-check's timeout is the endpoint's still reports an endpoint that is too slow, after a slow robots.txt or a quick one",
+            "status": "passed",
+            "title": "still reports an endpoint that is too slow, after a slow robots.txt or a quick one",
+            "duration": 417.3245849999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check's timeout is the endpoint's"
+            ],
+            "fullName": "api-health-check's timeout is the endpoint's counts the reading of the answer",
+            "status": "passed",
+            "title": "counts the reading of the answer",
+            "duration": 302.4558080000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check's timeout is the endpoint's"
+            ],
+            "fullName": "api-health-check's timeout is the endpoint's counts all hops together",
+            "status": "passed",
+            "title": "counts all hops together",
+            "duration": 202.2991979999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer reports a site that is down as unhealthy with the cause (ECONNREFUSED)",
+            "status": "passed",
+            "title": "reports a site that is down as unhealthy with the cause (ECONNREFUSED)",
+            "duration": 302.28008899999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer reports a site that is down as unhealthy with the cause (ECONNRESET)",
+            "status": "passed",
+            "title": "reports a site that is down as unhealthy with the cause (ECONNRESET)",
+            "duration": 301.92819899999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer reports a site that is down as unhealthy with the cause (EHOSTUNREACH)",
+            "status": "passed",
+            "title": "reports a site that is down as unhealthy with the cause (EHOSTUNREACH)",
+            "duration": 315.407322,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer reports a site that is down as unhealthy with the cause (CERT_HAS_EXPIRED)",
+            "status": "passed",
+            "title": "reports a site that is down as unhealthy with the cause (CERT_HAS_EXPIRED)",
+            "duration": 301.8663150000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer reports a site that is down as unhealthy with the cause (UND_ERR_CONNECT_TIMEOUT)",
+            "status": "passed",
+            "title": "reports a site that is down as unhealthy with the cause (UND_ERR_CONNECT_TIMEOUT)",
+            "duration": 301.8967990000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer reports a silent site as unhealthy with a timeout",
+            "status": "passed",
+            "title": "reports a silent site as unhealthy with a timeout",
+            "duration": 302.1599839999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer reports the second host of a redirect as unhealthy when that one is down",
+            "status": "passed",
+            "title": "reports the second host of a redirect as unhealthy when that one is down",
+            "duration": 303.05431000000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer stays a refusal when only robots.txt is silent and the site answers",
+            "status": "passed",
+            "title": "stays a refusal when only robots.txt is silent and the site answers",
+            "duration": 306.0486920000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer stays a refusal when only robots.txt is cut off and the site answers",
+            "status": "passed",
+            "title": "stays a refusal when only robots.txt is cut off and the site answers",
+            "duration": 304.05164800000057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer stays a refusal, without asking the endpoint, when robots.txt answers with an error or a rule",
+            "status": "passed",
+            "title": "stays a refusal, without asking the endpoint, when robots.txt answers with an error or a rule",
+            "duration": 303.3177909999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer asks the endpoint without anything the customer sent",
+            "status": "passed",
+            "title": "asks the endpoint without anything the customer sent",
+            "duration": 306.6946420000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not judge an endpoint by where it sends a request without the customer's headers",
+            "status": "passed",
+            "title": "does not judge an endpoint by where it sends a request without the customer's headers",
+            "duration": 1207.0828540000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer follows the redirect when the customer's own request has no headers either",
+            "status": "passed",
+            "title": "follows the redirect when the customer's own request has no headers either",
+            "duration": 302.1614559999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer asks with HEAD when the customer does",
+            "status": "passed",
+            "title": "asks with HEAD when the customer does",
+            "duration": 301.7551289999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer gives the endpoint no longer than the timeout to answer the question",
+            "status": "passed",
+            "title": "gives the endpoint no longer than the timeout to answer the question",
+            "duration": 401.1429399999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer",
+              "response_time_ms"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer response_time_ms is the time the endpoint took, robots.txt left out",
+            "status": "passed",
+            "title": "is the time the endpoint took, robots.txt left out",
+            "duration": 306.4130949999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer",
+              "response_time_ms"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer response_time_ms counts each step of a redirect once",
+            "status": "passed",
+            "title": "counts each step of a redirect once",
+            "duration": 302.5575740000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not sell a connection that failed on Strale's side (EAI_FAIL)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (EAI_FAIL)",
+            "duration": 302.83788599999934,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not sell a connection that failed on Strale's side (ENETUNREACH)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (ENETUNREACH)",
+            "duration": 302.7581449999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not sell a connection that failed on Strale's side (EAFNOSUPPORT)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (EAFNOSUPPORT)",
+            "duration": 302.5228389999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not sell a connection that failed on Strale's side (EADDRNOTAVAIL)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (EADDRNOTAVAIL)",
+            "duration": 302.542829,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not sell a connection that failed on Strale's side (EMFILE)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (EMFILE)",
+            "duration": 389.9240119999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not sell a connection that failed on Strale's side (ENFILE)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (ENFILE)",
+            "duration": 302.991344,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not sell a connection that failed on Strale's side (ENOBUFS)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (ENOBUFS)",
+            "duration": 301.97698899999887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not judge a POST by where a GET is redirected",
+            "status": "passed",
+            "title": "does not judge a POST by where a GET is redirected",
+            "duration": 303.7203150000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not call a site that answers with redirects down",
+            "status": "passed",
+            "title": "does not call a site that answers with redirects down",
+            "duration": 303.2920610000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check when robots.txt gives no answer"
+            ],
+            "fullName": "api-health-check when robots.txt gives no answer does not sell a lookup that fails for now, or a private address, found while asking",
+            "status": "passed",
+            "title": "does not sell a lookup that fails for now, or a private address, found while asking",
+            "duration": 603.3438310000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798095503273,
+        "endTime": 1798095515124.3438,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/api-health-check.input.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a site that is slow to accept, with an IPv6 address that cannot be reached"
+            ],
+            "fullName": "a site that is slow to accept, with an IPv6 address that cannot be reached is up for uptime-check",
+            "status": "failed",
+            "title": "is up for uptime-check",
+            "duration": 610.8222290000003,
+            "failureMessages": [
+              "AssertionError: expected { …(11) } to match object { status: 'up', status_code: 200 }\n(12 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/site-probe.connection.test.ts:64:48\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a site that is slow to accept, with an IPv6 address that cannot be reached"
+            ],
+            "fullName": "a site that is slow to accept, with an IPv6 address that cannot be reached is up for api-health-check",
+            "status": "failed",
+            "title": "is up for api-health-check",
+            "duration": 1223.454807,
+            "failureMessages": [
+              "AssertionError: expected { Object (url, method, ...) } to match object { is_healthy: true, status_code: 200 }\n(6 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/site-probe.connection.test.ts:64:48\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a site with only IPv6 addresses"
+            ],
+            "fullName": "a site with only IPv6 addresses cannot be checked, says uptime-check, and trying again will not help",
+            "status": "failed",
+            "title": "cannot be checked, says uptime-check, and trying again will not help",
+            "duration": 25.29094400000031,
+            "failureMessages": [
+              "AssertionError: expected 'Upstream unavailable: the requested s…' to contain 'only IPv6 addresses'\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/site-probe.connection.test.ts:72:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a site with only IPv6 addresses"
+            ],
+            "fullName": "a site with only IPv6 addresses cannot be checked, says api-health-check, and trying again will not help",
+            "status": "failed",
+            "title": "cannot be checked, says api-health-check, and trying again will not help",
+            "duration": 342.9764919999998,
+            "failureMessages": [
+              "AssertionError: expected 'Upstream unavailable: the requested s…' to contain 'only IPv6 addresses'\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/site-probe.connection.test.ts:72:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798095503287,
+        "endTime": 1798095505489.9766,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/site-probe.connection.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "uptime-check down answer"
+            ],
+            "fullName": "uptime-check down answer carries every guaranteed field, and matches the published schema",
+            "status": "passed",
+            "title": "carries every guaranteed field, and matches the published schema",
+            "duration": 35.680062000000135,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check down answer"
+            ],
+            "fullName": "uptime-check down answer has every field the up answer has",
+            "status": "passed",
+            "title": "has every field the up answer has",
+            "duration": 4.378398999999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check down answer"
+            ],
+            "fullName": "uptime-check down answer reports a name that does not resolve as down and says why",
+            "status": "passed",
+            "title": "reports a name that does not resolve as down and says why",
+            "duration": 0.846903999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check down answer"
+            ],
+            "fullName": "uptime-check down answer reports a rejected certificate as down and says why",
+            "status": "passed",
+            "title": "reports a rejected certificate as down and says why",
+            "duration": 0.6368940000002112,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check down answer"
+            ],
+            "fullName": "uptime-check down answer reports our own time limit as down and says why",
+            "status": "passed",
+            "title": "reports our own time limit as down and says why",
+            "duration": 0.7856200000001081,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a bad timeout_ms before any request: {\"timeout_ms\":\"soon\"}",
+            "status": "passed",
+            "title": "refuses a bad timeout_ms before any request: {\"timeout_ms\":\"soon\"}",
+            "duration": 0.9268839999999727,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a bad timeout_ms before any request: {\"timeout_ms\":0}",
+            "status": "passed",
+            "title": "refuses a bad timeout_ms before any request: {\"timeout_ms\":0}",
+            "duration": 0.5068800000001374,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a bad timeout_ms before any request: {\"timeout_ms\":-5}",
+            "status": "passed",
+            "title": "refuses a bad timeout_ms before any request: {\"timeout_ms\":-5}",
+            "duration": 1.023335999999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a bad method before any request: {\"method\":\"NOT A METHOD\"}",
+            "status": "passed",
+            "title": "refuses a bad method before any request: {\"method\":\"NOT A METHOD\"}",
+            "duration": 0.6325950000000375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a bad method before any request: {\"method\":\"TRACE\"}",
+            "status": "passed",
+            "title": "refuses a bad method before any request: {\"method\":\"TRACE\"}",
+            "duration": 0.3719180000000506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a bad method before any request: {\"method\":7}",
+            "status": "passed",
+            "title": "refuses a bad method before any request: {\"method\":7}",
+            "duration": 0.2875609999998687,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a URL with a user name and password before any request, without repeating it",
+            "status": "passed",
+            "title": "refuses a URL with a user name and password before any request, without repeating it",
+            "duration": 0.5779519999998683,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a URL with a user name and password, no scheme before any request, without repeating it",
+            "status": "passed",
+            "title": "refuses a URL with a user name and password, no scheme before any request, without repeating it",
+            "duration": 0.496176000000105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a URL with a port web requests may not use before any request, without repeating it",
+            "status": "passed",
+            "title": "refuses a URL with a port web requests may not use before any request, without repeating it",
+            "duration": 0.35781299999985094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else refuses a URL with a port no address has before any request, without repeating it",
+            "status": "passed",
+            "title": "refuses a URL with a port no address has before any request, without repeating it",
+            "duration": 0.23310700000001816,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else throws, unbilled, when a redirect leads to a private address",
+            "status": "passed",
+            "title": "throws, unbilled, when a redirect leads to a private address",
+            "duration": 2.014703000000054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else throws, unbilled, when a redirect leads to another scheme",
+            "status": "passed",
+            "title": "throws, unbilled, when a redirect leads to another scheme",
+            "duration": 6.776663000000099,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else throws, unbilled, when a redirect leads to a malformed address",
+            "status": "passed",
+            "title": "throws, unbilled, when a redirect leads to a malformed address",
+            "duration": 0.8479480000000876,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else gives the same refusal when the address turns out private at connection time",
+            "status": "passed",
+            "title": "gives the same refusal when the address turns out private at connection time",
+            "duration": 0.5313989999999649,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else does not sell a temporary name lookup failure",
+            "status": "passed",
+            "title": "does not sell a temporary name lookup failure",
+            "duration": 6.751758999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else does not sell name servers that never answer, and does not wait for them past the time limit",
+            "status": "failed",
+            "title": "does not sell name servers that never answer, and does not wait for them past the time limit",
+            "duration": 10006.866441,
+            "failureMessages": [
+              "Error: STACK_TRACE_ERROR\n    at task (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/uptime-check.test.ts:133:3\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else does not sell a connection that failed on Strale's side (EAI_FAIL)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (EAI_FAIL)",
+            "duration": 1.0765419999988808,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else does not sell a connection that failed on Strale's side (ENETUNREACH)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (ENETUNREACH)",
+            "duration": 4.965079000001424,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else does not sell a connection that failed on Strale's side (EAFNOSUPPORT)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (EAFNOSUPPORT)",
+            "duration": 7.631556000000273,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else does not sell a connection that failed on Strale's side (EADDRNOTAVAIL)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (EADDRNOTAVAIL)",
+            "duration": 0.4042310000004363,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else does not sell a connection that failed on Strale's side (EMFILE)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (EMFILE)",
+            "duration": 60.315591000000495,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else does not sell a connection that failed on Strale's side (ENFILE)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (ENFILE)",
+            "duration": 0.6727089999985765,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else does not sell a connection that failed on Strale's side (ENOBUFS)",
+            "status": "passed",
+            "title": "does not sell a connection that failed on Strale's side (ENOBUFS)",
+            "duration": 9.14576500000112,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else judges a site with several addresses by all attempts: [\"ENETUNREACH\",\"ECONNREFUSED\"]",
+            "status": "passed",
+            "title": "judges a site with several addresses by all attempts: [\"ENETUNREACH\",\"ECONNREFUSED\"]",
+            "duration": 0.7934979999990901,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else judges a site with several addresses by all attempts: [\"ENETUNREACH\",\"EADDRNOTAVAIL\"]",
+            "status": "passed",
+            "title": "judges a site with several addresses by all attempts: [\"ENETUNREACH\",\"EADDRNOTAVAIL\"]",
+            "duration": 0.785743000000366,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else reports a redirect loop as down, without repeating the address",
+            "status": "passed",
+            "title": "reports a redirect loop as down, without repeating the address",
+            "duration": 20.306957000000693,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check never calls a site down for something else"
+            ],
+            "fullName": "uptime-check never calls a site down for something else still accepts the inputs it always did",
+            "status": "passed",
+            "title": "still accepts the inputs it always did",
+            "duration": 1.0050659999997151,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798095505579,
+        "endTime": 1798095515759.0051,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/uptime-check.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "assertSendable"
+            ],
+            "fullName": "assertSendable blocks exactly the ports the running Node refuses",
+            "status": "passed",
+            "title": "blocks exactly the ports the running Node refuses",
+            "duration": 1514.866794,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSendable"
+            ],
+            "fullName": "assertSendable refuses a user name and password, and repeats neither password nor query",
+            "status": "passed",
+            "title": "refuses a user name and password, and repeats neither password nor query",
+            "duration": 0.9379929999995511,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSendable"
+            ],
+            "fullName": "assertSendable refuses a user name alone, and repeats neither password nor query",
+            "status": "passed",
+            "title": "refuses a user name alone, and repeats neither password nor query",
+            "duration": 0.2946010000005117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSendable"
+            ],
+            "fullName": "assertSendable refuses a password alone, and repeats neither password nor query",
+            "status": "passed",
+            "title": "refuses a password alone, and repeats neither password nor query",
+            "duration": 0.17489300000033836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSendable"
+            ],
+            "fullName": "assertSendable refuses a blocked port, and repeats neither password nor query",
+            "status": "passed",
+            "title": "refuses a blocked port, and repeats neither password nor query",
+            "duration": 0.133495000000039,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSendable"
+            ],
+            "fullName": "assertSendable refuses an address that cannot be read, and repeats neither password nor query",
+            "status": "passed",
+            "title": "refuses an address that cannot be read, and repeats neither password nor query",
+            "duration": 9.435669999999845,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSendable"
+            ],
+            "fullName": "assertSendable lets https://site.test/ through",
+            "status": "passed",
+            "title": "lets https://site.test/ through",
+            "duration": 0.30335699999977805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSendable"
+            ],
+            "fullName": "assertSendable lets https://site.test:8443/a@b?x=y@z through",
+            "status": "passed",
+            "title": "lets https://site.test:8443/a@b?x=y@z through",
+            "duration": 0.09861799999998766,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSendable"
+            ],
+            "fullName": "assertSendable lets http://site.test:8080/ through",
+            "status": "passed",
+            "title": "lets http://site.test:8080/ through",
+            "duration": 0.26641600000039034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertSendable"
+            ],
+            "fullName": "assertSendable lets http://site.test:80/ through",
+            "status": "passed",
+            "title": "lets http://site.test:80/ through",
+            "duration": 0.10184399999980087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readMethod"
+            ],
+            "fullName": "readMethod refuses \"TRACE\" without repeating it",
+            "status": "failed",
+            "title": "refuses \"TRACE\" without repeating it",
+            "duration": 8.17290199999934,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/lib/site-probe.test.ts:57:38\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readMethod"
+            ],
+            "fullName": "readMethod refuses \"connect\" without repeating it",
+            "status": "failed",
+            "title": "refuses \"connect\" without repeating it",
+            "duration": 0.7613419999997859,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/lib/site-probe.test.ts:57:38\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readMethod"
+            ],
+            "fullName": "readMethod refuses \"TRACK\" without repeating it",
+            "status": "failed",
+            "title": "refuses \"TRACK\" without repeating it",
+            "duration": 0.4254110000001674,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/lib/site-probe.test.ts:57:38\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readMethod"
+            ],
+            "fullName": "readMethod refuses \"GE T\" without repeating it",
+            "status": "failed",
+            "title": "refuses \"GE T\" without repeating it",
+            "duration": 0.8069079999995665,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/lib/site-probe.test.ts:57:38\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readMethod"
+            ],
+            "fullName": "readMethod refuses \"GET\\n X-Key: s3cret\" without repeating it",
+            "status": "failed",
+            "title": "refuses \"GET\\n X-Key: s3cret\" without repeating it",
+            "duration": 1.2856610000008004,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/lib/site-probe.test.ts:57:38\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readMethod"
+            ],
+            "fullName": "readMethod refuses \"\" without repeating it",
+            "status": "failed",
+            "title": "refuses \"\" without repeating it",
+            "duration": 0.4435849999999846,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/lib/site-probe.test.ts:57:38\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readMethod"
+            ],
+            "fullName": "readMethod refuses \" \" without repeating it",
+            "status": "failed",
+            "title": "refuses \" \" without repeating it",
+            "duration": 0.3640480000003663,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/lib/site-probe.test.ts:57:38\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readMethod"
+            ],
+            "fullName": "readMethod refuses 7 without repeating it",
+            "status": "failed",
+            "title": "refuses 7 without repeating it",
+            "duration": 0.2599339999997028,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/lib/site-probe.test.ts:57:38\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readMethod"
+            ],
+            "fullName": "readMethod refuses {} without repeating it",
+            "status": "failed",
+            "title": "refuses {} without repeating it",
+            "duration": 0.5550059999995938,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/lib/site-probe.test.ts:57:38\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readMethod"
+            ],
+            "fullName": "readMethod reads the others in capitals, and GET when there is none",
+            "status": "failed",
+            "title": "reads the others in capitals, and GET when there is none",
+            "duration": 0.48314600000048813,
+            "failureMessages": [
+              "TypeError: undefined is not a function\n    at Array.map (<anonymous>)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/lib/site-probe.test.ts:61:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readHeaders"
+            ],
+            "fullName": "readHeaders refuses exactly what the running undici does not send",
+            "status": "failed",
+            "title": "refuses exactly what the running undici does not send",
+            "duration": 97.62799799999993,
+            "failureMessages": [
+              "TypeError: __vite_ssr_import_7__.CONNECTION_HEADERS is not iterable\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/lib/site-probe.test.ts:87:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readHeaders"
+            ],
+            "fullName": "readHeaders leaves out a Content-Length that is right, and refuses one that is not",
+            "status": "failed",
+            "title": "leaves out a Content-Length that is right, and refuses one that is not",
+            "duration": 0.2915680000005523,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_7__.readHeaders) is not a function\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/lib/site-probe.test.ts:98:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "readHeaders"
+            ],
+            "fullName": "readHeaders wants an object, and reads none, null and an empty one as no headers",
+            "status": "failed",
+            "title": "wants an object, and reads none, null and an empty one as no headers",
+            "duration": 0.5788330000004862,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at refused (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/lib/site-probe.test.ts:69:40)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/lib/site-probe.test.ts:103:86\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk gives one explained refusal for a restricted address found by the URL check",
+            "status": "passed",
+            "title": "gives one explained refusal for a restricted address found by the URL check",
+            "duration": 0.9456589999999778,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk gives one explained refusal for a restricted address found by the connection",
+            "status": "passed",
+            "title": "gives one explained refusal for a restricted address found by the connection",
+            "duration": 0.23455600000033883,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk gives one explained refusal for a restricted address found by the connection, error not wrapped",
+            "status": "passed",
+            "title": "gives one explained refusal for a restricted address found by the connection, error not wrapped",
+            "duration": 0.13518199999998615,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk does not sell a redirect to an address malformed, nor repeat it",
+            "status": "passed",
+            "title": "does not sell a redirect to an address malformed, nor repeat it",
+            "duration": 0.41893999999956577,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk does not sell a redirect to an address with a password, nor repeat it",
+            "status": "passed",
+            "title": "does not sell a redirect to an address with a password, nor repeat it",
+            "duration": 0.17134099999930186,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk does not sell a redirect to an address on a blocked port, nor repeat it",
+            "status": "passed",
+            "title": "does not sell a redirect to an address on a blocked port, nor repeat it",
+            "duration": 0.11433099999976548,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises a temporary name lookup failure: wrapped by fetch",
+            "status": "passed",
+            "title": "recognises a temporary name lookup failure: wrapped by fetch",
+            "duration": 12.581758000000264,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises a temporary name lookup failure: as the lookup throws it",
+            "status": "passed",
+            "title": "recognises a temporary name lookup failure: as the lookup throws it",
+            "duration": 0.1365429999996195,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk leaves ENOTFOUND as the answer about the site",
+            "status": "passed",
+            "title": "leaves ENOTFOUND as the answer about the site",
+            "duration": 0.1095130000003337,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk leaves ECONNREFUSED as the answer about the site",
+            "status": "passed",
+            "title": "leaves ECONNREFUSED as the answer about the site",
+            "duration": 0.12328400000023976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk leaves ECONNRESET as the answer about the site",
+            "status": "passed",
+            "title": "leaves ECONNRESET as the answer about the site",
+            "duration": 0.07639899999958288,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk leaves CERT_HAS_EXPIRED as the answer about the site",
+            "status": "passed",
+            "title": "leaves CERT_HAS_EXPIRED as the answer about the site",
+            "duration": 0.06622699999934412,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk leaves UND_ERR_CONNECT_TIMEOUT as the answer about the site",
+            "status": "passed",
+            "title": "leaves UND_ERR_CONNECT_TIMEOUT as the answer about the site",
+            "duration": 0.06412799999998242,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises EAI_FAIL as a site that was not asked",
+            "status": "passed",
+            "title": "recognises EAI_FAIL as a site that was not asked",
+            "duration": 0.31887300000016694,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises ENETUNREACH as a site that was not asked",
+            "status": "passed",
+            "title": "recognises ENETUNREACH as a site that was not asked",
+            "duration": 0.16264700000010635,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises EAFNOSUPPORT as a site that was not asked",
+            "status": "passed",
+            "title": "recognises EAFNOSUPPORT as a site that was not asked",
+            "duration": 0.11811699999998382,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises EADDRNOTAVAIL as a site that was not asked",
+            "status": "passed",
+            "title": "recognises EADDRNOTAVAIL as a site that was not asked",
+            "duration": 0.18473100000028353,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises EMFILE as a site that was not asked",
+            "status": "passed",
+            "title": "recognises EMFILE as a site that was not asked",
+            "duration": 0.22865199999978358,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises ENFILE as a site that was not asked",
+            "status": "passed",
+            "title": "recognises ENFILE as a site that was not asked",
+            "duration": 0.11829300000044896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises ENOBUFS as a site that was not asked",
+            "status": "passed",
+            "title": "recognises ENOBUFS as a site that was not asked",
+            "duration": 0.10831499999949301,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises ENOMEM as a site that was not asked",
+            "status": "passed",
+            "title": "recognises ENOMEM as a site that was not asked",
+            "duration": 0.15551700000014534,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises ENETDOWN as a site that was not asked",
+            "status": "passed",
+            "title": "recognises ENETDOWN as a site that was not asked",
+            "duration": 5.703225000000202,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises EPERM as a site that was not asked",
+            "status": "passed",
+            "title": "recognises EPERM as a site that was not asked",
+            "duration": 0.2476409999999305,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk recognises EACCES as a site that was not asked",
+            "status": "passed",
+            "title": "recognises EACCES as a site that was not asked",
+            "duration": 0.15927899999951478,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk needs every address of a site to have failed on this side",
+            "status": "passed",
+            "title": "needs every address of a site to have failed on this side",
+            "duration": 0.6543689999998605,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk says that a site with only IPv6 addresses cannot be checked, and only of such a site",
+            "status": "failed",
+            "title": "says that a site with only IPv6 addresses cannot be checked, and only of such a site",
+            "duration": 7.199990000000071,
+            "failureMessages": [
+              "AssertionError: expected { code: 'ENETUNREACH', …(2) } to match object { code: 'ENETUNREACH', …(3) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/lib/site-probe.test.ts:178:23\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refusalFor and couldNotAsk"
+            ],
+            "fullName": "refusalFor and couldNotAsk leaves the time limit as the answer about the site",
+            "status": "passed",
+            "title": "leaves the time limit as the answer about the site",
+            "duration": 0.17563199999949575,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failureText"
+            ],
+            "fullName": "failureText describes a redirect loop without the address",
+            "status": "passed",
+            "title": "describes a redirect loop without the address",
+            "duration": 0.34487499999977445,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failureText"
+            ],
+            "fullName": "failureText removes any other address",
+            "status": "passed",
+            "title": "removes any other address",
+            "duration": 0.08680599999934202,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798095502639,
+        "endTime": 1798095504310.087,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/lib/site-probe.test.ts"
+      }
+    ]
+  }
+}

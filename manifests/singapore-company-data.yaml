@@ -23,6 +23,7 @@ output_schema:
   type: object
   example:
     entity_name: SINGAPORE AIRLINES LIMITED
+    company_name: SINGAPORE AIRLINES LIMITED
     uen: 197200078R
     entity_type: Local Company
     status: Registered
@@ -36,6 +37,10 @@ output_schema:
   properties:
     company_name:
       type: string
+      description: >-
+        The registered name, same as entity_name. Left out when a name search found a company with another name
+        than the one sent, or when more than one company can have that name. A missing legal form such as Pte Ltd
+        does not count as another name.
     vat_number:
       type:
         - string
@@ -122,6 +127,7 @@ test_fixtures:
     uen: 197200078R
 output_field_reliability:
   entity_name: guaranteed
+  company_name: common
   uen: guaranteed
   entity_type: guaranteed
   status: guaranteed

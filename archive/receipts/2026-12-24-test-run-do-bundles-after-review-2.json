@@ -1,0 +1,70 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "cbb4930cc5bdf8e487e316a9c53514e14ca5282d"
+  },
+  "at": "2026-12-24T08:32:54.236Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r2-rc-after.json"
+  },
+  "summary": {
+    "tests": 730,
+    "files": 23,
+    "runs": 3,
+    "runs_all_passed": 1,
+    "runs_with_one_intermittent_failure": 2,
+    "ok": false,
+    "tested_commit": "cbb4930c"
+  },
+  "topic": "do-bundles-after-review-2",
+  "raw": {
+    "files": [
+      "src/lib/actionable-errors-round2.test.ts",
+      "src/lib/actionable-errors.test.ts",
+      "src/lib/call-cost.test.ts",
+      "src/openapi-async-contract.test.ts",
+      "src/openapi-monitors.test.ts",
+      "src/openapi-routes.test.ts",
+      "src/routes/a2a-card.test.ts",
+      "src/routes/a2a-error-leak.integration.test.ts",
+      "src/routes/a2a-limits.test.ts",
+      "src/routes/a2a-placeholder-auth.test.ts",
+      "src/routes/a2a-suggested-bundle.test.ts",
+      "src/routes/agent-surfaces.test.ts",
+      "src/routes/api-keys.integration.test.ts",
+      "src/routes/bundle-subject.billing.integration.test.ts",
+      "src/routes/bundle-summary.billing.integration.test.ts",
+      "src/routes/do-bundle.integration.test.ts",
+      "src/routes/do.core.test.ts",
+      "src/routes/solution-execute.test.ts",
+      "src/routes/solution-execute.validation.test.ts",
+      "src/routes/solution-idempotency.integration.test.ts",
+      "src/routes/solution-receipt.integration.test.ts",
+      "src/routes/solution-reservations.integration.test.ts",
+      "src/routes/solution-spend-cap.integration.test.ts"
+    ],
+    "runs": [
+      {
+        "passed": 730,
+        "failed": 0,
+        "failing": []
+      },
+      {
+        "passed": 729,
+        "failed": 1,
+        "failing": [
+          "a bundle is not charged for an answer about nothing the caller sent a step that an earlier one gave no value for repo-health-check is partial, says why, and costs what it did"
+        ]
+      },
+      {
+        "passed": 729,
+        "failed": 1,
+        "failing": [
+          "a bundle is not charged for an answer about nothing the caller sent a step that an earlier one gave no value for repo-health-check is partial, says why, and costs what it did"
+        ]
+      }
+    ],
+    "intermittent": "The one failing test is in bundle-subject.billing.integration.test.ts, which this change does not touch, nor lib/solution-executor.ts. A step reads its inputs after a database check, so an instant stub in the same parallel group can finish first and hand it a value the test expects to be absent. A 50 ms delay before that check makes it fail every time; run alone, the file passed 6 of 6."
+  }
+}

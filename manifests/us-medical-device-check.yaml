@@ -1,0 +1,293 @@
+slug: us-medical-device-check
+name: "US Medical Device Check"
+description: "Look up FDA 510(k) clearances and device registration and listing by company, device, 510(k) number or product code. Neither is FDA approval."
+search_tags:
+  - FDA 510(k) clearance
+  - medical device registration
+  - FDA device listing
+  - 510(k) number lookup
+  - De Novo
+  - FDA product code
+  - medical device manufacturer
+  - openFDA
+category: data-extraction
+# openFDA without a key: 1,000 requests a day per IP address, shared with
+# fda-safety-search. One call here makes two requests.
+cost_class: free_quota
+quota_window: daily
+quota_cap: 500
+known_rate_limit:
+  value: 240
+  unit: per_minute
+  source_url: https://open.fda.gov/apis/authentication/
+price_cents: 10
+avg_latency_ms: 300
+is_free_tier: false
+input_schema:
+  type: object
+  required: []
+  anyOf:
+    - required: [company_name]
+    - required: [device_name]
+    - required: [k_number]
+    - required: [product_code]
+  properties:
+    company_name:
+      type: string
+      description: "Company name or part of one (e.g. Dexcom). Matches the 510(k) applicant, and the registered establishment or its owner. Endings such as Inc., A/S or GmbH & Co. KG are ignored, and '&' and 'and' are both searched."
+    device_name:
+      type: string
+      description: "Device or trade name, or the FDA's generic device type (e.g. Stelo, surgical mask). Matched as a phrase, not by similarity."
+    k_number:
+      type: string
+      description: "510(k) number (e.g. K262472) or De Novo number (e.g. DEN160014)."
+    product_code:
+      type: string
+      description: "Three-letter FDA product code (e.g. SBH)."
+    limit:
+      type: integer
+      minimum: 1
+      maximum: 25
+      description: "Most clearances and most listing records to return, newest first. Default: 10. The totals count every match."
+output_schema:
+  type: object
+  example:
+    query:
+      company: Dexcom Inc.
+      company_searched: [Dexcom]
+      device_name: Stelo
+      k_number: null
+      product_code: null
+    result: found
+    summary: >-
+      4 510(k) or De Novo decisions (showing the newest 1 of 4) and 10 device listing records (showing the newest 1 of 10)
+      match. Company name searched: "Dexcom". Only records with these words are counted: those under another name of the
+      company or its group are not, and an unrelated company sharing the words is. Recalls were not checked; the FDA's
+      public Medical Device Recalls database, on accessdata.fda.gov, has them.
+    not_fda_approval: >-
+      FDA registration and device listing are not FDA approval, clearance or authorisation: a company registers itself and
+      lists its own devices. A 510(k) clearance means the FDA found the device substantially equivalent to one already
+      legally marketed; it is not an FDA approval either.
+    clearances_total: 4
+    clearances_returned: 1
+    clearances:
+      - k_number: K262472
+        route: 510(k)
+        device_name: Stelo Glucose Biosensor System
+        applicant: Dexcom, Inc.
+        decision: Substantially Equivalent
+        decision_code: SESE
+        decision_date: "2026-08-11"
+        date_received: "2026-07-17"
+        product_code: SBH
+        device_type: Integrated Continuous Glucose Monitor For Non-Intensive Glucose Management, Over-The-Counter
+        device_class: "2"
+        regulation_number: "862.1355"
+        medical_specialty: Clinical Chemistry
+    listings_total: 10
+    listings_returned: 1
+    listings:
+      - establishment: Dexcom (Malaysia) Sdn. Bhd.
+        owner_operator: DEXCOM, INC.
+        registration_number: "3027503105"
+        registration_status: active
+        registration_expires_year: "2027"
+        establishment_types:
+          - Manufacture Medical Device
+        trade_names:
+          - Stelo
+        trade_names_total: 1
+        products:
+          - product_code: SAF
+            device_type: Integrated Continuous Glucose Monitor For Non-Intensive Glucose Monitoring, Over-The-Counter
+            device_class: "2"
+            regulation_number: "862.1355"
+            listed_since: "2026-08-10"
+        products_total: 2
+        marketing_submissions_cited:
+          - K261359
+    data_as_of:
+      clearances: "2026-12-14"
+      registration_and_listing: "2026-12-14"
+    attribution: "Data provided by the U.S. Food and Drug Administration (openFDA, open.fda.gov). The FDA does not validate openFDA results and does not endorse Strale. Do not rely on it for medical care decisions."
+  properties:
+    query:
+      type: object
+      description: "What was asked and searched. company is the name as given; company_searched lists the phrases looked up: the name without its legal form and, for a name ending in Holding or Group, also without that word. A name of only everyday words keeps its legal form, searched both ways (Corp and Corporation). Accented letters are searched in both plain spellings (Dräger as Drager and Draeger), and so are '&' and 'and', and initials (B. Braun and B.Braun)."
+    result:
+      type: string
+      enum: [found, not_found]
+      description: "found if either dataset has a match. not_found means no record has the words searched, not that the company has no cleared or registered devices. A source that does not answer is an error, never not_found."
+    summary:
+      type: string
+      description: "The counts in words, the company name that was searched, what an empty list does not mean, and that recalls were not checked."
+    not_fda_approval:
+      type: string
+      description: "What registration, listing and 510(k) clearance do and do not mean. Pass it on with the result."
+    clearances_total:
+      type: integer
+      description: "All matching 510(k) and De Novo decisions."
+    clearances_returned:
+      type: integer
+    clearances:
+      type: array
+      description: "Newest decision first."
+      items:
+        type: object
+        properties:
+          k_number: { type: [string, "null"] }
+          route: { type: string, enum: ["510(k)", "De Novo"] }
+          device_name: { type: [string, "null"] }
+          applicant: { type: [string, "null"] }
+          decision: { type: [string, "null"] }
+          decision_code: { type: [string, "null"] }
+          decision_date: { type: [string, "null"] }
+          date_received: { type: [string, "null"] }
+          product_code: { type: [string, "null"] }
+          device_type: { type: [string, "null"], description: "The FDA's generic name for the product code." }
+          device_class: { type: [string, "null"], description: "FDA risk class: 1 (low), 2 or 3 (high)." }
+          regulation_number: { type: [string, "null"] }
+          medical_specialty: { type: [string, "null"] }
+    listings_total:
+      type: integer
+      description: "All matching listing records. One device can have several, one for each establishment."
+    listings_returned:
+      type: integer
+    listings:
+      type: array
+      description: "Newest listing first."
+      items:
+        type: object
+        properties:
+          establishment: { type: [string, "null"] }
+          owner_operator: { type: [string, "null"] }
+          registration_number: { type: [string, "null"] }
+          registration_status: { type: [string, "null"] }
+          registration_expires_year: { type: [string, "null"] }
+          establishment_types: { type: array, items: { type: string }, description: "What the establishment says it does with the device." }
+          trade_names: { type: array, items: { type: string }, description: "At most 10, matching names first." }
+          trade_names_total: { type: integer }
+          products: { type: array, items: { type: object }, description: "At most 10, the requested product code first." }
+          products_total: { type: integer }
+          marketing_submissions_cited: { type: array, items: { type: string }, description: "510(k) or PMA numbers the registrant gave for the listing." }
+    data_as_of:
+      type: object
+      description: "The FDA's own update date for each dataset; null where that dataset had no match."
+    attribution:
+      type: string
+data_source: "openFDA 510(k) clearances and device registration and listing (U.S. Food and Drug Administration)"
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: live-fetch
+maintenance_class: free-stable-api
+# Applicants and establishments are companies, but a few are named after a
+# person. Contacts, agents, correspondents and all addresses, city and country
+# included, are never mapped into the output.
+processes_personal_data: true
+personal_data_categories:
+  - name
+geography: us
+gdpr_art_22_classification: data_lookup
+test_fixtures:
+  known_answer:
+    input:
+      company_name: Dexcom
+      device_name: Stelo
+      limit: 3
+    expected_fields:
+      - field: result
+        operator: equals
+        reliability: guaranteed
+        value: found
+      - field: clearances
+        operator: not_null
+        reliability: guaranteed
+      - field: listings
+        operator: not_null
+        reliability: guaranteed
+      - field: clearances_total
+        operator: type
+        reliability: guaranteed
+        value: number
+      - field: listings_total
+        operator: type
+        reliability: guaranteed
+        value: number
+      - field: not_fda_approval
+        operator: not_null
+        reliability: guaranteed
+  health_check_input:
+    k_number: K262472
+output_field_reliability:
+  query: guaranteed
+  result: guaranteed
+  summary: guaranteed
+  not_fda_approval: guaranteed
+  clearances_total: guaranteed
+  clearances_returned: guaranteed
+  clearances: guaranteed
+  listings_total: guaranteed
+  listings_returned: guaranteed
+  listings: guaranteed
+  data_as_of: guaranteed
+  attribution: guaranteed
+limitations:
+  - title: Registration and listing are not FDA approval
+    text: >-
+      A company registers its own establishment and lists its own devices; the FDA does not approve either step. A
+      510(k) clearance means substantial equivalence to a device already on the market, which is not FDA approval.
+    category: accuracy
+    severity: warning
+  - title: Premarket approvals (PMA) are not searched
+    text: >-
+      Most high-risk devices are approved through premarket approval, and many low-risk devices need no 510(k) at all.
+      Neither shows among the clearances, so no clearance found does not mean a device is sold unlawfully.
+    category: coverage
+    severity: warning
+  - title: Recalls and safety reports are not included
+    text: >-
+      This tool does not say whether a device has been recalled or has adverse event reports.
+    category: coverage
+    severity: info
+    workaround: Search the FDA's public Medical Device Recalls database.
+  - title: Names are matched as phrases
+    text: >-
+      A company name matches the words as the FDA has them. Common legal endings, '&' or 'and', accents and initials are
+      evened out, but a former name, a subsidiary with another name or a misspelling is not found, and an unrelated company sharing the words is. A 510(k) stays under the name of the
+      applicant at the time, even after the device was sold on.
+    category: accuracy
+    severity: warning
+    workaround: Try a shorter form of the name, or search the 510(k) number or product code where you have it.
+  - title: A listing cites the submission the registrant chose
+    text: >-
+      A listing record names at most one 510(k) or PMA number, often an earlier one for the same device. A search by
+      510(k) number can therefore find the clearance and no listing.
+    category: coverage
+    severity: info
+    workaround: Search by company and device name to find the listing.
+  - title: No addresses or locations
+    text: >-
+      The answer names the applicant, establishment and owner, but not where they are. Two companies with the same name
+      can be told apart only by registration number and devices.
+    category: coverage
+    severity: info
+    workaround: Look up the registration number in the FDA's own registration and listing search.
+  - title: Updated weekly or less often, not in real time
+    text: >-
+      openFDA publishes these datasets with a delay, so a recent clearance or registration can be missing. data_as_of
+      gives the FDA's own update date.
+    category: freshness
+    severity: info
+  - title: Shared daily allowance
+    text: >-
+      openFDA allows a limited number of keyless requests a day. When the allowance is used up the call fails and is not
+      charged; it is never reported as nothing found.
+    category: availability
+    severity: info
+    workaround: Retry later.
+
+# Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
+data_access:
+  lane: preferred
+  acquisition_method: direct_api
+  upstream_vendor: openFDA (U.S. Food and Drug Administration)

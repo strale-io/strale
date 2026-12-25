@@ -45,7 +45,7 @@ print(result)
 
 ## How it works
 
-The tool searches Dilisense's news index, which is organised by financial-crime category. If Dilisense is unavailable (quota exhausted, a server error or a missing key), it falls back to a web search. The answer says which path produced it in `source`, and results from the fallback are weaker evidence.
+The tool searches Dilisense's news index, which is organised by financial-crime category. If Dilisense is unavailable (quota exhausted, a server error or a missing key), it falls back to a web search. The exception is a name searched both as a person and as a company: if one search fails after the other found coverage, the call fails instead. The answer says which path produced it in `source`, and results from the fallback are weaker evidence.
 
 The answer has `risk_level`, `total_hits`, a `categories` breakdown and `top_articles`, each with a headline, category and source link. The risk level follows fixed rules, and the thresholds are in `risk_level_thresholds` in the answer. No language model makes the call.
 

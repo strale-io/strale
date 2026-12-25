@@ -1,0 +1,1397 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "d591b2b1b748f4c6acdd8365c16b6064df524de8"
+  },
+  "at": "2026-12-24T11:22:36.588Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r2-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 10,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 103,
+    "numPassedTests": 73,
+    "numFailedTests": 30,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798111344248,
+    "success": false
+  },
+  "topic": "wrong-facts-2-round-2-before",
+  "raw": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 10,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 103,
+    "numPassedTests": 73,
+    "numFailedTests": 30,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798111344248,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data gives the newest year both totals exist for when the asked year has none",
+            "status": "passed",
+            "title": "gives the newest year both totals exist for when the asked year has none",
+            "duration": 19.147907999999916,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data does not look back further than five years",
+            "status": "passed",
+            "title": "does not look back further than five years",
+            "duration": 1.3823280000001432,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data gives no 2023 totals for a year far from 2023",
+            "status": "failed",
+            "title": "gives no 2023 totals for a year far from 2023",
+            "duration": 23.64957699999968,
+            "failureMessages": [
+              "AssertionError: expected { country_code: 'TW', …(13) } to match object { total_exports_usd: null, …(5) }\n(8 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/country-trade-data.test.ts:44:59\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data does not say there are no totals when one of the two exists",
+            "status": "failed",
+            "title": "does not say there are no totals when one of the two exists",
+            "duration": 1.7528430000002118,
+            "failureMessages": [
+              "AssertionError: expected 'The World Bank has no totals for 2025…' to match /does not have both totals for 2025, s…/\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/country-trade-data.test.ts:53:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data gives no trading partners for US, and says so",
+            "status": "passed",
+            "title": "gives no trading partners for US, and says so",
+            "duration": 6.805493000000297,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data gives no trading partners for SE, and says so",
+            "status": "passed",
+            "title": "gives no trading partners for SE, and says so",
+            "duration": 0.6259939999999915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data gives no trading partners for TW, and says so",
+            "status": "passed",
+            "title": "gives no trading partners for TW, and says so",
+            "duration": 0.49455500000021857,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data gives no trading partners for ZW, and says so",
+            "status": "passed",
+            "title": "gives no trading partners for ZW, and says so",
+            "duration": 0.35787200000004304,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data calls the products estimates without a source, or says there are none",
+            "status": "passed",
+            "title": "calls the products estimates without a source, or says there are none",
+            "duration": 2.9758340000003045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798111349710,
+        "endTime": 1798111349766.9758,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/country-trade-data.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field port-lookup returns, with a level and the right type",
+            "status": "failed",
+            "title": "declares every field port-lookup returns, with a level and the right type",
+            "duration": 51.58208800000011,
+            "failureMessages": [
+              "AssertionError: query for {\"query\":\"SEGOT\"}: expected [] to include 'string'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/estimate-tools.manifests.test.ts:54:64\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field country-trade-data returns, with a level and the right type",
+            "status": "failed",
+            "title": "declares every field country-trade-data returns, with a level and the right type",
+            "duration": 56.409333999999944,
+            "failureMessages": [
+              "AssertionError: expected [ Array(8) ] to deeply equal [ Array(9) ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/estimate-tools.manifests.test.ts:48:40\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field token-count returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field token-count returns, with a level and the right type",
+            "duration": 35.87214200000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field marketplace-fee-calculate returns, with a level and the right type",
+            "status": "failed",
+            "title": "declares every field marketplace-fee-calculate returns, with a level and the right type",
+            "duration": 46.805608000000575,
+            "failureMessages": [
+              "AssertionError: marketplace for {\"marketplace\":\"amazon\",\"sale_price\":100}: expected [] to include 'string'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/estimate-tools.manifests.test.ts:54:64\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field website-carbon-estimate returns, with a level and the right type",
+            "status": "failed",
+            "title": "declares every field website-carbon-estimate returns, with a level and the right type",
+            "duration": 254.5844649999999,
+            "failureMessages": [
+              "AssertionError: url for {\"url\":\"https://example.com\"}: expected [] to include 'string'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/estimate-tools.manifests.test.ts:54:64\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests"
+            ],
+            "fullName": "manifests declares every field email-reputation-score returns, with a level and the right type",
+            "status": "passed",
+            "title": "declares every field email-reputation-score returns, with a level and the right type",
+            "duration": 52.60903700000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798111348995,
+        "endTime": 1798111349493.6091,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/estimate-tools.manifests.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay undefined at $100 costs $14",
+            "status": "passed",
+            "title": "eBay undefined at $100 costs $14",
+            "duration": 23.02408400000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay electronics at $10 costs $1.66",
+            "status": "passed",
+            "title": "eBay electronics at $10 costs $1.66",
+            "duration": 0.6533500000000458,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay electronics at $10.01 costs $1.76",
+            "status": "passed",
+            "title": "eBay electronics at $10.01 costs $1.76",
+            "duration": 10.39347399999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay electronics at $10000 costs $1079.15",
+            "status": "passed",
+            "title": "eBay electronics at $10000 costs $1079.15",
+            "duration": 97.22511000000031,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay books at $100 costs $15.7",
+            "status": "passed",
+            "title": "eBay books at $100 costs $15.7",
+            "duration": 0.5907810000003337,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay Movies & TV at $100 costs $15.7",
+            "status": "passed",
+            "title": "eBay Movies & TV at $100 costs $15.7",
+            "duration": 0.4845180000002074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay coins at $100 costs $13.65",
+            "status": "passed",
+            "title": "eBay coins at $100 costs $13.65",
+            "duration": 0.25293599999986327,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay bullion at $8000 costs $560.4",
+            "status": "passed",
+            "title": "eBay bullion at $8000 costs $560.4",
+            "duration": 0.339238000000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay Women's Bags at $2000 costs $300.4",
+            "status": "passed",
+            "title": "eBay Women's Bags at $2000 costs $300.4",
+            "duration": 0.6894839999999931,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay Women's Bags at $2001 costs $180.49",
+            "status": "passed",
+            "title": "eBay Women's Bags at $2001 costs $180.49",
+            "duration": 0.3924729999998817,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay jewelry at $5000 costs $750.4",
+            "status": "passed",
+            "title": "eBay jewelry at $5000 costs $750.4",
+            "duration": 0.2709180000001652,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay jewelry at $6000 costs $540.4",
+            "status": "passed",
+            "title": "eBay jewelry at $6000 costs $540.4",
+            "duration": 33.872399000000314,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay watches at $1000 costs $150.4",
+            "status": "passed",
+            "title": "eBay watches at $1000 costs $150.4",
+            "duration": 0.26686800000015864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay watches at $8000 costs $587.9",
+            "status": "passed",
+            "title": "eBay watches at $8000 costs $587.9",
+            "duration": 0.4283130000003439,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay trading cards at $100 costs $13.65",
+            "status": "passed",
+            "title": "eBay trading cards at $100 costs $13.65",
+            "duration": 0.17907999999988533,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay nfts at $100 costs $5.4",
+            "status": "passed",
+            "title": "eBay nfts at $100 costs $5.4",
+            "duration": 0.1615230000002157,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay heavy equipment at $20000 costs $475.4",
+            "status": "passed",
+            "title": "eBay heavy equipment at $20000 costs $475.4",
+            "duration": 0.1563930000002074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay guitars at $1000 costs $67.4",
+            "status": "passed",
+            "title": "eBay guitars at $1000 costs $67.4",
+            "duration": 0.13582399999995687,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay sneakers at $200 costs $16",
+            "status": "passed",
+            "title": "eBay sneakers at $200 costs $16",
+            "duration": 0.2104060000001482,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay sneakers at $100 costs $14",
+            "status": "passed",
+            "title": "eBay sneakers at $100 costs $14",
+            "duration": 0.22465699999975186,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Books & Magazines as eBay's fee table writes it",
+            "status": "passed",
+            "title": "finds the rate for Books & Magazines as eBay's fee table writes it",
+            "duration": 25.680641999999807,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Movies & TV as eBay's fee table writes it",
+            "status": "passed",
+            "title": "finds the rate for Movies & TV as eBay's fee table writes it",
+            "duration": 0.3451250000002801,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Music as eBay's fee table writes it",
+            "status": "passed",
+            "title": "finds the rate for Music as eBay's fee table writes it",
+            "duration": 0.24052600000004531,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Coins & Paper Money as eBay's fee table writes it",
+            "status": "passed",
+            "title": "finds the rate for Coins & Paper Money as eBay's fee table writes it",
+            "duration": 0.1466960000002473,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Bullion as eBay's fee table writes it",
+            "status": "passed",
+            "title": "finds the rate for Bullion as eBay's fee table writes it",
+            "duration": 0.14377599999988888,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Women's Bags & Handbags as eBay's fee table writes it",
+            "status": "passed",
+            "title": "finds the rate for Women's Bags & Handbags as eBay's fee table writes it",
+            "duration": 0.32098099999984697,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Comic Books & Memorabilia as eBay's fee table writes it",
+            "status": "failed",
+            "title": "finds the rate for Comic Books & Memorabilia as eBay's fee table writes it",
+            "duration": 155.83095500000036,
+            "failureMessages": [
+              "AssertionError: expected { marketplace: 'ebay', …(10) } to match object { rate_basis: 'category', …(1) }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:31:75\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Non-Sport Trading Cards as eBay's fee table writes it",
+            "status": "failed",
+            "title": "finds the rate for Non-Sport Trading Cards as eBay's fee table writes it",
+            "duration": 27.916704999999638,
+            "failureMessages": [
+              "AssertionError: expected { marketplace: 'ebay', …(10) } to match object { rate_basis: 'category', …(1) }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:31:75\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Sports Trading Cards as eBay's fee table writes it",
+            "status": "passed",
+            "title": "finds the rate for Sports Trading Cards as eBay's fee table writes it",
+            "duration": 0.33687200000031225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Collectible Card Games as eBay's fee table writes it",
+            "status": "passed",
+            "title": "finds the rate for Collectible Card Games as eBay's fee table writes it",
+            "duration": 0.15286699999978737,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Jewelry & Watches as eBay's fee table writes it",
+            "status": "failed",
+            "title": "finds the rate for Jewelry & Watches as eBay's fee table writes it",
+            "duration": 43.45284700000002,
+            "failureMessages": [
+              "AssertionError: expected { marketplace: 'ebay', …(10) } to match object { rate_basis: 'category', …(1) }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:31:75\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Watches, Parts & Accessories as eBay's fee table writes it",
+            "status": "failed",
+            "title": "finds the rate for Watches, Parts & Accessories as eBay's fee table writes it",
+            "duration": 1.388126000000284,
+            "failureMessages": [
+              "AssertionError: expected { marketplace: 'ebay', …(10) } to match object { rate_basis: 'category', …(1) }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:31:75\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Art NFTs as eBay's fee table writes it",
+            "status": "failed",
+            "title": "finds the rate for Art NFTs as eBay's fee table writes it",
+            "duration": 12.476310000000012,
+            "failureMessages": [
+              "AssertionError: expected { marketplace: 'ebay', …(10) } to match object { rate_basis: 'category', …(1) }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:31:75\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for CCG NFTs as eBay's fee table writes it",
+            "status": "failed",
+            "title": "finds the rate for CCG NFTs as eBay's fee table writes it",
+            "duration": 0.9526080000000547,
+            "failureMessages": [
+              "AssertionError: expected { marketplace: 'ebay', …(10) } to match object { rate_basis: 'category', …(1) }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:31:75\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Emerging NFTs as eBay's fee table writes it",
+            "status": "failed",
+            "title": "finds the rate for Emerging NFTs as eBay's fee table writes it",
+            "duration": 0.8442119999999704,
+            "failureMessages": [
+              "AssertionError: expected { marketplace: 'ebay', …(10) } to match object { rate_basis: 'category', …(1) }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:31:75\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Movie NFTs as eBay's fee table writes it",
+            "status": "failed",
+            "title": "finds the rate for Movie NFTs as eBay's fee table writes it",
+            "duration": 0.7192009999998845,
+            "failureMessages": [
+              "AssertionError: expected { marketplace: 'ebay', …(10) } to match object { rate_basis: 'category', …(1) }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:31:75\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Music NFTs as eBay's fee table writes it",
+            "status": "failed",
+            "title": "finds the rate for Music NFTs as eBay's fee table writes it",
+            "duration": 65.49186400000008,
+            "failureMessages": [
+              "AssertionError: expected { marketplace: 'ebay', …(10) } to match object { rate_basis: 'category', …(1) }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:31:75\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Non-Sport Trading Card NFTs as eBay's fee table writes it",
+            "status": "failed",
+            "title": "finds the rate for Non-Sport Trading Card NFTs as eBay's fee table writes it",
+            "duration": 1.216240000000198,
+            "failureMessages": [
+              "AssertionError: expected { marketplace: 'ebay', …(10) } to match object { rate_basis: 'category', …(1) }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:31:75\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Sport Trading Card NFTs as eBay's fee table writes it",
+            "status": "failed",
+            "title": "finds the rate for Sport Trading Card NFTs as eBay's fee table writes it",
+            "duration": 1.137735000000248,
+            "failureMessages": [
+              "AssertionError: expected { marketplace: 'ebay', …(10) } to match object { rate_basis: 'category', …(1) }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:31:75\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Heavy Equipment as eBay's fee table writes it",
+            "status": "passed",
+            "title": "finds the rate for Heavy Equipment as eBay's fee table writes it",
+            "duration": 0.28123699999969176,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Commercial Printing Presses as eBay's fee table writes it",
+            "status": "passed",
+            "title": "finds the rate for Commercial Printing Presses as eBay's fee table writes it",
+            "duration": 0.16798100000005434,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Food Trucks, Trailers & Carts as eBay's fee table writes it",
+            "status": "failed",
+            "title": "finds the rate for Food Trucks, Trailers & Carts as eBay's fee table writes it",
+            "duration": 48.4777710000003,
+            "failureMessages": [
+              "AssertionError: expected { marketplace: 'ebay', …(10) } to match object { rate_basis: 'category', …(1) }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:31:75\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Guitars & Basses as eBay's fee table writes it",
+            "status": "passed",
+            "title": "finds the rate for Guitars & Basses as eBay's fee table writes it",
+            "duration": 2.4862080000002607,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate finds the rate for Athletic Shoes as eBay's fee table writes it",
+            "status": "passed",
+            "title": "finds the rate for Athletic Shoes as eBay's fee table writes it",
+            "duration": 0.2781209999998282,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate says that watches have their own rate when both are named",
+            "status": "failed",
+            "title": "says that watches have their own rate when both are named",
+            "duration": 0.9186869999998635,
+            "failureMessages": [
+              "AssertionError: expected 816.4 to be 540.4 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:36:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate says when eBay's or Amazon's rate for other goods was used",
+            "status": "passed",
+            "title": "says when eBay's or Amazon's rate for other goods was used",
+            "duration": 45.53839199999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate does not present Amazon's rates as checked",
+            "status": "passed",
+            "title": "does not present Amazon's rates as checked",
+            "duration": 0.5100560000000769,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate keeps the Etsy and Shopify fees",
+            "status": "passed",
+            "title": "keeps the Etsy and Shopify fees",
+            "duration": 0.22655299999996714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate refuses {\"marketplace\":\"ebay\",\"sale_price\":100,\"currency\":\"EUR\"}, unbilled",
+            "status": "passed",
+            "title": "refuses {\"marketplace\":\"ebay\",\"sale_price\":100,\"currency\":\"EUR\"}, unbilled",
+            "duration": 1.0504610000002685,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate refuses {\"marketplace\":\"ebay\",\"sale_price\":\"abc\"}, unbilled",
+            "status": "passed",
+            "title": "refuses {\"marketplace\":\"ebay\",\"sale_price\":\"abc\"}, unbilled",
+            "duration": 0.17241400000011708,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate refuses {\"marketplace\":\"ebay\",\"sale_price\":0}, unbilled",
+            "status": "passed",
+            "title": "refuses {\"marketplace\":\"ebay\",\"sale_price\":0}, unbilled",
+            "duration": 0.1610000000000582,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate refuses {\"marketplace\":\"ebay\",\"sale_price\":\"Infinity\"}, unbilled",
+            "status": "passed",
+            "title": "refuses {\"marketplace\":\"ebay\",\"sale_price\":\"Infinity\"}, unbilled",
+            "duration": 0.11630299999978888,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate refuses {\"marketplace\":\"bol\",\"sale_price\":10}, unbilled",
+            "status": "passed",
+            "title": "refuses {\"marketplace\":\"bol\",\"sale_price\":10}, unbilled",
+            "duration": 0.09367500000007567,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate refuses {\"sale_price\":10}, unbilled",
+            "status": "passed",
+            "title": "refuses {\"sale_price\":10}, unbilled",
+            "duration": 0.08344699999997829,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798111346819,
+        "endTime": 1798111347436.1724,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup Malmö is SEMMA, not SEMAL",
+            "status": "passed",
+            "title": "Malmö is SEMMA, not SEMAL",
+            "duration": 41.904699000000164,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup Karlshamn is SEKAN, not SEKAA",
+            "status": "passed",
+            "title": "Karlshamn is SEKAN, not SEKAA",
+            "duration": 1.0567399999999907,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup Luleå is SELLA, not SELUA",
+            "status": "passed",
+            "title": "Luleå is SELLA, not SELUA",
+            "duration": 0.6151900000002115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup Bremerhaven is DEBRV, not DEBHV",
+            "status": "passed",
+            "title": "Bremerhaven is DEBRV, not DEBHV",
+            "duration": 16.39029400000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup Marseille is FRMRS, not FRMAR",
+            "status": "passed",
+            "title": "Marseille is FRMRS, not FRMAR",
+            "duration": 33.661427,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup La Spezia is ITSPE, not ITLSP",
+            "status": "passed",
+            "title": "La Spezia is ITSPE, not ITLSP",
+            "duration": 0.9249090000000706,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup Thessaloniki is GRSKG, not GRTHE",
+            "status": "passed",
+            "title": "Thessaloniki is GRSKG, not GRTHE",
+            "duration": 0.5966249999999036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup Dammam is SADMM, not SADAM",
+            "status": "passed",
+            "title": "Dammam is SADMM, not SADAM",
+            "duration": 0.4589860000000954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup Gwangyang is KRKAN, not KRKWG",
+            "status": "passed",
+            "title": "Gwangyang is KRKAN, not KRKWG",
+            "duration": 0.9435859999998684,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup Tacoma is USTIW, not USTCM",
+            "status": "passed",
+            "title": "Tacoma is USTIW, not USTCM",
+            "duration": 0.6174760000001243,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup Sundsvall is SESDL, not SESUN",
+            "status": "failed",
+            "title": "Sundsvall is SESDL, not SESUN",
+            "duration": 136.29204200000004,
+            "failureMessages": [
+              "AssertionError: expected [ 'SESUN' ] to deeply equal [ 'SESDL' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:17:31\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup gives Istanbul TRIST and its terminal Ambarlı TRAMR",
+            "status": "failed",
+            "title": "gives Istanbul TRIST and its terminal Ambarlı TRAMR",
+            "duration": 1.6087210000000596,
+            "failureMessages": [
+              "AssertionError: expected [ 'TRIST' ] to deeply equal [ 'TRAMR' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:27:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup gives Abu Dhabi AEAUH and its terminal Khalifa AEKHL",
+            "status": "failed",
+            "title": "gives Abu Dhabi AEAUH and its terminal Khalifa AEKHL",
+            "duration": 1.342965999999933,
+            "failureMessages": [
+              "AssertionError: expected [ 'AEAUH' ] to deeply equal [ 'AEKHL' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:27:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup gives Ho Chi Minh City VNSGN and its terminal Cat Lai VNCLI",
+            "status": "failed",
+            "title": "gives Ho Chi Minh City VNSGN and its terminal Cat Lai VNCLI",
+            "duration": 49.24843200000009,
+            "failureMessages": [
+              "AssertionError: expected [ 'VNSGN' ] to deeply equal [ 'VNCLI' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:27:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup gives Guangzhou CNGZG and its terminal Nansha CNNSA",
+            "status": "failed",
+            "title": "gives Guangzhou CNGZG and its terminal Nansha CNNSA",
+            "duration": 0.9266249999998308,
+            "failureMessages": [
+              "AssertionError: expected [ 'CNGZG' ] to deeply equal [ 'CNNSA' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:27:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup gives Colón PAONX and its terminal Cristóbal PACTB",
+            "status": "failed",
+            "title": "gives Colón PAONX and its terminal Cristóbal PACTB",
+            "duration": 0.6507340000000568,
+            "failureMessages": [
+              "AssertionError: expected [ 'PAONX' ] to deeply equal [ 'PACTB' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:27:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup keeps ports with codes of their own apart",
+            "status": "failed",
+            "title": "keeps ports with codes of their own apart",
+            "duration": 1.1290409999999156,
+            "failureMessages": [
+              "AssertionError: expected [ 'BRITJ' ] to deeply equal [ 'BRNVT' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:35:39\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup reads the full name of a country as that country only",
+            "status": "failed",
+            "title": "reads the full name of a country as that country only",
+            "duration": 0.6580220000000736,
+            "failureMessages": [
+              "AssertionError: expected [ 'ROCND', 'OMSLL' ] to deeply equal [ 'OMSLL' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:41:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup keeps Yantian and Shenzhen apart",
+            "status": "passed",
+            "title": "keeps Yantian and Shenzhen apart",
+            "duration": 28.799883000000136,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup finds a name without its accents and a code with a space",
+            "status": "passed",
+            "title": "finds a name without its accents and a code with a space",
+            "duration": 0.4387329999999565,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup reads a port written with its country or with the word port",
+            "status": "failed",
+            "title": "reads a port written with its country or with the word port",
+            "duration": 120.61841600000002,
+            "failureMessages": [
+              "CapabilityRefusalError: 'Southampton, UK' is not in this tool's list of 197 major ports. That does not mean the port or code does not exist.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.ts:395:11\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/index.ts:81:19\n    at run (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:7:71)\n    at codes (/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:8:47)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:69:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup reads a short country name as the country",
+            "status": "passed",
+            "title": "reads a short country name as the country",
+            "duration": 32.68865299999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup refuses \"SELECT * FROM users\", unbilled",
+            "status": "passed",
+            "title": "refuses \"SELECT * FROM users\", unbilled",
+            "duration": 0.9675459999998566,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup refuses \"XXXXX\", unbilled",
+            "status": "passed",
+            "title": "refuses \"XXXXX\", unbilled",
+            "duration": 0.2874369999999544,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup refuses \"Port of Nowhere\", unbilled",
+            "status": "passed",
+            "title": "refuses \"Port of Nowhere\", unbilled",
+            "duration": 0.1908819999998741,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup refuses \"́\", unbilled",
+            "status": "passed",
+            "title": "refuses \"́\", unbilled",
+            "duration": 0.12278200000014294,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup refuses \" \", unbilled",
+            "status": "passed",
+            "title": "refuses \" \", unbilled",
+            "duration": 0.09834499999988111,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup gives each code once, under its own country",
+            "status": "passed",
+            "title": "gives each code once, under its own country",
+            "duration": 173.5324340000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798111348840,
+        "endTime": 1798111349527.5325,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "token-count"
+            ],
+            "fullName": "token-count prices every model in the llm-cost-calculate table as that table does",
+            "status": "passed",
+            "title": "prices every model in the llm-cost-calculate table as that table does",
+            "duration": 102.34868800000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "token-count"
+            ],
+            "fullName": "token-count gives a count but no price, window or verdict for a model it does not know",
+            "status": "passed",
+            "title": "gives a count but no price, window or verdict for a model it does not know",
+            "duration": 41.43778400000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "token-count"
+            ],
+            "fullName": "token-count says when it assumed the model",
+            "status": "passed",
+            "title": "says when it assumed the model",
+            "duration": 0.5408720000000358,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "token-count"
+            ],
+            "fullName": "token-count counts more tokens for the Claude models with the newer tokenizer",
+            "status": "failed",
+            "title": "counts more tokens for the Claude models with the newer tokenizer",
+            "duration": 42.26141599999983,
+            "failureMessages": [
+              "AssertionError: claude-opus-4-7: expected 2.9 to be 2.5 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/token-count.test.ts:47:72\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "token-count"
+            ],
+            "fullName": "token-count reads a Claude version written with a dot as the same model",
+            "status": "failed",
+            "title": "reads a Claude version written with a dot as the same model",
+            "duration": 125.76839599999994,
+            "failureMessages": [
+              "AssertionError: claude-opus-4.8: expected { token_count: 1053, …(10) } to match object { token_count: 1380, …(9) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/token-count.test.ts:56:58\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "token-count"
+            ],
+            "fullName": "token-count refuses an empty text, unbilled",
+            "status": "passed",
+            "title": "refuses an empty text, unbilled",
+            "duration": 1.6753990000001977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798111346901,
+        "endTime": 1798111347215.6753,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/token-count.test.ts"
+      }
+    ]
+  }
+}

@@ -1,4 +1,8 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { ErrorList } from "../lib/error-list.js";
+import { jsonShape, MAX_NESTING, printJson } from "../lib/json-shape.js";
+import { withTimeLimit } from "../lib/time-limit.js";
 import { extractJsonObject } from "./lib/llm-json.js";
 
 registerCapability("llm-output-validate", async (input: CapabilityInput) => {
@@ -8,7 +12,44 @@ registerCapability("llm-output-validate", async (input: CapabilityInput) => {
   const schema = input.expected_schema ?? input.schema;
   const strictMode = (input.strict_mode as boolean) ?? false;
 
-  // Step 1: Attempt JSON parse
+  // Step 1: parse, with repairs
+  const { parsed, parseError, autoFixed } = withTimeLimit(() => parseWithRepairs(llmOutput), unreadable);
+  if (jsonShape(parsed).depth > MAX_NESTING) throw unreadable();
+
+  const errors = new ErrorList();
+
+  // Step 2: Schema validation if schema provided
+  if (parsed !== null && schema) {
+    withTimeLimit(
+      () => validateSchema(parsed, schema as Record<string, unknown>, "#", errors, strictMode),
+      () => inputRefusal("'expected_schema' must be a schema that can be checked in one call.", "expected_schema", "Send 'expected_schema' with simpler patterns, without repeats inside repeats, with less nesting, or check less data at a time."),
+    );
+  }
+
+  const valid = parsed !== null && errors.count === 0 && parseError === null;
+
+  const output: Record<string, unknown> = {
+    valid,
+    parsed_output: parsed,
+    parse_error: parseError,
+    auto_fixed: autoFixed,
+    error_count: errors.count + (parseError ? 1 : 0),
+    ...errors.toOutput(),
+  };
+
+  if (autoFixed && parsed !== null) {
+    output.auto_fixed_output = printJson(parsed);
+  }
+
+  return {
+    output,
+    provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
+  };
+});
+
+const unreadable = () => inputRefusal("'llm_output' must be text that can be read as JSON in one call.", "llm_output", "Send 'llm_output' as only the JSON part of the text, with less nesting, or in smaller parts.");
+
+function parseWithRepairs(llmOutput: string): { parsed: unknown; parseError: string | null; autoFixed: boolean } {
   let parsed: unknown = null;
   let parseError: string | null = null;
   let autoFixed = false;
@@ -16,6 +57,7 @@ registerCapability("llm-output-validate", async (input: CapabilityInput) => {
   try {
     parsed = JSON.parse(llmOutput);
   } catch (e) {
+    // degraded-ok: no upstream here; unless a repair below succeeds, the answer says valid false with this parse_error.
     parseError = e instanceof Error ? e.message : String(e);
 
     // Attempt auto-repair
@@ -36,10 +78,12 @@ registerCapability("llm-output-validate", async (input: CapabilityInput) => {
       autoFixed = true;
       parseError = null;
     } catch {
+      // degraded-ok: no upstream here; parse_error from the first attempt stays set unless an extraction below succeeds.
       // Try extracting JSON object/array from text
-      const jsonMatch = llmOutput.match(/[\[{][\s\S]*[\]}]/);
-      if (jsonMatch) {
-        let extracted = jsonMatch[0];
+      const from = llmOutput.search(/[\[{]/);
+      const to = Math.max(llmOutput.lastIndexOf("]"), llmOutput.lastIndexOf("}"));
+      if (from !== -1 && to > from) {
+        let extracted = llmOutput.slice(from, to + 1);
         extracted = extracted.replace(/,\s*([}\]])/g, "$1");
         try {
           parsed = JSON.parse(extracted);
@@ -67,39 +111,14 @@ registerCapability("llm-output-validate", async (input: CapabilityInput) => {
     }
   }
 
-  const errors: Array<{ path: string; message: string }> = [];
-
-  // Step 2: Schema validation if schema provided
-  if (parsed !== null && schema) {
-    validateSchema(parsed, schema as Record<string, unknown>, "#", errors, strictMode);
-  }
-
-  const valid = parsed !== null && errors.length === 0 && parseError === null;
-
-  const output: Record<string, unknown> = {
-    valid,
-    parsed_output: parsed,
-    parse_error: parseError,
-    auto_fixed: autoFixed,
-    error_count: errors.length + (parseError ? 1 : 0),
-    errors,
-  };
-
-  if (autoFixed && parsed !== null) {
-    output.auto_fixed_output = JSON.stringify(parsed, null, 2);
-  }
-
-  return {
-    output,
-    provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
-  };
-});
+  return { parsed, parseError, autoFixed };
+}
 
 function validateSchema(
   data: unknown,
   schema: Record<string, unknown>,
   path: string,
-  errors: Array<{ path: string; message: string }>,
+  errors: ErrorList,
   strict: boolean,
 ): void {
   // Type check
@@ -108,11 +127,11 @@ function validateSchema(
     const actualType = Array.isArray(data) ? "array" : data === null ? "null" : typeof data;
     if (schemaType === "integer") {
       if (typeof data !== "number" || !Number.isInteger(data)) {
-        errors.push({ path, message: `Expected integer, got ${actualType}` });
+        errors.add(path, () => `Expected integer, got ${actualType}`);
         return;
       }
     } else if (schemaType !== actualType) {
-      errors.push({ path, message: `Expected type ${schemaType}, got ${actualType}` });
+      errors.add(path, () => `Expected type ${schemaType}, got ${actualType}`);
       return;
     }
   }
@@ -121,7 +140,7 @@ function validateSchema(
   if (schema.required && Array.isArray(schema.required) && typeof data === "object" && data !== null) {
     for (const key of schema.required as string[]) {
       if (!(key in (data as Record<string, unknown>))) {
-        errors.push({ path: `${path}/${key}`, message: `Required field '${key}' is missing` });
+        errors.add(`${path}/${key}`, () => `Required field '${key}' is missing`);
       }
     }
   }
@@ -141,7 +160,7 @@ function validateSchema(
     if (strict && schema.additionalProperties === false) {
       for (const key of Object.keys(obj)) {
         if (!(key in props)) {
-          errors.push({ path: `${path}/${key}`, message: `Unexpected additional property '${key}'` });
+          errors.add(`${path}/${key}`, () => `Unexpected additional property '${key}'`);
         }
       }
     }
@@ -158,34 +177,36 @@ function validateSchema(
   // Enum
   if (schema.enum && Array.isArray(schema.enum)) {
     if (!(schema.enum as unknown[]).includes(data)) {
-      errors.push({ path, message: `Value must be one of: ${(schema.enum as unknown[]).join(", ")}` });
+      errors.add(path, () => `Value must be one of: ${(schema.enum as unknown[]).join(", ")}`);
     }
   }
 
   // String constraints
   if (typeof data === "string") {
     if (schema.minLength !== undefined && data.length < (schema.minLength as number)) {
-      errors.push({ path, message: `String too short (min ${schema.minLength})` });
+      errors.add(path, () => `String too short (min ${schema.minLength})`);
     }
     if (schema.maxLength !== undefined && data.length > (schema.maxLength as number)) {
-      errors.push({ path, message: `String too long (max ${schema.maxLength})` });
+      errors.add(path, () => `String too long (max ${schema.maxLength})`);
     }
     if (schema.pattern) {
       try {
         if (!new RegExp(schema.pattern as string).test(data)) {
-          errors.push({ path, message: `String does not match pattern: ${schema.pattern}` });
+          errors.add(path, () => `String does not match pattern: ${schema.pattern}`);
         }
-      } catch { /* invalid regex in schema */ }
+      } catch {
+        // degraded-ok: no upstream here; a pattern that is not a valid regular expression cannot be checked and is left out, as before.
+      }
     }
   }
 
   // Number constraints
   if (typeof data === "number") {
     if (schema.minimum !== undefined && data < (schema.minimum as number)) {
-      errors.push({ path, message: `Value ${data} is below minimum ${schema.minimum}` });
+      errors.add(path, () => `Value ${data} is below minimum ${schema.minimum}`);
     }
     if (schema.maximum !== undefined && data > (schema.maximum as number)) {
-      errors.push({ path, message: `Value ${data} is above maximum ${schema.maximum}` });
+      errors.add(path, () => `Value ${data} is above maximum ${schema.maximum}`);
     }
   }
 }

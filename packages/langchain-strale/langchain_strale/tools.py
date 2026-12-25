@@ -11,6 +11,7 @@ import requests
 from langchain_core.tools import BaseTool, ToolException
 from pydantic import BaseModel, ConfigDict, Field, create_model
 
+from ._charge_call import KEY_DESCRIPTION
 from .client import DEFAULT_MAX_PRICE_CENTS, MAX_PRICE_CAP_CENTS, StraleClient
 
 
@@ -48,6 +49,7 @@ class StraleExecuteInput(BaseModel):
     inputs: dict[str, Any] = Field(
         description="Input fields matching the input_schema returned by strale_search"
     )
+    idempotency_key: Optional[str] = Field(default=None, description=KEY_DESCRIPTION)
 
 
 class _EmptyInput(BaseModel):
@@ -104,6 +106,17 @@ def build_args_schema(
     return create_model(model_name, **fields), False
 
 
+def with_idempotency_key(schema: Type[BaseModel]) -> tuple[Type[BaseModel], bool]:
+    """``schema`` with an optional ``idempotency_key``, and whether it was added.
+
+    A capability with an input of that name keeps its own.
+    """
+    if "idempotency_key" in schema.model_fields:
+        return schema, False
+    field = (Optional[str], Field(default=None, description=KEY_DESCRIPTION))
+    return create_model(schema.__name__, __base__=schema, idempotency_key=field), True
+
+
 # ---------------------------------------------------------------------------
 # Capability tool
 # ---------------------------------------------------------------------------
@@ -119,11 +132,15 @@ class StraleTool(BaseTool):
     capability_slug: str = ""
     price_cents: int = 0
     uses_generic_schema: bool = False
+    is_free: bool = False
+    takes_idempotency_key: bool = False
+    """Whether ``args_schema`` has the key of an earlier call, which is not an input of the capability."""
     client: Any = Field(default=None, exclude=True)
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
     def _run(self, **kwargs: Any) -> str:
+        key = kwargs.pop("idempotency_key", None) if self.takes_idempotency_key else None
         if self.uses_generic_schema:
             task = kwargs.get("task", "")
             inputs = kwargs.get("inputs") or {}
@@ -142,34 +159,19 @@ class StraleTool(BaseTool):
         if inputs:
             payload["inputs"] = inputs
         try:
-            status, body = self.client.request("POST", "/v1/do", json_body=payload, auth=True)
+            ok, status, body = self.client.post_charged(
+                "/v1/do", payload, idempotency_key=key, free=self.is_free, again=f"Call {self.name} again"
+            )
         except requests.RequestException as e:
-            raise ToolException(_no_answer(self.capability_slug, e))
-        # A 402 x402 challenge carries no error_code, so the status decides.
-        if status >= 400 or "error_code" in body:
+            raise ToolException(f"{self.capability_slug}: {e}")
+        if not ok:
             raise ToolException(
                 json.dumps(
                     _failure(status, body, has_key=bool(self.client.api_key), slug=self.capability_slug, kind="capability"),
                     default=str,
                 )
             )
-        # Unwrap nested { result, meta } response shape
-        if isinstance(body.get("result"), dict):
-            flat = {**body["result"], "meta": body.get("meta", {})}
-            if "free_tier" in body:
-                flat["free_tier"] = body["free_tier"]
-            body = flat
         return json.dumps(body, default=str)
-
-
-def _no_answer(slug: str, err: Exception) -> str:
-    # After a timeout the call may already have run and been charged, so this
-    # must not read as a refusal the model would simply retry.
-    return (
-        f"{slug} did not return: {err}. The call may still have run and been charged. "
-        "Do not retry a paid tool automatically; tell the user, who can check "
-        "GET /v1/transactions with their API key."
-    )
 
 
 # ---------------------------------------------------------------------------
@@ -209,6 +211,8 @@ def _failure(
     }
     if details and details.get("fix"):
         out["fix"] = details["fix"]
+    if body.get("idempotency_key"):
+        out["idempotency_key"] = body["idempotency_key"]
     # Only an unauthenticated caller needs telling how to pay; a key holder's
     # 402 is a budget or balance answer, already explained by the server.
     if status in (401, 402) and not has_key:
@@ -275,7 +279,7 @@ def _describe_hit(client: StraleClient, hit: dict[str, Any]) -> dict[str, Any]:
 
 
 def _execute(
-    client: StraleClient, slug: str, kind: str, inputs: dict[str, Any], max_price_cents: int
+    client: StraleClient, slug: str, kind: str, inputs: dict[str, Any], max_price_cents: int, idempotency_key: str | None = None
 ) -> dict[str, Any]:
     if kind == "solution":
         path = f"/v1/solutions/{quote(slug, safe='')}/execute"
@@ -283,9 +287,12 @@ def _execute(
     else:
         path = "/v1/do"
         payload = {"capability_slug": slug, "inputs": inputs, "max_price_cents": max_price_cents}
-    status, body = client.request("POST", path, json_body=payload, auth=True)
+    ok, status, r = client.post_charged(
+        path, payload, idempotency_key=idempotency_key, again="Call strale_execute again"
+    )
+    if not ok:
+        return _failure(status, r, has_key=bool(client.api_key), slug=slug, kind=kind)
     rail = "api_key" if client.api_key else "free"
-    r = body["result"] if isinstance(body.get("result"), dict) else body
     if status == 202:
         return {
             "ok": True,
@@ -293,10 +300,9 @@ def _execute(
             "slug": slug,
             "status": "executing",
             "transaction_id": r.get("transaction_id"),
-            "note": "Runs asynchronously. Fetch the result from GET /v1/transactions/{transaction_id} with the same API key.",
+            **({"idempotency_key": r["idempotency_key"]} if r.get("idempotency_key") else {}),
+            "note": r.get("message") or "The tool is still running.",
         }
-    if status >= 400:
-        return _failure(status, body, has_key=bool(client.api_key), slug=slug, kind=kind)
     # A solution answers 200 even when every step failed or a precondition
     # stopped it; neither is a success the model should build on.
     failed = r.get("status") == "failed" or bool(r.get("gated"))
@@ -354,11 +360,14 @@ class StraleExecuteTool(BaseTool):
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
-    def _run(self, slug: str, inputs: dict[str, Any], type: str = "capability") -> str:
+    def _run(
+        self, slug: str, inputs: dict[str, Any], type: str = "capability", idempotency_key: str | None = None
+    ) -> str:
         try:
-            return json.dumps(_execute(self.client, slug, type, inputs, self.max_price_cents), default=str)
+            out = _execute(self.client, slug, type, inputs, self.max_price_cents, idempotency_key)
         except requests.RequestException as e:
-            raise ToolException(_no_answer(f"strale_execute {slug}", e))
+            raise ToolException(f"strale_execute {slug}: {e}")
+        return json.dumps(out, default=str)
 
 
 class StraleBalanceTool(BaseTool):
