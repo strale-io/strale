@@ -42,9 +42,15 @@ output_schema:
     latency_ms:
       type: integer
     redirected:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: Whether the URL redirected. Null when the site could not be reached.
     status_code:
-      type: integer
+      type:
+        - integer
+        - "null"
+      description: HTTP status code. Null when the site could not be reached.
 data_source: HTTP fetch (availability and response time measurement)
 data_source_type: api
 transparency_tag: algorithmic
@@ -87,6 +93,30 @@ output_field_reliability:
   redirected: guaranteed
   status_code: guaranteed
 limitations:
+  - title: No answer within the time limit is reported as down
+    text: >-
+      A site that does not answer within timeout_ms (10 seconds unless set, 30 at most), whose name does not exist,
+      whose TLS certificate is rejected, or that redirects more than 10 times gets status "down" with the cause in
+      error. Fields that only a final response can give (status_code, redirected, final_url, headers) are then null.
+    category: accuracy
+    severity: info
+    workaround: Read error for the cause, and raise timeout_ms for sites known to be slow
+  - title: Some addresses give an error instead of up or down
+    text: >-
+      The call fails with an explanation, and is not billed, when the URL contains a user name or password or uses a
+      port that web requests may not use (such as 22 or 25), when the site redirects to a private address, another
+      scheme or an address that cannot be requested, and when the host name temporarily cannot be looked up or Strale
+      cannot open a connection from its side.
+    category: coverage
+    severity: info
+    workaround: Send the public address without credentials, and retry when the error says the lookup failed for now
+  - title: Sites with only IPv6 addresses may not be checkable
+    text: >-
+      When a host name has only IPv6 addresses and Strale's network has no route to them, the call fails saying so and
+      is not billed. Trying again gives the same error.
+    category: coverage
+    severity: info
+    workaround: Check such a site from a network that has IPv6
   - title: One check does not measure historical or regional uptime
     text: >-
       Single point-in-time check from one server location — does not represent historical uptime or multi-region

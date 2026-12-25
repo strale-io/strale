@@ -12,7 +12,11 @@ type CircuitState = "closed" | "open" | "half_open";
 
 // Thresholds
 const CONSECUTIVE_FAILURE_THRESHOLD = 3;
-/** Failures a retry cannot fix open the breaker sooner, but never on one call alone. */
+/**
+ * Failures a retry cannot fix open a closed breaker sooner, but never on one
+ * call alone. A breaker on trial (half-open, or open past its retry time) is
+ * different: any one failure reopens it.
+ */
 const NON_RETRYABLE_FAILURE_THRESHOLD = 2;
 const INITIAL_BACKOFF_MINUTES = 5;
 const MAX_BACKOFF_MINUTES = 30;
@@ -402,11 +406,13 @@ export async function recordFailure(slug: string, failureReason?: string): Promi
 
 /**
  * Record a successful test execution as evidence of capability health.
- * Only called for test types that prove end-to-end functionality
- * (known_answer, edge_case) — NOT for dry-run schema checks.
+ * Only called for known_answer tests, which prove end-to-end functionality
+ * (`shouldRecordTestEvidence` in test-runner.ts) — NOT for edge cases or
+ * dry-run schema checks.
  *
  * Transitions: open (past retry) → closed, open (in backoff) → half_open,
- * half_open → closed, closed → no-op.
+ * half_open → closed, closed → no-op. A closed breaker keeps its failure
+ * count: a passing scheduled test never clears customers' consecutive failures.
  */
 export async function recordTestEvidence(slug: string): Promise<void> {
   const db = getDb();

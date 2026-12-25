@@ -26,6 +26,12 @@ describe("GET /v1/pricing range", () => {
     expect(agg).toMatchObject({ lowPrice: "0.02", highPrice: "0.75", offerCount: 3 });
   });
 
+  it("suggests the same top-up amounts as the wallet route", async () => {
+    const { welcomeRoute } = await import("./welcome.js");
+    const body = await (await welcomeRoute.request("/v1/pricing")).json();
+    expect(body.top_up.suggested_amounts_eur).toEqual([10, 25, 50, 100, 250, 500]);
+  });
+
   it("moves when the catalogue moves", async () => {
     rows.value = [cap(5), cap(300)];
     const { welcomeRoute } = await import("./welcome.js");

@@ -73,7 +73,7 @@ vi.mock("../lib/x402-gateway.js", async (importOriginal) => ({
   settleX402Payment: settleSpy,
 }));
 
-const DOMAIN = "mail-only.example.com";
+const DOMAIN = "mail-only.caller.test";
 const MX = [{ priority: 10, exchange: "mx.example.net" }];
 const PRICE = 3;
 const START = 100;
@@ -85,10 +85,10 @@ const BILLED: Array<[string, Record<string, unknown[] | string>, Record<string, 
   ["only mail servers", { MX }, { ...EMPTY, mx_records: MX }],
   ["only name servers", { NS: ["ns1.example.net"] }, { ...EMPTY, ns_records: ["ns1.example.net"] }],
 ];
-const NO_ADDRESS = (type: string) => new RegExp(`^"mail-only\\.example\\.com" exists but has no address: No DNS records found of type A or AAAA\\. It has ${type} records\\.$`);
+const NO_ADDRESS = (type: string) => new RegExp(`^"mail-only\\.caller\\.test" exists but has no address: No DNS records found of type A or AAAA\\. It has ${type} records\\.$`);
 const UNBILLED: Array<[string, Record<string, unknown[] | string>, RegExp]> = [
-  ["the domain does not exist", allTypes("ENOTFOUND"), /^No DNS records found for "mail-only\.example\.com"\. Domain may not exist\.$/],
-  ["the domain exists with no record of any kind", {}, /^No DNS records found for "mail-only\.example\.com"\. Domain may not exist\.$/],
+  ["the domain does not exist", allTypes("ENOTFOUND"), /^No DNS records found for "mail-only\.caller\.test"\. Domain may not exist\.$/],
+  ["the domain exists with no record of any kind", {}, /^No DNS records found for "mail-only\.caller\.test"\. Domain may not exist\.$/],
   ["it has only TXT records", { TXT: [["v=spf1 -all"]] }, NO_ADDRESS("TXT")],
   ["it is an alias with no records behind it", { CNAME: ["alias.example.net"] }, NO_ADDRESS("CNAME")],
   ["it is an alias of a name that does not exist", { ...allTypes("ENOTFOUND"), CNAME: ["gone.example.net"] }, NO_ADDRESS("CNAME")],

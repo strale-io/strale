@@ -3,7 +3,7 @@
 
 slug: public-holiday-lookup
 name: "Public Holiday Lookup"
-description: "Currently unavailable. Look up public holidays for a supported country and year. Returns holiday names and dates, with the next upcoming holiday."
+description: "Look up public holidays for a supported country and year, with the next upcoming one, and whether the list was checked against an official one."
 category: data-extraction
 cost_class: free_unlimited
 quota_window: none
@@ -21,107 +21,135 @@ input_schema:
 output_schema:
   type: object
   example:
-    year: 2025
+    country_code: SE
+    year: 2027
     holidays:
-      - date: "2025-01-01"
+      - date: '2027-01-01'
         name: New Year's Day
+        local_name: Nyårsdagen
         type: Public
-        fixed: false
+        fixed: true
         global: true
-        local_name: New Year's Day
-      - date: "2025-01-20"
-        name: Martin Luther King, Jr. Day
+      - date: '2027-01-06'
+        name: Epiphany
+        local_name: Trettondedag jul
         type: Public
-        fixed: false
+        fixed: true
         global: true
-        local_name: Martin Luther King, Jr. Day
-      - date: "2025-02-12"
-        name: Lincoln's Birthday
-        type: Observance
-        fixed: false
-        global: false
-        local_name: Lincoln's Birthday
-      - date: "2025-02-17"
-        name: Presidents Day
-        type: Public
-        fixed: false
-        global: true
-        local_name: Washington's Birthday
-      - date: "2025-04-18"
+      - date: '2027-03-26'
         name: Good Friday
+        local_name: Långfredagen
         type: Public
         fixed: false
-        global: false
-        local_name: Good Friday
-      - date: "2025-04-18"
-        name: Good Friday
+        global: true
+      - date: '2027-03-27'
+        name: Holy Saturday
+        local_name: Påskafton
         type: Optional
         fixed: false
-        global: false
-        local_name: Good Friday
-      - date: "2025-05-08"
-        name: Truman Day
-        type: School, Authorities
-        fixed: false
-        global: false
-        local_name: Truman Day
-      - date: "2025-05-26"
-        name: Memorial Day
+        global: true
+      - date: '2027-03-28'
+        name: Easter Sunday
+        local_name: Påskdagen
         type: Public
         fixed: false
         global: true
-        local_name: Memorial Day
-      - date: "2025-06-19"
-        name: Juneteenth National Independence Day
+      - date: '2027-03-29'
+        name: Easter Monday
+        local_name: Annandag påsk
         type: Public
         fixed: false
         global: true
-        local_name: Juneteenth National Independence Day
-      - date: "2025-07-04"
-        name: Independence Day
+      - date: '2027-05-01'
+        name: May Day
+        local_name: Första maj
+        type: Public
+        fixed: true
+        global: true
+      - date: '2027-05-06'
+        name: Ascension Day
+        local_name: Kristi himmelsfärdsdag
         type: Public
         fixed: false
         global: true
-        local_name: Independence Day
-      - date: "2025-09-01"
-        name: Labour Day
+      - date: '2027-05-07'
+        name: Squeeze day
+        local_name: Klämdag
+        type: Optional
+        fixed: false
+        global: true
+      - date: '2027-05-15'
+        name: Pentecost Eve
+        local_name: Pingstafton
+        type: Optional
+        fixed: false
+        global: true
+      - date: '2027-05-16'
+        name: Pentecost
+        local_name: Pingstdagen
         type: Public
         fixed: false
         global: true
-        local_name: Labor Day
-      - date: "2025-10-13"
-        name: Columbus Day
+      - date: '2027-06-06'
+        name: National Day
+        local_name: Nationaldagen
         type: Public
+        fixed: true
+        global: true
+      - date: '2027-06-25'
+        name: Midsummer Eve
+        local_name: Midsommarafton
+        type: Public, Bank
         fixed: false
-        global: false
-        local_name: Columbus Day
-      - date: "2025-10-13"
-        name: Indigenous Peoples' Day
-        type: Public
-        fixed: false
-        global: false
-        local_name: Indigenous Peoples' Day
-      - date: "2025-11-11"
-        name: Veterans Day
+        global: true
+      - date: '2027-06-26'
+        name: Midsummer Day
+        local_name: Midsommardagen
         type: Public
         fixed: false
         global: true
-        local_name: Veterans Day
-      - date: "2025-11-27"
-        name: Thanksgiving Day
+      - date: '2027-11-06'
+        name: All Saints' Day
+        local_name: Alla helgons dag
         type: Public
         fixed: false
         global: true
-        local_name: Thanksgiving Day
-      - date: "2025-12-25"
+      - date: '2027-12-24'
+        name: Christmas Eve
+        local_name: Julafton
+        type: Public, Bank
+        fixed: true
+        global: true
+      - date: '2027-12-25'
         name: Christmas Day
+        local_name: Juldagen
         type: Public
-        fixed: false
+        fixed: true
         global: true
-        local_name: Christmas Day
-    country_code: US
-    next_upcoming: null
-    total_holidays: 16
+      - date: '2027-12-26'
+        name: Second Day of Christmas
+        local_name: Annandag jul
+        type: Public
+        fixed: true
+        global: true
+      - date: '2027-12-31'
+        name: New Year's Eve
+        local_name: Nyårsafton
+        type: Public, Bank
+        fixed: true
+        global: true
+    total_holidays: 19
+    next_upcoming:
+      date: '2027-01-01'
+      name: New Year's Day
+      days_until: 9
+    official_check:
+      checked: true
+      source: "Riksbank, terms for RIX (November 2026): the closed list of days that are not bank days; holiday dates as defined in the Act on public holidays, SFS 1989:253 (data.riksdagen.se)"
+      source_url: https://www.riksbank.se/globalassets/media/rix/villkor-for-rix-och-penningpolitiska-instrument.pdf
+      checked_on: '2026-12-23'
+      unsettled_dates: []
+      note: "The weekdays of SE 2027 were checked against the official list named in source (bank closing days). Listed here and not on the official list: 2027-05-07. A holiday declared after checked_on can be missing. The dates follow from the rule in the two texts, not from a published list. The 2026 dates equal the European Medicines Agency's list."
   properties:
     holidays:
       type: array
@@ -129,11 +157,14 @@ output_schema:
       type: object
     total_holidays:
       type: number
-data_source: Nager.Date API (public holiday database)
-data_source_type: api
+    official_check:
+      type: object
+      description: "Whether this country and year were checked against an official list: checked, source, source_url, checked_on, unsettled_dates and a note. When checked is false, a date missing from the list is not in our list, which does not show that it is a working day."
+data_source: "Holiday calendar generated from the vacanza/holidays library (MIT License)"
+data_source_type: reference
 transparency_tag: algorithmic
-freshness_category: live-fetch
-maintenance_class: free-stable-api
+freshness_category: reference-data
+maintenance_class: pure-computation
 # SA.2b: per-capability PII classification (F-A-003, F-A-009)
 processes_personal_data: false
 geography: eu
@@ -176,24 +207,53 @@ output_field_reliability:
   holidays: guaranteed
   next_upcoming: guaranteed
   total_holidays: guaranteed
+  official_check: guaranteed
 limitations:
-  - title: Regional and bank holidays may be missing
-    text: Covers national public holidays via Nager.Date API — regional/state holidays and bank holidays may not be included
-    category: coverage
-    severity: info
-    workaround: For regional holidays (e.g., German Bundesländer), check the specific state's official holiday calendar
-  - title: Not all countries are covered
+  - title: Checked countries and years
     text: >-
-      Nager.Date covers 200+ countries but has notable gaps, including Thailand,
-      India, Malaysia, Pakistan, the UAE, and Saudi Arabia (verified 2026-08-20).
-      Uncovered countries return a structured "not covered" error. Machine-readable
-      coverage list: https://date.nager.at/api/v3/AvailableCountries
+      Lists holidays for every country it holds, but only some lists were checked, and "official_check" says which. An
+      unchecked list can be shorter than the official one: a date missing from it is not in our list, which does not
+      show that it is a working day. Calendars checked against an official list on 2026-12-23, 40 countries: AT, AU
+      (only NSW, QLD, SA, WA), BE, CA, CN, CY, CZ, DE, DK, EE, ES, FI, HR, IE, IS, IT, LT, LU, LV, MT, MX, NL, NO, NZ,
+      PL, PT, RO, SG, SI, ZA 2026-2027; FR, US 2021-2030; HK, MO 2024-2027; JP 2021-2027; GB 2021-2029; BR 2022-2030; SE
+      2025-2028; GR 2026; SK 2027. Regions checked on their own: AU: NSW, QLD, SA, WA; DE: BE, BW, BY, HE; ES: AN, AR,
+      AS, CB, CL, CM, CT, EX (2026), GA (2026), IB, MC, MD (2026), PV (2026), RI, VC (2026); FR: 57, 6AE; GB: ENG, NIR,
+      SCT, WLS; NZ: AUK, CAN, CIT, HKB, MBH, NSN, OTA, STL, South Canterbury, TKI, WGN, WTC.
     category: coverage
     severity: warning
+  - title: Regional holidays, and days left out
+    text: >-
+      Regional holidays are listed with "global" set to false. School days, half days, observances that are ordinary
+      working days, and days kept by one religious or ethnic community are left out.
+    category: coverage
+    severity: info
+  - title: What total_holidays and next_upcoming include
+    text: >-
+      "total_holidays" is the number of rows listed, including regional, optional, bank and government-office days, so it
+      is usually higher than the number of days off in any one place, and one date can be counted more than once.
+      "next_upcoming" is the next row of the requested year, so it can be an optional or regional day and is null when
+      that year has none left. Use "global" and "type" to select the days you need.
+    category: accuracy
+    severity: info
+  - title: Countries and years covered
+    text: >-
+      Holds 247 countries and territories. Most have 1976 to 2076; some start later (for example Germany 1991, Romania
+      1997, Spain 2008) and three end earlier (Ukraine 2022, Sri Lanka 2027, India 2035). A country or year outside the
+      calendar is refused and not charged. Ukraine stops in 2022 because its public holidays are ordinary working days
+      under martial law. The country must be a two-letter code or a full English country name; anything else is refused and
+      not charged.
+    category: coverage
+    severity: warning
+  - title: Later dates are calculated
+    text: >-
+      The calendar ships with the tool and is updated with new releases of its source, not per call (current release
+      15 December 2026). A holiday declared after that is missing until the next update. Dates that follow the moon or an
+      annual government decision, such as Eid, are estimates until announced, and some names say so.
+    category: freshness
+    severity: info
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
-  lane: allowed_with_checks
-  acquisition_method: vendor_api
-  upstream_vendor: nager-date
-  checks: pending
+  lane: preferred
+  acquisition_method: licensed_bulk
+  upstream_vendor: vacanza-holidays

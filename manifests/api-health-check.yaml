@@ -22,6 +22,9 @@ input_schema:
       type: string
     headers:
       type: object
+      description: >-
+        Optional. Request headers. If the endpoint redirects to another host or port, or from https to http, only
+        general headers such as Accept and Content-Type go along; Authorization, API key and other headers do not.
     expected_schema:
       type: object
     expected_status:
@@ -30,22 +33,29 @@ input_schema:
       type: integer
       minimum: 100
       maximum: 30000
-      description: Optional. Request timeout in milliseconds, 100 to 30000. Defaults to 10000.
+      description: Optional. Time the endpoint gets to answer, in milliseconds, 100 to 30000. Defaults to 10000. Reading robots.txt first does not count.
 output_schema:
   type: object
   example:
     url: https://example.com
-    error: fetch failed
+    error: fetch failed (ECONNREFUSED)
     method: GET
     is_healthy: false
+    status_code: null
+    schema_valid: null
+    response_body: null
     response_time_ms: 12
   properties:
     is_healthy:
       type: boolean
     status_code:
-      type: integer
+      type:
+        - integer
+        - "null"
     schema_valid:
-      type: boolean
+      type:
+        - boolean
+        - "null"
     response_body: {}
     response_time_ms:
       type: integer
@@ -116,6 +126,47 @@ limitations:
     category: coverage
     severity: info
     workaround: Check endpoints behind bot protection from an allowlisted monitor of your own.
+  - title: No complete answer is reported as unhealthy
+    text: >-
+      is_healthy is false and status_code null when the host name does not exist, the connection fails, the TLS
+      certificate is rejected, the endpoint does not answer in time or it redirects more than 3 times. The error field
+      says which. When the answer breaks off after the status code, status_code holds that code.
+    category: accuracy
+    severity: info
+    workaround: >-
+      Raise timeout for endpoints known to be slow. Reading robots.txt first can take about 10 seconds more, so on
+      POST /v1/do send a timeout_seconds at least 11 seconds longer than timeout when timeout is above 19000.
+  - title: A robots.txt that cannot be read stops the check while the site still answers
+    text: >-
+      The site's robots.txt is read before the endpoint is called. When it returns a server error, or gives no answer
+      while the endpoint does answer, the call fails saying so and is not billed. It does not report a health result.
+    category: coverage
+    severity: warning
+    workaround: Use uptime-check to find out whether the site answers
+  - title: Some addresses give an error instead of a health result
+    text: >-
+      The call fails with an explanation, and is not billed, when the URL contains a user name or password or uses a
+      port that web requests may not use (such as 22 or 25), when the endpoint redirects to a private address, another
+      scheme or an address that cannot be requested, and when the host name temporarily cannot be looked up or Strale
+      cannot open a connection from its side.
+    category: coverage
+    severity: info
+    workaround: Send credentials as an Authorization entry in headers, and retry when the error says the lookup failed for now
+  - title: Sites with only IPv6 addresses may not be checkable
+    text: >-
+      When a host name has only IPv6 addresses and Strale's network has no route to them, the call fails saying so and
+      is not billed. Trying again gives the same error.
+    category: coverage
+    severity: info
+    workaround: Check such a site from a network that has IPv6
+  - title: Some methods and headers cannot be sent
+    text: >-
+      The call fails with an explanation before the endpoint is asked, and is not billed, for the methods CONNECT, TRACE
+      and TRACK, for the headers Expect, Keep-Alive, Transfer-Encoding and Upgrade, for a header name or value HTTP does
+      not allow, and for a Content-Length that differs from the body.
+    category: coverage
+    severity: info
+    workaround: Leave these headers out; the length of the body is worked out for you
   - title: API responses are limited to 4 MiB
     text: >-
       API response bodies above 4 MiB are refused during download rather than parsed.

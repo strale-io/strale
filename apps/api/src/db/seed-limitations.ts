@@ -69,14 +69,6 @@ export const LIMITATIONS: LimitationDef[] = [
     workaround: "Check the report_date field and query PRH's financial statement database for the most recent filing" },
 
   // ── us-company-data ──
-  { capabilitySlug: "us-company-data", category: "coverage", severity: "warning",
-    title: "SEC coverage varies by state — some states have limited registry data",
-    limitationText: "Coverage varies by state — Delaware, California, New York most complete. Some states have limited electronic registry access",
-    workaround: "For states with limited coverage, supplement with the state's Secretary of State website directly" },
-  { capabilitySlug: "us-company-data", category: "freshness", severity: "info",
-    title: "Secretary of State filings may lag 1-5 business days behind actual filing",
-    limitationText: "Secretary of State filings may lag 1-5 business days behind actual filing date",
-    workaround: "For time-critical checks, compare the filing_date in the response against SEC EDGAR for publicly traded companies" },
   { capabilitySlug: "us-company-data", category: "coverage", severity: "info",
     title: "Private company financial data is not included — public filings only",
     limitationText: "Does not include privately held financial data — only publicly filed information",
@@ -497,8 +489,8 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── brazilian-company-data ──
   { capabilitySlug: "brazilian-company-data", category: "coverage", severity: "info",
-    title: "Data extracted via web scraping — CNPJ coverage may vary and some registrations show limited detail",
-    limitationText: "Data extracted via web scraping — CNPJ lookup coverage may vary and some registrations show limited detail",
+    title: "Monthly snapshot of the CNPJ register — changes from the last few weeks can be missing",
+    limitationText: "Reads Receita Federal's monthly CNPJ open-data files through OpenCNPJ — changes from the last few weeks can be missing",
     workaround: "Use the CNPJ from the response to query the Receita Federal directly for the most complete registration data" },
 
   // ── business-license-check-se ──
@@ -819,9 +811,9 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── public-holiday-lookup ──
   { capabilitySlug: "public-holiday-lookup", category: "coverage", severity: "info",
-    title: "Covers national public holidays via Nager.Date — regional, state, and bank holidays may not be included",
-    limitationText: "Covers national public holidays via Nager.Date API — regional/state holidays and bank holidays may not be included",
-    workaround: "For regional holidays (e.g., German Bundesländer), check the specific state's official holiday calendar" },
+    title: "Regional holidays are listed as such — school days, half days and working-day observances are left out",
+    limitationText: "Regional holidays are listed with global set to false — school days, half days and observances that are ordinary working days are left out",
+    workaround: "Use holiday-calendar to see which regions keep a regional holiday" },
 
   // ── pypi-package-info ──
   { capabilitySlug: "pypi-package-info", category: "coverage", severity: "info",
