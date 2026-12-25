@@ -3,7 +3,8 @@ import { resolveFxRate } from "../lib/fx/resolve.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
 registerCapability("exchange-rate", async (input: CapabilityInput) => {
-  const from = ((input.from as string) ?? "USD").toUpperCase().trim();
+  // No source means EUR: the sepa-readiness bundle says to omit it for EUR.
+  const from = ((input.from as string)?.trim() || "EUR").toUpperCase();
   const to = ((input.to as string) ?? "EUR").toUpperCase().trim();
   if (!/^[A-Z]{3}$/.test(from) || !/^[A-Z]{3}$/.test(to)) {
     throw inputRefusal("'from' and 'to' must be valid 3-letter ISO 4217 currency codes.", "from", "Send 'from' and 'to' as valid 3-letter ISO 4217 currency codes.");
