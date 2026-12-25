@@ -535,12 +535,12 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── country-trade-data ──
   { capabilitySlug: "country-trade-data", category: "freshness", severity: "info",
-    title: "Embedded figures are 2023 estimates, not updated",
-    limitationText: "The product and partner breakdown, and the totals whenever the World Bank does not supply them, come from an embedded table of 2023 estimates that is not updated. When the totals come from that table, totals_year is 2023 whatever year was requested.",
-    workaround: "Read totals_year before comparing years, and cross-reference UN Comtrade or national customs statistics for current product and partner figures." },
+    title: "Product figures are rough 2023 estimates",
+    limitationText: "The main products are rough 2023 estimates of goods trade. Their source was not recorded and they are not updated. share_percent is a share of goods trade, not of the totals in the answer. Trading partners are not covered.",
+    workaround: "Use UN Comtrade or national customs statistics for product and partner figures." },
   { capabilitySlug: "country-trade-data", category: "availability", severity: "info",
-    title: "World Bank outages fail without a charge",
-    limitationText: "Totals come from the World Bank for the requested year when it has both exports and imports. When it has neither, the embedded 2023 estimates answer for both totals and data_source is embedded-trade-data. When it has only one, the embedded estimates answer for both where the country has an entry; for a country without one, the World Bank's single figure is returned beside a null. The two sources are never mixed, and totals_year names the year the totals are for; data_source is World Bank API when the country has no embedded entry. When the World Bank does not answer (an error status, a timeout, an unreadable response or a rejected request), the call fails with an error and is not billed.",
+    title: "Totals can be for an earlier year",
+    limitationText: "Totals come from the World Bank for the requested year when it has both exports and imports, else for the newest of the five years before it that has both. totals_year names the year. Without either, a country with a built-in estimate for a year near 2023 gets it, marked goods only, estimate in totals_basis; for a country without product data, the World Bank's single figure is returned beside a null. When no totals are given, totals_year is null too. When the World Bank does not answer (an error status, a timeout, an unreadable response or a rejected request), the call fails with an error and is not billed.",
     workaround: "After a World Bank server error (5xx), a 429, a timeout or a network error, retry after a short wait; any other error status, and a rejected or unreadable answer, will not change on retry." },
   { capabilitySlug: "country-trade-data", category: "coverage", severity: "info",
     title: "Country names are read only from a short list",
@@ -781,9 +781,9 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── port-lookup ──
   { capabilitySlug: "port-lookup", category: "coverage", severity: "info",
-    title: "AI-based port information covers major seaports and airports — small inland ports may have limited data",
-    limitationText: "AI-based port information — covers major seaports and airports; small inland ports may have limited data",
-    workaround: "For UN/LOCODE validation, cross-reference against the UNECE code list at unece.org/cefact/locode" },
+    title: "Major ports only",
+    limitationText: "Covers about 200 major ports. A port that is not in the list is refused without charge",
+    workaround: "For other places, use the UNECE UN/LOCODE list at unece.org/cefact/locode" },
 
   // ── portuguese-company-data ──
   { capabilitySlug: "portuguese-company-data", category: "coverage", severity: "info",
@@ -947,9 +947,9 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── website-carbon-estimate ──
   { capabilitySlug: "website-carbon-estimate", category: "accuracy", severity: "info",
-    title: "Carbon estimates based on page weight only — actual emissions depend on server location and energy grid mix",
-    limitationText: "Carbon estimates based on page weight and transfer size — actual emissions depend on server location, CDN, and energy grid mix",
-    workaround: "Use as a relative benchmark for comparing pages; for certified carbon reporting, use tools like Green Web Foundation or Ecograder" },
+    title: "Only the HTML document is measured",
+    limitationText: "Images, scripts, styles and fonts are not counted. Most of a page's weight is in them, so the whole page emits more and can have a lower rating",
+    workaround: "Use a tool that loads the page in a browser to measure all of it." },
 
   // ── work-permit-requirements ──
   { capabilitySlug: "work-permit-requirements", category: "accuracy", severity: "warning",
@@ -1283,8 +1283,8 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── token-count ──
   { capabilitySlug: "token-count", category: "accuracy", severity: "info",
-    title: "Token counts use character-based heuristics and may vary 5-15% from the model's actual tokenizer",
-    limitationText: "Token counts are estimated using character-based heuristics — actual counts vary by 5-15% depending on the tokenizer",
+    title: "Token counts are estimates",
+    limitationText: "Tokens are estimated from the number of characters, with a rule of thumb for English text. Code and other languages can differ a lot from the model's own tokenizer",
     workaround: "For exact counts, use the model provider's official tokenizer (tiktoken for OpenAI, Anthropic's token counter)" },
 
   // ── tool-call-validate ──
@@ -1471,9 +1471,9 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── marketplace-fee-calculate ──
   { capabilitySlug: "marketplace-fee-calculate", category: "freshness", severity: "info",
-    title: "Fee structures based on AI knowledge — marketplaces update fees periodically and actual fees vary by seller tier",
-    limitationText: "Fee structures based on AI knowledge — marketplaces update fees periodically and actual fees depend on seller tier and category",
-    workaround: "Verify calculated fees against the marketplace's current seller fee schedule before pricing decisions" },
+    title: "Amazon rates are not checked",
+    limitationText: "Amazon's rates have not been compared with Amazon's current fee schedule, and rates that depend on the price are left out. fees_checked_on is null for Amazon and for Etsy, whose fee page could not be read either",
+    workaround: "Check Amazon's own referral fee schedule before a pricing decision." },
 
   // ── payment-reference-generate ──
   { capabilitySlug: "payment-reference-generate", category: "coverage", severity: "info",

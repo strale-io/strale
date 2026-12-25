@@ -421,21 +421,6 @@ datasets:
     evidence: "PR #963"
     review_days: 90
     note: "Corrected in PR #963. Each value's source is named in a comment next to it; a value that could not be confirmed is marked unverified there."
-  - id: token-count-model-info
-    harm: B
-    file: apps/api/src/capabilities/token-count.ts
-    symbol: MODEL_INFO
-    tools:
-      - token-count
-    active: true
-    holds: Context sizes and per-1K prices for 14 models
-    source: null
-    recheck_against: OpenAI, Anthropic, Google pricing pages
-    trigger: Monthly
-    as_of: null
-    review_days: 90
-    first_review_by: 2026-12-31
-    note: Prices for gpt-4o era models; no date, no test (unlike llm-cost-calculate)
   - id: marketplace-fee-calculate-amazon-referral-rates
     harm: B
     file: apps/api/src/capabilities/marketplace-fee-calculate.ts
@@ -443,13 +428,28 @@ datasets:
     tools:
       - marketplace-fee-calculate
     active: true
-    holds: Marketplace referral, transaction and processing fees
+    holds: Amazon US referral fee rates per category
     source: null
-    recheck_against: Amazon Seller Central, eBay, Etsy, Shopify fee pages
+    recheck_against: Amazon's referral fee schedule, read by a person (amazon.com is on the blocklist)
     trigger: Quarterly; Amazon annual fee change (Jan/Feb)
     as_of: null
     review_days: 90
     first_review_by: 2026-12-31
+  - id: marketplace-fee-calculate-ebay-etsy-shopify-fees
+    harm: B
+    file: apps/api/src/capabilities/marketplace-fee-calculate.ts
+    symbol: EBAY_RATES
+    tools:
+      - marketplace-fee-calculate
+    active: true
+    holds: eBay, Etsy and Shopify US seller fees
+    source: eBay selling fees page (id 4822), Etsy Fee Basics, Shopify pricing page
+    recheck_against: "eBay selling fees page (id 4822); Etsy Fee Basics; shopify.com/pricing"
+    trigger: Quarterly; eBay changes its fees about once a year, usually in February
+    as_of: 2026-12-24
+    as_of_symbol: FEES_CHECKED_ON
+    evidence: "eBay and Shopify pages read 2026-12-24; Etsy's page answers 403, so its fees were read as quoted by a search engine"
+    review_days: 90
   - id: shipping-cost-estimate-base-rates
     harm: B
     file: apps/api/src/capabilities/shipping-cost-estimate.ts
@@ -502,20 +502,21 @@ datasets:
     tools:
       - country-trade-data
     active: true
-    holds: Exports, imports, partners, top products per country (year 2023)
+    holds: Main traded products per country (year 2023), and totals used only where the World Bank has none
     source: null
     recheck_against: UN Comtrade / WTO / World Bank WITS
     trigger: Annually when the next year's data is final
     as_of: null
     review_days: 90
     first_review_by: 2026-12-31
-    note: Year disclosed (2023); 2024 data now final
+    note: The answer calls these rough estimates without a recorded source. Trading partners were removed on 2026-12-24
   - id: llm-cost-calculate-pricing
     harm: B
     file: apps/api/src/capabilities/llm-cost-calculate.ts
     symbol: PRICING
     tools:
       - llm-cost-calculate
+      - token-count
     active: true
     holds: USD per 1K tokens per model, context windows
     source: vendor pricing pages (PRICING_SOURCES)
@@ -525,7 +526,7 @@ datasets:
     as_of_symbol: PRICING_VERIFIED_ON
     evidence: PRICING_VERIFIED_ON in the code; the weekly drift sweep reports it when due
     review_days: 180
-    note: Its age was once enforced by a test that failed every PR after 180 days; the register's weekly report replaced it.
+    note: Its age was once enforced by a test that failed every PR after 180 days; the register's weekly report replaced it. Claude Sonnet 4.5 was marked retired on 2026-12-24, as Anthropic's deprecations page says
   - id: iban-registry-iban-lengths
     harm: C
     file: apps/api/src/lib/iban-registry.ts
@@ -872,20 +873,22 @@ datasets:
     as_of: null
     review_days: 365
     first_review_by: 2027-03-31
-  - id: email-reputation-score-disposable-domains
+  - id: disposable-email-domains
     harm: C
-    file: apps/api/src/capabilities/email-reputation-score.ts
+    file: apps/api/src/lib/disposable-domains.ts
     symbol: DISPOSABLE_DOMAINS
     tools:
+      - email-validate
       - email-reputation-score
     active: true
-    holds: Disposable domains and provider reputation scores
-    source: null
-    recheck_against: disposable-email-domains community list
-    trigger: Monthly
-    as_of: null
+    holds: Disposable email domains (apps/api/src/lib/disposable-domains.txt)
+    source: disposable-email-domains community list (CC0)
+    recheck_against: github.com/disposable-email-domains/disposable-email-domains
+    trigger: Quarterly
+    as_of: 2026-04-11
+    evidence: "File header: updated 2026-04-11"
     review_days: 365
-    first_review_by: 2027-03-31
+    note: The community list has grown to more than twice the size since. email-reputation-score adds ten domains of its own
   - id: ip-risk-score-datacenter-asns
     harm: C
     file: apps/api/src/capabilities/ip-risk-score.ts
@@ -1132,6 +1135,7 @@ datasets:
     as_of: null
     review_days: 365
     first_review_by: 2027-06-30
+    note: Codes compared with a GitHub mirror of UN/LOCODE on 2026-12-24, not with UNECE's own list, whose terms are still to be read
   - id: gdpr-website-check-cookie-consent-patterns
     harm: D
     file: apps/api/src/capabilities/gdpr-website-check.ts
@@ -1366,12 +1370,13 @@ datasets:
       - website-carbon-estimate
     active: true
     holds: Energy and grid-intensity factors for CO2 estimate
-    source: null
-    recheck_against: Sustainable Web Design model (SWDM v4); Ember global grid intensity; HTTP Archive
-    trigger: Annually
-    as_of: null
+    source: Sustainable Web Design Model v4 (energy, grid intensity and rating scale)
+    recheck_against: "sustainablewebdesign.org/estimating-digital-emissions/ and /digital-carbon-ratings/"
+    trigger: Annually; when the model gets a new version
+    as_of: 2026-12-24
+    as_of_symbol: SWDM_CHECKED_ON
+    evidence: "Both pages read 2026-12-24"
     review_days: 365
-    first_review_by: 2027-06-30
   - id: lithuanian-classifiers-forma-snapshot
     harm: D
     file: apps/api/src/capabilities/lib/lithuanian-classifiers.ts

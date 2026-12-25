@@ -38,7 +38,6 @@ const KNOWN: Record<string, string[]> = {
   "cz-bank-account-validate": ["account", "account_checksum_ok", "bank_code", "checksum_algorithm", "prefix", "prefix_checksum_ok"],
   "cz-birth-number-validate": ["birth_day", "birth_month", "birth_year", "checksum_ok", "date_valid", "gender", "has_check_digit", "normalized"],
   "cz-ico-validate": ["checksum_algorithm"],
-  "email-reputation-score": ["domain", "provider_type"],
   "eori-validate": ["trader_name"],
   "flight-status": ["airline", "arrival", "departure", "status"],
   "incoterms-explain": ["incoterm", "published_by", "version"],

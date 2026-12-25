@@ -1249,7 +1249,7 @@
           },
           "model": {
             "type": "string",
-            "description": "gpt-4o, claude-3-haiku, etc."
+            "description": "Model name, such as gpt-4o or claude-opus-5-6. gpt-4o when left out"
           }
         }
       }
@@ -2751,7 +2751,7 @@
     {
       "slug": "country-trade-data",
       "name": "Country Trade Data",
-      "description": "Get a country's trade figures: World Bank totals where available, else 2023 estimates, plus 2023 product and partner estimates.",
+      "description": "Get a country's total exports and imports of goods and services from the World Bank, plus rough 2023 estimates of its main traded goods.",
       "category": "data-extraction",
       "price_cents": 20,
       "input_schema": {
@@ -3032,7 +3032,7 @@
         "properties": {
           "query": {
             "type": "string",
-            "description": "Port name or UN/LOCODE (e.g. SEGOT, NLRTM)"
+            "description": "Port name, UN/LOCODE or country (e.g. Rotterdam, SEGOT, US)"
           }
         }
       }
@@ -3470,7 +3470,7 @@
     {
       "slug": "email-reputation-score",
       "name": "Email Reputation Score",
-      "description": "Score an email address from 0 to 100 for risk, from domain age, mail server setup, disposable domains and the provider's reputation.",
+      "description": "Score an email address from 0 to 100 for risk, from mail server setup, disposable domains, the provider and the form of the address.",
       "category": "validation",
       "price_cents": 3,
       "input_schema": {
@@ -4566,7 +4566,7 @@
     {
       "slug": "website-carbon-estimate",
       "name": "Website Carbon Estimate",
-      "description": "Estimate the CO2 per page view of a website using the Website Carbon method, with an A to F rating and a yearly figure.",
+      "description": "Estimate the CO2 of loading a page's HTML document (images and scripts not counted), with an A+ to F rating and a yearly figure.",
       "category": "data-extraction",
       "price_cents": 5,
       "input_schema": {
@@ -4667,7 +4667,7 @@
     {
       "slug": "marketplace-fee-calculate",
       "name": "Marketplace Fee Calculator",
-      "description": "Work out seller fees on Amazon, eBay, Etsy and Shopify. Returns total fees, net revenue and the breakdown.",
+      "description": "Work out US seller fees on Amazon, eBay, Etsy and Shopify. Returns total fees, net revenue and the breakdown.",
       "category": "utility",
       "price_cents": 5,
       "input_schema": {
@@ -4678,10 +4678,16 @@
         ],
         "properties": {
           "category": {
-            "type": "string"
+            "type": "string",
+            "description": "Kind of goods, such as books, electronics, jewelry or watches. Amazon and eBay have rates per category"
           },
           "sale_price": {
-            "type": "number"
+            "type": "number",
+            "description": "Price in US dollars"
+          },
+          "currency": {
+            "type": "string",
+            "description": "USD only. The fees are those of the US marketplaces"
           },
           "marketplace": {
             "type": "string",

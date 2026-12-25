@@ -149,8 +149,12 @@ const NARROWED_AFTER_0124 = new Map([
   ["backlink-check", "Find possible backlinks to a domain from Google search results. Returns linking pages and available link details."],
   // 2026-12-24: meta-extract also returns hreflang alternates and says which JSON-LD blocks do not parse.
   ["meta-extract", "Read a page's metadata: title, Open Graph and Twitter tags, canonical, robots, feeds, hreflang alternates, and JSON-LD with parse errors."],
-  // PR #1018: country-trade-data's totals fall back to embedded 2023 estimates, and its product and partner breakdown is always those estimates (review round 4, T2).
-  ["country-trade-data", "Get a country's trade figures: World Bank totals where available, else 2023 estimates, plus 2023 product and partner estimates."],
+  // 2026-12-24: country-trade-data dropped its trading partners, whose figures had no source.
+  ["country-trade-data", "Get a country's total exports and imports of goods and services from the World Bank, plus rough 2023 estimates of its main traded goods."],
+  // 2026-12-24: three texts narrowed to what the tools do.
+  ["marketplace-fee-calculate", "Work out US seller fees on Amazon, eBay, Etsy and Shopify. Returns total fees, net revenue and the breakdown."],
+  ["website-carbon-estimate", "Estimate the CO2 of loading a page's HTML document (images and scripts not counted), with an A+ to F rating and a yearly figure."],
+  ["email-reputation-score", "Score an email address from 0 to 100 for risk, from mail server setup, disposable domains, the provider and the form of the address."],
   // PR #1205: polish-company-data never searched by company name; the claim went.
   ["polish-company-data", "Look up a Polish company in KRS, the National Court Register, by its 10-digit KRS number. Returns name, legal form, address and registration date."],
   // 2026-12-21: sec-edgar-filings gained company_name and since_date (the SEC EDGAR rebuild of us-sec-filings-extended).

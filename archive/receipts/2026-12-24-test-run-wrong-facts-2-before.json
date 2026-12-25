@@ -1,0 +1,1264 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "326cfb65049b5055357c024cf0a84e35984ae8b1"
+  },
+  "at": "2026-12-24T09:19:51.589Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/w2before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 12,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 12,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 83,
+    "numPassedTests": 4,
+    "numFailedTests": 79,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798103974192,
+    "success": false
+  },
+  "topic": "wrong-facts-2-before",
+  "raw": {
+    "numTotalTestSuites": 12,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 12,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 83,
+    "numPassedTests": 4,
+    "numFailedTests": 79,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798103974192,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data gives the newest year both totals exist for when the asked year has none",
+            "status": "failed",
+            "title": "gives the newest year both totals exist for when the asked year has none",
+            "duration": 83.41335400000025,
+            "failureMessages": [
+              "AssertionError: expected { country_code: 'SE', …(11) } to match object { year: 2025, totals_year: 2023, …(6) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/country-trade-data.test.ts:30:59\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data does not look back further than five years",
+            "status": "failed",
+            "title": "does not look back further than five years",
+            "duration": 3.964701999999761,
+            "failureMessages": [
+              "AssertionError: expected { country_code: 'TW', …(11) } to match object { …(2) }\n(11 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/country-trade-data.test.ts:39:59\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data gives no 2023 totals for a year far from 2023",
+            "status": "failed",
+            "title": "gives no 2023 totals for a year far from 2023",
+            "duration": 1.9169239999996535,
+            "failureMessages": [
+              "AssertionError: expected { country_code: 'TW', …(11) } to match object { total_exports_usd: null, …(4) }\n(8 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/country-trade-data.test.ts:44:59\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data gives no trading partners for US, and says so",
+            "status": "failed",
+            "title": "gives no trading partners for US, and says so",
+            "duration": 16.631752000000233,
+            "failureMessages": [
+              "AssertionError: expected [ { country: 'Canada', …(2) }, …(4) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/country-trade-data.test.ts:53:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data gives no trading partners for SE, and says so",
+            "status": "failed",
+            "title": "gives no trading partners for SE, and says so",
+            "duration": 27.145530000000235,
+            "failureMessages": [
+              "AssertionError: expected [ { country: 'Germany', …(2) }, …(4) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/country-trade-data.test.ts:53:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data gives no trading partners for TW, and says so",
+            "status": "failed",
+            "title": "gives no trading partners for TW, and says so",
+            "duration": 9.284622000000127,
+            "failureMessages": [
+              "AssertionError: expected [ { country: 'China', …(2) }, …(4) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/country-trade-data.test.ts:53:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data gives no trading partners for ZW, and says so",
+            "status": "failed",
+            "title": "gives no trading partners for ZW, and says so",
+            "duration": 2.8123529999998027,
+            "failureMessages": [
+              "AssertionError: expected 'Only aggregate data available from Wo…' to contain 'Trading partners are not covered.'\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/country-trade-data.test.ts:54:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-trade-data"
+            ],
+            "fullName": "country-trade-data calls the products estimates without a source, or says there are none",
+            "status": "failed",
+            "title": "calls the products estimates without a source, or says there are none",
+            "duration": 9.619326000000001,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 2023 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/country-trade-data.test.ts:60:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798103979674,
+        "endTime": 1798103979829.6194,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/country-trade-data.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "email-reputation-score"
+            ],
+            "fullName": "email-reputation-score knows the disposable domains that email-validate knows, and their subdomains",
+            "status": "failed",
+            "title": "knows the disposable domains that email-validate knows, and their subdomains",
+            "duration": 170.90131299999985,
+            "failureMessages": [
+              "AssertionError: 0-mail.com: expected { email: 'jane.doe@0-mail.com', …(6) } to match object { provider_type: 'disposable', …(1) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/email-reputation-score.test.ts:23:55\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-reputation-score"
+            ],
+            "fullName": "email-reputation-score ranks no large provider above another",
+            "status": "failed",
+            "title": "ranks no large provider above another",
+            "duration": 2.4928580000000693,
+            "failureMessages": [
+              "AssertionError: expected Set{ 78, 65, 70, 73 } to deeply equal Set{ 75 }\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/email-reputation-score.test.ts:30:29\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-reputation-score"
+            ],
+            "fullName": "email-reputation-score does not call an unknown domain a corporate one",
+            "status": "failed",
+            "title": "does not call an unknown domain a corporate one",
+            "duration": 1.0504620000001523,
+            "failureMessages": [
+              "AssertionError: expected '{\"email\":\"jane.doe@example.org\",\"emai…' not to match /corporate/i\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/email-reputation-score.test.ts:34:67\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-reputation-score"
+            ],
+            "fullName": "email-reputation-score treats a null MX as a domain that takes no mail",
+            "status": "failed",
+            "title": "treats a null MX as a domain that takes no mail",
+            "duration": 58.95910499999991,
+            "failureMessages": [
+              "AssertionError: expected { email: 'jane.doe@example.org', …(6) } to match object { reputation_score: 15, …(1) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/email-reputation-score.test.ts:44:47\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-reputation-score"
+            ],
+            "fullName": "email-reputation-score treats a name that does not exist as a domain that takes no mail",
+            "status": "failed",
+            "title": "treats a name that does not exist as a domain that takes no mail",
+            "duration": 2.8608189999999922,
+            "failureMessages": [
+              "AssertionError: expected { email: 'jane.doe@example.org', …(6) } to match object { reputation_score: 15, …(1) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/email-reputation-score.test.ts:44:47\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-reputation-score"
+            ],
+            "fullName": "email-reputation-score treats no MX and no address as a domain that takes no mail",
+            "status": "failed",
+            "title": "treats no MX and no address as a domain that takes no mail",
+            "duration": 1.3137030000002596,
+            "failureMessages": [
+              "AssertionError: expected { email: 'jane.doe@example.org', …(6) } to match object { reputation_score: 15, …(1) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/email-reputation-score.test.ts:44:47\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-reputation-score"
+            ],
+            "fullName": "email-reputation-score treats an empty MX answer and no address as a domain that takes no mail",
+            "status": "failed",
+            "title": "treats an empty MX answer and no address as a domain that takes no mail",
+            "duration": 59.47967500000004,
+            "failureMessages": [
+              "AssertionError: expected { email: 'jane.doe@example.org', …(6) } to match object { reputation_score: 15, …(1) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/email-reputation-score.test.ts:44:47\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-reputation-score"
+            ],
+            "fullName": "email-reputation-score knows that mail goes to the domain's own address without an MX",
+            "status": "failed",
+            "title": "knows that mail goes to the domain's own address without an MX",
+            "duration": 0.9892279999999118,
+            "failureMessages": [
+              "AssertionError: expected undefined to be -10 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/email-reputation-score.test.ts:51:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-reputation-score"
+            ],
+            "fullName": "email-reputation-score throws, unbilled, when the address lookup gets no answer",
+            "status": "failed",
+            "title": "throws, unbilled, when the address lookup gets no answer",
+            "duration": 42.153941999999915,
+            "failureMessages": [
+              "Error: promise resolved \"{ email: 'jane.doe@example.org', …(6) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/email-reputation-score.test.ts:58:46\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-reputation-score"
+            ],
+            "fullName": "email-reputation-score does not take a name for a test address",
+            "status": "failed",
+            "title": "does not take a name for a test address",
+            "duration": 0.8157930000002125,
+            "failureMessages": [
+              "AssertionError: tempest: expected -10 to be undefined\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/email-reputation-score.test.ts:62:140\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-reputation-score"
+            ],
+            "fullName": "email-reputation-score gives null, not nothing, for the domain of an address that is not valid",
+            "status": "failed",
+            "title": "gives null, not nothing, for the domain of an address that is not valid",
+            "duration": 0.9468600000000151,
+            "failureMessages": [
+              "AssertionError: expected { email: 'not an address', …(4) } to match object { email_valid: false, …(2) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/email-reputation-score.test.ts:67:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798103977534,
+        "endTime": 1798103977875.9468,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/email-reputation-score.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay undefined at $100 costs $14",
+            "status": "failed",
+            "title": "eBay undefined at $100 costs $14",
+            "duration": 34.45684600000004,
+            "failureMessages": [
+              "AssertionError: expected 13.2 to be close to 14, received difference is 0.8000000000000007, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:19:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay electronics at $10 costs $1.66",
+            "status": "failed",
+            "title": "eBay electronics at $10 costs $1.66",
+            "duration": 0.7807619999998678,
+            "failureMessages": [
+              "AssertionError: expected 1.59 to be close to 1.66, received difference is 0.06999999999999984, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:19:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay electronics at $10.01 costs $1.76",
+            "status": "failed",
+            "title": "eBay electronics at $10.01 costs $1.76",
+            "duration": 0.5299800000002506,
+            "failureMessages": [
+              "AssertionError: expected 1.59 to be close to 1.76, received difference is 0.16999999999999993, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:19:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay electronics at $10000 costs $1079.15",
+            "status": "failed",
+            "title": "eBay electronics at $10000 costs $1079.15",
+            "duration": 0.40027199999985896,
+            "failureMessages": [
+              "AssertionError: expected 1290.3 to be close to 1079.15, received difference is 211.14999999999986, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:19:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay books at $100 costs $15.7",
+            "status": "failed",
+            "title": "eBay books at $100 costs $15.7",
+            "duration": 11.061976999999843,
+            "failureMessages": [
+              "AssertionError: expected 13.2 to be close to 15.7, received difference is 2.5, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:19:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay Movies & TV at $100 costs $15.7",
+            "status": "failed",
+            "title": "eBay Movies & TV at $100 costs $15.7",
+            "duration": 0.5327860000002147,
+            "failureMessages": [
+              "AssertionError: expected 13.2 to be close to 15.7, received difference is 2.5, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:19:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay coins at $100 costs $13.65",
+            "status": "failed",
+            "title": "eBay coins at $100 costs $13.65",
+            "duration": 0.38197900000022855,
+            "failureMessages": [
+              "AssertionError: expected 13.2 to be close to 13.65, received difference is 0.45000000000000107, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:19:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay bullion at $8000 costs $560.4",
+            "status": "failed",
+            "title": "eBay bullion at $8000 costs $560.4",
+            "duration": 0.3047450000003664,
+            "failureMessages": [
+              "AssertionError: expected 1032.3 to be close to 560.4, received difference is 471.9, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:19:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay Women's Bags at $2000 costs $300.4",
+            "status": "failed",
+            "title": "eBay Women's Bags at $2000 costs $300.4",
+            "duration": 0.6607869999998002,
+            "failureMessages": [
+              "AssertionError: expected 258.3 to be close to 300.4, received difference is 42.099999999999966, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:19:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay Women's Bags at $2001 costs $180.49",
+            "status": "failed",
+            "title": "eBay Women's Bags at $2001 costs $180.49",
+            "duration": 0.34954400000015085,
+            "failureMessages": [
+              "AssertionError: expected 258.43 to be close to 180.49, received difference is 77.94, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:19:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay jewelry at $5000 costs $750.4",
+            "status": "failed",
+            "title": "eBay jewelry at $5000 costs $750.4",
+            "duration": 0.3066039999998793,
+            "failureMessages": [
+              "AssertionError: expected 645.3 to be close to 750.4, received difference is 105.10000000000002, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:19:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay jewelry at $6000 costs $540.4",
+            "status": "failed",
+            "title": "eBay jewelry at $6000 costs $540.4",
+            "duration": 4.094563000000107,
+            "failureMessages": [
+              "AssertionError: expected 774.3 to be close to 540.4, received difference is 233.89999999999998, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:19:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay watches at $1000 costs $150.4",
+            "status": "failed",
+            "title": "eBay watches at $1000 costs $150.4",
+            "duration": 0.6461689999996452,
+            "failureMessages": [
+              "AssertionError: expected 129.3 to be close to 150.4, received difference is 21.099999999999994, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:19:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay watches at $8000 costs $587.9",
+            "status": "failed",
+            "title": "eBay watches at $8000 costs $587.9",
+            "duration": 0.4450979999996889,
+            "failureMessages": [
+              "AssertionError: expected 1032.3 to be close to 587.9, received difference is 444.4, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:19:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay trading cards at $100 costs $13.65",
+            "status": "failed",
+            "title": "eBay trading cards at $100 costs $13.65",
+            "duration": 0.6598119999998744,
+            "failureMessages": [
+              "AssertionError: expected 13.2 to be close to 13.65, received difference is 0.45000000000000107, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:19:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay nfts at $100 costs $5.4",
+            "status": "failed",
+            "title": "eBay nfts at $100 costs $5.4",
+            "duration": 0.5861450000002151,
+            "failureMessages": [
+              "AssertionError: expected 13.2 to be close to 5.4, received difference is 7.799999999999999, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:19:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay heavy equipment at $20000 costs $475.4",
+            "status": "failed",
+            "title": "eBay heavy equipment at $20000 costs $475.4",
+            "duration": 0.26658899999983987,
+            "failureMessages": [
+              "AssertionError: expected 2580.3 to be close to 475.4, received difference is 2104.9, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:19:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay guitars at $1000 costs $67.4",
+            "status": "failed",
+            "title": "eBay guitars at $1000 costs $67.4",
+            "duration": 12.289005000000088,
+            "failureMessages": [
+              "AssertionError: expected 129.3 to be close to 67.4, received difference is 61.900000000000006, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:19:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay sneakers at $200 costs $16",
+            "status": "failed",
+            "title": "eBay sneakers at $200 costs $16",
+            "duration": 0.5226859999997941,
+            "failureMessages": [
+              "AssertionError: expected 26.1 to be close to 16, received difference is 10.100000000000001, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:19:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate eBay sneakers at $100 costs $14",
+            "status": "failed",
+            "title": "eBay sneakers at $100 costs $14",
+            "duration": 0.3508959999999206,
+            "failureMessages": [
+              "AssertionError: expected 13.2 to be close to 14, received difference is 0.8000000000000007, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:19:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate says when eBay's or Amazon's rate for other goods was used",
+            "status": "failed",
+            "title": "says when eBay's or Amazon's rate for other goods was used",
+            "duration": 4.570044999999936,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'category' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:24:97\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate does not present Amazon's rates as checked",
+            "status": "failed",
+            "title": "does not present Amazon's rates as checked",
+            "duration": 27.301488000000063,
+            "failureMessages": [
+              "AssertionError: expected { marketplace: 'amazon', …(8) } to match object { fees_checked_on: null, …(2) }\n(14 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:35:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate keeps the Etsy and Shopify fees",
+            "status": "passed",
+            "title": "keeps the Etsy and Shopify fees",
+            "duration": 9.070404000000053,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate refuses {\"marketplace\":\"ebay\",\"sale_price\":100,\"currency\":\"EUR\"}, unbilled",
+            "status": "failed",
+            "title": "refuses {\"marketplace\":\"ebay\",\"sale_price\":100,\"currency\":\"EUR\"}, unbilled",
+            "duration": 2.7219199999999546,
+            "failureMessages": [
+              "Error: promise resolved \"{ marketplace: 'ebay', …(8) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:51:29\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate refuses {\"marketplace\":\"ebay\",\"sale_price\":\"abc\"}, unbilled",
+            "status": "passed",
+            "title": "refuses {\"marketplace\":\"ebay\",\"sale_price\":\"abc\"}, unbilled",
+            "duration": 0.6597170000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate refuses {\"marketplace\":\"ebay\",\"sale_price\":0}, unbilled",
+            "status": "passed",
+            "title": "refuses {\"marketplace\":\"ebay\",\"sale_price\":0}, unbilled",
+            "duration": 0.23905399999966903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate refuses {\"marketplace\":\"ebay\",\"sale_price\":\"Infinity\"}, unbilled",
+            "status": "failed",
+            "title": "refuses {\"marketplace\":\"ebay\",\"sale_price\":\"Infinity\"}, unbilled",
+            "duration": 13.214657999999872,
+            "failureMessages": [
+              "Error: promise resolved \"{ marketplace: 'ebay', …(8) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:51:29\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate refuses {\"marketplace\":\"bol\",\"sale_price\":10}, unbilled",
+            "status": "failed",
+            "title": "refuses {\"marketplace\":\"bol\",\"sale_price\":10}, unbilled",
+            "duration": 0.909425000000283,
+            "failureMessages": [
+              "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).toSatisfy()\u001b[22m\n\nExpected value to satisfy:\n\u001b[32m[Function isCapabilityRefusal]\u001b[39m\n\nReceived:\n\u001b[31m[Error: Unsupported marketplace \"bol\". Supported: amazon, ebay, etsy, shopify.]\u001b[39m\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:51:29\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "marketplace-fee-calculate"
+            ],
+            "fullName": "marketplace-fee-calculate refuses {\"sale_price\":10}, unbilled",
+            "status": "failed",
+            "title": "refuses {\"sale_price\":10}, unbilled",
+            "duration": 0.4394449999999779,
+            "failureMessages": [
+              "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).toSatisfy()\u001b[22m\n\nExpected value to satisfy:\n\u001b[32m[Function isCapabilityRefusal]\u001b[39m\n\nReceived:\n\u001b[31m[Error: 'marketplace' is required. Supported: amazon, ebay, etsy, shopify.]\u001b[39m\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts:51:29\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798103977090,
+        "endTime": 1798103977223.4395,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/marketplace-fee-calculate.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup Malmö is SEMMA, not SEMAL",
+            "status": "failed",
+            "title": "Malmö is SEMMA, not SEMAL",
+            "duration": 39.09099800000013,
+            "failureMessages": [
+              "AssertionError: expected [ 'SEMAL' ] to deeply equal [ 'SEMMA' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:17:31\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup Karlshamn is SEKAN, not SEKAA",
+            "status": "failed",
+            "title": "Karlshamn is SEKAN, not SEKAA",
+            "duration": 5.75701099999992,
+            "failureMessages": [
+              "AssertionError: expected [ 'SEKAA' ] to deeply equal [ 'SEKAN' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:17:31\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup Luleå is SELLA, not SELUA",
+            "status": "failed",
+            "title": "Luleå is SELLA, not SELUA",
+            "duration": 2.750831000000062,
+            "failureMessages": [
+              "AssertionError: expected [ 'SELUA' ] to deeply equal [ 'SELLA' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:17:31\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup Bremerhaven is DEBRV, not DEBHV",
+            "status": "failed",
+            "title": "Bremerhaven is DEBRV, not DEBHV",
+            "duration": 5.805385999999999,
+            "failureMessages": [
+              "AssertionError: expected [ 'DEBHV' ] to deeply equal [ 'DEBRV' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:17:31\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup Marseille is FRMRS, not FRMAR",
+            "status": "failed",
+            "title": "Marseille is FRMRS, not FRMAR",
+            "duration": 1.0836669999998776,
+            "failureMessages": [
+              "AssertionError: expected [ 'FRMAR' ] to deeply equal [ 'FRMRS' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:17:31\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup La Spezia is ITSPE, not ITLSP",
+            "status": "failed",
+            "title": "La Spezia is ITSPE, not ITLSP",
+            "duration": 0.9051110000000335,
+            "failureMessages": [
+              "AssertionError: expected [ 'ITLSP' ] to deeply equal [ 'ITSPE' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:17:31\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup Thessaloniki is GRSKG, not GRTHE",
+            "status": "failed",
+            "title": "Thessaloniki is GRSKG, not GRTHE",
+            "duration": 0.823144000000184,
+            "failureMessages": [
+              "AssertionError: expected [ 'GRTHE' ] to deeply equal [ 'GRSKG' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:17:31\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup Dammam is SADMM, not SADAM",
+            "status": "failed",
+            "title": "Dammam is SADMM, not SADAM",
+            "duration": 0.6933289999999488,
+            "failureMessages": [
+              "AssertionError: expected [ 'SADAM' ] to deeply equal [ 'SADMM' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:17:31\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup Gwangyang is KRKAN, not KRKWG",
+            "status": "failed",
+            "title": "Gwangyang is KRKAN, not KRKWG",
+            "duration": 2.4764399999999114,
+            "failureMessages": [
+              "AssertionError: expected [ 'KRKWG' ] to deeply equal [ 'KRKAN' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:17:31\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup Tacoma is USTIW, not USTCM",
+            "status": "failed",
+            "title": "Tacoma is USTIW, not USTCM",
+            "duration": 5.613110000000006,
+            "failureMessages": [
+              "AssertionError: expected [ 'USTCM' ] to deeply equal [ 'USTIW' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:17:31\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup keeps Yantian and Shenzhen apart",
+            "status": "failed",
+            "title": "keeps Yantian and Shenzhen apart",
+            "duration": 1.20069199999989,
+            "failureMessages": [
+              "AssertionError: expected [ 'CNSZX' ] to deeply equal [ 'CNYTN' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:23:36\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup finds a name without its accents and a code with a space",
+            "status": "failed",
+            "title": "finds a name without its accents and a code with a space",
+            "duration": 1.2870849999999336,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ 'SEMMA' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:28:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup reads a port written with its country or with the word port",
+            "status": "failed",
+            "title": "reads a port written with its country or with the word port",
+            "duration": 5.242310000000089,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ 'DEHAM' ]\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:34:53\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup reads a short country name as the country",
+            "status": "failed",
+            "title": "reads a short country name as the country",
+            "duration": 7.789809999999989,
+            "failureMessages": [
+              "AssertionError: USA: expected Set{ 'KR' } to deeply equal Set{ 'US' }\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:44:90\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup refuses \"SELECT * FROM users\", unbilled",
+            "status": "failed",
+            "title": "refuses \"SELECT * FROM users\", unbilled",
+            "duration": 7.5329840000001695,
+            "failureMessages": [
+              "Error: promise resolved \"{ query: 'SELECT * FROM users', …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:50:29\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup refuses \"XXXXX\", unbilled",
+            "status": "failed",
+            "title": "refuses \"XXXXX\", unbilled",
+            "duration": 1.3757120000000214,
+            "failureMessages": [
+              "Error: promise resolved \"{ query: 'XXXXX', matches: [], …(1) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:50:29\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup refuses \"Port of Nowhere\", unbilled",
+            "status": "failed",
+            "title": "refuses \"Port of Nowhere\", unbilled",
+            "duration": 1.96607599999993,
+            "failureMessages": [
+              "Error: promise resolved \"{ query: 'Port of Nowhere', …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:50:29\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup refuses \"́\", unbilled",
+            "status": "failed",
+            "title": "refuses \"́\", unbilled",
+            "duration": 16.341429000000062,
+            "failureMessages": [
+              "Error: promise resolved \"{ query: '́', matches: [], …(1) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:50:29\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup refuses \" \", unbilled",
+            "status": "failed",
+            "title": "refuses \" \", unbilled",
+            "duration": 2.9159199999999146,
+            "failureMessages": [
+              "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).toSatisfy()\u001b[22m\n\nExpected value to satisfy:\n\u001b[32m[Function isCapabilityRefusal]\u001b[39m\n\nReceived:\n\u001b[31m[Error: 'query', 'port', or 'un_locode' is required. Provide a port name or UN/LOCODE (e.g. 'SEGOT', 'Rotterdam', 'US').]\u001b[39m\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts:50:29\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "port-lookup"
+            ],
+            "fullName": "port-lookup gives each code once, under its own country",
+            "status": "passed",
+            "title": "gives each code once, under its own country",
+            "duration": 66.96246399999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798103980376,
+        "endTime": 1798103980554.9624,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/port-lookup.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "token-count"
+            ],
+            "fullName": "token-count prices every model in the llm-cost-calculate table as that table does",
+            "status": "failed",
+            "title": "prices every model in the llm-cost-calculate table as that table does",
+            "duration": 66.2363220000002,
+            "failureMessages": [
+              "AssertionError: gpt-5.6-sol: expected { token_count: 1000, …(8) } to match object { model_recognized: true, …(2) }\n(6 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/token-count.test.ts:15:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "token-count"
+            ],
+            "fullName": "token-count gives a count but no price, window or verdict for a model it does not know",
+            "status": "failed",
+            "title": "gives a count but no price, window or verdict for a model it does not know",
+            "duration": 35.46017400000005,
+            "failureMessages": [
+              "AssertionError: some-new-model: expected { token_count: 1053, …(8) } to match object { model_recognized: false, …(5) }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/token-count.test.ts:24:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "token-count"
+            ],
+            "fullName": "token-count says when it assumed the model",
+            "status": "failed",
+            "title": "says when it assumed the model",
+            "duration": 25.822267999999895,
+            "failureMessages": [
+              "AssertionError: expected { token_count: 1000, …(8) } to match object { model: 'gpt-4o', …(3) }\n(6 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/token-count.test.ts:33:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "token-count"
+            ],
+            "fullName": "token-count counts more tokens for the Claude models with the newer tokenizer",
+            "status": "failed",
+            "title": "counts more tokens for the Claude models with the newer tokenizer",
+            "duration": 7.829784999999902,
+            "failureMessages": [
+              "AssertionError: expected 1053 to be greater than 1053\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/token-count.test.ts:40:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "token-count"
+            ],
+            "fullName": "token-count refuses an empty text, unbilled",
+            "status": "failed",
+            "title": "refuses an empty text, unbilled",
+            "duration": 15.413781999999856,
+            "failureMessages": [
+              "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).toSatisfy()\u001b[22m\n\nExpected value to satisfy:\n\u001b[32m[Function isCapabilityRefusal]\u001b[39m\n\nReceived:\n\u001b[31m[Error: 'text' is required.]\u001b[39m\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/token-count.test.ts:48:37\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798103979730,
+        "endTime": 1798103979881.4138,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/token-count.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "website-carbon-estimate"
+            ],
+            "fullName": "website-carbon-estimate 272510 bytes give 0.04 g, as the model's own table",
+            "status": "failed",
+            "title": "272510 bytes give 0.04 g, as the model's own table",
+            "duration": 144.13345199999958,
+            "failureMessages": [
+              "AssertionError: expected 0.0686 to be close to 0.04, received difference is 0.028599999999999993, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/website-carbon-estimate.test.ts:23:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-carbon-estimate"
+            ],
+            "fullName": "website-carbon-estimate 531150 bytes give 0.079 g, as the model's own table",
+            "status": "failed",
+            "title": "531150 bytes give 0.079 g, as the model's own table",
+            "duration": 32.33012099999996,
+            "failureMessages": [
+              "AssertionError: expected 0.1337 to be close to 0.079, received difference is 0.05470000000000001, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/website-carbon-estimate.test.ts:23:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-carbon-estimate"
+            ],
+            "fullName": "website-carbon-estimate 975850 bytes give 0.145 g, as the model's own table",
+            "status": "failed",
+            "title": "975850 bytes give 0.145 g, as the model's own table",
+            "duration": 7.239849999999933,
+            "failureMessages": [
+              "AssertionError: expected 0.2457 to be close to 0.145, received difference is 0.10070000000000001, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/website-carbon-estimate.test.ts:23:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-carbon-estimate"
+            ],
+            "fullName": "website-carbon-estimate 1410390 bytes give 0.209 g, as the model's own table",
+            "status": "failed",
+            "title": "1410390 bytes give 0.209 g, as the model's own table",
+            "duration": 43.03573400000005,
+            "failureMessages": [
+              "AssertionError: expected 0.3551 to be close to 0.209, received difference is 0.14610000000000004, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/website-carbon-estimate.test.ts:23:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-carbon-estimate"
+            ],
+            "fullName": "website-carbon-estimate 1875010 bytes give 0.278 g, as the model's own table",
+            "status": "failed",
+            "title": "1875010 bytes give 0.278 g, as the model's own table",
+            "duration": 20.85359100000005,
+            "failureMessages": [
+              "AssertionError: expected 0.472 to be close to 0.278, received difference is 0.19399999999999995, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/website-carbon-estimate.test.ts:23:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-carbon-estimate"
+            ],
+            "fullName": "website-carbon-estimate 2419560 bytes give 0.359 g, as the model's own table",
+            "status": "failed",
+            "title": "2419560 bytes give 0.359 g, as the model's own table",
+            "duration": 26.581003999999666,
+            "failureMessages": [
+              "AssertionError: expected 0.6091 to be close to 0.359, received difference is 0.2501, but expected 0.005\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/website-carbon-estimate.test.ts:23:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-carbon-estimate"
+            ],
+            "fullName": "website-carbon-estimate uses the model's rating scale",
+            "status": "failed",
+            "title": "uses the model's rating scale",
+            "duration": 24.661063999999897,
+            "failureMessages": [
+              "AssertionError: 269000: expected 'A' to be 'A+' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/website-carbon-estimate.test.ts:29:57\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-carbon-estimate"
+            ],
+            "fullName": "website-carbon-estimate counts a compressed page as sent, not as unpacked",
+            "status": "failed",
+            "title": "counts a compressed page as sent, not as unpacked",
+            "duration": 34.78150000000005,
+            "failureMessages": [
+              "AssertionError: expected { url: 'https://example.com', …(11) } to match object { page_size_bytes: 1000000, …(2) }\n(10 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/website-carbon-estimate.test.ts:35:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-carbon-estimate"
+            ],
+            "fullName": "website-carbon-estimate says when the size as sent is not known",
+            "status": "failed",
+            "title": "says when the size as sent is not known",
+            "duration": 12.00390299999981,
+            "failureMessages": [
+              "AssertionError: expected undefined to be null\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/website-carbon-estimate.test.ts:41:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-carbon-estimate"
+            ],
+            "fullName": "website-carbon-estimate says that only the HTML document was measured, and compares with no other site",
+            "status": "failed",
+            "title": "says that only the HTML document was measured, and compares with no other site",
+            "duration": 11.032513999999537,
+            "failureMessages": [
+              "AssertionError: expected { url: 'https://example.com', …(11) } to match object { measured: 'html_document', …(2) }\n(11 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/website-carbon-estimate.test.ts:47:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798103978614,
+        "endTime": 1798103978971.0325,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae6111b9b787bc304/apps/api/src/capabilities/website-carbon-estimate.test.ts"
+      }
+    ]
+  }
+}

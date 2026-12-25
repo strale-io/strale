@@ -170,12 +170,6 @@
       "line": 212
     },
     {
-      "file": "apps/api/src/capabilities/email-reputation-score.ts",
-      "fingerprint": "9de9b93d4f40830d290f9290e0c029e38ad6c1b0cfeafc3ac2eb7fc432079ef7",
-      "count": 1,
-      "line": 92
-    },
-    {
       "file": "apps/api/src/capabilities/email-validate-bulk.ts",
       "fingerprint": "824378878fcc1c7b69bb87ee167004442b86520f89ecc24293f62ebf0c2ba8d1",
       "count": 1,
