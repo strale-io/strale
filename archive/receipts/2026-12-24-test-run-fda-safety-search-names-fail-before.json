@@ -1,0 +1,811 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "c4e7b9c13095a96e6213a378d2a4f1f735fdde46"
+  },
+  "at": "2026-12-24T05:42:36.505Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/claude-fda-safety-search-names/r/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 55,
+    "numPassedTests": 12,
+    "numFailedTests": 43,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798090868076,
+    "success": false
+  },
+  "topic": "fda-safety-search-names-fail-before",
+  "raw": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 55,
+    "numPassedTests": 12,
+    "numFailedTests": 43,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798090868076,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search reformats openFDA's bare YYYYMMDD dates",
+            "status": "passed",
+            "title": "reformats openFDA's bare YYYYMMDD dates",
+            "duration": 4.456329000000096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search encodes each clause but leaves the operators literal",
+            "status": "failed",
+            "title": "encodes each clause but leaves the operators literal",
+            "duration": 10.286507000000256,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_4__.readSearch) is not a function\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:35:27\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search refuses an unknown domain and an unknown classification before any call",
+            "status": "passed",
+            "title": "refuses an unknown domain and an unknown classification before any call",
+            "duration": 9.684401999999864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search accepts numeric and roman classification spellings",
+            "status": "passed",
+            "title": "accepts numeric and roman classification spellings",
+            "duration": 57.877096000000165,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [success] projects a recall record with normalized dates",
+            "status": "passed",
+            "title": "[success] projects a recall record with normalized dates",
+            "duration": 0.8240860000000794,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [not-found] returns a no-match 404 as an empty result, not an error",
+            "status": "passed",
+            "title": "[not-found] returns a no-match 404 as an empty result, not an error",
+            "duration": 0.9993639999997868,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 500",
+            "status": "failed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 500",
+            "duration": 11.938611999999921,
+            "failureMessages": [
+              "AssertionError: expected Error: openFDA returned HTTP 500. to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:109:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 429",
+            "status": "failed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 429",
+            "duration": 12.95801900000015,
+            "failureMessages": [
+              "AssertionError: expected Error: openFDA is rate-limiting requests … to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:109:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 404",
+            "status": "failed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 404",
+            "duration": 1.271534999999858,
+            "failureMessages": [
+              "AssertionError: expected Error: openFDA returned 404 for the drug … to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:109:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 404",
+            "status": "failed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 404",
+            "duration": 0.797172000000046,
+            "failureMessages": [
+              "AssertionError: expected Error: openFDA returned 404 for the drug … to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:109:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] a timeout is the source's failure",
+            "status": "failed",
+            "title": "[upstream-failure] a timeout is the source's failure",
+            "duration": 1.378791000000092,
+            "failureMessages": [
+              "Error: expected DOMException{ stack: 'TimeoutError: …' } to be an instance of UpstreamUnavailableError\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:119:45\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] a network error is the source's failure",
+            "status": "failed",
+            "title": "[upstream-failure] a network error is the source's failure",
+            "duration": 20.85118999999986,
+            "failureMessages": [
+              "Error: expected TypeError: fetch failed to be an instance of UpstreamUnavailableError\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:119:45\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with an empty object",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with an empty object",
+            "duration": 1.0252000000000407,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with an error object",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with an error object",
+            "duration": 0.4638279999999213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with an error beside an empty list",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with an error beside an empty list",
+            "duration": 18.807107000000087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with a list without its count",
+            "status": "failed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with a list without its count",
+            "duration": 12.590375000000222,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:131:45\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with results that are not a list",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with results that are not a list",
+            "duration": 0.6005650000001879,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with a page instead of JSON",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with a page instead of JSON",
+            "duration": 0.34638500000028216,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [upstream-failure] fails instead of reporting no recalls on HTTP 200 with null",
+            "status": "passed",
+            "title": "[upstream-failure] fails instead of reporting no recalls on HTTP 200 with null",
+            "duration": 0.2831210000003921,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Radiometer A/S under radiometer",
+            "status": "failed",
+            "title": "finds the firm typed as Radiometer A/S under radiometer",
+            "duration": 0.9787810000002537,
+            "failureMessages": [
+              "AssertionError: expected [ 'radiometer a/s' ] to include 'radiometer'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Fresenius Medical Care AG & Co. KGaA under fresenius medical care",
+            "status": "failed",
+            "title": "finds the firm typed as Fresenius Medical Care AG & Co. KGaA under fresenius medical care",
+            "duration": 4.820110999999997,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to include 'fresenius medical care'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as B. Braun SE under b braun",
+            "status": "failed",
+            "title": "finds the firm typed as B. Braun SE under b braun",
+            "duration": 0.6344579999999951,
+            "failureMessages": [
+              "AssertionError: expected [ 'b. braun se' ] to include 'b braun'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as B. Braun SE under b.braun",
+            "status": "failed",
+            "title": "finds the firm typed as B. Braun SE under b.braun",
+            "duration": 0.5554839999999786,
+            "failureMessages": [
+              "AssertionError: expected [ 'b. braun se' ] to include 'b.braun'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Dexcom, Incorporated under dexcom",
+            "status": "failed",
+            "title": "finds the firm typed as Dexcom, Incorporated under dexcom",
+            "duration": 0.4614599999999882,
+            "failureMessages": [
+              "AssertionError: expected [ 'dexcom, incorporated' ] to include 'dexcom'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as DEXCOM INC under dexcom",
+            "status": "failed",
+            "title": "finds the firm typed as DEXCOM INC under dexcom",
+            "duration": 0.4561919999996462,
+            "failureMessages": [
+              "AssertionError: expected [ 'dexcom inc' ] to include 'dexcom'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Coloplast A/S under coloplast",
+            "status": "failed",
+            "title": "finds the firm typed as Coloplast A/S under coloplast",
+            "duration": 0.4320980000002237,
+            "failureMessages": [
+              "AssertionError: expected [ 'coloplast a/s' ] to include 'coloplast'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Karl Storz SE & Co. KG under karl storz",
+            "status": "failed",
+            "title": "finds the firm typed as Karl Storz SE & Co. KG under karl storz",
+            "duration": 5.010874999999942,
+            "failureMessages": [
+              "AssertionError: expected [ 'karl storz se & co. kg' ] to include 'karl storz'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Smith and Nephew under smith & nephew",
+            "status": "failed",
+            "title": "finds the firm typed as Smith and Nephew under smith & nephew",
+            "duration": 0.6548530000000028,
+            "failureMessages": [
+              "AssertionError: expected [ 'smith and nephew' ] to include 'smith & nephew'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as SMITH AND NEPHEW INC under smith & nephew",
+            "status": "failed",
+            "title": "finds the firm typed as SMITH AND NEPHEW INC under smith & nephew",
+            "duration": 0.47759899999982736,
+            "failureMessages": [
+              "AssertionError: expected [ 'smith and nephew inc' ] to include 'smith & nephew'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Dräger under draeger",
+            "status": "failed",
+            "title": "finds the firm typed as Dräger under draeger",
+            "duration": 0.4640260000001035,
+            "failureMessages": [
+              "AssertionError: expected [ 'dräger' ] to include 'draeger'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Dr. Reddy’s Laboratories Ltd. under dr. reddy's laboratories",
+            "status": "failed",
+            "title": "finds the firm typed as Dr. Reddy’s Laboratories Ltd. under dr. reddy's laboratories",
+            "duration": 0.5106390000000829,
+            "failureMessages": [
+              "AssertionError: expected [ 'dr. reddy’s laboratories ltd.' ] to include 'dr. reddy\\'s laboratories'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Dr Reddys under dr reddy's",
+            "status": "failed",
+            "title": "finds the firm typed as Dr Reddys under dr reddy's",
+            "duration": 0.4537119999999959,
+            "failureMessages": [
+              "AssertionError: expected [ 'dr reddys' ] to include 'dr reddy\\'s'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Children's Hospital under childrens hospital",
+            "status": "failed",
+            "title": "finds the firm typed as Children's Hospital under childrens hospital",
+            "duration": 0.41924599999993006,
+            "failureMessages": [
+              "AssertionError: expected [ 'children\\'s hospital' ] to include 'childrens hospital'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Koninklijke Philips N.V. under philips",
+            "status": "failed",
+            "title": "finds the firm typed as Koninklijke Philips N.V. under philips",
+            "duration": 0.4465620000000854,
+            "failureMessages": [
+              "AssertionError: expected [ 'koninklijke philips n.v.' ] to include 'philips'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as The Kroger Company under kroger",
+            "status": "failed",
+            "title": "finds the firm typed as The Kroger Company under kroger",
+            "duration": 8.185026999999991,
+            "failureMessages": [
+              "AssertionError: expected [ 'the kroger company' ] to include 'kroger'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as OOO Medtronic under medtronic",
+            "status": "failed",
+            "title": "finds the firm typed as OOO Medtronic under medtronic",
+            "duration": 0.625452000000223,
+            "failureMessages": [
+              "AssertionError: expected [ 'ooo medtronic' ] to include 'medtronic'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Philips Group under philips",
+            "status": "failed",
+            "title": "finds the firm typed as Philips Group under philips",
+            "duration": 3.2802080000001297,
+            "failureMessages": [
+              "AssertionError: expected [ 'philips group' ] to include 'philips'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Medtronic, Inc., Minneapolis, MN under medtronic",
+            "status": "failed",
+            "title": "finds the firm typed as Medtronic, Inc., Minneapolis, MN under medtronic",
+            "duration": 8.874244999999974,
+            "failureMessages": [
+              "AssertionError: expected [ 'medtronic, inc., minneapolis, mn' ] to include 'medtronic'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Merck KGaA, Darmstadt, Germany under merck",
+            "status": "failed",
+            "title": "finds the firm typed as Merck KGaA, Darmstadt, Germany under merck",
+            "duration": 0.6119220000000496,
+            "failureMessages": [
+              "AssertionError: expected [ 'merck kgaa, darmstadt, germany' ] to include 'merck'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Becton Dickinson & Co. (BD) under becton dickinson",
+            "status": "failed",
+            "title": "finds the firm typed as Becton Dickinson & Co. (BD) under becton dickinson",
+            "duration": 0.5342709999999897,
+            "failureMessages": [
+              "AssertionError: expected [ 'becton dickinson & co. (bd)' ] to include 'becton dickinson'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy under kalman health & wellness",
+            "status": "failed",
+            "title": "finds the firm typed as Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy under kalman health & wellness",
+            "duration": 0.4505810000000565,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to include 'kalman health & wellness'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search finds the firm typed as Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy under essential wellness pharmacy",
+            "status": "failed",
+            "title": "finds the firm typed as Kalman Health & Wellness, Inc. dba Essential Wellness Pharmacy under essential wellness pharmacy",
+            "duration": 0.5288729999997486,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to include 'essential wellness pharmacy'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:160:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search looks for a shortened firm name among firms only, never in product text or reasons",
+            "status": "failed",
+            "title": "looks for a shortened firm name among firms only, never in product text or reasons",
+            "duration": 0.5312420000000202,
+            "failureMessages": [
+              "AssertionError: expected [ 'apple inc.' ] to include 'apple'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:164:59\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search keeps a name whose rest would fit any firm",
+            "status": "passed",
+            "title": "keeps a name whose rest would fit any firm",
+            "duration": 7.245042999999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search never searches for a legal form by itself",
+            "status": "failed",
+            "title": "never searches for a legal form by itself",
+            "duration": 0.6207330000002003,
+            "failureMessages": [
+              "AssertionError: expected [ 'dexcom dba inc.' ] to include 'dexcom'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:176:64\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search leaves product words, numbers and package codes as typed",
+            "status": "failed",
+            "title": "leaves product words, numbers and package codes as typed",
+            "duration": 3.8455669999998463,
+            "failureMessages": [
+              "AssertionError: expected [ 'tylenol®' ] to deeply equal [ 'tylenol' ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:185:62\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search sends openFDA plain ASCII and an expression it can take",
+            "status": "failed",
+            "title": "sends openFDA plain ASCII and an expression it can take",
+            "duration": 0.3900399999997717,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_4__.readSearch) is not a function\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:191:30\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search refuses Inc., which names nothing, before any call",
+            "status": "failed",
+            "title": "refuses Inc., which names nothing, before any call",
+            "duration": 4.900032999999894,
+            "failureMessages": [
+              "AssertionError: expected 'Cannot read properties of undefined (…' to match /^'query' must be more than a legal fo…/\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:199:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search refuses GmbH & Co. KG, which names nothing, before any call",
+            "status": "failed",
+            "title": "refuses GmbH & Co. KG, which names nothing, before any call",
+            "duration": 0.5971810000000914,
+            "failureMessages": [
+              "AssertionError: expected 'Cannot read properties of undefined (…' to match /^'query' must be more than a legal fo…/\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:199:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search refuses Company, which names nothing, before any call",
+            "status": "failed",
+            "title": "refuses Company, which names nothing, before any call",
+            "duration": 0.4187389999997322,
+            "failureMessages": [
+              "AssertionError: expected 'Cannot read properties of undefined (…' to match /^'query' must be more than a legal fo…/\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:199:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search refuses S.A., which names nothing, before any call",
+            "status": "failed",
+            "title": "refuses S.A., which names nothing, before any call",
+            "duration": 0.4181020000000899,
+            "failureMessages": [
+              "AssertionError: expected 'Cannot read properties of undefined (…' to match /^'query' must be more than a legal fo…/\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:199:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search refuses letters and lengths openFDA cannot search, before any call",
+            "status": "failed",
+            "title": "refuses letters and lengths openFDA cannot search, before any call",
+            "duration": 0.7776840000001357,
+            "failureMessages": [
+              "Error: expected [Function] to throw error matching /^'query' must be written in plain Lat…/ but got 'Cannot read properties of undefined (…'\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:205:42\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search shows which field holds the words, so a firm's own recalls can be told apart",
+            "status": "failed",
+            "title": "shows which field holds the words, so a firm's own recalls can be told apart",
+            "duration": 0.2956800000001749,
+            "failureMessages": [
+              "TypeError: (0 , __vite_ssr_import_4__.readSearch) is not a function\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:211:22\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [success] names what was searched and what the count can include",
+            "status": "failed",
+            "title": "[success] names what was searched and what the count can include",
+            "duration": 0.8177450000002864,
+            "failureMessages": [
+              "AssertionError: expected undefined to deeply equal { words: 'Radiometer A/S', …(1) }\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:225:29\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fda-safety-search"
+            ],
+            "fullName": "fda-safety-search [not-found] an empty answer never reads as proof that there was no recall",
+            "status": "failed",
+            "title": "[not-found] an empty answer never reads as proof that there was no recall",
+            "duration": 12.543389999999818,
+            "failureMessages": [
+              "AssertionError: expected undefined to be '0 FDA drug enforcement reports in Cla…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts:239:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798090870911,
+        "endTime": 1798090871152.5435,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/fda-safety-search.test.ts"
+      }
+    ]
+  }
+}

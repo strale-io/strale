@@ -212,12 +212,6 @@
       "line": 636
     },
     {
-      "file": "apps/api/src/capabilities/fda-safety-search.ts",
-      "fingerprint": "d13f5c542b878ce12dc4f8d5e1510fabe5a2d9f688b2d17b9e45cb3bbc508b63",
-      "count": 1,
-      "line": 107
-    },
-    {
       "file": "apps/api/src/capabilities/forex-history.ts",
       "fingerprint": "000b74b24b1aa949b76cb09b75dbafac55f9af9220744c0cbd9e5877ab6e0637",
       "count": 1,
