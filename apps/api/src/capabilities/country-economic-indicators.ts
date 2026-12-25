@@ -60,14 +60,15 @@ async function fetchIndicator(
     params.set("mrv", "1");
   }
 
-  // Only a 400/404 can be about the caller's country or indicator. Any other
-  // non-OK status (5xx, 429, 401/403) is the World Bank failing, and must not
-  // be reported later as "verify the ISO country code" (failure-billing audit,
-  // 2026-12-21): it throws, so the call is not billed.
   let data: any;
   try {
     data = await worldBankJson(`country/${encodeURIComponent(countryCode)}/indicator/${indicatorCode}?${params.toString()}`, signal);
   } catch (err) {
+    // Only a 400/404 can be about the caller's country or indicator. Any other
+    // non-OK status (5xx, 429, 401/403) is the World Bank failing, and must not
+    // be reported later as "verify the ISO country code" (failure-billing audit,
+    // 2026-12-21): it throws, so the call is not billed.
+    // degraded-ok: a 400/404 answers for this one indicator with null and its status in unavailable_reason; with no indicator left the call throws, and every other failure is rethrown.
     if (err instanceof UpstreamUnavailableError && (err.code === "HTTP 400" || err.code === "HTTP 404")) {
       return { value: null, year: null, unavailable_reason: err.code };
     }
