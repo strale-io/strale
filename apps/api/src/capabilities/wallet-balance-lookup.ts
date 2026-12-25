@@ -1,8 +1,9 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import {
-  alchemyRpc, assetTransfers, hexToBigInt, hexToNumber, requireAddress, resolveChain, TRANSFER_CHAINS, weiToEth,
+  alchemyRpc, assetTransfers, hexToBigInt, hexToNumber, resolveChain, TRANSFER_CHAINS, weiToEth,
   type AssetTransfer,
 } from "./lib/alchemy-client.js";
+import { requireAddress } from "./lib/evm-address.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
 // Rebuilt 2026-09-11 onto Alchemy (standard eth_getBalance plus its transfer

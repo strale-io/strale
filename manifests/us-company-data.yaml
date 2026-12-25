@@ -110,17 +110,14 @@ output_schema:
         - "null"
       description: >-
         Form 15 or 15F filing (for example 15-12G) in which the company tells the SEC that it is ending a registration
-        or its duty to report. Given only when no annual or quarterly report was filed after it. Companies file it after
+        or its duty to report. It can cover one class of securities while the company goes on reporting. Given only when
+        no annual or quarterly report was filed after it. Companies file it after
         a takeover, a bankruptcy or a choice to leave the stock market, so it does not say that the company has closed.
     reporting_end_notice_date:
       type:
         - string
         - "null"
       description: Date that notice was filed (YYYY-MM-DD)
-    vat_number:
-      type:
-        - string
-        - "null"
     cik:
       type: string
     state:

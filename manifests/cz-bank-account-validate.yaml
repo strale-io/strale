@@ -27,15 +27,30 @@ output_schema:
     is_valid:
       type: boolean
     prefix:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when there is no prefix, or when the input is not in the expected format.
     account:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the input is not in the expected format.
     bank_code:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the input is not in the expected format.
     prefix_checksum_ok:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: Null when the input is not in the expected format.
     account_checksum_ok:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: Null when the input is not in the expected format.
     checksum_algorithm:
       type: string
     reason:

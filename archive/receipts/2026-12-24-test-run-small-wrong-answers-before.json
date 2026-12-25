@@ -1,0 +1,1389 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "b453fd85851254c687e7ceae16310825f3be5d10"
+  },
+  "at": "2026-12-24T10:47:49.101Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/uptime-swb.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 10,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 98,
+    "numPassedTests": 30,
+    "numFailedTests": 68,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798109265323,
+    "success": false
+  },
+  "topic": "small-wrong-answers-before",
+  "raw": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 10,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 98,
+    "numPassedTests": 30,
+    "numFailedTests": 68,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798109265323,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify does not take 1990-02-30 for a date of birth",
+            "status": "failed",
+            "title": "does not take 1990-02-30 for a date of birth",
+            "duration": 48.64105100000006,
+            "failureMessages": [
+              "AssertionError: expected { date_of_birth: '1990-02-30', …(8) } to match object { date_of_birth: '1990-02-30', …(9) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:41:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify does not take 1990-02-29 for a date of birth",
+            "status": "failed",
+            "title": "does not take 1990-02-29 for a date of birth",
+            "duration": 18.028798999999935,
+            "failureMessages": [
+              "AssertionError: expected { date_of_birth: '1990-02-29', …(8) } to match object { date_of_birth: '1990-02-29', …(9) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:41:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify does not take 2010-04-31 for a date of birth",
+            "status": "failed",
+            "title": "does not take 2010-04-31 for a date of birth",
+            "duration": 1.3963160000000698,
+            "failureMessages": [
+              "AssertionError: expected { date_of_birth: '2010-04-31', …(8) } to match object { date_of_birth: '2010-04-31', …(9) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:41:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify does not take 1900-02-29 for a date of birth",
+            "status": "failed",
+            "title": "does not take 1900-02-29 for a date of birth",
+            "duration": 1.0935440000000654,
+            "failureMessages": [
+              "AssertionError: expected { date_of_birth: '1900-02-29', …(8) } to match object { date_of_birth: '1900-02-29', …(9) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:41:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify does not take 1990 for a date of birth",
+            "status": "failed",
+            "title": "does not take 1990 for a date of birth",
+            "duration": 7.033769999999777,
+            "failureMessages": [
+              "AssertionError: expected { date_of_birth: '1990', …(8) } to match object { date_of_birth: '1990', …(9) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:41:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify does not take 1990-02 for a date of birth",
+            "status": "failed",
+            "title": "does not take 1990-02 for a date of birth",
+            "duration": 0.9698769999999968,
+            "failureMessages": [
+              "AssertionError: expected { date_of_birth: '1990-02', …(8) } to match object { date_of_birth: '1990-02', …(9) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:41:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify still reads 2000-02-29",
+            "status": "passed",
+            "title": "still reads 2000-02-29",
+            "duration": 13.413167999999814,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify still reads 1990-12-31",
+            "status": "passed",
+            "title": "still reads 1990-12-31",
+            "duration": 0.33928199999991193,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify still reads  1990-12-24 ",
+            "status": "passed",
+            "title": "still reads  1990-12-24 ",
+            "duration": 0.5068900000001122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify refuses reference_date 20261224",
+            "status": "failed",
+            "title": "refuses reference_date 20261224",
+            "duration": 11.252834999999777,
+            "failureMessages": [
+              "AssertionError: TypeError: (input.reference_date ?? \"\").trim is not a function: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:26:53)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:51:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify refuses reference_date 2025-02-30",
+            "status": "failed",
+            "title": "refuses reference_date 2025-02-30",
+            "duration": 7.494682999999895,
+            "failureMessages": [
+              "AssertionError: {\"date_of_birth\":\"1990-01-15\",\"reference_date\":\"2025-02-30\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:51:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify refuses reference_date 2025-02",
+            "status": "failed",
+            "title": "refuses reference_date 2025-02",
+            "duration": 0.40909400000009555,
+            "failureMessages": [
+              "AssertionError: {\"date_of_birth\":\"1990-01-15\",\"reference_date\":\"2025-02\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:51:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify refuses reference_date 24/12/2026",
+            "status": "failed",
+            "title": "refuses reference_date 24/12/2026",
+            "duration": 0.6115420000000995,
+            "failureMessages": [
+              "AssertionError: Error: Invalid reference_date format. Use YYYY-MM-DD.: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:26:53)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:51:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify refuses reference_date true",
+            "status": "failed",
+            "title": "refuses reference_date true",
+            "duration": 0.6163289999999506,
+            "failureMessages": [
+              "AssertionError: TypeError: (input.reference_date ?? \"\").trim is not a function: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:26:53)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:51:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify takes today when reference_date is null",
+            "status": "passed",
+            "title": "takes today when reference_date is null",
+            "duration": 0.24838899999986097,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify takes today when reference_date is \"\"",
+            "status": "passed",
+            "title": "takes today when reference_date is \"\"",
+            "duration": 0.19500699999980498,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify takes today when reference_date is \" \"",
+            "status": "passed",
+            "title": "takes today when reference_date is \" \"",
+            "duration": 0.11909800000012183,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify refuses a date of birth sent as a number",
+            "status": "failed",
+            "title": "refuses a date of birth sent as a number",
+            "duration": 15.825692999999774,
+            "failureMessages": [
+              "AssertionError: TypeError: (input.date_of_birth ?? input.dob ?? input.task ?? \"\").trim is not a function: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:26:53)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:57:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify counts the days to a minimum age sent as text",
+            "status": "failed",
+            "title": "counts the days to a minimum age sent as text",
+            "duration": 14.273373999999876,
+            "failureMessages": [
+              "AssertionError: expected { date_of_birth: '2010-02-28', …(8) } to deeply equal { date_of_birth: '2010-02-28', …(8) }\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:61:70\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify refuses minimum_age adult",
+            "status": "failed",
+            "title": "refuses minimum_age adult",
+            "duration": 0.5300200000001496,
+            "failureMessages": [
+              "AssertionError: {\"date_of_birth\":\"1990-01-15\",\"minimum_age\":\"adult\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:65:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify refuses minimum_age 16.5",
+            "status": "failed",
+            "title": "refuses minimum_age 16.5",
+            "duration": 0.2722159999998439,
+            "failureMessages": [
+              "AssertionError: {\"date_of_birth\":\"1990-01-15\",\"minimum_age\":16.5} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:65:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify refuses minimum_age -1",
+            "status": "failed",
+            "title": "refuses minimum_age -1",
+            "duration": 0.29299600000013015,
+            "failureMessages": [
+              "AssertionError: {\"date_of_birth\":\"1990-01-15\",\"minimum_age\":-1} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:65:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-02-30",
+            "status": "failed",
+            "title": "does not return a date for 2025-02-30",
+            "duration": 1.2006169999999656,
+            "failureMessages": [
+              "AssertionError: expected { input: '2025-02-30', …(8) } to match object { input: '2025-02-30', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:74:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-02-30T10:00:00Z",
+            "status": "failed",
+            "title": "does not return a date for 2025-02-30T10:00:00Z",
+            "duration": 9.002982999999858,
+            "failureMessages": [
+              "AssertionError: expected { input: '2025-02-30T10:00:00Z', …(8) } to match object { input: '2025-02-30T10:00:00Z', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:74:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-04-31",
+            "status": "failed",
+            "title": "does not return a date for 2025-04-31",
+            "duration": 0.8055100000001403,
+            "failureMessages": [
+              "AssertionError: expected { input: '2025-04-31', …(8) } to match object { input: '2025-04-31', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:74:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-13-01",
+            "status": "failed",
+            "title": "does not return a date for 2025-13-01",
+            "duration": 0.554218000000219,
+            "failureMessages": [
+              "AssertionError: expected { input: '2025-13-01', …(8) } to match object { input: '2025-13-01', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:74:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-00-10",
+            "status": "failed",
+            "title": "does not return a date for 2025-00-10",
+            "duration": 0.6281169999997473,
+            "failureMessages": [
+              "AssertionError: expected { input: '2025-00-10', …(8) } to match object { input: '2025-00-10', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:74:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-03-00",
+            "status": "failed",
+            "title": "does not return a date for 2025-03-00",
+            "duration": 0.9612390000002051,
+            "failureMessages": [
+              "AssertionError: expected { input: '2025-03-00', …(8) } to match object { input: '2025-03-00', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:74:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-03-041",
+            "status": "failed",
+            "title": "does not return a date for 2025-03-041",
+            "duration": 8.846540000000005,
+            "failureMessages": [
+              "AssertionError: expected { input: '2025-03-041', …(8) } to match object { input: '2025-03-041', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:74:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025/02/30",
+            "status": "failed",
+            "title": "does not return a date for 2025/02/30",
+            "duration": 0.7866789999998218,
+            "failureMessages": [
+              "AssertionError: expected { input: '2025/02/30', …(8) } to match object { input: '2025/02/30', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:74:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 31/04/2025",
+            "status": "failed",
+            "title": "does not return a date for 31/04/2025",
+            "duration": 0.5837999999998829,
+            "failureMessages": [
+              "AssertionError: expected { input: '31/04/2025', …(8) } to match object { input: '31/04/2025', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:74:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 99/99/9999",
+            "status": "failed",
+            "title": "does not return a date for 99/99/9999",
+            "duration": 14.155038000000332,
+            "failureMessages": [
+              "AssertionError: expected { input: '99/99/9999', …(8) } to match object { input: '99/99/9999', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:74:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 30 February 2025",
+            "status": "failed",
+            "title": "does not return a date for 30 February 2025",
+            "duration": 0.8220149999997375,
+            "failureMessages": [
+              "AssertionError: expected { input: '30 February 2025', …(8) } to match object { input: '30 February 2025', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:74:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for February 45, 2025",
+            "status": "failed",
+            "title": "does not return a date for February 45, 2025",
+            "duration": 0.6427479999997558,
+            "failureMessages": [
+              "AssertionError: expected { input: 'February 45, 2025', …(8) } to match object { input: 'February 45, 2025', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:74:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-W00",
+            "status": "failed",
+            "title": "does not return a date for 2025-W00",
+            "duration": 0.5280029999998987,
+            "failureMessages": [
+              "AssertionError: expected { input: '2025-W00', …(8) } to match object { input: '2025-W00', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:74:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-W53",
+            "status": "failed",
+            "title": "does not return a date for 2025-W53",
+            "duration": 15.593668999999863,
+            "failureMessages": [
+              "AssertionError: expected { input: '2025-W53', …(8) } to match object { input: '2025-W53', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:74:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-W60",
+            "status": "failed",
+            "title": "does not return a date for 2025-W60",
+            "duration": 0.9051180000001295,
+            "failureMessages": [
+              "AssertionError: expected { input: '2025-W60', …(8) } to match object { input: '2025-W60', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:74:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-W14-0",
+            "status": "failed",
+            "title": "does not return a date for 2025-W14-0",
+            "duration": 0.5894289999996545,
+            "failureMessages": [
+              "AssertionError: expected { input: '2025-W14-0', …(8) } to match object { input: '2025-W14-0', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:74:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-W14-8",
+            "status": "failed",
+            "title": "does not return a date for 2025-W14-8",
+            "duration": 5.169663000000128,
+            "failureMessages": [
+              "AssertionError: expected { input: '2025-W14-8', …(8) } to match object { input: '2025-W14-8', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:74:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse still reads 2024-02-29",
+            "status": "passed",
+            "title": "still reads 2024-02-29",
+            "duration": 0.2939729999998235,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse still reads 2025-03-04T10:00:00Z",
+            "status": "passed",
+            "title": "still reads 2025-03-04T10:00:00Z",
+            "duration": 0.1316940000001523,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse still reads 4. mars 2025",
+            "status": "passed",
+            "title": "still reads 4. mars 2025",
+            "duration": 0.12276799999972354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse still reads 31/12/2025",
+            "status": "passed",
+            "title": "still reads 31/12/2025",
+            "duration": 0.12101199999960954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse still reads 2025-W14",
+            "status": "passed",
+            "title": "still reads 2025-W14",
+            "duration": 0.10262899999997899,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse still reads 2026-W53-7",
+            "status": "passed",
+            "title": "still reads 2026-W53-7",
+            "duration": 0.14904100000012477,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse still reads 2020-W01-1",
+            "status": "passed",
+            "title": "still reads 2020-W01-1",
+            "duration": 0.10956699999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads fob as FOB",
+            "status": "passed",
+            "title": "reads fob as FOB",
+            "duration": 0.3144600000000537,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads C.I.F. as CIF",
+            "status": "passed",
+            "title": "reads C.I.F. as CIF",
+            "duration": 0.1480860000001485,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads Delivered at Place as DAP",
+            "status": "passed",
+            "title": "reads Delivered at Place as DAP",
+            "duration": 0.1151849999996557,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads Delivered at Place Unloaded as DPU",
+            "status": "failed",
+            "title": "reads Delivered at Place Unloaded as DPU",
+            "duration": 1.1332219999999325,
+            "failureMessages": [
+              "AssertionError: expected 'DAP' to be 'DPU' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:91:75\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads DPU (Delivered at Place Unloaded) as DPU",
+            "status": "failed",
+            "title": "reads DPU (Delivered at Place Unloaded) as DPU",
+            "duration": 12.71558099999993,
+            "failureMessages": [
+              "AssertionError: expected 'DAP' to be 'DPU' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:91:75\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads cost, insurance and freight as CIF",
+            "status": "passed",
+            "title": "reads cost, insurance and freight as CIF",
+            "duration": 0.29717100000016217,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads Cost Insurance and Freight as CIF",
+            "status": "failed",
+            "title": "reads Cost Insurance and Freight as CIF",
+            "duration": 20.788339999999607,
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'code')\n    at code (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:86:100)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:91:57\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads free on board, Shanghai as FOB",
+            "status": "passed",
+            "title": "reads free on board, Shanghai as FOB",
+            "duration": 0.26656099999991056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads free alongside as FAS",
+            "status": "passed",
+            "title": "reads free alongside as FAS",
+            "duration": 0.11716200000000754,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads Carriage paid as CPT",
+            "status": "passed",
+            "title": "reads Carriage paid as CPT",
+            "duration": 0.08606000000008862,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses free, unbilled, with the codes to choose from",
+            "status": "failed",
+            "title": "refuses free, unbilled, with the codes to choose from",
+            "duration": 0.35356199999978344,
+            "failureMessages": [
+              "AssertionError: {\"incoterm\":\"free\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:97:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses Delivered, unbilled, with the codes to choose from",
+            "status": "failed",
+            "title": "refuses Delivered, unbilled, with the codes to choose from",
+            "duration": 0.217192999999952,
+            "failureMessages": [
+              "AssertionError: {\"incoterm\":\"Delivered\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:97:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses delivered at, unbilled, with the codes to choose from",
+            "status": "failed",
+            "title": "refuses delivered at, unbilled, with the codes to choose from",
+            "duration": 0.33116900000004534,
+            "failureMessages": [
+              "AssertionError: {\"incoterm\":\"delivered at\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:97:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses paid, unbilled, with the codes to choose from",
+            "status": "failed",
+            "title": "refuses paid, unbilled, with the codes to choose from",
+            "duration": 0.20843199999990247,
+            "failureMessages": [
+              "AssertionError: {\"incoterm\":\"paid\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:97:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses insurance, unbilled, with the codes to choose from",
+            "status": "failed",
+            "title": "refuses insurance, unbilled, with the codes to choose from",
+            "duration": 6.416470000000118,
+            "failureMessages": [
+              "AssertionError: {\"incoterm\":\"insurance\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:97:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses to, unbilled, with the codes to choose from",
+            "status": "failed",
+            "title": "refuses to, unbilled, with the codes to choose from",
+            "duration": 0.32152399999995396,
+            "failureMessages": [
+              "AssertionError: {\"incoterm\":\"to\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:97:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses a, unbilled, with the codes to choose from",
+            "status": "failed",
+            "title": "refuses a, unbilled, with the codes to choose from",
+            "duration": 0.2039270000000215,
+            "failureMessages": [
+              "AssertionError: {\"incoterm\":\"a\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:97:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses ship, unbilled, with the codes to choose from",
+            "status": "failed",
+            "title": "refuses ship, unbilled, with the codes to choose from",
+            "duration": 0.20082300000012765,
+            "failureMessages": [
+              "AssertionError: {\"incoterm\":\"ship\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:97:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses Ex, unbilled, with the codes to choose from",
+            "status": "failed",
+            "title": "refuses Ex, unbilled, with the codes to choose from",
+            "duration": 0.16967699999986507,
+            "failureMessages": [
+              "AssertionError: {\"incoterm\":\"Ex\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:97:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses free shipping, unbilled, with the codes to choose from",
+            "status": "failed",
+            "title": "refuses free shipping, unbilled, with the codes to choose from",
+            "duration": 0.17259799999965253,
+            "failureMessages": [
+              "AssertionError: {\"incoterm\":\"free shipping\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:97:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses carriages paid today, unbilled, with the codes to choose from",
+            "status": "failed",
+            "title": "refuses carriages paid today, unbilled, with the codes to choose from",
+            "duration": 0.23276699999996708,
+            "failureMessages": [
+              "AssertionError: {\"incoterm\":\"carriages paid today\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:97:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses FOB Free Carrier, unbilled, with the codes to choose from",
+            "status": "failed",
+            "title": "refuses FOB Free Carrier, unbilled, with the codes to choose from",
+            "duration": 0.22916200000008757,
+            "failureMessages": [
+              "AssertionError: {\"incoterm\":\"FOB Free Carrier\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:97:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses Free Carrier or Ex Works, unbilled, with the codes to choose from",
+            "status": "failed",
+            "title": "refuses Free Carrier or Ex Works, unbilled, with the codes to choose from",
+            "duration": 0.18034699999998338,
+            "failureMessages": [
+              "AssertionError: {\"incoterm\":\"Free Carrier or Ex Works\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:97:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses Delivered at Place or Delivered at Place Unloaded, unbilled, with the codes to choose from",
+            "status": "failed",
+            "title": "refuses Delivered at Place or Delivered at Place Unloaded, unbilled, with the codes to choose from",
+            "duration": 0.1527459999997518,
+            "failureMessages": [
+              "AssertionError: {\"incoterm\":\"Delivered at Place or Delivered at Place Unloaded\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:97:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses DDU, unbilled, with the codes to choose from",
+            "status": "failed",
+            "title": "refuses DDU, unbilled, with the codes to choose from",
+            "duration": 0.20992900000010195,
+            "failureMessages": [
+              "AssertionError: {\"incoterm\":\"DDU\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:97:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses 123, unbilled, with the codes to choose from",
+            "status": "failed",
+            "title": "refuses 123, unbilled, with the codes to choose from",
+            "duration": 0.17837099999997008,
+            "failureMessages": [
+              "AssertionError: {\"incoterm\":\"123\"} is answered: expected null not to be null\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:25:61)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:97:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by number"
+            ],
+            "fullName": "charity-lookup-uk by number {\"active\":true} is registered",
+            "status": "passed",
+            "title": "{\"active\":true} is registered",
+            "duration": 100.03899900000033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by number"
+            ],
+            "fullName": "charity-lookup-uk by number {\"active\":false} is removed",
+            "status": "passed",
+            "title": "{\"active\":false} is removed",
+            "duration": 10.403979999999592,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by number"
+            ],
+            "fullName": "charity-lookup-uk by number {\"dateRemoved\":\"2020-01-01\"} is removed",
+            "status": "failed",
+            "title": "{\"dateRemoved\":\"2020-01-01\"} is removed",
+            "duration": 0.8084170000001905,
+            "failureMessages": [
+              "AssertionError: expected 'registered' to be 'removed' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:112:81\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by number"
+            ],
+            "fullName": "charity-lookup-uk by number {} is unknown",
+            "status": "failed",
+            "title": "{} is unknown",
+            "duration": 0.5691640000000007,
+            "failureMessages": [
+              "AssertionError: expected 'registered' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:112:81\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by number"
+            ],
+            "fullName": "charity-lookup-uk by number {\"active\":null,\"dateRemoved\":null} is unknown",
+            "status": "failed",
+            "title": "{\"active\":null,\"dateRemoved\":null} is unknown",
+            "duration": 7.188411999999971,
+            "failureMessages": [
+              "AssertionError: expected 'registered' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:112:81\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by number"
+            ],
+            "fullName": "charity-lookup-uk by number {\"active\":\"no\"} is unknown",
+            "status": "failed",
+            "title": "{\"active\":\"no\"} is unknown",
+            "duration": 4.070742999999766,
+            "failureMessages": [
+              "AssertionError: expected 'registered' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:112:81\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by name"
+            ],
+            "fullName": "charity-lookup-uk by name {\"active\":true} is registered",
+            "status": "passed",
+            "title": "{\"active\":true} is registered",
+            "duration": 0.6721579999998539,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by name"
+            ],
+            "fullName": "charity-lookup-uk by name {\"active\":false} is removed",
+            "status": "passed",
+            "title": "{\"active\":false} is removed",
+            "duration": 0.3057499999999891,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by name"
+            ],
+            "fullName": "charity-lookup-uk by name {\"dateRemoved\":\"2020-01-01\"} is removed",
+            "status": "failed",
+            "title": "{\"dateRemoved\":\"2020-01-01\"} is removed",
+            "duration": 13.537057000000004,
+            "failureMessages": [
+              "AssertionError: expected 'registered' to be 'removed' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:112:81\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by name"
+            ],
+            "fullName": "charity-lookup-uk by name {} is unknown",
+            "status": "failed",
+            "title": "{} is unknown",
+            "duration": 0.6485020000000077,
+            "failureMessages": [
+              "AssertionError: expected 'registered' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:112:81\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by name"
+            ],
+            "fullName": "charity-lookup-uk by name {\"active\":null,\"dateRemoved\":null} is unknown",
+            "status": "failed",
+            "title": "{\"active\":null,\"dateRemoved\":null} is unknown",
+            "duration": 0.5707290000000285,
+            "failureMessages": [
+              "AssertionError: expected 'registered' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:112:81\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by name"
+            ],
+            "fullName": "charity-lookup-uk by name {\"active\":\"no\"} is unknown",
+            "status": "failed",
+            "title": "{\"active\":\"no\"} is unknown",
+            "duration": 9.990667999999914,
+            "failureMessages": [
+              "AssertionError: expected 'registered' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:112:81\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-birth-number-validate"
+            ],
+            "fullName": "cz-birth-number-validate says that a nine-digit number has no check digit to test",
+            "status": "failed",
+            "title": "says that a nine-digit number has no check digit to test",
+            "duration": 1.01677299999983,
+            "failureMessages": [
+              "AssertionError: expected { input: '530101/011', …(10) } to match object { is_valid: true, …(4) }\n(6 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:121:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-birth-number-validate"
+            ],
+            "fullName": "cz-birth-number-validate does not call nine digits with a later year valid",
+            "status": "failed",
+            "title": "does not call nine digits with a later year valid",
+            "duration": 0.6760349999999562,
+            "failureMessages": [
+              "AssertionError: expected { input: '750519/011', …(10) } to match object { is_valid: false, checksum_ok: null }\n(9 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:128:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-birth-number-validate"
+            ],
+            "fullName": "cz-birth-number-validate still tests the check digit of ten digits",
+            "status": "passed",
+            "title": "still tests the check digit of ten digits",
+            "duration": 0.27425700000003417,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-birth-number-validate"
+            ],
+            "fullName": "cz-birth-number-validate publishes that checksum_ok can be null",
+            "status": "failed",
+            "title": "publishes that checksum_ok can be null",
+            "duration": 27.512099000000035,
+            "failureMessages": [
+              "AssertionError: expected 'boolean' to contain 'null'\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:140:57\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2"
+            ],
+            "fullName": "resolveCountryAlpha2 finds no country named constructor",
+            "status": "failed",
+            "title": "finds no country named constructor",
+            "duration": 0.6046690000002855,
+            "failureMessages": [
+              "AssertionError: expected [Function Object] to be null\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:146:115\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2"
+            ],
+            "fullName": "resolveCountryAlpha2 finds no country named __proto__",
+            "status": "failed",
+            "title": "finds no country named __proto__",
+            "duration": 0.32151999999996406,
+            "failureMessages": [
+              "AssertionError: expected { …(12) } to be null\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:146:115\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2"
+            ],
+            "fullName": "resolveCountryAlpha2 still reads uk",
+            "status": "passed",
+            "title": "still reads uk",
+            "duration": 0.1662610000003042,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2"
+            ],
+            "fullName": "resolveCountryAlpha2 still reads England",
+            "status": "passed",
+            "title": "still reads England",
+            "duration": 0.08875399999988076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2"
+            ],
+            "fullName": "resolveCountryAlpha2 still reads u.s.",
+            "status": "passed",
+            "title": "still reads u.s.",
+            "duration": 0.0793189999999413,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2"
+            ],
+            "fullName": "resolveCountryAlpha2 still reads Sweden",
+            "status": "passed",
+            "title": "still reads Sweden",
+            "duration": 0.059187999999721796,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "VAT number of company lookups that never return one"
+            ],
+            "fullName": "VAT number of company lookups that never return one au-company-data does not list it",
+            "status": "failed",
+            "title": "au-company-data does not list it",
+            "duration": 36.91333899999972,
+            "failureMessages": [
+              "AssertionError: expected { …(14) } to not have property \"vat_number\"\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:153:105\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "VAT number of company lookups that never return one"
+            ],
+            "fullName": "VAT number of company lookups that never return one lithuanian-company-data does not list it",
+            "status": "failed",
+            "title": "lithuanian-company-data does not list it",
+            "duration": 1.9425139999998464,
+            "failureMessages": [
+              "AssertionError: expected { …(13) } to not have property \"vat_number\"\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:153:105\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "VAT number of company lookups that never return one"
+            ],
+            "fullName": "VAT number of company lookups that never return one us-company-data does not list it",
+            "status": "failed",
+            "title": "us-company-data does not list it",
+            "duration": 28.677462000000105,
+            "failureMessages": [
+              "AssertionError: expected { …(15) } to not have property \"vat_number\"\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:153:105\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "VAT number of company lookups that never return one"
+            ],
+            "fullName": "VAT number of company lookups that never return one no bundle reads it from them",
+            "status": "passed",
+            "title": "no bundle reads it from them",
+            "duration": 8.208458000000064,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798109267595,
+        "endTime": 1798109268104.2085,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts"
+      }
+    ]
+  }
+}

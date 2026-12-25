@@ -1,0 +1,30 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "0a2da1afd398addd316d33ece7d3e3b1e56eb6e7"
+  },
+  "at": "2026-12-24T09:08:11.447Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/race-before.json"
+  },
+  "summary": {
+    "passed": 4,
+    "failed": 4,
+    "runs": 3,
+    "ok": false,
+    "source_commit": "30ec1552",
+    "tests_commit": "0a2da1af"
+  },
+  "topic": "bundle-step-order-before",
+  "raw": {
+    "file": "src/lib/solution-executor-parallel.test.ts",
+    "runs": 3,
+    "failing_in_every_run": [
+      "does not get a sibling's result, and is skipped for want of it",
+      "falls back to the caller's value, not to a sibling's",
+      "summarises the groups before its own, not its siblings",
+      "does not summarise when only a sibling returned something"
+    ]
+  }
+}

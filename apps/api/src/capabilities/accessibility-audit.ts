@@ -31,10 +31,11 @@ registerCapability("accessibility-audit", async (input: CapabilityInput) => {
   // 2. Form labels
   const inputs = html.match(/<input[^>]*>/gi) ?? [];
   const textInputs = inputs.filter((i) => !i.match(/type\s*=\s*["'](hidden|submit|button|image|reset)/i));
+  const labelledIds = new Set([...html.matchAll(/for="([^"]*)"/g)].map((m) => m[1]));
   const inputsWithLabel = textInputs.filter((i) => {
     const idMatch = i.match(/id\s*=\s*["']([^"']+)/i);
     if (!idMatch) return false;
-    return html.includes(`for="${idMatch[1]}"`);
+    return labelledIds.has(idMatch[1]);
   });
   const inputsWithAria = textInputs.filter((i) => i.match(/aria-label/i));
   const unlabeledInputs = textInputs.length - inputsWithLabel.length - inputsWithAria.length;

@@ -1,6 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatSE } from "../lib/vat-derivation.js";
 import { isActiveStatus, statusFromSituation, swedishLegalSituation, swedishProcedures, whenClosed } from "./lib/registry-legal-situation.js";
+import { fetchUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
 
 // Swedish company data via Bolagsverket Värdefulla datamängder API (HVD).
 // OAuth2 client_credentials, scope `vardefulla-datamangder:read`.
@@ -34,6 +35,30 @@ interface CachedToken {
 }
 let tokenCache: CachedToken | null = null;
 
+/**
+ * Bolagsverket's firewall refuses a request with HTTP 200 and an HTML "Request
+ * Rejected" page (seen 2026-12-22 to 2026-12-24 at the token step), so neither
+ * `r.ok` nor a 400 means the body is JSON. Say the source is unavailable instead
+ * of showing the buyer a parser message or blaming their number. Nothing from
+ * the body goes into the error, not even as its cause: a parser error quotes it.
+ */
+async function readAnswer<T>(r: Response, source: string): Promise<T> {
+  let text: string;
+  try {
+    text = await r.text();
+  } catch (err) {
+    throw fetchUnavailable(source, err);
+  }
+  const refuse = (detail: string) =>
+    new UpstreamUnavailableError(source, detail, { code: "unparseable", retryable: false });
+  if (text.trimStart().startsWith("<")) throw refuse("answered with a web page instead of data.");
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw refuse("the response did not parse.");
+  }
+}
+
 async function getAccessToken(): Promise<string> {
   const id = process.env.BOLAGSVERKET_CLIENT_ID;
   const secret = process.env.BOLAGSVERKET_CLIENT_SECRET;
@@ -63,7 +88,7 @@ async function getAccessToken(): Promise<string> {
   if (!r.ok) {
     throw new Error(`Bolagsverket token endpoint returned HTTP ${r.status}`);
   }
-  const d = (await r.json()) as { access_token?: string; expires_in?: number };
+  const d = await readAnswer<{ access_token?: string; expires_in?: number }>(r, "Bolagsverket sign-in service");
   if (!d.access_token) {
     throw new Error("Bolagsverket token endpoint returned no access_token.");
   }
@@ -209,9 +234,9 @@ async function fetchOrganisation(orgnr10: string): Promise<Organisation> {
     signal: AbortSignal.timeout(15_000),
   });
   if (r.status === 400) {
-    const body = (await r.json().catch(() => ({}))) as { detail?: string };
+    const body = await readAnswer<{ detail?: string } | null>(r, "Bolagsverket company register");
     throw new Error(
-      body.detail ?? `Bolagsverket rejected org number ${orgnr10} as invalid.`,
+      body?.detail ?? `Bolagsverket rejected org number ${orgnr10} as invalid.`,
     );
   }
   if (r.status === 404) {
@@ -220,7 +245,7 @@ async function fetchOrganisation(orgnr10: string): Promise<Organisation> {
   if (!r.ok) {
     throw new Error(`Bolagsverket HVD API returned HTTP ${r.status}`);
   }
-  const data = (await r.json()) as OrganisationerSvar;
+  const data = await readAnswer<OrganisationerSvar>(r, "Bolagsverket company register");
   const org = data.organisationer?.[0];
   if (!org || !org.organisationsidentitet?.identitetsbeteckning) {
     throw new Error(`No Swedish organisation found for ${orgnr10}.`);
