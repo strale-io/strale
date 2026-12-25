@@ -16,10 +16,10 @@ input_schema:
   properties:
     query:
       type: string
-      description: Product or recall title keyword to search for
+      description: Product keyword or phrase, looked for in recall titles. For a company, use manufacturer
     manufacturer:
       type: string
-      description: Manufacturer name to filter by (alternative or complement to query)
+      description: Company name, with or without its legal form. Looked for in the title and as manufacturer, importer, distributor or seller. With query, both must match
     task:
       type: string
       description: Free-text alias for query
@@ -33,36 +33,86 @@ output_schema:
   type: object
   example:
     query:
-      text: hoverboard
-      manufacturer: null
-      date_from: null
+      text: null
+      manufacturer: Peloton Interactive, Inc.
+      company_searched:
+        - Peloton Interactive
+        - Peloton
+      date_from: "2025-01-01"
       date_to: null
     result_count: 1
+    total_matches: 1
+    matches_by_kind:
+      company: 1
+      similar_name: 0
+      title_only: 0
+      sales_information: 0
+    truncated: false
     recalls:
-      - recall_id: 9806
-        recall_number: "24065"
-        recall_date: "2023-12-21T00:00:00"
-        title: DGL Group Recalls Hover-1 Helix Hoverboards Due to Fire Hazard
-        description: This recall involves certain Hover-1 Helix hoverboards.
-        hazard: Fire hazard
-        manufacturers:
-          - DGL Group
+      - recall_id: 10467
+        recall_number: "26067"
+        recall_date: "2025-11-06T00:00:00"
+        title: Peloton Recalls Original Series Bike+ Exercise Bikes Due to Fall and Injury Hazards
+        description: This recall involves Peloton Original Series Bike+ units, with model number PL02 and serial numbers beginning with the letter "T".
+        hazard: The bike's seat post assembly can break during use, posing fall and injury hazards to the user.
+        manufacturers: []
+        importers:
+          - Peloton Interactive Inc., of New York
+        distributors: []
+        company_match:
+          match: company
+          name: Peloton Interactive
+          named_in:
+            - importer
+            - title
+            - sales_information
+          as_listed: Peloton Interactive Inc., of New York
         products:
-          - name: Hover-1 Helix hoverboards
+          - name: Peloton Original Series Bike+ Model PL02
             model: null
-            units: About 25,000
-        url: https://www.cpsc.gov/Recalls/2024/DGL-Group-Recalls-Hover-1-Helix-Hoverboards-Due-to-Fire-Hazard
+            units: About 833,000
+        url: https://www.cpsc.gov/Recalls/2026/Peloton-Recalls-Original-Series-Bike-Exercise-Bikes-Due-to-Fall-and-Injury-Hazards
+    notes:
+      - 1 recall names a company with exactly a name you sent, apart from its legal form, punctuation or an 's, as maker, importer, distributor or seller. Two companies can share a name.
+      - Recalls were searched for "Peloton Interactive" and "Peloton". Other brands, parent companies, subsidiaries and spellings are not included and need their own search.
+      - Searched in a copy of the register read from the CPSC at 2026-12-24T08:00:00.000Z. A recall published after that is not in it.
+    register:
+      read_at: "2026-12-24T08:00:00.000Z"
+      recalls: 10144
+      newest_entry: "2026-12-23"
   properties:
     query:
       type: object
+      description: What was searched. company_searched lists the names the company was looked for under
     result_count:
       type: integer
+      description: Number of recalls listed, at most 25
+    total_matches:
+      type: integer
+      description: Number of recalls found, of every kind. In a company search, read matches_by_kind for how many are the company's
+    matches_by_kind:
+      type: object
+      description: >-
+        Company search only. company: names a company with exactly this name, apart from its legal form, punctuation or an 's
+        ("Dayton's" for "Dayton"). similar_name: names one with a longer or shorter name, even if only by a final s ("JC" for
+        "JCS"), or has the name beside another company, such as its owner; the same group or another company. title_only: the
+        name is only words in the title. sales_information: only in the text on where it was sold
+    truncated:
+      type: boolean
     recalls:
       type: array
+      description: Newest first. In a company search the kinds come in the order company, similar_name, title_only, sales_information, and company_match says which kind, which name and where
+    notes:
+      type: array
+      items:
+        type: string
+    register:
+      type: object
+      description: The copy of the register that was searched. When it was read from the CPSC, how many recalls it holds and the date of its newest entry
 data_source: U.S. Consumer Product Safety Commission (CPSC) Recalls API
 data_source_type: api
 transparency_tag: algorithmic
-freshness_category: live-fetch
+freshness_category: reference-data
 maintenance_class: free-stable-api
 # SA.2b: per-capability PII classification (F-A-003, F-A-009)
 processes_personal_data: false
@@ -93,12 +143,23 @@ test_fixtures:
         operator: type
         reliability: guaranteed
         value: array
+      # The register's own ids run from 1 to about 11,000: a garbled record fails here.
+      - field: recalls.0.recall_id
+        operator: lt
+        reliability: guaranteed
+        value: 100000
   health_check_input:
     query: recall
 output_field_reliability:
   query: guaranteed
   result_count: guaranteed
   recalls: guaranteed
+  total_matches: guaranteed
+  truncated: guaranteed
+  notes: guaranteed
+  register: guaranteed
+  # Only in a company search.
+  matches_by_kind: common
 limitations:
   - title: US recalls only, keyword search is a title substring match
     text: >-
@@ -114,12 +175,34 @@ limitations:
       have their own separate recall systems not covered by this capability.
     category: coverage
     severity: info
-  - title: Results are capped at 25 with no guaranteed sort order
+  - title: A company search finds the names it says it searched
     text: >-
-      The CPSC API does not document a stable relevance or recency sort order for its default response;
-      results are returned as-is and truncated to 25 records here.
+      Names are compared as whole words, without legal forms, addresses, capitals, accents and punctuation, and "&" as
+      "and". Descriptive words at the end ("Industries", "Holdings", "USA") are also dropped for a shorter name, but only
+      where a recall names a company by that shorter name ("Polaris Industries Inc." as "Polaris Industries" and
+      "Polaris"). Recalls of a company with exactly the name, or with it and an 's, come first and are counted by
+      themselves. Longer or shorter names (also one that only adds or lacks a final s), words in a title and sales texts
+      follow, each counted apart. Two companies can share a name. Recalls filed only under another brand, parent company,
+      subsidiary or spelling are not found. An empty answer does not show that a company has no recalls.
+    category: accuracy
+    severity: warning
+    workaround: Read query.company_searched, matches_by_kind and company_match, and search each brand and related company by name
+  - title: Searched in a copy of the register, at most 48 hours old
+    text: >-
+      The CPSC's register is read whole and refreshed after 12 hours in use. If the CPSC cannot be reached, the copy is
+      used until it is 48 hours old, and after that the call fails uncharged. register.read_at says when it was read; a
+      recall published later is not in the answer. The first call after a restart can fail uncharged while the register
+      is being read, and works a minute later.
+    category: freshness
+    severity: info
+    workaround: For a recall published today, look at cpsc.gov/Recalls
+  - title: Results are capped at 25
+    text: >-
+      At most 25 recalls are listed. total_matches gives the number found, and truncated says when
+      some are left out.
     category: coverage
     severity: info
+    workaround: Narrow the search with date_from and date_to
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

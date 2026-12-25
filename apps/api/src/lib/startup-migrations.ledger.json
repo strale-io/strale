@@ -1796,6 +1796,17 @@
       "sha256": "3aca685dbce000f715d8b11c99ea2836bd7c8520808ceaa5d87ae41f86943e50"
     },
     {
+      "id": "M135",
+      "function": "runMigration0195_recallSearchReadsACopy",
+      "title": "Recall Search Reads A Copy",
+      "added": "2026-12-24",
+      "columns_written": [
+        "capabilities.data_update_cycle_days",
+        "capabilities.freshness_category"
+      ],
+      "sha256": "b909ff0ffdd23ddb407e3ac29d4c9ef7f44649c3b6df3c9609f9a45261293721"
+    },
+    {
       "id": "M137",
       "function": "runMigration0197_pauseSwedishBundles",
       "title": "Pause Swedish Bundles",
@@ -2863,6 +2874,14 @@
         "M130"
       ],
       "note": "Added 2026-12-23. M040 (block 0111) writes it only in its two INSERTs of german-company-data fixture suites, each guarded on NOT EXISTS for its test name. M130 (block 0190, once, 2026-12-23) writes it only in its INSERT of brand-new known-answer suites for the seven registers it names, guarded on NOT EXISTS for the same name or input, so it never updates an existing row."
+    },
+    {
+      "column": "capabilities.freshness_category",
+      "blocks": [
+        "M122",
+        "M135"
+      ],
+      "note": "Added 2026-12-25. The two write different rows. M122 (block 0182) writes it only for the three holiday tools it relists, once per tool through that tool's own ledger row. M135 (block 0195, once) writes it only for us-product-recall-search, guarded on the old class."
     }
   ]
 }

@@ -12,6 +12,7 @@
  * every upstream is stubbed with made-up companies.
  */
 import { readFileSync } from "node:fs";
+import { brotliDecompressSync } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../lib/anthropic-client.js", () => ({
@@ -28,6 +29,13 @@ vi.mock("../lib/anthropic-client.js", () => ({
 type Provenance = Record<string, string | undefined>;
 const vasp = (name: string) => readFileSync(new URL(`./__fixtures__/vasp/${name}`, import.meta.url), "utf8");
 
+/** The recall search refuses anything but the whole register, so it gets the one saved on 2026-12-23, in the parts it asks for. */
+const REGISTER = JSON.parse(brotliDecompressSync(readFileSync(new URL("./__fixtures__/cpsc-register-2026-12-23.json.br", import.meta.url))).toString()) as Array<{ RecallDate: string }>;
+const recallsAskedFor = (url: string) => {
+  const { RecallDateStart: from = "", RecallDateEnd: to = "9999" } = Object.fromEntries(new URL(url).searchParams);
+  return REGISTER.filter(({ RecallDate }) => RecallDate.slice(0, 10) >= from && RecallDate.slice(0, 10) <= to);
+};
+
 /** Answers by the first key the URL contains; an unlisted URL is a test error. */
 function stubFetch(routes: Record<string, unknown>): void {
   vi.stubGlobal(
@@ -36,7 +44,8 @@ function stubFetch(routes: Record<string, unknown>): void {
       const url = String(input);
       const key = Object.keys(routes).find((k) => url.includes(k));
       if (!key) throw new Error(`not routed: ${url}`);
-      const body = routes[key];
+      const route = routes[key];
+      const body = typeof route === "function" ? route(url) : route;
       return typeof body === "string"
         ? new Response(body, { headers: { "last-modified": new Date().toUTCString() } })
         : Response.json(body);
@@ -61,6 +70,7 @@ beforeEach(() => {
   vi.stubEnv("ANTHROPIC_API_KEY", "test");
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
@@ -76,6 +86,8 @@ const CASES: Array<{
   slug: string;
   input: Record<string, unknown>;
   routes: Record<string, unknown>;
+  /** The day the saved data was read, for a source that must be recent. */
+  today?: string;
   source: string;
   license: string;
   licenseUrl: string;
@@ -132,7 +144,8 @@ const CASES: Array<{
   {
     slug: "us-product-recall-search",
     input: { query: "hoverboard" },
-    routes: { "saferproducts.gov": [{ RecallID: 1, Title: "Example hoverboard recall" }] },
+    routes: { "saferproducts.gov": recallsAskedFor },
+    today: "2026-12-24T08:00:00Z",
     source: "saferproducts.gov",
     license: "Public information; recall notices may be freely copied and distributed (CPSC website policy)",
     licenseUrl: "https://www.cpsc.gov/About-CPSC/Policies-Statements-and-Directives/Privacy-Policy",
@@ -160,6 +173,7 @@ const CASES: Array<{
 
 describe("licence notices in provenance", () => {
   it.each(CASES.map((c) => [c.slug, c] as const))("%s credits its source and names the licence", async (_slug, c) => {
+    if (c.today) vi.useFakeTimers({ toFake: ["Date"], now: Date.parse(c.today) });
     stubFetch(c.routes);
     const p = await provenanceOf(c.slug, c.input);
     expect(p.source).toBe(c.source);
@@ -167,7 +181,7 @@ describe("licence notices in provenance", () => {
     expect(p.license_url).toBe(c.licenseUrl);
     expect(p.source_url).toMatch(/^https:\/\//);
     for (const text of c.credit) expect(p.attribution).toContain(text);
-  });
+  }, 60_000);
 
   it("vat-rate-lookup claims the Commission's licence only for EU member states", async () => {
     for (const [code, name] of [["GB", "GOV.UK"], ["NO", "Skatteetaten"], ["CH", "Swiss"], ["IS", "Skatturinn"]] as const) {
