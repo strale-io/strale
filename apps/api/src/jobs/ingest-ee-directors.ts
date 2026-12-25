@@ -254,27 +254,26 @@ export function failureLogLabel(err: unknown): string {
  * `node:20-slim` Dockerfile would need `apt-get install unzip` — see the
  * `unzip` line added to the Dockerfile in this PR.
  *
- * `exited` settles when unzip ends: it resolves on exit code 0 and rejects on
- * any other code, a signal, or a failure to start. It listens from the spawn,
- * because unzip normally exits while the last batch is still being written and
- * an event nobody listened for does not come again.
+ * `exited` settles when unzip ends: null on exit code 0, an error on any other
+ * code, a signal, or a failure to start. It listens from the spawn, because
+ * unzip normally exits while the last batch is still being written and an event
+ * nobody listened for does not come again. It never rejects, because the run
+ * may fail for another reason before it awaits this.
  */
 function extractJsonStream(zipPath: string): {
   child: ReturnType<typeof spawn>;
   stdout: Readable;
-  exited: Promise<void>;
+  exited: Promise<Error | null>;
 } {
   const child = spawn("unzip", ["-p", zipPath, ZIP_ENTRY_NAME], {
     stdio: ["ignore", "pipe", "pipe"],
   });
-  const exited = new Promise<void>((resolve, reject) => {
-    child.once("error", reject);
+  const exited = new Promise<Error | null>((resolve) => {
+    child.once("error", resolve);
     child.once("exit", (code, signal) =>
-      code === 0 ? resolve() : reject(new Error(`unzip exited with ${signal ?? `code ${code}`}`)),
+      resolve(code === 0 ? null : new Error(`unzip exited with ${signal ?? `code ${code}`}`)),
     );
   });
-  // The run may fail for another reason before it awaits this.
-  exited.catch(() => {});
   if (!child.stdout) {
     throw new Error("unzip child has no stdout stream");
   }
@@ -538,7 +537,8 @@ export async function runIngestOnce(maxRunMs = MAX_RUN_MS): Promise<IngestResult
       pending = [];
     }
 
-    await exited;
+    const unzipError = await exited;
+    if (unzipError) throw unzipError;
     if (!streamer.finished() || rowsUpserted === 0) {
       throw new Error(`the file is incomplete (${entitiesSeen} companies, ${rowsUpserted} rows)`);
     }
