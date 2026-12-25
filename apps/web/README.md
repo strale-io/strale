@@ -53,7 +53,7 @@ Working notes (2026-10-26):
 - Tool names and descriptions come from `manifests/` (canonical), everything else from the
   live API.
 
-CI (`.github/workflows/ci.yml`, job `web`) runs the tests, the type check and a preview build on every code PR, then a non-blocking live build whose screenshots and accessibility report are uploaded as the `web-review` artifact. CI never deploys the site.
+CI (`.github/workflows/ci.yml`, job `web`) runs the tests, the type check and a preview build on every code PR. When `apps/web/` or `design/` changed, a non-blocking live build follows, whose screenshots and accessibility report are uploaded as the `web-review` artifact. CI never deploys the site.
 
 ## Deployment
 
