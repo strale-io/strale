@@ -20,6 +20,8 @@
  */
 
 import { normalizeIco, isValidIcoChecksum } from "../cz-validation.js";
+import { hasOtherNumberShape, REGISTER_CHECKS } from "../register-number.js";
+import { readUkCompanyNumber } from "../uk-company-number.js";
 
 export interface InsolvencySource {
   /**
@@ -52,6 +54,8 @@ export interface CountryRoute {
   numeric_ok?: boolean;
   /** Returns the normalised identifier, or null when it is not valid for this registry. */
   normalise_identifier: (raw: string) => string | null;
+  /** The check digit or other rule that the registry tool applies too. Tested here, so that a refusal names 'identifier'. */
+  follows_rule?: (normalised: string) => boolean;
   insolvency?: InsolvencySource;
 }
 
@@ -60,7 +64,7 @@ const digits = (raw: string): string => raw.replace(/[\s.\-/]/g, "");
 function exactDigits(n: number): (raw: string) => string | null {
   return (raw) => {
     const d = digits(raw);
-    return new RegExp(`^\\d{${n}}$`).test(d) ? d : null;
+    return new RegExp(`^\\d{${n}}$`).test(d) && !hasOtherNumberShape(raw) ? d : null;
   };
 }
 
@@ -95,13 +99,15 @@ export const COUNTRY_ROUTES: readonly CountryRoute[] = [
   {
     iso: "EE",
     registry: { slug: "estonian-company-data", name: "Äriregister (Estonian Business Register)", input_field: "registry_code" },
-    identifier_help: "an 8-digit registry code",
+    follows_rule: REGISTER_CHECKS.estonian,
+    identifier_help: "an 8-digit registry code with a valid check digit",
     normalise_identifier: exactDigits(8),
   },
   {
     iso: "FI",
     registry: { slug: "finnish-company-data", name: "PRH (Finnish Patent and Registration Office)", input_field: "business_id" },
-    identifier_help: "a Business ID: 7 digits, a hyphen and a check digit, e.g. 0112038-9",
+    follows_rule: (id) => REGISTER_CHECKS.finnish(digits(id)),
+    identifier_help: "a Business ID: 7 digits, a hyphen and a valid check digit, e.g. 0112038-9",
     normalise_identifier: (raw) => {
       const m = raw.replace(/\s/g, "").match(/^(\d{7})-?(\d)$/);
       return m ? `${m[1]}-${m[2]}` : null;
@@ -110,7 +116,8 @@ export const COUNTRY_ROUTES: readonly CountryRoute[] = [
   {
     iso: "FR",
     registry: { slug: "french-company-data", name: "INSEE / Registre du Commerce (France)", input_field: "siren" },
-    identifier_help: "a 9-digit SIREN",
+    follows_rule: REGISTER_CHECKS.french,
+    identifier_help: "a 9-digit SIREN with a valid check digit",
     normalise_identifier: exactDigits(9),
     insolvency: { kind: "separate", slug: "fr-bodacc-lookup", name: "BODACC (DILA)" },
   },
@@ -119,9 +126,9 @@ export const COUNTRY_ROUTES: readonly CountryRoute[] = [
     registry: { slug: "uk-company-data", name: "Companies House (UK Government)", input_field: "company_number" },
     identifier_help: "a Companies House number: 8 characters, e.g. 00445790 or SC123456",
     normalise_identifier: (raw) => {
-      // Same shape as uk-company-data.ts COMPANY_NUMBER_RE.
-      const cleaned = raw.replace(/[\s.-]/g, "").toUpperCase();
-      return /^(SC|NI|OC|SO|NC|R|IP|SP|RS|NO|NP)?\d{6,8}$/.test(cleaned) ? cleaned.padStart(8, "0") : null;
+      // The identifier alone, so not a number inside a sentence.
+      const reading = raw.replace(/[^\p{L}\d]/gu, "").length <= 8 ? readUkCompanyNumber(raw) : null;
+      return reading?.kind === "number" ? reading.value : null;
     },
     insolvency: { kind: "separate", slug: "insolvency-check", name: "Companies House insolvency register" },
   },
@@ -143,8 +150,10 @@ export const COUNTRY_ROUTES: readonly CountryRoute[] = [
   {
     iso: "LV",
     registry: { slug: "latvian-company-data", name: "Latvian Enterprise Register (Uzņēmumu reģistrs)", input_field: "reg_number" },
-    identifier_help: "an 11-digit registration number",
+    follows_rule: REGISTER_CHECKS.latvian,
+    identifier_help: "an 11-digit registration number with a valid check digit",
     normalise_identifier: exactDigits(11),
+    insolvency: { kind: "same_record", name: "Latvian insolvency register (open proceedings)" },
   },
   {
     iso: "NO",
@@ -161,7 +170,8 @@ export const COUNTRY_ROUTES: readonly CountryRoute[] = [
   {
     iso: "PL",
     registry: { slug: "polish-company-data", name: "KRS (Polish Ministry of Justice)", input_field: "krs_number" },
-    identifier_help: "a 10-digit KRS number, e.g. 0000028860 (keep leading zeros)",
+    follows_rule: REGISTER_CHECKS.polish,
+    identifier_help: "a 10-digit KRS number starting with 000, e.g. 0000028860 (keep leading zeros)",
     normalise_identifier: (raw) => {
       const krs = raw.replace(/[\s.-]/g, "");
       return /^\d{10}$/.test(krs) ? krs : null;
@@ -204,8 +214,8 @@ export const EXCLUDED_COUNTRIES: Readonly<Record<string, string>> = {
   JP: "the official NTA API credential and live status verification are pending; enable Japan routing after the orchestrator verifies the replacement",
   GR: "the status field in the underlying executor does not report deleted / deregistered / liquidating entities (deriveStatus tests the Greek word for active before the one for inactive, so an inactive company is reported active); fix tracked separately",
   SI: "the Slovenian open dataset carries no status column",
-  SK: "the Slovak register publishes no status flag; the executor infers one from validity dates",
-  US: "the US executor reads SEC EDGAR, which is a filer index and has no company status; it sets \"active\" for any match",
+  SK: "restructuring reaches the Slovak executor only as register text, and its status words are not mapped here yet",
+  US: "the US executor reads SEC EDGAR, which is a filer index and has no company status; its status is always \"unknown\"",
 };
 
 export const SUPPORTED_COUNTRIES: readonly string[] = COUNTRY_ROUTES.map((r) => r.iso);

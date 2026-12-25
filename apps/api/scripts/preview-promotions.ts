@@ -23,6 +23,7 @@ import {
   isEnforceMode,
   type PromotionEvidenceRow,
 } from "../src/jobs/capability-promotion.js";
+import { autoRegisterCapabilities } from "../src/capabilities/auto-register.js";
 
 const connStr = process.env.DATABASE_URL;
 if (!connStr) {
@@ -30,6 +31,8 @@ if (!connStr) {
   process.exit(1);
 }
 const sql = postgres(connStr, { max: 1 });
+// The source-terms gate reads each manifest's data_access lane, as the job does after boot.
+await autoRegisterCapabilities();
 
 const rows = await sql.unsafe<PromotionEvidenceRow[]>(PROMOTION_EVIDENCE_SQL);
 const stats = toPromotionStats(rows);

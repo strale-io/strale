@@ -220,13 +220,29 @@ describe("evaluateGates — enforcement, not just comparison", () => {
     ])).toBeNull();
   });
 
-  it("does not trip on a step that errored or never produced output", () => {
-    expect(evaluateGates([
-      { capabilitySlug: "url-health-check", gateCondition: gate, output: { error: "boom" } },
-    ])).toBeNull();
-    expect(evaluateGates([
-      { capabilitySlug: "url-health-check", gateCondition: gate, output: null },
-    ])).toBeNull();
+  // Changed on purpose on 2026-12-23: a gate step that errored used to count as
+  // "not tripped", so the other steps ran and the bundle was charged in full.
+  it.each([
+    ["errored", { error: "The register is closed." }, "The register is closed"],
+    ["was skipped", { skipped: true, reason: "nothing to look up" }, "nothing to look up"],
+    ["was withheld", { unavailable: true, platform_withheld: true, reason: "capability is not currently servable" }, "capability is not currently servable"],
+    ["gave no reason", { unavailable: true }, "it returned no result"],
+  ])("stops the run, uncharged, when the gate step %s", (_name, output, failed) => {
+    expect(evaluateGates([{ capabilitySlug: "url-health-check", gateCondition: gate, output }])).toEqual({
+      capabilitySlug: "url-health-check", field: "is_up", observed: null, failed,
+      reason: `url-health-check gave no result (${failed}), so the remaining checks were not run. You were not charged.`,
+    });
+  });
+
+  it("ignores a failed step that carries no gate, and one that never ran", () => {
+    expect(evaluateGates([{ capabilitySlug: "meta-extract", gateCondition: null, output: { error: "boom" } }])).toBeNull();
+    expect(evaluateGates([{ capabilitySlug: "url-health-check", gateCondition: gate, output: null }])).toBeNull();
+  });
+
+  it("does not repeat an internal error in the reason", () => {
+    const g = evaluateGates([{ capabilitySlug: "url-health-check", gateCondition: gate, output: { error: "getaddrinfo ENOTFOUND site.test" } }]);
+    expect(g!.reason).toContain("Service temporarily unreachable");
+    expect(g!.reason).not.toContain("getaddrinfo");
   });
 
   it("returns the FIRST trip when a group carries two gates", () => {

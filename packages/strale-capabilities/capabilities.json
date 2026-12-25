@@ -1478,7 +1478,7 @@
     {
       "slug": "public-holiday-lookup",
       "name": "Public Holiday Lookup",
-      "description": "Look up public holidays for a supported country and year. Returns holiday names and dates, with the next upcoming holiday.",
+      "description": "Look up public holidays for a supported country and year, with the next upcoming one, and whether the list was checked against an official one.",
       "category": "data-extraction",
       "price_cents": 3,
       "input_schema": {
@@ -5493,7 +5493,7 @@
     {
       "slug": "holiday-calendar",
       "name": "Holiday Calendar",
-      "description": "List public holidays for a supported country and year. Returns dates, names, holiday types and available regional details.",
+      "description": "List public holidays for a supported country and year: dates, names, types, regions, and whether the list was checked against an official one.",
       "category": "data-extraction",
       "price_cents": 2,
       "input_schema": {
@@ -5502,13 +5502,13 @@
           "country_code"
         ],
         "properties": {
-          "year": {
-            "type": "integer",
-            "description": "Year (default current year)"
-          },
           "country_code": {
             "type": "string",
             "description": "ISO 2-letter country code"
+          },
+          "year": {
+            "type": "integer",
+            "description": "Year (default current year)"
           }
         }
       }
@@ -6536,7 +6536,7 @@
     {
       "slug": "business-day-check",
       "name": "Business Day Check",
-      "description": "Check whether a date is a business day in a country, counting weekends and public holidays. Returns the next business day when it is not.",
+      "description": "Check whether a date is a business day, for countries whose calendar was checked against an official list. Returns the next and previous business day.",
       "category": "validation",
       "price_cents": 2,
       "input_schema": {
@@ -6552,7 +6552,11 @@
           },
           "country_code": {
             "type": "string",
-            "description": "ISO 2-letter country code"
+            "description": "ISO 2-letter code of a country whose calendar was checked; the limitations list them"
+          },
+          "region": {
+            "type": "string",
+            "description": "Region code, for countries whose holidays differ by region, for example BY for Bavaria (DE) or SCT for Scotland (GB). A date on which the regions differ is refused without it, and the message lists the codes answered."
           }
         }
       }

@@ -193,6 +193,7 @@ output_field_reliability:
   tech_stack: guaranteed
   activity_level: guaranteed
   top_contributors: common
+  bus_factor_estimate: common
   maintenance_health_score: guaranteed
   unavailable_sources: rare
 limitations:
