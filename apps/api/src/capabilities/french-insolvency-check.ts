@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { readBodaccPage } from "./lib/bodacc-page.js";
 
 /**
  * French insolvency check — BODACC (Bulletin officiel des annonces civiles
@@ -62,7 +63,9 @@ function escapeOdsqlString(value: string): string {
 }
 
 registerCapability("french-insolvency-check", async (input: CapabilityInput) => {
-  const sirenRaw = ((input.siren as string) ?? "").trim().replace(/\s+/g, "");
+  const digits = ((input.siren as string) ?? "").trim().replace(/\s+/g, "");
+  // A SIRET (14 digits, one establishment) starts with the company's SIREN.
+  const sirenRaw = /^\d{14}$/.test(digits) ? digits.slice(0, 9) : digits;
   const companyName = ((input.company_name as string) ?? (input.task as string) ?? "").trim();
 
   if (!sirenRaw && !companyName) {
@@ -95,8 +98,7 @@ registerCapability("french-insolvency-check", async (input: CapabilityInput) => 
     throw new Error(`BODACC API returned HTTP ${response.status}.`);
   }
 
-  const data = (await response.json()) as any;
-  const results: any[] = Array.isArray(data?.results) ? data.results : [];
+  const { results } = readBodaccPage(await response.json());
 
   const notices = results.map((r) => ({
     id: r.id ?? null,

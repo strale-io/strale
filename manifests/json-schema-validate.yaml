@@ -31,6 +31,9 @@ output_schema:
       type: boolean
     errors:
       type: array
+    errors_note:
+      type: string
+      description: Only present when there are more than 200 errors, which is the most that are listed.
     error_count:
       type: integer
 data_source: Algorithmic (JSON Schema Draft-07 validation, no external data)
@@ -98,6 +101,11 @@ limitations:
     category: coverage
     severity: info
     workaround: Specify your target draft version and test edge cases with draft-specific keywords like $dynamicRef
+  - title: At most 200 errors are listed
+    text: >-
+      error_count counts every error. The errors list holds the first 200, and errors_note says so when there are more.
+    category: coverage
+    severity: info
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

@@ -62,6 +62,8 @@ describe("us-company-data gives no legal status", () => {
     ["an amendment after the notice is not a new report", [["10-K/A", "2026-04-30"], ["15-12B", "2026-03-12"], ["10-K", "2026-03-01"]],
       "10-K", "2026-03-01", "15-12B", "2026-03-12"],
     ["a foreign company leaving", [["15F-12B", "2026-05-01"], ["20-F", "2026-04-01"]], "20-F", "2026-04-01", "15F-12B", "2026-05-01"],
+    ["a later amendment does not move the end of reporting", [["15-12G/A", "2024-02-01"], ["15-12G", "2023-09-29"], ["10-K", "2023-06-14"]],
+      "10-K", "2023-06-14", "15-12G", "2023-09-29"],
     ["order in the file does not matter", [["10-Q", "2020-01-01"], ["10-K", "2026-01-01"], ["15-12G", "2021-01-01"]], "10-K", "2026-01-01", null, null],
   ];
   it.each(cases)("%s", async (name, filings, form, date, noticeForm, noticeDate) => {
@@ -84,19 +86,32 @@ describe("us-company-data gives no legal status", () => {
     });
   });
 
-  it.each(["kyb", "invoice_fraud"])("a healthy company gets no flag from the rules in a %s narrative", async (context) => {
-    const output = await lookup("Apple Inc.", APPLE);
-    expect(output.status).toBe("unknown");
-    const result = await narrative("us-company-data", output, context);
-    expect(result.flags).toEqual([]);
-    expect(result.risk_level).toBe("none");
-    expect(result.passed_checks).toEqual(["us company data"]);
+  // Nobody checked the legal status, so neither company may read as a pass.
+  it.each(["kyb", "invoice_fraud"])("a healthy company in a %s narrative: legal status not checked, low", async (context) => {
+    const result = await narrative("us-company-data", await lookup("Apple Inc.", APPLE), context);
+    expect(result.flags).toEqual([expect.objectContaining({ severity: "low", finding: expect.stringMatching(/^Legal status not checked: /) })]);
+    expect(result.risk_level).toBe("low");
+    expect(result.passed_checks).toEqual([]);
+    expect(result.summary).toMatch(/legal status was not checked/);
+    expect(result.summary).not.toMatch(/passed|No risk indicators/);
+  });
+
+  it.each(["kyb", "invoice_fraud"])("a company that ended its SEC reporting in a %s narrative: medium, with the date", async (context) => {
+    const result = await narrative("us-company-data", await lookup("Bed Bath & Beyond", cases[1][1]), context);
+    expect(result.flags).toEqual([expect.objectContaining({
+      severity: "medium", finding: expect.stringMatching(/^Legal status not checked: .*\(Form 15-12G\) on 2023-09-29/),
+    })]);
+    expect(result.flags[0].finding).not.toMatch(/does not exist|closed|bankrupt company/);
+    expect(result.risk_level).toBe("medium");
+    expect(result.passed_checks).toEqual([]);
+    expect(result.summary).not.toMatch(/passed|No risk indicators/);
   });
 
   it("the manifest promises exactly that", () => {
     const m = manifest("us-company-data");
     expect(m.output_schema.properties.status.enum).toEqual(["unknown"]);
     expect(m.output_schema.example.status).toBe("unknown");
+    expect(m.output_schema.properties.reporting_end_notice_form.description).toMatch(/one class of securities while the company goes on reporting/);
   });
 });
 

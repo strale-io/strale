@@ -306,7 +306,7 @@ registerCapability("business-day-check", async (input: CapabilityInput) => {
     output: {
       date: dateKey,
       country_code: countryCode,
-      ...(region && { region }),
+      ...(region ? { region } : {}),
       is_business_day: isBusinessDay,
       reason,
       next_business_day: next,

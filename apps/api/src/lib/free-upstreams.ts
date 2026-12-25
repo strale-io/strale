@@ -64,6 +64,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "uk-gazette-notice-search": "The Gazette",
   "us-carrier-check": "FMCSA open data (data.transportation.gov)",
   "us-company-data": "SEC EDGAR",
+  "us-medical-device-check": "openFDA",
   "company-fundamentals": "SEC EDGAR",
   "sec-edgar-filings": "SEC EDGAR",
   "sec-filing-events": "SEC EDGAR",

@@ -159,3 +159,26 @@ export type VendorTermsRecord = VendorTermsFields & {
 // JSON strings widen on import. The register tests and vendor-terms:check
 // validate the data contract, including repository evidence and Git history.
 export const VENDOR_TERMS_RECORDS: readonly VendorTermsRecord[] = records as readonly VendorTermsRecord[];
+
+/**
+ * May a tool be sold on what its source's terms say, as recorded?
+ *   - "no_source": the manifest says it fetches nothing (lane not_applicable);
+ *   - "permitted": at least one record names it, and every record that does
+ *     says resale is permitted;
+ *   - "not_permitted": a record that names it says prohibited or unverified;
+ *   - "unrecorded": no record names it. An unknown lane counts as a source.
+ * It knows only what is recorded: a tool with two sources and a record for one
+ * reads as permitted.
+ */
+export type SourceTerms = "no_source" | "permitted" | "not_permitted" | "unrecorded";
+
+export function sourceTermsFor(
+  slug: string,
+  lane: string | undefined,
+  register: readonly Pick<VendorTermsRecord, "capabilities" | "resale">[] = VENDOR_TERMS_RECORDS,
+): SourceTerms {
+  const naming = register.filter((r) => r.capabilities.includes(slug));
+  if (naming.some((r) => r.resale !== "permitted")) return "not_permitted";
+  if (naming.length > 0) return "permitted";
+  return lane === "not_applicable" ? "no_source" : "unrecorded";
+}

@@ -35,11 +35,17 @@ output_schema:
     valid:
       type: boolean
     country:
-      type: string
+      type:
+        - string
+        - "null"
     bank_name:
-      type: string
+      type:
+        - string
+        - "null"
     is_head_office:
-      type: boolean
+      type:
+        - boolean
+        - "null"
 data_source: "Built-in table of major-bank BIC prefixes and ISO 3166 country codes (not the SWIFT BIC directory)"
 data_source_type: computed
 transparency_tag: algorithmic

@@ -1,0 +1,696 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "92573ef5accb093a6dba5811a43d202f8569220e"
+  },
+  "at": "2026-12-23T18:38:01.471Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/claude-new-tools-us-1/A-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 51,
+    "numPassedTests": 46,
+    "numFailedTests": 5,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798050811510,
+    "success": false
+  },
+  "topic": "us-medical-device-check-split-fail-before",
+  "raw": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 51,
+    "numPassedTests": 46,
+    "numFailedTests": 5,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798050811510,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [success] returns the clearances and listings for a company and device, and says neither is approval",
+            "status": "passed",
+            "title": "[success] returns the clearances and listings for a company and device, and says neither is approval",
+            "duration": 221.33096899999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check sends one request to each dataset, at the fixed host, with the caller's words inside quoted phrases",
+            "status": "passed",
+            "title": "sends one request to each dataset, at the fixed host, with the caller's words inside quoted phrases",
+            "duration": 3.068685999999616,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check never returns the contact person, US agent, official correspondent, fax, or any part of an address",
+            "status": "passed",
+            "title": "never returns the contact person, US agent, official correspondent, fax, or any part of an address",
+            "duration": 22.068411999999626,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [not-found] openFDA's NOT_FOUND reply is an answer: nothing on record",
+            "status": "passed",
+            "title": "[not-found] openFDA's NOT_FOUND reply is an answer: nothing on record",
+            "duration": 2.0175499999995736,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check explains a cleared 510(k) number that no listing cites",
+            "status": "passed",
+            "title": "explains a cleared 510(k) number that no listing cites",
+            "duration": 1.1003820000005362,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [upstream-failure] HTTP 503 on either dataset fails the call and never reads as nothing found",
+            "status": "passed",
+            "title": "[upstream-failure] HTTP 503 on either dataset fails the call and never reads as nothing found",
+            "duration": 16.842996000000312,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [upstream-failure] a timeout on either dataset fails the call and never reads as nothing found",
+            "status": "passed",
+            "title": "[upstream-failure] a timeout on either dataset fails the call and never reads as nothing found",
+            "duration": 1.4124070000007123,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [upstream-failure] a refused connection on either dataset fails the call and never reads as nothing found",
+            "status": "passed",
+            "title": "[upstream-failure] a refused connection on either dataset fails the call and never reads as nothing found",
+            "duration": 0.9277609999999186,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [upstream-failure] a 404 that is not NOT_FOUND on either dataset fails the call and never reads as nothing found",
+            "status": "passed",
+            "title": "[upstream-failure] a 404 that is not NOT_FOUND on either dataset fails the call and never reads as nothing found",
+            "duration": 21.603877999999895,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [upstream-failure] a 200 without a result list on either dataset fails the call and never reads as nothing found",
+            "status": "passed",
+            "title": "[upstream-failure] a 200 without a result list on either dataset fails the call and never reads as nothing found",
+            "duration": 1.2765410000001793,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check [upstream-failure] the used-up shared allowance (429) on either dataset fails the call and never reads as nothing found",
+            "status": "passed",
+            "title": "[upstream-failure] the used-up shared allowance (429) on either dataset fails the call and never reads as nothing found",
+            "duration": 6.293447000000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check refuses bad input before any request",
+            "status": "passed",
+            "title": "refuses bad input before any request",
+            "duration": 2.60473600000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check searches both plain spellings of an accented name, because openFDA refuses accents and its records use either",
+            "status": "failed",
+            "title": "searches both plain spellings of an accented name, because openFDA refuses accents and its records use either",
+            "duration": 24.049595999999838,
+            "failureMessages": [
+              "AssertionError: expected '(applicant:\"Dräger\")' to match /^[ -~]+$/\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:174:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check refuses 日本光電, which openFDA cannot search, as the caller's input and before any request",
+            "status": "failed",
+            "title": "refuses 日本光電, which openFDA cannot search, as the caller's input and before any request",
+            "duration": 24.62484399999994,
+            "failureMessages": [
+              "AssertionError: expected 'null' to match /must be in Latin letters/\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:188:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check refuses Медтроник, which openFDA cannot search, as the caller's input and before any request",
+            "status": "failed",
+            "title": "refuses Медтроник, which openFDA cannot search, as the caller's input and before any request",
+            "duration": 7.987694999999803,
+            "failureMessages": [
+              "AssertionError: expected 'null' to match /must be in Latin letters/\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:188:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check refuses Nihon 光電, which openFDA cannot search, as the caller's input and before any request",
+            "status": "failed",
+            "title": "refuses Nihon 光電, which openFDA cannot search, as the caller's input and before any request",
+            "duration": 24.424925000000258,
+            "failureMessages": [
+              "AssertionError: expected 'null' to match /must be in Latin letters/\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts:188:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check drops the legal form from a company name, and keeps names that are only that",
+            "status": "passed",
+            "title": "drops the legal form from a company name, and keeps names that are only that",
+            "duration": 0.5325880000000325,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check reads 510(k) and De Novo numbers, and builds both searches from every field given",
+            "status": "passed",
+            "title": "reads 510(k) and De Novo numbers, and builds both searches from every field given",
+            "duration": 0.3947280000002138,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-medical-device-check"
+            ],
+            "fullName": "us-medical-device-check caps long lists with the matching trade name and product first",
+            "status": "passed",
+            "title": "caps long lists with the matching trade name and product first",
+            "duration": 0.6595680000000357,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798050818269,
+        "endTime": 1798050818652.6597,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-medical-device-check.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check is registered as every_boot (a waiting return is not completion)",
+            "status": "passed",
+            "title": "is registered as every_boot (a waiting return is not completion)",
+            "duration": 10.27476200000092,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check lists at the manifest price",
+            "status": "passed",
+            "title": "lists at the manifest price",
+            "duration": 1.1567049999994197,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check is needed: five suites paced as free_quota cannot reach the promotion job's result floor in its seven days",
+            "status": "passed",
+            "title": "is needed: five suites paced as free_quota cannot reach the promotion job's result floor in its seven days",
+            "duration": 0.760839999999007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check does not list after one pass per suite, nor before the fifth day of results",
+            "status": "passed",
+            "title": "does not list after one pass per suite, nor before the fifth day of results",
+            "duration": 10136.714185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits until onboarded, then lists once with its event, touches no other row, and binds no Date or Buffer",
+            "status": "passed",
+            "title": "waits until onboarded, then lists once with its event, touches no other row, and binds no Date or Buffer",
+            "duration": 6091.284927000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the onboarding hook failed, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the onboarding hook failed, and lists once that is put right",
+            "duration": 5628.277109999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the price differs from the manifest, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the price differs from the manifest, and lists once that is put right",
+            "duration": 5626.7633549999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when promotion is not armed, and lists once that is put right",
+            "status": "failed",
+            "title": "waits with no ledger row when promotion is not armed, and lists once that is put right",
+            "duration": 6034.050302999996,
+            "failureMessages": [
+              "AssertionError: expected { …(4) } to match object { rows_affected: +0, …(1) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/startup-migration-0191.pglite.test.ts:311:27\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when no executor is registered, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when no executor is registered, and lists once that is put right",
+            "duration": 4652.284405999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when latency is missing, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when latency is missing, and lists once that is put right",
+            "duration": 4072.7581680000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the transparency tag is missing, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the transparency tag is missing, and lists once that is put right",
+            "duration": 4380.3890450000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the input schema has no properties, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the input schema has no properties, and lists once that is put right",
+            "duration": 3458.521872999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when reliability is missing, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when reliability is missing, and lists once that is put right",
+            "duration": 4098.212114000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when one output field has no reliability, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when one output field has no reliability, and lists once that is put right",
+            "duration": 3339.1599140000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when there is no active limitation, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when there is no active limitation, and lists once that is put right",
+            "duration": 4705.395237000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when fewer than 95% of the week's results passed, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when fewer than 95% of the week's results passed, and lists once that is put right",
+            "duration": 2861.0083960000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when one known answer failed days ago, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when one known answer failed days ago, and lists once that is put right",
+            "duration": 4180.262528000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the circuit breaker is open, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the circuit breaker is open, and lists once that is put right",
+            "duration": 3238.1595420000085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when its source counts as fragile, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when its source counts as fragile, and lists once that is put right",
+            "duration": 4082.628278999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when it is not marketplace eligible, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when it is not marketplace eligible, and lists once that is put right",
+            "duration": 3359.502093999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when it was taken down before, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when it was taken down before, and lists once that is put right",
+            "duration": 3710.446809000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when a suite is missing, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when a suite is missing, and lists once that is put right",
+            "duration": 4483.290249999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when a suite has never run, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when a suite has never run, and lists once that is put right",
+            "duration": 3817.4786560000066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the latest known answer failed, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the latest known answer failed, and lists once that is put right",
+            "duration": 4572.114705,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row when the results are stale, and lists once that is put right",
+            "status": "passed",
+            "title": "waits with no ledger row when the results are stale, and lists once that is put right",
+            "duration": 4657.562522000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row while no record names it, and lists once the real register permits it",
+            "status": "passed",
+            "title": "waits with no ledger row while no record names it, and lists once the real register permits it",
+            "duration": 4054.212591999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row while its record is unverified, and lists once the real register permits it",
+            "status": "passed",
+            "title": "waits with no ledger row while its record is unverified, and lists once the real register permits it",
+            "duration": 4452.0945740000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check waits with no ledger row while its record is prohibited, and lists once the real register permits it",
+            "status": "passed",
+            "title": "waits with no ledger row while its record is prohibited, and lists once the real register permits it",
+            "duration": 4991.9459859999915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check leaves a row that is already listed untouched, and records the ledger",
+            "status": "passed",
+            "title": "leaves a row that is already listed untouched, and records the ledger",
+            "duration": 4103.071404000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check leaves a row that is suspended untouched, and records the ledger",
+            "status": "passed",
+            "title": "leaves a row that is suspended untouched, and records the ledger",
+            "duration": 3853.467162999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check leaves a row that is inactive untouched, and records the ledger",
+            "status": "passed",
+            "title": "leaves a row that is inactive untouched, and records the ledger",
+            "duration": 3766.83645100001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0191: list us-medical-device-check"
+            ],
+            "fullName": "block 0191: list us-medical-device-check leaves a row that is deactivated with a reason untouched, and records the ledger",
+            "status": "passed",
+            "title": "leaves a row that is deactivated with a reason untouched, and records the ledger",
+            "duration": 4188.226030999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798050826857,
+        "endTime": 1798050957467.226,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/startup-migration-0191.pglite.test.ts"
+      }
+    ]
+  }
+}

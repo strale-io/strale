@@ -37,6 +37,7 @@ import { doTimeoutSeconds, X402_VERIFY_TIMEOUT_MS } from "../lib/do/timeout.js";
 import { replaySyncRequest } from "../lib/do/idempotency.js";
 import { envelopeKeysIn } from "../lib/do/envelope-keys.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
+import { accountCapError, limitRefusal } from "../lib/account-spend-limit.js";
 
 // F-0-009 Stage 2: integrity hashing moved to jobs/integrity-hash-retry.ts.
 
@@ -622,18 +623,7 @@ doRoute.post(
 
     const spent = Number(spendRow?.total ?? 0);
     if (spent + capability.priceCents > user.maxSpendPerHourCents) {
-      return c.json(
-        apiError(
-          "spend_cap_exceeded",
-          `Hourly spend limit (€${(user.maxSpendPerHourCents / 100).toFixed(2)}) would be exceeded. Spent: €${(spent / 100).toFixed(2)}, requested: €${(capability.priceCents / 100).toFixed(2)}.`,
-          {
-            spent_cents: spent,
-            requested_cents: capability.priceCents,
-            limit_cents: user.maxSpendPerHourCents,
-          },
-        ),
-        429,
-      );
+      return limitRefusal(c, accountCapError(spent, capability.priceCents, user.maxSpendPerHourCents));
     }
   }
 

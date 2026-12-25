@@ -88,6 +88,11 @@ const REVIEWED_NOT_DECIDING = new Set([
   // 0182 restores the three holiday rows the vendor-terms pause switched off,
   // only while their lifecycle is already 'active'.
   "startup-migrations/blocks/0182-relist-holiday-tools.ts",
+  // 0191 WRITES one transition, once: us-medical-device-check from 'validating'
+  // to 'active' after a finished onboarding. It names states only to match the
+  // hidden row onboarding leaves, and to see that the row was moved another way
+  // and must be left alone. No request path calls it.
+  "startup-migrations/blocks/0191-list-us-medical-device-check.ts",
   // Writes and reverses vendor-owned suspensions. It never gates a request;
   // the shared serving predicates observe the resulting capability state.
   "lib/vendor-control-tower.ts",

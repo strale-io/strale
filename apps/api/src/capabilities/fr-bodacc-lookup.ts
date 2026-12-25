@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { readBodaccPage } from "./lib/bodacc-page.js";
 
 /**
  * BODACC (Bulletin Officiel des Annonces Civiles et Commerciales) lookup.
@@ -26,6 +27,7 @@ type Announcement = {
   date: string;
   family: string;
   family_label: string;
+  notice_type: string | null;
   court: string | null;
   entity_name: string | null;
   city: string | null;
@@ -35,7 +37,9 @@ type Announcement = {
 };
 
 function normalizeSiren(input: string): string {
-  return input.replace(/\s+/g, "").trim();
+  const digits = input.replace(/\s+/g, "");
+  // A SIRET (14 digits, one establishment) starts with the company's SIREN.
+  return /^\d{14}$/.test(digits) ? digits.slice(0, 9) : digits;
 }
 
 function safeParseJson(value: unknown): Record<string, unknown> | null {
@@ -56,8 +60,7 @@ async function bodaccQuery(params: Record<string, string>): Promise<{ total_coun
   if (!res.ok) {
     throw new Error(`BODACC API returned HTTP ${res.status}`);
   }
-  const data = (await res.json()) as { total_count?: number; results?: any[] };
-  return { total_count: data.total_count ?? 0, results: data.results ?? [] };
+  return readBodaccPage(await res.json());
 }
 
 async function searchSirenByName(companyName: string): Promise<string> {
@@ -88,6 +91,8 @@ function mapResult(r: any): Announcement {
     date: r?.dateparution ?? "",
     family: r?.familleavis ?? "",
     family_label: r?.familleavis_lib ?? "",
+    // First notice, correction or withdrawal; the judgment does not always say.
+    notice_type: r?.typeavis_lib ?? null,
     court: r?.tribunal ?? null,
     entity_name: r?.commercant ?? null,
     city: r?.ville ?? null,
@@ -158,6 +163,7 @@ registerCapability("fr-bodacc-lookup", async (input: CapabilityInput) => {
         ? {
             date: mostRecentInsolvency.date,
             court: mostRecentInsolvency.court,
+            notice_type: mostRecentInsolvency.notice_type,
             judgment_type: (mostRecentInsolvency.judgment?.type as string) ?? null,
             judgment_nature: (mostRecentInsolvency.judgment?.nature as string) ?? null,
             judgment_date: (mostRecentInsolvency.judgment?.date as string) ?? null,
