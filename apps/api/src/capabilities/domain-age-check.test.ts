@@ -487,9 +487,50 @@ describe("domain-age-check input forms (failed-calls review, 2026-12-21)", () =>
     expect(String(state.fetch.mock.calls[1]?.[0])).toContain("/domain/example.com");
   });
 
+  it("asks about the registered domain, not a host below it, which the registry would call not registered", async () => {
+    state.fetch.mockResolvedValueOnce(bootstrap(COM_SERVICE)).mockImplementationOnce(async (url: unknown) =>
+      String(url).endsWith("/domain/example.com")
+        ? rdap({ events: [{ eventAction: "registration", eventDate: "2025-01-02T00:00:00Z" }] })
+        : rdap({}, 404));
+    const { output } = await execute({ domain: "shop.example.com" });
+    expect(output).toMatchObject({ domain: "example.com", created_date: "2025-01-02" });
+  });
+
+  it("keeps a two-part ending", async () => {
+    state.fetch.mockResolvedValueOnce(bootstrap([[["uk"], ["https://rdap.registry.example/"]]]))
+      .mockResolvedValueOnce(rdap({ events: [{ eventAction: "registration", eventDate: "2025-01-02T00:00:00Z" }] }));
+    await execute({ domain: "www.shop.example.co.uk" });
+    expect(String(state.fetch.mock.calls[1]?.[0])).toMatch(/\/domain\/example\.co\.uk$/);
+  });
+
+  it.each(["co.uk", "com", "192.0.2.1", "not a domain"])("%j is refused, uncharged, and asks nobody", async (typed) => {
+    const error = await execute({ domain: typed }).catch((e: unknown) => e);
+    expect(isCapabilityRefusal(error)).toBe(true);
+    expect(state.fetch).not.toHaveBeenCalled();
+    expect(state.whoisConnections).toBe(0);
+  });
+
   it("reads 'url' when 'domain' is empty", async () => {
     state.fetch.mockResolvedValueOnce(bootstrap(COM_SERVICE)).mockResolvedValueOnce(rdap({ events: [{ eventAction: "registration", eventDate: "2025-01-02T00:00:00Z" }] }));
     const result = await execute({ domain: "", url: "https://example.com/" });
     expect(result.provenance).toMatchObject({ source: "rdap" });
+  });
+});
+
+describe("domain-age-check asks no WHOIS server that no longer exists", () => {
+  // Its own copy of the server map still named dead hosts for .co, .dev and .app.
+  it(".co, with no RDAP service, is refused, unbilled, without a connection", async () => {
+    state.fetch.mockResolvedValueOnce(bootstrap(COM_SERVICE));
+    const error = await execute({ domain: "example.co" }).catch((e: unknown) => e);
+    expect(isCapabilityRefusal(error)).toBe(true);
+    expect(state.whoisConnections).toBe(0);
+  });
+
+  it(".dev names the RDAP failure instead of trying a dead WHOIS host", async () => {
+    state.fetch
+      .mockResolvedValueOnce(bootstrap([[["dev"], ["https://rdap.registry.example/"]]]))
+      .mockResolvedValueOnce(rdap({}, 503));
+    await expect(execute({ domain: "google.dev" })).rejects.toThrow("RDAP registry rdap.registry.example failed: HTTP 503");
+    expect(state.whoisConnections).toBe(0);
   });
 });

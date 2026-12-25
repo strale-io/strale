@@ -1,3 +1,6 @@
+import { domainToASCII } from "node:url";
+import { getDomain } from "tldts";
+
 /**
  * Shared input normalisation for tools that take a web address or a domain.
  *
@@ -133,4 +136,14 @@ export function requireHost(host: string, field = "domain", raw = ""): string {
     ? `'${field}' is too long: it can have at most ${MAX_URL_CHARS} characters.`
     : `'${field}' must be one domain name or URL: a host is required.`;
   throw inputRefusal(problem, field, `Send '${field}' as a DNS hostname such as example.com.`);
+}
+
+/**
+ * The domain a registry holds, from anything toBareHost reads:
+ * `https://shop.example.co.uk/x` is `example.co.uk`. A registry asked about
+ * the host below it answers "not registered", which is false of the domain the
+ * caller means. Null for an ending on its own, an IP address or other text.
+ */
+export function toRegistrableDomain(raw: string): string | null {
+  return getDomain(domainToASCII(toBareHost(raw)));
 }

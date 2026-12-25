@@ -79,6 +79,29 @@ fill the expanded panel.
 
 *Consequence:* until you answer, the tool keeps checking SpamCop and the record stays "unverified". Saying no costs the tool its only blocklist answer; everything else in it is unaffected.
 
+**DQ-56** · `your_call` · owner Petter · raised 2026-12-24 · no deadline — **our domain lookup now asks the official web service of six domain registries; their terms allow single lookups for lawful purposes but never mention passing the answer on in a paid tool, and Google's can be read as barring it. Accept that, and may we add more endings? Five or six other registries we already ask limit commercial use**
+
+*What is established (2026-12-24):*
+- `whois-lookup` (€0.05) reads .com, .net, .org, .info, .ai, .dev, .app, .in and .sg from the registries' RDAP services, the official successor to WHOIS. It sold all nine endings before, over WHOIS, but .dev, .app and .in had stopped working.
+- The terms of all six registries were read. They bar mass marketing and high-volume automated queries. None mentions passing one answer on in a paid tool. Google's (.dev, .app) comes closest to barring it: the service "is intended solely for query-based access on an experimental basis and should not be used for or relied upon for any other purpose". Exact quotes are in the vendor-terms record (`apps/api/src/lib/vendor-terms.data.json`).
+- The older WHOIS service for .com and .net has a stricter notice: "The compilation, repackaging, dissemination or other use of this Data is expressly prohibited without the prior written consent of VeriSign." So `whois-lookup` no longer uses it at all: if RDAP is down, a .com or .net lookup fails and is not charged. `domain-age-check` (€0.03) still asks it when RDAP fails, as it did before.
+- The same registries, and Radix, run about 530 more endings on the same terms (.online, .store, .tech, .live, .agency and others). They are not added: that waits for you.
+- Five endings we have long read over WHOIS have published terms that bar commercial use or reproduction: .uk (Nominet), .no (Norid), .fr (Afnic), .br (Nic.br) and .biz (GoDaddy Registry). GoDaddy Registry also runs .us, and the same may apply there; we found no terms for it. Nothing about these changed.
+- For .au, .ca, .fi, .nl and .pl the terms were not found or could not be read. They stay on sale over WHOIS, as today.
+- .co, .cl and .za are refused because their terms bar our use; .il and .id because their terms could not be read.
+
+*Options:*
+1. **Accept the nine and allow the other endings on the same terms** (Google's own other endings left out).
+2. **Accept the nine only.**
+3. **Accept seven and refuse .dev and .app**, because of Google's line.
+4. **Go back to WHOIS.** This would send every .com and .net lookup to the server whose notice bars this use, so I advise against it. .dev, .app and .info have no WHOIS server and would be refused.
+
+Separately, for .uk, .no, .fr, .br, .biz and .us: keep them, ask the registries in writing, or stop them. Stopping would switch off something that earns money, so it is yours. And for `domain-age-check` on .com and .net: stop using the WHOIS server there too, or keep it as the backup.
+
+*My recommendation:* option 1; ask Google and the registries of the six endings in writing before changing anything there; and drop the .com and .net WHOIS backup in `domain-age-check`.
+
+*Consequence:* until you answer, the nine endings use the official services, no ending is added, the others stay as they are, and the records stay "unverified" or "prohibited" as the terms read.
+
 **DQ-50** · `answered` · owner Petter · raised 2026-12-21 · answered 2026-12-22 · closed 2026-12-22 (key set; Cobalt's permission accepted) — **you approved selling Cobalt's US company lookups at €2.50 with a $50 monthly cap (DEC-20261221-C); it switches on when you set the key. Cobalt's 2026-04-21 email permitting resale is archived, and setting the key is also your acceptance of it**
 
 *What is established (2026-12-21):*
