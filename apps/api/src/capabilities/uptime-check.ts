@@ -1,6 +1,6 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { discardBody, safeFetch } from "../lib/safe-fetch.js";
+import { discardBody, safeFetch, type HopRequest } from "../lib/safe-fetch.js";
 import { toFetchUrl } from "../lib/target-input.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { assertSendable, couldNotAsk, downReason, readMethod, refusalFor } from "./lib/site-probe.js";
@@ -30,6 +30,8 @@ registerCapability("uptime-check", async (input: CapabilityInput) => {
   // Read outside the try: a bad option is the caller's to fix, never a "down" site.
   const method = readMethod(input.method);
   const timeout = readTimeout(input.timeout_ms);
+  // After some redirects a request goes on as GET: final_method says so when the result is about another method than the caller's.
+  let last: HopRequest = { method, url };
   const start = Date.now();
 
   try {
@@ -37,6 +39,7 @@ registerCapability("uptime-check", async (input: CapabilityInput) => {
       purpose: "availability_probe",
       maxRedirects: 10,
       method,
+      onRequestTiming: (_ms, asked) => { last = asked; },
       signal: AbortSignal.timeout(timeout),
     });
 
@@ -57,6 +60,7 @@ registerCapability("uptime-check", async (input: CapabilityInput) => {
         // always false — compare final URL instead (review M-2).
         redirected: response.url !== url,
         final_url: response.url,
+        ...(last.method === method ? {} : { final_method: last.method }),
         headers: {
           server: headers["server"] ?? null,
           content_type: headers["content-type"] ?? null,
@@ -86,6 +90,7 @@ registerCapability("uptime-check", async (input: CapabilityInput) => {
         status_code: null,
         status_text: null,
         error: downReason(err),
+        ...(last.method === method ? {} : { final_method: last.method }),
         latency_ms: latencyMs,
         redirected: null,
         final_url: null,

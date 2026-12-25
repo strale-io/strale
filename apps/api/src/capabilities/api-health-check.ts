@@ -1,6 +1,6 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { discardBody, safeFetch } from "../lib/safe-fetch.js";
+import { discardBody, safeFetch, unfollowedRedirect, type HopRequest } from "../lib/safe-fetch.js";
 import { toFetchUrl } from "../lib/target-input.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import {
@@ -35,6 +35,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
   // DNS-rebinding. The old `redirect: "follow"` path was the classic
   // SSRF bypass (validateUrl on the first URL, then follow to private IP).
   let networkMs = 0;
+  let last: HopRequest = { method, url: fullUrl };
   const sentBody = body && method !== "GET" && method !== "HEAD" ? (typeof body === "string" ? body : JSON.stringify(body)) : undefined;
   const headers = readHeaders(input.headers, sentBody);
   const callerHeaders = { ...headers };
@@ -46,11 +47,12 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
   let responseBody: unknown = null;
   let contentType: string | null = null;
   let responseHeaders: Record<string, string> = {};
+  let redirectsTo: string | null = null;
 
   try {
     const response = await safeFetch(fullUrl, {
       method,
-      onRequestTiming: ms => { networkMs += ms; },
+      onRequestTiming: (ms, asked) => { networkMs += ms; last = asked; },
       // No Accept of our own, so the endpoint is never asked for one format
       // and then blamed for refusing it. The caller may send one.
       headers: { "User-Agent": "Strale/1.0 (api-health-check; admin@strale.io)" },
@@ -64,6 +66,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
     statusCode = response.status;
     contentType = response.headers.get("content-type");
     responseHeaders = Object.fromEntries(response.headers.entries());
+    redirectsTo = unfollowedRedirect(response, fullUrl);
 
     // Bounded (#432). The caller picks the URL, method, headers and body, so
     // the response size is entirely caller-shaped — this was the ledger's
@@ -104,6 +107,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
         const reads = method === "GET" || method === "HEAD";
         const sameRequest = reads && Object.keys(headers).length === 0;
         networkMs = 0; // The probe starts over at the first address.
+        last = { method, url: fullUrl };
         const probe = await safeFetch(fullUrl, {
           purpose: "availability_probe",
           method: reads ? method : "GET",
@@ -137,6 +141,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
         response_time_ms: responseTimeMs,
         schema_valid: null,
         response_body: null,
+        ...(last.method === method ? {} : { final_method: last.method, final_url: last.url, note: noteAfterRedirect(method, last, fullUrl) }),
       },
       provenance: { source: "http-request", fetched_at: new Date().toISOString() },
     };
@@ -175,10 +180,30 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
       schema_errors: schemaErrors.length > 0 ? schemaErrors : undefined,
       response_body: responseBody,
       response_headers: responseHeaders,
+      ...(last.method === method ? {} : { final_method: last.method, final_url: last.url, note: noteAfterRedirect(method, last, fullUrl) }),
+      ...(redirectsTo === null ? {} : {
+        redirects_to: redirectsTo,
+        note: "The endpoint redirects to another address, and the body was not sent on. is_healthy is about the redirect only."
+          + (sameTarget(redirectsTo, fullUrl) ? "" : " To check that address, send it as 'url'.")
+          + (expectedSchema && schemaValid === null ? " The answer was not checked against 'expected_schema'." : ""),
+      }),
     },
     provenance: { source: "http-request", fetched_at: new Date().toISOString() },
   };
 });
+
+/** For an answer to another method than the caller's: after some redirects a request goes on as GET. */
+function noteAfterRedirect(method: string, last: HopRequest, asked: string): string {
+  return `The endpoint redirected, and the last request was a ${last.method} without a body to the address in final_url.`
+    + (sameTarget(last.url, asked) ? "" : ` To check that address with ${method}, send it as 'url'.`);
+}
+
+/** Whether two addresses ask for the same thing; the part after # is never sent. */
+function sameTarget(a: string, b: string): boolean {
+  const [x, y] = [new URL(a), new URL(b)];
+  x.hash = y.hash = "";
+  return x.href === y.href;
+}
 
 function basicSchemaCheck(data: unknown, schema: Record<string, unknown>): { valid: boolean; errors: string[] } {
   const errors: string[] = [];

@@ -17,7 +17,10 @@ input_schema:
     url:
       type: string
       description: API endpoint URL
-    body: {}
+    body:
+      description: >-
+        Optional. Request body, not sent with GET or HEAD. It is not sent on to another host or port, or from https to
+        http.
     method:
       type: string
     headers:
@@ -59,6 +62,18 @@ output_schema:
     response_body: {}
     response_time_ms:
       type: integer
+    redirects_to:
+      type: string
+      description: Only when a redirect was not followed because the body would go to another address. Where it leads.
+    note:
+      type: string
+      description: Only with redirects_to or final_method. What happened and, where it helps, what to send instead.
+    final_method:
+      type: string
+      description: Only when a redirect changed the method. The method of the last request, which the result is about.
+    final_url:
+      type: string
+      description: Only with final_method. The address of the last request.
 data_source: HTTP fetch (API endpoint status, response time, schema validation)
 data_source_type: api
 transparency_tag: algorithmic
@@ -112,7 +127,20 @@ output_field_reliability:
   schema_valid: guaranteed
   response_body: guaranteed
   response_time_ms: guaranteed
+  redirects_to: rare
+  note: rare
+  final_method: rare
+  final_url: rare
 limitations:
+  - title: A request with a body does not follow every redirect
+    text: >-
+      A POST answered with 301 or 302, or any method except GET and HEAD answered with 303, goes on as a GET without
+      the body, as in browsers. The result is then about that GET, and final_method and final_url say so. A redirect that would send the body on to another host
+      or port, or from https to http, is not followed: the answer has the redirect's own status in status_code and the
+      address it names in redirects_to. A 3xx counts as healthy unless expected_status says otherwise.
+    category: coverage
+    severity: info
+    workaround: Send the final address as url, or set expected_status
   - title: Business logic and data integrity are not checked
     text: Checks endpoint reachability and response status — cannot verify business logic correctness or data integrity
     category: coverage
