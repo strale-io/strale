@@ -155,6 +155,7 @@ export type AuditOutcome =
   | { kind: "record"; audit: AuditRecord; removal: ContentRemoval | null; transactionStatus: string | null }
   | { kind: "pending" }
   | { kind: "expired" }
+  | { kind: "rate_limited" }
   | { kind: "not_found" }
   | { kind: "unavailable" };
 
@@ -169,6 +170,7 @@ export function auditOutcome(status: number, body: unknown): AuditOutcome {
   if (status === 202 || (status >= 200 && status < 300 && b.status === "pending")) return { kind: "pending" };
   if (status === 410) return { kind: "expired" };
   if (status === 404) return { kind: "not_found" };
+  if (status === 429) return { kind: "rate_limited" };
   if (status >= 200 && status < 300) {
     // content_redacted: the row's content was removed (the retention rule, an erasure request or an
     // account closure). The record is still drawn, with the page's own notice saying which.
