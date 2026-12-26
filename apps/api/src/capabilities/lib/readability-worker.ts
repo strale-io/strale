@@ -6,8 +6,10 @@
  * the API's event loop free; readability-convert.ts terminates this worker
  * when a conversion passes its wall-clock limit.
  *
- * Protocol: the parent posts { id, html, url, options }; the worker answers
- * { id, ok: true, result } or { id, ok: false, tooComplex, message }.
+ * Protocol: the worker posts { ready: true } once, when its imports are loaded
+ * and it is listening; the parent does not stop it before that. The parent
+ * posts { id, html, url, options }; the worker answers { id, ok: true, result }
+ * or { id, ok: false, tooComplex, message }.
  */
 import { parentPort } from "node:worker_threads";
 import { HtmlTooComplexError } from "./html-parse-bound.js";
@@ -30,3 +32,5 @@ port.on("message", (msg: { id: number; html: string; url: string; options?: Mark
     });
   }
 });
+
+port.postMessage({ ready: true });

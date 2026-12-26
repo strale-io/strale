@@ -14,6 +14,55 @@ fill the expanded panel.
 
 ## OPEN
 
+**DQ-54** · `your_call` · owner Petter · raised 2026-12-23 · no deadline — **the Brazilian company lookup is paused; a new source says commercial use is free but does not mention resale; decide whether that is enough to sell it again**
+
+*What is established (2026-12-23):*
+- `brazilian-company-data` is off sale since 2026-12-23. Its code now reads OpenCNPJ, a free monthly copy of the tax authority's company register. No key, no account.
+- OpenCNPJ's own question-and-answer page says: "O uso é gratuito, inclusive para fins comerciais" (use is free, including for commercial purposes). It does not mention selling each answer on, and it offers no dedicated support.
+- The register itself is open government data. Brazil's open-data decree (8.777/2016) allows unrestricted reuse with a credit to the source, which our answer carries. No licence text for this one register was found.
+- Four other sources were compared. One forbids commercial use, one has no finished terms, one is silent, and one refused our reader. The government's own paid service was not read.
+
+*The options:*
+1. Accept the reading and put the tool back on sale. No cost.
+2. Ask OpenCNPJ in writing first; a session drafts it and you send it. The tool stays off until they answer.
+3. Leave the tool off sale.
+
+*My recommendation:* option 2. A one-line yes settles the word the page leaves out, and the tool is already off sale while we wait.
+
+*Consequence:* with option 1 the tool sells again at the next deploy, without a written confirmation. With option 2 Brazil stays unavailable until they reply. With option 3 it stays unavailable for good.
+
+**DQ-53** · `your_call` · owner Petter · raised 2026-12-23 · no deadline — **six blockchain tools read their data through Alchemy, whose current terms do not say plainly whether a paid service like ours is covered; ask Alchemy in writing**
+
+*What is established (2026-12-23):*
+- The six tools are `wallet-balance-lookup`, `wallet-transactions-lookup`, `wallet-age-check`, `gas-price-check`, `ens-resolve` and `ens-reverse-lookup`. Each returns its own answer; no customer gets access to Alchemy.
+- Alchemy's Terms of Service, version 3.0, took effect on 12 November 2026. They grant use "solely for your internal business purposes" (2.1) and do not allow a customer to "sell, resell, rent or lease use of the Services" to others "unless otherwise agreed in writing by Alchemy" (2.2). They also describe end users of applications built on Alchemy (1.5), so outside users are foreseen.
+- The September reading in our records rested on a sentence that is not in this version. The record now says "unverified" and quotes the clauses above.
+
+*The options:*
+1. Ask Alchemy in writing and keep the six tools running until they answer. No cost.
+2. Move the six tools to another node provider now, without asking.
+3. Pause the six tools until Alchemy answers.
+
+*My recommendation:* option 1: ask Alchemy in writing; keep the six tools running until they answer; replace the node provider if they refuse.
+
+*Consequence:* option 1 gives a written answer either way; the tools stay up while written confirmation is being requested. Option 2 costs a rebuild that may prove unnecessary. Option 3 removes six tools from sale for as long as the answer takes.
+
+**DQ-51** · `your_call` · owner Petter · raised 2026-12-23 · no deadline — **our UK charity lookup reads findthatcharity.uk, a free site that does not say whether a paid service may use it; ask them, or move to the regulator's own service**
+
+*What is established (2026-12-23):*
+- `charity-lookup-uk` (€0.05) reads one charity per call from findthatcharity.uk, run by Kane Data Ltd. No key, no cost.
+- The register data itself is open: the site lists the Charity Commission's data under the Open Government Licence, which allows commercial use with a credit. What the site does not state is terms for paid or automated use of the hosted service.
+- The Charity Commission has its own API, which needs a registered key. Its terms have not been read.
+- The tool's public source line named the Charity Commission's API; it now names findthatcharity.uk, which is what the code reads.
+
+*The options:*
+1. A session drafts a short question to Kane Data in your Outlook and you send it. No cost.
+2. You register for the Charity Commission's API once a session has read its terms, and the tool moves there.
+
+*My recommendation:* option 1 first; option 2 if the answer is no or none comes in two weeks.
+
+*Consequence:* the tool keeps running while written confirmation is being requested. With option 1 the answer is written down either way; with option 2 the question goes away.
+
 **DQ-52** · `your_call` · owner Petter · raised 2026-12-23 — **our email deliverability tool now checks one spam blocklist, SpamCop; its website invites free lookups from software and sets no commercial limit, but never says whether we may pass the answer on in a paid tool. Accept that, or drop the blocklist part?**
 
 *What is established (2026-12-23):*
@@ -29,6 +78,29 @@ fill the expanded panel.
 *My recommendation:* option 1. SpamCop publishes the list so that other people's software can query it, and our use is light: one lookup per call, plus retries and scheduled tests.
 
 *Consequence:* until you answer, the tool keeps checking SpamCop and the record stays "unverified". Saying no costs the tool its only blocklist answer; everything else in it is unaffected.
+
+**DQ-56** · `your_call` · owner Petter · raised 2026-12-24 · no deadline — **our domain lookup now asks the official web service of six domain registries; their terms allow single lookups for lawful purposes but never mention passing the answer on in a paid tool, and Google's can be read as barring it. Accept that, and may we add more endings? Five or six other registries we already ask limit commercial use**
+
+*What is established (2026-12-24):*
+- `whois-lookup` (€0.05) reads .com, .net, .org, .info, .ai, .dev, .app, .in and .sg from the registries' RDAP services, the official successor to WHOIS. It sold all nine endings before, over WHOIS, but .dev, .app and .in had stopped working.
+- The terms of all six registries were read. They bar mass marketing and high-volume automated queries. None mentions passing one answer on in a paid tool. Google's (.dev, .app) comes closest to barring it: the service "is intended solely for query-based access on an experimental basis and should not be used for or relied upon for any other purpose". Exact quotes are in the vendor-terms record (`apps/api/src/lib/vendor-terms.data.json`).
+- The older WHOIS service for .com and .net has a stricter notice: "The compilation, repackaging, dissemination or other use of this Data is expressly prohibited without the prior written consent of VeriSign." So `whois-lookup` no longer uses it at all: if RDAP is down, a .com or .net lookup fails and is not charged. `domain-age-check` (€0.03) still asks it when RDAP fails, as it did before.
+- The same registries, and Radix, run about 530 more endings on the same terms (.online, .store, .tech, .live, .agency and others). They are not added: that waits for you.
+- Five endings we have long read over WHOIS have published terms that bar commercial use or reproduction: .uk (Nominet), .no (Norid), .fr (Afnic), .br (Nic.br) and .biz (GoDaddy Registry). GoDaddy Registry also runs .us, and the same may apply there; we found no terms for it. Nothing about these changed.
+- For .au, .ca, .fi, .nl and .pl the terms were not found or could not be read. They stay on sale over WHOIS, as today.
+- .co, .cl and .za are refused because their terms bar our use; .il and .id because their terms could not be read.
+
+*Options:*
+1. **Accept the nine and allow the other endings on the same terms** (Google's own other endings left out).
+2. **Accept the nine only.**
+3. **Accept seven and refuse .dev and .app**, because of Google's line.
+4. **Go back to WHOIS.** This would send every .com and .net lookup to the server whose notice bars this use, so I advise against it. .dev, .app and .info have no WHOIS server and would be refused.
+
+Separately, for .uk, .no, .fr, .br, .biz and .us: keep them, ask the registries in writing, or stop them. Stopping would switch off something that earns money, so it is yours. And for `domain-age-check` on .com and .net: stop using the WHOIS server there too, or keep it as the backup.
+
+*My recommendation:* option 1; ask Google and the registries of the six endings in writing before changing anything there; and drop the .com and .net WHOIS backup in `domain-age-check`.
+
+*Consequence:* until you answer, the nine endings use the official services, no ending is added, the others stay as they are, and the records stay "unverified" or "prohibited" as the terms read.
 
 **DQ-50** · `answered` · owner Petter · raised 2026-12-21 · answered 2026-12-22 · closed 2026-12-22 (key set; Cobalt's permission accepted) — **you approved selling Cobalt's US company lookups at €2.50 with a $50 monthly cap (DEC-20261221-C); it switches on when you set the key. Cobalt's 2026-04-21 email permitting resale is archived, and setting the key is also your acceptance of it**
 

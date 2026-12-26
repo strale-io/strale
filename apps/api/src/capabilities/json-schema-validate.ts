@@ -16,11 +16,13 @@ registerCapability("json-schema-validate", async (input: CapabilityInput) => {
     () => inputRefusal("'schema' must be a schema that can be checked in one call.", "schema", "Send 'schema' with simpler patterns, without repeats inside repeats, with less nesting, or check less data at a time."),
   );
 
+  const { errors: listed, errors_note } = errors.toOutput();
   return {
     output: {
       valid: errors.count === 0,
       error_count: errors.count,
-      ...errors.toOutput(),
+      errors: listed,
+      ...(errors_note ? { errors_note } : {}),
     },
     provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
   };

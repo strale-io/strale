@@ -1,5 +1,6 @@
 import { extractCompanyName as extractSharedCompanyName } from "./lib/browserless-extract.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { ORG_NR, REGISTER_CHECKS, registerNumberFrom } from "../lib/register-number.js";
 import { deriveVatFI } from "../lib/vat-derivation.js";
 import { firstString } from "./lib/input-aliases.js";
 import { classifyNameMatch, nameCandidateRefusal } from "../lib/company-name-match.js";
@@ -9,19 +10,15 @@ import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
 const PRH_API = "https://avoindata.prh.fi/opendata-ytj-api/v3/companies";
 
 // Finnish Business ID: 7 digits + hyphen + check digit (e.g. 0112038-9)
-const BIS_RE = /^(\d{7})-?(\d)$/;
-
-function isBusinessId(input: string): string | null {
-  const cleaned = input.replace(/\s/g, "");
-  const match = cleaned.match(BIS_RE);
-  if (!match) return null;
-  return `${match[1]}-${match[2]}`;
-}
 
 function findBusinessId(input: string): string | null {
-  const match = input.match(/\d{7}-?\d/);
-  if (!match) return null;
-  return isBusinessId(match[0]);
+  const digits = registerNumberFrom(
+    input,
+    { lengths: [8], groups: ["7-1"], names: ["Y-tunnus"], labels: ["FI", "VAT", ORG_NR], valid: REGISTER_CHECKS.finnish },
+    "business_id",
+    "a Finnish Business ID (e.g. 0112038-9)",
+  );
+  return digits && `${digits.slice(0, 7)}-${digits.slice(7)}`;
 }
 
 async function extractCompanyName(naturalLanguage: string): Promise<string> {
@@ -235,7 +232,7 @@ registerCapability("finnish-company-data", async (input: CapabilityInput) => {
   }
 
   const trimmed = rawInput.trim();
-  let businessId = isBusinessId(trimmed) ?? findBusinessId(trimmed);
+  let businessId = findBusinessId(trimmed);
   let nameResolution: PrhNameResolution | null = null;
 
   if (!businessId) {

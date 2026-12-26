@@ -153,7 +153,7 @@ test('plain CI output makes each documented exception visible', (t) => {
 test('CI keeps the existing guard and runs the new guard and planted-failure tests', () => {
   const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
   const workflow=readFileSync(join(root,'.github/workflows/ci.yml'),'utf8');
-  const steps=parse(workflow).jobs.check.steps;
+  const steps=parse(workflow).jobs.gates.steps;
   assert.ok(steps.some((s)=>s.run==='npm --workspace=apps/api run lint:no-bare-catch'));
   const lint=steps.find((s)=>s.run?.startsWith('npm --workspace=apps/api run lint:upstream-catches'));
   const tests=steps.find((s)=>s.run==='npm --workspace=apps/api run test:upstream-catches');

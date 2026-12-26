@@ -1,33 +1,19 @@
+import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { ALL_ISO_IDENTIFIERS } from "./lib/iso-3166.js";
 
 // SWIFT/BIC code validation — pure algorithmic
 // Format: 4 letters (bank) + 2 letters (country) + 2 alphanumeric (location) + optional 3 alphanumeric (branch)
 const SWIFT_RE = /^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/;
 
-// ISO 3166-1 alpha-2 country codes (subset used in SWIFT)
-const COUNTRY_CODES = new Set([
-  "AD","AE","AF","AG","AI","AL","AM","AO","AR","AS","AT","AU","AW","AZ",
-  "BA","BB","BD","BE","BF","BG","BH","BI","BJ","BM","BN","BO","BR","BS",
-  "BT","BW","BY","BZ","CA","CD","CF","CG","CH","CI","CK","CL","CM","CN",
-  "CO","CR","CU","CV","CW","CY","CZ","DE","DJ","DK","DM","DO","DZ","EC",
-  "EE","EG","ER","ES","ET","FI","FJ","FK","FM","FO","FR","GA","GB","GD",
-  "GE","GH","GI","GL","GM","GN","GQ","GR","GT","GU","GW","GY","HK","HN",
-  "HR","HT","HU","ID","IE","IL","IN","IQ","IR","IS","IT","JM","JO","JP",
-  "KE","KG","KH","KI","KM","KN","KP","KR","KW","KY","KZ","LA","LB","LC",
-  "LI","LK","LR","LS","LT","LU","LV","LY","MA","MC","MD","ME","MG","MH",
-  "MK","ML","MM","MN","MO","MR","MT","MU","MV","MW","MX","MY","MZ","NA",
-  "NE","NG","NI","NL","NO","NP","NR","NU","NZ","OM","PA","PE","PF","PG",
-  "PH","PK","PL","PM","PR","PS","PT","PW","PY","QA","RO","RS","RU","RW",
-  "SA","SB","SC","SD","SE","SG","SI","SK","SL","SM","SN","SO","SR","SS",
-  "ST","SV","SX","SY","SZ","TC","TD","TG","TH","TJ","TL","TM","TN","TO",
-  "TR","TT","TV","TW","TZ","UA","UG","US","UY","UZ","VA","VC","VE","VG",
-  "VI","VN","VU","WS","XK","YE","ZA","ZM","ZW",
-]);
+// ISO 9362 takes the country code from ISO 3166-1. XK (Kosovo) is not in that
+// standard, but the banks there use it in their BICs.
+const COUNTRY_CODES = new Set([...ALL_ISO_IDENTIFIERS.map((c) => c.alpha_2), "XK"]);
 
 registerCapability("swift-validate", async (input: CapabilityInput) => {
   const raw = (input.swift as string) ?? (input.bic as string) ?? (input.swift_code as string) ?? "";
   if (typeof raw !== "string" || !raw.trim()) {
-    throw new Error("'swift' is required. Provide a SWIFT/BIC code (e.g. DABASESX).");
+    throw inputRefusal("'swift' is required.", "swift", "Send 'swift' as a SWIFT/BIC code of 8 or 11 characters, for example 'DABASESX'.");
   }
 
   const code = raw.trim().toUpperCase().replace(/\s/g, "");

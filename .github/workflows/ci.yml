@@ -5,7 +5,7 @@ name: CI
 # A pull request whose every changed file (against the PR's base) falls
 # under docs/**, archive/**, handoff/**, or one of the root pointer files
 # (CLAUDE.md, AGENTS.md, WORKTREES.md, README.md, top-level *.md) changes no
-# code the `check` job's CODE steps or the `integration-db` job could ever
+# code the `gates` job's CODE steps or the `integration-db` job could ever
 # disagree with. Those M2-closure-style batches were paying the full ~10
 # minute apps/api suite plus the ephemeral-Postgres integration lane for
 # zero code change.
@@ -28,10 +28,17 @@ name: CI
 # `docs_only=false` and runs everything — `main` is where the gate must
 # never be soft.
 #
-# The `check` job keeps its name so branch protection's required-check list
-# does not need to change; only individual steps inside it are skipped.
-# `integration-db` is gated at the job level since every one of its steps is
-# CODE (DB schema, migrations, integration suite).
+# `check` keeps its name so branch protection's required-check list does not
+# need to change. It passes only when `gates`, `api-tests` and
+# `image-boot-smoke` do. In `gates` only individual steps are skipped;
+# `api-tests` and `integration-db` are gated at the job level, since every one
+# of their steps is CODE.
+#
+# One exception: a push to `main` whose exact commit already passed this
+# workflow in the merge queue skips the repeat (scripts/ci/queue-tested.mjs).
+# The image build still runs there, because pull requests can only reuse
+# caches saved on main. A commit that reached main any other way runs
+# everything.
 #
 # Two narrower verdicts sit beside docs_only (DEC-20261024-A, way-of-working
 # review step 1). `briefs_changed` gates the CEO-brief lint to PRs that touch
@@ -50,6 +57,13 @@ on:
   # queue.
   merge_group:
 
+# A new push to a pull request makes the run on its previous commit pointless,
+# so cancel it. Runs on main and in the merge queue each get a group of their
+# own (the run id) and are never cancelled.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   # ─── Change classification ──────────────────────────────────────────────
   #
@@ -58,13 +72,22 @@ jobs:
   # required to resolve the merge-base with the PR's base branch.
   classify:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     outputs:
+      tested_in_queue: ${{ steps.queue.outputs.tested_in_queue }}
       docs_only: ${{ steps.diff.outputs.docs_only }}
       briefs_changed: ${{ steps.diff.outputs.briefs_changed }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Look for a merge-queue run that already passed this commit
+        id: queue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/queue-tested.mjs
       - name: Classify whether every changed file is documentation-only
         id: diff
         shell: bash
@@ -99,7 +122,7 @@ jobs:
   # new langchain-core release that breaks the package shows up here.
   langchain-strale:
     needs: classify
-    if: needs.classify.outputs.docs_only == 'false'
+    if: needs.classify.outputs.docs_only == 'false' && needs.classify.outputs.tested_in_queue != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -127,12 +150,14 @@ jobs:
   # packages/ (or this job) changes on a PR, and always on main and in the
   # merge queue.
   #
-  # The job itself always runs and reports a result; only its STEPS are
-  # skipped when packages/ is untouched. That keeps it safe to add as a
+  # On pull requests and in the merge queue the job always runs and reports a
+  # result; only its STEPS are skipped when packages/ is untouched. That keeps it safe to add as a
   # required check later (a path-filtered workflow would never report on other
   # PRs and would block them). Tests are offline: key-gated tests skip without
   # STRALE_API_KEY, which is never set here.
   packages:
+    needs: classify
+    if: needs.classify.outputs.tested_in_queue != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -210,7 +235,7 @@ jobs:
   # suite) — gated at the job level on the documentation-only fast path.
   integration-db:
     needs: classify
-    if: needs.classify.outputs.docs_only == 'false'
+    if: needs.classify.outputs.docs_only == 'false' && needs.classify.outputs.tested_in_queue != 'true'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -379,6 +404,13 @@ jobs:
           set -euo pipefail
           docker exec -i strale-boot-smoke node --input-type=module - < scripts/ci/ocr-probe.mjs | tee ocr-probe.json
           echo "ocr_probe: $(cat ocr-probe.json)" >> "$GITHUB_STEP_SUMMARY"
+      # page-speed-test runs Lighthouse in a child process as the unprivileged
+      # user; prove that child loads from the image.
+      - name: Lighthouse child process loads in the image
+        run: |
+          set -euo pipefail
+          docker exec -i strale-boot-smoke node --input-type=module - < scripts/ci/lighthouse-probe.mjs | tee lighthouse-probe.json
+          echo "lighthouse_probe: $(cat lighthouse-probe.json)" >> "$GITHUB_STEP_SUMMARY"
       - name: Logs and cleanup
         if: always()
         run: |
@@ -386,12 +418,10 @@ jobs:
           docker rm -f strale-boot-smoke || true
           docker network rm boot-smoke || true
 
-  check:
-    needs: [classify, image-boot-smoke]
-    # A skipped required job can count as successful. Always run check and
-    # explicitly fail its first step when a required dependency did not pass.
-    # !cancelled() rather than always(): a cancelled run stays cancelled.
-    if: ${{ !cancelled() }}
+  # ─── Static gates and registers ─────────────────────────────────────────
+  gates:
+    needs: classify
+    if: needs.classify.outputs.tested_in_queue != 'true'
     runs-on: ubuntu-latest
     env:
       # Required by apps/api/src/lib/audit-token.ts (F-0-001). Not secret —
@@ -404,22 +434,6 @@ jobs:
       # request-level test) fails at module load.
       FRONTEND_URL: https://strale.io
     steps:
-      - name: Require successful image boot (or intentional docs-only skip)
-        env:
-          CLASSIFY_RESULT: ${{ needs.classify.result }}
-          DOCS_ONLY: ${{ needs.classify.outputs.docs_only }}
-          SMOKE_RESULT: ${{ needs.image-boot-smoke.result }}
-        run: |
-          set -euo pipefail
-          if [[ "$CLASSIFY_RESULT" != success ]]; then
-            echo "::error::Change classification did not succeed"
-            exit 1
-          fi
-          if [[ "$SMOKE_RESULT" == success || ( "$DOCS_ONLY" == true && "$SMOKE_RESULT" == skipped ) ]]; then
-            exit 0
-          fi
-          echo "::error::Image boot smoke did not succeed ($SMOKE_RESULT)"
-          exit 1
       - uses: actions/checkout@v4
         with:
           # The project-context checks compare against origin/main (operator-action
@@ -864,17 +878,90 @@ jobs:
       - run: npm run context:check
       - run: npm run context:test
 
-      # CODE — the apps/api suite minus the tests that read documentation.
-      # Skipped on a documentation-only PR, and run under
-      # run-without-docs-reads.mjs, which fails it if any test reads a path
-      # such a PR can change: that test belongs in DOCS_READERS
-      # (apps/api/vitest.config.ts) instead.
-      - if: needs.classify.outputs.docs_only == 'false'
-        run: node scripts/ci/run-without-docs-reads.mjs npm run test:code --workspace=apps/api
       # The apps/api tests that read docs/, archive/, a root *.md or the whole
       # tree (DOCS_READERS). Always runs: a documentation-only PR can break
       # them. No build needed.
       - run: npm run test:docs --workspace=apps/api
+
+  # ─── apps/api suite ─────────────────────────────────────────────────────
+  #
+  # The suite minus the tests that read documentation (those run in `gates`
+  # on every PR), split over two runners. It runs under
+  # run-without-docs-reads.mjs, which fails it if any test reads a path a
+  # documentation-only PR can change: that test belongs in DOCS_READERS
+  # (apps/api/vitest.config.ts) instead.
+  #
+  # Entirely CODE — gated at the job level on the documentation-only fast path.
+  api-tests:
+    needs: classify
+    if: needs.classify.outputs.docs_only == 'false' && needs.classify.outputs.tested_in_queue != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      # One run reports every failing test, as the unsplit suite did.
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    env:
+      # Placeholders; see the `gates` job.
+      AUDIT_HMAC_SECRET: ci-placeholder-secret-at-least-32-chars-long-0123456789
+      FRONTEND_URL: https://strale.io
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      # apps/api imports from strale-mcp/tools.
+      - run: npm --workspace=packages/mcp-server run build
+      - run: node scripts/ci/run-without-docs-reads.mjs npm run test:code --workspace=apps/api -- --shard=${{ matrix.shard }}/2
+
+  # ─── Required check ─────────────────────────────────────────────────────
+  #
+  # Branch protection requires `check` by name. It does no work of its own:
+  # it passes only when the jobs that used to run inside it, or before it,
+  # all passed. They run side by side.
+  check:
+    needs: [classify, image-boot-smoke, gates, api-tests]
+    # A skipped required job can count as successful. Always run check and
+    # explicitly fail when a required dependency did not pass.
+    # !cancelled() rather than always(): a cancelled run stays cancelled.
+    # A proven repeat on main is the one case where it is skipped; the script
+    # never says so for a pull request or the merge queue.
+    if: ${{ !cancelled() && needs.classify.outputs.tested_in_queue != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every job this check stands for
+        env:
+          CLASSIFY_RESULT: ${{ needs.classify.result }}
+          DOCS_ONLY: ${{ needs.classify.outputs.docs_only }}
+          GATES_RESULT: ${{ needs.gates.result }}
+          SMOKE_RESULT: ${{ needs.image-boot-smoke.result }}
+          API_TESTS_RESULT: ${{ needs.api-tests.result }}
+        run: |
+          set -euo pipefail
+          failed=0
+          for job in CLASSIFY GATES; do
+            result="${job}_RESULT"
+            if [[ "${!result}" != success ]]; then
+              echo "::error::$job did not succeed (${!result})"
+              failed=1
+            fi
+          done
+          # These two are skipped on purpose on a documentation-only PR.
+          for job in SMOKE API_TESTS; do
+            result="${job}_RESULT"
+            if [[ "${!result}" == success || ( "$DOCS_ONLY" == true && "${!result}" == skipped ) ]]; then
+              continue
+            fi
+            echo "::error::$job did not succeed (${!result})"
+            failed=1
+          done
+          exit "$failed"
 
   # ─── Website (apps/web, DEC-20260902-A) ─────────────────────────────────
   #
@@ -887,13 +974,16 @@ jobs:
   # endpoints and deploys nothing. This workflow never publishes the site.
   web:
     needs: classify
-    if: needs.classify.outputs.docs_only == 'false'
+    if: needs.classify.outputs.docs_only == 'false' && needs.classify.outputs.tested_in_queue != 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: apps/web
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The live-review scope below compares against the base commit.
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -909,8 +999,31 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Browser tests (/topup, preview build)
         run: npm run test:browser
+      # The live review takes five of this job's seven minutes and cannot fail
+      # it, so it runs only when the site itself changed. A change to manifests/
+      # or apps/api can still alter a page's text; the blocking preview build
+      # above covers that, without the review's screenshots.
+      - name: Decide whether the site itself changed
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          # With no usable base (a rewritten main), review rather than fail.
+          if ! base=$(git merge-base "$BASE_SHA" HEAD); then
+            echo "review=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(git diff --name-only "$base" HEAD)
+          if grep -Eq '^(apps/web/|design/|\.github/workflows/ci\.yml$)' <<< "$changed"; then
+            echo "review=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No site change; skipping the live review."
+            echo "review=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Live build and review (non-blocking; reads the production API)
         id: live
+        if: steps.scope.outputs.review == 'true'
         continue-on-error: true
         env:
           STRALE_SITE_DATA: live

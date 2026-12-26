@@ -1,0 +1,1909 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "cfa0d3c97d61fe0171db2b3ac9ea1b28acd9380b"
+  },
+  "at": "2026-12-24T11:30:07.645Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/uptime-swb3.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 11,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 147,
+    "numPassedTests": 113,
+    "numFailedTests": 34,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798111751546,
+    "success": false
+  },
+  "topic": "small-wrong-answers-round2-before",
+  "raw": {
+    "numTotalTestSuites": 11,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 147,
+    "numPassedTests": 113,
+    "numFailedTests": 34,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798111751546,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify does not take 1990-02-30 for a date of birth",
+            "status": "failed",
+            "title": "does not take 1990-02-30 for a date of birth",
+            "duration": 43.12194199999976,
+            "failureMessages": [
+              "AssertionError: expected { date_of_birth: '1990-02-30', …(9) } to match object { date_of_birth: '1990-02-30', …(9) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:45:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify does not take 1990-02-29 for a date of birth",
+            "status": "failed",
+            "title": "does not take 1990-02-29 for a date of birth",
+            "duration": 10.603036999999858,
+            "failureMessages": [
+              "AssertionError: expected { date_of_birth: '1990-02-29', …(9) } to match object { date_of_birth: '1990-02-29', …(9) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:45:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify does not take 2010-04-31 for a date of birth",
+            "status": "failed",
+            "title": "does not take 2010-04-31 for a date of birth",
+            "duration": 1.6384940000002644,
+            "failureMessages": [
+              "AssertionError: expected { date_of_birth: '2010-04-31', …(9) } to match object { date_of_birth: '2010-04-31', …(9) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:45:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify does not take 1900-02-29 for a date of birth",
+            "status": "failed",
+            "title": "does not take 1900-02-29 for a date of birth",
+            "duration": 13.56063099999983,
+            "failureMessages": [
+              "AssertionError: expected { date_of_birth: '1900-02-29', …(9) } to match object { date_of_birth: '1900-02-29', …(9) }\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:45:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify does not take 1990 for a date of birth",
+            "status": "passed",
+            "title": "does not take 1990 for a date of birth",
+            "duration": 0.6974190000000817,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify does not take 1990-02 for a date of birth",
+            "status": "passed",
+            "title": "does not take 1990-02 for a date of birth",
+            "duration": 0.3917879999999059,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify still reads 2000-02-29",
+            "status": "passed",
+            "title": "still reads 2000-02-29",
+            "duration": 0.49074000000018714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify still reads 1990-12-31",
+            "status": "passed",
+            "title": "still reads 1990-12-31",
+            "duration": 0.24658599999975195,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify still reads  1990-12-24 ",
+            "status": "passed",
+            "title": "still reads  1990-12-24 ",
+            "duration": 0.5540780000001178,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify refuses reference_date 20261224",
+            "status": "passed",
+            "title": "refuses reference_date 20261224",
+            "duration": 9.245022000000063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify refuses reference_date 2025-02-30",
+            "status": "passed",
+            "title": "refuses reference_date 2025-02-30",
+            "duration": 0.3621720000001005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify refuses reference_date 2025-02",
+            "status": "passed",
+            "title": "refuses reference_date 2025-02",
+            "duration": 0.37331200000016906,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify refuses reference_date 24/12/2026",
+            "status": "passed",
+            "title": "refuses reference_date 24/12/2026",
+            "duration": 0.22043900000016947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify refuses reference_date true",
+            "status": "passed",
+            "title": "refuses reference_date true",
+            "duration": 0.1998129999997218,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify takes today when reference_date is null",
+            "status": "passed",
+            "title": "takes today when reference_date is null",
+            "duration": 0.25089100000013786,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify takes today when reference_date is \"\"",
+            "status": "passed",
+            "title": "takes today when reference_date is \"\"",
+            "duration": 0.3757340000001932,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify takes today when reference_date is \" \"",
+            "status": "passed",
+            "title": "takes today when reference_date is \" \"",
+            "duration": 0.20608400000037363,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify refuses a date of birth sent as a number",
+            "status": "passed",
+            "title": "refuses a date of birth sent as a number",
+            "duration": 0.3128520000000208,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify counts years, months and days from 2000-01-31 to 2025-03-01",
+            "status": "failed",
+            "title": "counts years, months and days from 2000-01-31 to 2025-03-01",
+            "duration": 5.380645000000186,
+            "failureMessages": [
+              "AssertionError: expected { date_of_birth: '2000-01-31', …(8) } to match object { age_years: 25, age_months: 1, …(1) }\n(6 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:67:72\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify counts years, months and days from 2000-01-31 to 2024-03-01",
+            "status": "failed",
+            "title": "counts years, months and days from 2000-01-31 to 2024-03-01",
+            "duration": 19.940844000000197,
+            "failureMessages": [
+              "AssertionError: expected { date_of_birth: '2000-01-31', …(8) } to match object { age_years: 24, age_months: 1, …(1) }\n(6 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:67:72\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify counts years, months and days from 2000-01-30 to 2025-03-01",
+            "status": "failed",
+            "title": "counts years, months and days from 2000-01-30 to 2025-03-01",
+            "duration": 1.0770819999997912,
+            "failureMessages": [
+              "AssertionError: expected { date_of_birth: '2000-01-30', …(8) } to match object { age_years: 25, age_months: 1, …(1) }\n(6 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:67:72\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify counts years, months and days from 2000-01-28 to 2025-03-01",
+            "status": "passed",
+            "title": "counts years, months and days from 2000-01-28 to 2025-03-01",
+            "duration": 0.2494329999999536,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify counts years, months and days from 2000-01-15 to 2025-03-01",
+            "status": "passed",
+            "title": "counts years, months and days from 2000-01-15 to 2025-03-01",
+            "duration": 0.1557770000003984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify counts years, months and days from 1999-01-31 to 2026-12-24",
+            "status": "passed",
+            "title": "counts years, months and days from 1999-01-31 to 2026-12-24",
+            "duration": 0.14938699999993332,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify counts the days to a minimum age sent as text",
+            "status": "passed",
+            "title": "counts the days to a minimum age sent as text",
+            "duration": 0.5521260000000439,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify refuses minimum_age adult",
+            "status": "passed",
+            "title": "refuses minimum_age adult",
+            "duration": 0.3248219999995854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify refuses minimum_age 16.5",
+            "status": "passed",
+            "title": "refuses minimum_age 16.5",
+            "duration": 0.25781400000005306,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "age-verify"
+            ],
+            "fullName": "age-verify refuses minimum_age -1",
+            "status": "passed",
+            "title": "refuses minimum_age -1",
+            "duration": 0.32964399999991656,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-02-30",
+            "status": "passed",
+            "title": "does not return a date for 2025-02-30",
+            "duration": 1.0765710000000581,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-02-30T10:00:00Z",
+            "status": "passed",
+            "title": "does not return a date for 2025-02-30T10:00:00Z",
+            "duration": 0.33696199999985765,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-04-31",
+            "status": "passed",
+            "title": "does not return a date for 2025-04-31",
+            "duration": 0.20361899999988964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-13-01",
+            "status": "passed",
+            "title": "does not return a date for 2025-13-01",
+            "duration": 0.23570199999994657,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-00-10",
+            "status": "passed",
+            "title": "does not return a date for 2025-00-10",
+            "duration": 0.18863399999963804,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-03-00",
+            "status": "passed",
+            "title": "does not return a date for 2025-03-00",
+            "duration": 0.5575120000003153,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-03-041",
+            "status": "passed",
+            "title": "does not return a date for 2025-03-041",
+            "duration": 0.408006000000114,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025/02/30",
+            "status": "passed",
+            "title": "does not return a date for 2025/02/30",
+            "duration": 0.2118399999999383,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 31/04/2025",
+            "status": "passed",
+            "title": "does not return a date for 31/04/2025",
+            "duration": 12.233842000000095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 99/99/9999",
+            "status": "passed",
+            "title": "does not return a date for 99/99/9999",
+            "duration": 0.3373820000001615,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 30 February 2025",
+            "status": "passed",
+            "title": "does not return a date for 30 February 2025",
+            "duration": 0.22585000000026412,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for February 45, 2025",
+            "status": "passed",
+            "title": "does not return a date for February 45, 2025",
+            "duration": 0.1396849999996448,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-W00",
+            "status": "passed",
+            "title": "does not return a date for 2025-W00",
+            "duration": 0.13122699999985343,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-W53",
+            "status": "passed",
+            "title": "does not return a date for 2025-W53",
+            "duration": 0.11641299999973853,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-W60",
+            "status": "passed",
+            "title": "does not return a date for 2025-W60",
+            "duration": 0.10695200000009208,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-W14-0",
+            "status": "passed",
+            "title": "does not return a date for 2025-W14-0",
+            "duration": 0.14802199999985532,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025-W14-8",
+            "status": "passed",
+            "title": "does not return a date for 2025-W14-8",
+            "duration": 0.1316930000002685,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 02/30/2025 10:00",
+            "status": "failed",
+            "title": "does not return a date for 02/30/2025 10:00",
+            "duration": 6.342633000000205,
+            "failureMessages": [
+              "AssertionError: expected { input: '02/30/2025 10:00', …(8) } to match object { input: '02/30/2025 10:00', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:86:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025/02/30 10:00",
+            "status": "failed",
+            "title": "does not return a date for 2025/02/30 10:00",
+            "duration": 1.7735679999996137,
+            "failureMessages": [
+              "AssertionError: expected { input: '2025/02/30 10:00', …(8) } to match object { input: '2025/02/30 10:00', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:86:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025 02 30",
+            "status": "failed",
+            "title": "does not return a date for 2025 02 30",
+            "duration": 1.024503999999979,
+            "failureMessages": [
+              "AssertionError: expected { input: '2025 02 30', …(8) } to match object { input: '2025 02 30', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:86:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 02/30/05",
+            "status": "failed",
+            "title": "does not return a date for 02/30/05",
+            "duration": 0.7061519999997472,
+            "failureMessages": [
+              "AssertionError: expected { input: '02/30/05', …(8) } to match object { input: '02/30/05', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:86:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 04/31/05",
+            "status": "failed",
+            "title": "does not return a date for 04/31/05",
+            "duration": 12.80248900000015,
+            "failureMessages": [
+              "AssertionError: expected { input: '04/31/05', …(8) } to match object { input: '04/31/05', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:86:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2/30",
+            "status": "failed",
+            "title": "does not return a date for 2/30",
+            "duration": 0.9083279999999831,
+            "failureMessages": [
+              "AssertionError: expected { input: '2/30', parsed: true, …(7) } to match object { input: '2/30', parsed: false, …(6) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:86:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2/29/2025 10:00",
+            "status": "failed",
+            "title": "does not return a date for 2/29/2025 10:00",
+            "duration": 0.8415090000003147,
+            "failureMessages": [
+              "AssertionError: expected { input: '2/29/2025 10:00', …(8) } to match object { input: '2/29/2025 10:00', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:86:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 10:15 02/30/2025",
+            "status": "failed",
+            "title": "does not return a date for 10:15 02/30/2025",
+            "duration": 0.9512070000000676,
+            "failureMessages": [
+              "AssertionError: expected { input: '10:15 02/30/2025', …(8) } to match object { input: '10:15 02/30/2025', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:86:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for Sun 02/30/2025",
+            "status": "failed",
+            "title": "does not return a date for Sun 02/30/2025",
+            "duration": 0.8832919999999831,
+            "failureMessages": [
+              "AssertionError: expected { input: 'Sun 02/30/2025', …(8) } to match object { input: 'Sun 02/30/2025', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:86:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for (5) 2/30",
+            "status": "failed",
+            "title": "does not return a date for (5) 2/30",
+            "duration": 5.998332000000119,
+            "failureMessages": [
+              "AssertionError: expected { input: '(5) 2/30', …(8) } to match object { input: '(5) 2/30', …(7) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:86:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for Feb 30 2025",
+            "status": "passed",
+            "title": "does not return a date for Feb 30 2025",
+            "duration": 0.28670199999987744,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 30 Feb 2025 10:00",
+            "status": "passed",
+            "title": "does not return a date for 30 Feb 2025 10:00",
+            "duration": 0.2733499999999367,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for 2025 Feb 30",
+            "status": "passed",
+            "title": "does not return a date for 2025 Feb 30",
+            "duration": 0.21134800000027099,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse does not return a date for Feb 30",
+            "status": "passed",
+            "title": "does not return a date for Feb 30",
+            "duration": 0.21164299999963987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse still reads 2024-02-29",
+            "status": "passed",
+            "title": "still reads 2024-02-29",
+            "duration": 0.2626860000000306,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse still reads 2025-03-04T10:00:00Z",
+            "status": "passed",
+            "title": "still reads 2025-03-04T10:00:00Z",
+            "duration": 0.17533800000001065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse still reads 4. mars 2025",
+            "status": "passed",
+            "title": "still reads 4. mars 2025",
+            "duration": 0.20737499999995634,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse still reads 31/12/2025",
+            "status": "passed",
+            "title": "still reads 31/12/2025",
+            "duration": 0.1465739999998732,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse still reads 2025-W14",
+            "status": "passed",
+            "title": "still reads 2025-W14",
+            "duration": 0.12663900000006834,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse still reads 2026-W53-7",
+            "status": "passed",
+            "title": "still reads 2026-W53-7",
+            "duration": 0.1655120000000352,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse still reads 2020-W01-1",
+            "status": "passed",
+            "title": "still reads 2020-W01-1",
+            "duration": 27.958913000000393,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse still reads 2/29/2024 10:00",
+            "status": "passed",
+            "title": "still reads 2/29/2024 10:00",
+            "duration": 0.3326619999998002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse still reads 01/31/05",
+            "status": "passed",
+            "title": "still reads 01/31/05",
+            "duration": 0.195412000000033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse still reads 01/02/03",
+            "status": "passed",
+            "title": "still reads 01/02/03",
+            "duration": 0.12545899999986432,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse still reads 2:30 12/31/2025",
+            "status": "passed",
+            "title": "still reads 2:30 12/31/2025",
+            "duration": 2.898431999999957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse still reads 2024 02 29",
+            "status": "passed",
+            "title": "still reads 2024 02 29",
+            "duration": 0.23342699999966499,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse still reads 28 Feb 2025 10:00",
+            "status": "passed",
+            "title": "still reads 28 Feb 2025 10:00",
+            "duration": 0.10810700000001816,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "date-parse"
+            ],
+            "fullName": "date-parse refuses a date sent as a number",
+            "status": "failed",
+            "title": "refuses a date sent as a number",
+            "duration": 1.139035999999578,
+            "failureMessages": [
+              "AssertionError: TypeError: (input.date_string ?? input.date ?? input.task ?? \"\").trim is not a function: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:26:53)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:99:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads fob as FOB",
+            "status": "passed",
+            "title": "reads fob as FOB",
+            "duration": 0.39844200000015917,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads C.I.F. as CIF",
+            "status": "passed",
+            "title": "reads C.I.F. as CIF",
+            "duration": 0.16891199999963646,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads Delivered at Place as DAP",
+            "status": "passed",
+            "title": "reads Delivered at Place as DAP",
+            "duration": 0.28902000000016415,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads Delivered at Place Unloaded as DPU",
+            "status": "passed",
+            "title": "reads Delivered at Place Unloaded as DPU",
+            "duration": 0.1646029999997154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads DPU (Delivered at Place Unloaded) as DPU",
+            "status": "passed",
+            "title": "reads DPU (Delivered at Place Unloaded) as DPU",
+            "duration": 0.18174900000030902,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads cost, insurance and freight as CIF",
+            "status": "passed",
+            "title": "reads cost, insurance and freight as CIF",
+            "duration": 0.1260419999998703,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads Cost Insurance and Freight as CIF",
+            "status": "passed",
+            "title": "reads Cost Insurance and Freight as CIF",
+            "duration": 0.09449099999983446,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads free on board, Shanghai as FOB",
+            "status": "passed",
+            "title": "reads free on board, Shanghai as FOB",
+            "duration": 0.10851800000000367,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads free alongside as FAS",
+            "status": "passed",
+            "title": "reads free alongside as FAS",
+            "duration": 0.12689200000022538,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads Carriage paid as CPT",
+            "status": "passed",
+            "title": "reads Carriage paid as CPT",
+            "duration": 0.10856199999989258,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads on board as FOB",
+            "status": "failed",
+            "title": "reads on board as FOB",
+            "duration": 15.65190500000017,
+            "failureMessages": [
+              "CapabilityRefusalError: 'incoterm' must be one of the 11 Incoterms 2020 rules.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/incoterms-explain.ts:507:9\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/index.ts:81:19\n    at run (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:22:27)\n    at code (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:103:51)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:110:63\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads duty paid as DDP",
+            "status": "failed",
+            "title": "reads duty paid as DDP",
+            "duration": 0.45862599999964004,
+            "failureMessages": [
+              "CapabilityRefusalError: 'incoterm' must be one of the 11 Incoterms 2020 rules.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/incoterms-explain.ts:507:9\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/index.ts:81:19\n    at run (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:22:27)\n    at code (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:103:51)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:110:63\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads alongside ship as FAS",
+            "status": "failed",
+            "title": "reads alongside ship as FAS",
+            "duration": 0.40276799999992363,
+            "failureMessages": [
+              "CapabilityRefusalError: 'incoterm' must be one of the 11 Incoterms 2020 rules.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/incoterms-explain.ts:507:9\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/index.ts:81:19\n    at run (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:22:27)\n    at code (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:103:51)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:110:63\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads insurance paid to as CIP",
+            "status": "failed",
+            "title": "reads insurance paid to as CIP",
+            "duration": 0.25184300000000803,
+            "failureMessages": [
+              "CapabilityRefusalError: 'incoterm' must be one of the 11 Incoterms 2020 rules.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/incoterms-explain.ts:507:9\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/index.ts:81:19\n    at run (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:22:27)\n    at code (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:103:51)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:110:63\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads Place Unloaded as DPU",
+            "status": "failed",
+            "title": "reads Place Unloaded as DPU",
+            "duration": 12.044452000000092,
+            "failureMessages": [
+              "CapabilityRefusalError: 'incoterm' must be one of the 11 Incoterms 2020 rules.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/incoterms-explain.ts:507:9\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/index.ts:81:19\n    at run (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:22:27)\n    at code (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:103:51)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:110:63\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads FOB Shanghai as FOB",
+            "status": "failed",
+            "title": "reads FOB Shanghai as FOB",
+            "duration": 0.38812899999993533,
+            "failureMessages": [
+              "CapabilityRefusalError: 'incoterm' must be one of the 11 Incoterms 2020 rules.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/incoterms-explain.ts:507:9\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/index.ts:81:19\n    at run (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:22:27)\n    at code (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:103:51)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:110:63\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads Incoterms 2020 FOB as FOB",
+            "status": "failed",
+            "title": "reads Incoterms 2020 FOB as FOB",
+            "duration": 0.2810349999999744,
+            "failureMessages": [
+              "CapabilityRefusalError: 'incoterm' must be one of the 11 Incoterms 2020 rules.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/incoterms-explain.ts:507:9\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/index.ts:81:19\n    at run (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:22:27)\n    at code (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:103:51)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:110:63\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads Carriage and Insurance Paid (CIP) as CIP",
+            "status": "failed",
+            "title": "reads Carriage and Insurance Paid (CIP) as CIP",
+            "duration": 0.21684200000026976,
+            "failureMessages": [
+              "CapabilityRefusalError: 'incoterm' must be one of the 11 Incoterms 2020 rules.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/incoterms-explain.ts:507:9\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/index.ts:81:19\n    at run (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:22:27)\n    at code (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:103:51)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:110:63\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain reads CIF, cif Hamburg as CIF",
+            "status": "failed",
+            "title": "reads CIF, cif Hamburg as CIF",
+            "duration": 0.21925299999975323,
+            "failureMessages": [
+              "CapabilityRefusalError: 'incoterm' must be one of the 11 Incoterms 2020 rules.\n    at inputRefusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/capability-refusal.ts:225:10)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/incoterms-explain.ts:507:9\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/index.ts:81:19\n    at run (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:22:27)\n    at code (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:103:51)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:110:63\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses a code sent as a number",
+            "status": "failed",
+            "title": "refuses a code sent as a number",
+            "duration": 0.7331100000001243,
+            "failureMessages": [
+              "AssertionError: TypeError: (input.incoterm ?? input.code ?? input.task ?? \"\").trim is not a function: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:26:53)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:113:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses free, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses free, unbilled, with the codes to choose from",
+            "duration": 0.33137600000009115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses Delivered, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses Delivered, unbilled, with the codes to choose from",
+            "duration": 0.17823600000019724,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses delivered at, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses delivered at, unbilled, with the codes to choose from",
+            "duration": 0.18003700000008394,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses paid, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses paid, unbilled, with the codes to choose from",
+            "duration": 0.13648400000010952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses insurance, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses insurance, unbilled, with the codes to choose from",
+            "duration": 0.12966199999982564,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses to, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses to, unbilled, with the codes to choose from",
+            "duration": 0.11776800000006915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses a, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses a, unbilled, with the codes to choose from",
+            "duration": 0.1194350000000668,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses ship, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses ship, unbilled, with the codes to choose from",
+            "duration": 0.35742500000014843,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses Ex, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses Ex, unbilled, with the codes to choose from",
+            "duration": 0.3232439999997041,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses free shipping, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses free shipping, unbilled, with the codes to choose from",
+            "duration": 0.15004700000008597,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses carriages paid today, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses carriages paid today, unbilled, with the codes to choose from",
+            "duration": 0.12487599999985832,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses FOB Free Carrier, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses FOB Free Carrier, unbilled, with the codes to choose from",
+            "duration": 0.11587599999984377,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses Free Carrier or Ex Works, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses Free Carrier or Ex Works, unbilled, with the codes to choose from",
+            "duration": 20.594698999999764,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses Delivered at Place or Delivered at Place Unloaded, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses Delivered at Place or Delivered at Place Unloaded, unbilled, with the codes to choose from",
+            "duration": 0.17780800000036834,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses DDU, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses DDU, unbilled, with the codes to choose from",
+            "duration": 0.13602199999968434,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses 123, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses 123, unbilled, with the codes to choose from",
+            "duration": 0.10548900000003414,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses FOB or CIF Shanghai, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses FOB or CIF Shanghai, unbilled, with the codes to choose from",
+            "duration": 0.1264499999997497,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses Carriage Paid (CIP), unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses Carriage Paid (CIP), unbilled, with the codes to choose from",
+            "duration": 0.10913200000004508,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses paid to, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses paid to, unbilled, with the codes to choose from",
+            "duration": 0.1703309999998055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses at place, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses at place, unbilled, with the codes to choose from",
+            "duration": 0.12188400000013644,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses fobbed off, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses fobbed off, unbilled, with the codes to choose from",
+            "duration": 0.10251300000027186,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain"
+            ],
+            "fullName": "incoterms-explain refuses ships on board, unbilled, with the codes to choose from",
+            "status": "passed",
+            "title": "refuses ships on board, unbilled, with the codes to choose from",
+            "duration": 0.10176799999999275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by number"
+            ],
+            "fullName": "charity-lookup-uk by number {\"active\":true} is registered",
+            "status": "passed",
+            "title": "{\"active\":true} is registered",
+            "duration": 113.03630399999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by number"
+            ],
+            "fullName": "charity-lookup-uk by number {\"active\":false} is removed",
+            "status": "passed",
+            "title": "{\"active\":false} is removed",
+            "duration": 0.895343000000139,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by number"
+            ],
+            "fullName": "charity-lookup-uk by number {\"dateRemoved\":\"2020-01-01\"} is removed",
+            "status": "passed",
+            "title": "{\"dateRemoved\":\"2020-01-01\"} is removed",
+            "duration": 16.747121999999763,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by number"
+            ],
+            "fullName": "charity-lookup-uk by number {} is unknown",
+            "status": "passed",
+            "title": "{} is unknown",
+            "duration": 0.478436999999758,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by number"
+            ],
+            "fullName": "charity-lookup-uk by number {\"active\":null,\"dateRemoved\":null} is unknown",
+            "status": "passed",
+            "title": "{\"active\":null,\"dateRemoved\":null} is unknown",
+            "duration": 0.5198129999998855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by number"
+            ],
+            "fullName": "charity-lookup-uk by number {\"active\":\"no\"} is unknown",
+            "status": "passed",
+            "title": "{\"active\":\"no\"} is unknown",
+            "duration": 0.3342360000001463,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by name"
+            ],
+            "fullName": "charity-lookup-uk by name {\"active\":true} is registered",
+            "status": "passed",
+            "title": "{\"active\":true} is registered",
+            "duration": 0.6716040000001158,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by name"
+            ],
+            "fullName": "charity-lookup-uk by name {\"active\":false} is removed",
+            "status": "passed",
+            "title": "{\"active\":false} is removed",
+            "duration": 0.2807169999996404,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by name"
+            ],
+            "fullName": "charity-lookup-uk by name {\"dateRemoved\":\"2020-01-01\"} is removed",
+            "status": "passed",
+            "title": "{\"dateRemoved\":\"2020-01-01\"} is removed",
+            "duration": 0.8897499999998217,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by name"
+            ],
+            "fullName": "charity-lookup-uk by name {} is unknown",
+            "status": "passed",
+            "title": "{} is unknown",
+            "duration": 4.712826000000405,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by name"
+            ],
+            "fullName": "charity-lookup-uk by name {\"active\":null,\"dateRemoved\":null} is unknown",
+            "status": "passed",
+            "title": "{\"active\":null,\"dateRemoved\":null} is unknown",
+            "duration": 0.38533200000028955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "charity-lookup-uk",
+              "by name"
+            ],
+            "fullName": "charity-lookup-uk by name {\"active\":\"no\"} is unknown",
+            "status": "passed",
+            "title": "{\"active\":\"no\"} is unknown",
+            "duration": 0.23679100000026665,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-birth-number-validate"
+            ],
+            "fullName": "cz-birth-number-validate says that a nine-digit number has no check digit to test",
+            "status": "passed",
+            "title": "says that a nine-digit number has no check digit to test",
+            "duration": 0.5914219999999659,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-birth-number-validate"
+            ],
+            "fullName": "cz-birth-number-validate does not call nine digits with a later year valid",
+            "status": "passed",
+            "title": "does not call nine digits with a later year valid",
+            "duration": 0.3055269999999837,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-birth-number-validate"
+            ],
+            "fullName": "cz-birth-number-validate reads 991231123 as a birth in 1899, and says that a digit may be missing",
+            "status": "failed",
+            "title": "reads 991231123 as a birth in 1899, and says that a digit may be missing",
+            "duration": 28.125922999999602,
+            "failureMessages": [
+              "AssertionError: expected { input: '991231123', …(10) } to match object { is_valid: true, …(3) }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:158:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-birth-number-validate"
+            ],
+            "fullName": "cz-birth-number-validate reads 800101/011 as a birth in 1880, and says that a digit may be missing",
+            "status": "failed",
+            "title": "reads 800101/011 as a birth in 1880, and says that a digit may be missing",
+            "duration": 0.699971000000005,
+            "failureMessages": [
+              "AssertionError: expected { input: '800101/011', …(10) } to match object { is_valid: true, …(3) }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:158:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-birth-number-validate"
+            ],
+            "fullName": "cz-birth-number-validate refuses a birth number sent as a number",
+            "status": "failed",
+            "title": "refuses a birth number sent as a number",
+            "duration": 0.5833889999998974,
+            "failureMessages": [
+              "AssertionError: TypeError: raw.trim is not a function: expected false to be true // Object.is equality\n    at refusal (/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:26:53)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:163:12\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-birth-number-validate"
+            ],
+            "fullName": "cz-birth-number-validate still tests the check digit of ten digits",
+            "status": "passed",
+            "title": "still tests the check digit of ten digits",
+            "duration": 0.3224319999999352,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-birth-number-validate"
+            ],
+            "fullName": "cz-birth-number-validate publishes that checksum_ok can be null",
+            "status": "passed",
+            "title": "publishes that checksum_ok can be null",
+            "duration": 19.33778200000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published fields"
+            ],
+            "fullName": "the published fields date-parse lists parsed",
+            "status": "failed",
+            "title": "date-parse lists parsed",
+            "duration": 9.983456999999817,
+            "failureMessages": [
+              "AssertionError: expected { day: { type: 'integer' }, …(5) } to have property \"parsed\"\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:179:53\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published fields"
+            ],
+            "fullName": "the published fields date-parse lists error",
+            "status": "failed",
+            "title": "date-parse lists error",
+            "duration": 8.61590699999988,
+            "failureMessages": [
+              "AssertionError: expected { day: { type: 'integer' }, …(5) } to have property \"error\"\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:179:53\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the published fields"
+            ],
+            "fullName": "the published fields age-verify lists error",
+            "status": "failed",
+            "title": "age-verify lists error",
+            "duration": 1.2330830000000788,
+            "failureMessages": [
+              "AssertionError: expected { Object (age_years, age_months, ...) } to have property \"error\"\n    at /home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts:179:53\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2"
+            ],
+            "fullName": "resolveCountryAlpha2 finds no country named constructor",
+            "status": "passed",
+            "title": "finds no country named constructor",
+            "duration": 0.3267470000000685,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2"
+            ],
+            "fullName": "resolveCountryAlpha2 finds no country named __proto__",
+            "status": "passed",
+            "title": "finds no country named __proto__",
+            "duration": 0.12123699999983728,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2"
+            ],
+            "fullName": "resolveCountryAlpha2 still reads uk",
+            "status": "passed",
+            "title": "still reads uk",
+            "duration": 0.10249000000021624,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2"
+            ],
+            "fullName": "resolveCountryAlpha2 still reads England",
+            "status": "passed",
+            "title": "still reads England",
+            "duration": 0.07824299999992945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2"
+            ],
+            "fullName": "resolveCountryAlpha2 still reads u.s.",
+            "status": "passed",
+            "title": "still reads u.s.",
+            "duration": 0.08217899999999645,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveCountryAlpha2"
+            ],
+            "fullName": "resolveCountryAlpha2 still reads Sweden",
+            "status": "passed",
+            "title": "still reads Sweden",
+            "duration": 16.554273000000194,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "VAT number of company lookups that never return one"
+            ],
+            "fullName": "VAT number of company lookups that never return one au-company-data does not list it",
+            "status": "passed",
+            "title": "au-company-data does not list it",
+            "duration": 11.717969000000267,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "VAT number of company lookups that never return one"
+            ],
+            "fullName": "VAT number of company lookups that never return one lithuanian-company-data does not list it",
+            "status": "passed",
+            "title": "lithuanian-company-data does not list it",
+            "duration": 0.9264680000001135,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "VAT number of company lookups that never return one"
+            ],
+            "fullName": "VAT number of company lookups that never return one us-company-data does not list it",
+            "status": "passed",
+            "title": "us-company-data does not list it",
+            "duration": 1.657383000000209,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "VAT number of company lookups that never return one"
+            ],
+            "fullName": "VAT number of company lookups that never return one no bundle reads it from them",
+            "status": "passed",
+            "title": "no bundle reads it from them",
+            "duration": 37.76430100000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798111754140,
+        "endTime": 1798111754672.7644,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/small-wrong-answers.test.ts"
+      }
+    ]
+  }
+}

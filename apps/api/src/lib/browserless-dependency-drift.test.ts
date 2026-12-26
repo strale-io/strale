@@ -151,6 +151,8 @@ describe("dependency-manifest.ts browserless.capabilities — drift detector", (
   // DEC-20261023-A forbids, so it now calls the registry API directly only.
   // customs-duty-lookup joined 2026-11-10: plain HTML is a navigation shell;
   // tariff rows require rendering with skipFallback: true.
+  // page-speed-test joined 2026-12-23: our own Lighthouse run drives the
+  // browser service, instead of asking Google's PageSpeed service.
   it("matches the audited 2026-08-18 hard-require set exactly", () => {
     expect([...CURATED_BROWSERLESS_SLUGS].sort()).toEqual(
       [
@@ -159,6 +161,7 @@ describe("dependency-manifest.ts browserless.capabilities — drift detector", (
         "customs-duty-lookup",
         "html-to-pdf",
         "landing-page-roast",
+        "page-speed-test",
         "screenshot-url",
         "web-extract",
       ].sort(),
