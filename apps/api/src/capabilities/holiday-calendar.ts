@@ -1,107 +1,79 @@
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { COVERAGE_NOTES, holidayCoverage, PUBLIC_HOLIDAYS_PROVENANCE, publicHolidays, type PublicHoliday } from "../lib/public-holidays.js";
+import { officialCheck } from "../lib/verified-calendars.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { resolveCountryName } from "./lib/iso-3166.js";
 
-// Nager.Date API — free, no key needed
-const NAGER_API = "https://date.nager.at/api/v3";
-
-// Cache holidays per country+year (holidays don't change mid-year).
-// `data: null` negative-caches a country Nager.Date has no data for, so
-// agents retry-looping on an uncovered country don't re-hit upstream.
-const holidayCache = new Map<string, { data: any[] | null; cachedAt: number }>();
-const CACHE_TTL = 24 * 60 * 60 * 1000; // 24h
-
-// Wording is deliberately distinct from the 404 branch's "not supported":
-// 404 = the code isn't a recognized ISO country (fix your input);
-// "not covered" = real country, but Nager.Date has no data for it.
-function notCoveredError(countryCode: string): Error {
-  return new Error(
-    `Country '${countryCode}' is not covered by the Nager.Date holiday data source. ` +
-    `Covered countries: https://date.nager.at/api/v3/AvailableCountries`
+/**
+ * The country asked for: a two-letter code, or a country name that matches
+ * exactly. Anything else is refused, because part of a word is another
+ * country's code ("Austria" starts like Australia, "in Germany" like India).
+ */
+export function countryInput(input: CapabilityInput): string {
+  const raw = input.country_code ?? input.country ?? input.task;
+  const text = typeof raw === "string" ? raw.trim() : "";
+  const code = resolveCountryName(text) ?? (/^[a-z]{2}$/i.test(text) ? text.toUpperCase() : null);
+  if (code) return code;
+  throw inputRefusal(
+    `'country_code' must be a 2-letter ISO country code or a country's full English name${text ? `; '${text.slice(0, 40)}' is neither` : ""}.`,
+    "country_code",
+    "Send 'country_code' as a 2-letter ISO country code such as SE, US or DE.",
   );
 }
 
-export async function getHolidays(countryCode: string, year: number): Promise<any[]> {
-  const key = `${countryCode}-${year}`;
-  const cached = holidayCache.get(key);
-  if (cached && Date.now() - cached.cachedAt < CACHE_TTL) {
-    if (cached.data === null) throw notCoveredError(countryCode);
-    return cached.data;
-  }
+/** The year asked for, the current one when none is given. */
+export function yearInput(input: CapabilityInput): number {
+  const raw = input.year ?? new Date().getUTCFullYear();
+  const year = typeof raw === "string" && /^\s*\d{4}\s*$/.test(raw) ? Number(raw) : raw;
+  if (typeof year === "number" && Number.isInteger(year) && year >= 1900 && year <= 2100) return year;
+  throw inputRefusal("'year' must be a 4-digit year between 1900 and 2100.", "year", "Send 'year' as a 4-digit year such as 2026.");
+}
 
-  const url = `${NAGER_API}/PublicHolidays/${year}/${countryCode}`;
-  const res = await fetch(url, {
-    headers: { Accept: "application/json" },
-    signal: AbortSignal.timeout(10000),
-  });
-
-  if (!res.ok) {
-    if (res.status === 404) {
-      throw new Error(`Country '${countryCode}' not supported by Nager.Date API. Use ISO 2-letter codes (e.g. 'SE', 'US', 'DE').`);
-    }
-    throw new Error(`Nager.Date API error: HTTP ${res.status}`);
+/**
+ * One year's holidays, or an unbilled refusal naming the input the table does
+ * not cover. A year without any holiday is refused too: an empty list would
+ * claim the country keeps none.
+ */
+export function getHolidays(countryCode: string, year: number): PublicHoliday[] {
+  const holidays = publicHolidays(countryCode, year);
+  if (holidays?.length) return holidays;
+  const coverage = holidayCoverage(countryCode);
+  if (!coverage) {
+    throw inputRefusal(
+      `'country_code' must be a country the holiday calendar covers; it holds none for '${countryCode}'.`,
+      "country_code",
+      "Send 'country_code' as a 2-letter ISO country code such as SE, US or DE.",
+    );
   }
-
-  // Nager.Date signals recognized-but-no-data with 204 No Content (res.ok
-  // true, empty body) — e.g. 'TH'. Parsing that body would throw
-  // "Unexpected end of JSON input". An empty 200 is NOT proof of
-  // non-coverage (could be a transient upstream glitch), so only a real 204
-  // is negative-cached; anything else unparseable errors uncached and the
-  // next call retries.
-  if (res.status === 204) {
-    holidayCache.set(key, { data: null, cachedAt: Date.now() });
-    throw notCoveredError(countryCode);
-  }
-
-  const text = await res.text();
-  let data: any[];
-  try {
-    data = JSON.parse(text);
-  } catch {
-    throw new UpstreamUnavailableError("Nager.Date", `the response for '${countryCode}'/${year} did not parse.`, { code: "unparseable", retryable: false });
-  }
-  if (!Array.isArray(data) || !data.every((holiday) =>
-    typeof holiday === "object" && holiday !== null && typeof holiday.date === "string")) {
-    throw new UpstreamUnavailableError("Nager.Date", `the response for '${countryCode}'/${year} was not a holiday list.`, { code: "unparseable", retryable: false });
-  }
-  holidayCache.set(key, { data, cachedAt: Date.now() });
-  return data;
+  const note = year > coverage.to ? COVERAGE_NOTES[countryCode] : undefined;
+  throw inputRefusal(
+    `'year' must be between ${coverage.from} and ${coverage.to} for ${countryCode}.${note ? ` ${note}` : ""}`,
+    "year",
+    "Send 'year' as a 4-digit year inside the range the message names.",
+  );
 }
 
 registerCapability("holiday-calendar", async (input: CapabilityInput) => {
-  const rawCountry = ((input.country_code as string) ?? (input.country as string) ?? (input.task as string) ?? "").trim().toUpperCase();
-  if (!rawCountry) {
-    throw new Error("'country_code' is required (ISO 2-letter code).");
-  }
-
-  const codeMatch = rawCountry.match(/\b([A-Z]{2})\b/);
-  const countryCode = codeMatch ? codeMatch[1] : rawCountry.slice(0, 2);
-
-  const currentYear = new Date().getFullYear();
-  const year = input.year != null
-    ? typeof input.year === "number" ? input.year : parseInt(String(input.year), 10)
-    : currentYear;
-
-  if (isNaN(year) || year < 1900 || year > 2100) {
-    throw new Error("'year' must be between 1900 and 2100.");
-  }
-
-  const holidays = await getHolidays(countryCode, year);
+  const countryCode = countryInput(input);
+  const year = yearInput(input);
+  const holidays = getHolidays(countryCode, year);
 
   return {
     output: {
       country_code: countryCode,
       year,
       total_holidays: holidays.length,
-      holidays: holidays.map((h: any) => ({
+      holidays: holidays.map((h) => ({
         date: h.date,
-        name: h.name ?? h.localName,
-        local_name: h.localName ?? null,
-        type: h.types?.[0] ?? "Public",
-        fixed: h.fixed ?? null,
-        global: h.global ?? null,
-        counties: h.counties ?? null,
+        name: h.name,
+        local_name: h.localName,
+        type: h.types[0],
+        fixed: h.fixed,
+        global: h.global,
+        counties: h.counties,
       })),
+      official_check: officialCheck(countryCode, year),
     },
-    provenance: { source: "nager.date", fetched_at: new Date().toISOString() },
+    provenance: { ...PUBLIC_HOLIDAYS_PROVENANCE, fetched_at: new Date().toISOString() },
   };
 });

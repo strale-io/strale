@@ -1,0 +1,3389 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "04919b092396ae7dcff9a5ea644f1a8e17a25a81"
+  },
+  "at": "2026-12-24T10:45:54.545Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/brn.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 15,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 15,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 250,
+    "numPassedTests": 88,
+    "numFailedTests": 162,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798109135752,
+    "success": false
+  },
+  "topic": "register-number-exact-before",
+  "raw": {
+    "numTotalTestSuites": 15,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 15,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 250,
+    "numPassedTests": 88,
+    "numFailedTests": 162,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798109135752,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data reads \"999999\"",
+            "status": "passed",
+            "title": "reads \"999999\"",
+            "duration": 11.319336000000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data reads \"99999\"",
+            "status": "passed",
+            "title": "reads \"99999\"",
+            "duration": 0.6765829999999369,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data reads \"IE999999\"",
+            "status": "passed",
+            "title": "reads \"IE999999\"",
+            "duration": 0.3744599999999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data reads \"CRO 999999\"",
+            "status": "passed",
+            "title": "reads \"CRO 999999\"",
+            "duration": 0.3304840000000695,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data reads \"Example Ltd, no. 999999, Dublin\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd, no. 999999, Dublin\"",
+            "duration": 0.257792999999765,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data reads \"999 999\"",
+            "status": "passed",
+            "title": "reads \"999 999\"",
+            "duration": 0.2231629999996585,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data refuses \"556703-7485\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"556703-7485\" before any call and names the format",
+            "duration": 23.261293000000023,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data refuses \"DE129273398\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"DE129273398\" before any call and names the format",
+            "duration": 1.1427810000000136,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data refuses \"923609016\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"923609016\" before any call and names the format",
+            "duration": 5.498740999999882,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data refuses \"9999997\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"9999997\" before any call and names the format",
+            "duration": 0.8698799999997391,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data refuses \"IE6388047V\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"IE6388047V\" before any call and names the format",
+            "duration": 0.7177770000002965,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data refuses \"999999-1234\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"999999-1234\" before any call and names the format",
+            "duration": 5.537620000000061,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data refuses \"FR14542051180\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"FR14542051180\" before any call and names the format",
+            "duration": 0.5627800000002026,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data refuses \"+46701234567\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"+46701234567\" before any call and names the format",
+            "duration": 0.4137200000000121,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data refuses \"RCS Luxembourg B 123456\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"RCS Luxembourg B 123456\" before any call and names the format",
+            "duration": 0.7753920000000107,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data reads \"99999994\"",
+            "status": "passed",
+            "title": "reads \"99999994\"",
+            "duration": 0.7891319999998814,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data reads \"EE99999994\"",
+            "status": "passed",
+            "title": "reads \"EE99999994\"",
+            "duration": 0.29188399999975445,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data reads \"Example OÜ (99999994), Tallinn\"",
+            "status": "passed",
+            "title": "reads \"Example OÜ (99999994), Tallinn\"",
+            "duration": 0.16603000000031898,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data reads \"Example SE, registrikood 99999994\"",
+            "status": "passed",
+            "title": "reads \"Example SE, registrikood 99999994\"",
+            "duration": 0.17041900000003807,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data reads \"9999 9994\"",
+            "status": "passed",
+            "title": "reads \"9999 9994\"",
+            "duration": 4.262126999999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data refuses \"EE100366327\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"EE100366327\" before any call and names the format",
+            "duration": 0.7318139999997584,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data refuses \"999999947\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"999999947\" before any call and names the format",
+            "duration": 0.4517000000000735,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data refuses \"99999992\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"99999992\" before any call and names the format",
+            "duration": 0.5218870000003335,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data refuses \"556703-7485\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"556703-7485\" before any call and names the format",
+            "duration": 0.49953899999991336,
+            "failureMessages": [
+              "AssertionError: expected [ 'name: 556703-7485' ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data refuses \"FI01120389\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"FI01120389\" before any call and names the format",
+            "duration": 0.4703899999999521,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data refuses \"542051180\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"542051180\" before any call and names the format",
+            "duration": 0.33413900000005015,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data reads \"0999997-3\"",
+            "status": "passed",
+            "title": "reads \"0999997-3\"",
+            "duration": 0.6638129999996636,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data reads \"09999973\"",
+            "status": "passed",
+            "title": "reads \"09999973\"",
+            "duration": 4.373193999999785,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data reads \"FI09999973\"",
+            "status": "passed",
+            "title": "reads \"FI09999973\"",
+            "duration": 0.2691080000004149,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data reads \"FI 09999973\"",
+            "status": "passed",
+            "title": "reads \"FI 09999973\"",
+            "duration": 0.14310900000009497,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data reads \"Example Oy, Y-tunnus 0999997-3, Helsinki\"",
+            "status": "passed",
+            "title": "reads \"Example Oy, Y-tunnus 0999997-3, Helsinki\"",
+            "duration": 0.09545999999954802,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data reads \"Example Oy 0999997–3\"",
+            "status": "failed",
+            "title": "reads \"Example Oy 0999997–3\"",
+            "duration": 0.5361170000001039,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'name: Example Oy 0999997–3' to match /(?<![\\d-])0999997-3(?![\\d-])/\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:117:53\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data refuses \"0999997-31\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"0999997-31\" before any call and names the format",
+            "duration": 0.4466370000000097,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data refuses \"0999997-5\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"0999997-5\" before any call and names the format",
+            "duration": 0.34383299999990413,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data refuses \"556703-7485\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"556703-7485\" before any call and names the format",
+            "duration": 0.4617960000000494,
+            "failureMessages": [
+              "AssertionError: expected [ 'name: 556703-7485' ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data refuses \"DE129273398\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"DE129273398\" before any call and names the format",
+            "duration": 0.33334800000011455,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data refuses \"2026-12-24\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"2026-12-24\" before any call and names the format",
+            "duration": 0.2810540000000401,
+            "failureMessages": [
+              "AssertionError: expected [ 'name: 2026-12-24' ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data refuses \"FR14542051180\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"FR14542051180\" before any call and names the format",
+            "duration": 0.41835600000013073,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data reads \"0009999999\"",
+            "status": "passed",
+            "title": "reads \"0009999999\"",
+            "duration": 3.767941999999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data reads \"KRS 0009999999\"",
+            "status": "passed",
+            "title": "reads \"KRS 0009999999\"",
+            "duration": 0.24060299999973722,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data reads \"KRS: 0009999999, Warszawa\"",
+            "status": "passed",
+            "title": "reads \"KRS: 0009999999, Warszawa\"",
+            "duration": 0.1401450000003024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data reads \"PL0009999999\"",
+            "status": "passed",
+            "title": "reads \"PL0009999999\"",
+            "duration": 0.16407100000014907,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data reads \"0009.999.999\"",
+            "status": "passed",
+            "title": "reads \"0009.999.999\"",
+            "duration": 0.11727400000017951,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data refuses \"00099999994\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"00099999994\" before any call and names the format",
+            "duration": 0.41307099999994534,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data refuses \"PL7740001454\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"PL7740001454\" before any call and names the format",
+            "duration": 0.3373959999998988,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data refuses \"5567037485\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"5567037485\" before any call and names the format",
+            "duration": 0.2995740000001206,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data refuses \"61018820100000\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"61018820100000\" before any call and names the format",
+            "duration": 0.4558600000000297,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data reads \"49999999994\"",
+            "status": "passed",
+            "title": "reads \"49999999994\"",
+            "duration": 0.564473999999791,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data reads \"LV49999999994\"",
+            "status": "passed",
+            "title": "reads \"LV49999999994\"",
+            "duration": 0.2785980000003292,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data reads \"reg. nr. 49999999994, Riga\"",
+            "status": "passed",
+            "title": "reads \"reg. nr. 49999999994, Riga\"",
+            "duration": 0.1503459999998995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data refuses \"499999999941\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"499999999941\" before any call and names the format",
+            "duration": 0.37961300000006304,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data refuses \"49999999996\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"49999999996\" before any call and names the format",
+            "duration": 0.38373200000023644,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data refuses \"SE556703748501\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"SE556703748501\" before any call and names the format",
+            "duration": 0.3245910000000549,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data refuses \"010190-10006\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"010190-10006\" before any call and names the format",
+            "duration": 4.579388999999992,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data refuses \"54205118000066\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"54205118000066\" before any call and names the format",
+            "duration": 0.3977979999999661,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data reads \"9999990\"",
+            "status": "passed",
+            "title": "reads \"9999990\"",
+            "duration": 0.5998570000001564,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data reads \"9999990000\"",
+            "status": "passed",
+            "title": "reads \"9999990000\"",
+            "duration": 0.2071169999999256,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data reads \"9999990001\"",
+            "status": "passed",
+            "title": "reads \"9999990001\"",
+            "duration": 0.1513159999999516,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data reads \"9999990-000\"",
+            "status": "passed",
+            "title": "reads \"9999990-000\"",
+            "duration": 0.17314699999997174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data reads \"SI9999990\"",
+            "status": "failed",
+            "title": "reads \"SI9999990\"",
+            "duration": 0.4738910000000942,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://podatki.gov.si/api/3/action/d…' to match /(?<![\\d-])9999990000(?![\\d-])/\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:117:53\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data reads \"matična številka 9999990, Ljubljana\"",
+            "status": "passed",
+            "title": "reads \"matična številka 9999990, Ljubljana\"",
+            "duration": 0.23411299999997937,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data refuses \"99999900001\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"99999900001\" before any call and names the format",
+            "duration": 0.4457780000002458,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data refuses \"9999991\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"9999991\" before any call and names the format",
+            "duration": 0.4076509999999871,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data refuses \"0999.999.000\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"0999.999.000\" before any call and names the format",
+            "duration": 4.578628000000208,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data refuses \"999-99-99000\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"999-99-99000\" before any call and names the format",
+            "duration": 0.5261190000001079,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data refuses \"5567037485\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"5567037485\" before any call and names the format",
+            "duration": 0.40964299999996,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data refuses \"SI80267432\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"SI80267432\" before any call and names the format",
+            "duration": 0.42693199999985154,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data refuses \"SE556703748501\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"SE556703748501\" before any call and names the format",
+            "duration": 0.351278000000093,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data reads \"99999993\"",
+            "status": "passed",
+            "title": "reads \"99999993\"",
+            "duration": 0.6053610000003573,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data reads \"DK99999993\"",
+            "status": "passed",
+            "title": "reads \"DK99999993\"",
+            "duration": 0.21144300000014482,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data reads \"DK 99 99 99 93\"",
+            "status": "failed",
+            "title": "reads \"DK 99 99 99 93\"",
+            "duration": 0.3296989999998914,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'name: DK 99 99 99 93' to match /(?<![\\d-])99999993(?![\\d-])/\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:117:53\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data reads \"Example A/S, CVR-nr. 99999993\"",
+            "status": "passed",
+            "title": "reads \"Example A/S, CVR-nr. 99999993\"",
+            "duration": 0.13958599999978105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data reads \"Example A/S, CVR 99 99 99 93, Aarhus\"",
+            "status": "failed",
+            "title": "reads \"Example A/S, CVR 99 99 99 93, Aarhus\"",
+            "duration": 0.27085100000022067,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'name: Example A/S, CVR 99 99 99 93, A…' to match /(?<![\\d-])99999993(?![\\d-])/\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:117:53\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data refuses \"999999931\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"999999931\" before any call and names the format",
+            "duration": 0.3307779999995546,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data refuses \"99999994\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"99999994\" before any call and names the format",
+            "duration": 4.580906000000141,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data refuses \"SE556703748501\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"SE556703748501\" before any call and names the format",
+            "duration": 20.357597999999598,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data refuses \"923609016\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"923609016\" before any call and names the format",
+            "duration": 0.8082660000000033,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data refuses \"0112038-9\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"0112038-9\" before any call and names the format",
+            "duration": 0.421252000000095,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data refuses \"DE129273398\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"DE129273398\" before any call and names the format",
+            "duration": 0.4525949999997465,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"999999998\"",
+            "status": "passed",
+            "title": "reads \"999999998\"",
+            "duration": 0.5209380000001147,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"999 999 998\"",
+            "status": "passed",
+            "title": "reads \"999 999 998\"",
+            "duration": 0.3969600000000355,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"99999999800017\"",
+            "status": "passed",
+            "title": "reads \"99999999800017\"",
+            "duration": 0.21108899999990172,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"999 999 998 00017\"",
+            "status": "passed",
+            "title": "reads \"999 999 998 00017\"",
+            "duration": 0.12758499999972628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"FR40999999998\"",
+            "status": "failed",
+            "title": "reads \"FR40999999998\"",
+            "duration": 0.37200399999983347,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://recherche-entreprises.api.gou…' to match /(?<![\\d-])999999998(?![\\d-])/\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:117:53\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"TVA FR 40 999999998, Paris\"",
+            "status": "passed",
+            "title": "reads \"TVA FR 40 999999998, Paris\"",
+            "duration": 0.17153400000006513,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"Example SA, SIREN 999 999 998, Paris\"",
+            "status": "failed",
+            "title": "reads \"Example SA, SIREN 999 999 998, Paris\"",
+            "duration": 0.3127749999998741,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'name: Example SA, SIREN 999 999 998, …' to match /(?<![\\d-])999999998(?![\\d-])/\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:117:53\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"RCS Paris B 999 999 998\"",
+            "status": "failed",
+            "title": "reads \"RCS Paris B 999 999 998\"",
+            "duration": 0.2177719999999681,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'name: RCS Paris B 999 999 998' to match /(?<![\\d-])999999998(?![\\d-])/\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:117:53\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data refuses \"9999999981\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"9999999981\" before any call and names the format",
+            "duration": 0.4159500000000662,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data refuses \"999999997\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"999999997\" before any call and names the format",
+            "duration": 0.3459139999999934,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data refuses \"5567037485\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"5567037485\" before any call and names the format",
+            "duration": 0.32972300000028554,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data refuses \"DE129273398\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"DE129273398\" before any call and names the format",
+            "duration": 0.32759600000008504,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data refuses \"GB220430231\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"GB220430231\" before any call and names the format",
+            "duration": 0.34264699999994264,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data refuses \"53004085616\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"53004085616\" before any call and names the format",
+            "duration": 0.27362100000027567,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data reads \"999999995\"",
+            "status": "passed",
+            "title": "reads \"999999995\"",
+            "duration": 1.1088629999999284,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data reads \"999 999 995\"",
+            "status": "passed",
+            "title": "reads \"999 999 995\"",
+            "duration": 0.20196900000019014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data reads \"9999999\"",
+            "status": "passed",
+            "title": "reads \"9999999\"",
+            "duration": 0.19520699999975477,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data reads \"įmonės kodas 999999995, Vilnius\"",
+            "status": "passed",
+            "title": "reads \"įmonės kodas 999999995, Vilnius\"",
+            "duration": 0.14202499999964857,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data refuses \"9999999951\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"9999999951\" before any call and names the format",
+            "duration": 0.40045299999974304,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data refuses \"999999996\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"999999996\" before any call and names the format",
+            "duration": 0.38696799999979703,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data refuses \"LT100538411\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"LT100538411\" before any call and names the format",
+            "duration": 0.32134999999971114,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data refuses \"DK 24256790\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"DK 24256790\" before any call and names the format",
+            "duration": 0.28932899999972506,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data refuses \"FR 542051180\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"FR 542051180\" before any call and names the format",
+            "duration": 0.4020880000002762,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data refuses \"556703-7485\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"556703-7485\" before any call and names the format",
+            "duration": 6.584065999999893,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data refuses \"LV40003032949\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"LV40003032949\" before any call and names the format",
+            "duration": 0.5158289999999397,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "australian-company-data"
+            ],
+            "fullName": "australian-company-data reads \"53 004 085 616\"",
+            "status": "passed",
+            "title": "reads \"53 004 085 616\"",
+            "duration": 0.3948970000001282,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "australian-company-data"
+            ],
+            "fullName": "australian-company-data reads \"53004085616\"",
+            "status": "passed",
+            "title": "reads \"53004085616\"",
+            "duration": 0.14372499999990396,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "australian-company-data"
+            ],
+            "fullName": "australian-company-data reads \"ACN 004 085 616\"",
+            "status": "failed",
+            "title": "reads \"ACN 004 085 616\"",
+            "duration": 0.35232399999995323,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'name: ACN 004 085 616' to match /(?<![\\d-])004085616(?![\\d-])/\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:117:53\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "australian-company-data"
+            ],
+            "fullName": "australian-company-data reads \"Example Pty Ltd, ABN 53 004 085 616, Sydney\"",
+            "status": "failed",
+            "title": "reads \"Example Pty Ltd, ABN 53 004 085 616, Sydney\"",
+            "duration": 8.409517999999935,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'name: Example Pty Ltd, ABN 53 004 085…' to match /(?<![\\d-])53004085616(?![\\d-])/\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:117:53\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "australian-company-data"
+            ],
+            "fullName": "australian-company-data refuses \"530040856161\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"530040856161\" before any call and names the format",
+            "duration": 0.4971840000002885,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "australian-company-data"
+            ],
+            "fullName": "australian-company-data refuses \"53004085617\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"53004085617\" before any call and names the format",
+            "duration": 0.3298730000001342,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "australian-company-data"
+            ],
+            "fullName": "australian-company-data refuses \"556703-7485\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"556703-7485\" before any call and names the format",
+            "duration": 0.2737999999999374,
+            "failureMessages": [
+              "AssertionError: expected [ 'name: 556703-7485' ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "australian-company-data"
+            ],
+            "fullName": "australian-company-data refuses \"SE556703748501\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"SE556703748501\" before any call and names the format",
+            "duration": 0.29898800000000847,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data reads \"9999999\"",
+            "status": "passed",
+            "title": "reads \"9999999\"",
+            "duration": 0.5903090000001612,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data reads \"9999\"",
+            "status": "passed",
+            "title": "reads \"9999\"",
+            "duration": 0.19299899999987247,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data reads \"999999999\"",
+            "status": "passed",
+            "title": "reads \"999999999\"",
+            "duration": 0.19507299999986571,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data reads \"Example Inc. 9999999, Ottawa\"",
+            "status": "passed",
+            "title": "reads \"Example Inc. 9999999, Ottawa\"",
+            "duration": 0.1372400000000198,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data refuses \"9999999-1234\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"9999999-1234\" before any call and names the format",
+            "duration": 0.38074200000028213,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data refuses \"94-2404110\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"94-2404110\" before any call and names the format",
+            "duration": 0.3761130000002595,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data refuses \"0112038-9\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"0112038-9\" before any call and names the format",
+            "duration": 0.31816899999967063,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data refuses \"2026-12-24\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"2026-12-24\" before any call and names the format",
+            "duration": 29.22216900000012,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data refuses \"5567037485\" before any call and names the format",
+            "status": "failed",
+            "title": "refuses \"5567037485\" before any call and names the format",
+            "duration": 0.7458520000000135,
+            "failureMessages": [
+              "AssertionError: expected [ 'name: 5567037485' ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:122:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"09999999\"",
+            "status": "passed",
+            "title": "reads \"09999999\"",
+            "duration": 0.8890160000000833,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"9999999\"",
+            "status": "passed",
+            "title": "reads \"9999999\"",
+            "duration": 0.332405000000108,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"999999\"",
+            "status": "passed",
+            "title": "reads \"999999\"",
+            "duration": 0.21526799999992363,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"0999 9999\"",
+            "status": "passed",
+            "title": "reads \"0999 9999\"",
+            "duration": 21.882442000000083,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"09 999 999\"",
+            "status": "passed",
+            "title": "reads \"09 999 999\"",
+            "duration": 0.34424600000011196,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"09 999999\"",
+            "status": "passed",
+            "title": "reads \"09 999999\"",
+            "duration": 0.14943200000016077,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"GB09999999\"",
+            "status": "passed",
+            "title": "reads \"GB09999999\"",
+            "duration": 0.1655390000000807,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"GB9999999\"",
+            "status": "passed",
+            "title": "reads \"GB9999999\"",
+            "duration": 6.563736000000063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"SC999999\"",
+            "status": "passed",
+            "title": "reads \"SC999999\"",
+            "duration": 0.3651039999999739,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"sc999999\"",
+            "status": "passed",
+            "title": "reads \"sc999999\"",
+            "duration": 0.22838799999999537,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"SC 999999\"",
+            "status": "passed",
+            "title": "reads \"SC 999999\"",
+            "duration": 0.14612899999974616,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"OE999999\"",
+            "status": "failed",
+            "title": "reads \"OE999999\"",
+            "duration": 0.470890000000054,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://api.company-information.servi…' to match /\\/company\\/OE999999(?![\\w-])/company\\\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:136:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"R0999999\"",
+            "status": "passed",
+            "title": "reads \"R0999999\"",
+            "duration": 0.19854399999985617,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"No. 09999999\"",
+            "status": "failed",
+            "title": "reads \"No. 09999999\"",
+            "duration": 0.28725400000030277,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://api.company-information.servi…' to match /\\/company\\/09999999(?![\\w-])/company\\\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:136:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example Ltd, company number 09999999, London\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd, company number 09999999, London\"",
+            "duration": 0.13480099999969752,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example Ltd (SC999999), Glasgow\"",
+            "status": "failed",
+            "title": "reads \"Example Ltd (SC999999), Glasgow\"",
+            "duration": 0.2704069999999774,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://api.company-information.servi…' to match /\\/company\\/SC999999(?![\\w-])/company\\\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:136:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example Ltd SC-999999, Glasgow\"",
+            "status": "failed",
+            "title": "reads \"Example Ltd SC-999999, Glasgow\"",
+            "duration": 0.22941599999967366,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://api.company-information.servi…' to match /\\/company\\/SC999999(?![\\w-])/company\\\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:136:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example Ltd, number: sc 999999\"",
+            "status": "failed",
+            "title": "reads \"Example Ltd, number: sc 999999\"",
+            "duration": 0.23499700000002122,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://api.company-information.servi…' to match /\\/company\\/SC999999(?![\\w-])/company\\\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:136:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example Ltd (SC no. 999999)\"",
+            "status": "failed",
+            "title": "reads \"Example Ltd (SC no. 999999)\"",
+            "duration": 0.2411949999996068,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://api.company-information.servi…' to match /\\/company\\/SC999999(?![\\w-])/company\\\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:136:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"SC 99 99 99\"",
+            "status": "passed",
+            "title": "reads \"SC 99 99 99\"",
+            "duration": 0.17581099999961225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"S.C. 999999\"",
+            "status": "passed",
+            "title": "reads \"S.C. 999999\"",
+            "duration": 24.129484000000048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example Society IP-99999R\"",
+            "status": "failed",
+            "title": "reads \"Example Society IP-99999R\"",
+            "duration": 2.495498000000225,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'name: Example Society IP-99999R' to match /\\/company\\/IP99999R(?![\\w-])/company\\\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:136:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"EXAMPLE LTD COMPANY NO. 999999\"",
+            "status": "passed",
+            "title": "reads \"EXAMPLE LTD COMPANY NO. 999999\"",
+            "duration": 0.43393200000036813,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example Ltd, UK 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd, UK 09999999\"",
+            "duration": 0.21803799999997864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example Ltd 9999999\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd 9999999\"",
+            "duration": 0.13704099999995378,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"556703-7485\" before any call",
+            "status": "failed",
+            "title": "refuses \"556703-7485\" before any call",
+            "duration": 4.863612999999987,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"556703 7485\" before any call",
+            "status": "failed",
+            "title": "refuses \"556703 7485\" before any call",
+            "duration": 0.5259569999998348,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"5567037485\" before any call",
+            "status": "failed",
+            "title": "refuses \"5567037485\" before any call",
+            "duration": 2.800944999999956,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"SE556703748501\" before any call",
+            "status": "failed",
+            "title": "refuses \"SE556703748501\" before any call",
+            "duration": 0.7515159999998104,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"GB220430231\" before any call",
+            "status": "failed",
+            "title": "refuses \"GB220430231\" before any call",
+            "duration": 0.393579999999929,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"GB 220 4302 31\" before any call",
+            "status": "failed",
+            "title": "refuses \"GB 220 4302 31\" before any call",
+            "duration": 0.2804879999998775,
+            "failureMessages": [
+              "AssertionError: expected [ 'name: GB 220 4302 31' ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"+44 20 7946 0958\" before any call",
+            "status": "failed",
+            "title": "refuses \"+44 20 7946 0958\" before any call",
+            "duration": 0.3358699999998862,
+            "failureMessages": [
+              "AssertionError: expected [ 'name: +44 20 7946 0958' ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"020 7946 0958\" before any call",
+            "status": "failed",
+            "title": "refuses \"020 7946 0958\" before any call",
+            "duration": 0.24711999999999534,
+            "failureMessages": [
+              "AssertionError: expected [ 'name: 020 7946 0958' ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"2026-12-24\" before any call",
+            "status": "failed",
+            "title": "refuses \"2026-12-24\" before any call",
+            "duration": 0.29820699999982025,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"24/12/2026\" before any call",
+            "status": "failed",
+            "title": "refuses \"24/12/2026\" before any call",
+            "duration": 4.872339999999895,
+            "failureMessages": [
+              "AssertionError: expected [ 'name: 24/12/2026' ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"HRB 126158\" before any call",
+            "status": "failed",
+            "title": "refuses \"HRB 126158\" before any call",
+            "duration": 0.510569999999916,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"DE129273398\" before any call",
+            "status": "failed",
+            "title": "refuses \"DE129273398\" before any call",
+            "duration": 0.41377600000032544,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"0112038-9\" before any call",
+            "status": "failed",
+            "title": "refuses \"0112038-9\" before any call",
+            "duration": 0.4620500000000902,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"09999999-1\" before any call",
+            "status": "failed",
+            "title": "refuses \"09999999-1\" before any call",
+            "duration": 4.842254000000139,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"099999994\" before any call",
+            "status": "failed",
+            "title": "refuses \"099999994\" before any call",
+            "duration": 0.527082000000064,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"0999.9999\" before any call",
+            "status": "failed",
+            "title": "refuses \"0999.9999\" before any call",
+            "duration": 0.37770599999976184,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"0999-9999\" before any call",
+            "status": "failed",
+            "title": "refuses \"0999-9999\" before any call",
+            "duration": 0.42967399999997724,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"09-999-999\" before any call",
+            "status": "failed",
+            "title": "refuses \"09-999-999\" before any call",
+            "duration": 0.3078249999998661,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"09.999.999\" before any call",
+            "status": "failed",
+            "title": "refuses \"09.999.999\" before any call",
+            "duration": 0.3474620000001778,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"09-999999\" before any call",
+            "status": "failed",
+            "title": "refuses \"09-999999\" before any call",
+            "duration": 0.35362899999972797,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"XX999999\" before any call",
+            "status": "failed",
+            "title": "refuses \"XX999999\" before any call",
+            "duration": 4.756179999999858,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"SC 09999999\" before any call",
+            "status": "failed",
+            "title": "refuses \"SC 09999999\" before any call",
+            "duration": 0.42752100000006976,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"Example SE 999999\" before any call",
+            "status": "failed",
+            "title": "refuses \"Example SE 999999\" before any call",
+            "duration": 0.4087819999999738,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"DK 24256790\" before any call",
+            "status": "failed",
+            "title": "refuses \"DK 24256790\" before any call",
+            "duration": 0.34815600000001723,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"Example ApS, DK-24256790, Aarhus\" before any call",
+            "status": "failed",
+            "title": "refuses \"Example ApS, DK-24256790, Aarhus\" before any call",
+            "duration": 0.4370819999999185,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"KVK-nummer 33011433\" before any call",
+            "status": "failed",
+            "title": "refuses \"KVK-nummer 33011433\" before any call",
+            "duration": 0.4090390000001207,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"RCS Luxembourg B 123456\" before any call",
+            "status": "failed",
+            "title": "refuses \"RCS Luxembourg B 123456\" before any call",
+            "duration": 0.29302099999995335,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"ATU 33864707\" before any call",
+            "status": "failed",
+            "title": "refuses \"ATU 33864707\" before any call",
+            "duration": 1.9299590000000535,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"Example AB (556703-7485), Stockholm\" before any call",
+            "status": "failed",
+            "title": "refuses \"Example AB (556703-7485), Stockholm\" before any call",
+            "duration": 3.079048000000057,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses eight digits sent with {\"country_code\":\"DK\"}",
+            "status": "failed",
+            "title": "refuses eight digits sent with {\"country_code\":\"DK\"}",
+            "duration": 0.8035820000000058,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:152:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses eight digits sent with {\"country\":\"Denmark\"}",
+            "status": "failed",
+            "title": "refuses eight digits sent with {\"country\":\"Denmark\"}",
+            "duration": 9.465784999999869,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:152:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses eight digits sent with {\"jurisdiction\":\"dk\"}",
+            "status": "failed",
+            "title": "refuses eight digits sent with {\"jurisdiction\":\"dk\"}",
+            "duration": 0.5545379999998659,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:152:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads eight digits sent with {\"country_code\":\"GB\"}",
+            "status": "passed",
+            "title": "reads eight digits sent with {\"country_code\":\"GB\"}",
+            "duration": 0.3743250000002263,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads eight digits sent with {\"country\":\"United Kingdom\"}",
+            "status": "passed",
+            "title": "reads eight digits sent with {\"country\":\"United Kingdom\"}",
+            "duration": 0.14615900000035253,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads eight digits sent with {\"jurisdiction\":\"england-wales\"}",
+            "status": "passed",
+            "title": "reads eight digits sent with {\"jurisdiction\":\"england-wales\"}",
+            "duration": 0.18327300000009927,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads eight digits sent with {\"country\":\"\"}",
+            "status": "passed",
+            "title": "reads eight digits sent with {\"country\":\"\"}",
+            "duration": 0.1034919999997328,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads an overseas company's UK number sent with its own country",
+            "status": "failed",
+            "title": "reads an overseas company's UK number sent with its own country",
+            "duration": 9.026659999999993,
+            "failureMessages": [
+              "AssertionError: expected 'https://api.company-information.servi…' to contain '/company/FC999999'\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:162:92\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"09999999\"",
+            "status": "passed",
+            "title": "reads \"09999999\"",
+            "duration": 0.45148699999981545,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"9999999\"",
+            "status": "passed",
+            "title": "reads \"9999999\"",
+            "duration": 0.1415710000001127,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"999999\"",
+            "status": "passed",
+            "title": "reads \"999999\"",
+            "duration": 0.17110299999967538,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"0999 9999\"",
+            "status": "passed",
+            "title": "reads \"0999 9999\"",
+            "duration": 0.10637699999961114,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"09 999 999\"",
+            "status": "passed",
+            "title": "reads \"09 999 999\"",
+            "duration": 0.08745100000032835,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"09 999999\"",
+            "status": "passed",
+            "title": "reads \"09 999999\"",
+            "duration": 0.08959700000013981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"GB09999999\"",
+            "status": "failed",
+            "title": "reads \"GB09999999\"",
+            "duration": 0.27082400000017515,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://api.company-information.servi…' to match /\\/company\\/09999999(?![\\w-])/company\\\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:136:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"GB9999999\"",
+            "status": "failed",
+            "title": "reads \"GB9999999\"",
+            "duration": 0.22878700000001118,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://api.company-information.servi…' to match /\\/company\\/09999999(?![\\w-])/company\\\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:136:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"SC999999\"",
+            "status": "passed",
+            "title": "reads \"SC999999\"",
+            "duration": 0.25545599999986734,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"sc999999\"",
+            "status": "passed",
+            "title": "reads \"sc999999\"",
+            "duration": 0.13325799999984156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"SC 999999\"",
+            "status": "passed",
+            "title": "reads \"SC 999999\"",
+            "duration": 0.0979059999999663,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"OE999999\"",
+            "status": "failed",
+            "title": "reads \"OE999999\"",
+            "duration": 0.30703600000015285,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://api.company-information.servi…' to match /\\/company\\/OE999999(?![\\w-])/company\\\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:136:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"R0999999\"",
+            "status": "passed",
+            "title": "reads \"R0999999\"",
+            "duration": 0.14724200000000565,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"No. 09999999\"",
+            "status": "failed",
+            "title": "reads \"No. 09999999\"",
+            "duration": 0.27937400000018897,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://api.company-information.servi…' to match /\\/company\\/09999999(?![\\w-])/company\\\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:136:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example Ltd, company number 09999999, London\"",
+            "status": "failed",
+            "title": "reads \"Example Ltd, company number 09999999, London\"",
+            "duration": 0.2659650000000511,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://api.company-information.servi…' to match /\\/company\\/09999999(?![\\w-])/company\\\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:136:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example Ltd (SC999999), Glasgow\"",
+            "status": "failed",
+            "title": "reads \"Example Ltd (SC999999), Glasgow\"",
+            "duration": 22.986643000000186,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://api.company-information.servi…' to match /\\/company\\/SC999999(?![\\w-])/company\\\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:136:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example Ltd SC-999999, Glasgow\"",
+            "status": "failed",
+            "title": "reads \"Example Ltd SC-999999, Glasgow\"",
+            "duration": 0.3998830000000453,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://api.company-information.servi…' to match /\\/company\\/SC999999(?![\\w-])/company\\\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:136:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example Ltd, number: sc 999999\"",
+            "status": "failed",
+            "title": "reads \"Example Ltd, number: sc 999999\"",
+            "duration": 0.2918249999997897,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://api.company-information.servi…' to match /\\/company\\/SC999999(?![\\w-])/company\\\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:136:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example Ltd (SC no. 999999)\"",
+            "status": "failed",
+            "title": "reads \"Example Ltd (SC no. 999999)\"",
+            "duration": 0.24501599999985046,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://api.company-information.servi…' to match /\\/company\\/SC999999(?![\\w-])/company\\\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:136:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"SC 99 99 99\"",
+            "status": "passed",
+            "title": "reads \"SC 99 99 99\"",
+            "duration": 0.1187259999996968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"S.C. 999999\"",
+            "status": "passed",
+            "title": "reads \"S.C. 999999\"",
+            "duration": 14.883510999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example Society IP-99999R\"",
+            "status": "failed",
+            "title": "reads \"Example Society IP-99999R\"",
+            "duration": 0.5871860000002016,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://api.company-information.servi…' to match /\\/company\\/IP99999R(?![\\w-])/company\\\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:136:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"EXAMPLE LTD COMPANY NO. 999999\"",
+            "status": "failed",
+            "title": "reads \"EXAMPLE LTD COMPANY NO. 999999\"",
+            "duration": 0.36955399999988003,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://api.company-information.servi…' to match /\\/company\\/00999999(?![\\w-])/company\\\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:136:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example Ltd, UK 09999999\"",
+            "status": "failed",
+            "title": "reads \"Example Ltd, UK 09999999\"",
+            "duration": 0.47204099999999016,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://api.company-information.servi…' to match /\\/company\\/09999999(?![\\w-])/company\\\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:136:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example Ltd 9999999\"",
+            "status": "failed",
+            "title": "reads \"Example Ltd 9999999\"",
+            "duration": 0.3672270000001845,
+            "failureMessages": [
+              "AssertionError: stop after the first request: expected 'https://api.company-information.servi…' to match /\\/company\\/09999999(?![\\w-])/company\\\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:136:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"556703-7485\" before any call",
+            "status": "failed",
+            "title": "refuses \"556703-7485\" before any call",
+            "duration": 0.3674100000002909,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"556703 7485\" before any call",
+            "status": "failed",
+            "title": "refuses \"556703 7485\" before any call",
+            "duration": 0.2739249999999629,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"5567037485\" before any call",
+            "status": "failed",
+            "title": "refuses \"5567037485\" before any call",
+            "duration": 0.32647199999973964,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"SE556703748501\" before any call",
+            "status": "failed",
+            "title": "refuses \"SE556703748501\" before any call",
+            "duration": 8.722890000000007,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"GB220430231\" before any call",
+            "status": "failed",
+            "title": "refuses \"GB220430231\" before any call",
+            "duration": 0.498410000000149,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"GB 220 4302 31\" before any call",
+            "status": "failed",
+            "title": "refuses \"GB 220 4302 31\" before any call",
+            "duration": 0.36541299999998955,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"+44 20 7946 0958\" before any call",
+            "status": "failed",
+            "title": "refuses \"+44 20 7946 0958\" before any call",
+            "duration": 0.3994830000001457,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"020 7946 0958\" before any call",
+            "status": "failed",
+            "title": "refuses \"020 7946 0958\" before any call",
+            "duration": 0.525771000000077,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"2026-12-24\" before any call",
+            "status": "failed",
+            "title": "refuses \"2026-12-24\" before any call",
+            "duration": 0.4559079999999085,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"24/12/2026\" before any call",
+            "status": "failed",
+            "title": "refuses \"24/12/2026\" before any call",
+            "duration": 0.2903929999997672,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"HRB 126158\" before any call",
+            "status": "failed",
+            "title": "refuses \"HRB 126158\" before any call",
+            "duration": 0.2967509999998583,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"DE129273398\" before any call",
+            "status": "failed",
+            "title": "refuses \"DE129273398\" before any call",
+            "duration": 0.424869999999828,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"0112038-9\" before any call",
+            "status": "failed",
+            "title": "refuses \"0112038-9\" before any call",
+            "duration": 0.3661080000001675,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"09999999-1\" before any call",
+            "status": "failed",
+            "title": "refuses \"09999999-1\" before any call",
+            "duration": 0.26357699999971373,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"099999994\" before any call",
+            "status": "failed",
+            "title": "refuses \"099999994\" before any call",
+            "duration": 0.3042529999997896,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"0999.9999\" before any call",
+            "status": "failed",
+            "title": "refuses \"0999.9999\" before any call",
+            "duration": 0.2921390000001338,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"0999-9999\" before any call",
+            "status": "failed",
+            "title": "refuses \"0999-9999\" before any call",
+            "duration": 0.2505750000000262,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"09-999-999\" before any call",
+            "status": "failed",
+            "title": "refuses \"09-999-999\" before any call",
+            "duration": 0.23225400000001173,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"09.999.999\" before any call",
+            "status": "failed",
+            "title": "refuses \"09.999.999\" before any call",
+            "duration": 0.32035999999970954,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"09-999999\" before any call",
+            "status": "failed",
+            "title": "refuses \"09-999999\" before any call",
+            "duration": 0.2361789999999928,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"XX999999\" before any call",
+            "status": "failed",
+            "title": "refuses \"XX999999\" before any call",
+            "duration": 0.5335810000001402,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"SC 09999999\" before any call",
+            "status": "failed",
+            "title": "refuses \"SC 09999999\" before any call",
+            "duration": 0.3142750000001797,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"Example SE 999999\" before any call",
+            "status": "failed",
+            "title": "refuses \"Example SE 999999\" before any call",
+            "duration": 0.24985199999991892,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"DK 24256790\" before any call",
+            "status": "failed",
+            "title": "refuses \"DK 24256790\" before any call",
+            "duration": 0.3304809999999634,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"Example ApS, DK-24256790, Aarhus\" before any call",
+            "status": "failed",
+            "title": "refuses \"Example ApS, DK-24256790, Aarhus\" before any call",
+            "duration": 0.3850350000002436,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"KVK-nummer 33011433\" before any call",
+            "status": "failed",
+            "title": "refuses \"KVK-nummer 33011433\" before any call",
+            "duration": 0.28692399999999907,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"RCS Luxembourg B 123456\" before any call",
+            "status": "failed",
+            "title": "refuses \"RCS Luxembourg B 123456\" before any call",
+            "duration": 0.24901200000022072,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"ATU 33864707\" before any call",
+            "status": "failed",
+            "title": "refuses \"ATU 33864707\" before any call",
+            "duration": 0.31220500000017637,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"Example AB (556703-7485), Stockholm\" before any call",
+            "status": "failed",
+            "title": "refuses \"Example AB (556703-7485), Stockholm\" before any call",
+            "duration": 0.35962100000006103,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:145:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses eight digits sent with {\"country_code\":\"DK\"}",
+            "status": "failed",
+            "title": "refuses eight digits sent with {\"country_code\":\"DK\"}",
+            "duration": 0.30841899999995803,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:152:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses eight digits sent with {\"country\":\"Denmark\"}",
+            "status": "failed",
+            "title": "refuses eight digits sent with {\"country\":\"Denmark\"}",
+            "duration": 0.3663160000000971,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:152:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses eight digits sent with {\"jurisdiction\":\"dk\"}",
+            "status": "failed",
+            "title": "refuses eight digits sent with {\"jurisdiction\":\"dk\"}",
+            "duration": 0.25463600000011866,
+            "failureMessages": [
+              "AssertionError: expected [ Array(1) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:152:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads eight digits sent with {\"country_code\":\"GB\"}",
+            "status": "passed",
+            "title": "reads eight digits sent with {\"country_code\":\"GB\"}",
+            "duration": 0.32905299999993076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads eight digits sent with {\"country\":\"United Kingdom\"}",
+            "status": "passed",
+            "title": "reads eight digits sent with {\"country\":\"United Kingdom\"}",
+            "duration": 0.11460000000033688,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads eight digits sent with {\"jurisdiction\":\"england-wales\"}",
+            "status": "passed",
+            "title": "reads eight digits sent with {\"jurisdiction\":\"england-wales\"}",
+            "duration": 0.1722869999998693,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads eight digits sent with {\"country\":\"\"}",
+            "status": "passed",
+            "title": "reads eight digits sent with {\"country\":\"\"}",
+            "duration": 0.09260600000015984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads an overseas company's UK number sent with its own country",
+            "status": "failed",
+            "title": "reads an overseas company's UK number sent with its own country",
+            "duration": 0.8919369999998707,
+            "failureMessages": [
+              "AssertionError: expected 'https://api.company-information.servi…' to contain '/company/FC999999'\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:162:92\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data reads the UID in \"CHE-999.999.999\"",
+            "status": "passed",
+            "title": "reads the UID in \"CHE-999.999.999\"",
+            "duration": 0.8552159999999276,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data reads the UID in \"CHE999999999\"",
+            "status": "passed",
+            "title": "reads the UID in \"CHE999999999\"",
+            "duration": 6.389157999999952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data reads the UID in \"Example AG, CHE-999.999.999 MWST, Basel\"",
+            "status": "passed",
+            "title": "reads the UID in \"Example AG, CHE-999.999.999 MWST, Basel\"",
+            "duration": 0.34543200000007346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data does not look up a UID cut out of \"CHE-999.999.9991\"",
+            "status": "failed",
+            "title": "does not look up a UID cut out of \"CHE-999.999.9991\"",
+            "duration": 0.7951920000000428,
+            "failureMessages": [
+              "AssertionError: expected 'https://www.zefix.admin.ch/ZefixPubli…' not to contain '/company/uid/'\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:179:46\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data does not look up a UID cut out of \"CHE-999.999.999-12\"",
+            "status": "failed",
+            "title": "does not look up a UID cut out of \"CHE-999.999.999-12\"",
+            "duration": 0.5655360000000655,
+            "failureMessages": [
+              "AssertionError: expected 'https://www.zefix.admin.ch/ZefixPubli…' not to contain '/company/uid/'\n    at /home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts:179:46\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798109139278,
+        "endTime": 1798109139675.5654,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts"
+      }
+    ]
+  }
+}

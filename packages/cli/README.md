@@ -81,7 +81,9 @@ strale run iban-validate --input '{"iban":"DE89370400440532013000"}' --max-price
 
 `--input` must be a JSON object; it defaults to `{}`. `--max-price-cents` is the most you will pay for the call, in euro cents; the API refuses the call if the tool costs more. Options take either `--name value` or `--name=value`.
 
-If a tool runs asynchronously, `strale run` polls the transaction every 2 seconds for up to `--wait` seconds (default 120) and prints the finished transaction. If it is still running when the wait ends, the CLI exits 1 with `timeout_exceeded` and the transaction id. The call may already be charged, so fetch it by id rather than rerunning it; `--idempotency-key` makes a rerun safe.
+If a tool runs asynchronously, `strale run` polls the transaction every 2 seconds for up to `--wait` seconds (default 120) and prints the finished transaction. If it is still running when the wait ends, the CLI exits 1 with `timeout_exceeded` and the transaction id. It is already charged, so collect it with the key described below.
+
+Every paid call carries an idempotency key: yours from `--idempotency-key`, or a new one. When it is unclear whether a call was charged (a timeout, a lost connection, a gateway error, a slow tool that is still running), the error has the key in `details.idempotency_key`. Run the same command with `--idempotency-key <key>` to collect the result without a second charge. This works for 90 days, or until you delete the transaction or close the account. The same command without the key is a new paid call.
 
 ## Errors
 
@@ -96,10 +98,10 @@ On failure, stderr gets one line of JSON and stdout gets nothing:
 | `error_code` | The API's stable error code (for example `unauthorized`, `insufficient_balance`, `budget_exceeded`, `rate_limited`). The CLI's own errors reuse these codes; it adds `network_error`, and `payment_required` when a paid tool is called without a key. |
 | `message` | What went wrong. |
 | `fix` | What to change, when the API or the CLI knows. |
-| `retryable`, `next_step` | Passed through when the API sends them. |
+| `retryable`, `next_step` | Passed through when the API sends them. `retryable` is `false` when the same command could be charged again; `fix` then gives the command to run. |
 | `http_status` | The HTTP status, when the API answered. |
 | `source` | `api` if the API returned the error, `cli` if the CLI stopped before or after the request. |
-| `details` | Any other details the API sent, including guidance it puts at the top level of its error (for example `actual_price_cents`, `free_capabilities`, `hint`, or the x402 `accepts` list). |
+| `details` | The `idempotency_key` to rerun with, when there is one, and any other details the API sent, including guidance it puts at the top level of its error (for example `actual_price_cents`, `free_capabilities`, `hint`, or the x402 `accepts` list). |
 
 The CLI does not sign x402 payments. Calling a paid tool without `STRALE_API_KEY` returns `payment_required` with the payment options in `details.accepts`.
 
@@ -108,7 +110,7 @@ The CLI does not sign x402 payments. Calling a paid tool without `STRALE_API_KEY
 | Code | Meaning |
 |---|---|
 | 0 | success |
-| 1 | the API returned an error not listed below, the capability failed, or an async call outlived --wait (it may be charged; fetch it by transaction id) |
+| 1 | the API returned an error not listed below, the capability failed, or an async call outlived --wait (it is charged; rerun with the returned idempotency_key) |
 | 2 | usage error; nothing was sent |
 | 3 | missing or rejected API key |
 | 4 | payment: balance, price cap or spend cap |
