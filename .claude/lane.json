@@ -1,0 +1,36 @@
+{
+  "branchPrefix": "feat/",
+  "env": {
+    "ports": [
+      "PORT"
+    ]
+  },
+  "generated": [
+    {
+      "files": [
+        "handoff/README.md"
+      ],
+      "command": "npm run archive:index",
+      "add": [
+        "handoff/README.md",
+        "archive/README.md"
+      ]
+    },
+    {
+      "files": [
+        "docs/research/README.md"
+      ],
+      "command": "npm run research:index"
+    },
+    {
+      "files": [
+        "docs/project/legacy-authority-inventory.json"
+      ],
+      "command": "npm run context:generate",
+      "add": [
+        "docs/project",
+        "docs/decisions"
+      ]
+    }
+  ]
+}
