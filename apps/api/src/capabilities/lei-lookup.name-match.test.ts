@@ -73,6 +73,43 @@ describe("lei-lookup: the legal name, however its legal form is written", () => 
     expect(await leiOf(asked)).toBe("A");
   });
 
+  it.each([
+    ["Vinted", "Vinted, UAB"],
+    ['UAB "Vinted"', "Vinted, UAB"],
+    ['UAB "Vinted"', 'UAB "Vinted"'],
+    ["Vinted", "Uždaroji akcinė bendrovė Vinted"],
+    ["Harbour", "Harbour Pty Ltd"],
+    ["Harbour", "Harbour Proprietary Limited"],
+    ["Harbour", "Harbour Pte. Ltd."],
+    ["Harbour", "Harbour Private Limited"],
+    ["Harbour", "Harbour Pvt Ltd"],
+    ["Harbour", "Harbour sp. z o.o."],
+    ["Harbour", "Harbour spółka z ograniczoną odpowiedzialnością"],
+    ["Harbour", "Harbour Spółka Akcyjna"],
+    ["Harbour", "Harbour s.r.o."],
+    ["Harbour", "Harbour a.s."],
+    ["Harbour", "Harbour, S.A.B. de C.V."],
+    ["Harbour", "Harbour SAB de CV"],
+    ["Harbour", "Harbour, S.A. de C.V."],
+    ["Harbour", "Harbour Lda"],
+    ["Harbour", "Harbour, Limitada"],
+    ["Harbour", "Harbour Ltda."],
+    ["Harbour", "Harbour d.o.o."],
+    ["Harbour", "Harbour d.d."],
+    ["Harbour", "Harbour DAC"],
+    ["Harbour", "Harbour, SGPS, S.A."],
+    ["Harbour", "Harbour Kft."],
+    ["Harbour", "Harbour Zrt."],
+    ["Harbour", "Harbour Nyrt."],
+    ["Harbour", "Harbour S.R.L."],
+    ["Harbour", "Harbour EOOD"],
+    ["Harbour", "Harbour OOD"],
+    ["Harbour", "Harbour AD"],
+  ])("finds %s registered with the form in %s", async (asked, registered) => {
+    stubGleif([record("A", registered)]);
+    expect(await leiOf(asked)).toBe("A");
+  });
+
   it("finds the one company among more hits than a page, by the form that was sent", async () => {
     stubGleif([
       ...Array.from({ length: 120 }, (_, i) => record(`D${i}`, `Harbour Depot ${i} Ltd`)),
@@ -107,6 +144,29 @@ describe("lei-lookup: another name is refused", () => {
   ])("does not answer %s with %s", async (asked, registered) => {
     stubGleif([record("A", registered)]);
     await refusal({ company_name: asked });
+  });
+
+  it.each([
+    ["Vinted", "Vinted, UAB", "VINTED LIMITED"],
+    ["Atlassian", "ATLASSIAN PTY LTD", "ATLASSIAN, INC."],
+    ["Allegro", "ALLEGRO sp. z o.o.", "Allegro GmbH"],
+    // A form that is not in the list: a short tail after the whole name.
+    ["Harbour", "Harbour Ltd", "Harbour Yugen Kaisha"],
+    ["Harbour", "Harbour GmbH", "Harbour Q.Z.P."],
+  ])("refuses %s as ambiguous between %s and %s", async (asked, first, second) => {
+    stubGleif([record("A", first), record("B", second)]);
+    const err = await refusal({ company_name: asked });
+    expect(err.message).toMatch(/^Ambiguous GLEIF company name/);
+    expect(candidates(err).sort()).toEqual(["A", "B"]);
+  });
+
+  it.each([
+    ["Harbour Ltd", "Harbour Yugen Kaisha"],
+    ["Harbour", "Harbour Instrument Workshops"],
+    ["Harbour", "Harbour 24"],
+  ])("answers %s beside %s", async (asked, other) => {
+    stubGleif([record("A", "Harbour Ltd"), record("B", other)]);
+    expect(await leiOf(asked)).toBe("A");
   });
 
   it("tells an inactive entity from an active group with a longer name", async () => {
