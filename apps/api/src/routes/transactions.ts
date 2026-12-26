@@ -2,7 +2,7 @@ import { recoveryDetails } from "../lib/errors.js";
 import { Hono } from "hono";
 import { eq, and, desc, isNull, sql } from "drizzle-orm";
 import { getDb } from "../db/index.js";
-import { transactions, capabilities, transactionQuality, jobCallbacks } from "../db/schema.js";
+import { transactions, capabilities, transactionQuality, jobCallbacks, walletTransactions } from "../db/schema.js";
 import { apiOrigin, listFilesWithUrls } from "../lib/jobs/files.js";
 import { requirePrimaryKey, authMiddleware, optionalAuthMiddleware } from "../lib/middleware.js";
 import { rateLimitByKey, rateLimitByIp } from "../lib/rate-limit.js";
@@ -18,6 +18,18 @@ import { sanitizeFailureReason, redactAuditTrail } from "../lib/sanitize.js";
 import type { AppEnv } from "../types.js";
 
 export const transactionsRoute = new Hono<AppEnv>();
+
+/**
+ * What a failed call took from the wallet: its debits less its refunds, which
+ * is 0 unless a refund is still on its way. price_cents holds the list price,
+ * which beside "failed" reads as a charge. Null for any other status, and for
+ * x402, which does not use the wallet.
+ */
+const CHARGED_CENTS = sql<number | null>`CASE WHEN ${transactions.status} = 'failed' AND ${transactions.paymentMethod} = 'wallet' THEN (
+  SELECT COALESCE(-SUM(${walletTransactions.amountCents}), 0)::int FROM ${walletTransactions}
+   WHERE ${walletTransactions.referenceId} = ${transactions.id} AND ${walletTransactions.type} IN ('purchase', 'refund')
+) END`;
+const chargedField = (cents: number | null | undefined) => (cents == null ? {} : { charged_cents: cents });
 
 // GET /v1/transactions — List transactions (auth required)
 // Returns both capability and solution transactions.
@@ -36,6 +48,7 @@ transactionsRoute.get(
         capability_slug: capabilities.slug,
         solution_slug: transactions.solutionSlug,
         price_cents: transactions.priceCents,
+        charged_cents: CHARGED_CENTS,
         latency_ms: transactions.latencyMs,
         created_at: transactions.createdAt,
         completed_at: transactions.completedAt,
@@ -47,8 +60,9 @@ transactionsRoute.get(
       .limit(100);
 
     return c.json({
-      transactions: rows.map((r) => ({
+      transactions: rows.map(({ charged_cents, ...r }) => ({
         ...r,
+        ...chargedField(charged_cents),
         type: r.solution_slug ? "solution" : "capability",
         capability_slug: r.capability_slug ?? r.solution_slug,
       })),
@@ -85,6 +99,7 @@ transactionsRoute.get(
       output: transactions.output,
       error: transactions.error,
       price_cents: transactions.priceCents,
+      charged_cents: CHARGED_CENTS,
       latency_ms: transactions.latencyMs,
       provenance: transactions.provenance,
       audit_trail: transactions.auditTrail,
@@ -109,6 +124,7 @@ transactionsRoute.get(
         error: row.error ? sanitizeFailureReason(row.error, call) : null,
         ...(row.error ? { details: recoveryDetails("execution_failed", "", { error: sanitizeFailureReason(row.error, call) }) } : {}),
         price_cents: row.price_cents,
+        ...chargedField(row.charged_cents),
         latency_ms: row.latency_ms,
         provenance: row.provenance,
         // The stored audit body is sanitised at the point it is BUILT
