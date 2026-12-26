@@ -136,17 +136,17 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── whois-lookup ──
   { capabilitySlug: "whois-lookup", category: "coverage", severity: "warning",
-    title: "EU domain registrations are commonly GDPR-redacted, showing limited registrant information",
-    limitationText: "GDPR-redacted registrations (common for EU domains) show limited registrant information",
-    workaround: "Use the abuse contact email from the WHOIS response to request registrant details through the registrar's disclosure process" },
+    title: "Redacted registrations have limited owner information",
+    limitationText: "This is not a way to find a domain's owner. RDAP answers leave out all contact details, and in WHOIS answers registrant information is limited or redacted (common for EU domains).",
+    workaround: "Ask the registrar named in the answer through its disclosure process" },
   { capabilitySlug: "whois-lookup", category: "availability", severity: "info",
     title: "Rate-limited or failed lookups are not billed",
-    limitationText: "Registries rate-limit WHOIS queries. When the registry's reply is a rate-limit or refusal notice, or its WHOIS server does not answer, the call fails with an error and is not billed. Any other reply is billed, including one this parser cannot split into fields: some registries answer in their own format, so such a reply is returned in raw_whois with no parsed fields.",
-    workaround: "Batch lookups with 1-2 second delays between requests, or use the RDAP protocol endpoint when available" },
+    limitationText: "Registries rate-limit lookups. When the registry answers with a rate limit or a refusal, or does not answer, the call fails with an error and is not billed. \"Not registered\" is an answer and is billed, as is any other reply, including one this parser cannot split into fields: some registries answer in their own format, so such a reply is returned in raw_whois with no parsed fields.",
+    workaround: "Batch lookups with 1-2 second delays between requests" },
   { capabilitySlug: "whois-lookup", category: "coverage", severity: "info",
     title: "Only TLDs with a known registry server",
-    limitationText: "Each lookup asks the TLD's own registry WHOIS server, for about 38 TLDs, including .com, .net, .org, .io, .se, .de, .uk and .eu. A domain under any other TLD is refused and not billed.",
-    workaround: "For other TLDs, query the registry's RDAP service, or use domain-age-check for the creation date." },
+    limitationText: "Only the domain's own registry is asked: its RDAP service for .com, .net, .org, .info, .ai, .dev, .app, .in and .sg, and its WHOIS server for .io, .us, .biz, .ca, .br, .au, .jp, .hk and many European country endings, including .se, .de, .uk and .eu. A domain under any other ending, such as .co, is refused and not billed.",
+    workaround: "For another ending, domain-age-check gives the creation date if the registry has an RDAP service. Neither tool can look up .co; use its registry's own lookup page." },
 
   // ── ssl-check ──
   { capabilitySlug: "ssl-check", category: "coverage", severity: "info",
@@ -489,8 +489,8 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── brazilian-company-data ──
   { capabilitySlug: "brazilian-company-data", category: "coverage", severity: "info",
-    title: "Data extracted via web scraping — CNPJ coverage may vary and some registrations show limited detail",
-    limitationText: "Data extracted via web scraping — CNPJ lookup coverage may vary and some registrations show limited detail",
+    title: "Monthly snapshot of the CNPJ register — changes from the last few weeks can be missing",
+    limitationText: "Reads Receita Federal's monthly CNPJ open-data files through OpenCNPJ — changes from the last few weeks can be missing",
     workaround: "Use the CNPJ from the response to query the Receita Federal directly for the most complete registration data" },
 
   // ── business-license-check-se ──
@@ -535,12 +535,12 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── country-trade-data ──
   { capabilitySlug: "country-trade-data", category: "freshness", severity: "info",
-    title: "Embedded figures are 2023 estimates, not updated",
-    limitationText: "The product and partner breakdown, and the totals whenever the World Bank does not supply them, come from an embedded table of 2023 estimates that is not updated. When the totals come from that table, totals_year is 2023 whatever year was requested.",
-    workaround: "Read totals_year before comparing years, and cross-reference UN Comtrade or national customs statistics for current product and partner figures." },
+    title: "Product figures are rough 2023 estimates",
+    limitationText: "The main products are rough 2023 estimates of goods trade. Their source was not recorded and they are not updated. share_percent is a share of goods trade, not of the totals in the answer. Trading partners are not covered.",
+    workaround: "Use UN Comtrade or national customs statistics for product and partner figures." },
   { capabilitySlug: "country-trade-data", category: "availability", severity: "info",
-    title: "World Bank outages fail without a charge",
-    limitationText: "Totals come from the World Bank for the requested year when it has both exports and imports. When it has neither, the embedded 2023 estimates answer for both totals and data_source is embedded-trade-data. When it has only one, the embedded estimates answer for both where the country has an entry; for a country without one, the World Bank's single figure is returned beside a null. The two sources are never mixed, and totals_year names the year the totals are for; data_source is World Bank API when the country has no embedded entry. When the World Bank does not answer (an error status, a timeout, an unreadable response or a rejected request), the call fails with an error and is not billed.",
+    title: "Totals can be for an earlier year",
+    limitationText: "Totals come from the World Bank for the requested year when it has both exports and imports, else for the newest of the five years before it that has both. totals_year names the year. Without either, a country with a built-in estimate for a year near 2023 gets it, marked goods only, estimate in totals_basis; for a country without product data, the World Bank's single figure is returned beside a null. When no totals are given, totals_year is null too. When the World Bank does not answer (an error status, a timeout, an unreadable response or a rejected request), the call fails with an error and is not billed.",
     workaround: "After a World Bank server error (5xx), a 429, a timeout or a network error, retry after a short wait; any other error status, and a rejected or unreadable answer, will not change on retry." },
   { capabilitySlug: "country-trade-data", category: "coverage", severity: "info",
     title: "Country names are read only from a short list",
@@ -781,9 +781,9 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── port-lookup ──
   { capabilitySlug: "port-lookup", category: "coverage", severity: "info",
-    title: "AI-based port information covers major seaports and airports — small inland ports may have limited data",
-    limitationText: "AI-based port information — covers major seaports and airports; small inland ports may have limited data",
-    workaround: "For UN/LOCODE validation, cross-reference against the UNECE code list at unece.org/cefact/locode" },
+    title: "Major ports only",
+    limitationText: "Covers about 200 major ports. A port that is not in the list is refused without charge",
+    workaround: "For other places, use the UNECE UN/LOCODE list at unece.org/cefact/locode" },
 
   // ── portuguese-company-data ──
   { capabilitySlug: "portuguese-company-data", category: "coverage", severity: "info",
@@ -811,9 +811,9 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── public-holiday-lookup ──
   { capabilitySlug: "public-holiday-lookup", category: "coverage", severity: "info",
-    title: "Covers national public holidays via Nager.Date — regional, state, and bank holidays may not be included",
-    limitationText: "Covers national public holidays via Nager.Date API — regional/state holidays and bank holidays may not be included",
-    workaround: "For regional holidays (e.g., German Bundesländer), check the specific state's official holiday calendar" },
+    title: "Regional holidays are listed as such — school days, half days and working-day observances are left out",
+    limitationText: "Regional holidays are listed with global set to false — school days, half days and observances that are ordinary working days are left out",
+    workaround: "Use holiday-calendar to see which regions keep a regional holiday" },
 
   // ── pypi-package-info ──
   { capabilitySlug: "pypi-package-info", category: "coverage", severity: "info",
@@ -847,9 +847,9 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── shipping-track ──
   { capabilitySlug: "shipping-track", category: "coverage", severity: "info",
-    title: "Tracking is scraped from carrier websites and some regional carriers may not be supported",
-    limitationText: "Tracking via carrier websites — supported carriers may vary and some regional carriers are not covered",
-    workaround: "If tracking fails, use the tracking number format to identify the carrier and check their website directly" },
+    title: "The parcel is not tracked: the carrier is recognised from the number's format",
+    limitationText: "Recognises the carrier from the number's format and returns tracking links. No carrier is asked, so the answer has no status, location or delivery date.",
+    workaround: "Open the tracking link for the parcel's status" },
 
   // ── singapore-company-data ──
   { capabilitySlug: "singapore-company-data", category: "coverage", severity: "info",
@@ -947,9 +947,9 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── website-carbon-estimate ──
   { capabilitySlug: "website-carbon-estimate", category: "accuracy", severity: "info",
-    title: "Carbon estimates based on page weight only — actual emissions depend on server location and energy grid mix",
-    limitationText: "Carbon estimates based on page weight and transfer size — actual emissions depend on server location, CDN, and energy grid mix",
-    workaround: "Use as a relative benchmark for comparing pages; for certified carbon reporting, use tools like Green Web Foundation or Ecograder" },
+    title: "Only the HTML document is measured",
+    limitationText: "Images, scripts, styles and fonts are not counted. Most of a page's weight is in them, so the whole page emits more and can have a lower rating",
+    workaround: "Use a tool that loads the page in a browser to measure all of it." },
 
   // ── work-permit-requirements ──
   { capabilitySlug: "work-permit-requirements", category: "accuracy", severity: "warning",
@@ -983,9 +983,9 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── date-parse ──
   { capabilitySlug: "date-parse", category: "accuracy", severity: "info",
-    title: "Ambiguous date formats like 01/02/03 may misinterpret month/day order without an explicit locale hint",
-    limitationText: "Ambiguous date formats (e.g., 01/02/03) are resolved using locale hints — may misinterpret month/day order without explicit format",
-    workaround: "Pass the expected date format or locale in the input to eliminate ambiguity for MM/DD vs DD/MM formats" },
+    title: "Ambiguous dates need preferred_format",
+    limitationText: "Ambiguous dates such as 01/02/03 are read day first, or month first when a time or other words stand beside them, unless the numbers are written with dots; quotes and punctuation around the date do not count. is_ambiguous is then true and possible_interpretations lists every reading. A date without a year is refused and not billed, and so are a text with no date in it, several days that share one month or year, a date before year 1, and a preferred_format other than DMY, MDY or YMD. A month without a day gives the first of the month, and note says so. Full month names are read in English, Swedish, German, French, Spanish, Italian, Portuguese, Dutch, Danish, Norwegian, Polish, Romanian, Latvian, Slovenian, Slovak, Hungarian, Turkish and Indonesian, and many of the short ones. Unix time is read only as a whole text of 10 digits (seconds) or 13 digits (milliseconds).",
+    workaround: "Send preferred_format (DMY, MDY or YMD) to choose the order of day and month" },
 
   // ── deduplicate ──
   { capabilitySlug: "deduplicate", category: "accuracy", severity: "info",
@@ -1283,8 +1283,8 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── token-count ──
   { capabilitySlug: "token-count", category: "accuracy", severity: "info",
-    title: "Token counts use character-based heuristics and may vary 5-15% from the model's actual tokenizer",
-    limitationText: "Token counts are estimated using character-based heuristics — actual counts vary by 5-15% depending on the tokenizer",
+    title: "Token counts are estimates",
+    limitationText: "Tokens are estimated from the number of characters, with a rule of thumb for English text. Code and other languages can differ a lot from the model's own tokenizer",
     workaround: "For exact counts, use the model provider's official tokenizer (tiktoken for OpenAI, Anthropic's token counter)" },
 
   // ── tool-call-validate ──
@@ -1471,9 +1471,9 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── marketplace-fee-calculate ──
   { capabilitySlug: "marketplace-fee-calculate", category: "freshness", severity: "info",
-    title: "Fee structures based on AI knowledge — marketplaces update fees periodically and actual fees vary by seller tier",
-    limitationText: "Fee structures based on AI knowledge — marketplaces update fees periodically and actual fees depend on seller tier and category",
-    workaround: "Verify calculated fees against the marketplace's current seller fee schedule before pricing decisions" },
+    title: "Amazon rates are not checked",
+    limitationText: "Amazon's rates have not been compared with Amazon's current fee schedule, and rates that depend on the price are left out. fees_checked_on is null for Amazon and for Etsy, whose fee page could not be read either",
+    workaround: "Check Amazon's own referral fee schedule before a pricing decision." },
 
   // ── payment-reference-generate ──
   { capabilitySlug: "payment-reference-generate", category: "coverage", severity: "info",
@@ -1514,8 +1514,8 @@ export const LIMITATIONS: LimitationDef[] = [
   // ── company-id-detect ──
   { capabilitySlug: "company-id-detect", category: "accuracy", severity: "info",
     title: "Ambiguous IDs matching multiple country formats may return multiple candidates requiring manual disambiguation",
-    limitationText: "Pattern-based detection of company IDs — ambiguous formats (e.g., a number matching multiple country patterns) may return multiple candidates",
-    workaround: "Provide the expected country or ID type to disambiguate when the input matches multiple format patterns" },
+    limitationText: "Detection goes by format alone and does not check that the number exists. Many countries use plain numbers of the same length, so every covered country that fits is returned and best_match is null when several fit equally well",
+    workaround: "When several countries fit, use the country you know the company is registered in to pick from all_matches" },
 
   // ── cron-explain ──
   { capabilitySlug: "cron-explain", category: "coverage", severity: "info",
@@ -1597,8 +1597,8 @@ export const LIMITATIONS: LimitationDef[] = [
 
   // ── vat-format-validate ──
   { capabilitySlug: "vat-format-validate", category: "coverage", severity: "info",
-    title: "Validates VAT number format and check digits only — does not confirm the number is registered or active",
-    limitationText: "Validates format and check digits algorithmically — does not confirm the VAT number is registered or active",
+    title: "Validates the VAT number format only — does not check check digits or confirm the number is registered or active",
+    limitationText: "Validates the number format — does not check check digits or confirm the VAT number is registered or active",
     workaround: "Use vat-validate for VIES database confirmation after format validation passes" },
 
   // ── google-search ──

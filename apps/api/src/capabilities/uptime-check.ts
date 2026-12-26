@@ -1,27 +1,9 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { discardBody, safeFetch } from "../lib/safe-fetch.js";
-import { validateUrl } from "../lib/url-validator.js";
+import { discardBody, safeFetch, type HopRequest } from "../lib/safe-fetch.js";
 import { toFetchUrl } from "../lib/target-input.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
-import { assertSendable, failureText, LOOKUP_FAILED_FOR_NOW, lookupFailedForNow, refusalFor } from "./lib/site-probe.js";
-
-const HTTP_TOKEN = /^[A-Z0-9!#$%&'*+.^_`|~-]+$/;
-/** Methods fetch refuses to send. */
-const UNSENDABLE_METHODS = new Set(["CONNECT", "TRACE", "TRACK"]);
-
-function readMethod(value: unknown): string {
-  if (value === undefined || value === null) return "GET";
-  const method = typeof value === "string" ? value.trim().toUpperCase() : "";
-  if (!HTTP_TOKEN.test(method) || UNSENDABLE_METHODS.has(method)) {
-    throw inputRefusal(
-      "'method' must be an HTTP method such as GET or HEAD.",
-      "method",
-      "Send 'method' as GET or HEAD, or omit it for GET.",
-    );
-  }
-  return method;
-}
+import { assertSendable, couldNotAsk, downReason, readMethod, refusalFor } from "./lib/site-probe.js";
 
 function readTimeout(value: unknown): number {
   const timeout = Number(value ?? 10000);
@@ -35,27 +17,21 @@ function readTimeout(value: unknown): number {
   return Math.min(Math.trunc(timeout), 30000);
 }
 
-/** fetch says only "fetch failed"; the code of its cause says why (ENOTFOUND, CERT_HAS_EXPIRED). */
-function downReason(err: unknown): string {
-  const message = failureText(err);
-  if (message.includes("abort")) return "timeout";
-  const code = (err as { cause?: { code?: unknown } } | null)?.cause?.code;
-  return typeof code === "string" ? `${message} (${code})` : message;
-}
-
 registerCapability("uptime-check", async (input: CapabilityInput) => {
   const rawUrl = ((input.url as string) ?? (input.task as string) ?? "").trim();
   if (!rawUrl) throw new Error("'url' (URL to check) is required.");
 
   // A bare domain gets https:// (it used to be refused outright); any other
-  // scheme is left as typed, and validateUrl refuses it with private hosts.
+  // scheme is left as typed, and safeFetch refuses it with private hosts,
+  // within the time limit.
   const url = toFetchUrl(rawUrl);
   assertSendable(url);
-  await validateUrl(url);
 
   // Read outside the try: a bad option is the caller's to fix, never a "down" site.
   const method = readMethod(input.method);
   const timeout = readTimeout(input.timeout_ms);
+  // After some redirects a request goes on as GET: final_method says so when the result is about another method than the caller's.
+  let last: HopRequest = { method, url };
   const start = Date.now();
 
   try {
@@ -63,6 +39,7 @@ registerCapability("uptime-check", async (input: CapabilityInput) => {
       purpose: "availability_probe",
       maxRedirects: 10,
       method,
+      onRequestTiming: (_ms, asked) => { last = asked; },
       signal: AbortSignal.timeout(timeout),
     });
 
@@ -83,6 +60,7 @@ registerCapability("uptime-check", async (input: CapabilityInput) => {
         // always false — compare final URL instead (review M-2).
         redirected: response.url !== url,
         final_url: response.url,
+        ...(last.method === method ? {} : { final_method: last.method }),
         headers: {
           server: headers["server"] ?? null,
           content_type: headers["content-type"] ?? null,
@@ -97,8 +75,9 @@ registerCapability("uptime-check", async (input: CapabilityInput) => {
     // degraded-ok: a site that cannot be reached is this check's answer: it is returned as status "down" with the cause ("timeout" or the error message) in error and status_code null; what says nothing about the site is thrown, unbilled.
     const refusal = refusalFor(err);
     if (refusal) throw refusal;
-    if (lookupFailedForNow(err)) {
-      throw new UpstreamUnavailableError("the requested site", LOOKUP_FAILED_FOR_NOW, { code: "EAI_AGAIN", targetFault: true });
+    const unasked = couldNotAsk(err);
+    if (unasked) {
+      throw new UpstreamUnavailableError("the requested site", unasked.detail, { code: unasked.code, targetFault: !unasked.ours, retryable: unasked.retryable });
     }
     const latencyMs = Date.now() - start;
 
@@ -111,6 +90,7 @@ registerCapability("uptime-check", async (input: CapabilityInput) => {
         status_code: null,
         status_text: null,
         error: downReason(err),
+        ...(last.method === method ? {} : { final_method: last.method }),
         latency_ms: latencyMs,
         redirected: null,
         final_url: null,

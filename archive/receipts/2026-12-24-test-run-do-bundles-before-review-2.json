@@ -1,0 +1,33 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "cbb4930cc5bdf8e487e316a9c53514e14ca5282d"
+  },
+  "at": "2026-12-24T08:32:54.657Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r2-rc-before-raw.json"
+  },
+  "summary": {
+    "passed": 55,
+    "failed": 5,
+    "files": 2,
+    "ok": false,
+    "source_commit": "778e3426",
+    "tests_commit": "cbb4930c"
+  },
+  "topic": "do-bundles-before-review-2",
+  "raw": {
+    "files": [
+      "src/routes/a2a-suggested-bundle.test.ts",
+      "src/routes/do-bundle.integration.test.ts"
+    ],
+    "failing": [
+      "a bundle suggested from a message's words is described, never run",
+      "is refused without one before anything runs, with what to send and the other endpoint",
+      "a tool's key is refused for a bundle on both routes, without a fingerprint on its row",
+      "a bundle that failed after the wait ended is collected as failed, with no result",
+      "a tool that failed after the wait ended is collected as failed, with no result"
+    ]
+  }
+}

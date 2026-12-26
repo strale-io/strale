@@ -64,6 +64,13 @@ export const PROHIBITED_UPSTREAM_HOSTS: ReadonlyMap<string, string> = new Map([
   // 2026-12-22: the address tools moved to Geoapify (DQ-49) and the
   // Nominatim path was removed. Recorded in VENDOR_TERMS_RECORDS below.
   ["nominatim.openstreetmap.org", "OSMF Nominatim usage policy forbids reselling geocoding results and API resellers"],
+  // 2026-12-23: compared as sources for Brazilian company data and public
+  // holidays, and not used. Listed so none is picked up later without a
+  // recorded licence answer. Recorded in VENDOR_TERMS_RECORDS below.
+  ["publica.cnpj.ws", "CNPJ.ws terms allow use only for the user's own benefit, with no commercialisation"],
+  ["brasilapi.com.br", "BrasilAPI's terms of use are still being written, and its volume rule describes a person's use"],
+  ["minhareceita.org", "nothing on Minha Receita's pages says whether its hosted API may be used in a paid service"],
+  ["openholidaysapi.org", "OpenHolidays data is under the ODbL, whose share-alike duty on per-call answers is not settled"],
   // 2026-12-23: weather-lookup moved to MET Norway and Geoapify. The paid
   // customer-*.open-meteo.com hosts are not barred. Recorded below.
   ["api.open-meteo.com", "Open-Meteo's free API is for non-commercial purposes only"],

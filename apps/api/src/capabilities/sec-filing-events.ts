@@ -13,12 +13,16 @@ import { loadSecTickerMap } from "../lib/sec-ticker-map.js";
 
 const UA = "Strale/1.0 hello@strale.io";
 
-// SEC 8-K item codes → human-readable event types
+// SEC 8-K item codes → human-readable event types.
+// Checked against the item list in Form 8-K (sec.gov/files/form8-k.pdf) on the
+// date below. Item 5.08 is still in the form.
+export const ITEM_DESCRIPTIONS_CHECKED_ON = "2026-12-24";
 const ITEM_DESCRIPTIONS: Record<string, string> = {
   "1.01": "Entry into a material definitive agreement",
   "1.02": "Termination of a material definitive agreement",
   "1.03": "Bankruptcy or receivership",
   "1.04": "Mine safety — reporting of shutdowns",
+  "1.05": "Material cybersecurity incidents",
   "2.01": "Completion of acquisition or disposition of assets",
   "2.02": "Results of operations and financial condition",
   "2.03": "Creation of a direct financial obligation",
@@ -38,6 +42,12 @@ const ITEM_DESCRIPTIONS: Record<string, string> = {
   "5.06": "Change in shell company status",
   "5.07": "Submission of matters to a vote of security holders",
   "5.08": "Shareholder nominations pursuant to Exchange Act Rule 14a-11",
+  "6.01": "ABS informational and computational material",
+  "6.02": "Change of servicer or trustee",
+  "6.03": "Change in credit enhancement or other external support",
+  "6.04": "Failure to make a required distribution",
+  "6.05": "Securities Act updating disclosure",
+  "6.06": "Static pool",
   "7.01": "Regulation FD disclosure",
   "8.01": "Other events",
   "9.01": "Financial statements and exhibits",
@@ -56,6 +66,7 @@ function categorizeItems(items: string[]): string[] {
     if (["5.03"].includes(item)) categories.push("corporate_governance");
     if (["7.01"].includes(item)) categories.push("regulatory_disclosure");
     if (["1.03"].includes(item)) categories.push("bankruptcy");
+    if (["1.05"].includes(item)) categories.push("cybersecurity_incident");
   }
   return Array.from(new Set(categories));
 }

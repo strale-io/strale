@@ -94,8 +94,9 @@ const exemptIn = (file: string) => new Set((NEVER_A_4XX[file] ?? []).map(e => e.
 const EXPECTED_CALLS: Record<string, number> = {
   // api-health-check and uptime-check file a temporary failure of the target's
   // name lookup as the target's (2026-12-23). Neither sends an Accept of its
-  // own; api-health-check passes the customer's headers as `callerHeaders`.
-  "api-health-check.ts": 1,
+  // own; api-health-check passes the customer's headers as `callerHeaders`. Its
+  // second call only asks whether the site answers when robots.txt did not.
+  "api-health-check.ts": 2,
   "base64-encode-url.ts": 1,
   "cookie-scan.ts": 1,
   "domain-contact-extract.ts": 2,
@@ -109,8 +110,15 @@ const EXPECTED_CALLS: Record<string, number> = {
   // dns-lookup's queries: a domain whose own nameservers do not answer is the
   // target's failure. DNS only, so there is no Accept header to refuse.
   "lib/bounded-dns.ts": 0,
+  // Files a page that used up its time or memory as the target's failure. It
+  // makes no request itself; "page-speed-test asks through" below covers it.
+  "lib/lighthouse/engine.ts": 0,
   "lib/web-provider.ts": 2,
   "page-exists.ts": 1,
+  // Files a page still loading after its 10 seconds as the target's failure. Its
+  // only plain request is web-provider's first look, which accepts */*.
+  // The page itself is loaded by the browser: see "page-speed-test asks through" below.
+  "page-speed-test.ts": 0,
   "port-check.ts": 0,
   "robots-txt-parse.ts": 1,
   "screenshot-url.ts": 0,
@@ -126,9 +134,10 @@ const EXPECTED_CALLS: Record<string, number> = {
 /**
  * Files that may pass safeFetch `callerHeaders`, which this checker does not
  * read: they must hold only what the customer sent (plus a Content-Type for
- * the customer's body), never an Accept Strale chose.
+ * the customer's body), never an Accept Strale chose. With the number of calls
+ * that do; every other call may not.
  */
-const PASSES_CUSTOMER_HEADERS = ["api-health-check.ts"];
+const PASSES_CUSTOMER_HEADERS: Record<string, number> = { "api-health-check.ts": 1 };
 const EXPECTED_FILES = Object.keys(EXPECTED_CALLS).sort();
 
 function nodes<T extends ts.Node>(root: ts.Node, predicate: (n: ts.Node) => n is T): T[] {
@@ -266,6 +275,28 @@ describe("a tool that files a site's status as the target's sends an Accept the 
     expect(acceptsAnything("text/html, */*;q=5")).toBe(false);
   });
 
+  // page-speed-test makes no safeFetch call of its own, so the check per call
+  // below has nothing to read. What it does send is checked here instead: the
+  // first look is web-provider's, whose calls are read below, and the browser
+  // sends its own Accept as long as nothing overrides the page's headers
+  // (lib/lighthouse/worker.test.ts reads that Accept off a real Chrome).
+  it("page-speed-test asks through web-provider's first look and a browser with its own headers", () => {
+    const source = (file: string) => scanned.find(f => f.file === file)!.src;
+    const tool = source("page-speed-test.ts");
+    const firstLook = importedAs(tool, "./lib/web-provider.js", "assertPlainPreflightAllowed");
+    expect(nodes(tool, ts.isCallExpression).filter(firstLook.isCall)).toHaveLength(1);
+    expect(firstLook.indirectUses(tool)).toEqual([]);
+    expect(files.map(f => f.file)).toContain("lib/web-provider.ts");
+    for (const file of ["page-speed-test.ts", "lib/lighthouse/engine.ts", "lib/lighthouse/worker.ts"]) {
+      const src = source(file);
+      const words = [...nodes(src, ts.isIdentifier), ...nodes(src, ts.isStringLiteralLike)].map(n => n.text);
+      expect(words.filter(w => /^(?:fetch|safeFetch|accept|extraHeaders|fulfillRequest|continueRequest)$|setExtraHTTPHeaders/i.test(w)), `${file}: another request, or a changed header`).toEqual([]);
+      // A request the browser holds goes on as the browser made it.
+      const continues = nodes(src, ts.isCallExpression).filter(c => ts.isPropertyAccessExpression(c.expression) && c.expression.name.text === "continue");
+      expect(continues.flatMap(c => [...c.arguments]), `${file}: a continued request is rewritten`).toEqual([]);
+    }
+  });
+
   for (const { file, src, fetches, indirect } of files) {
     const at = (n: ts.Node) => `${file}:${src.getLineAndCharacterOfPosition(n.getStart()).line + 1}`;
     it(`${file}: every safeFetch accepts */*`, () => {
@@ -273,6 +304,7 @@ describe("a tool that files a site's status as the target's sends an Accept the 
       for (const use of indirect) {
         expect.fail(`${at(use)}: safeFetch is used other than as a direct call, so its Accept cannot be verified`);
       }
+      let passing = 0;
       for (const call of fetches) {
         const where = at(call);
         expect(call.arguments.some(ts.isSpreadElement), `${where}: spread arguments hide the options`).toBe(false);
@@ -280,8 +312,7 @@ describe("a tool that files a site's status as the target's sends an Accept the 
         if (!init) continue;
         expect(ts.isObjectLiteralExpression(init), `${where}: options must be an object literal to verify`).toBe(true);
         const callerHeaders = member(init as ts.ObjectLiteralExpression, "callerheaders");
-        expect(callerHeaders.value !== undefined || callerHeaders.unreadable !== undefined, `${where}: passes callerHeaders`)
-          .toBe(PASSES_CUSTOMER_HEADERS.includes(file));
+        if (callerHeaders.value !== undefined || callerHeaders.unreadable !== undefined) passing++;
         const headers = member(init as ts.ObjectLiteralExpression, "headers");
         expect(headers.unreadable, `${where}: options contain ${headers.unreadable}, which hides the headers`).toBeUndefined();
         if (!headers.value) continue;
@@ -292,6 +323,7 @@ describe("a tool that files a site's status as the target's sends an Accept the 
         expect(ts.isStringLiteralLike(accept.value), `${where}: Accept must be a string literal to verify`).toBe(true);
         expect(acceptsAnything((accept.value as ts.StringLiteralLike).text), `${where}: Accept must allow */*`).toBe(true);
       }
+      expect(passing, `${file}: safeFetch calls that pass callerHeaders`).toBe(PASSES_CUSTOMER_HEADERS[file] ?? 0);
     });
   }
 });

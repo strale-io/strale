@@ -248,7 +248,7 @@ describe("contract validation informs quality without blocking the charge", () =
   // The third defect was that capability-output-contracts.ts was imported only
   // by startup-migrations.ts, so output validation never reached a billing
   // decision at all. It reaches one now — as a recorded observation.
-  // company-id-detect guarantees BOTH `input` and `detected`. Chosen over
+  // company-id-detect guarantees `input` and `detected`, among others. Chosen over
   // iso-country-lookup, whose only guaranteed field is `query` because its
   // response shape is bimodal — a reminder that most fields in this table are
   // deliberately `common`, so `contract_valid: false` is rare by design.
@@ -261,7 +261,9 @@ describe("contract validation informs quality without blocking the charge", () =
   it("passes a contract-satisfying output", () => {
     const assessment = assessOutput("company-id-detect", {
       input: "5593957979",
-      detected: { country: "SE" },
+      detected: true,
+      ambiguous: false,
+      all_matches: [{ country_code: "SE" }],
     });
     expect(assessment.contract_valid).toBe(true);
   });
@@ -499,6 +501,8 @@ describe("own Anthropic account state is health-neutral", () => {
   it.each([
     '400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API."}}',
     '401 {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}',
+    '400 {"type":"error","error":{"type":"invalid_request_error","message":"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC."}}',
+    '429 {"type":"error","error":{"type":"rate_limit_error","message":"You have reached your API usage limits: access resumes 2027-01-01.","details":{"error_code":"enforced_spend_limit_reached"}}}',
   ])("does not count against the capability: %s", (message) => {
     const outcome = outcomeFromError(new Error(message));
     expect(outcome.counts_against_capability).toBe(false);

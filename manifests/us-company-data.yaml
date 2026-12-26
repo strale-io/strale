@@ -118,10 +118,6 @@ output_schema:
         - string
         - "null"
       description: Date that notice was filed (YYYY-MM-DD)
-    vat_number:
-      type:
-        - string
-        - "null"
     cik:
       type: string
     state:

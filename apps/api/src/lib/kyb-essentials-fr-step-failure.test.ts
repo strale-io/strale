@@ -30,7 +30,7 @@ beforeEach(() => {
   state.steps = bundle.steps.map((s) => ({ ...s, gateCondition: null }));
   state.executors = Object.fromEntries(bundle.steps.map((s) => [s.capabilitySlug, async () => ({
     output: s.capabilitySlug === "french-company-data"
-      ? { company_name: "EXEMPLE", siren: "123456789", vat_number: "FR00123456789", status: "active" } : { answer: s.capabilitySlug },
+      ? { company_name: "EXEMPLE", siren: "999999998", vat_number: "FR00999999998", status: "active" } : { answer: s.capabilitySlug },
     provenance: { source: "test" },
   })]));
 });
@@ -39,14 +39,14 @@ it("runs next to the other checks, on the SIREN the registry returned", async ()
   expect(step).toMatchObject({ stepOrder: 5, parallelGroup: 1, canParallel: true });
   const seen = vi.fn(async (_input: unknown) => ({ output: { result_count: 0, insolvency_notices: [] }, provenance: { source: "bodacc.fr" } }));
   state.executors[STEP] = seen;
-  const result = await executeSolution(bundle.slug, { siren: "123 456 789 00012" }, { userId: null });
-  expect(seen.mock.calls[0][0]).toMatchObject({ siren: "123456789" });
+  const result = await executeSolution(bundle.slug, { siren: "999 999 998 00012" }, { userId: null });
+  expect(seen.mock.calls[0][0]).toMatchObject({ siren: "999999998" });
   expect(result?.errors).toEqual([]);
 });
 
 it("a failure of the step costs that check only: the others are delivered and billed at the same price", async () => {
   state.executors[STEP] = async () => { throw new Error("BODACC API returned HTTP 400."); };
-  const result = await executeSolution(bundle.slug, { siren: "123456789" }, { userId: null });
+  const result = await executeSolution(bundle.slug, { siren: "999999998" }, { userId: null });
   expect(result?.failures.map((f) => f.capability_slug)).toEqual([STEP]);
   expect(result?.steps[STEP]).not.toHaveProperty("platform_withheld");
   expect(result?.steps["french-company-data"]).toMatchObject({ company_name: "EXEMPLE" });

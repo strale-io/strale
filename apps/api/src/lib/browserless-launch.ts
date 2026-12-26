@@ -50,6 +50,54 @@ export function buildBrowserlessRequestUrl(
 }
 
 /**
+ * Hosts the browser must never connect to in a session of its own: Railway's
+ * private network, the browser's own machine, and private addresses written
+ * out as numbers. The per-request checks judge what the measured page loads;
+ * this also holds for connections those checks are not asked about.
+ *
+ * The browser has already turned every spelling of an IPv4 address into its
+ * dotted form when it applies these, to the host and then to `host:port`; `?`
+ * is zero or one character. The three one-number ranges end in at most three
+ * characters, the last a digit, which no ordinary host name does, with its
+ * port or without: 10.example.com and 10.cdn.example.com still load.
+ */
+const numbers = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+const PRIVATE_HOSTS = [
+  "*.internal",
+  "localhost",
+  "*.localhost",
+  ...[0, 10, 127].flatMap((first) => numbers(0, 9).map((last) => `${first}.???.???.??${last}`)),
+  ...numbers(64, 127).map((second) => `100.${second}.*.*`),
+  "169.254.*.*",
+  ...numbers(16, 31).map((second) => `172.${second}.*.*`),
+  "192.168.*.*",
+  "*:*:*", // every IPv6 address
+];
+const PRIVATE_NAME_RULES = `--host-resolver-rules=${PRIVATE_HOSTS.map((host) => `MAP ${host} ~NOTFOUND`).join(",")}`;
+
+/**
+ * The WebSocket address of one browser session (page-speed-test drives
+ * Lighthouse over it). `timeoutMs` is the session's own limit, which the
+ * service otherwise sets itself. Browserless v1, which production runs, reads
+ * Chrome flags as `--flag=value` parameters; v2 reads the `launch` JSON.
+ */
+export function buildBrowserlessSocketUrl(baseUrl: string, token: string, timeoutMs: number): string {
+  const socket = new URL(baseUrl);
+  socket.protocol = socket.protocol === "https:" ? "wss:" : "ws:";
+  const args = [...BROWSERLESS_LAUNCH_ARGS, PRIVATE_NAME_RULES];
+  const params = [
+    `token=${encodeURIComponent(token)}`,
+    `timeout=${Math.ceil(timeoutMs)}`,
+    `launch=${encodeURIComponent(Buffer.from(JSON.stringify({ args })).toString("base64"))}`,
+    ...args.map((arg) => {
+      const [flag, ...value] = arg.split("=");
+      return value.length > 0 ? `${flag}=${encodeURIComponent(value.join("="))}` : flag;
+    }),
+  ];
+  return `${socket.toString()}?${params.join("&")}`;
+}
+
+/**
  * Redact the `token=` query value from a Browserless URL. Used by the
  * chromium-health probe to log the wire-shape (host, path, launch payload)
  * without leaking the API key into log sinks. Case-insensitive so future

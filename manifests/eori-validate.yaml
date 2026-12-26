@@ -35,9 +35,15 @@ output_schema:
     eori_number:
       type: string
     trader_name:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the number is not valid or the service does not give the name.
     country_code:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the input does not start with two letters.
 data_source: EU EORI Validation System (European Commission DG TAXUD)
 data_source_type: api
 transparency_tag: algorithmic

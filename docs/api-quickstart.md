@@ -113,8 +113,11 @@ console.log(preview.price_cents);
 
 ### Solutions (multi-step bundles)
 
-The SDKs run single capabilities. Run a bundled solution over HTTP; its
-`GET /v1/solutions/{slug}` lists its price and inputs.
+The SDKs have no method of their own for bundled solutions. Run one over HTTP;
+its `GET /v1/solutions/{slug}` lists its price and inputs. With an API key,
+`POST /v1/do` runs one too when `capability_slug` is its exact slug and you send
+an `Idempotency-Key` with a new value for each run. If no answer comes, repeat
+the call with the same key: it never runs or charges twice.
 
 ```bash
 curl -X POST https://api.strale.io/v1/solutions/kyb-essentials-se/execute \
@@ -311,7 +314,9 @@ curl -X POST https://api.strale.io/v1/do/batch \
   held before anything runs.
 - Every input is validated first. One invalid input refuses the batch with its
   index in `details.invalid_items`, and nothing is charged.
-- Items run five at a time. Each completed item is charged its price; a failed
+- Items run five at a time, `page-speed-test` three at a time and at most 6 per
+  batch (3 with `timeout_seconds` above 50); a longer one is refused before
+  anything runs. Each completed item is charged its price; a failed
   item is not. Items not started within the batch's 90-second budget come back
   as `not_run`, not charged, and can be resent.
 - `results` is in input order, one entry per input, each with `status`,
@@ -336,7 +341,7 @@ only after success. `wallet_balance_cents` in the success response is the
 ledger balance after capture, including concurrent wallet changes.
 
 `timeout_seconds` is documented as an integer and defaults to 30, unless a tool
-needs longer (`page-speed-test` defaults to 50; `us-company-data-cobalt`
+needs longer (`page-speed-test` defaults to 50 and refuses a budget under 40, without charge; `us-company-data-cobalt`
 defaults to 60, and refuses a budget under 40 before its lookup, without charge); a value you send always
 wins. Your HTTP client's own timeout must exceed the server's budget (65 seconds
 covers the 60-second maximum): a call you stop waiting for still runs, and is

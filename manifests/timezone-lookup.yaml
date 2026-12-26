@@ -13,14 +13,17 @@ input_schema:
   properties:
     query:
       type: string
-      description: Country code, city name, or coordinates
+      description: Country name or code, major city, coordinates (latitude, longitude), IANA time zone, UTC offset such as UTC+1, or an abbreviation with one meaning such as CET
 output_schema:
   type: object
   properties:
+    query:
+      type: string
     timezone:
       type:
         - string
         - "null"
+      description: IANA time zone. The zone in general use for China and Ukraine. Null for other countries that keep more than one time; use timezones. For an offset or abbreviation, the IANA zone fixed at that offset, such as Etc/GMT-1 for UTC+1, or null when there is none
     utc_offset:
       type:
         - string
@@ -38,8 +41,43 @@ output_schema:
         - string
         - "null"
     abbreviation:
-      type: string
-data_source: IANA timezone database + Intl API
+      type:
+        - string
+        - "null"
+    country_code:
+      type:
+        - string
+        - "null"
+      description: ISO country code. Null for coordinates, offsets and abbreviations, and for a zone name that several countries share
+    timezone_count:
+      type: integer
+    timezones:
+      type: array
+      description: Every IANA zone of the country, each with its own offset and local time. One entry for a city, coordinates, an offset or an abbreviation
+      items:
+        type: object
+        properties:
+          timezone:
+            type:
+              - string
+              - "null"
+            description: Null only for an offset or abbreviation without an IANA zone, such as UTC+5:45
+          utc_offset:
+            type: string
+          utc_offset_hours:
+            type: number
+          is_dst:
+            type: boolean
+          current_local_time:
+            type: string
+          abbreviation:
+            type: string
+    note:
+      type:
+        - string
+        - "null"
+      description: How an offset, an abbreviation or a name such as Etc/GMT+1 was read, or that a country keeps more than one time. Null when there is nothing to say
+data_source: IANA time zone database (as shipped with Node.js) and timezone-boundary-builder
 data_source_type: computed
 transparency_tag: algorithmic
 freshness_category: computed
@@ -55,34 +93,56 @@ test_fixtures:
       - field: timezone
         operator: equals
         value: "Europe/Stockholm"
-        reliability: guaranteed
+        reliability: common
       - field: utc_offset
         operator: not_null
-        reliability: guaranteed
+        reliability: common
       - field: current_local_time
         operator: not_null
+        reliability: common
+      - field: timezones
+        operator: type
+        value: array
+        reliability: guaranteed
+      - field: timezone_count
+        operator: equals
+        value: 1
         reliability: guaranteed
   health_check_input:
     query: "SE"
 output_field_reliability:
   query: guaranteed
-  timezone: guaranteed
-  utc_offset: guaranteed
-  utc_offset_hours: guaranteed
-  is_dst: guaranteed
-  current_local_time: guaranteed
+  timezones: guaranteed
+  timezone_count: guaranteed
+  timezone: common
+  utc_offset: common
+  utc_offset_hours: common
+  is_dst: common
+  current_local_time: common
   abbreviation: common
   country_code: common
+  note: common
 limitations:
   - title: City lookup limited to major cities
-    text: City name lookup covers ~100 major world cities — smaller cities may not be recognized
+    text: City names cover about 60 major world cities, alone or with their own state, region, country, postcode or street address. Other places are refused without charge
     category: coverage
     severity: info
-  - title: Countries with multiple timezones return primary only
-    text: Multi-timezone countries (US, Russia, Australia) return the primary/capital timezone only
+    workaround: Send coordinates for any other place
+  - title: Countries with more than one time
+    text: A country that keeps several times (US, Russia, Australia) returns every zone in timezones, and timezone and the other single-zone fields are null. For China and Ukraine they show the zone in general use
     category: coverage
     severity: info
-    workaround: Use a specific city name for other timezones (e.g., "Los Angeles" instead of "US")
+    workaround: Send a city or coordinates to get one zone
+  - title: Abbreviations are fixed offsets
+    text: CET, AEST and other abbreviations with one meaning are read as a fixed offset on every date. CET, EET and WET are also names of IANA zones that change to summer time; those zones are not used. Abbreviations with several meanings, such as IST, CST, BST, EST and PST, are refused without charge and the meanings are named
+    category: accuracy
+    severity: info
+    workaround: Send a city or coordinates for the time that is kept there
+  - title: Cuba one hour behind until the next time zone update
+    text: Answers use IANA time zone release 2026e, which puts Cuba at UTC-5 from November 2026. Release 2026f keeps Cuba at UTC-4 until 7 November 2027
+    category: accuracy
+    severity: warning
+    workaround: Until this tool runs on release 2026f or later, add one hour to its times for Cuba
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

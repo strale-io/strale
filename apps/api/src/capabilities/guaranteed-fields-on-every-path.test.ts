@@ -27,25 +27,12 @@ import "./cron-explain.js";
 import "./exchange-rate.js";
 import "./iban-to-bank.js";
 import "./sitemap-parse.js";
-import "./timezone-lookup.js";
 
 /** Found 2026-12-23 and left for their own change. Remove a line when its tool is fixed; never add one. */
 const KNOWN: Record<string, string[]> = {
-  "age-verify": ["age_days", "age_months", "age_years", "meets_minimum", "minimum_age_checked", "reference_date"],
   "charity-lookup-uk": ["charity_name", "charity_number", "latest_income", "status"],
-  "credit-score-band": ["band", "next_band_threshold", "points_to_next", "score_range", "system_name", "universal_risk_level"],
   "crontab-generate": ["next_5_runs"],
-  "cz-bank-account-validate": ["account", "account_checksum_ok", "bank_code", "checksum_algorithm", "prefix", "prefix_checksum_ok"],
-  "cz-birth-number-validate": ["birth_day", "birth_month", "birth_year", "checksum_ok", "date_valid", "gender", "has_check_digit", "normalized"],
-  "cz-ico-validate": ["checksum_algorithm"],
-  "email-reputation-score": ["domain", "provider_type"],
-  "eori-validate": ["trader_name"],
-  "flight-status": ["airline", "arrival", "departure", "status"],
-  "incoterms-explain": ["incoterm", "published_by", "version"],
-  "phone-normalize": ["country_code", "e164", "international_format", "national_format", "type"],
-  "phone-type-detect": ["is_premium", "is_toll_free"],
   "uk-disqualified-director-check": ["candidates", "query", "total_results"],
-  "vat-format-validate": ["country_code", "country_name", "format_valid"],
 };
 
 /**
@@ -54,7 +41,7 @@ const KNOWN: Record<string, string[]> = {
  * another file. Nobody has checked these by hand.
  */
 const UNREAD = `
-address-geocode:3 address-parse adverse-media-check agent-trace-analyze annual-report-extract api-docs-generate api-mock-response
+address-geocode:3 address-parse agent-trace-analyze annual-report-extract api-docs-generate api-mock-response
 au-company-data australian-company-data belgian-company-data blog-post-outline brand-mention-search brazilian-company-data
 bulgarian-company-data business-license-check-se canadian-company-data changelog-generate classify-text code-convert code-review
 commit-message-generate company-enrich:2 company-status-check company-tech-stack competitor-compare:3 container-track:2 contract-extract
@@ -66,7 +53,7 @@ french-company-data:2 gas-price-check gdpr-fine-lookup german-company-data githu
 hungarian-company-data iban-validate id-number-validate image-to-text insolvency-check:5 invoice-counterparty-check invoice-extract
 irish-company-data italian-company-data japanese-company-data job-posting-analyze jsdoc-generate keyword-rank-check landing-page-roast
 latvian-company-data lei-lookup linkedin-url-validate lithuanian-company-data llm-output-validate luxembourgish-company-data
-maltese-company-data marketplace-fee-calculate meeting-notes-extract meta-extract name-parse nginx-config-generate nordic-statistics
+maltese-company-data marketplace-fee-calculate meeting-notes-extract name-parse nginx-config-generate nordic-statistics
 norwegian-company-data npm-package-info openapi-generate package-docs page-exists patent-search pii-redact polish-company-data
 portuguese-company-data pr-description-generate price-compare pricing-page-extract privacy-policy-analyze product-reviews-extract
 product-search prompt-compress prompt-optimize readme-generate receipt-categorize regex-explain regex-generate release-notes-generate
@@ -160,7 +147,6 @@ describe("second answers that used to leave fields out", () => {
       () => { throw new TypeError("fetch failed"); }],
     ["exchange-rate", "same currency twice", { from: "EUR", to: "EUR" }, { rate: 1, inverse_rate: 1, rate_source: "none (same currency)" }],
     ["cron-explain", "too few fields", { cron_expression: "* *" }, { is_valid: false, explanation: null, next_runs: [], field_breakdown: [] }],
-    ["timezone-lookup", "unknown place", { query: "Nowhereville-Xyz" }, { found: false, timezone: null, utc_offset: null, is_dst: null }],
     ["bank-bic-lookup", "malformed BIC", { bic: "123" }, { valid: false, bank_name: null, country: null, is_head_office: null }],
     ["bank-bic-lookup", "unknown country in BIC", { bic: "ABCDZZ22" }, { valid: false, bank_name: null, country: null, is_head_office: null }],
     ["iban-to-bank", "unknown country", { iban: "ZZ001234" }, { valid_iban: false, country_name: null, bank_code: null }],

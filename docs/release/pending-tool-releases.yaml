@@ -22,7 +22,18 @@ tools:
   # Not on sale until the founder answers on its personal data and on selling headlines and snippets.
   - slug: google-news-search
     needs: [strale-capabilities]
+  - slug: official-economic-indicators
+    needs: [strale-capabilities]
+  # Not a new tool: its description and output changed on 2026-12-24.
+  - slug: meta-extract
+    needs: [strale-capabilities]
   - slug: secure-random
+    needs: [strale-capabilities]
+  - slug: us-bank-check
+    needs: [strale-capabilities]
+  - slug: uk-planning-constraints-check
+    needs: [strale-capabilities]
+  - slug: security-identifier-lookup
     needs: [strale-capabilities]
   - slug: us-medical-device-check
     needs: [strale-capabilities]

@@ -43,6 +43,8 @@ output_schema:
       type: string
     events:
       type: array
+    total_filings_available:
+      type: number
     events_returned:
       type: number
 # SA.2b: per-capability PII classification (F-A-003, F-A-009)

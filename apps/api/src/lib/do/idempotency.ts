@@ -84,7 +84,7 @@ export async function accountHourlySpend(tx: any, userId: string): Promise<numbe
 }
 
 export async function replaySyncRequest(c: Context<AppEnv>, db: any, existing: any, fingerprint: string, capabilitySlug: string | undefined, userId: string) {
-    if (existing && (existing.solutionSlug != null || existing.deletedAt != null || !isReplayable(existing.idempotencyFingerprint, fingerprint))) {
+    if (existing && (existing.solutionSlug != null || existing.toolRunForBundle || existing.deletedAt != null || !isReplayable(existing.idempotencyFingerprint, fingerprint))) {
       // The dangerous case, and the reason this package exists. Pre-WP6 this
       // path returned the EARLIER call's output while echoing the slug the
       // caller had just asked for — an answer to someone else's question,
