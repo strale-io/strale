@@ -22,7 +22,7 @@ export const jobsRoute = new Hono<AppEnv>();
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-jobsRoute.get("/files/:id", rateLimitByIp(30, 60_000), async (c) => {
+jobsRoute.get("/files/:id", rateLimitByIp(30, 60_000, "job-files"), async (c) => {
   const id = c.req.param("id") ?? "";
   if (!UUID.test(id)) return c.json(apiError("not_found", "File not found."), 404);
 
