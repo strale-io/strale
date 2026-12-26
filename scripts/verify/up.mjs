@@ -21,6 +21,8 @@ const { values: o } = parseArgs({
 const state = resolve(o.state);
 const pgData = resolve(state, "pg");
 const pidFile = resolve(state, "run.json");
+// Proof that this script made the folder: without it, nothing in there is deleted or stopped.
+const marker = resolve(state, "made-by-strale-verify");
 const pgBin = o["pg-bin"] ?? defaultPgBin();
 
 function defaultPgBin() {
@@ -37,7 +39,7 @@ function pg(tool, args) {
 }
 const alive = (pid) => {
   try {
-    return readFileSync(`/proc/${pid}/cmdline`, "utf8").includes(root);
+    return readFileSync(`/proc/${pid}/cmdline`, "utf8").split("\0").some((arg) => arg.startsWith(`${root}/`));
   } catch {
     return false;
   }
@@ -50,14 +52,31 @@ const listening = (port) =>
     s.once("error", () => done(false));
   });
 
+// Everything served leads its own process group; a pid that does not is somebody else's.
+const signal = (pid, name) => {
+  try {
+    return process.kill(-pid, name);
+  } catch {
+    return false;
+  }
+};
+function recorded() {
+  try {
+    return JSON.parse(readFileSync(pidFile, "utf8")).pids.filter((pid) => Number.isInteger(pid) && pid > 1);
+  } catch {
+    console.error(`${pidFile} is unreadable: the app may still run, look for it by its ports.`);
+    return [];
+  }
+}
+
 async function stop() {
+  if (!existsSync(marker)) return console.log(`nothing started by this script in ${state}`);
   if (existsSync(pidFile)) {
-    for (const pid of JSON.parse(readFileSync(pidFile, "utf8")).pids) {
+    for (const pid of recorded()) {
       // Only a process that is still one of ours: a pid can be reused.
-      if (!alive(pid)) continue;
-      process.kill(-pid, "SIGTERM");
+      if (!alive(pid) || !signal(pid, "SIGTERM")) continue;
       for (let i = 0; i < 100 && alive(pid); i++) await sleep(100);
-      if (alive(pid)) process.kill(-pid, "SIGKILL");
+      if (alive(pid)) signal(pid, "SIGKILL");
     }
     rmSync(pidFile);
   }
@@ -70,9 +89,11 @@ if (o.stop) {
   process.exit(0);
 }
 
-for (const f of [".env", "apps/api/.env", "apps/web/.env", "apps/web/.env.production", "apps/web/.env.local"]) {
-  if (existsSync(resolve(root, f))) throw new Error(`${f} exists and would be loaded by the app. Run from a checkout without it.`);
+for (const dir of [".", "apps/api", "apps/web"]) {
+  const f = readdirSync(resolve(root, dir)).find((n) => /^\.env(\.|$)/.test(n) && !/\.(example|template|test)$/.test(n));
+  if (f) throw new Error(`${dir}/${f} could be loaded by the app. Run from a checkout without it.`);
 }
+if (existsSync(state) && readdirSync(state).length && !existsSync(marker)) throw new Error(`${state} holds files this script did not make; choose another --state.`);
 if (!pgBin) throw new Error("No Postgres server binaries found; pass --pg-bin <dir with initdb>.");
 if (existsSync(pidFile) || existsSync(resolve(pgData, "postmaster.pid"))) throw new Error(`Already started from ${state}: run --stop first.`);
 const innerPort = String(Number(o["api-port"]) + 1); // the API itself; --api-port is the edge in front of it
@@ -85,14 +106,18 @@ const apiUrl = `http://127.0.0.1:${o["api-port"]}`;
 const webUrl = `http://127.0.0.1:${o["web-port"]}`;
 const dbUrl = `postgresql://postgres@127.0.0.1:${o["db-port"]}/strale_verify_test`;
 const home = resolve(state, "home");
-rmSync(pgData, { recursive: true, force: true });
 mkdirSync(home, { recursive: true });
+writeFileSync(marker, "");
+rmSync(pgData, { recursive: true, force: true });
 mkdirSync(pgData);
 if (asRoot) execFileSync("chown", ["postgres", pgData]);
 chmodSync(state, 0o755);
 
 // The whole environment of every child: nothing is inherited from the caller.
+const noOutbound = resolve(root, "scripts/verify/no-outbound.mjs");
 const base = {
+  // In the environment too, so that tools, child processes and workers get it.
+  NODE_OPTIONS: `--import="${noOutbound}"`,
   PATH: [dirname(process.execPath), "/usr/local/bin", "/usr/bin", "/bin"].join(delimiter),
   HOME: home,
   ASTRO_TELEMETRY_DISABLED: "1",
@@ -113,7 +138,7 @@ const api = {
   X402_FACILITATOR_URL: "http://127.0.0.1:9",
 };
 const edge = resolve(root, "scripts/verify/edge.mjs");
-const guard = ["--import", resolve(root, "scripts/verify/no-outbound.mjs")];
+const guard = ["--import", noOutbound];
 const bin = (name) => resolve(root, "node_modules/.bin", name);
 const run = (argv, cwd, env = api, out = "inherit") => execFileSync(process.execPath, [...guard, ...argv], { cwd, env, stdio: ["ignore", out, "inherit"] });
 const pids = [];

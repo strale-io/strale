@@ -1,8 +1,10 @@
 // Preloaded (--import) by scripts/verify/up.mjs into every Node process it starts: a connection or
 // DNS lookup that leaves this machine fails, so no job or capability can reach a real vendor.
+import dgram from "node:dgram";
 import net from "node:net";
 import dns from "node:dns";
 import { syncBuiltinESMExports } from "node:module";
+import workers from "node:worker_threads";
 
 const isLocal = (h) => !h || h === "localhost" || h === "::1" || h === "::ffff:127.0.0.1" || /^127(\.\d{1,3}){3}$/.test(h);
 const seen = new Set();
@@ -44,4 +46,21 @@ for (const target of [dns, dns.Resolver.prototype]) {
     target[name] = (host, ...rest) => process.nextTick(rest.at(-1), blocked(host, "ETIMEOUT"));
   }
 }
+// UDP: the address is the last string of send(), the second argument of connect().
+for (const name of ["send", "connect"]) {
+  const real = dgram.Socket.prototype[name];
+  dgram.Socket.prototype[name] = function (...args) {
+    const host = name === "connect" ? args[1] : args.slice(1).findLast((a) => typeof a === "string");
+    if (typeof host !== "string" || isLocal(host)) return real.apply(this, args);
+    const err = blocked(host, "ECONNREFUSED"), done = args.at(-1);
+    process.nextTick(() => (typeof done === "function" ? done(err) : this.emit("error", err)));
+  };
+}
+// A worker that sets its own execArgv would start without this file (--require: an eval worker does not wait for --import).
+workers.Worker = class extends workers.Worker {
+  constructor(file, options = {}) {
+    const own = options.execArgv;
+    super(file, own && !own.some((a) => a.includes(import.meta.filename)) ? { ...options, execArgv: [`--require=${import.meta.filename}`, ...own] } : options);
+  }
+};
 syncBuiltinESMExports();

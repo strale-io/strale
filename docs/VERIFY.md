@@ -29,8 +29,9 @@ env -i PATH="$PATH" HOME="$HOME" node scripts/verify/up.mjs --stop
 - **Quick look** at the main pages (`docs/verify-pages.json`, about 10 s):
   `node .claude/skills/verify/scripts/pages.mjs`.
 - **Safe to write because:** the database is created by the script on 127.0.0.1; there is no
-  Stripe, mail, model, Browserless or vendor key; and every Node process it starts refuses
-  connections off this machine (`[verify] blocked outbound: <host>` in `api.log`).
+  Stripe, mail, model, Browserless or vendor key; and every Node process it starts,
+  child processes and workers included, refuses connections off this machine
+  (`[verify] blocked outbound: <host>` in `api.log`).
 - **Stand-ins:** `edge.mjs` adds the client address Railway would add and serves the built site as
   Cloudflare Pages would (only `/audit/<id>` of `_redirects` is copied).
 - **Stop and reset:** `--stop` prints "stopped" and the ports refuse. Every start makes a new
@@ -51,7 +52,7 @@ Website steps at desktop and 390 px. Prices are in cents; an x402 price is cents
 | Flow | What the customer wants | Start and steps | They must end up with | Runs when |
 |---|---|---|---|---|
 | `signup` | A key and a first answer | Front page → sign up → copy the key. `/tools/iban-validate` → run the prefilled Swedish example, then call it through `/v1/do` with the key | "Balance: €2.00 in free credits."; `valid` true, country SE, bank code 500, "Nothing was charged."; price 0, balance still 200; same address again is refused | `apps/api/src/routes/auth.ts`, `apps/api/src/lib/trial-eligibility.ts`, `apps/api/src/lib/account-service.ts`, `apps/web/src/pages/signup.astro`, `apps/web/src/scripts/signup.ts`, `apps/web/src/scripts/try-it.ts` |
-| `pay` | Pay the stated price and no more | `POST /v1/do` `skill-gap-analyze`, required TypeScript, Postgres, Kubernetes, Go; candidate TS, PostgreSQL, K8s; `Idempotency-Key`. First with `max_price_cents` 14, then 15, then 15 again with the same key. Then call `eu-ai-act-classify` (20) until refused, and open `/topup` with the key | 14: `budget_exceeded`, balance 200; 15: match 75, missing Go, balance 185; repeat: same transaction id, `idempotency_replay`, 185; 9 classify calls pass, the 10th: 402 `insufficient_balance`, balance 5; `/topup` shows €0.05; `/v1/wallet/transactions` sums to the balance | `apps/api/src/routes/do*.ts`, `apps/api/src/lib/do/**`, `apps/api/src/lib/wallet*.ts`, `apps/api/src/routes/wallet*.ts`, `apps/web/src/pages/topup.astro`, `apps/web/src/scripts/topup.ts` |
+| `pay` | Pay the stated price and no more | `POST /v1/do` `skill-gap-analyze`, required TypeScript, Postgres, Kubernetes, Go; candidate TS, PostgreSQL, K8s; `Idempotency-Key`. First with `max_price_cents` 14, then 15, then 15 again with the same key. Then call `eu-ai-act-classify` (20) until refused, and open `/topup` with the key | 14: `budget_exceeded`, balance 200; 15: match 75, missing Go, balance 185; repeat: same transaction id, `idempotency_replay`, 185; 9 classify calls pass, the 10th: 402 `insufficient_balance`, balance 5; `/topup` shows €0.05; `/v1/wallet/transactions` sums to the balance | `apps/api/src/routes/do*.ts`, `apps/api/src/lib/do/**`, `apps/api/src/lib/wallet*.ts`, `apps/api/src/routes/wallet*.ts`, `apps/web/src/pages/topup.astro`, `apps/web/src/scripts/topup.ts`, `apps/api/src/lib/auth.ts`, `apps/api/src/routes/solution-execute.ts` |
 | `not-charged` | A failed call costs nothing | On the second customer's key (balance 200): `shipping-cost-estimate` SE → DE, `weight_kg` 2, `service` "teleport"; then without `origin_country` and `weight_kg`; then `service` "standard" | "You were not charged.", 200; missing fields named, 200; then price 15, balance 185 | `apps/api/src/routes/do*.ts`, `apps/api/src/lib/do/**`, `apps/api/src/lib/wallet*.ts`, `apps/api/src/lib/execution-outcome.ts` |
 | `find` | Find a tool and see its price | `/tools` → search "iban", nonsense, å ä ö → open a tool → Back. Open `/tools/skill-gap-analyze`. `POST /v1/suggest` "validate an IBAN" | 3 tools for "iban"; "No tool matches these filters."; Back keeps the search; "€0.15 per successful call", "$0.162 USDC"; `iban-validate` suggested; total equals `/v1/platform/facts` | `apps/api/src/routes/capabilities.ts`, `apps/api/src/routes/suggest.ts`, `apps/api/src/lib/suggest.ts`, `apps/api/src/lib/search/**`, `apps/web/src/pages/tools/**`, `apps/web/src/scripts/catalogue.ts`, `manifests/*.yaml` |
 | `x402` | A price quote without an account | `POST /x402/skill-gap-analyze`, the same on `/x402/v2/`, then with a junk `X-PAYMENT`; `POST /v1/do` with no key | 402 with amount `162000` ($0.162); v2 also sends a `payment-required` header, network `eip155:84532`; junk: 402 "Payment verification failed"; no key: 402; no transaction recorded | `apps/api/src/routes/x402*.ts`, `apps/api/src/lib/x402*.ts` |
@@ -78,4 +79,4 @@ Website steps at desktop and 390 px. Prices are in cents; an x402 price is cents
 - The catalogue is seeded from `manifests/`, with no test history, so counts and "tested" labels
   differ from production. Bundles come from the solution builders.
 - The site build fails if a guide or use case names a tool that is off sale.
-- Logs: `/tmp/strale-verify/api.log`, `seed.log`, `web-build.log`.
+- Logs: `/tmp/strale-verify/api.log`, `seed.log`, `web.log`.

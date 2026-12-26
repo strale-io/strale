@@ -10,7 +10,7 @@ import yaml from "js-yaml";
 import { requireInputs } from "../require-inputs.mjs";
 
 const url = new URL(process.argv[2] ?? "");
-if (!["localhost", "127.0.0.1"].includes(url.hostname) || url.searchParams.has("host") || url.pathname !== "/strale_verify_test") {
+if (!["localhost", "127.0.0.1"].includes(url.hostname) || url.search || url.pathname !== "/strale_verify_test") {
   throw new Error("seed: only strale_verify_test on localhost");
 }
 const db = postgres(url.href, { max: 1 });
