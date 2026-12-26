@@ -1523,3 +1523,18 @@ datasets:
     evidence: "https://www.loc.gov/standards/iso639-2/ISO-639-2_utf-8.txt and https://www.unicode.org/iso15924/iso15924.txt read 2026-12-24"
     review_days: 365
     as_of_symbol: LANGUAGE_CODES_AS_OF
+  - id: estonian-register-role-codes
+    harm: A
+    file: apps/api/src/lib/ee-register-roles.ts
+    symbol: REPRESENTING_ROLES
+    tools:
+      - estonian-company-data
+    active: true
+    holds: Role codes in the Estonian register's open file of persons on the registry card, and which of them represent the company
+    source: The open file itself (codes and labels, December 2026); Commercial Code, Commercial Register Act, Bankruptcy Act, Apartment Ownership and Apartment Associations Act and Investment Funds Act at riigiteataja.ee
+    recheck_against: The log line ee-register-unknown-role, which names a code in neither list, and the sections cited beside each code
+    trigger: When the log names an unknown code; annually
+    as_of: 2026-12-25
+    evidence: "https://www.riigiteataja.ee/public-api/api/v1/ paths en/akt/527022024004, en/akt/518032025010, en/akt/501122025004, akt/123122022004 and akt/111072026070 (each /blob-html), read 2026-12-25"
+    review_days: 365
+    as_of_symbol: EE_ROLE_CODES_AS_OF

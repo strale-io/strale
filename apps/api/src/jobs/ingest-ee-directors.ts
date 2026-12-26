@@ -30,13 +30,17 @@
  * bulk-operation pattern — long-running work cannot share the request
  * pool connection because lock-held-while-busy would starve customer
  * traffic). Cross-instance dedup: only one replica's pull lands per
- * cycle even if many are scheduled to fire simultaneously.
+ * cycle even if many are scheduled to fire simultaneously. The lock lives as
+ * long as that connection, so the connection may not idle out during the
+ * download, and closing it is what releases the lock.
  *
  * Bounded-WAL pattern. UPSERT in batches of UPSERT_BATCH_SIZE rows per
  * statement, each batch in its own short transaction. After all rows
  * upserted, sweep deletes anything whose `last_synced_at < sync_start`
  * — bounded per-tick because the table doesn't grow without bound. This
- * matches DEC-20260504-B (no single transaction can blow WAL).
+ * matches DEC-20260504-B (no single transaction can blow WAL). The sweep runs
+ * only after a complete file, and never when it would remove more than
+ * MAX_SWEEP_SHARE of the table.
  *
  * Idempotency. The upstream `Last-Modified` header is checked against
  * `ee_directors_sync.last_modified_upstream`. A re-run on the same
@@ -56,20 +60,28 @@ import { log, logError, logWarn } from "../lib/log.js";
 import { isBlockStatus, STRALE_USER_AGENT } from "../lib/site-access.js";
 import { isShuttingDown } from "../lib/shutdown.js";
 import { registerJobSync } from "../lib/job-coordinator.js";
+import { withDeadline } from "../lib/with-deadline.js";
+import { noteUnknownEeRole } from "../lib/ee-register-roles.js";
 
 const INGEST_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const STARTUP_DELAY_MS = 10 * 60 * 1000;
 const ADVISORY_LOCK_ID = 20260518; // unique across job files; matches DEC date
 const UPSERT_BATCH_SIZE = 1000;
+const LEASE_MS = 2 * 60 * 60 * 1000;
+// Under the lease, so a stuck run has cleaned up before the next one may start.
+// Above the coordinator's 15-minute watchdog on purpose: that one only stops
+// waiting, and a slow run that still gets there leaves the next run nothing to do.
+const MAX_RUN_MS = 60 * 60 * 1000;
+// More than this share of the table missing from one day's file is a bad file,
+// not a day of filings.
+const MAX_SWEEP_SHARE = 0.1;
 const UPSTREAM_URL =
   "https://avaandmed.ariregister.rik.ee/sites/default/files/avaandmed/ettevotja_rekvisiidid__kaardile_kantud_isikud.json.zip";
 const ZIP_ENTRY_NAME = "ettevotja_rekvisiidid__kaardile_kantud_isikud.json";
 
-// Role-code allow-list — what counts as a "legal representative".
-// Excluded: OSAN (osanik / shareholder), ASUTAJA / FOOMETS (founders, historical
-// not currently-active). Anything else passes — forward-compat with RIK
-// adding new representation role codes. The handler can refine per its
-// own rules; ingest stays permissive.
+// Role codes we do not store: OSAN (osanik / shareholder), ASUTAJA / FOOMETS
+// (founders, historical not currently-active). Everything else is stored; which
+// roles represent the company is decided on reading (lib/ee-register-roles.ts).
 const EXCLUDED_ROLE_CODES = new Set(["OSAN", "ASUTAJA", "FOOMETS"]);
 
 // ─── Types matching the upstream JSON shape ──────────────────────────────────
@@ -187,6 +199,11 @@ export class JsonArrayObjectStreamer {
       this.pos++;
     }
   }
+
+  /** True once the array has been closed, i.e. the file was not cut short. */
+  finished(): boolean {
+    return this.depth === 0 && !this.inString && this.buf.trim().endsWith("]");
+  }
 }
 
 // ─── HEAD probe for Last-Modified ────────────────────────────────────────────
@@ -237,13 +254,25 @@ export function failureLogLabel(err: unknown): string {
  * `node:20-slim` Dockerfile would need `apt-get install unzip` — see the
  * `unzip` line added to the Dockerfile in this PR.
  *
- * The spawn returns the child process; the caller is responsible for
- * awaiting `exit` (the `pipeline` in `runIngestOnce` does that via its
- * stdout consumption).
+ * `exited` settles when unzip ends: null on exit code 0, an error on any other
+ * code, a signal, or a failure to start. It listens from the spawn, because
+ * unzip normally exits while the last batch is still being written and an event
+ * nobody listened for does not come again. It never rejects, because the run
+ * may fail for another reason before it awaits this.
  */
-function extractJsonStream(zipPath: string): { child: ReturnType<typeof spawn>; stdout: Readable } {
+function extractJsonStream(zipPath: string): {
+  child: ReturnType<typeof spawn>;
+  stdout: Readable;
+  exited: Promise<Error | null>;
+} {
   const child = spawn("unzip", ["-p", zipPath, ZIP_ENTRY_NAME], {
     stdio: ["ignore", "pipe", "pipe"],
+  });
+  const exited = new Promise<Error | null>((resolve) => {
+    child.once("error", resolve);
+    child.once("exit", (code, signal) =>
+      resolve(code === 0 ? null : new Error(`unzip exited with ${signal ?? `code ${code}`}`)),
+    );
   });
   if (!child.stdout) {
     throw new Error("unzip child has no stdout stream");
@@ -255,7 +284,7 @@ function extractJsonStream(zipPath: string): { child: ReturnType<typeof spawn>; 
       { chunk: chunk.toString("utf8").slice(0, 400) },
     );
   });
-  return { child, stdout: child.stdout as Readable };
+  return { child, stdout: child.stdout as Readable, exited };
 }
 
 // ─── Row shaping + filter ────────────────────────────────────────────────────
@@ -400,7 +429,7 @@ export interface IngestResult {
   duration_ms: number;
 }
 
-export async function runIngestOnce(): Promise<IngestResult> {
+export async function runIngestOnce(maxRunMs = MAX_RUN_MS): Promise<IngestResult> {
   const startedAt = Date.now();
 
   if (isShuttingDown()) {
@@ -418,12 +447,15 @@ export async function runIngestOnce(): Promise<IngestResult> {
 
   // Dedicated session-scoped connection for the advisory lock + the long
   // batched UPSERT loop. Pool max=1 so we definitely don't fan out and
-  // step on customer-traffic connections. Idle timeout is short so the
-  // connection releases promptly after the job ends.
-  const sqlClient = postgres(connStr, { max: 1, idle_timeout: 30 });
+  // step on customer-traffic connections. It never closes on its own: the
+  // download can take longer than any short idle timeout, and the lock goes
+  // with the connection. The `finally` below ends it.
+  const sqlClient = postgres(connStr, { max: 1, idle_timeout: 0, max_lifetime: null });
   let tmpZipPath: string | null = null;
+  let unzip: ReturnType<typeof spawn> | null = null;
+  const stop = new AbortController();
 
-  try {
+  const run = async (): Promise<IngestResult> => {
     // Cross-instance dedup. Session-scoped (not xact-scoped) because the
     // work runs across many short transactions; xact-scoped would release
     // on the first commit.
@@ -434,120 +466,129 @@ export async function runIngestOnce(): Promise<IngestResult> {
       return { outcome: "skipped-lock-busy", duration_ms: Date.now() - startedAt };
     }
 
-    try {
-      const upstreamLastModified = await headLastModified();
-      const prior = await readSyncMarker(sqlClient);
+    const upstreamLastModified = await headLastModified();
+    const prior = await readSyncMarker(sqlClient);
 
-      if (
-        upstreamLastModified &&
-        prior?.last_modified_upstream === upstreamLastModified &&
-        (prior.row_count ?? 0) > 0
-      ) {
-        return {
-          outcome: "skipped-unchanged",
-          last_modified: upstreamLastModified,
-          duration_ms: Date.now() - startedAt,
-        };
-      }
+    if (
+      upstreamLastModified &&
+      prior?.last_modified_upstream === upstreamLastModified &&
+      (prior.row_count ?? 0) > 0
+    ) {
+      return {
+        outcome: "skipped-unchanged",
+        last_modified: upstreamLastModified,
+        duration_ms: Date.now() - startedAt,
+      };
+    }
 
-      await recordSyncAttempt(sqlClient);
+    await recordSyncAttempt(sqlClient);
 
-      // Download to /tmp. Streams through pipeline so we don't buffer the
-      // full 45 MB body in memory.
-      tmpZipPath = join(tmpdir(), `ee_persons_${Date.now()}.zip`);
-      const dlRes = await fetchUpstream("GET", 120_000);
-      if (!dlRes.ok || !dlRes.body) {
-        throw new Error(`Download HTTP ${dlRes.status} (no body=${!dlRes.body})`);
-      }
-      await pipeline(
-        Readable.fromWeb(dlRes.body as unknown as import("node:stream/web").ReadableStream),
-        createWriteStream(tmpZipPath),
-      );
+    // Download to /tmp. Streams through pipeline so we don't buffer the
+    // full 45 MB body in memory.
+    tmpZipPath = join(tmpdir(), `ee_persons_${Date.now()}.zip`);
+    const dlRes = await fetchUpstream("GET", 120_000);
+    if (!dlRes.ok || !dlRes.body) {
+      throw new Error(`Download HTTP ${dlRes.status} (no body=${!dlRes.body})`);
+    }
+    // Past the deadline the cleanup has already run; do not write a new zip.
+    stop.signal.throwIfAborted();
+    await pipeline(
+      Readable.fromWeb(dlRes.body as unknown as import("node:stream/web").ReadableStream),
+      createWriteStream(tmpZipPath),
+      { signal: stop.signal },
+    );
 
-      // Stream the embedded JSON through the array tokenizer.
-      const syncStartIso = new Date().toISOString();
-      const streamer = new JsonArrayObjectStreamer();
-      const { child, stdout } = extractJsonStream(tmpZipPath);
-      let entitiesSeen = 0;
-      let rowsUpserted = 0;
-      let pending: EeDirectorRow[] = [];
+    // Stream the embedded JSON through the array tokenizer.
+    const syncStartIso = new Date().toISOString();
+    const streamer = new JsonArrayObjectStreamer();
+    const { child, stdout, exited } = extractJsonStream(tmpZipPath);
+    unzip = child;
+    let entitiesSeen = 0;
+    let rowsUpserted = 0;
+    let pending: EeDirectorRow[] = [];
 
-      stdout.setEncoding("utf8");
-      for await (const chunk of stdout) {
-        for (const obj of streamer.push(chunk as string)) {
-          const e = obj as UpstreamEntity;
-          if (!e || typeof e.ariregistri_kood !== "number") continue;
-          entitiesSeen++;
-          const entityRegCode = String(e.ariregistri_kood);
-          const persons = Array.isArray(e.kaardile_kantud_isikud)
-            ? e.kaardile_kantud_isikud
-            : [];
-          for (const p of persons) {
-            const row = shapeRow(entityRegCode, p);
-            if (!row) continue;
-            pending.push(row);
-            if (pending.length >= UPSERT_BATCH_SIZE) {
-              await upsertBatch(sqlClient, pending, syncStartIso);
-              rowsUpserted += pending.length;
-              pending = [];
-              if (isShuttingDown()) {
-                throw new Error("shutdown-during-ingest");
-              }
+    stdout.setEncoding("utf8");
+    for await (const chunk of stdout) {
+      for (const obj of streamer.push(chunk as string)) {
+        const e = obj as UpstreamEntity;
+        if (!e || typeof e.ariregistri_kood !== "number") continue;
+        entitiesSeen++;
+        const entityRegCode = String(e.ariregistri_kood);
+        const persons = Array.isArray(e.kaardile_kantud_isikud)
+          ? e.kaardile_kantud_isikud
+          : [];
+        for (const p of persons) {
+          const row = shapeRow(entityRegCode, p);
+          if (!row) continue;
+          noteUnknownEeRole(row.role_code, row.role_text);
+          pending.push(row);
+          if (pending.length >= UPSERT_BATCH_SIZE) {
+            await upsertBatch(sqlClient, pending, syncStartIso);
+            rowsUpserted += pending.length;
+            pending = [];
+            if (isShuttingDown()) {
+              throw new Error("shutdown-during-ingest");
             }
           }
         }
       }
-      if (pending.length > 0) {
-        await upsertBatch(sqlClient, pending, syncStartIso);
-        rowsUpserted += pending.length;
-        pending = [];
-      }
+    }
+    if (pending.length > 0) {
+      await upsertBatch(sqlClient, pending, syncStartIso);
+      rowsUpserted += pending.length;
+      pending = [];
+    }
 
-      // Drain the child. unzip exits 0 on clean extract.
-      const childCode: number = await new Promise((resolve, reject) => {
-        child.on("exit", (code) => resolve(code ?? 0));
-        child.on("error", reject);
-      });
-      if (childCode !== 0) {
-        throw new Error(`unzip exited with code ${childCode}`);
-      }
+    const unzipError = await exited;
+    if (unzipError) throw unzipError;
+    if (!streamer.finished() || rowsUpserted === 0) {
+      throw new Error(`the file is incomplete (${entitiesSeen} companies, ${rowsUpserted} rows)`);
+    }
 
-      // Sweep rows no longer present upstream. Bounded — the table is at
-      // most ~10 M rows and only the delta from the last sync deletes.
-      const delRes = await sqlClient`
-        DELETE FROM ee_directors
-         WHERE last_synced_at < ${syncStartIso}
-      `;
-      const rowsDeleted = (delRes as unknown as { count?: number }).count ?? 0;
+    // What the file did not contain is about to be deleted. A day's filings
+    // touch a sliver of the table, so a large share means a bad file.
+    const [{ total, unseen }] = await sqlClient<{ total: number; unseen: number }[]>`
+      SELECT count(*)::int AS total,
+             (count(*) FILTER (WHERE last_synced_at < ${syncStartIso}))::int AS unseen
+        FROM ee_directors
+    `;
+    if (unseen > total * MAX_SWEEP_SHARE) {
+      throw new Error(`${unseen} of ${total} stored rows are not in this file; none removed`);
+    }
 
-      await recordSyncSuccess(sqlClient, upstreamLastModified, rowsUpserted);
+    // Sweep rows no longer present upstream. Bounded — the table is at
+    // most ~10 M rows and only the delta from the last sync deletes.
+    const delRes = await sqlClient`
+      DELETE FROM ee_directors
+       WHERE last_synced_at < ${syncStartIso}
+    `;
+    const rowsDeleted = (delRes as unknown as { count?: number }).count ?? 0;
 
-      log.info(
-        {
-          label: "ingest-ee-directors-success",
-          entities_seen: entitiesSeen,
-          rows_upserted: rowsUpserted,
-          rows_deleted: rowsDeleted,
-          duration_ms: Date.now() - startedAt,
-          last_modified: upstreamLastModified,
-        },
-        "ingest-ee-directors-success",
-      );
+    await recordSyncSuccess(sqlClient, upstreamLastModified, rowsUpserted);
 
-      return {
-        outcome: "completed",
+    log.info(
+      {
+        label: "ingest-ee-directors-success",
+        entities_seen: entitiesSeen,
         rows_upserted: rowsUpserted,
         rows_deleted: rowsDeleted,
-        last_modified: upstreamLastModified,
         duration_ms: Date.now() - startedAt,
-      };
-    } finally {
-      // Cleanup; failures here should not mask the primary outcome. Log
-      // rather than swallow so an unlock-leak shows up in production.
-      await sqlClient`SELECT pg_advisory_unlock(${ADVISORY_LOCK_ID})`.catch((err) =>
-        logError("ingest-ee-directors-unlock-failed", err),
-      );
-    }
+        last_modified: upstreamLastModified,
+      },
+      "ingest-ee-directors-success",
+    );
+
+    return {
+      outcome: "completed",
+      rows_upserted: rowsUpserted,
+      rows_deleted: rowsDeleted,
+      last_modified: upstreamLastModified,
+      duration_ms: Date.now() - startedAt,
+    };
+  };
+
+  try {
+    return await withDeadline("ingest-ee-directors run", maxRunMs, run());
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     logError(failureLogLabel(err), err, {
@@ -559,11 +600,14 @@ export async function runIngestOnce(): Promise<IngestResult> {
       duration_ms: Date.now() - startedAt,
     };
   } finally {
+    stop.abort();
+    (unzip as ReturnType<typeof spawn> | null)?.kill("SIGKILL");
     if (tmpZipPath) {
       await fsp.unlink(tmpZipPath).catch((err) =>
         logError("ingest-ee-directors-tmp-unlink-failed", err, { tmpZipPath }),
       );
     }
+    // Also releases the advisory lock, which belongs to this session.
     await sqlClient.end({ timeout: 5 }).catch((err) =>
       logError("ingest-ee-directors-client-end-failed", err),
     );
@@ -579,8 +623,8 @@ export function startEeDirectorsIngest(): void {
     name: "ingest-ee-directors",
     intervalMs: INGEST_INTERVAL_MS,
     startupDelayMs: STARTUP_DELAY_MS,
-    leaseMs: 2 * 60 * 60 * 1000,
-    handler: runIngestOnce,
+    leaseMs: LEASE_MS,
+    handler: () => runIngestOnce(),
   });
 }
 

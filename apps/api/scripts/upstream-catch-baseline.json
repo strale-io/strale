@@ -182,12 +182,6 @@
       "line": 36
     },
     {
-      "file": "apps/api/src/capabilities/estonian-company-data.ts",
-      "fingerprint": "d748023648afadbdf127084c8bce2ffa1d4cbef588259b986e91dd00f5fa6c48",
-      "count": 1,
-      "line": 318
-    },
-    {
       "file": "apps/api/src/capabilities/eth-address-validate.ts",
       "fingerprint": "c491677e044d5d5096847645620d211128f08753d2abe349fccdca8cbcd85837",
       "count": 1,
