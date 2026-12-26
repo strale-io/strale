@@ -55,6 +55,7 @@ import {
   type SolutionStepIdentity,
 } from "./manifest-snapshot.js";
 import { markReceiptComplete, markReceiptFailed } from "./receipt-lifecycle.js";
+import { stepsThatRan } from "../solution-executor.js";
 import { resolveDeployCommit } from "./deploy-identity.js";
 import { log } from "../log.js";
 import { sanitizeFailureReason } from "../sanitize.js";
@@ -80,10 +81,11 @@ export interface SettleParams {
   /**
    * The step slugs whose output the caller actually received.
    *
-   * The caller supplies only this, not the digests: which steps ran is the one
-   * fact that is NOT recoverable from the database, and everything else - the
+   * The caller supplies only this, not the digests: everything else - the
    * declared recipe, its order, each step's declaration digest - is resolved
    * here so that no call site can compute a step identity differently.
+   *
+   * Left out, as the sweeper does, it is read from the stored answer.
    */
   ranStepSlugs?: string[] | null;
   /**
@@ -116,6 +118,17 @@ interface TxnRow {
   deleted_at: unknown;
   c_input_schema: unknown;
   [k: string]: unknown;
+}
+
+/**
+ * The steps that ran, read from a bundle's stored answer: the step map itself
+ * on the wallet rail, `{ steps, errors }` on x402.
+ *
+ * Null when the row holds no answer, so which steps ran cannot be said.
+ */
+function storedRanSteps(rail: SettleRail, output: unknown): string[] | null {
+  const steps = rail === "x402" ? (output as { steps?: unknown } | null)?.steps : output;
+  return steps && typeof steps === "object" ? stepsThatRan(steps as Record<string, unknown>) : null;
 }
 
 /**
@@ -388,8 +401,9 @@ async function settleOrThrow(db: Db, params: SettleParams): Promise<void> {
   let solutionSteps: SolutionStepIdentity[] = [];
   try {
     if (isSolution) {
-      solutionSteps = await resolveSolutionSteps(db, subjectSlug, params.ranStepSlugs ?? [], {
-        stepsUnknown: params.stepsUnknown === true,
+      const ran = params.ranStepSlugs ?? storedRanSteps(rail, row.output);
+      solutionSteps = await resolveSolutionSteps(db, subjectSlug, ran ?? [], {
+        stepsUnknown: params.stepsUnknown === true || ran === null,
       });
       if (solutionSteps.length === 0) {
         // A solution with no declared steps cannot be committed to: there is
