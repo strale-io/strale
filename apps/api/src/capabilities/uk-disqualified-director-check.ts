@@ -35,6 +35,11 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 
 const CH_API = "https://api.company-information.service.gov.uk";
 
+// [link start] [kind/] id. The id is limited to letters, digits, "_" and "-", so
+// it needs no encoding and cannot change the address that is asked.
+const OFFICER_REF =
+  /^(?:(?:https?:\/\/[^/]+\/|\/)?disqualified-officers\/)?(?:(natural|corporate)\/)?(?!(?:natural|corporate|disqualified-officers)\/?$)([\w-]+)\/?$/i;
+
 function authHeader(key: string): string {
   return `Basic ${Buffer.from(`${key}:`).toString("base64")}`;
 }
@@ -66,17 +71,14 @@ registerCapability("uk-disqualified-director-check", async (input: CapabilityInp
     // Takes a search result's officer_id or the register's link to a record,
     // with or without "https://host" in front. Anything else is refused: asked
     // as a bare id it would 404 at both addresses and read as "no record".
-    const ref = officerId
-      .replace(/^(https?:\/\/[^/]+(?=\/disqualified-officers\/))?\/?(disqualified-officers\/)?/i, "")
-      .replace(/\/+$/, "");
-    const prefix = /^(natural|corporate)(\/|$)/i.exec(ref);
-    const statedKind = prefix?.[1].toLowerCase();
-    const bareId = ref.slice(prefix?.[0].length ?? 0);
-    if (!bareId || /[/:?#%\s]/.test(bareId)) {
+    const ref = officerId.length > 300 ? null : OFFICER_REF.exec(officerId);
+    if (!ref) {
       throw new Error("'officer_id' must be an officer_id from search, or the register's link to a disqualification record.");
     }
+    const statedKind = ref[1]?.toLowerCase();
+    const bareId = ref[2];
     const lookUp = (kind: string) =>
-      fetch(`${CH_API}/disqualified-officers/${kind}/${encodeURIComponent(bareId)}`, {
+      fetch(`${CH_API}/disqualified-officers/${kind}/${bareId}`, {
         headers: { Authorization: authHeader(apiKey), Accept: "application/json" },
         signal: AbortSignal.timeout(10000),
       });

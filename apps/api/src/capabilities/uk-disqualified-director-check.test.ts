@@ -119,12 +119,25 @@ describe("uk-disqualified-director-check — companies and people", () => {
       "https://example.com/officers/CompanyId1",
       "officers/CompanyId1",
       `${COMPANY}?page=2`,
+      "corporate",
+      "..",
+      "Company Id1",
+      "CompanyId1\u200b",
+      "\ud800",
     ]) {
       const error = await run({ officer_id }).then(() => null, (e: unknown) => e);
       expect(String(error)).toMatch(/'officer_id' must be /);
       // The caller's mistake, so it must not count against the tool's health.
       expect(isCapabilityRefusal(error)).toBe(true);
     }
+    expect(asked).toEqual([]);
+  });
+
+  it("refuses a very long id at once", async () => {
+    const started = performance.now();
+    await expect(run({ officer_id: `${"/".repeat(100_000)}x` })).rejects.toThrow(/'officer_id' must be /);
+    // A pattern that backtracks over the slashes took seconds here and blocked every other request.
+    expect(performance.now() - started).toBeLessThan(500);
     expect(asked).toEqual([]);
   });
 
