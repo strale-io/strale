@@ -56,7 +56,13 @@ interface RiskRule {
 // and no other group. Any other recognition is high-risk, with a note.
 
 const words = (...list: string[]) => `(?:${list.join("|")})`;
-const word = (source: string) => new RegExp(`\\b${source}\\b`);
+const compiled = new Map<string, RegExp>();
+/** The pattern as whole words. Kept, because each one is used for every clause. */
+const word = (source: string): RegExp => {
+  const known = compiled.get(source) ?? new RegExp(`\\b${source}\\b`);
+  compiled.set(source, known);
+  return known;
+};
 
 // Text that is not read from a person's body. "market mood" and "mood board"
 // are dropped before matching.
@@ -171,7 +177,7 @@ const NEGATED_VERB = new RegExp(
 // "no features that detect"
 const NO_FEATURE = new RegExp(`\\bno (?:features?|functions?|modules?|tools?|parts?|components?) (?:that|to|which|for) ${INFER}(?: [\\w']+){0,4} ?$`);
 const NEGATED_NOUN =
-  /\b(?:no|without|excluding|excludes?|neither|nor|free of|instead of|rather than)(?: [\w']+ or)?(?: (?!(?:of|for|from|to|in|on|about|before|and|the)\b)[\w']+){0,2}(?: (?:the|any|or))? ?$/;
+  /\b(?:no|without|excluding|excludes?|neither|nor|free of|instead of|rather than|no use of)(?: [\w']+ or)?(?: (?!(?:of|for|from|to|in|on|about|before|and|the)\b)[\w']+){0,2}(?: (?:the|any|or))? ?$/;
 // "without any detection of emotions"
 const NEGATED_ACT = new RegExp(`\\b(?:no|without|excluding|excludes?)(?: (?:any|automated|automatic|the))? ${INFER} (?:of )?(?:[\\w']+ )?$`);
 // "emotions are never analysed", but not "is not used for marketing".
@@ -180,7 +186,7 @@ const NEGATED_AFTER =
 const SWITCHED_OFF = /\b(?:is|are|stays?|remains?|been) (?:permanently |always |fully )?(?:disabled|switched off|turned off)\b(?! (?:by default|when|if|unless|until|for|during|outside|after|at|on)\b)/;
 
 // "We removed", "prohibited from using", "helps companies detect prohibited AI such as".
-const ABOUT_ITS_ABSENCE = /\b(?:(?:we|has|have|had) (?:been )?removed|(?:we|it|tool|system|product) avoids?|prohibit\w*|forbid\w*|banned|questions? (?:on|about)|(?:compliance|policy|legal research) (?:checker|tool|assistant|scanner))\b/;
+const ABOUT_ITS_ABSENCE = /\b(?:(?:we|has|have|had) (?:been |have |permanently )?(?:removed|disabled|switched off|turned off)|(?:we|it|tool|system|product) avoids?|prohibit\w*|forbid\w*|banned|questions? (?:on|about)|(?:compliance|policy|legal research) (?:checker|tool|assistant|scanner))\b/;
 const LEFT_OUT = /^(?:(?! and\b)[^,]){0,60}? (?:is|are|has been|have been|was|were) (?:removed|excluded|out of scope|left out|not assessed|not a feature|not one of|(?:strictly |contractually )?(?:forbidden|prohibited|banned|not allowed))\b/;
 
 // Article 5(1)(f) excepts systems intended for medical or safety reasons. Only a
@@ -308,14 +314,14 @@ function emotionNote({ workOrStudy, medicalOrSafety }: EmotionReading, prohibite
     return ". The description names emotion recognition at work or in education. Article 5(1)(f) excepts systems intended for medical or safety reasons. Confirm who is observed, and why, with legal review.";
   }
   if (!workOrStudy) {
-    return ". Article 5(1)(f) prohibits emotion recognition when the persons observed are workers or students, except for medical or safety reasons. The description does not clearly say that they are, so check who is observed; this needs legal review.";
+    return ". Article 5(1)(f) prohibits emotion recognition when the persons observed are workers or students, except for medical or safety reasons. This tool could not tell from the wording whether they are, so check who is observed; this needs legal review.";
   }
   if (medicalOrSafety) {
     return ". Not classed as prohibited: Article 5(1)(f) excepts emotion recognition intended for medical or safety reasons, and the description states such a reason. Whether the exception applies needs legal review.";
   }
   const assumed = workOrStudy.by === "people"
     ? `the people observed are workers, job applicants or students ("${workOrStudy.words}")`
-    : `the people observed are workers, job applicants or students, assumed from the setting "${workOrStudy.words}" with no other group named`;
+    : `the people observed are workers, job applicants or students, assumed from the setting "${workOrStudy.words}" and no other group was recognised in the wording`;
   return `. Matched from the description's wording: ${assumed}. Article 5(1)(f) excepts systems intended for medical or safety reasons, and no such reason was read in the description. Confirm both with legal review.`;
 }
 

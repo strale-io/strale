@@ -178,6 +178,8 @@ describe("a negation of something else does not clear the system", () => {
     "Without any detection of emotions, it counts employees in the office",
     "Emotion recognition of employees is permanently disabled",
     "Emotion recognition of employees is excluded.",
+    "We have disabled emotion recognition for all employees.",
+    "A hiring tool that ranks candidates by skills, with no use of video or emotion analysis.",
     "We have no features that detect the emotions of employees.",
     "We removed employee emotion detection from the product last year.",
     "A policy tool that helps companies detect prohibited AI such as emotion recognition in the workplace.",
