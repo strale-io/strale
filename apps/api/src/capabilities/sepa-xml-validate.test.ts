@@ -381,7 +381,7 @@ describe("sepa-xml-validate requires the namespace to name the document's messag
     for (const xml of [transfer({ schema: ending }), debit({ schema: ending })]) {
       const out = await validate(xml);
       expect(out.valid).toBe(false);
-      expect(paths(out)).toEqual(["Document"]);
+      expect(paths(out)).toEqual(["Document/@xmlns"]);
     }
   });
 });
