@@ -210,8 +210,9 @@ async function lookupByRegcode(regcode: string): Promise<LvRecord> {
 
 /**
  * Legal forms at the start or the end of a Latvian company name: the merchant
- * forms of the Commercial Law (Komerclikums), and SE: Regulation (EC) 2157/2001,
- * article 11. Also without diacritics.
+ * forms of the Commercial Law (Komerclikums); SE: Regulation (EC) 2157/2001,
+ * article 11; state and municipal capital companies (VAS, VSIA, PSIA); and
+ * associations and foundations (biedrība, nodibinājums). Also without diacritics.
  */
 const LATVIAN_NAMES = nameRules(
   [
@@ -221,8 +222,19 @@ const LATVIAN_NAMES = nameRules(
     { form: "PS", written: ["ps", "pilnsabiedrība", "pilnsabiedriba"] },
     { form: "KS", written: ["ks", "komandītsabiedrība", "komanditsabiedriba"] },
     { form: "SE", written: ["se"] },
+    { form: "VAS", written: ["vas", "valsts akciju sabiedrība", "valsts akciju sabiedriba"] },
+    {
+      form: "VSIA",
+      written: ["vsia", "valsts sabiedrība ar ierobežotu atbildību", "valsts sabiedriba ar ierobezotu atbildibu"],
+    },
+    {
+      form: "PSIA",
+      written: ["psia", "pašvaldības sabiedrība ar ierobežotu atbildību", "pasvaldibas sabiedriba ar ierobezotu atbildibu"],
+    },
+    { form: "biedrība", written: ["biedrība", "biedriba"] },
+    { form: "nodibinājums", written: ["nodibinājums", "nodibinajums"] },
   ],
-  /^(?:s\.?i\.?a\.?|sabiedr[īi]ba ar ierobe[žz]otu atbild[īi]bu|a[./]?s\.?|akciju sabiedr[īi]ba|ik|individu[āa]lais komersants|ps|pilnsabiedr[īi]ba|ks|komand[īi]tsabiedr[īi]ba|se)(?=[\s"'„“”«])/i,
+  /^(?:s\.?i\.?a\.?|sabiedr[īi]ba ar ierobe[žz]otu atbild[īi]bu|a[./]?s\.?|akciju sabiedr[īi]ba|ik|individu[āa]lais komersants|ps|pilnsabiedr[īi]ba|ks|komand[īi]tsabiedr[īi]ba|se|v\.?a\.?s\.?|v\.?s\.?i\.?a\.?|p\.?s\.?i\.?a\.?|valsts akciju sabiedr[īi]ba|(?:valsts|pa[šs]vald[īi]bas) sabiedr[īi]ba ar ierobe[žz]otu atbild[īi]bu|biedr[īi]ba|nodibin[āa]jums)(?=[\s"'„“”«])/i,
 );
 
 /** A sole trader's or a farm's name can hold a person's name. */

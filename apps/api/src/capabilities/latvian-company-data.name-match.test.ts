@@ -67,6 +67,25 @@ describe("latvian-company-data: the registered name, however its legal form is w
     expect(await numberOf(asked)).toBe("40000000003");
   });
 
+  it.each([
+    ["Latvijas dzelzceļš", 'Valsts akciju sabiedrība "Latvijas dzelzceļš"'],
+    ["VAS Latvijas dzelzceļš", 'Valsts akciju sabiedrība "Latvijas dzelzceļš"'],
+    ["Latvijas Valsts ceļi", 'VAS "Latvijas Valsts ceļi"'],
+    ["Valsts akciju sabiedriba Latvijas Valsts ceļi", 'VAS "Latvijas Valsts ceļi"'],
+    ["Zaļā Testa iela", 'Valsts sabiedrība ar ierobežotu atbildību "Zaļā Testa iela"'],
+    ["Zaļā Testa iela", 'VSIA "Zaļā Testa iela"'],
+    ["VSIA Zaļā Testa iela", 'Valsts sabiedriba ar ierobezotu atbildibu "Zaļā Testa iela"'],
+    ["Testa namsaimnieks", 'Pašvaldības sabiedrība ar ierobežotu atbildību "Testa namsaimnieks"'],
+    ["Testa namsaimnieks", 'PSIA "Testa namsaimnieks"'],
+    ["Testa draugi", 'Biedrība "Testa draugi"'],
+    ["Biedrība Testa draugi", 'Biedriba "Testa draugi"'],
+    ["Testa fonds", 'Nodibinājums "Testa fonds"'],
+    ["Nodibinājums Testa fonds", 'Nodibinajums "Testa fonds"'],
+  ])("finds %s as %s", async (asked, registered) => {
+    stubRegister([row("40000000005", registered, "AS")]);
+    expect(await numberOf(asked)).toBe("40000000005");
+  });
+
   it("searches without the legal form, and reads 100 hits", async () => {
     const fetchMock = stubRegister([ENERGO]);
     await run({ company_name: "AS Latvenergo" });
@@ -125,6 +144,11 @@ describe("latvian-company-data: another name is refused", () => {
     const err = await refusal("Amber");
     expect(err.message).toMatch(/^Ambiguous Latvian company name "Amber": 2 companies/);
     expect(candidates(err)).toEqual(["40000000001", "40000000002"]);
+  });
+
+  it("refuses with both when a state company and another company have the name", async () => {
+    stubRegister([row("40000000001", 'VAS "Amber"', "AS"), row("40000000002", 'SIA "Amber"', "SIA")]);
+    expect(candidates(await refusal("Amber"))).toEqual(["40000000001", "40000000002"]);
   });
 
   it("refuses the one match when the list of hits is full", async () => {

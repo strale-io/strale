@@ -1327,8 +1327,10 @@ datasets:
       - latvian-company-data
     active: true
     holds: Legal forms of Latvian company names
-    source: Commercial Law (Komerclikums); Regulation (EC) 2157/2001
-    recheck_against: Komerclikums on likumi.lv
+    source: >-
+      Commercial Law (Komerclikums); Regulation (EC) 2157/2001; Law on Governance of Capital Shares of a Public
+      Person and Capital Companies; Associations and Foundations Law
+    recheck_against: The laws named under source, on likumi.lv
     trigger: Annually
     as_of: null
     review_days: 365
