@@ -4,7 +4,7 @@ Intent: record that the Estonian officer import works, and let its alarm ring ag
 
 **Changed**
 
-- `scripts/production-watch/known-failures.json` is an empty list. The one entry silenced failures of this job (issue 856); from now on a failure or a stale import is reported.
+- `scripts/production-watch/known-failures.json` is an empty list. The one entry silenced failures of this job (issue 856); from now on the job is reported when it has had no success for three days (`apps/api/src/lib/job-heartbeats.ts`) and two checks in a row have seen it. A single failed run raises nothing.
 - `apps/api/coverage-matrix/estonian-company-data__ee__company-registry.yaml` no longer says the import has never completed.
 
 **Left**

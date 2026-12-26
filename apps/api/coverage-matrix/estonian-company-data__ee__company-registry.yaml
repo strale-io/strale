@@ -17,9 +17,10 @@ provider_tos_notes: Direct API + nightly bulk open-data ingest from avaandmed.ar
 doctrine_reference: "DEC-20260518-E (exhaustive enumeration); DEC-20260518-F (attribution, kept by DEC-20261023-A); DEC-20260518-A (canonical legal_representatives shape)"
 notes: >-
   2026-12-26: the bulk ingest completed in production for the first time (382,962 companies,
-  529,460 rows, 65 seconds), and legal_representatives[] is filled. Until then it was empty on every
-  call: the open-data host answered production with HTTP 403 until 2026-12-21, and after that the job
-  stored the rows but never finished (fixed in #1385). Only roles that represent the company are returned.
+  529,460 rows, 65 seconds), so legal_representatives[] is filled from a complete import. It was empty on
+  every call while the open-data host answered production with HTTP 403 (until 2026-12-21). After that the
+  job stored rows, which were returned, but it never recorded a completed import (fixed in #1385, which also
+  limits the answer to roles that represent the company).
   2026-05-18: legal_representatives[] now populated from RIK Ariregister Open Data bulk JSON
   (`ettevotja_rekvisiidid__kaardile_kantud_isikud.json.zip`, ~45 MB compressed / ~1 GB JSON,
   daily refresh ~10:37 UTC, CC BY 4.0). Nightly ingest job
