@@ -27,7 +27,8 @@ moved_at: 2026-12-21
 
 Who may record, confirm or supersede a decision, and what a standing delegation can cover, is in
 `.claude/PROTOCOL.md`, "Authority Thresholds" and "Standing Delegations". Its "Pre-Build Connectivity
-Checklist" is the one the Full checklist below names. Read those sections, not the whole file.
+Checklist" is the one the Full checklist below names. Read those sections, not the whole file;
+where they differ from `AGENTS.md`, `AGENTS.md` wins.
 
 ### Notion Access (REQUIRED)
 - Project Home: https://www.notion.so/31167c87-082c-81fb-96da-d3188d34aa72
