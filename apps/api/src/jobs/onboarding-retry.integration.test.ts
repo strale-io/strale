@@ -252,11 +252,17 @@ describeMaybe("onboarding retry sweeper against a real database", () => {
     await seedCapability(slug, "hook_failed");
     hookMock.mockImplementation(() => new Promise<void>(() => {}));
 
-    const started = Date.now();
-    const outcome = await runOnboardingRetryOnce();
+    // The 45 s deadline fires at once, and only that timer: the database driver keeps its own.
+    const realSetTimeout = globalThis.setTimeout;
+    const deadlines: number[] = [];
+    const timer = vi.spyOn(globalThis, "setTimeout").mockImplementation(((fn: () => void, ms?: number, ...args: unknown[]) => {
+      if (ms !== 45_000) return realSetTimeout(fn, ms, ...args);
+      deadlines.push(ms);
+      return realSetTimeout(fn, 0, ...args);
+    }) as typeof setTimeout);
+    const outcome = await runOnboardingRetryOnce().finally(() => timer.mockRestore());
 
-    // It returned, rather than hanging with the test.
-    expect(Date.now() - started).toBeLessThan(90_000);
+    expect(deadlines).toEqual([45_000]);
     expect(outcome.stillFailing).toContain(slug);
     expect(await failuresOf(slug)).toBe(1);
 
@@ -266,7 +272,7 @@ describeMaybe("onboarding retry sweeper against a real database", () => {
     const detail = JSON.stringify(failures[0].details);
     expect(detail).toContain("did not settle within");
     expect(detail).toContain(slug);
-  }, 120_000);
+  });
 
   it("is a no-op when nothing is in hook_failed — the current production state", async () => {
     const outcome = await runOnboardingRetryOnce();
