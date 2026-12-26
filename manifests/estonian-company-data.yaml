@@ -184,7 +184,7 @@ limitations:
     severity: info
     workaround: Ask the Estonian e-Business Register about access to a certified extract when additional officer details are needed.
   - title: Officer details come from a daily file
-    text: "`legal_representatives` comes from the register's daily open-data file rather than a live officer lookup. New appointments or resignations can take a day or two to appear, and longer if our import of the file fails. `tier_2_available_reason` gives the date of the last completed import, or says that none has completed."
+    text: "`legal_representatives` comes from the register's daily open-data file rather than a live officer lookup. New appointments or resignations can take a day or two to appear, and longer if our import of the file fails. `tier_2_available_reason` gives the date of the last completed import, or says that none has completed or that the officer lookup failed."
     category: freshness
     severity: info
     workaround: Request current representation details directly from the Estonian e-Business Register.
