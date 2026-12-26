@@ -53,24 +53,28 @@ async function unlistedGreenTool(slug: string) {
   );
 }
 
-async function relisting() {
+/** The relisting job's decisions, with every tool given the same source terms. */
+async function relisting(sourceTerms: "permitted" | "unrecorded") {
   const rows = (await pg.query<PromotionEvidenceRow>(PROMOTION_EVIDENCE_SQL)).rows;
-  // Every tool here may be sold, so only its listing history can hold it back.
-  const stats = toPromotionStats(rows).map((s) => ({ ...s, sourceTerms: "permitted" as const }));
+  const stats = toPromotionStats(rows).map((s) => ({ ...s, sourceTerms }));
   const decisions = evaluatePromotion(stats, {
     minTests: 40, minDistinctTestDays: 5, minPassRate: 0.95, minKnownAnswerTests: 5,
     minKnownAnswerPassRate: 0.95, minRecentTests: 3, maxPromotionsPerRun: 100,
     promotableLifecycles: ["active"], manualReviewClasses: [],
   });
   return Object.fromEntries(
-    stats.map((s) => [
-      s.slug,
-      {
-        action: decisions.find((d) => d.slug === s.slug)?.action,
-        takenDownBy: s.delistingReason,
-        floorQuarantines: s.floorQuarantineCount,
-      },
-    ]),
+    stats.map((s) => {
+      const decision = decisions.find((d) => d.slug === s.slug);
+      return [
+        s.slug,
+        {
+          action: decision?.action,
+          enableX402: decision?.enableX402,
+          takenDownBy: s.delistingReason,
+          floorQuarantines: s.floorQuarantineCount,
+        },
+      ];
+    }),
   );
 }
 
@@ -82,6 +86,8 @@ beforeAll(async () => {
   await event("unpublished", "lifecycle_transition", "Unpublished: visible=false, x402=false", {}, 40);
   await unlistedGreenTool("suspended");
   await event("suspended", "lifecycle_transition", "active → suspended: wrong answers", {}, 40);
+  await unlistedGreenTool("quarantined-once");
+  await event("quarantined-once", "quality_floor", "quarantined", { mode: "enforce" }, 40);
   await unlistedGreenTool("quarantined-twice");
   await event("quarantined-twice", "quality_floor", "quarantined", { mode: "enforce" }, 60);
   await event("quarantined-twice", "capability_promotion", "promoted", { mode: "enforce" }, 50);
@@ -106,14 +112,34 @@ afterAll(async () => {
 
 describe("db-retention and the relisting job", () => {
   it("still flags a tool taken off sale more than 30 days ago instead of relisting it", async () => {
-    expect(await relisting()).toEqual({
+    const flagged = { action: "flag", enableX402: false };
+    expect(await relisting("permitted")).toEqual({
       unpublished: {
-        action: "flag",
+        ...flagged,
         takenDownBy: "Unpublished: visible=false, x402=false",
         floorQuarantines: 0,
       },
-      suspended: { action: "flag", takenDownBy: "active → suspended: wrong answers", floorQuarantines: 0 },
-      "quarantined-twice": { action: "flag", takenDownBy: "quarantined", floorQuarantines: 2 },
+      suspended: { ...flagged, takenDownBy: "active → suspended: wrong answers", floorQuarantines: 0 },
+      "quarantined-twice": { ...flagged, takenDownBy: "quarantined", floorQuarantines: 2 },
+      // One quality-floor quarantine is the takedown the job reverses by itself.
+      "quarantined-once": {
+        action: "promote",
+        enableX402: true,
+        takenDownBy: "quarantined",
+        floorQuarantines: 1,
+      },
+    });
+  });
+
+  // lib/capability-promotion.ts: a missing vendor-terms record alone does not
+  // stop the recovery of a tool the floor took down. The job knows the floor
+  // did so only while the event exists, so this now holds for up to 180 days.
+  it("relists a tool quarantined once even with no vendor-terms record", async () => {
+    expect((await relisting("unrecorded"))["quarantined-once"]).toEqual({
+      action: "promote",
+      enableX402: true,
+      takenDownBy: "quarantined",
+      floorQuarantines: 1,
     });
   });
 
