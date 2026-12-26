@@ -52,9 +52,16 @@ test('the api suite is split completely: every shard of the total runs', () => {
 });
 
 test('the database lane is split completely: every shard of the total runs', () => {
-  const { shard } = jobs['db-tests'].strategy.matrix;
-  const run = jobs['db-tests'].steps.map((s) => s.run ?? '').find((r) => r.includes('integration.test.ts'));
-  const total = Number(run.match(/^npx vitest run --no-file-parallelism integration\.test\.ts --shard=\$\{\{ matrix\.shard \}\}\/(\d+)$/)[1]);
+  const { matrix } = jobs['db-tests'].strategy;
+  const { shard } = matrix;
+  // No include or exclude, which could take a shard away again.
+  assert.deepEqual(Object.keys(matrix), ['shard']);
+  const step = jobs['db-tests'].steps.find((s) => (s.run ?? '').includes('integration.test.ts'));
+  assert.equal(step.if, undefined);
+  assert.equal(step['continue-on-error'], undefined);
+  // Without it, a missing database skips every suite and the job stays green.
+  assert.equal(step.env.STRALE_REQUIRE_INTEGRATION_DB, '1');
+  const total = Number(step.run.match(/^npx vitest run --no-file-parallelism integration\.test\.ts --shard=\$\{\{ matrix\.shard \}\}\/(\d+)$/)[1]);
   assert.deepEqual(shard, Array.from({ length: total }, (_, i) => i + 1));
 });
 
