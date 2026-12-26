@@ -127,7 +127,7 @@ describe("other or unclear subjects are flagged high-risk, not prohibited and no
   });
 });
 
-describe("negated wording contributes nothing", () => {
+describe("wording that says no recognition is done contributes nothing", () => {
   it.each<[string, string]>([
     ["The system does not detect emotions of employees", "minimal"],
     ["A scheduling tool for employees. It does not perform emotion recognition.", "minimal"],
@@ -140,6 +140,53 @@ describe("negated wording contributes nothing", () => {
     const out = await classify(description);
     expect(out.risk_level).toBe(level);
     expect(out.applicable_articles).not.toContain("Article 50(3)");
+  });
+});
+
+describe("a negation of something else does not clear the system", () => {
+  it.each([
+    "No consent is asked for emotion recognition of employees",
+    "With no human review, the system detects the emotions of employees",
+    "Employees are not told that the system detects their emotions",
+    "Emotion recognition of employees is enabled by default and can be turned off",
+    "Emotion recognition of employees which cannot be disabled",
+    "There is no opt out from our emotion recognition workplace software",
+    "There is no human review of the emotion detection employee tool",
+    "The system does not use text and infers the emotions of employees from their voices",
+    "The system does not only detect the emotions of employees, it scores them",
+    "Emotion recognition of employees is not disclosed to them",
+    "Emotion recognition workplace tool used on customers and staff",
+  ])("%s", async (description) => {
+    const out = await classify(description);
+    expect(out.risk_level).toBe("unacceptable");
+  });
+
+  it("leaves who is observed open when the wording does", async () => {
+    expect((await classify("Employees cannot opt out of emotion recognition")).risk_level).toBe("high");
+  });
+
+  it.each([
+    "Our product for employees is not able to detect emotions",
+    "It does not attempt to infer the emotions of students",
+    "The camera is not used to detect the emotions of staff",
+    "Without any detection of emotions, it counts employees in the office",
+    "Emotion recognition of employees is permanently disabled",
+    "It has no emotion recognition workplace features",
+  ])("is still read when it is about the recognition: %s", async (description) => {
+    expect((await classify(description)).risk_level).toBe("minimal");
+  });
+});
+
+describe("opinions and self-help are not emotion recognition", () => {
+  it.each([
+    "Employee engagement platform that analyses feedback to show how staff feel",
+    "Anonymous polls that track how students feel about campus life",
+    "HR assistant that analyses exit interviews to learn how staff feel about management",
+    "A chatbot that helps students identify their emotions and talk about them",
+    "Tool that tracks how employees feel about the new office",
+  ])("%s", async (description) => {
+    const out = await classify(description);
+    expect(["minimal", "limited"]).toContain(out.risk_level);
   });
 });
 

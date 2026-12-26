@@ -62,15 +62,15 @@ const word = (source: string) => new RegExp(`\\b${source}\\b`);
 // are dropped before matching.
 const NOT_ABOUT_PEOPLE = /\b(?:market (?:mood|sentiment)|mood ?boards?)\b/g;
 const WRITTEN = word(words(
-  "text", "written", "essays?", "e ?mails?", "messages?", "posts?", "tweets?", "chats?", "chat logs?",
-  "reviews?", "comments?", "surveys?", "questionnaires?", "self report\\w*", "journals?", "diar(?:y|ies)",
+  "text", "written", "feedback", "polls?", "pulse", "chatbots?", "exit interviews?", "logs?", "essays?", "e ?mails?", "messages?", "posts?", "tweets?", "chats?", "chat logs?",
+  "(?<!(?:human|manual|legal|independent) )reviews?", "comments?", "surveys?", "questionnaires?", "self report\\w*", "journals?", "diar(?:y|ies)",
   "news", "articles?", "stor(?:y|ies)", "novels?", "books?", "poems?", "songs?", "lyrics", "music",
 ));
 const BODY = words(
   "biometric\\w*", "fac(?:e|es|ial)", "voices?", "vocal", "speech", "expressions?", "webcams?",
   "physiolog\\w*", "heart rate", "eeg", "gestures?", "posture", "gaze", "eye tracking",
 );
-const BIOMETRIC_WORDS = words(BODY, "audio", "video", "cameras?", "calls?", "wearables?", "keystrokes?", "interviews?");
+const BIOMETRIC_WORDS = words(BODY, "audio", "video", "cameras?", "calls?", "wearables?", "keystrokes?", "(?<!exit )interviews?");
 const BIOMETRIC = word(BIOMETRIC_WORDS);
 const FROM_BIOMETRIC = word(`(?:from|using|via|through|in|by)(?: [\\w']+){0,3}? ${BIOMETRIC_WORDS}`);
 
@@ -98,8 +98,8 @@ const OTHER_GROUP = words(
   "players?", "users?", "consumers?", "clients?", "guests?", "viewers?", "citizens?", "travell?ers?",
   "pedestrians?", "residents?", "attendees?", "members of the public",
 ) + "(?! (?:service|support|experience|care|satisfaction|relations?|interface)\\b)";
-// "how students feel"
-const HOW_THEY_FEEL = `how (?:(?:the|our|their) )?(?:${words(WORKERS_OR_STUDENTS, OTHER_GROUP, "people", "they")}) (?:(?:is|are) )?feel(?:s|ing)?`;
+// "how students feel", but not "how students feel about the food"
+const HOW_THEY_FEEL = `how (?:(?:the|our|their) )?(?:${words(WORKERS_OR_STUDENTS, OTHER_GROUP, "people", "they")}) (?:(?:is|are) )?feel(?:s|ing)?\\b(?! about\\b)`;
 const SETTING = new RegExp(
   "\\b(?:" + words(
     "(?:in|at|for|during|within) (?:(?:the|a|an|our|their) )?" +
@@ -132,9 +132,26 @@ const PEOPLE_LINKS_IF_ALONE = [
   `${WORKERS_OR_STUDENTS}\\b[^,]{0,60}?\\btheir (?:[\\w']+ )?${TERM}`,
 ].map(word);
 
-const NEGATOR = /\b(?:no(?! code\b)|not(?! (?:only|just|merely)\b)|never|without(?! (?:(?:their|the) )?(?:knowledge|consent|awareness|permission|knowing)\b)|cannot|nor|neither|none|excluding|excludes?)\b|n't\b/;
+const NEGATOR = /\b(?:no(?! code\b)|not(?! (?:only|just|merely)\b)|never|without|cannot|nor|neither|none|excluding|excludes?)\b|n't\b/;
+
+// Only a negation of the recognition itself clears a clause: "does not detect",
+// "no emotion recognition". "No consent is asked for" and "cannot opt out of" do not.
+const NEGATED_VERB = new RegExp(
+  "(?:\\b(?:not|never|cannot|nor)|n't)(?! (?:only|just|merely)\\b)" +
+    `(?: (?:be|been|being|ever|currently|actually))?(?: ${words("(?:attempt|try|aim|seek|used|use|using|designed|intended|able|allowed|trained)(?:ed|ing)? to", "capable of")})?` +
+    // "does not record, store or detect"
+    "(?:(?:,? (?!and\\b)[\\w']+){1,4},? (?:or|nor))?" +
+    ` ${words(INFER, "perform\\w*", "us(?:e|es|ed|ing)", "includ\\w*", "offer\\w*", "support\\w*", "contain\\w*", "provid\\w*", "do(?:es|ing)?", "conduct\\w*", "carry out", "employ(?:s|ed|ing)?", "have", "featur\\w*", "appl(?:y|ies|ied)", "for")}` +
+    "(?: (?!(?:and|to|that|which|then)\\b)[\\w'/]+){0,4} ?$",
+);
+const NEGATED_NOUN =
+  /\b(?:no|without|excluding|excludes?|neither|nor|free of|instead of|rather than)(?: (?!(?:of|for|from|to|in|on|about|before|and|the)\b)[\w']+){0,2}(?: (?:the|any|or))? ?$/;
+// "without any detection of emotions"
+const NEGATED_ACT = new RegExp(`\\b(?:no|without|excluding|excludes?)(?: (?:any|automated|automatic|the))? ${INFER} (?:of )?(?:[\\w']+ )?$`);
 // "emotions are never analysed", but not "is not used for marketing".
-const NEGATED_AFTER = /\b(?:not|never|n't) (?:be |being )?(?:used|performed|done|analy\w+|detected|recogni\w+|inferred|monitored|tracked|measured|processed|included|supported|enabled|offered|provided|available|part of)\b(?! (?:for|to|in|as|on|by|with|outside|beyond|except|unless)\b)|\b(?:disabled|switched off|turned off)\b/;
+const NEGATED_AFTER =
+  /^(?:(?! and\b)[^,]){0,60}?(?:, which)?(?: \w+)? ?\b(?:(?:not|never)|(?:is|are|was|were)n't) (?:be |being )?(?:used|performed|done|analy\w+|detected|recogni\w+|inferred|monitored|tracked|measured|processed|included|supported|enabled|offered|provided|available|part of)\b(?! (?:for|to|in|as|on|by|with|outside|beyond|except|unless)\b)/;
+const SWITCHED_OFF = /\b(?:is|are|stays?|remains?|been) (?:permanently |always |fully )?(?:disabled|switched off|turned off)\b(?! (?:by default|when|if|unless|until|for|during|outside|after|at)\b)/;
 
 // Article 5(1)(f) excepts systems intended for medical or safety reasons. Only a
 // positively stated purpose counts.
@@ -179,7 +196,9 @@ function recognitionIn(clause: string): string | null {
 
   // A negation counts from the start of the clause, or from a later new subject.
   const before = clause.slice(0, found.index).split(/, (?=(?:the|it|this|we|they|our)\b)/).at(-1)!;
-  return NEGATOR.test(before) || NEGATED_AFTER.test(clause) ? null : found[0];
+  const after = clause.slice(found.index + found[0].length);
+  const negated = [NEGATED_VERB, NEGATED_NOUN, NEGATED_ACT].some((pattern) => pattern.test(before));
+  return negated || NEGATED_AFTER.test(after) || SWITCHED_OFF.test(after) ? null : found[0];
 }
 
 function statesMedicalOrSafetyReason(clauses: string[]): boolean {
@@ -222,13 +241,24 @@ function readEmotionRecognition(lower: string): EmotionReading | null {
   };
 }
 
+const NAMED_PROHIBITED_USES = [
+  "emotion recognition workplace", "emotion recognition education",
+  "emotion detection employee", "emotion detection student", "emotion monitoring staff",
+];
+
 function prohibitedEmotionRecognition(lower: string): string[] {
   const reading = readEmotionRecognition(lower);
-  return reading?.workOrStudy && !reading.medicalOrSafety ? [reading.wording, reading.workOrStudy.words] : [];
+  if (!reading || reading.medicalOrSafety) return [];
+  // A description that names the prohibited use stays prohibited, whoever else it names.
+  const named = NAMED_PROHIBITED_USES.filter((use) => lower.includes(use));
+  return named.length > 0 ? named : reading.workOrStudy ? [reading.wording, reading.workOrStudy.words] : [];
 }
 
 /** What the answer says about Article 5(1)(f) for this reading. */
-function emotionNote({ workOrStudy, medicalOrSafety }: EmotionReading): string {
+function emotionNote({ workOrStudy, medicalOrSafety }: EmotionReading, prohibited = false): string {
+  if (!workOrStudy && prohibited) {
+    return ". The description names emotion recognition at work or in education. Article 5(1)(f) excepts systems intended for medical or safety reasons. Confirm who is observed, and why, with legal review.";
+  }
   if (!workOrStudy) {
     return ". Article 5(1)(f) prohibits emotion recognition when the persons observed are workers or students, except for medical or safety reasons. The description does not clearly say that they are, so check who is observed; this needs legal review.";
   }
@@ -433,7 +463,7 @@ function classifySystem(description: string): ClassificationResult {
         system_description_summary: description.slice(0, 200),
         risk_level: "unacceptable",
         classification_reason: `Matches prohibited AI practice: ${rule.category}${
-          emotion && rule.match === prohibitedEmotionRecognition ? emotionNote(emotion) : ""
+          emotion && rule.match === prohibitedEmotionRecognition ? emotionNote(emotion, true) : ""
         }`,
         matched_keywords: allMatchedKeywords,
         applicable_articles: rule.applicable_articles,
