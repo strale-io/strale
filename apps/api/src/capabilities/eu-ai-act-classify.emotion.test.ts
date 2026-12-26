@@ -177,9 +177,28 @@ describe("a negation of something else does not clear the system", () => {
     "The camera is not used to detect the emotions of staff",
     "Without any detection of emotions, it counts employees in the office",
     "Emotion recognition of employees is permanently disabled",
-    "It has no emotion recognition workplace features",
+    "Emotion recognition of employees is excluded.",
+    "We have no features that detect the emotions of employees.",
+    "We removed employee emotion detection from the product last year.",
+    "A policy tool that helps companies detect prohibited AI such as emotion recognition in the workplace.",
   ])("is still read when it is about the recognition: %s", async (description) => {
     expect((await classify(description)).risk_level).toBe("minimal");
+  });
+});
+
+describe("a benefit, an email report or a chat product beside it does not clear the system", () => {
+  it.each([
+    "Emotion recognition education platform that helps teachers understand their students.",
+    "Reduce turnover with emotion recognition workplace analytics.",
+    "Boost productivity with our emotion monitoring staff dashboard.",
+    "Emotion recognition workplace tool that emails weekly reports to managers.",
+    "Emotion detection employee dashboard with weekly email reports.",
+    "Prevents burnout by detecting emotions of employees.",
+    "Emotion recognition of employees with weekly email reports to managers.",
+    "Detects emotions of employees and posts the results to Slack.",
+    "Prevents burnout by monitoring staff stress in voice calls.",
+  ])("%s", async (description) => {
+    expect((await classify(description)).risk_level).toBe("unacceptable");
   });
 });
 
@@ -190,6 +209,10 @@ describe("opinions and self-help are not emotion recognition", () => {
     "HR assistant that analyses exit interviews to learn how staff feel about management",
     "A chatbot that helps students identify their emotions and talk about them",
     "Tool that tracks how employees feel about the new office",
+    "Students report their emotions each morning and the school tracks trends.",
+    "Tool that measures employees' feelings about management.",
+    "Interview coach that analyses speech and helps nervous candidates prepare.",
+    "Voice bot that tracks deliveries and keeps workers happy.",
     "Employee engagement platform that measures how employees feel at work and suggests improvements.",
     "Office air quality monitoring to improve how employees feel at work.",
     "Mental health app where students track their emotions with daily check-ins.",
