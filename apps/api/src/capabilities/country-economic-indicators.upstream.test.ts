@@ -21,7 +21,7 @@ describe("country-economic-indicators upstream failures", () => {
   });
 
   it("still blames the country code when the World Bank answers that it has no data", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify([{ message: [{ value: "Invalid value" }] }]), { status: 200 })));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify([{ message: [{ id: "120", key: "Invalid value", value: "The provided parameter value is not valid" }] }]), { status: 200 })));
     await expect(run()).rejects.toThrow(/ISO country code/);
   });
 });
