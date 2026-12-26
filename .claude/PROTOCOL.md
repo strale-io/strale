@@ -599,6 +599,8 @@ When a `from-chat/` handoff includes UI work, include a Design Brief section. Th
 
 ### Contradiction Protocol
 
+> Agents follow the short version in `docs/governance/protocols/NOTION_AND_SESSION_CLOSE.md`. Change both together.
+
 When a new decision contradicts an existing one:
 
 1. **Quote both** — show the old decision and the proposed new one, side by side

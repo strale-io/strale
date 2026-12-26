@@ -5,7 +5,7 @@
     ],
     "dec": "DEC-20261101-A"
   },
-  "node": "20",
+  "node": "22",
   "prepare": "npm --workspace=packages/mcp-server run build",
   "env": {
     "AUDIT_HMAC_SECRET": "ci-placeholder-secret-at-least-32-chars-long-0123456789",
