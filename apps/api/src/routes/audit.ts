@@ -49,7 +49,9 @@ export const auditRoute = new Hono<AppEnv>();
 // lookups against the capabilities/solutions tables and runs the
 // regulatory-mapping builder). 10 req/min/IP is plenty for any
 // legitimate compliance workflow; abuse traffic gets 429 + Retry-After.
-auditRoute.use("*", rateLimitByIp(10, 60_000));
+// Counted in its own bucket: the catalogue, discovery and status endpoints allow
+// 120 a minute in the shared one, so using them would use up this 10.
+auditRoute.use("*", rateLimitByIp(10, 60_000, "audit"));
 
 interface AuditStep {
   step: number;
