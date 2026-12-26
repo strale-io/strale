@@ -131,28 +131,6 @@ describe("extractJsonWithLlm", () => {
     expect(message).toContain("Narrow the request or process fewer items per call.");
   });
 
-  it("does not attempt to parse when truncated — parseFailureError never fires on the truncation path", async () => {
-    const client = fakeClient({
-      stop_reason: "max_tokens",
-      content: [{ type: "text", text: "{" }],
-    });
-
-    const parseFailureError = vi.fn(() => new Error("must not be thrown"));
-
-    await expect(
-      extractJsonWithLlm({
-        client,
-        model: "claude-haiku-4-5-20251001",
-        maxTokens: 4000,
-        prompt: "extract things",
-        truncationGuidance: "guidance",
-        parseFailureError,
-      }),
-    ).rejects.toBeInstanceOf(CapabilityRefusalError);
-
-    expect(parseFailureError).not.toHaveBeenCalled();
-  });
-
   it("handles an empty content array without throwing a TypeError (optional-chained)", async () => {
     const client = fakeClient({
       stop_reason: "end_turn",

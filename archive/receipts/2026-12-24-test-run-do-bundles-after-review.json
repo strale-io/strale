@@ -1,0 +1,49 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "3ff497aa6673796170648c4b3680d5a26327d28d"
+  },
+  "at": "2026-12-24T07:12:09.195Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r-after.json"
+  },
+  "summary": {
+    "passed": 723,
+    "failed": 0,
+    "files": 23,
+    "ok": true,
+    "tested_commit": "4135e425"
+  },
+  "topic": "do-bundles-after-review",
+  "raw": {
+    "files": [
+      "src/lib/actionable-errors-round2.test.ts",
+      "src/lib/actionable-errors.test.ts",
+      "src/lib/call-cost.test.ts",
+      "src/openapi-async-contract.test.ts",
+      "src/openapi-monitors.test.ts",
+      "src/openapi-routes.test.ts",
+      "src/routes/a2a-card.test.ts",
+      "src/routes/a2a-error-leak.integration.test.ts",
+      "src/routes/a2a-limits.test.ts",
+      "src/routes/a2a-placeholder-auth.test.ts",
+      "src/routes/a2a-suggested-bundle.test.ts",
+      "src/routes/agent-surfaces.test.ts",
+      "src/routes/api-keys.integration.test.ts",
+      "src/routes/bundle-subject.billing.integration.test.ts",
+      "src/routes/bundle-summary.billing.integration.test.ts",
+      "src/routes/do-bundle.integration.test.ts",
+      "src/routes/do.core.test.ts",
+      "src/routes/solution-execute.test.ts",
+      "src/routes/solution-execute.validation.test.ts",
+      "src/routes/solution-idempotency.integration.test.ts",
+      "src/routes/solution-receipt.integration.test.ts",
+      "src/routes/solution-reservations.integration.test.ts",
+      "src/routes/solution-spend-cap.integration.test.ts"
+    ],
+    "passed": 723,
+    "failed": 0,
+    "failing": []
+  }
+}

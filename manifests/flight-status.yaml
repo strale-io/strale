@@ -21,19 +21,12 @@ input_schema:
       description: Flight number, e.g. LH400
 output_schema:
   type: object
-  example:
-    note: Set AVIATIONSTACK_API_KEY for live flight data. Showing airline identification only.
-    flight_num: "400"
-    airline_code: LH
-    airline_name: Lufthansa
-    flight_number: LH400
-    tracking_urls:
-      - https://www.flightradar24.com/LH400
-      - https://flightaware.com/live/flight/LH400
-      - https://www.google.com/search?q=LH400+flight+status
   properties:
     status:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the source does not give it.
     airline:
       type: object
     arrival:
@@ -63,27 +56,15 @@ test_fixtures:
         operator: type
         reliability: guaranteed
         value: string
-      - field: airline_code
+      - field: airline
         operator: not_null
-        reliability: common
-      - field: airline_code
-        operator: type
-        reliability: common
-        value: string
-      - field: airline_name
+        reliability: guaranteed
+      - field: departure
         operator: not_null
-        reliability: common
-      - field: airline_name
-        operator: type
-        reliability: common
-        value: string
-      - field: tracking_urls
+        reliability: guaranteed
+      - field: arrival
         operator: not_null
-        reliability: common
-      - field: tracking_urls
-        operator: type
-        reliability: common
-        value: array
+        reliability: guaranteed
   health_check_input:
     flight: LH400
 output_field_reliability:

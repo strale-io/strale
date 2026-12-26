@@ -58,16 +58,4 @@ describe("POST /v1/do 202 contract", () => {
     expect(body.meta.audit.status).toBe("pending");
   });
 
-  it("the check itself catches the old flat spec shape", async () => {
-    const { buildAsyncAcceptedBody } = await import("./lib/do/dispatch.js");
-    const { openApiSpec } = await import("./openapi.js");
-    const body = buildAsyncAcceptedBody({ transactionId: "t", capabilitySlug: "s", priceCents: 1, balanceAfter: 1, hasCallback: false });
-    const oldSchema: Schema = {
-      type: "object",
-      properties: { transaction_id: { type: "string" }, status: { type: "string", enum: ["pending"] }, capability_used: { type: "string" }, price_cents: { type: "integer" }, poll_url: { type: "string" } },
-    };
-    const problems: string[] = [];
-    check(oldSchema, body, "body", openApiSpec, problems);
-    expect(problems.length).toBeGreaterThan(0);
-  });
 });

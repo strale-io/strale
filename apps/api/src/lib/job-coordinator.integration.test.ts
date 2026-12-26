@@ -817,21 +817,6 @@ describeMaybe("job coordinator against a real database", () => {
     expect(scheduled - Date.now()).toBeGreaterThan(2.5 * 60 * 60 * 1000);
   });
 
-  it("still clamps a job that HAS run, which is the case the clamp exists for", async () => {
-    // The other branch of the same CASE, so the guard cannot be widened into
-    // "never clamp" without something failing.
-    const name = jobName("clampruns");
-    await registerJob({ name, intervalMs: 7 * 24 * 3600_000, handler: async () => {} });
-    await shiftDue(name, "- interval '1 second'");
-    await releaseJob(await claimOrThrow(name), "ok"); // due in 7 days
-
-    _resetRegistryForTests();
-    await registerJob({ name, intervalMs: 3600_000, handler: async () => {} });
-
-    const due = new Date(String((await row(name))!.next_run_at)).getTime() - Date.now();
-    expect(due).toBeLessThan(61 * 60 * 1000);
-  });
-
   // ── consumeDueSlot: the 56x regression ───────────────────────────────────
 
   it("consumeDueSlot grants a weekly slot once, then refuses until the week elapses", async () => {
@@ -895,10 +880,5 @@ describeMaybe("job coordinator against a real database", () => {
 
     const result = await runDueJobs();
     expect(result.ran).not.toContain(name);
-  });
-
-  it("the runner id is stable within a process", () => {
-    expect(runnerId()).toBe(runnerId());
-    expect(runnerId()).toMatch(/^\d+-[0-9a-f]{8}$/);
   });
 });

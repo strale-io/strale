@@ -58,7 +58,7 @@ output_schema:
       type: number
     payment_count:
       type: number
-data_source: Algorithmic (SEPA XML schema validation, ISO 20022)
+data_source: Algorithmic (well-formedness and payment field checks on ISO 20022 pain.001 and pain.008)
 data_source_type: computed
 transparency_tag: algorithmic
 freshness_category: computed
@@ -104,10 +104,12 @@ output_field_reliability:
   total_amount: guaranteed
   payment_count: guaranteed
 limitations:
-  - title: Bank-specific XML extensions are not checked
+  - title: Not a full schema validation
     text: >-
-      Validates against standard SEPA XML schemas (pain.001, pain.002) — bank-specific extensions or proprietary formats
-      are not checked
+      Checks that a pain.001 or pain.008 file is well-formed and that its namespace matches its message element, and
+      checks the required fields, IBAN check digits, BIC format, amounts, currency, transaction counts and control sums.
+      It does not validate against the XSD schema, so element order, unknown elements and bank-specific rules are not
+      checked
     category: coverage
     severity: info
     workaround: >-

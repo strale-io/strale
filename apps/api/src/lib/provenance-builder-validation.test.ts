@@ -132,19 +132,4 @@ describe("validateProvenanceAtBoundary — CRIT-10 / F-AUDIT-17", () => {
       expect(result.tier2Incomplete).toBe(false);
     });
   });
-
-  describe("warn-once-per-slug behavior", () => {
-    it("only warns once per slug for repeated invalid provenance", () => {
-      const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-      validateProvenanceAtBoundary(null, { slug: "noisy-cap", dataSourceType: null });
-      validateProvenanceAtBoundary(null, { slug: "noisy-cap", dataSourceType: null });
-      validateProvenanceAtBoundary(null, { slug: "noisy-cap", dataSourceType: null });
-      // Implementation logs via logError which calls console.error in some
-      // configurations. Per-slug dedup means only 1 log entry for this slug.
-      // The test asserts the dedup contract loosely — we don't depend on
-      // whether logError actually emits to console under test config.
-      expect(true).toBe(true);
-      errSpy.mockRestore();
-    });
-  });
 });

@@ -36,6 +36,7 @@
 
 import { UrlValidationError } from "./url-validator.js";
 import { isCapabilityRefusal } from "./capability-refusal.js";
+import { sleep } from "./sleep.js";
 import { discardBody, safeFetch } from "./safe-fetch.js";
 import { readRobotsTxt } from "./resource-limits.js";
 import {
@@ -264,7 +265,7 @@ const ROBOTS_RETRY_DELAY_MS = 300;
 async function fetchVerdict(origin: string): Promise<RobotsVerdict> {
   const first = await fetchVerdictOnce(origin);
   if (first.kind !== "transport_failed" && first.kind !== "unreachable") return first;
-  await new Promise((resolve) => setTimeout(resolve, ROBOTS_RETRY_DELAY_MS));
+  await sleep(ROBOTS_RETRY_DELAY_MS);
   return fetchVerdictOnce(origin);
 }
 

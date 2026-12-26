@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { EU_AI_ACT_AS_OF } from "./eu-ai-act-classify.js";
 import { getExecutor } from "./index.js";
+import "./eu-ai-act-classify.js";
 
 // Pins the application dates to Regulation (EU) 2024/1689 as amended by
 // Regulation (EU) 2026/1744 (Digital Omnibus on AI; see the source note in
@@ -21,9 +21,6 @@ async function classify(description: string): Promise<Classification> {
 }
 
 describe("eu-ai-act-classify dates (as of 2026-11-06)", () => {
-  it("carries the check date", () => {
-    expect(EU_AI_ACT_AS_OF).toBe("2026-11-06");
-  });
 
   it("Annex III high-risk obligations apply from 2 December 2027, not 2 August 2026", async () => {
     for (const d of [

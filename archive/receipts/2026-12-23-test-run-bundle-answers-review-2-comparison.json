@@ -1,0 +1,45 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "277574fdf8bbe25b72b56173428190d05072c03e"
+  },
+  "at": "2026-12-23T20:51:46.308Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/d2/cmp-r.json"
+  },
+  "summary": {
+    "runs": 61500,
+    "differences": 0,
+    "ok": true
+  },
+  "topic": "bundle-answers-review-2-comparison",
+  "raw": {
+    "summary": {
+      "runs": 61500,
+      "differences": 0,
+      "ok": true
+    },
+    "inputs": {
+      "before": "apps/api/src/lib/solution-executor.ts at 277574fd",
+      "bundles_on_sale": 94,
+      "seeded_bundles": 111,
+      "compared": [
+        "steps",
+        "errors",
+        "failures",
+        "basis",
+        "billable",
+        "calls to each tool"
+      ]
+    },
+    "raw": {
+      "bundles": 205,
+      "live": 94,
+      "steps": 1577,
+      "runs": 61500,
+      "differences": 0,
+      "first": []
+    }
+  }
+}

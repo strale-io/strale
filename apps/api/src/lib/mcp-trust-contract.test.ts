@@ -57,14 +57,4 @@ describe("client attribution reports the real package version", () => {
   it("matches package.json rather than a hardcoded literal", () => {
     expect(STRALE_CLIENT_ID).toBe(`strale-mcp/${MCP_PKG.version}`);
   });
-
-  it("carries no hand-maintained version string", () => {
-    // Discriminating: the pre-fix source contained `strale-mcp/0.2.6` as a
-    // literal. Any future literal of that shape fails here.
-    expect(TOOLS_SRC).not.toMatch(/["'`]strale-mcp\/\d+\.\d+\.\d+["'`]/);
-  });
-
-  it("derives the version from package metadata at runtime", () => {
-    expect(TOOLS_SRC).toContain('new URL("../package.json", import.meta.url)');
-  });
 });

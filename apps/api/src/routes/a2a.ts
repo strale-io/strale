@@ -30,6 +30,7 @@ import { computePlatformFacts } from "../lib/platform-facts.js";
 import { sellerRevenueBySlug, rankBySales } from "../lib/seller-rank.js";
 import type { AppEnv } from "../types.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
+import { bundleSlugRefusal } from "./do.js";
 
 // ─── Config ─────────────────────────────────────────────────────────────────
 
@@ -37,6 +38,12 @@ const BASE_URL =
   process.env.RAILWAY_PUBLIC_DOMAIN
     ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`
     : process.env.STRALE_BASE_URL ?? "http://localhost:3000";
+
+/** The agent card lists a bundle under this prefix and its slug. */
+const CARD_BUNDLE_PREFIX = "solution-";
+
+/** How long message/send waits for POST /v1/do. */
+const EXECUTION_WAIT_MS = 90_000;
 
 // ─── Agent Card cache ───────────────────────────────────────────────────────
 
@@ -265,7 +272,7 @@ export async function buildAgentCard(): Promise<{ card: object; etag: string }> 
   const solSkills = solRows
     .filter((sol) => !isInternalArtifact(sol.slug))
     .map((sol) => ({
-      id: `solution-${sol.slug}`,
+      id: `${CARD_BUNDLE_PREFIX}${sol.slug}`,
       name: sol.name,
       description: `${sol.description} €${((sol.priceCents ?? 0) / 100).toFixed(2)} per call` +
         (payableViaX402(sol)
@@ -490,6 +497,8 @@ async function handleMessageSend(
 ) {
   const message = params.message;
   let skillId: string | undefined = params.skillId;
+  // The id the agent card gives a bundle. No tool's slug starts this way.
+  if (typeof skillId === "string" && skillId.startsWith(CARD_BUNDLE_PREFIX)) skillId = skillId.slice(CARD_BUNDLE_PREFIX.length) || skillId;
   // Captured before suggest() can overwrite it: an idempotency guarantee is
   // only meaningful when the caller determined what runs.
   const explicitSkillId: string | undefined = params.skillId;
@@ -538,11 +547,13 @@ async function handleMessageSend(
   }
 
   // If no skillId provided, use the suggest engine to match natural language
+  let suggestedBundle = false;
   if (!skillId && task) {
     try {
       const suggestion = await suggest({ query: task, limit: 1, clientIp: getClientIp(c) });
       if (suggestion.recommendation) {
         skillId = suggestion.recommendation.slug;
+        suggestedBundle = suggestion.recommendation.type === "solution";
       }
     } catch {
       // Suggest engine failure is non-fatal — fall through to error
@@ -574,6 +585,35 @@ async function handleMessageSend(
   // Auth: pass through if present, or omit for free-tier
   // An unexpanded placeholder is not forwarded, so it reads as no key.
   const bearer = readBearer(c.req.header("Authorization"), c.req.path);
+  // POST /v1/do runs a bundle for a caller with a key who names it. A bundle
+  // that words in a message happened to match was not named, so it is offered
+  // here and never bought.
+  if (suggestedBundle) {
+    const refusal = bearer === null ? bundleSlugRefusal(skillId) : {
+      message: `'${skillId}' fits your message, but it is a bundled check, and those run only when named. Nothing ran and you were not charged.`,
+      details: {
+        solution_slug: skillId,
+        fix: `Send params.skillId '${skillId}' with an Idempotency-Key header, or run it with POST /v1/solutions/${skillId}/execute. GET /v1/solutions/${skillId} lists its price and inputs.`,
+      },
+    };
+    return c.json({
+      jsonrpc: "2.0",
+      result: {
+        id: `task-${Date.now()}`,
+        status: {
+          state: "failed",
+          details: refusal.details,
+          message: {
+            role: "agent",
+            parts: [{ kind: "text", text: `${refusal.message} ${refusal.details?.fix}` }],
+            kind: "message",
+          },
+        },
+      },
+      id,
+    });
+  }
+
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (bearer !== null) {
     headers.Authorization = `Bearer ${bearer}`;
@@ -591,6 +631,10 @@ async function handleMessageSend(
   // be told it "reused a key for a different request", which is both false and
   // unactionable, since the client never chose the slug. Forwarding only the
   // deterministic case keeps the guarantee honest instead of approximate.
+  //
+  // /v1/do refuses a bundle without a key. The message id is not sent as one:
+  // a client that sends the same id every time would get an old answer to a
+  // new question.
   const idempotencyHeader = c.req.header("Idempotency-Key");
   if (idempotencyHeader && explicitSkillId) {
     headers["Idempotency-Key"] = idempotencyHeader.slice(0, 255);
@@ -622,13 +666,15 @@ async function handleMessageSend(
       method: "POST",
       headers,
       body: JSON.stringify(doBody),
-      signal: AbortSignal.timeout(90_000),
+      signal: AbortSignal.timeout(EXECUTION_WAIT_MS),
     });
 
     const data = await resp.json().catch(() => ({})) as Record<string, unknown>;
     // Support nested (result/meta) response shape
     const r = (data.result ?? data) as Record<string, unknown>;
     const m = (data.meta ?? data) as Record<string, unknown>;
+    // Not an answer of /v1/do but of something in front of it: the run may go on.
+    if (resp.status >= 500 && data.error_code === undefined) throw new Error(`HTTP ${resp.status} without an error_code`);
 
     if (resp.status === 202) {
       return c.json({
@@ -680,6 +726,28 @@ async function handleMessageSend(
 
     const transactionId = r.transaction_id as string;
 
+    // Collecting a failed run with its key is a 200 that says "failed" in the body.
+    if (r.status === "failed") {
+      return c.json({
+        jsonrpc: "2.0",
+        result: {
+          id: transactionId,
+          contextId: transactionId,
+          status: {
+            state: "failed",
+            details: { transaction_id: transactionId, charged: false, fix: "To run it again, repeat the message with a new Idempotency-Key." },
+            message: {
+              role: "agent",
+              parts: [{ kind: "text", text: "This run failed and you were not charged. To run it again, repeat the message with a new Idempotency-Key." }],
+              kind: "message",
+            },
+            timestamp: new Date().toISOString(),
+          },
+        },
+        id,
+      });
+    }
+
     return c.json({
       jsonrpc: "2.0",
       result: {
@@ -728,6 +796,29 @@ async function handleMessageSend(
       { label: "a2a-message-send-error", err: err instanceof Error ? { message: err.message, stack: err.stack } : err },
       "a2a-message-send-error",
     );
+    // The call went out for an account and no answer came back: it may be
+    // running, and it is charged if it succeeds. "Retry" would buy it again.
+    if (bearer !== null) {
+      const keyed = headers["Idempotency-Key"] !== undefined;
+      return c.json({
+        jsonrpc: "2.0",
+        error: {
+          data: {
+            details: {
+              retryable: false,
+              outcome: "unknown",
+              next_step: (keyed
+                ? "Repeat the same message with the same Idempotency-Key to collect the result: it never runs or charges twice. A different key is a new purchase."
+                : "Do not repeat the message before you have checked: without an Idempotency-Key, a repeat is a new purchase.") +
+                ` GET ${PUBLIC_API_BASE}/v1/transactions lists the run, its status and its price.`,
+            },
+          },
+          code: -32603,
+          message: "No answer arrived in time. The run may still finish, and it is charged if it succeeds.",
+        },
+        id,
+      });
+    }
     return c.json({
       jsonrpc: "2.0",
       error: { data: { details: {"retryable":true,"next_step":"Retry with exponential backoff; contact support if the failure continues."} }, code: -32603, message: "Internal error processing request." },

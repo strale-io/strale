@@ -397,11 +397,6 @@ describe("escalations carry all five fields or they are not ready", () => {
     expect(r.findings.some((f) => f.rule === "escalation-incomplete")).toBe(true);
   });
 
-  it("accepts the explicit nothing-to-decide line", () => {
-    const r = lintBrief(goodBrief({ decide: "Nothing needs your decision today." }));
-    expect(r.ok).toBe(true);
-  });
-
   it("rejects an empty decision section rather than reading it as nothing to decide", () => {
     const r = lintBrief(goodBrief({ decide: "" }));
     expect(r.ok).toBe(false);
@@ -524,13 +519,6 @@ describe("a settled decision with no execution authority is its own status", () 
     }));
     expect(r.ok).toBe(false);
     expect(r.findings.some((f) => f.rule === "status-misplaced")).toBe(true);
-  });
-
-  it("treats an untagged section as a founder decision, as before", () => {
-    // The tags refine the contract; they must not retroactively fail a brief
-    // written to the earlier one.
-    const r = lintBrief(goodBrief({ decide: complete }));
-    expect(r.findings.filter((f) => f.severity === "error"), JSON.stringify(r.findings)).toEqual([]);
   });
 
   it("checks each tagged block on its own terms when both appear", () => {

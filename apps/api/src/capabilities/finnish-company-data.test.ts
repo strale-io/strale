@@ -34,15 +34,13 @@ describe("finnish scorePool", () => {
     expect(exact.get("0112038-9")).toBe("Nokia Oyj");
   });
 
-  it("promotes an id from high to exact when a later current name scores exact", () => {
+  it("scores an id exact when a later current name matches exactly", () => {
     const pool = new Map<string, any>([
       ["111-1", company([
-        { name: "Acme Consulting Oy" }, // high vs "Acme Consulting Group"? keep simple:
+        { name: "Acme Consulting Oy" },
         { name: "Acme Group Oy" },
       ])],
     ]);
-    // "Acme Group" scores high on "Acme Consulting Oy"? Not necessarily — use
-    // a direct exact on the second name to assert the high-map cleanup.
     const { exact, high } = scorePool("Acme Group", pool);
     expect(exact.has("111-1")).toBe(true);
     expect(high.has("111-1")).toBe(false);

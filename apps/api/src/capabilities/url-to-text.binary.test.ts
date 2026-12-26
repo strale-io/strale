@@ -9,6 +9,9 @@
  * Every assertion here fails against the source before that fix: the PDF and
  * binary cases returned output, and the NUL case returned text containing
  * U+0000.
+ *
+ * Since 2026-12-24 a PDF is read for its text layer (lib/pdf-text.test.ts).
+ * The PDF bytes here are only the head of one, so they are still refused.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -56,11 +59,11 @@ async function refusal(promise: Promise<unknown>): Promise<CapabilityRefusalErro
 describe("url-to-text: a body that is not text is refused, not stored", () => {
   beforeEach(() => safeFetchMock.mockReset());
 
-  it("refuses a PDF by its content type and points at pdf-extract", async () => {
+  it("refuses a damaged PDF, recognised by its content type", async () => {
     safeFetchMock.mockResolvedValueOnce(respond(PDF_BYTES, "application/pdf"));
     const error = await refusal(run("https://example.test/paper.pdf"));
     expect(error.message).toBe(
-      "'url' must be a web page or text document, not a PDF file. Use 'pdf-extract' to read a PDF.",
+      "'url' must be a readable PDF; this file is damaged or incomplete.",
     );
     expect(error.details).toMatchObject({ field: "url" });
   });
@@ -69,10 +72,10 @@ describe("url-to-text: a body that is not text is refused, not stored", () => {
     ["text/plain"],
     ["application/octet-stream"],
     [undefined],
-  ])("refuses a PDF served as %s by its first bytes", async (contentType) => {
+  ])("refuses a damaged PDF served as %s, recognised by its first bytes", async (contentType) => {
     safeFetchMock.mockResolvedValueOnce(respond(PDF_BYTES, contentType));
     const error = await refusal(run());
-    expect(error.message).toContain("not a PDF file");
+    expect(error.message).toContain("must be a readable PDF");
   });
 
   it.each([["image/png"], ["application/zip"], ["video/mp4"], ["application/vnd.ms-excel"]])(

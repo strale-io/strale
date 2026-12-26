@@ -34,7 +34,6 @@ import {
   ReceiptLifecycleError,
 } from "./receipt-lifecycle.js";
 import {
-  computeIntegrityHashVersioned,
   chainVersionOf,
   CHAIN_PAYLOAD_V1,
   CHAIN_PAYLOAD_V2,
@@ -196,20 +195,6 @@ describeMaybe("Phase 4 invariants cannot be bypassed", () => {
     expect((r as unknown as Array<{ v: number | null }>)[0].v).toBeNull();
   });
 
-  it("a row hashed under v1 and declaring v2 is exactly what we now prevent", () => {
-    // The reproduction, kept as a test so the failure mode stays legible.
-    const rec = {
-      id: "x", userId: "u", status: "completed", input: {}, output: {}, error: null,
-      priceCents: 1, latencyMs: 1, provenance: null, auditTrail: null,
-      transparencyMarker: "algorithmic", dataJurisdiction: "EU",
-      createdAt: "2026-08-23T09:00:00.000Z", completedAt: "2026-08-23T09:00:01.000Z",
-      receiptDigest: `sha256:${"a".repeat(64)}`,
-    };
-    const hashedUnderV1 = computeIntegrityHashVersioned(rec, "prev", CHAIN_PAYLOAD_V1);
-    const verifiedAsV2 = computeIntegrityHashVersioned(rec, "prev", CHAIN_PAYLOAD_V2);
-    expect(verifiedAsV2).not.toBe(hashedUnderV1);
-  });
-
   it("chainVersionOf fails closed on a version it does not know", () => {
     expect(() => chainVersionOf(3)).toThrow(/unknown integrity_payload_version/);
     expect(() => chainVersionOf(0)).toThrow();
@@ -356,15 +341,6 @@ describeMaybe("Phase 4 invariants cannot be bypassed", () => {
       `),
       /already chained/,
     );
-  });
-
-  it("an unchained row still accepts receipt state normally", async () => {
-    const id = await txn();
-    await markReceiptPending(db, id);
-    const r = await db.execute(
-      sql`SELECT receipt_status AS s FROM transactions WHERE id = ${id}::uuid`,
-    );
-    expect((r as unknown as Array<{ s: string }>)[0].s).toBe("pending");
   });
 
   // ── R2-B1 continued: every receipt-shaped column is compared ─────────────

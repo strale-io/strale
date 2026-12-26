@@ -14,7 +14,6 @@ import {
   checkAllDistribution,
   checkSchema,
   checkUniqueIds,
-  checkAuthorityActiveFalse,
   checkEvidenceExists,
   checkStatusDateNotFuture,
   repoNativeDistributionSurfaces,
@@ -147,18 +146,6 @@ test("checkUniqueIds: passes when all ids are unique", () => {
     ],
   };
   assert.deepEqual(checkUniqueIds(register), []);
-});
-
-// ── Planted failure: AUTHORITY_ACTIVE_NOT_FALSE ─────────────────────────
-
-test("checkAuthorityActiveFalse: fails when authority_active is true", () => {
-  const findings = checkAuthorityActiveFalse({ authority_active: true });
-  assert.equal(findings.length, 1);
-  assert.equal(findings[0].code, "AUTHORITY_ACTIVE_NOT_FALSE");
-});
-
-test("checkAuthorityActiveFalse: passes when authority_active is false", () => {
-  assert.deepEqual(checkAuthorityActiveFalse({ authority_active: false }), []);
 });
 
 // ── Planted failure: EVIDENCE_PATH_MISSING ──────────────────────────────

@@ -1,0 +1,4985 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "0816f39342d457340c842b7ab5b40ddcb45ba60a"
+  },
+  "at": "2026-12-24T12:27:42.990Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/a2.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 28,
+    "numPassedTestSuites": 28,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 410,
+    "numPassedTests": 410,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798115259522,
+    "success": true
+  },
+  "topic": "register-number-exact-round-2",
+  "raw": {
+    "numTotalTestSuites": 28,
+    "numPassedTestSuites": 28,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 410,
+    "numPassedTests": 410,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798115259522,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data reads \"999999\"",
+            "status": "passed",
+            "title": "reads \"999999\"",
+            "duration": 3.898601000000099,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data reads \"99999\"",
+            "status": "passed",
+            "title": "reads \"99999\"",
+            "duration": 0.8195029999999406,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data reads \"IE999999\"",
+            "status": "passed",
+            "title": "reads \"IE999999\"",
+            "duration": 0.37934100000006765,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data reads \"CRO 999999\"",
+            "status": "passed",
+            "title": "reads \"CRO 999999\"",
+            "duration": 0.38512500000001637,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data reads \"Example Ltd, no. 999999, Dublin\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd, no. 999999, Dublin\"",
+            "duration": 2.1787010000000464,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data reads \"999 999\"",
+            "status": "passed",
+            "title": "reads \"999 999\"",
+            "duration": 0.37734199999999873,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data reads \"999 999.\"",
+            "status": "passed",
+            "title": "reads \"999 999.\"",
+            "duration": 0.37306100000000697,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data reads \"nº 999999\"",
+            "status": "passed",
+            "title": "reads \"nº 999999\"",
+            "duration": 1.220295999999962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data reads \"nº999999\"",
+            "status": "passed",
+            "title": "reads \"nº999999\"",
+            "duration": 1.0381539999998495,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data refuses \"556703-7485\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"556703-7485\" before any call and names the format",
+            "duration": 1.1799539999999524,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data refuses \"DE129273398\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"DE129273398\" before any call and names the format",
+            "duration": 0.49165900000002694,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data refuses \"923609016\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"923609016\" before any call and names the format",
+            "duration": 0.19713200000001052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data refuses \"9999997\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"9999997\" before any call and names the format",
+            "duration": 0.1385689999999613,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data refuses \"IE6388047V\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"IE6388047V\" before any call and names the format",
+            "duration": 0.14926400000013018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data refuses \"999999-1234\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"999999-1234\" before any call and names the format",
+            "duration": 0.15994399999999587,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data refuses \"FR14542051180\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"FR14542051180\" before any call and names the format",
+            "duration": 0.21462099999985185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data refuses \"+46701234567\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"+46701234567\" before any call and names the format",
+            "duration": 0.1868050000000494,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "irish-company-data"
+            ],
+            "fullName": "irish-company-data refuses \"RCS Luxembourg B 123456\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"RCS Luxembourg B 123456\" before any call and names the format",
+            "duration": 0.23908299999993687,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data reads \"99999994\"",
+            "status": "passed",
+            "title": "reads \"99999994\"",
+            "duration": 0.9593010000000959,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data reads \"EE99999994\"",
+            "status": "passed",
+            "title": "reads \"EE99999994\"",
+            "duration": 0.3794390000000476,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data reads \"Example OÜ (99999994), Tallinn\"",
+            "status": "passed",
+            "title": "reads \"Example OÜ (99999994), Tallinn\"",
+            "duration": 1.2320250000000215,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data reads \"Example SE, registrikood 99999994\"",
+            "status": "passed",
+            "title": "reads \"Example SE, registrikood 99999994\"",
+            "duration": 0.7921699999999419,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data reads \"9999 9994\"",
+            "status": "passed",
+            "title": "reads \"9999 9994\"",
+            "duration": 0.24341800000001967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data reads \"org nr 99999994\"",
+            "status": "passed",
+            "title": "reads \"org nr 99999994\"",
+            "duration": 0.13458700000001045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data reads \"Example OÜ, org.nr. 99999994\"",
+            "status": "passed",
+            "title": "reads \"Example OÜ, org.nr. 99999994\"",
+            "duration": 0.23483799999985422,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data reads \"nº99999994\"",
+            "status": "passed",
+            "title": "reads \"nº99999994\"",
+            "duration": 0.19450699999993049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data refuses \"EE100366327\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"EE100366327\" before any call and names the format",
+            "duration": 0.30611799999996947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data refuses \"999999947\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"999999947\" before any call and names the format",
+            "duration": 0.17027499999994689,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data refuses \"99999992\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"99999992\" before any call and names the format",
+            "duration": 0.20478700000012395,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data refuses \"556703-7485\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"556703-7485\" before any call and names the format",
+            "duration": 0.17560900000012225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data refuses \"FI01120389\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"FI01120389\" before any call and names the format",
+            "duration": 0.12660299999993185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "estonian-company-data"
+            ],
+            "fullName": "estonian-company-data refuses \"542051180\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"542051180\" before any call and names the format",
+            "duration": 0.10428799999999683,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data reads \"0999997-3\"",
+            "status": "passed",
+            "title": "reads \"0999997-3\"",
+            "duration": 0.9755290000000514,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data reads \"09999973\"",
+            "status": "passed",
+            "title": "reads \"09999973\"",
+            "duration": 0.2621189999999842,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data reads \"FI09999973\"",
+            "status": "passed",
+            "title": "reads \"FI09999973\"",
+            "duration": 0.36621599999989485,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data reads \"FI 09999973\"",
+            "status": "passed",
+            "title": "reads \"FI 09999973\"",
+            "duration": 0.14270299999998315,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data reads \"Example Oy, Y-tunnus 0999997-3, Helsinki\"",
+            "status": "passed",
+            "title": "reads \"Example Oy, Y-tunnus 0999997-3, Helsinki\"",
+            "duration": 1.1155969999999797,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data reads \"Example Oy 0999997–3\"",
+            "status": "passed",
+            "title": "reads \"Example Oy 0999997–3\"",
+            "duration": 0.8185710000000199,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data reads \"org nr 09999973\"",
+            "status": "passed",
+            "title": "reads \"org nr 09999973\"",
+            "duration": 0.16576200000008612,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data reads \"orgnr 0999997-3\"",
+            "status": "passed",
+            "title": "reads \"orgnr 0999997-3\"",
+            "duration": 0.11832800000001953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data reads \"0999997-3.\"",
+            "status": "passed",
+            "title": "reads \"0999997-3.\"",
+            "duration": 0.18924300000003313,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data reads \"nº0999997-3\"",
+            "status": "passed",
+            "title": "reads \"nº0999997-3\"",
+            "duration": 0.17720200000007935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data refuses \"0999997-31\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"0999997-31\" before any call and names the format",
+            "duration": 0.27979099999993196,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data refuses \"0999997-5\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"0999997-5\" before any call and names the format",
+            "duration": 0.1674110000001292,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data refuses \"556703-7485\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"556703-7485\" before any call and names the format",
+            "duration": 0.1484450000000379,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data refuses \"DE129273398\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"DE129273398\" before any call and names the format",
+            "duration": 0.160865000000058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data refuses \"2026-12-24\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"2026-12-24\" before any call and names the format",
+            "duration": 0.10974400000009155,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "finnish-company-data"
+            ],
+            "fullName": "finnish-company-data refuses \"FR14542051180\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"FR14542051180\" before any call and names the format",
+            "duration": 0.10556100000007973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data reads \"0009999999\"",
+            "status": "passed",
+            "title": "reads \"0009999999\"",
+            "duration": 0.8809640000001764,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data reads \"KRS 0009999999\"",
+            "status": "passed",
+            "title": "reads \"KRS 0009999999\"",
+            "duration": 0.28575100000011844,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data reads \"KRS: 0009999999, Warszawa\"",
+            "status": "passed",
+            "title": "reads \"KRS: 0009999999, Warszawa\"",
+            "duration": 1.259074000000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data reads \"PL0009999999\"",
+            "status": "passed",
+            "title": "reads \"PL0009999999\"",
+            "duration": 0.23518400000011752,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data reads \"0009.999.999\"",
+            "status": "passed",
+            "title": "reads \"0009.999.999\"",
+            "duration": 0.24013800000011543,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data reads \"nr0009999999\"",
+            "status": "passed",
+            "title": "reads \"nr0009999999\"",
+            "duration": 0.7704589999998461,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data reads \"org nr 0009999999\"",
+            "status": "passed",
+            "title": "reads \"org nr 0009999999\"",
+            "duration": 0.16000499999995554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data reads \"nº0009999999\"",
+            "status": "passed",
+            "title": "reads \"nº0009999999\"",
+            "duration": 0.21278800000004594,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data refuses \"00099999994\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"00099999994\" before any call and names the format",
+            "duration": 0.25268099999993865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data refuses \"PL7740001454\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"PL7740001454\" before any call and names the format",
+            "duration": 0.1754519999999502,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data refuses \"5567037485\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"5567037485\" before any call and names the format",
+            "duration": 0.12023799999997209,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data"
+            ],
+            "fullName": "polish-company-data refuses \"61018820100000\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"61018820100000\" before any call and names the format",
+            "duration": 0.10189800000011928,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data reads \"49999999994\"",
+            "status": "passed",
+            "title": "reads \"49999999994\"",
+            "duration": 0.6441109999998389,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data reads \"LV49999999994\"",
+            "status": "passed",
+            "title": "reads \"LV49999999994\"",
+            "duration": 0.2998649999999543,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data reads \"reg. nr. 49999999994, Riga\"",
+            "status": "passed",
+            "title": "reads \"reg. nr. 49999999994, Riga\"",
+            "duration": 1.290866000000051,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data reads \"Reģ.nr49999999994\"",
+            "status": "passed",
+            "title": "reads \"Reģ.nr49999999994\"",
+            "duration": 1.2005420000000413,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data reads \"org.nr 49999999994\"",
+            "status": "passed",
+            "title": "reads \"org.nr 49999999994\"",
+            "duration": 0.23153700000011668,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data reads \"nº49999999994\"",
+            "status": "passed",
+            "title": "reads \"nº49999999994\"",
+            "duration": 0.6441290000000208,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data refuses \"499999999941\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"499999999941\" before any call and names the format",
+            "duration": 0.23414899999988847,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data refuses \"49999999996\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"49999999996\" before any call and names the format",
+            "duration": 0.16237999999998465,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data refuses \"SE556703748501\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"SE556703748501\" before any call and names the format",
+            "duration": 0.1758910000000924,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data refuses \"010190-10006\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"010190-10006\" before any call and names the format",
+            "duration": 1.2468509999998787,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data refuses \"54205118000066\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"54205118000066\" before any call and names the format",
+            "duration": 0.23759900000004563,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data reads \"9999990\"",
+            "status": "passed",
+            "title": "reads \"9999990\"",
+            "duration": 0.6358800000000429,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data reads \"9999990000\"",
+            "status": "passed",
+            "title": "reads \"9999990000\"",
+            "duration": 0.26537499999994907,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data reads \"9999990001\"",
+            "status": "passed",
+            "title": "reads \"9999990001\"",
+            "duration": 0.16995199999996657,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data reads \"9999990-000\"",
+            "status": "passed",
+            "title": "reads \"9999990-000\"",
+            "duration": 0.12321399999996174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data reads \"SI9999990\"",
+            "status": "passed",
+            "title": "reads \"SI9999990\"",
+            "duration": 0.1073149999999714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data reads \"matična številka 9999990, Ljubljana\"",
+            "status": "passed",
+            "title": "reads \"matična številka 9999990, Ljubljana\"",
+            "duration": 1.983506000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data reads \"nº9999990000\"",
+            "status": "passed",
+            "title": "reads \"nº9999990000\"",
+            "duration": 0.9869249999999283,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data refuses \"99999900001\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"99999900001\" before any call and names the format",
+            "duration": 0.4167809999999008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data refuses \"9999991\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"9999991\" before any call and names the format",
+            "duration": 0.3800730000000385,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data refuses \"0999.999.000\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"0999.999.000\" before any call and names the format",
+            "duration": 0.2810930000000553,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data refuses \"999-99-99000\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"999-99-99000\" before any call and names the format",
+            "duration": 0.2198319999999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data refuses \"5567037485\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"5567037485\" before any call and names the format",
+            "duration": 0.2715259999999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data refuses \"SI80267432\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"SI80267432\" before any call and names the format",
+            "duration": 0.21252000000004045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovenian-company-data"
+            ],
+            "fullName": "slovenian-company-data refuses \"SE556703748501\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"SE556703748501\" before any call and names the format",
+            "duration": 0.19746600000007675,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data reads \"99999993\"",
+            "status": "passed",
+            "title": "reads \"99999993\"",
+            "duration": 0.9532779999999548,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data reads \"DK99999993\"",
+            "status": "passed",
+            "title": "reads \"DK99999993\"",
+            "duration": 0.4821830000000773,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data reads \"DK 99 99 99 93\"",
+            "status": "passed",
+            "title": "reads \"DK 99 99 99 93\"",
+            "duration": 0.23997099999996863,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data reads \"Example A/S, CVR-nr. 99999993\"",
+            "status": "passed",
+            "title": "reads \"Example A/S, CVR-nr. 99999993\"",
+            "duration": 1.481019999999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data reads \"Example A/S, CVR 99 99 99 93, Aarhus\"",
+            "status": "passed",
+            "title": "reads \"Example A/S, CVR 99 99 99 93, Aarhus\"",
+            "duration": 1.2506330000001071,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data reads \"99999994\"",
+            "status": "passed",
+            "title": "reads \"99999994\"",
+            "duration": 0.2777530000000752,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data reads \"org nr 99999993\"",
+            "status": "passed",
+            "title": "reads \"org nr 99999993\"",
+            "duration": 0.20492699999999786,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data reads \"CVRnr99999993\"",
+            "status": "passed",
+            "title": "reads \"CVRnr99999993\"",
+            "duration": 0.35546900000008463,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data reads \"99 99 99 93.\"",
+            "status": "passed",
+            "title": "reads \"99 99 99 93.\"",
+            "duration": 0.3192629999998644,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data reads \"nº99999993\"",
+            "status": "passed",
+            "title": "reads \"nº99999993\"",
+            "duration": 0.5674389999999221,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data refuses \"999999931\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"999999931\" before any call and names the format",
+            "duration": 0.37432699999999386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data refuses \"SE556703748501\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"SE556703748501\" before any call and names the format",
+            "duration": 0.36573599999996986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data refuses \"923609016\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"923609016\" before any call and names the format",
+            "duration": 0.25018500000010135,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data refuses \"0112038-9\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"0112038-9\" before any call and names the format",
+            "duration": 0.20902699999987817,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "danish-company-data"
+            ],
+            "fullName": "danish-company-data refuses \"DE129273398\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"DE129273398\" before any call and names the format",
+            "duration": 0.21878099999980805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"999999998\"",
+            "status": "passed",
+            "title": "reads \"999999998\"",
+            "duration": 1.3693250000001171,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"999 999 998\"",
+            "status": "passed",
+            "title": "reads \"999 999 998\"",
+            "duration": 1.0883830000000216,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"99999999800017\"",
+            "status": "passed",
+            "title": "reads \"99999999800017\"",
+            "duration": 0.2984920000001239,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"999 999 998 00017\"",
+            "status": "passed",
+            "title": "reads \"999 999 998 00017\"",
+            "duration": 0.19444300000009207,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"FR40999999998\"",
+            "status": "passed",
+            "title": "reads \"FR40999999998\"",
+            "duration": 0.1669210000000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"TVA FR 40 999999998, Paris\"",
+            "status": "passed",
+            "title": "reads \"TVA FR 40 999999998, Paris\"",
+            "duration": 0.15823999999997795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"Example SA, SIREN 999 999 998, Paris\"",
+            "status": "passed",
+            "title": "reads \"Example SA, SIREN 999 999 998, Paris\"",
+            "duration": 1.5525789999999233,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"RCS Paris B 999 999 998\"",
+            "status": "passed",
+            "title": "reads \"RCS Paris B 999 999 998\"",
+            "duration": 1.0412250000001677,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"SIRET 999999998 00017\"",
+            "status": "passed",
+            "title": "reads \"SIRET 999999998 00017\"",
+            "duration": 0.3516259999998965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"Example SA, SIRET 999999998 00017, Paris\"",
+            "status": "passed",
+            "title": "reads \"Example SA, SIRET 999999998 00017, Paris\"",
+            "duration": 0.3571630000001278,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"FR 40 999 999 998\"",
+            "status": "passed",
+            "title": "reads \"FR 40 999 999 998\"",
+            "duration": 0.20015199999988909,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"FR 40 999 999 998\"",
+            "status": "passed",
+            "title": "reads \"FR 40 999 999 998\"",
+            "duration": 0.16194100000006983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"nº999999998\"",
+            "status": "passed",
+            "title": "reads \"nº999999998\"",
+            "duration": 0.20911000000000968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"SIREN nº 999999998\"",
+            "status": "passed",
+            "title": "reads \"SIREN nº 999999998\"",
+            "duration": 0.23819299999991017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data reads \"999 999 998.\"",
+            "status": "passed",
+            "title": "reads \"999 999 998.\"",
+            "duration": 0.20397400000001653,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data refuses \"9999999981\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"9999999981\" before any call and names the format",
+            "duration": 0.24073299999986375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data refuses \"999999997\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"999999997\" before any call and names the format",
+            "duration": 0.19017600000006496,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data refuses \"5567037485\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"5567037485\" before any call and names the format",
+            "duration": 0.1434750000000804,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data refuses \"DE129273398\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"DE129273398\" before any call and names the format",
+            "duration": 0.20442899999989095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data refuses \"GB220430231\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"GB220430231\" before any call and names the format",
+            "duration": 0.17528799999990952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data refuses \"53004085616\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"53004085616\" before any call and names the format",
+            "duration": 0.16499500000008993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data reads \"999999995\"",
+            "status": "passed",
+            "title": "reads \"999999995\"",
+            "duration": 1.3912629999999808,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data reads \"999 999 995\"",
+            "status": "passed",
+            "title": "reads \"999 999 995\"",
+            "duration": 0.3513989999999012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data reads \"9999999\"",
+            "status": "passed",
+            "title": "reads \"9999999\"",
+            "duration": 0.22597400000017842,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data reads \"įmonės kodas 999999995, Vilnius\"",
+            "status": "passed",
+            "title": "reads \"įmonės kodas 999999995, Vilnius\"",
+            "duration": 1.876107999999931,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data reads \"nº999999995\"",
+            "status": "passed",
+            "title": "reads \"nº999999995\"",
+            "duration": 0.5116459999999279,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data refuses \"NO923609016\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"NO923609016\" before any call and names the format",
+            "duration": 0.4283900000000358,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data refuses \"org nr 999999995\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"org nr 999999995\" before any call and names the format",
+            "duration": 0.2581119999999828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data refuses \"SIREN nº 999999995\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"SIREN nº 999999995\" before any call and names the format",
+            "duration": 0.22734700000000885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data refuses \"9999999951\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"9999999951\" before any call and names the format",
+            "duration": 0.3742890000000898,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data refuses \"999999996\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"999999996\" before any call and names the format",
+            "duration": 0.23542300000008254,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data refuses \"LT100538411\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"LT100538411\" before any call and names the format",
+            "duration": 0.19816100000002734,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data refuses \"DK 24256790\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"DK 24256790\" before any call and names the format",
+            "duration": 0.1940709999998944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data refuses \"FR 542051180\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"FR 542051180\" before any call and names the format",
+            "duration": 0.47580500000003667,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data refuses \"556703-7485\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"556703-7485\" before any call and names the format",
+            "duration": 0.25011099999983344,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data"
+            ],
+            "fullName": "lithuanian-company-data refuses \"LV40003032949\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"LV40003032949\" before any call and names the format",
+            "duration": 0.21589799999992465,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "australian-company-data"
+            ],
+            "fullName": "australian-company-data reads \"53 004 085 616\"",
+            "status": "passed",
+            "title": "reads \"53 004 085 616\"",
+            "duration": 0.5903160000000298,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "australian-company-data"
+            ],
+            "fullName": "australian-company-data reads \"53004085616\"",
+            "status": "passed",
+            "title": "reads \"53004085616\"",
+            "duration": 0.32651499999997213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "australian-company-data"
+            ],
+            "fullName": "australian-company-data reads \"ACN 004 085 616\"",
+            "status": "passed",
+            "title": "reads \"ACN 004 085 616\"",
+            "duration": 0.37344000000007327,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "australian-company-data"
+            ],
+            "fullName": "australian-company-data reads \"Example Pty Ltd, ABN 53 004 085 616, Sydney\"",
+            "status": "passed",
+            "title": "reads \"Example Pty Ltd, ABN 53 004 085 616, Sydney\"",
+            "duration": 1.1982949999999164,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "australian-company-data"
+            ],
+            "fullName": "australian-company-data reads \"nº53004085616\"",
+            "status": "passed",
+            "title": "reads \"nº53004085616\"",
+            "duration": 0.8440840000000662,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "australian-company-data"
+            ],
+            "fullName": "australian-company-data refuses \"530040856161\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"530040856161\" before any call and names the format",
+            "duration": 0.36488699999995333,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "australian-company-data"
+            ],
+            "fullName": "australian-company-data refuses \"53004085617\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"53004085617\" before any call and names the format",
+            "duration": 0.3513590000000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "australian-company-data"
+            ],
+            "fullName": "australian-company-data refuses \"556703-7485\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"556703-7485\" before any call and names the format",
+            "duration": 0.3072819999999865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "australian-company-data"
+            ],
+            "fullName": "australian-company-data refuses \"SE556703748501\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"SE556703748501\" before any call and names the format",
+            "duration": 0.22297600000001694,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data reads \"9999999\"",
+            "status": "passed",
+            "title": "reads \"9999999\"",
+            "duration": 1.3999360000000252,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data reads \"9999\"",
+            "status": "passed",
+            "title": "reads \"9999\"",
+            "duration": 0.6176659999998719,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data reads \"999999999\"",
+            "status": "passed",
+            "title": "reads \"999999999\"",
+            "duration": 0.28183400000011716,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data reads \"Example Inc. 9999999, Ottawa\"",
+            "status": "passed",
+            "title": "reads \"Example Inc. 9999999, Ottawa\"",
+            "duration": 0.23457600000006096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data reads \"9999999-9\"",
+            "status": "passed",
+            "title": "reads \"9999999-9\"",
+            "duration": 0.17818299999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data reads \"999999-9\"",
+            "status": "passed",
+            "title": "reads \"999999-9\"",
+            "duration": 0.13944900000001326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data reads \"Example Inc., 9999999-9, Ottawa\"",
+            "status": "passed",
+            "title": "reads \"Example Inc., 9999999-9, Ottawa\"",
+            "duration": 0.19050799999990886,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data reads \"nº9999999\"",
+            "status": "passed",
+            "title": "reads \"nº9999999\"",
+            "duration": 0.21903199999997014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data refuses \"9999999-1234\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"9999999-1234\" before any call and names the format",
+            "duration": 0.3443280000001323,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data refuses \"94-2404110\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"94-2404110\" before any call and names the format",
+            "duration": 0.240978000000041,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data refuses \"2026-12-24\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"2026-12-24\" before any call and names the format",
+            "duration": 0.1688459999998031,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "canadian-company-data"
+            ],
+            "fullName": "canadian-company-data refuses \"5567037485\" before any call and names the format",
+            "status": "passed",
+            "title": "refuses \"5567037485\" before any call and names the format",
+            "duration": 0.2739440000000286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"09999999\"",
+            "status": "passed",
+            "title": "reads \"09999999\"",
+            "duration": 1.706825000000208,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"9999999\"",
+            "status": "passed",
+            "title": "reads \"9999999\"",
+            "duration": 0.6892989999998917,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"999999\"",
+            "status": "passed",
+            "title": "reads \"999999\"",
+            "duration": 0.3065710000000763,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"0999 9999\"",
+            "status": "passed",
+            "title": "reads \"0999 9999\"",
+            "duration": 0.38623600000005354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"09 999 999\"",
+            "status": "passed",
+            "title": "reads \"09 999 999\"",
+            "duration": 0.21146100000009938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"09 999999\"",
+            "status": "passed",
+            "title": "reads \"09 999999\"",
+            "duration": 0.17191299999990406,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"GB09999999\"",
+            "status": "passed",
+            "title": "reads \"GB09999999\"",
+            "duration": 3.1636490000000776,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"GB9999999\"",
+            "status": "passed",
+            "title": "reads \"GB9999999\"",
+            "duration": 2.283568999999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"SC999999\"",
+            "status": "passed",
+            "title": "reads \"SC999999\"",
+            "duration": 0.46728200000006836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"sc999999\"",
+            "status": "passed",
+            "title": "reads \"sc999999\"",
+            "duration": 0.29561199999989185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"SC 999999\"",
+            "status": "passed",
+            "title": "reads \"SC 999999\"",
+            "duration": 0.2913899999998648,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"OE999999\"",
+            "status": "passed",
+            "title": "reads \"OE999999\"",
+            "duration": 0.2212770000001001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"R0999999\"",
+            "status": "passed",
+            "title": "reads \"R0999999\"",
+            "duration": 0.20328300000005584,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"No. 09999999\"",
+            "status": "passed",
+            "title": "reads \"No. 09999999\"",
+            "duration": 0.242813999999953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example Ltd, company number 09999999, London\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd, company number 09999999, London\"",
+            "duration": 0.35604399999988345,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example Ltd (SC999999), Glasgow\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd (SC999999), Glasgow\"",
+            "duration": 0.18230500000004213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example Ltd SC-999999, Glasgow\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd SC-999999, Glasgow\"",
+            "duration": 0.3562810000000809,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example Ltd, number: sc 999999\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd, number: sc 999999\"",
+            "duration": 3.9518929999999273,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example Ltd (SC no. 999999)\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd (SC no. 999999)\"",
+            "duration": 0.43329900000003363,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"SC 99 99 99\"",
+            "status": "passed",
+            "title": "reads \"SC 99 99 99\"",
+            "duration": 0.250814999999875,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"S.C. 999999\"",
+            "status": "passed",
+            "title": "reads \"S.C. 999999\"",
+            "duration": 0.1874199999999746,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example Society IP-99999R\"",
+            "status": "passed",
+            "title": "reads \"Example Society IP-99999R\"",
+            "duration": 0.24135999999998603,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"EXAMPLE LTD COMPANY NO. 999999\"",
+            "status": "passed",
+            "title": "reads \"EXAMPLE LTD COMPANY NO. 999999\"",
+            "duration": 0.43989600000008977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example Ltd, UK 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd, UK 09999999\"",
+            "duration": 0.24181799999996656,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example Ltd 9999999\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd 9999999\"",
+            "duration": 0.20137099999988095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"nº999999\"",
+            "status": "passed",
+            "title": "reads \"nº999999\"",
+            "duration": 0.26202699999998913,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"nr9999999\"",
+            "status": "passed",
+            "title": "reads \"nr9999999\"",
+            "duration": 0.30410600000004706,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example Ltd, nº 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd, nº 09999999\"",
+            "duration": 0.21433400000000802,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"999 999\"",
+            "status": "passed",
+            "title": "reads \"999 999\"",
+            "duration": 0.20884799999998904,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"9 999 999\"",
+            "status": "passed",
+            "title": "reads \"9 999 999\"",
+            "duration": 0.15880099999981212,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"09 99 99 99\"",
+            "status": "passed",
+            "title": "reads \"09 99 99 99\"",
+            "duration": 0.23884500000008302,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"0999 9999.\"",
+            "status": "passed",
+            "title": "reads \"0999 9999.\"",
+            "duration": 0.15941300000008596,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"999 999.\"",
+            "status": "passed",
+            "title": "reads \"999 999.\"",
+            "duration": 0.14796100000012302,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"FC 999999\"",
+            "status": "passed",
+            "title": "reads \"FC 999999\"",
+            "duration": 0.19800899999995636,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example FC 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example FC 09999999\"",
+            "duration": 0.35411500000009255,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example PC 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example PC 09999999\"",
+            "duration": 0.28034900000011476,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example IP 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example IP 09999999\"",
+            "duration": 0.19371700000010605,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example NI 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example NI 09999999\"",
+            "duration": 0.18160999999986416,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example SC 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example SC 09999999\"",
+            "duration": 0.16605200000003606,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example GS 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example GS 09999999\"",
+            "duration": 0.2722319999998035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example EN 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example EN 09999999\"",
+            "duration": 0.18929499999990185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example SE 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example SE 09999999\"",
+            "duration": 0.1631959999999708,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"Example NO 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example NO 09999999\"",
+            "duration": 0.16346199999998134,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads \"SC 09999999\"",
+            "status": "passed",
+            "title": "reads \"SC 09999999\"",
+            "duration": 0.17008899999996174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"556703-7485\" before any call",
+            "status": "passed",
+            "title": "refuses \"556703-7485\" before any call",
+            "duration": 0.426640000000134,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"556703 7485\" before any call",
+            "status": "passed",
+            "title": "refuses \"556703 7485\" before any call",
+            "duration": 0.24837800000000243,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"5567037485\" before any call",
+            "status": "passed",
+            "title": "refuses \"5567037485\" before any call",
+            "duration": 0.1753439999999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"SE556703748501\" before any call",
+            "status": "passed",
+            "title": "refuses \"SE556703748501\" before any call",
+            "duration": 1.0886800000000676,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"GB220430231\" before any call",
+            "status": "passed",
+            "title": "refuses \"GB220430231\" before any call",
+            "duration": 0.32397199999991244,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"GB 220 4302 31\" before any call",
+            "status": "passed",
+            "title": "refuses \"GB 220 4302 31\" before any call",
+            "duration": 0.1480579999999918,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"+44 20 7946 0958\" before any call",
+            "status": "passed",
+            "title": "refuses \"+44 20 7946 0958\" before any call",
+            "duration": 0.11794699999995828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"020 7946 0958\" before any call",
+            "status": "passed",
+            "title": "refuses \"020 7946 0958\" before any call",
+            "duration": 0.10753599999998187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"2026-12-24\" before any call",
+            "status": "passed",
+            "title": "refuses \"2026-12-24\" before any call",
+            "duration": 0.098173000000088,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"24/12/2026\" before any call",
+            "status": "passed",
+            "title": "refuses \"24/12/2026\" before any call",
+            "duration": 0.10074699999995573,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"HRB 126158\" before any call",
+            "status": "passed",
+            "title": "refuses \"HRB 126158\" before any call",
+            "duration": 0.12323200000014367,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"DE129273398\" before any call",
+            "status": "passed",
+            "title": "refuses \"DE129273398\" before any call",
+            "duration": 0.17564199999992525,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"0112038-9\" before any call",
+            "status": "passed",
+            "title": "refuses \"0112038-9\" before any call",
+            "duration": 0.40500599999995757,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"09999999-1\" before any call",
+            "status": "passed",
+            "title": "refuses \"09999999-1\" before any call",
+            "duration": 0.15250600000013037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"099999994\" before any call",
+            "status": "passed",
+            "title": "refuses \"099999994\" before any call",
+            "duration": 0.1086969999998928,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"0999.9999\" before any call",
+            "status": "passed",
+            "title": "refuses \"0999.9999\" before any call",
+            "duration": 0.09933900000009999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"0999-9999\" before any call",
+            "status": "passed",
+            "title": "refuses \"0999-9999\" before any call",
+            "duration": 0.09763599999996586,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"09-999-999\" before any call",
+            "status": "passed",
+            "title": "refuses \"09-999-999\" before any call",
+            "duration": 0.19867999999996755,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"09.999.999\" before any call",
+            "status": "passed",
+            "title": "refuses \"09.999.999\" before any call",
+            "duration": 0.1144499999998061,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"09-999999\" before any call",
+            "status": "passed",
+            "title": "refuses \"09-999999\" before any call",
+            "duration": 0.14269800000010946,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"XX999999\" before any call",
+            "status": "passed",
+            "title": "refuses \"XX999999\" before any call",
+            "duration": 0.12511899999981324,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"Example SE 999999\" before any call",
+            "status": "passed",
+            "title": "refuses \"Example SE 999999\" before any call",
+            "duration": 0.10651399999983369,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"Example FC 999999\" before any call",
+            "status": "passed",
+            "title": "refuses \"Example FC 999999\" before any call",
+            "duration": 0.10051199999998062,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"99 99 99 99\" before any call",
+            "status": "passed",
+            "title": "refuses \"99 99 99 99\" before any call",
+            "duration": 0.1948499999998603,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"org nr 99999993\" before any call",
+            "status": "passed",
+            "title": "refuses \"org nr 99999993\" before any call",
+            "duration": 0.19174899999984518,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"KVK nº 33011433\" before any call",
+            "status": "passed",
+            "title": "refuses \"KVK nº 33011433\" before any call",
+            "duration": 0.11225800000011077,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"ES 99999999\" before any call",
+            "status": "passed",
+            "title": "refuses \"ES 99999999\" before any call",
+            "duration": 0.11770799999999326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"DK 24256790\" before any call",
+            "status": "passed",
+            "title": "refuses \"DK 24256790\" before any call",
+            "duration": 0.10319200000003548,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"Example ApS, DK-24256790, Aarhus\" before any call",
+            "status": "passed",
+            "title": "refuses \"Example ApS, DK-24256790, Aarhus\" before any call",
+            "duration": 0.09907300000008945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"KVK-nummer 33011433\" before any call",
+            "status": "passed",
+            "title": "refuses \"KVK-nummer 33011433\" before any call",
+            "duration": 0.09846999999990658,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"RCS Luxembourg B 123456\" before any call",
+            "status": "passed",
+            "title": "refuses \"RCS Luxembourg B 123456\" before any call",
+            "duration": 0.14613199999985227,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"ATU 33864707\" before any call",
+            "status": "passed",
+            "title": "refuses \"ATU 33864707\" before any call",
+            "duration": 0.1944499999999607,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses \"Example AB (556703-7485), Stockholm\" before any call",
+            "status": "passed",
+            "title": "refuses \"Example AB (556703-7485), Stockholm\" before any call",
+            "duration": 0.13864200000011806,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses eight digits sent with {\"country_code\":\"DK\"}",
+            "status": "passed",
+            "title": "refuses eight digits sent with {\"country_code\":\"DK\"}",
+            "duration": 0.3283440000000155,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses eight digits sent with {\"country\":\"Denmark\"}",
+            "status": "passed",
+            "title": "refuses eight digits sent with {\"country\":\"Denmark\"}",
+            "duration": 15.058751999999913,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data refuses eight digits sent with {\"jurisdiction\":\"dk\"}",
+            "status": "passed",
+            "title": "refuses eight digits sent with {\"jurisdiction\":\"dk\"}",
+            "duration": 0.21641999999997097,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads eight digits sent with {\"country_code\":\"GB\"}",
+            "status": "passed",
+            "title": "reads eight digits sent with {\"country_code\":\"GB\"}",
+            "duration": 0.36017500000002656,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads eight digits sent with {\"country\":\"United Kingdom\"}",
+            "status": "passed",
+            "title": "reads eight digits sent with {\"country\":\"United Kingdom\"}",
+            "duration": 0.15381300000012743,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads eight digits sent with {\"jurisdiction\":\"england-wales\"}",
+            "status": "passed",
+            "title": "reads eight digits sent with {\"jurisdiction\":\"england-wales\"}",
+            "duration": 0.14003999999999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads eight digits sent with {\"country\":\"\"}",
+            "status": "passed",
+            "title": "reads eight digits sent with {\"country\":\"\"}",
+            "duration": 0.11889399999995476,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-company-data"
+            ],
+            "fullName": "uk-company-data reads an overseas company's UK number sent with its own country",
+            "status": "passed",
+            "title": "reads an overseas company's UK number sent with its own country",
+            "duration": 0.17353400000001784,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"09999999\"",
+            "status": "passed",
+            "title": "reads \"09999999\"",
+            "duration": 0.45785099999989143,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"9999999\"",
+            "status": "passed",
+            "title": "reads \"9999999\"",
+            "duration": 0.13475500000004104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"999999\"",
+            "status": "passed",
+            "title": "reads \"999999\"",
+            "duration": 0.09661500000015621,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"0999 9999\"",
+            "status": "passed",
+            "title": "reads \"0999 9999\"",
+            "duration": 0.08721199999990858,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"09 999 999\"",
+            "status": "passed",
+            "title": "reads \"09 999 999\"",
+            "duration": 0.08167499999990468,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"09 999999\"",
+            "status": "passed",
+            "title": "reads \"09 999999\"",
+            "duration": 0.07721199999991768,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"GB09999999\"",
+            "status": "passed",
+            "title": "reads \"GB09999999\"",
+            "duration": 0.1167920000000322,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"GB9999999\"",
+            "status": "passed",
+            "title": "reads \"GB9999999\"",
+            "duration": 0.17117900000016562,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"SC999999\"",
+            "status": "passed",
+            "title": "reads \"SC999999\"",
+            "duration": 0.1962750000000142,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"sc999999\"",
+            "status": "passed",
+            "title": "reads \"sc999999\"",
+            "duration": 0.11461400000007416,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"SC 999999\"",
+            "status": "passed",
+            "title": "reads \"SC 999999\"",
+            "duration": 0.09050300000012612,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"OE999999\"",
+            "status": "passed",
+            "title": "reads \"OE999999\"",
+            "duration": 0.12144800000010036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"R0999999\"",
+            "status": "passed",
+            "title": "reads \"R0999999\"",
+            "duration": 0.09642300000018622,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"No. 09999999\"",
+            "status": "passed",
+            "title": "reads \"No. 09999999\"",
+            "duration": 0.11336000000005697,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example Ltd, company number 09999999, London\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd, company number 09999999, London\"",
+            "duration": 0.16847199999983786,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example Ltd (SC999999), Glasgow\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd (SC999999), Glasgow\"",
+            "duration": 0.12297000000012304,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example Ltd SC-999999, Glasgow\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd SC-999999, Glasgow\"",
+            "duration": 0.09796899999992092,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example Ltd, number: sc 999999\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd, number: sc 999999\"",
+            "duration": 0.0893029999999726,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example Ltd (SC no. 999999)\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd (SC no. 999999)\"",
+            "duration": 0.08407699999997931,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"SC 99 99 99\"",
+            "status": "passed",
+            "title": "reads \"SC 99 99 99\"",
+            "duration": 0.07666400000016438,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"S.C. 999999\"",
+            "status": "passed",
+            "title": "reads \"S.C. 999999\"",
+            "duration": 0.07635400000003756,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example Society IP-99999R\"",
+            "status": "passed",
+            "title": "reads \"Example Society IP-99999R\"",
+            "duration": 0.11722999999983585,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"EXAMPLE LTD COMPANY NO. 999999\"",
+            "status": "passed",
+            "title": "reads \"EXAMPLE LTD COMPANY NO. 999999\"",
+            "duration": 0.13045800000008967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example Ltd, UK 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd, UK 09999999\"",
+            "duration": 0.17353099999991173,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example Ltd 9999999\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd 9999999\"",
+            "duration": 0.15602199999989352,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"nº999999\"",
+            "status": "passed",
+            "title": "reads \"nº999999\"",
+            "duration": 0.10841000000004897,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"nr9999999\"",
+            "status": "passed",
+            "title": "reads \"nr9999999\"",
+            "duration": 0.12102499999991778,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example Ltd, nº 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example Ltd, nº 09999999\"",
+            "duration": 0.09609199999999873,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"999 999\"",
+            "status": "passed",
+            "title": "reads \"999 999\"",
+            "duration": 0.08451300000001538,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"9 999 999\"",
+            "status": "passed",
+            "title": "reads \"9 999 999\"",
+            "duration": 0.0901890000000094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"09 99 99 99\"",
+            "status": "passed",
+            "title": "reads \"09 99 99 99\"",
+            "duration": 0.0775220000000445,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"0999 9999.\"",
+            "status": "passed",
+            "title": "reads \"0999 9999.\"",
+            "duration": 0.07799099999988357,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"999 999.\"",
+            "status": "passed",
+            "title": "reads \"999 999.\"",
+            "duration": 0.07610999999997148,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"FC 999999\"",
+            "status": "passed",
+            "title": "reads \"FC 999999\"",
+            "duration": 0.14323699999999917,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example FC 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example FC 09999999\"",
+            "duration": 0.1373550000000705,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example PC 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example PC 09999999\"",
+            "duration": 0.0985720000001038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example IP 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example IP 09999999\"",
+            "duration": 0.09584700000004887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example NI 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example NI 09999999\"",
+            "duration": 0.08845100000007733,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example SC 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example SC 09999999\"",
+            "duration": 0.08847599999990052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example GS 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example GS 09999999\"",
+            "duration": 0.176721999999927,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example EN 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example EN 09999999\"",
+            "duration": 0.12387100000000828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example SE 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example SE 09999999\"",
+            "duration": 0.1332119999999577,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"Example NO 09999999\"",
+            "status": "passed",
+            "title": "reads \"Example NO 09999999\"",
+            "duration": 0.12215999999989435,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads \"SC 09999999\"",
+            "status": "passed",
+            "title": "reads \"SC 09999999\"",
+            "duration": 0.10374499999988984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"556703-7485\" before any call",
+            "status": "passed",
+            "title": "refuses \"556703-7485\" before any call",
+            "duration": 0.11335799999983465,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"556703 7485\" before any call",
+            "status": "passed",
+            "title": "refuses \"556703 7485\" before any call",
+            "duration": 0.09355099999993399,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"5567037485\" before any call",
+            "status": "passed",
+            "title": "refuses \"5567037485\" before any call",
+            "duration": 0.08609500000011394,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"SE556703748501\" before any call",
+            "status": "passed",
+            "title": "refuses \"SE556703748501\" before any call",
+            "duration": 0.09851500000013402,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"GB220430231\" before any call",
+            "status": "passed",
+            "title": "refuses \"GB220430231\" before any call",
+            "duration": 0.0841240000002017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"GB 220 4302 31\" before any call",
+            "status": "passed",
+            "title": "refuses \"GB 220 4302 31\" before any call",
+            "duration": 0.08998599999995349,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"+44 20 7946 0958\" before any call",
+            "status": "passed",
+            "title": "refuses \"+44 20 7946 0958\" before any call",
+            "duration": 0.08923700000013923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"020 7946 0958\" before any call",
+            "status": "passed",
+            "title": "refuses \"020 7946 0958\" before any call",
+            "duration": 0.13279400000010355,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"2026-12-24\" before any call",
+            "status": "passed",
+            "title": "refuses \"2026-12-24\" before any call",
+            "duration": 0.10493799999994735,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"24/12/2026\" before any call",
+            "status": "passed",
+            "title": "refuses \"24/12/2026\" before any call",
+            "duration": 0.08822799999984454,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"HRB 126158\" before any call",
+            "status": "passed",
+            "title": "refuses \"HRB 126158\" before any call",
+            "duration": 0.10505600000010418,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"DE129273398\" before any call",
+            "status": "passed",
+            "title": "refuses \"DE129273398\" before any call",
+            "duration": 0.09666700000002493,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"0112038-9\" before any call",
+            "status": "passed",
+            "title": "refuses \"0112038-9\" before any call",
+            "duration": 0.08373200000005454,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"09999999-1\" before any call",
+            "status": "passed",
+            "title": "refuses \"09999999-1\" before any call",
+            "duration": 0.0805119999999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"099999994\" before any call",
+            "status": "passed",
+            "title": "refuses \"099999994\" before any call",
+            "duration": 0.08270999999990636,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"0999.9999\" before any call",
+            "status": "passed",
+            "title": "refuses \"0999.9999\" before any call",
+            "duration": 0.08177099999988968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"0999-9999\" before any call",
+            "status": "passed",
+            "title": "refuses \"0999-9999\" before any call",
+            "duration": 0.12188700000001518,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"09-999-999\" before any call",
+            "status": "passed",
+            "title": "refuses \"09-999-999\" before any call",
+            "duration": 0.13329799999996794,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"09.999.999\" before any call",
+            "status": "passed",
+            "title": "refuses \"09.999.999\" before any call",
+            "duration": 0.373491999999942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"09-999999\" before any call",
+            "status": "passed",
+            "title": "refuses \"09-999999\" before any call",
+            "duration": 0.18105100000002494,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"XX999999\" before any call",
+            "status": "passed",
+            "title": "refuses \"XX999999\" before any call",
+            "duration": 0.14997100000005048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"Example SE 999999\" before any call",
+            "status": "passed",
+            "title": "refuses \"Example SE 999999\" before any call",
+            "duration": 0.17213900000001559,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"Example FC 999999\" before any call",
+            "status": "passed",
+            "title": "refuses \"Example FC 999999\" before any call",
+            "duration": 0.15126799999984542,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"99 99 99 99\" before any call",
+            "status": "passed",
+            "title": "refuses \"99 99 99 99\" before any call",
+            "duration": 0.1047449999998662,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"org nr 99999993\" before any call",
+            "status": "passed",
+            "title": "refuses \"org nr 99999993\" before any call",
+            "duration": 0.11215500000002976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"KVK nº 33011433\" before any call",
+            "status": "passed",
+            "title": "refuses \"KVK nº 33011433\" before any call",
+            "duration": 0.10488299999997253,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"ES 99999999\" before any call",
+            "status": "passed",
+            "title": "refuses \"ES 99999999\" before any call",
+            "duration": 0.1207480000000487,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"DK 24256790\" before any call",
+            "status": "passed",
+            "title": "refuses \"DK 24256790\" before any call",
+            "duration": 0.11773599999992257,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"Example ApS, DK-24256790, Aarhus\" before any call",
+            "status": "passed",
+            "title": "refuses \"Example ApS, DK-24256790, Aarhus\" before any call",
+            "duration": 0.09839400000009846,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"KVK-nummer 33011433\" before any call",
+            "status": "passed",
+            "title": "refuses \"KVK-nummer 33011433\" before any call",
+            "duration": 0.09245899999996254,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"RCS Luxembourg B 123456\" before any call",
+            "status": "passed",
+            "title": "refuses \"RCS Luxembourg B 123456\" before any call",
+            "duration": 0.15514100000018516,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"ATU 33864707\" before any call",
+            "status": "passed",
+            "title": "refuses \"ATU 33864707\" before any call",
+            "duration": 0.11623200000008183,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses \"Example AB (556703-7485), Stockholm\" before any call",
+            "status": "passed",
+            "title": "refuses \"Example AB (556703-7485), Stockholm\" before any call",
+            "duration": 0.09509600000001228,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses eight digits sent with {\"country_code\":\"DK\"}",
+            "status": "passed",
+            "title": "refuses eight digits sent with {\"country_code\":\"DK\"}",
+            "duration": 0.13471600000002582,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses eight digits sent with {\"country\":\"Denmark\"}",
+            "status": "passed",
+            "title": "refuses eight digits sent with {\"country\":\"Denmark\"}",
+            "duration": 0.1199069999997846,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers refuses eight digits sent with {\"jurisdiction\":\"dk\"}",
+            "status": "passed",
+            "title": "refuses eight digits sent with {\"jurisdiction\":\"dk\"}",
+            "duration": 0.3497059999999692,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads eight digits sent with {\"country_code\":\"GB\"}",
+            "status": "passed",
+            "title": "reads eight digits sent with {\"country_code\":\"GB\"}",
+            "duration": 0.2950050000001738,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads eight digits sent with {\"country\":\"United Kingdom\"}",
+            "status": "passed",
+            "title": "reads eight digits sent with {\"country\":\"United Kingdom\"}",
+            "duration": 0.14326499999992848,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads eight digits sent with {\"jurisdiction\":\"england-wales\"}",
+            "status": "passed",
+            "title": "reads eight digits sent with {\"jurisdiction\":\"england-wales\"}",
+            "duration": 0.09758899999997084,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads eight digits sent with {\"country\":\"\"}",
+            "status": "passed",
+            "title": "reads eight digits sent with {\"country\":\"\"}",
+            "duration": 0.08527600000002167,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-companies-house-officers"
+            ],
+            "fullName": "uk-companies-house-officers reads an overseas company's UK number sent with its own country",
+            "status": "passed",
+            "title": "reads an overseas company's UK number sent with its own country",
+            "duration": 0.08904400000005808,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data reads the UID in \"CHE-999.999.999\"",
+            "status": "passed",
+            "title": "reads the UID in \"CHE-999.999.999\"",
+            "duration": 0.8379330000000209,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data reads the UID in \"CHE999999999\"",
+            "status": "passed",
+            "title": "reads the UID in \"CHE999999999\"",
+            "duration": 0.25270099999988815,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data reads the UID in \"Example AG, CHE-999.999.999 MWST, Basel\"",
+            "status": "passed",
+            "title": "reads the UID in \"Example AG, CHE-999.999.999 MWST, Basel\"",
+            "duration": 0.14965000000006512,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data does not look up a UID cut out of \"CHE-999.999.9991\"",
+            "status": "passed",
+            "title": "does not look up a UID cut out of \"CHE-999.999.9991\"",
+            "duration": 0.31720900000004804,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "swiss-company-data"
+            ],
+            "fullName": "swiss-company-data does not look up a UID cut out of \"CHE-999.999.999-12\"",
+            "status": "passed",
+            "title": "does not look up a UID cut out of \"CHE-999.999.999-12\"",
+            "duration": 0.14633499999990818,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to irish-company-data"
+            ],
+            "fullName": "long text sent to irish-company-data letters: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "letters: is refused at once, and no number is taken out of it",
+            "duration": 0.49629699999991317,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to irish-company-data"
+            ],
+            "fullName": "long text sent to irish-company-data the number first: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "the number first: is refused at once, and no number is taken out of it",
+            "duration": 0.3583419999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to irish-company-data"
+            ],
+            "fullName": "long text sent to irish-company-data spaces: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "spaces: is refused at once, and no number is taken out of it",
+            "duration": 0.3433629999999539,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to irish-company-data"
+            ],
+            "fullName": "long text sent to irish-company-data short groups of digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "short groups of digits: is refused at once, and no number is taken out of it",
+            "duration": 0.2988829999999325,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to irish-company-data"
+            ],
+            "fullName": "long text sent to irish-company-data digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "digits: is refused at once, and no number is taken out of it",
+            "duration": 0.3685249999998632,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to irish-company-data"
+            ],
+            "fullName": "long text sent to irish-company-data reads the number in a long address",
+            "status": "passed",
+            "title": "reads the number in a long address",
+            "duration": 0.2736019999999826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to estonian-company-data"
+            ],
+            "fullName": "long text sent to estonian-company-data letters: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "letters: is refused at once, and no number is taken out of it",
+            "duration": 0.5008869999999206,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to estonian-company-data"
+            ],
+            "fullName": "long text sent to estonian-company-data the number first: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "the number first: is refused at once, and no number is taken out of it",
+            "duration": 0.2840489999998681,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to estonian-company-data"
+            ],
+            "fullName": "long text sent to estonian-company-data spaces: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "spaces: is refused at once, and no number is taken out of it",
+            "duration": 0.3688030000000708,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to estonian-company-data"
+            ],
+            "fullName": "long text sent to estonian-company-data short groups of digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "short groups of digits: is refused at once, and no number is taken out of it",
+            "duration": 0.3866970000001402,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to estonian-company-data"
+            ],
+            "fullName": "long text sent to estonian-company-data digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "digits: is refused at once, and no number is taken out of it",
+            "duration": 0.286640000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to estonian-company-data"
+            ],
+            "fullName": "long text sent to estonian-company-data reads the number in a long address",
+            "status": "passed",
+            "title": "reads the number in a long address",
+            "duration": 0.30051899999989473,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to finnish-company-data"
+            ],
+            "fullName": "long text sent to finnish-company-data letters: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "letters: is refused at once, and no number is taken out of it",
+            "duration": 0.4337249999998676,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to finnish-company-data"
+            ],
+            "fullName": "long text sent to finnish-company-data the number first: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "the number first: is refused at once, and no number is taken out of it",
+            "duration": 5.073004000000083,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to finnish-company-data"
+            ],
+            "fullName": "long text sent to finnish-company-data spaces: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "spaces: is refused at once, and no number is taken out of it",
+            "duration": 0.41095499999983076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to finnish-company-data"
+            ],
+            "fullName": "long text sent to finnish-company-data short groups of digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "short groups of digits: is refused at once, and no number is taken out of it",
+            "duration": 0.3870170000000144,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to finnish-company-data"
+            ],
+            "fullName": "long text sent to finnish-company-data digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "digits: is refused at once, and no number is taken out of it",
+            "duration": 0.36692599999992126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to finnish-company-data"
+            ],
+            "fullName": "long text sent to finnish-company-data reads the number in a long address",
+            "status": "passed",
+            "title": "reads the number in a long address",
+            "duration": 0.20940599999994447,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to polish-company-data"
+            ],
+            "fullName": "long text sent to polish-company-data letters: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "letters: is refused at once, and no number is taken out of it",
+            "duration": 0.4757520000000568,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to polish-company-data"
+            ],
+            "fullName": "long text sent to polish-company-data the number first: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "the number first: is refused at once, and no number is taken out of it",
+            "duration": 0.3519819999999072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to polish-company-data"
+            ],
+            "fullName": "long text sent to polish-company-data spaces: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "spaces: is refused at once, and no number is taken out of it",
+            "duration": 0.43385699999998906,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to polish-company-data"
+            ],
+            "fullName": "long text sent to polish-company-data short groups of digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "short groups of digits: is refused at once, and no number is taken out of it",
+            "duration": 0.3029460000000199,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to polish-company-data"
+            ],
+            "fullName": "long text sent to polish-company-data digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "digits: is refused at once, and no number is taken out of it",
+            "duration": 0.2536689999999453,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to polish-company-data"
+            ],
+            "fullName": "long text sent to polish-company-data reads the number in a long address",
+            "status": "passed",
+            "title": "reads the number in a long address",
+            "duration": 0.21210299999984272,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to latvian-company-data"
+            ],
+            "fullName": "long text sent to latvian-company-data letters: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "letters: is refused at once, and no number is taken out of it",
+            "duration": 0.4424850000000333,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to latvian-company-data"
+            ],
+            "fullName": "long text sent to latvian-company-data the number first: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "the number first: is refused at once, and no number is taken out of it",
+            "duration": 0.276211000000103,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to latvian-company-data"
+            ],
+            "fullName": "long text sent to latvian-company-data spaces: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "spaces: is refused at once, and no number is taken out of it",
+            "duration": 0.3209260000000995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to latvian-company-data"
+            ],
+            "fullName": "long text sent to latvian-company-data short groups of digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "short groups of digits: is refused at once, and no number is taken out of it",
+            "duration": 0.35479399999985617,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to latvian-company-data"
+            ],
+            "fullName": "long text sent to latvian-company-data digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "digits: is refused at once, and no number is taken out of it",
+            "duration": 0.2579640000001291,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to latvian-company-data"
+            ],
+            "fullName": "long text sent to latvian-company-data reads the number in a long address",
+            "status": "passed",
+            "title": "reads the number in a long address",
+            "duration": 0.1983460000001287,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to slovenian-company-data"
+            ],
+            "fullName": "long text sent to slovenian-company-data letters: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "letters: is refused at once, and no number is taken out of it",
+            "duration": 0.46263900000008107,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to slovenian-company-data"
+            ],
+            "fullName": "long text sent to slovenian-company-data the number first: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "the number first: is refused at once, and no number is taken out of it",
+            "duration": 0.3292750000000524,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to slovenian-company-data"
+            ],
+            "fullName": "long text sent to slovenian-company-data spaces: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "spaces: is refused at once, and no number is taken out of it",
+            "duration": 0.3506199999999353,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to slovenian-company-data"
+            ],
+            "fullName": "long text sent to slovenian-company-data short groups of digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "short groups of digits: is refused at once, and no number is taken out of it",
+            "duration": 0.3283599999999751,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to slovenian-company-data"
+            ],
+            "fullName": "long text sent to slovenian-company-data digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "digits: is refused at once, and no number is taken out of it",
+            "duration": 0.2810739999999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to slovenian-company-data"
+            ],
+            "fullName": "long text sent to slovenian-company-data reads the number in a long address",
+            "status": "passed",
+            "title": "reads the number in a long address",
+            "duration": 0.22649500000011358,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to danish-company-data"
+            ],
+            "fullName": "long text sent to danish-company-data letters: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "letters: is refused at once, and no number is taken out of it",
+            "duration": 0.39493900000002213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to danish-company-data"
+            ],
+            "fullName": "long text sent to danish-company-data the number first: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "the number first: is refused at once, and no number is taken out of it",
+            "duration": 0.2714179999998123,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to danish-company-data"
+            ],
+            "fullName": "long text sent to danish-company-data spaces: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "spaces: is refused at once, and no number is taken out of it",
+            "duration": 0.30114099999991595,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to danish-company-data"
+            ],
+            "fullName": "long text sent to danish-company-data short groups of digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "short groups of digits: is refused at once, and no number is taken out of it",
+            "duration": 0.32470499999999447,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to danish-company-data"
+            ],
+            "fullName": "long text sent to danish-company-data digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "digits: is refused at once, and no number is taken out of it",
+            "duration": 0.28200300000003153,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to danish-company-data"
+            ],
+            "fullName": "long text sent to danish-company-data reads the number in a long address",
+            "status": "passed",
+            "title": "reads the number in a long address",
+            "duration": 0.16008099999999104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to french-company-data"
+            ],
+            "fullName": "long text sent to french-company-data letters: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "letters: is refused at once, and no number is taken out of it",
+            "duration": 0.3727019999998902,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to french-company-data"
+            ],
+            "fullName": "long text sent to french-company-data the number first: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "the number first: is refused at once, and no number is taken out of it",
+            "duration": 0.3054139999999279,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to french-company-data"
+            ],
+            "fullName": "long text sent to french-company-data spaces: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "spaces: is refused at once, and no number is taken out of it",
+            "duration": 0.3730129999999008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to french-company-data"
+            ],
+            "fullName": "long text sent to french-company-data short groups of digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "short groups of digits: is refused at once, and no number is taken out of it",
+            "duration": 0.3063489999999547,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to french-company-data"
+            ],
+            "fullName": "long text sent to french-company-data digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "digits: is refused at once, and no number is taken out of it",
+            "duration": 0.2920369999999366,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to french-company-data"
+            ],
+            "fullName": "long text sent to french-company-data reads the number in a long address",
+            "status": "passed",
+            "title": "reads the number in a long address",
+            "duration": 0.16249999999990905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to lithuanian-company-data"
+            ],
+            "fullName": "long text sent to lithuanian-company-data letters: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "letters: is refused at once, and no number is taken out of it",
+            "duration": 0.3493589999998221,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to lithuanian-company-data"
+            ],
+            "fullName": "long text sent to lithuanian-company-data the number first: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "the number first: is refused at once, and no number is taken out of it",
+            "duration": 0.25094800000010764,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to lithuanian-company-data"
+            ],
+            "fullName": "long text sent to lithuanian-company-data spaces: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "spaces: is refused at once, and no number is taken out of it",
+            "duration": 0.36807199999998375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to lithuanian-company-data"
+            ],
+            "fullName": "long text sent to lithuanian-company-data short groups of digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "short groups of digits: is refused at once, and no number is taken out of it",
+            "duration": 0.5004649999998492,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to lithuanian-company-data"
+            ],
+            "fullName": "long text sent to lithuanian-company-data digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "digits: is refused at once, and no number is taken out of it",
+            "duration": 0.45164500000009866,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to lithuanian-company-data"
+            ],
+            "fullName": "long text sent to lithuanian-company-data reads the number in a long address",
+            "status": "passed",
+            "title": "reads the number in a long address",
+            "duration": 0.2162069999999403,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to australian-company-data"
+            ],
+            "fullName": "long text sent to australian-company-data letters: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "letters: is refused at once, and no number is taken out of it",
+            "duration": 0.36375299999986055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to australian-company-data"
+            ],
+            "fullName": "long text sent to australian-company-data the number first: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "the number first: is refused at once, and no number is taken out of it",
+            "duration": 0.3130180000000564,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to australian-company-data"
+            ],
+            "fullName": "long text sent to australian-company-data spaces: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "spaces: is refused at once, and no number is taken out of it",
+            "duration": 0.3406170000000657,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to australian-company-data"
+            ],
+            "fullName": "long text sent to australian-company-data short groups of digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "short groups of digits: is refused at once, and no number is taken out of it",
+            "duration": 0.2774939999999333,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to australian-company-data"
+            ],
+            "fullName": "long text sent to australian-company-data digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "digits: is refused at once, and no number is taken out of it",
+            "duration": 0.2866830000000391,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to australian-company-data"
+            ],
+            "fullName": "long text sent to australian-company-data reads the number in a long address",
+            "status": "passed",
+            "title": "reads the number in a long address",
+            "duration": 0.16505499999993845,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to canadian-company-data"
+            ],
+            "fullName": "long text sent to canadian-company-data letters: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "letters: is refused at once, and no number is taken out of it",
+            "duration": 0.548048000000108,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to canadian-company-data"
+            ],
+            "fullName": "long text sent to canadian-company-data the number first: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "the number first: is refused at once, and no number is taken out of it",
+            "duration": 0.439879000000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to canadian-company-data"
+            ],
+            "fullName": "long text sent to canadian-company-data spaces: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "spaces: is refused at once, and no number is taken out of it",
+            "duration": 0.5408469999999852,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to canadian-company-data"
+            ],
+            "fullName": "long text sent to canadian-company-data short groups of digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "short groups of digits: is refused at once, and no number is taken out of it",
+            "duration": 0.5420950000000175,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to canadian-company-data"
+            ],
+            "fullName": "long text sent to canadian-company-data digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "digits: is refused at once, and no number is taken out of it",
+            "duration": 0.7406049999999595,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to canadian-company-data"
+            ],
+            "fullName": "long text sent to canadian-company-data reads the number in a long address",
+            "status": "passed",
+            "title": "reads the number in a long address",
+            "duration": 0.253114000000096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to uk-company-data"
+            ],
+            "fullName": "long text sent to uk-company-data letters: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "letters: is refused at once, and no number is taken out of it",
+            "duration": 0.4075909999999112,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to uk-company-data"
+            ],
+            "fullName": "long text sent to uk-company-data the number first: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "the number first: is refused at once, and no number is taken out of it",
+            "duration": 0.31316999999990003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to uk-company-data"
+            ],
+            "fullName": "long text sent to uk-company-data spaces: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "spaces: is refused at once, and no number is taken out of it",
+            "duration": 0.34225500000002285,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to uk-company-data"
+            ],
+            "fullName": "long text sent to uk-company-data short groups of digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "short groups of digits: is refused at once, and no number is taken out of it",
+            "duration": 0.2875659999999698,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to uk-company-data"
+            ],
+            "fullName": "long text sent to uk-company-data digits: is refused at once, and no number is taken out of it",
+            "status": "passed",
+            "title": "digits: is refused at once, and no number is taken out of it",
+            "duration": 0.27474400000005517,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long text sent to uk-company-data"
+            ],
+            "fullName": "long text sent to uk-company-data reads the number in a long address",
+            "status": "passed",
+            "title": "reads the number in a long address",
+            "duration": 0.2228299999999308,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two readers"
+            ],
+            "fullName": "the two readers read a text without digits as a name, whatever its length",
+            "status": "passed",
+            "title": "read a text without digits as a name, whatever its length",
+            "duration": 0.7561960000000454,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two readers"
+            ],
+            "fullName": "the two readers give the whole number or none at 499 characters",
+            "status": "passed",
+            "title": "give the whole number or none at 499 characters",
+            "duration": 0.36677099999997154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two readers"
+            ],
+            "fullName": "the two readers give the whole number or none at 500 characters",
+            "status": "passed",
+            "title": "give the whole number or none at 500 characters",
+            "duration": 0.23046799999997347,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two readers"
+            ],
+            "fullName": "the two readers give the whole number or none at 501 characters",
+            "status": "passed",
+            "title": "give the whole number or none at 501 characters",
+            "duration": 0.11158199999999852,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two readers"
+            ],
+            "fullName": "the two readers give the whole number or none at 700 characters",
+            "status": "passed",
+            "title": "give the whole number or none at 700 characters",
+            "duration": 0.08869499999991604,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two readers"
+            ],
+            "fullName": "the two readers see a label before a run of spaces or dots",
+            "status": "passed",
+            "title": "see a label before a run of spaces or dots",
+            "duration": 0.21897000000012667,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798115261092,
+        "endTime": 1798115261257.3667,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8f67f3addfe20bd0/apps/api/src/capabilities/register-number-reading.test.ts"
+      }
+    ]
+  }
+}

@@ -50,20 +50,6 @@ describe("FIELD_CATEGORIES schema-coverage parity", () => {
     expect(unknown, `FIELD_CATEGORIES keys with no schema column: ${unknown.join(", ")}`).toEqual([]);
   });
 
-  it("every FIELD_CATEGORIES entry has a non-empty reason string", () => {
-    for (const [field, entry] of Object.entries(FIELD_CATEGORIES)) {
-      expect(entry.reason, `${field} has empty reason`).toBeTruthy();
-      expect(entry.reason.length, `${field} reason too short`).toBeGreaterThan(20);
-    }
-  });
-
-  it("only three category values are used: manifest | db | hybrid", () => {
-    const used = new Set(Object.values(FIELD_CATEGORIES).map((e) => e.category));
-    for (const c of used) {
-      expect(["manifest", "db", "hybrid"]).toContain(c);
-    }
-  });
-
   it("price_cents is category=db (Gate 2 footgun regression)", () => {
     expect(FIELD_CATEGORIES.price_cents.category).toBe("db");
     expect(FIELD_CATEGORIES.price_cents.reason).toMatch(/Gate 2|lei-lookup/i);

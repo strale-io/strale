@@ -81,6 +81,11 @@ export function setCostDeadline(timeoutMs: number): number {
   if (cost) cost.deadline = deadline;
   return deadline;
 }
+/** Drop the call's deadline, for work that is allowed to outlast it (a bundle run). */
+export function clearCostDeadline(): void {
+  const cost = scope.getStore();
+  if (cost) delete cost.deadline;
+}
 export function remainingCallMs(defaultMs = 30_000): number {
   const deadline = scope.getStore()?.deadline;
   const ms = deadline === undefined ? defaultMs : Math.min(defaultMs, deadline - Date.now());

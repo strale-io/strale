@@ -200,15 +200,6 @@ describe("chargeClaimed", () => {
     expect(await chargeClaimed(db, stripe, CLAIM)).toBe("retry");
   });
 
-  it("switches auto top-up off on a declined card", async () => {
-    const { db, patches } = fakeDb();
-    const { stripe } = stripeReturning(() => {
-      throw Object.assign(new Error("Your card was declined."), { type: "StripeCardError", code: "card_declined", decline_code: "insufficient_funds" });
-    });
-    expect(await chargeClaimed(db, stripe, CLAIM)).toBe("failed");
-    expect(patches.at(-1)).toMatchObject({ enabled: false, chargeKey: null, attemptStartedAt: null, lastStatus: "failed", lastError: "insufficient_funds" });
-  });
-
   it("forgets the saved card on a decline and detaches it at Stripe, as DELETE does (Terms)", async () => {
     const { db, patches } = fakeDb();
     const detach = vi.fn(async () => ({}));
@@ -217,7 +208,7 @@ describe("chargeClaimed", () => {
     });
     const stripe = { paymentIntents: { create }, paymentMethods: { detach } } as never;
     expect(await chargeClaimed(db, stripe, CLAIM)).toBe("failed");
-    expect(patches.at(-1)).toMatchObject({ enabled: false });
+    expect(patches.at(-1)).toMatchObject({ enabled: false, chargeKey: null, attemptStartedAt: null, lastStatus: "failed", lastError: "insufficient_funds" });
     expect(patches.at(-1)).toMatchObject({ stripePaymentMethodId: null, cardBrand: null, cardLast4: null });
     expect(detach).toHaveBeenCalledWith(CLAIM.paymentMethodId);
   });

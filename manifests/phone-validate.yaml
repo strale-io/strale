@@ -32,11 +32,26 @@ output_schema:
     international_format:
       type: string
     country_code:
-      type: string
+      type:
+        - string
+        - "null"
+      description: Null when the number belongs to no single country.
+    country_name:
+      type:
+        - string
+        - "null"
+      description: The country's name, or its two-letter code. Null when the number belongs to no single country.
     phone_type:
       type: string
+    carrier:
+      type:
+        - string
+        - "null"
+      description: Always null. Carrier data is not available.
     is_possible:
       type: boolean
+    input:
+      type: string
 data_source: libphonenumber-js (Google libphonenumber port)
 data_source_type: computed
 transparency_tag: algorithmic
@@ -97,7 +112,9 @@ limitations:
     category: coverage
     severity: info
   - title: Country code hint needed for local numbers
-    text: Numbers without international prefix need a country_code hint for accurate parsing
+    text: >-
+      A number without a + and its country calling code can only be read when country_code says which
+      country it is from. Otherwise the call is refused and not billed.
     category: accuracy
     severity: info
 

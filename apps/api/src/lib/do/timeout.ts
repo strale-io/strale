@@ -1,5 +1,6 @@
 /**
- * The execution budget of one POST /v1/do call, in seconds.
+ * The execution budget of one POST /v1/do call, in seconds, and of one item
+ * of POST /v1/do/batch.
  *
  * The caller's `timeout_seconds` wins, clamped to 5–60. When the caller sends
  * none, the default is 30 seconds, unless the tool is listed below as needing
@@ -32,6 +33,13 @@ export const COBALT_MAX_BUDGET_SECONDS = 55;
 
 /** page-speed-test's POST /v1/do default; apps/web's docs read it by name. */
 export const PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS = 50;
+/** The least time one page-speed-test runs with: a whole run, the first look at the page and the answer. */
+export const PAGE_SPEED_MIN_TIMEOUT_SECONDS = 40;
+/** What a caller with too little time should do; the same words stand in the manifest. */
+export const PAGE_SPEED_TIMEOUT_ADVICE =
+  `On POST /v1/do send timeout_seconds ${PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS} to ${DO_MAX_TIMEOUT_SECONDS}, or leave it out.`;
+/** How many page-speed-tests one caller may have running at once; the rest wait or are refused as busy. */
+export const PAGE_SPEED_RUNS_PER_CALLER = 3;
 
 /**
  * Tools whose answer routinely takes longer than the 30-second default.
@@ -42,11 +50,11 @@ export const PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS = 50;
  *   by polling 15 seconds apart. Cobalt bills the search either way, so a call
  *   that runs out of time before the result costs a slot of the monthly cap
  *   and earns nothing.
- * - page-speed-test: Google runs a whole Lighthouse test before it answers,
- *   which took up to about 50 seconds for calls that did finish, so 30 seconds
- *   cut off reports that were coming (failure digest 2026-12-15 to 12-21: 18
- *   calls). 50, not 60: the SDKs and many MCP clients stop waiting at 60
- *   seconds, and a report that lands after the caller has left is still charged.
+ * - page-speed-test: a whole Lighthouse test runs before it answers, which on
+ *   a heavy page takes longer than 30 seconds, so that default cut off reports
+ *   that were coming (failure digest 2026-12-15 to 12-21: 18 calls). 50, not
+ *   60: the SDKs and many MCP clients stop waiting at 60 seconds, and a report
+ *   that lands after the caller has left is still charged.
  */
 const LONGER_DEFAULT_SECONDS: ReadonlyMap<string, number> = new Map([
   ["us-company-data-cobalt", COBALT_DEFAULT_TIMEOUT_SECONDS],
@@ -77,6 +85,7 @@ export function doTimeoutSeconds(requested: number | undefined, slug: string | n
  */
 const X402_CALL_BUDGET_SECONDS: ReadonlyMap<string, number> = new Map([
   ["us-company-data-cobalt", COBALT_MAX_BUDGET_SECONDS],
+  ["page-speed-test", PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS],
 ]);
 
 /** The one budget for a whole x402 call of `slug`, in ms, or null for none. */

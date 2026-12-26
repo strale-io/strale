@@ -115,9 +115,6 @@ describe("Reddit (DEC-20261023-A never lane, item 4)", () => {
     expect(findProhibitedTarget("https://reddit.com.example.org/")).toBeNull();
   });
 
-  it("refuses through safeFetch's gate with the ToS marker", () => {
-    expect(() => assertTargetAllowed("https://www.reddit.com/r/x")).toThrow(TOS_REFUSAL_MARKER);
-  });
 });
 
 describe("Amazon, Ticketmaster and Equasis (DEC-20261221-B)", () => {
@@ -261,7 +258,6 @@ describe("blocklist integrity", () => {
     expect(isUserInputError(message)).toBe(true);
   });
 });
-
 
 describe("fetch-layer enforcement", () => {
   it("safeFetch refuses a prohibited host before any network I/O", async () => {

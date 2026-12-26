@@ -265,7 +265,6 @@ test('the SCRAM verifier matches the RFC 7677 known answer', async () => {
 test('the verifier salts from a CSPRNG and iterates at least 4096 times', async () => {
   const { scramVerifier } = await import('./scram-verifier.mjs');
   assert.match(verifier, /randomBytes\(16\)/, 'the salt must come from node:crypto randomBytes');
-  assert.ok(!/randomBytes/.test(verifier.split('randomBytes')[0].split('import')[1] ?? ''), 'sanity');
   const [a, b] = [scramVerifier('same-password'), scramVerifier('same-password')];
   assert.notEqual(a, b, 'two runs produced the same verifier, so the salt is not fresh per call');
   const iterations = Number(/SCRAM-SHA-256\$(\d+):/.exec(a)[1]);

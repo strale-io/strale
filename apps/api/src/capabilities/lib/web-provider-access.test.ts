@@ -180,18 +180,13 @@ describe("escalation that is NOT routing around a block still works", () => {
     const r = await fetchPage(PAGE);
     expect(r.html).toBe(REAL_PAGE);
     expect(browserlessFetchMock).toHaveBeenCalledTimes(1);
+    expect(globalThis.fetch, "a third route (Jina) was tried").not.toHaveBeenCalled();
   });
 
   it("a plain 5xx (not a challenge) falls through to Browserless", async () => {
     pageResponse = () => html("upstream broke", 502);
     const r = await fetchPage(PAGE);
     expect(r.html).toBe(REAL_PAGE);
-  });
-
-  it("Jina is never called on the way", async () => {
-    pageResponse = () => html("<html><body></body></html>");
-    await fetchPage(PAGE);
-    expect(globalThis.fetch).not.toHaveBeenCalled();
   });
 
   it("an X-Response-Code of 200 is an ordinary render", async () => {
@@ -330,7 +325,9 @@ describe("a rendered route with no plain tier looks at the site plainly first", 
   it("an ordinary page passes, and so does a plain 5xx (the render may still work)", async () => {
     await expect(assertPlainPreflightAllowed(PAGE)).resolves.toBe(200);
     pageResponse = () => html("server error", 502);
-    await expect(assertPlainPreflightAllowed(PAGE)).resolves.toBe(502);
+    const onAnswer = vi.fn();
+    await expect(assertPlainPreflightAllowed(PAGE, { onAnswer })).resolves.toBe(502);
+    expect(onAnswer).toHaveBeenCalledWith(502, expect.stringContaining("text/html"));
   });
 
   it("a transport failure is left to the rendered route (timeout, DNS, TLS, parser, dual-stack, a long chain)", async () => {

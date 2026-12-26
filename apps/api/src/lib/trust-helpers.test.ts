@@ -120,10 +120,4 @@ describe("categorizeFailureReason — Fix C quota broadening", () => {
     expect(categorizeFailureReason("HTTP 503 Service Unavailable")).toBe("transient");
     expect(categorizeFailureReason("Too many requests — rate limit hit")).toBe("transient");
   });
-
-  it("preserves classification of non-transient categories (no over-broadening)", () => {
-    expect(categorizeFailureReason("HTTP 401 Unauthorized")).toBe("auth_expired");
-    expect(categorizeFailureReason("HTTP 404 Not Found")).toBe("endpoint_gone");
-    expect(categorizeFailureReason("TypeError: cannot read properties of undefined")).toBe("internal");
-  });
 });

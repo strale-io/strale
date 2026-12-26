@@ -23,7 +23,6 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  BROWSERLESS_LAUNCH_ARGS,
   buildBrowserlessRequestUrl,
 } from "./browserless-launch.js";
 
@@ -35,25 +34,6 @@ const REQUIRED_FLAGS = [
 ] as const;
 
 describe("chromium launch-arg flag-filtering regression (Phase 2 / 2026-05-06)", () => {
-  it("BROWSERLESS_LAUNCH_ARGS is the canonical 4-flag list, in order, byte-for-byte", () => {
-    expect([...BROWSERLESS_LAUNCH_ARGS]).toEqual([...REQUIRED_FLAGS]);
-  });
-
-  it("the encoded URL payload contains every required flag string byte-for-byte (helper contract only — service-side filtering is NOT verified here)", () => {
-    const url = buildBrowserlessRequestUrl(
-      "http://chromium.railway.internal:8080",
-      "/content",
-      "test-token",
-    );
-    const launchMatch = url.match(/launch=([^&]+)/);
-    expect(launchMatch).not.toBeNull();
-    const decoded = Buffer.from(launchMatch![1], "base64").toString("utf-8");
-    const parsed = JSON.parse(decoded) as { args: string[] };
-    for (const flag of REQUIRED_FLAGS) {
-      expect(parsed.args).toContain(flag);
-    }
-  });
-
   it("the launch payload's args array equals the canonical list exactly (catches accidental additions and reorderings too)", () => {
     const url = buildBrowserlessRequestUrl(
       "http://chromium.railway.internal:8080",

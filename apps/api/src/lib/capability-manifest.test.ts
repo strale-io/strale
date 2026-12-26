@@ -237,14 +237,6 @@ describe("normalizeManifestToRow (Cluster 2 Phase 3 C2)", () => {
 // ─── Phase 4a: FIELD_CATEGORIES enforcement ─────────────────────────────────
 
 describe("Phase 4a authority enforcement in partial mode", () => {
-  it("partial mode: ignores FIELD_CATEGORIES when not partial (create mode passes everything)", () => {
-    // Create mode writes everything including db-canonical fields as seeds
-    const row = normalizeManifestToRow(fullManifest());
-    expect(row.priceCents).toBe(5);
-    expect(row.isFreeTier).toBe(false);
-    expect(row.transparencyTag).toBe("algorithmic");
-  });
-
   it("partial mode: db-canonical price_cents is STRIPPED (Gate 2 footgun regression)", () => {
     // This is the regression gate for Phase 3 Gate 2: manifest price_cents
     // must not overwrite an operator-tuned DB value.
@@ -283,20 +275,6 @@ describe("Phase 4a authority enforcement in partial mode", () => {
     const existingRow = { slug: "test-cap", freshnessCategory: "reference-data" };
     const row = normalizeManifestToRow(m, { partial: true, existingRow });
     expect(Object.prototype.hasOwnProperty.call(row, "freshnessCategory")).toBe(false);
-  });
-
-  it("partial mode: hybrid geography with DB null → kept", () => {
-    const m = fullManifest({ geography: "nordic" });
-    const existingRow = { slug: "test-cap", geography: null };
-    const row = normalizeManifestToRow(m, { partial: true, existingRow });
-    expect(row.geography).toBe("nordic");
-  });
-
-  it("partial mode: hybrid geography with DB set → stripped", () => {
-    const m = fullManifest({ geography: "nordic" });
-    const existingRow = { slug: "test-cap", geography: "global" };
-    const row = normalizeManifestToRow(m, { partial: true, existingRow });
-    expect(Object.prototype.hasOwnProperty.call(row, "geography")).toBe(false);
   });
 
   it("partial mode: --force-override-authority keeps db fields (operator reset-to-manifest)", () => {

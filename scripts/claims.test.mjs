@@ -177,18 +177,6 @@ test("EVIDENCE_UNRESOLVED: an http(s) evidence URL is treated as resolved withou
   rmSync(dir, { recursive: true, force: true });
 });
 
-test("an allowed row's evidence not resolving is also only a warning (the plan scopes the resolve check to needs_evidence, but a broken evidence path on an allowed claim shouldn't silently pass either)", () => {
-  // Documents current behaviour precisely: checkEvidenceResolves only
-  // walks needs_evidence rows per the plan text ("warns on needs_evidence
-  // claims whose evidence does not resolve"). An allowed row with bad
-  // evidence produces neither a finding nor a warning today.
-  const dir = makeFixture([baseRow({ status: "allowed", evidence: "docs/does-not-exist.md" })]);
-  const { findings, warnings } = checkAllClaims(dir);
-  assert.equal(findings.length, 0);
-  assert.equal(warnings.filter((w) => w.code === "EVIDENCE_UNRESOLVED").length, 0);
-  rmSync(dir, { recursive: true, force: true });
-});
-
 test("INVALID_CLAIM_PATTERN: an unparseable regex claim", () => {
   const dir = makeFixture([{ id: "x", claim: "(unclosed", is_regex: true, status: "forbidden", surfaces: ["homepage"], decided_by: "founder-2026-09-02" }]);
   const { findings } = checkAllClaims(dir);

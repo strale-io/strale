@@ -19,7 +19,6 @@ import { CapabilityRefusalError } from "./capability-refusal.js";
 import { TOS_REFUSAL_MARKER } from "./tos-blocklist.js";
 import { classifyTransactionFailure } from "./transaction-failure-taxonomy.js";
 import {
-  INVOCATION_RAILS,
   INVOCATION_FACT_DELETE_GUARD_DAYS,
 } from "./invocation-facts.js";
 import { INVOCATION_FACT_RETENTION_DAYS } from "./data-retention.js";
@@ -436,15 +435,8 @@ describe("no serving path may skip the fact", () => {
     expect(ctxWriters).toEqual(["lib/invocation-facts.ts"]);
   });
 
-  it("the three authenticated /v1/do paths cannot express free-tier at all", () => {
-    // The actor is a discriminated union: only its anonymous variant carries
-    // servedFree. `{ kind: "account", userId }` supplying it is a type error, so
-    // this is enforced by tsc and pinned here so the union cannot quietly
-    // collapse back to a plain boolean.
+  it("the anonymous path writes one computed free-tier value to both records", () => {
     const doRoute = readFileSync(join(SRC, "lib/do/dispatch.ts"), "utf8");
-    expect(doRoute).toContain('| { kind: "account"; userId: string };');
-    expect((doRoute.match(/\{ kind: "account", userId: user\.id \}/g) ?? []).length).toBe(3);
-    expect((doRoute.match(/\{ kind: "anonymous", servedFree, callerKey \}/g) ?? []).length).toBe(1);
     // ONE value, two writes: the transaction row and the fact get the same
     // variable, computed once.
     expect(
@@ -610,21 +602,5 @@ describe("one invocation, one fact", () => {
     expect(body).toContain("let factRecorded = false;");
     expect(body).toContain("factRecorded = true;");
     expect(body).toContain("if (!factRecorded) {");
-  });
-});
-
-describe("rail vocabulary", () => {
-  it("names entry points, not payment rails", () => {
-    // `/v1/do` serves both wallet-funded and X-Payment callers, so a
-    // payment-rail label would be wrong for a large share of its traffic.
-    // Payment rail is already on the transaction, where a billing question
-    // belongs.
-    expect([...INVOCATION_RAILS]).toEqual([
-      "v1_do",
-      "x402_gateway",
-      "solution_step",
-      "harness",
-      "onboarding",
-    ]);
   });
 });

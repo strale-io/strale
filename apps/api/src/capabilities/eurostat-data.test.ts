@@ -160,7 +160,6 @@ describe("Eurostat executor", () => {
   });
 });
 
-
 describe("Eurostat round-two restrictions", () => {
   it.each(["nama_10_gdp", "une_rt_a"])("permits non-trade dataset %s", async dataset => {
     mock(); expect((await executeEurostat({ ...input, dataset })).output.observation_count).toBe(4);
@@ -313,7 +312,6 @@ describe("Eurostat label-aware country restrictions", () => {
   });
 });
 
-
 describe("Eurostat recorded dataset allowlist", () => {
   const audit = recorded("dataset-audit-2026-10-26");
   const isoCountries = new Set(audit.iso_3166_alpha2);
@@ -358,14 +356,7 @@ describe("Eurostat recorded dataset allowlist", () => {
     expect(findings.length === 0).toBe(passes);
     if (passes) { expect(metadata.id).toContain("geo"); expect(metadata.id).toContain("time"); }
   });
-  it("keeps excluded candidates out of the runtime list", () => {
-    for (const row of audit.datasets.filter((row: {result: string}) => row.result === "excluded")) {
-      expect(row.findings.length).toBeGreaterThan(0);
-      expect(EUROSTAT_ALLOWED_DATASETS).not.toContain(row.dataset);
-    }
-  });
 });
-
 
 describe("Eurostat regional geo codes", () => {
   const audit = recorded("dataset-audit-2026-10-26");

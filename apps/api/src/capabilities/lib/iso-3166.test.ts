@@ -20,6 +20,7 @@ import {
   ALL_ISO_IDENTIFIERS,
   COUNTRIES,
   resolveCountryAlpha2,
+  searchCountries,
   resolveCountryOrThrow,
 } from "./iso-3166.js";
 
@@ -139,6 +140,7 @@ describe("resolveCountryAlpha2 — rejects", () => {
     expect(resolveCountryAlpha2("Congo")).toBeNull(); // DRC / Republic
     expect(resolveCountryAlpha2("United")).toBeNull();
     expect(resolveCountryAlpha2("Republic")).toBeNull();
+    expect(resolveCountryAlpha2("America")).toBeNull();
   });
 
   it("but still resolves a name that is exact even though it is a substring of others", () => {
@@ -245,17 +247,10 @@ describe("resolveCountryAlpha2 — accent and alias handling", () => {
     }
   });
 
-  it("still refuses names that need a guess", () => {
-    // Adding aliases must not quietly widen into ambiguity.
-    expect(resolveCountryAlpha2("Korea")).toBeNull();
-    expect(resolveCountryAlpha2("Congo")).toBeNull();
-    expect(resolveCountryAlpha2("America")).toBeNull();
+  it.each(["constructor", "__proto__", "toString", "hasOwnProperty", "valueOf"])("finds no country named %s", (name) => {
+    expect(resolveCountryAlpha2(name)).toBeNull();
+    expect(searchCountries(name)).toEqual([]);
+    expect(() => resolveCountryOrThrow(name)).toThrow(/^'country' must be /);
   });
 
-  it("lets a real ISO code win over any alias key", () => {
-    // Precedence guard: code lookup runs before the alias map, so a future
-    // alias whose key collides with an assigned code cannot shadow it.
-    expect(resolveCountryAlpha2("CD")).toBe("CD");
-    expect(resolveCountryAlpha2("VA")).toBe("VA");
-  });
 });

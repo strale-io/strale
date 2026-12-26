@@ -1,0 +1,195 @@
+/**
+ * The real worker, Lighthouse included, against a real Chrome and pages served
+ * by this test. The other tests put a stand-in in the worker's place; this one
+ * fails when the worker stops checking requests, fetches source maps, drops
+ * our user agent, leaves windows open, lets the page go on after its wait,
+ * asks the browser about every element or scores half a page.
+ */
+import { existsSync } from "node:fs";
+import http from "node:http";
+import net, { type AddressInfo } from "node:net";
+import { afterAll, beforeAll, expect, it } from "vitest";
+import puppeteer, { type Browser } from "puppeteer-core";
+import { buildBrowserlessSocketUrl } from "../../../lib/browserless-launch.js";
+import { measureWithLighthouse } from "./engine.js";
+
+const CHROME = ["/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
+  .find((path) => existsSync(path));
+const USER_AGENT = "Mozilla/5.0 (compatible; WorkerTest/1.0)";
+
+const asked: Array<{ at: number; url: string; host: string; userAgent: string; accept: string }> = [];
+let privateConnections = 0;
+let privateBase = "";
+const MOVING = 30;
+const text = `<h1>Hello</h1><p>${"word ".repeat(200)}</p>`;
+
+const site = http.createServer((req, res) => {
+  const { pathname } = new URL(req.url!, "http://x");
+  asked.push({ at: Date.now(), url: pathname, host: req.headers.host!.split(":")[0]!, userAgent: req.headers["user-agent"] ?? "", accept: req.headers.accept ?? "" });
+  if (pathname === "/start") return void res.writeHead(302, { location: "/" }).end();
+  if (pathname === "/app.js") return res.end("window.app = 1;\n//# sourceMappingURL=/app.js.map");
+  if (pathname === "/shared.js") return res.end(`fetch("${privateBase}/shared"); setTimeout(() => fetch("/shared-stayed"), 2000);`);
+  if (pathname === "/worker.js") return res.end(`fetch("/worker-ran"); fetch("http://refused.test:${(site.address() as AddressInfo).port}/worker-part", { mode: "no-cors" });`);
+  if (["/late.js", "/late-ad.js", "/late.png"].includes(pathname)) return void setTimeout(() => res.end("window.late = 1;"), 6_000);
+  res.setHeader("content-type", "text/html");
+  if (pathname === "/again") return res.end(`<meta http-equiv="refresh" content="0.2">again`);
+  if (pathname === "/window") return res.end(`<script>setTimeout(() => fetch("/window-stayed"), 2000)</script>`);
+  if (pathname === "/late") return res.end(`<title>t</title>${text}<script src="/late.js"></script>`);
+  if (pathname === "/late-ad") return res.end(`<title>t</title>${text}<script async src="/late-ad.js"></script><img src="/late.png" width="1" height="1">`);
+  if (pathname === "/late-image") return res.end(`<title>t</title><h1>Shop</h1><img src="/late.png" style="width:300px;height:300px">${text}`);
+  if (pathname === "/moving") return res.end(`<title>t</title><style>@keyframes m{to{left:9px}} i{position:relative;animation:m 1s infinite}</style>${text}${"<i>x</i>".repeat(MOVING)}`);
+  if (pathname === "/busy") return res.end(`<title>t</title>${text}<script>setTimeout(function busy() { for (const end = Date.now() + 3000; Date.now() < end;); setTimeout(busy, 0); }, 1000)</script>`);
+  if (pathname !== "/") return res.end("ok");
+  res.end(`<title>t</title><script src="/app.js"></script>${text}
+    <iframe src="/again"></iframe>
+    <img src="http://refused.test:${(site.address() as AddressInfo).port}/part.png">
+    <script>
+      const quiet = (run) => { try { run(); } catch {} };
+      quiet(() => new WebSocket("${privateBase.replace("http", "ws")}/socket"));
+      quiet(() => window.open("${privateBase}/window"));
+      quiet(() => window.open("/window", "own") && fetch("/opened")); // it may be closed before it asks for its page
+      quiet(() => new SharedWorker("/shared.js"));
+      quiet(() => new Worker("/worker.js"));
+      setInterval(() => fetch("/poll"), 200);
+    </script>`);
+});
+const privateServer = http.createServer((_req, res) => res.end("private")).on("connection", () => { privateConnections++; });
+
+/** A run ends by closing its browser, as each production run has a session of its own. */
+async function launch(): Promise<Browser> {
+  // The rules production sends, plus where this test's own names live.
+  const rules = new URL(buildBrowserlessSocketUrl("http://browser.test", "t", 1)).searchParams.get("--host-resolver-rules");
+  return puppeteer.launch({
+    executablePath: CHROME!,
+    args: ["--no-sandbox", "--no-proxy-server", `--host-resolver-rules=${rules},MAP site.test 127.0.0.1,MAP refused.test 127.0.0.1`],
+  });
+}
+
+beforeAll(async () => {
+  if (!CHROME) throw new Error("this test needs Google Chrome or Chromium installed");
+  await Promise.all([site, privateServer].map((server) => new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))));
+  privateBase = `http://127.0.0.1:${(privateServer.address() as AddressInfo).port}`;
+});
+afterAll(() => {
+  for (const server of [site, privateServer]) { server.closeAllConnections(); server.close(); }
+});
+
+/** Passes the connection to the browser on, and notes the commands sent over it. */
+async function listenIn(endpoint: string, commands: string[]): Promise<{ url: string; close: () => void }> {
+  const target = new URL(endpoint);
+  const browserPort = Number(target.port);
+  const relay = net.createServer((client) => {
+    const browser = net.connect(browserPort, "127.0.0.1");
+    let sent = Buffer.alloc(0);
+    let greeted = false;
+    client.on("data", (chunk) => {
+      browser.write(chunk);
+      sent = Buffer.concat([sent, chunk]);
+      if (!greeted) {
+        const end = sent.indexOf("\r\n\r\n");
+        if (end < 0) return;
+        greeted = true;
+        sent = sent.subarray(end + 4);
+      }
+      for (;;) { // one masked WebSocket frame at a time
+        if (sent.length < 2) return;
+        const short = sent[1]! & 127;
+        const head = short === 126 ? 4 : short === 127 ? 10 : 2;
+        if (sent.length < head + 4) return;
+        const size = short === 126 ? sent.readUInt16BE(2) : short === 127 ? Number(sent.readBigUInt64BE(2)) : short;
+        if (sent.length < head + 4 + size) return;
+        const mask = sent.subarray(head, head + 4);
+        const body = Buffer.from(sent.subarray(head + 4, head + 4 + size)).map((byte, i) => byte ^ mask[i % 4]!);
+        const method = /"method":"([\w.]+)"/.exec(Buffer.from(body).toString())?.[1];
+        if (method) commands.push(method);
+        sent = sent.subarray(head + 4 + size);
+      }
+    });
+    browser.on("data", (chunk) => client.write(chunk));
+    for (const [one, other] of [[client, browser], [browser, client]] as const) {
+      one.on("close", () => other.destroy()).on("error", () => other.destroy());
+    }
+  });
+  await new Promise<void>((resolve) => relay.listen(0, "127.0.0.1", resolve));
+  target.port = String((relay.address() as AddressInfo).port);
+  return { url: target.href, close: () => relay.close() };
+}
+
+async function measure(path: string, loadWaitMs: number, commands: string[] = []) {
+  const browser = await launch();
+  const connection = await listenIn(browser.wsEndpoint(), commands);
+  try {
+    const report = await measureWithLighthouse({
+      browserWSEndpoint: connection.url,
+      url: `http://site.test:${(site.address() as AddressInfo).port}${path}`,
+      strategy: "mobile",
+      userAgent: USER_AGENT,
+      deadline: Date.now() + 80_000,
+      loadWaitMs,
+      checkRequest: async (url) => { if (new URL(url).hostname === "refused.test") throw new Error("refused"); },
+      checkDocument: () => {},
+    });
+    // Chrome answers some questions about a page with an error once its scripts are stopped.
+    expect(Object.values(report.audits).flatMap((audit) => audit.errorMessage ?? []), `${path}: findings lost to an error`).toEqual([]);
+    return report;
+  } finally {
+    connection.close();
+    await browser.close();
+  }
+}
+
+it("measures a page as ourselves and keeps it to the addresses it may reach", async () => {
+  const report = await measure("/start", 6_000);
+  expect(report.score).toBeGreaterThan(0);
+  expect(asked.map((r) => r.url)).toEqual(expect.arrayContaining(["/start", "/", "/app.js", "/poll", "/opened", "/shared.js", "/worker-ran"]));
+  // It never goes quiet, so Lighthouse warns; but the page itself had loaded.
+  expect(report.warnings.join()).toMatch(/too slowly/);
+  expect(report.loadCut).toBe(false);
+
+  expect(new URL(report.finalUrl).pathname, "the address after the redirect").toBe("/");
+  // Nothing is loaded after the wait: a page that keeps fetching holds up the end of the recording.
+  const at = (url: string) => asked.filter((r) => r.url === url).map((r) => r.at);
+  // Its scripts stop as well, so this frame reloads itself without one.
+  expect(at("/again").length).toBeGreaterThan(5);
+  expect(Math.max(...at("/again")) - Math.min(...at("/start")), "it kept loading after its wait").toBeLessThan(7_500);
+
+  expect(asked.filter((r) => r.host === "refused.test"), "a refused part was loaded").toEqual([]);
+  expect(privateConnections, "the page reached a private address").toBe(0);
+  expect(asked.map((r) => r.url), "a source map was fetched").not.toContain("/app.js.map");
+  expect(asked.map((r) => r.url), "a window or shared worker stayed open").not.toEqual(expect.arrayContaining([expect.stringMatching(/-stayed$/)]));
+  const pageRequests = asked.filter((r) => ["/start", "/", "/app.js", "/poll"].includes(r.url));
+  expect([...new Set(pageRequests.map((r) => r.userAgent))]).toEqual([USER_AGENT]);
+  // Chrome's own Accept, on the page and on the redirect to it: it takes any type, so a
+  // site cannot refuse us for it and have that read as the site's fault (target-status-accept.test.ts).
+  const documents = asked.filter((r) => ["/start", "/"].includes(r.url));
+  expect(documents.map((r) => r.url)).toEqual(expect.arrayContaining(["/start", "/"]));
+  for (const { url, accept } of documents) expect(accept, url).toMatch(/^text\/html,.*,\*\/\*;q=0\.[1-9]/);
+}, 90_000);
+
+it("says so when what a visitor sees first had not arrived as its wait ended", async () => {
+  expect((await measure("/late", 2_500)).loadCut, "a script holding up the page").toBe(true);
+  expect((await measure("/late-image", 2_500)).loadCut, "an image on the first screen").toBe(true);
+}, 120_000);
+
+it("a page only waiting for an ad or a tracking image is scored, with Lighthouse's own warning", async () => {
+  const report = await measure("/late-ad", 2_500);
+  expect(report.loadCut).toBe(false);
+  expect(report.score).toBeGreaterThan(0);
+  expect(report.warnings.join()).toMatch(/too slowly/);
+}, 90_000);
+
+it("counts the elements a finding names without asking the browser about each: every question is a trip across the Atlantic", async () => {
+  const commands: string[] = [];
+  const report = await measure("/moving", 3_000, commands);
+  expect(report.audits["non-composited-animations"]?.displayValue).toBe(`${MOVING} animated elements found`);
+  expect(commands).toContain("Page.navigate");
+  expect(commands.filter((method) => method === "DOM.resolveNode").length).toBeLessThan(5);
+}, 90_000);
+
+it("a page that is always busy is scored, not called hung, and holds nothing up once its wait is over", async () => {
+  const started = Date.now();
+  const report = await measure("/busy", 2_500);
+  expect(report.runtimeErrorCode).toBe(null);
+  expect(Date.now() - started, "every question waited for the page's scripts").toBeLessThan(40_000);
+  expect(report.score).toBeGreaterThan(0);
+}, 90_000);

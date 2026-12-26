@@ -93,7 +93,6 @@ const LEGACY_COMPONENT_SUM: Record<string, number> = {
   "domain-trust": 29,
   "enhanced-due-diligence": 145,
   "vendor-onboard": 104,
-  "hr-candidate-screen": 30,
   "defi-risk-check": 43,
   "crypto-counterparty-kyb": 53,
   "token-project-dd": 52,

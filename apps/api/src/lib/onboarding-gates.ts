@@ -17,6 +17,7 @@ import { getDb } from "../db/index.js";
 import { capabilities, solutions, solutionSteps } from "../db/schema.js";
 import { eq, inArray } from "drizzle-orm";
 import { logWarn } from "./log.js";
+import { unreadableRef } from "./solution-step-groups.js";
 import type { Manifest } from "./capability-manifest-types.js";
 import {
   getKnownAnswerFixtures,
@@ -56,13 +57,13 @@ function parseSchema(raw: unknown): Record<string, unknown> | null {
  *
  * @param solutionSlug - The solution being created/updated
  * @param inputSchema - The solution's input_schema
- * @param steps - The solution's step definitions
+ * @param steps - The solution's step definitions, in step order
  * @returns Array of violations (empty = all gates pass)
  */
 export async function validateSolution(
   solutionSlug: string,
   inputSchema: unknown,
-  steps: Array<{ capabilitySlug: string; stepOrder: number; inputMap: unknown }>,
+  steps: Array<{ capabilitySlug: string; stepOrder: number; parallelGroup: number | null; inputMap: unknown }>,
 ): Promise<GateViolation[]> {
   const violations: GateViolation[] = [];
   const db = getDb();
@@ -97,6 +98,15 @@ export async function validateSolution(
     const inputMap = parseInputMap(step.inputMap);
 
     for (const [destField, sourceExpr] of Object.entries(inputMap)) {
+      // Gate 4a: the step must be able to read what it refers to when it runs.
+      const unreadable = unreadableRef(steps, i, sourceExpr);
+      if (unreadable) {
+        violations.push({
+          gate: "gate4a_step_ordering",
+          severity: "error",
+          detail: `${solutionSlug} step ${step.stepOrder} (${step.capabilitySlug}): '${destField}' reads ${sourceExpr}, but ${unreadable}`,
+        });
+      }
       if (sourceExpr === "$all_results") continue;
 
       // Gate 1: $input.X references
@@ -117,15 +127,6 @@ export async function validateSolution(
       if (stepMatch) {
         const refIdx = parseInt(stepMatch[1], 10);
         const refField = stepMatch[2].split(/[.\[]/)[0];
-
-        // Forward reference check
-        if (refIdx >= i) {
-          violations.push({
-            gate: "gate4a_step_ordering",
-            severity: "error",
-            detail: `${solutionSlug} step ${step.stepOrder}: forward reference $steps[${refIdx}] at step index ${i}`,
-          });
-        }
 
         // Field exists in referenced step's output
         const refFields = stepOutputFields.get(refIdx);

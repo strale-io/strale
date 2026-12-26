@@ -1,6 +1,6 @@
 slug: business-day-check
 name: "Business Day Check"
-description: "Currently unavailable. Check whether a date is a business day in a country, counting weekends and public holidays. Returns the next business day when it is not."
+description: "Check whether a date is a business day, for countries whose calendar was checked against an official list. Returns the next and previous business day."
 category: validation
 cost_class: free_unlimited
 quota_window: none
@@ -17,10 +17,16 @@ input_schema:
       description: Date to check (YYYY-MM-DD)
     country_code:
       type: string
-      description: ISO 2-letter country code
+      description: "ISO 2-letter code of a country whose calendar was checked; the limitations list them"
+    region:
+      type: string
+      description: "Region code, for countries whose holidays differ by region, for example BY for Bavaria (DE) or SCT for Scotland (GB), or one of these cities and council areas in Australia (AU): Queensland: Brisbane, Cairns, Gold Coast, Ipswich, Logan, Moreton Bay, Redland, Townsville; New South Wales: Central Coast NSW, Newcastle, Sydney, Wollongong. A date on which the regions differ is refused without it, and the message lists the codes answered."
 output_schema:
   type: object
   properties:
+    region:
+      type: string
+      description: "The region the answer is for; present only when one was sent"
     is_business_day:
       type: boolean
     reason:
@@ -29,7 +35,7 @@ output_schema:
       type: string
     previous_business_day:
       type: string
-data_source: Strale calendar engine + Nager.Date API
+data_source: "Strale calendar engine + holiday calendar generated from the vacanza/holidays library (MIT License)"
 data_source_type: computed
 transparency_tag: algorithmic
 freshness_category: reference-data
@@ -58,35 +64,55 @@ output_field_reliability:
   country_code: guaranteed
   is_business_day: guaranteed
   reason: common
+  region: rare
   next_business_day: guaranteed
   previous_business_day: guaranteed
 limitations:
-  - title: Weekend definition varies by country
-    text: Uses Sat-Sun weekends for most countries and Fri-Sat for some Middle Eastern, North African and South Asian countries (for example Bahrain, Algeria and Bangladesh); some Fri-Sat rows are marked unverified in the code. Countries without a holiday calendar, such as Israel, Iran and Nepal, are refused whatever their weekend (see below).
-    category: accuracy
-    severity: info
-  - title: Which holidays count, and regional holidays
+  - title: Checked countries and years
     text: >-
-      Public and bank holidays count as days off; school, government-office, optional and observance days listed in the
-      holiday data do not. A bank holiday counts even where most businesses work (for example Good Friday in Belgium). A
-      public or bank holiday kept only in some states or regions (for example Corpus Christi in parts of Germany, or Good
-      Friday in some US states) is counted for the whole country, so the answer is "not a business day" everywhere in that
-      country on that date. There is no region input.
+      Answers only for calendars checked against an official list. Every other country, region and year is refused and
+      not charged, and so is a date whose next or previous business day falls in a year that was not checked. Calendars
+      checked against an official list on 2026-12-23, 40 countries: AT, AU (only NSW, QLD, SA, WA), BE, CA, CN, CY, CZ,
+      DE, DK, EE, ES, FI, HR, IE, IS, IT, LT, LU, LV, MT, MX, NL, NO, NZ, PL, PT, RO, SG, SI, ZA 2026-2027; FR, US
+      2021-2030; HK, MO 2024-2027; JP 2021-2027; GB 2021-2029; BR 2022-2030; SE 2025-2028; GR 2026; SK 2027. Regions
+      checked on their own: AU: NSW, QLD, SA, WA; DE: BE, BW, BY, HE; ES: AN, AR, AS, CB, CL, CM, CT, EX (2026), GA
+      (2026), IB, MC, MD (2026), PV (2026), RI, VC (2026); FR: 57, 6AE; GB: ENG, NIR, SCT, WLS; NZ: AUK, CAN, CIT, HKB,
+      MBH, NSN, OTA, STL, South Canterbury, TKI, WGN, WTC. Cities and council areas checked on their own: in AU,
+      Queensland: Brisbane, Cairns, Gold Coast, Ipswich, Logan, Moreton Bay, Redland, Townsville; New South Wales:
+      Central Coast NSW, Newcastle, Sydney, Wollongong.
+    category: coverage
+    severity: warning
+  - title: What counts as a day off
+    text: >-
+      A day off is a day the official list for that country names. The lists differ in kind: public holidays in most
+      countries, bank closing days in Brazil, Denmark, Japan and Sweden, federal holidays in Canada and the United States, and in Macao
+      the days every employer must give. A day that only banks, offices or some employers keep, and on which sources differ, is refused and not
+      charged: for example Good Friday in Austria and Belgium, Carnival in Portugal, Good Friday and 5 May in the Netherlands
+      and Christmas Eve in Norway. So are days on which national public offices close and banks open, or the other way round:
+      in the United States the Fridays before a Saturday holiday, and in Scotland the bank holidays England does not have.
+      So is a date whose next or previous business day depends on it. Saturdays and Sundays are days off,
+      except the ones China makes working days.
     category: accuracy
     severity: warning
-  - title: Holiday data from Nager.Date
+  - title: Regional and local holidays
     text: >-
-      Depends on the Nager.Date API for holiday data. If the API is unreachable, rate-limited or returns an
-      unreadable answer, the call fails and is not charged. A country Nager.Date holds no holiday calendar for (for example
-      Thailand, the United Arab Emirates and Saudi Arabia) and a code it does not recognise are refused and not charged,
-      because weekends alone cannot say whether a day is a business day. Nager.Date covers about 50 years either side of the
-      current year; a date outside that window, or within about two weeks of either end of it, is refused and not charged.
-    category: dependency
+      Where a country's regions differ on a date, or on the next or previous business day, and no region is sent, the date
+      is refused and not charged. A region is answered only when its own list was checked. The United States is answered by
+      its federal holidays, Canada by its federal ones, and Italy by its national list without patron-saint days. Holidays
+      of a single town are mostly not known; Spain's municipalities add two a year. In Queensland and New South Wales the days
+      on which a district has its own public holiday are refused, and in Queensland they are many; send one of the cities or
+      council areas checked on their own as the region to get an answer for it.
+    category: accuracy
+    severity: warning
+  - title: Later changes
+    text: >-
+      The calendar ships with the tool and is updated with new releases, not per call (current release 15 December 2026;
+      official lists read 23 December 2026). A holiday declared after that is missing until the next update.
+    category: freshness
     severity: info
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
-  lane: allowed_with_checks
-  acquisition_method: vendor_api
-  upstream_vendor: nager-date
-  checks: pending
+  lane: preferred
+  acquisition_method: licensed_bulk
+  upstream_vendor: vacanza-holidays
