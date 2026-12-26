@@ -101,6 +101,18 @@ const FRENCH_NAMES = nameRules(
 /** The most notices one request to the dataset returns. */
 const NAME_SEARCH_LIMIT = 100;
 
+/** The word "et", which French writes "&" as well. */
+const ET = /(?<![\p{L}\p{M}\p{N}])et(?![\p{L}\p{M}\p{N}])/giu;
+
+/** A name as it is compared: "et" and "&" are one word. */
+const folded = (name: string): string => name.replace(ET, "&");
+
+/** The name as it can stand in a notice, for the search: with "&" and with "et". */
+function spellings(text: string): string[] {
+  const written = (word: string) => folded(text).replace(/\s*&\s*/g, ` ${word} `).trim();
+  return folded(text).includes("&") ? [written("&"), written("et")] : [text];
+}
+
 const sirensOf = (notice: any): string[] => {
   const registre: unknown[] = Array.isArray(notice?.registre) ? notice.registre : [];
   return [...new Set(registre.map((s) => normalizeSiren(String(s))).filter((s) => SIREN_RE.test(s)))];
@@ -116,18 +128,21 @@ async function searchSirenByName(companyName: string): Promise<string> {
   // BODACC search-by-name uses the `commercant` field
   const { total_count, results } = await bodaccQuery({
     limit: String(NAME_SEARCH_LIMIT),
-    where: `commercant like "${nameWithoutForm(companyName, FRENCH_NAMES).replace(/"/g, '\\"')}"`,
+    where: spellings(nameWithoutForm(companyName, FRENCH_NAMES))
+      .map((text) => `commercant like "${text.replace(/"/g, '\\"')}"`)
+      .join(" or "),
     order_by: "dateparution desc",
   });
+  const asked = folded(companyName);
   const notices = results
     .filter((r) => typeof r?.commercant === "string")
     .map((r) => {
-      const company = { id: "", name: r.commercant as string, organisation: false };
+      const company = { id: "", name: folded(r.commercant as string), organisation: false };
       return {
         sirens: sirensOf(r),
         form: readCompanyName(company.name, FRENCH_NAMES).form,
-        named: companiesNamed(companyName, [company], FRENCH_NAMES).length > 0,
-        close: companiesClose(companyName, [company], FRENCH_NAMES).length > 0,
+        named: companiesNamed(asked, [company], FRENCH_NAMES).length > 0,
+        close: companiesClose(asked, [company], FRENCH_NAMES).length > 0,
       };
     });
 
@@ -165,10 +180,10 @@ async function searchSirenByName(companyName: string): Promise<string> {
       "siren", labelled,
     );
   }
-  const { base, form } = readCompanyName(companyName, FRENCH_NAMES);
+  const { base, form } = readCompanyName(asked, FRENCH_NAMES);
   const withoutForm = form !== null && results.some((r) => {
     if (typeof r?.commercant !== "string") return false;
-    const has = readCompanyName(r.commercant, FRENCH_NAMES);
+    const has = readCompanyName(folded(r.commercant), FRENCH_NAMES);
     return has.form === null && has.base === base;
   });
   const message =

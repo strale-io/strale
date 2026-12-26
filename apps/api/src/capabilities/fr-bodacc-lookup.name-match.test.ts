@@ -56,6 +56,29 @@ describe("fr-bodacc-lookup: the name, however its legal form is written", () => 
     expect(await sirenOf(asked)).toBe(A);
   });
 
+  it.each([
+    ["Dupont & Fils", "DUPONT ET FILS"],
+    ["Dupont et Fils", "DUPONT & FILS"],
+    ["Dupont ET Fils SAS", "Dupont&Fils (SAS)"],
+    ["Dupont & Fils", "Dupont & Fils"],
+  ])("reads & and et as one word: %s finds %s", async (asked, written) => {
+    stubBodacc([notice(written, A)]);
+    expect(await sirenOf(asked)).toBe(A);
+  });
+
+  it.each(["Dupont & Fils", "Dupont et Fils"])("searches the register for both spellings of %s", async (asked) => {
+    const fetchMock = stubBodacc([notice("Dupont et Fils", A)]);
+    await run({ company_name: asked });
+    const where = new URL(String(fetchMock.mock.calls[0]![0])).searchParams.get("where")!;
+    expect(where.split(" or ").sort()).toEqual(['commercant like "Dupont & Fils"', 'commercant like "Dupont et Fils"']);
+  });
+
+  it("does not read et inside a word as &", async () => {
+    const fetchMock = stubBodacc([notice("Atelier Etienne", A)]);
+    expect(await sirenOf("Atelier Etienne")).toBe(A);
+    expect(new URL(String(fetchMock.mock.calls[0]![0])).searchParams.get("where")).toBe('commercant like "Atelier Etienne"');
+  });
+
   it("searches without the legal form, and reads 100 notices", async () => {
     const fetchMock = stubBodacc([notice("Verrerie Lumen (SAS)", A)]);
     await run({ company_name: "Verrerie Lumen SAS" });
