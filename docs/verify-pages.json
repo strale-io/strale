@@ -1,0 +1,13 @@
+{
+  "base": "http://127.0.0.1:4471",
+  "pages": [
+    {"path": "/", "shows": ["tools"], "offers": ["Get an API key"]},
+    {"path": "/tools", "shows": ["your agent can call"]},
+    {"path": "/tools/skill-gap-analyze", "shows": ["€0.15 per successful call"], "offers": ["Get an API key"]},
+    {"path": "/solutions/kyb-essentials-uk", "shows": ["€1.50"]},
+    {"path": "/pricing", "shows": ["€0.02 to €1.00"], "offers": ["Get an API key"]},
+    {"path": "/signup", "shows": ["€2.00 in trial credit"]},
+    {"path": "/docs/x402", "shows": ["Pay per request with x402"]},
+    {"path": "/audit/00000000-0000-0000-0000-000000000000", "shows": ["This record requires a valid access token"]}
+  ]
+}
