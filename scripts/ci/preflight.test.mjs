@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import yaml from 'js-yaml';
-import { GUARD_TESTS, selectChecks } from './preflight.mjs';
+import { GUARD_TESTS, excerpt, selectChecks } from './preflight.mjs';
 
 const { gates } = yaml.load(readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8')).jobs;
 
@@ -24,4 +24,13 @@ test('preflight runs the cheap checks of the gates job as CI does', () => {
 
 test('the guard tests exist', () => {
   for (const file of GUARD_TESTS) assert.ok(existsSync(new URL(`../../apps/api/${file}`, import.meta.url)), file);
+});
+
+test('a long failure is cut in the middle, a short one is not', () => {
+  const lines = Array.from({ length: 100 }, (_, i) => `line ${i}`);
+  const cut = excerpt(lines.join('\n')).split('\n');
+  assert.equal(cut.length, 41);
+  assert.equal(cut[0], 'line 0');
+  assert.equal(cut.at(-1), 'line 99');
+  assert.equal(excerpt('one\ntwo\n'), 'one\ntwo');
 });

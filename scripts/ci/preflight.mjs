@@ -12,9 +12,10 @@
  * run only in CI.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { availableParallelism } from 'node:os';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { existsSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { availableParallelism, tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -60,6 +61,13 @@ function run(command) {
   });
 }
 
+/** The first and last lines: scanners report at the top, test runners at the end. */
+export function excerpt(output, edge = 20) {
+  const lines = output.trimEnd().split('\n');
+  if (lines.length <= edge * 2 + 1) return lines.join('\n');
+  return [...lines.slice(0, edge), `… ${lines.length - edge * 2} more lines in the full log …`, ...lines.slice(-edge)].join('\n');
+}
+
 let ENV = {};
 
 async function main() {
@@ -70,6 +78,14 @@ async function main() {
   if (mergeBase.status !== 0) {
     console.error('preflight: no common commit with origin/main; run `git fetch origin main` first');
     process.exit(1);
+  }
+  // Fresh worktrees have no build output, and apps/api imports strale-mcp/tools.
+  if (!existsSync(join(ROOT, 'packages/mcp-server/dist'))) {
+    const build = await run('npm --workspace=packages/mcp-server run build');
+    if (!build.ok) {
+      console.error(`preflight: could not build packages/mcp-server\n${build.output}`);
+      process.exit(1);
+    }
   }
   const queue = [
     `npm exec --workspace=apps/api -- vitest run ${GUARD_TESTS.join(' ')}`,
@@ -84,9 +100,19 @@ async function main() {
       if (!result.ok) failed.push(result);
     }
   }));
-  for (const { command, output } of failed) console.log(`\n✗ ${command}\n${output.trimEnd()}`);
+  // gates:test runs the scanners again, so it repeats their failures; show it last.
+  failed.sort((a, b) => a.command.includes('gates:test') - b.command.includes('gates:test'));
+  const logs = failed.length ? mkdtempSync(join(tmpdir(), 'preflight-')) : null;
+  failed.forEach((result, i) => {
+    result.log = join(logs, `${i + 1}.log`);
+    writeFileSync(result.log, result.output);
+    console.log(`\n✗ ${result.command}\n${excerpt(result.output)}`);
+  });
   console.log(`\npreflight: ${total - failed.length} of ${total} passed in ${((Date.now() - started) / 1000).toFixed(0)} s`);
+  for (const { command, log } of failed) console.log(`  failed: ${command}\n          full log: ${log}`);
+  console.log('Only in CI: type checks, the full test suites, the database tests and the image build.');
   process.exit(failed.length ? 1 : 0);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+// Real paths, so that starting it through a linked folder still runs it.
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) await main();
