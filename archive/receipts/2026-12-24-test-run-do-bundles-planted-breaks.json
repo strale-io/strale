@@ -1,0 +1,199 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "3ff497aa6673796170648c4b3680d5a26327d28d"
+  },
+  "at": "2026-12-24T07:12:10.947Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dobundle-breaks.json"
+  },
+  "summary": {
+    "mutation_checks": 22,
+    "caught": 22,
+    "ok": true,
+    "tested_commit": "4135e425"
+  },
+  "topic": "do-bundles-planted-breaks",
+  "raw": {
+    "breaks": {
+      "a2a-bundle-without-key": {
+        "passed": 52,
+        "failed": 1,
+        "caught_by": [
+          "a bundle without an Idempotency-Key is refused before anything runs"
+        ]
+      },
+      "a2a-buys-suggested": {
+        "passed": 52,
+        "failed": 1,
+        "caught_by": [
+          "a bundle suggested from a message's words is described, never run"
+        ]
+      },
+      "a2a-card-id-unknown": {
+        "passed": 51,
+        "failed": 2,
+        "caught_by": [
+          "without an API key, a bundle gets the answer it had, by its slug or its card id",
+          "takes the id the agent card gives a bundle, which /v1/do does not"
+        ]
+      },
+      "a2a-gateway-error-as-answer": {
+        "passed": 52,
+        "failed": 1,
+        "caught_by": [
+          "a gateway error in place of an answer is an unknown outcome too"
+        ]
+      },
+      "a2a-keyless-told-as-keyed": {
+        "passed": 52,
+        "failed": 1,
+        "caught_by": [
+          "a tool cut off without a key: a repeat is named as a new purchase"
+        ]
+      },
+      "a2a-says-retry": {
+        "passed": 50,
+        "failed": 3,
+        "caught_by": [
+          "a bundle that outlasts the wait is never 'retry': the same key collects it, charged once",
+          "a tool cut off without a key: a repeat is named as a new purchase",
+          "a gateway error in place of an answer is an unknown outcome too"
+        ]
+      },
+      "all-failed-says-ok": {
+        "passed": 51,
+        "failed": 2,
+        "caught_by": [
+          "charges a run that is fail the same on both routes (0 cents)",
+          "a failed run is replayed as failed and free, and is not run again"
+        ]
+      },
+      "anonymous-reaches-bundle": {
+        "passed": 51,
+        "failed": 2,
+        "caught_by": [
+          "without a key the answer is the one it was ({})",
+          "without a key the answer is the one it was ({\"X-PAYMENT\":\"anything\"})"
+        ]
+      },
+      "bundle-row-hidden-from-key-check": {
+        "passed": 52,
+        "failed": 1,
+        "caught_by": [
+          "is refused for a free tool"
+        ]
+      },
+      "cap-check-skipped-via-do": {
+        "passed": 51,
+        "failed": 2,
+        "caught_by": [
+          "the account's hourly cap refuses a bundle and counts one already bought",
+          "concurrent calls on both routes cannot pass the cap together"
+        ]
+      },
+      "ceiling-rounded": {
+        "passed": 51,
+        "failed": 2,
+        "caught_by": [
+          "a ceiling of 149.6 refuses before anything runs, on both routes",
+          "a ceiling of 0.5 refuses before anything runs, on both routes"
+        ]
+      },
+      "deadline-kept": {
+        "passed": 52,
+        "failed": 1,
+        "caught_by": [
+          "timeout_seconds does not cut a bundle's steps, on /v1/do as on the solutions route"
+        ]
+      },
+      "dry-run-runs": {
+        "passed": 51,
+        "failed": 2,
+        "caught_by": [
+          "quotes the bundle and writes nothing",
+          "says what would stop the call: the ceiling, the cap, the wallet, the inputs"
+        ]
+      },
+      "failed-replay-shows-price": {
+        "passed": 51,
+        "failed": 2,
+        "caught_by": [
+          "a replay of a run that was stopped and refunded shows no price",
+          "a failed run is replayed as failed and free, and is not run again"
+        ]
+      },
+      "fingerprint-per-route": {
+        "passed": 49,
+        "failed": 4,
+        "caught_by": [
+          "first on /v1/do, again on solutions: one run, one charge, the same result",
+          "first on solutions, again on /v1/do: one run, one charge, the same result",
+          "a replay still says that a run was partial",
+          "two at once on different routes run once and charge once"
+        ]
+      },
+      "fresh-latency-ignored": {
+        "passed": 51,
+        "failed": 2,
+        "caught_by": [
+          "refuses {\"require_fresh\":true}, which a bundle cannot honour, instead of running and charging",
+          "refuses {\"max_latency_ms\":2000}, which a bundle cannot honour, instead of running and charging"
+        ]
+      },
+      "key-cap-skipped-via-do": {
+        "passed": 52,
+        "failed": 1,
+        "caught_by": [
+          "an additional key's own limit applies"
+        ]
+      },
+      "partial-not-stored": {
+        "passed": 52,
+        "failed": 1,
+        "caught_by": [
+          "a replay still says that a run was partial"
+        ]
+      },
+      "quote-skips-cap": {
+        "passed": 52,
+        "failed": 1,
+        "caught_by": [
+          "says what would stop the call: the ceiling, the cap, the wallet, the inputs"
+        ]
+      },
+      "refund-skipped-via-do": {
+        "passed": 49,
+        "failed": 4,
+        "caught_by": [
+          "charges a run that is gated the same on both routes (0 cents)",
+          "charges a run that is fail the same on both routes (0 cents)",
+          "a replay of a run that was stopped and refunded shows no price",
+          "a failed run is replayed as failed and free, and is not run again"
+        ]
+      },
+      "same-bundle-key-refused": {
+        "passed": 45,
+        "failed": 8,
+        "caught_by": [
+          "first on /v1/do, again on /v1/do: one run, one charge, the same result",
+          "first on solutions, again on /v1/do: one run, one charge, the same result",
+          "a replay on /v1/do has the flat shape every /v1/do replay has",
+          "a replay still says that a run was partial",
+          "a replay of a run that was stopped and refunded shows no price",
+          "a failed run is replayed as failed and free, and is not run again",
+          "a caller that stops waiting is charged once and collects the result with the same key",
+          "a bundle that outlasts the wait is never 'retry': the same key collects it, charged once"
+        ]
+      },
+      "slug-as-list-runs": {
+        "passed": 52,
+        "failed": 1,
+        "caught_by": [
+          "a slug that is not text never runs a bundle, here or on /v1/do"
+        ]
+      }
+    }
+  }
+}

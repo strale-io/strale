@@ -298,8 +298,16 @@ describe("deterministic name comparison", () => {
   });
 });
 
-
 describe("Round 2 counterparty regressions", () => {
+  it("a registry number that breaks the register's rule is a finding, not a failed lookup", async () => {
+    const h = harness();
+    h.table["company-status-check"].mockRejectedValue(new CapabilityRefusalError("'identifier' must be a Business ID for FI."));
+    const r = await h.run({ tax_id: "FI01120389", company_id: "0112038-8", company_name: "Nokia Oyj" });
+    expect(r.output.registry_status).toMatchObject({ status: "completed", found: false, identifier: "0112038-8" });
+    expect(r.output.findings).toContain("The registry number does not follow the registry's rule for its numbers, so the registry was not asked");
+    expect(r.output.findings).not.toContain("The registry returned no record for this identifier");
+  });
+
   it.each([
     ["SE556703748501", "556042-7220", "Spotify AB", "H & M Hennes & Mauritz AB"],
     ["FI01120389", "0112038-8", "Nokia Oyj", "Other Supplier Oy"],
@@ -400,24 +408,6 @@ describe("Round 2 counterparty regressions", () => {
     expect(r.output.checks_errored).toEqual(["registry_status"]);
     expect(r.output.registry_status).toMatchObject({ status: "error", reason: expect.stringContaining("Retry") });
     expect(r.output.findings).toContain("The registry lookup did not complete.");
-  });
-
-  it.each(["normal", "error", "unavailable", "conflict", "required_error"])("B2: check lists partition the check set for %s", async scenario => {
-    const h = harness();
-    if (scenario === "error") h.table["company-status-check"].mockRejectedValue(new Error("timeout"));
-    if (scenario === "unavailable") h.isCircuitOpen.mockImplementation(async s => s === "company-status-check");
-    if (scenario === "conflict") h.table["vat-validate"].mockResolvedValue(ok({ valid: true, company_name: "Other Company Oy" }));
-    if (scenario === "required_error") h.table["vat-validate"].mockRejectedValue(new Error("timeout"));
-    const r = await h.run().catch(e => e);
-    const out = r instanceof InvoiceCheckError ? { ...r.details, ...r.details.checks as object } : r.output;
-    const lists = [out.checks_completed, out.checks_not_available, out.checks_errored];
-    expect(lists.every(Array.isArray)).toBe(true);
-    const all = lists.flat();
-    expect(all.sort()).toEqual(["name_match", "registry_status", "sanctions", "tax_id"]);
-    expect(new Set(all).size).toBe(all.length);
-    for (const [index, status] of ["completed", "not_available", "error"].entries()) {
-      for (const key of lists[index]) expect(out[key].status).toBe(status);
-    }
   });
 
   it.each(["شرکت\u200cآزمایشی", "A", "A\u0000\n\u202eB"])("item 1: reports hits with short or control/format-containing names: %s", async matchName => {

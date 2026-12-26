@@ -69,13 +69,11 @@ describe("website-launch-check", () => {
     }
   });
 
-  it("declares the real manifest price sum and a price inside the band above it", () => {
+  it("declares the real manifest price sum and the price above it", () => {
     const sum = EXPECTED_STEPS.reduce((acc, slug) => acc + Number(manifest(slug).price_cents), 0);
     expect(sum).toBe(59);
     expect(bundle.componentSumCents).toBe(sum);
     expect(bundle.priceCents).toBe(75);
-    expect(bundle.priceCents).toBeGreaterThanOrEqual(2);
-    expect(bundle.priceCents).toBeLessThanOrEqual(100);
   });
 
   it("stops (and refunds) when uptime-check reports the site down, and only then", () => {

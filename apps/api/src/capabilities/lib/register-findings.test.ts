@@ -109,7 +109,7 @@ function finding(...rows: Row[]) {
     judgment: nature === null ? null : { nature, type, complementJugement: more.text ?? null },
   }));
   const check = frenchInsolvencyFinding("french-insolvency-check", {
-    query: { siren: "123456789" }, insolvency_notices: notices.map(({ date, ...n }) => ({ publication_date: date, ...n })),
+    query: { siren: "999999998" }, insolvency_notices: notices.map(({ date, ...n }) => ({ publication_date: date, ...n })),
   });
   const [newest] = notices;
   const lookup = frenchInsolvencyFinding("fr-bodacc-lookup", {
@@ -228,7 +228,7 @@ describe("no notices", () => {
   it("is clean only when the answer says so", () => {
     expect(finding()).toBeNull();
     expect(frenchInsolvencyFinding("french-insolvency-check", { result_count: 0 })).toMatchObject({ severity: "medium", finding: expect.stringMatching(/not checked/) });
-    expect(frenchInsolvencyFinding("fr-bodacc-lookup", { siren: "123456789" })).toMatchObject({ severity: "medium", finding: expect.stringMatching(/not checked/) });
+    expect(frenchInsolvencyFinding("fr-bodacc-lookup", { siren: "999999998" })).toMatchObject({ severity: "medium", finding: expect.stringMatching(/not checked/) });
     expect(frenchInsolvencyFinding("fr-bodacc-lookup", { has_insolvency_filing: true, most_recent_insolvency: null, announcements: [] })).toMatchObject(UNCLEAR);
   });
 });

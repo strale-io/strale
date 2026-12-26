@@ -7,10 +7,8 @@
  * deliberately pure (no request/DB access) so they're testable without
  * standing up the Hono app or a database.
  *
- * mcp.ts pre-warms the MCP tool catalog at module load
- * (`getCatalog().then(...)`), which would otherwise make importing this
- * file trigger real network calls. `strale-mcp/tools` and
- * `../lib/attribution.js` are mocked so the import is hermetic.
+ * `strale-mcp/tools` and `../lib/attribution.js` are mocked so the import of
+ * mcp.ts is hermetic.
  */
 import { describe, expect, it, vi } from "vitest";
 

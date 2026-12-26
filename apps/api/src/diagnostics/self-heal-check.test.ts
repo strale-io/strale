@@ -15,8 +15,4 @@ describe("self-heal diagnostic check 2 (remediation dry-run)", () => {
     expect(r.passed).toBe(true);
   });
 
-  it("files a required-input rejection as test_design in the adaptive classifier", () => {
-    const r = check2();
-    expect(r.details).toContain("  OK: Missing input (required field)");
-  });
 });

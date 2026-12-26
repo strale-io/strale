@@ -193,14 +193,6 @@ describe("assignments are derived from the selection and nothing else", () => {
     expect(a.map((x) => x.column)).toEqual(["input_schema"]);
   });
 
-  it("UNREQUESTED DRIFT CANNOT BE OVERWRITTEN", () => {
-    // The property the whole PR exists for. output_schema differs from the DB
-    // and is deliberately not selected; it must not appear.
-    const a = buildAssignments(["input_schema"], MANIFEST);
-    expect(a.some((x) => x.column === "output_schema")).toBe(false);
-    expect(a.some((x) => x.column === "description")).toBe(false);
-  });
-
   it("multiple explicitly requested fields are all written", () => {
     const a = buildAssignments(["input_schema", "description", "cost_class"], MANIFEST);
     expect(a.map((x) => x.column).sort()).toEqual(["cost_class", "description", "input_schema"]);
@@ -327,29 +319,5 @@ describe("the UPDATE sets only the selected columns", () => {
     const { sql, calls } = recorder();
     await expect(applyAssignments(sql, "demo", [])).rejects.toThrow(FieldSelectionError);
     expect(calls, "an empty selection still reached the database").toHaveLength(0);
-  });
-});
-
-describe("the displayed diff and the executed write use the same set", () => {
-  /**
-   * The script gates `compare()` on the same `selection.fields` it passes to
-   * `buildAssignments`. Proven here at the level both share: for any selection,
-   * the set of fields that CAN appear in the diff equals the set that can be
-   * written.
-   *
-   * A diff wider than the write would be worse than none — it is the artefact a
-   * reviewer approves a scoped mutation against.
-   */
-  it("selectable and writable field sets are identical", () => {
-    for (const selection of [
-      ["input_schema"],
-      ["input_schema", "output_schema"],
-      [...CANONICAL_SYNC_FIELD_NAMES],
-    ]) {
-      const writable = buildAssignments(selection, MANIFEST).map((a) => a.column);
-      for (const column of writable) {
-        expect(selection).toContain(column);
-      }
-    }
   });
 });

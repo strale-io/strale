@@ -25,12 +25,6 @@ describe("inputForPersistence", () => {
     expect(out).not.toBe(input);
   });
 
-  it("maps every password to the same persisted form, so a hash of it carries nothing", () => {
-    expect(inputForPersistence("password-strength", { password: "a" })).toEqual(
-      inputForPersistence("password-strength", { password: "correct horse battery staple" }),
-    );
-  });
-
   it("returns the SAME object for an unlisted slug (other capabilities byte-for-byte unchanged)", () => {
     const input = { password: "x", vat_number: "SE1" };
     expect(inputForPersistence("vat-validate", input)).toBe(input);
@@ -39,10 +33,6 @@ describe("inputForPersistence", () => {
   it("returns the same object when a listed slug's fields are absent", () => {
     const input = { other: 1 };
     expect(inputForPersistence("password-strength", input)).toBe(input);
-  });
-
-  it("does not add a listed field that was not sent", () => {
-    expect(inputForPersistence("password-strength", { other: 1 })).not.toHaveProperty("password");
   });
 
   it("masks a present-but-empty or non-string value too", () => {

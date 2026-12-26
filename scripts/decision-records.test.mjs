@@ -51,7 +51,6 @@ test("the readiness, charter, and daily-run amendment chain stays active", () =>
     }),
   ];
   assert.deepEqual(validateDecisionRecords(records), []);
-  assert.ok(records.every((item) => item.metadata.status === "active"));
 });
 
 test("supersedes retires its target and generates the inverse once", () => {

@@ -46,8 +46,11 @@ export function fixtureData(limit = 40) {
   };
 }
 
-/** Serves fixtureData(); answers the trust and limitation endpoints per slug. */
-export function startMockApi(): Promise<{ server: Server; base: string; requests: string[] }> {
+/**
+ * Serves fixtureData(); answers the trust and limitation endpoints per slug.
+ * `batch: false` leaves out the limitation batch routes, as an API from before them does.
+ */
+export function startMockApi({ batch = true } = {}): Promise<{ server: Server; base: string; requests: string[] }> {
   const data = fixtureData();
   const requests: string[] = [];
   const server = createServer((req, res) => {
@@ -66,10 +69,16 @@ export function startMockApi(): Promise<{ server: Server; base: string; requests
       const slugs = (url.searchParams.get("slugs") ?? "").split(",");
       return send(200, Object.fromEntries(slugs.map((s, i) => [s, i % 2 ? { badge: null, badge_label: null, tested: false, last_tested_at: null, pass_rate: null } : { badge: "strale_tested", badge_label: "Strale tested", tested: true, last_tested_at: "2026-10-20T06:00:00.000Z", pass_rate: 100 }])));
     }
+    const limitation = (title: string | undefined, text: string) => ({ ...(title ? { title } : {}), text, category: "coverage", severity: "info", affected_percentage: null, workaround: null });
+    const capLimits = (slug: string) => [limitation(`Fixture limitation for ${slug}`, "Fixture text.")];
+    const solSteps = () => [{ capability_slug: "sanctions-check", limitations: [limitation(undefined, "Fixture step limitation.")] }];
+    const asked = (url.searchParams.get("slugs") ?? "").split(",");
+    if (batch && url.pathname === "/v1/public/ops/limitations/batch") return send(200, { capabilities: asked.map((s) => ({ capability_slug: s, limitations: capLimits(s) })) });
+    if (batch && url.pathname === "/v1/public/ops/limitations/batch/solutions") return send(200, { solutions: asked.map((s) => ({ solution_slug: s, steps: solSteps() })) });
     const cap = url.pathname.match(/^\/v1\/public\/ops\/limitations\/capabilities\/(.+)$/);
-    if (cap) return send(200, { capability_slug: cap[1], limitations: [{ title: `Fixture limitation for ${cap[1]}`, text: "Fixture text.", category: "coverage", severity: "info", affected_percentage: null, workaround: null }] });
+    if (cap) return send(200, { capability_slug: cap[1], limitations: capLimits(cap[1]) });
     const sol = url.pathname.match(/^\/v1\/public\/ops\/limitations\/solutions\/(.+)$/);
-    if (sol) return send(200, { solution_slug: sol[1], steps: [{ capability_slug: "sanctions-check", limitations: [{ text: "Fixture step limitation.", category: "coverage", severity: "info", affected_percentage: null, workaround: null }] }] });
+    if (sol) return send(200, { solution_slug: sol[1], steps: solSteps() });
     send(404, { error_code: "not_found", message: "fixture" });
   });
   return new Promise((r) => server.listen(0, "127.0.0.1", () => {

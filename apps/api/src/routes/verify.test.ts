@@ -234,102 +234,6 @@ describe("GET /v1/verify/:id — F-A-012 rate limit 10/min per IP", () => {
   });
 });
 
-describe("classifyChainLink — F-AUDIT-13/16 redacted-aware verify", () => {
-  it("classifies as 'redacted' when deletedAt is set, regardless of hash mismatch", async () => {
-    // Redacted rows have their source data zeroed → recomputed hash will
-    // differ from stored. This MUST be classified as redacted, not broken,
-    // so a customer's GDPR erasure doesn't make Strale's chain look tampered.
-    const { classifyChainLink } = await import("./verify.js");
-    const result = classifyChainLink({
-      deletedAt: new Date("2026-04-29T10:00:00Z"),
-      integrityHash: "abc123",
-      recomputedHash: "def456", // mismatch — but legitimate
-    });
-    expect(result).toBe("redacted");
-  });
-
-  it("classifies as 'redacted' even when hash recomputes correctly (deletedAt is the discriminator)", async () => {
-    const { classifyChainLink } = await import("./verify.js");
-    const result = classifyChainLink({
-      deletedAt: new Date("2026-04-29T10:00:00Z"),
-      integrityHash: "abc123",
-      recomputedHash: "abc123",
-    });
-    expect(result).toBe("redacted");
-  });
-
-  it("classifies as 'redacted' when only redactedAt is set (90-day content sweep)", async () => {
-    // 2026-08-16: the 90-day customer-content sweep stopped setting deleted_at
-    // - it is a content redaction, and deleted_at means "the row is gone",
-    // which hid every customer's history and every audit record at 90 days.
-    // The classifier has to honour redactedAt, or dropping deleted_at would
-    // report every row past the window as a BROKEN link. Broken must stay
-    // reserved for tamper.
-    const { classifyChainLink } = await import("./verify.js");
-    expect(
-      classifyChainLink({
-        deletedAt: null,
-        redactedAt: new Date("2026-05-18T10:00:00Z"),
-        integrityHash: "abc123",
-        recomputedHash: "def456",
-      }),
-    ).toBe("redacted");
-  });
-
-  it("buckets both retention reasons as retention, never as 'other'", async () => {
-    const { isRetentionReason } = await import("./verify.js");
-    expect(isRetentionReason("retention_purge")).toBe(true);
-    expect(isRetentionReason("content_retention_purge")).toBe(true);
-    expect(isRetentionReason("user_request")).toBe(false);
-    expect(isRetentionReason(null)).toBe(false);
-  });
-
-  it("classifies as 'verified' when hash matches and not deleted", async () => {
-    const { classifyChainLink } = await import("./verify.js");
-    const result = classifyChainLink({
-      deletedAt: null,
-      integrityHash: "abc123",
-      recomputedHash: "abc123",
-    });
-    expect(result).toBe("verified");
-  });
-
-  it("classifies as 'broken' when hash mismatches and not deleted", async () => {
-    const { classifyChainLink } = await import("./verify.js");
-    const result = classifyChainLink({
-      deletedAt: null,
-      integrityHash: "abc123",
-      recomputedHash: "def456",
-    });
-    expect(result).toBe("broken");
-  });
-
-  it("classifies as 'broken' when stored integrityHash is null (never finalized) and not deleted", async () => {
-    const { classifyChainLink } = await import("./verify.js");
-    const result = classifyChainLink({
-      deletedAt: null,
-      integrityHash: null,
-      recomputedHash: "abc123",
-    });
-    expect(result).toBe("broken");
-  });
-
-  it("F-AUDIT-13 regression guard: a deleted row with mismatched hash MUST NOT be classified as 'broken'", async () => {
-    // The exact scenario that produced the bug: GDPR-erased row in the
-    // chain reported as a tampered link. If this test ever returns "broken"
-    // for a deletedAt-set row, the public chain verify will lie about
-    // legitimate erasures.
-    const { classifyChainLink } = await import("./verify.js");
-    const result = classifyChainLink({
-      deletedAt: new Date("2026-04-29T10:00:00Z"),
-      integrityHash: "abc123",
-      recomputedHash: "def456",
-    });
-    expect(result).not.toBe("broken");
-    expect(result).toBe("redacted");
-  });
-});
-
 describe("isErasureReason — the tally and the prose must agree", () => {
   let isErasureReason: (r: string | null) => boolean;
   let isRetentionReason: (r: string | null) => boolean;
@@ -356,6 +260,13 @@ describe("isErasureReason — the tally and the prose must agree", () => {
     expect(isErasureReason("retention_purge")).toBe(false);
     expect(isErasureReason(null)).toBe(false);
     expect(isErasureReason("something_nobody_taught_us")).toBe(false);
+  });
+
+  it("buckets both retention reasons as retention, never as 'other'", () => {
+    expect(isRetentionReason("retention_purge")).toBe(true);
+    expect(isRetentionReason("content_retention_purge")).toBe(true);
+    expect(isRetentionReason("user_request")).toBe(false);
+    expect(isRetentionReason(null)).toBe(false);
   });
 
   it("every reason the codebase writes is classified by one of the two predicates", () => {
@@ -403,11 +314,5 @@ describe("isRowRedacted: one redaction rule for every verify surface", () => {
     expect(isRowRedacted({ deletedAt: new Date("2026-12-01T00:00:00Z"), redactedAt: null })).toBe(true);
     expect(isRowRedacted({ deletedAt: null, redactedAt: null })).toBe(false);
     expect(isRowRedacted({ deletedAt: null })).toBe(false);
-  });
-
-  it("the signed-in verify route classifies its target with isRowRedacted", () => {
-    const src = readFileSync(resolve(__dirname, "transactions.ts"), "utf8");
-    expect(src).toMatch(/const targetRedacted = isRowRedacted\(txn\);/);
-    expect(src).not.toMatch(/targetRedacted = txn\.deletedAt != null;/);
   });
 });

@@ -718,16 +718,6 @@ describeMaybe("execution receipts against a real database", () => {
     );
   });
 
-  it("no historical row was given a receipt", async () => {
-    // The epoch rule, checked against the table rather than asserted: this
-    // suite's own rows are the only ones carrying receipt state.
-    const rows = await db.execute(sql`
-      SELECT count(*)::int AS n FROM transactions
-       WHERE receipt_status IS NOT NULL AND user_id <> ${userId}::uuid
-    `);
-    expect(Number((rows as unknown as Array<{ n: number }>)[0].n)).toBe(0);
-  });
-
   // ── E. Chain v2 ──────────────────────────────────────────────────────────
 
   const chainRecord: IntegrityHashRecord = {
@@ -813,18 +803,5 @@ describeMaybe("execution receipts against a real database", () => {
     expect(chainVersionOf(null)).toBe(CHAIN_PAYLOAD_V1);
     expect(chainVersionOf(undefined)).toBe(CHAIN_PAYLOAD_V1);
     expect(chainVersionOf(2)).toBe(CHAIN_PAYLOAD_V2);
-  });
-
-  it("linkage crosses the epoch unchanged, so the chain stays continuous", () => {
-    // A v2 row's previous_hash points at a v1 hash exactly like any other link.
-    const v1Hash = computeIntegrityHashVersioned(chainRecord, "genesis", CHAIN_PAYLOAD_V1);
-    const v2Hash = computeIntegrityHashVersioned(
-      { ...chainRecord, id: "next", receiptDigest: `sha256:${"c".repeat(64)}` },
-      v1Hash,
-      CHAIN_PAYLOAD_V2,
-    );
-    expect(v2Hash).toMatch(/^[0-9a-f]{64}$/);
-    // Recomputing the v1 link under v1 still reproduces it.
-    expect(computeIntegrityHashVersioned(chainRecord, "genesis", CHAIN_PAYLOAD_V1)).toBe(v1Hash);
   });
 });

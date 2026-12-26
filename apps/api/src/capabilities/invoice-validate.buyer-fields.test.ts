@@ -29,4 +29,9 @@ describe("invoice-validate customer particulars", () => {
     const w = out.warnings.find((x) => x.field === "buyer_vat");
     expect(w?.issue).toMatch(/Art\. 226\(4\)/);
   });
+  it("reads Spanish and French VAT numbers as vat-format-validate does", async () => {
+    const fields = async (vendor_vat: string) => (await run({ ...base, vendor_vat })).errors.map((e) => e.field);
+    for (const vat of ["ES123456789", "FROI123456789"]) expect(await fields(vat), vat).toContain("vendor_vat");
+    for (const vat of ["ESA28015865", "FR83404833048"]) expect(await fields(vat), vat).not.toContain("vendor_vat");
+  });
 });

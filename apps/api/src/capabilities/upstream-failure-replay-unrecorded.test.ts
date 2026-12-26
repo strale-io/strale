@@ -28,13 +28,24 @@ import { loadExecutor, loadManifest, MANIFESTS_DIR } from "../test-helpers/known
 import { outcomeFromError, outcomeFromOutput } from "../lib/execution-outcome.js";
 import { getDeactivatedCapabilities } from "./auto-register.js";
 
-const net_ = { attempts: 0, dnsCode: "ENOTFOUND" };
+const net_: { attempts: number; dnsCode: string; mode: Mode } = { attempts: 0, dnsCode: "ENOTFOUND", mode: "http_503" };
+// Every upstream here fails on every attempt, so the pauses before a retry only
+// add waiting. The retries still run. Timeout guards use their own timers, and
+// lib/sleep.test.ts holds the length of each pause.
+vi.mock("../lib/sleep.js", () => ({ sleep: async () => {} }));
 // Cobalt's monthly cap (lib/vendor-monthly-cap.ts) counts in Postgres; there is
 // none here, so grant a slot and let the executor reach the network it is
 // tested against. The cap itself is tested in vendor-monthly-cap.test.ts.
 vi.mock("../lib/vendor-monthly-cap.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/vendor-monthly-cap.js")>()),
   reserveMonthlyVendorCall: async () => ({ count: 1, windowStart: "2026-12-01T00:00:00.000Z", release: async () => {} }),
+}));
+// The same for OpenFIGI's published rate limit, which also counts in Postgres
+// and refuses the call when it cannot. The limit itself is tested in
+// security-identifier-lookup.test.ts.
+vi.mock("../lib/db-rate-limit.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/db-rate-limit.js")>()),
+  takeUpstreamSlot: async () => ({ allowed: true, retryAfterSeconds: 0 }),
 }));
 vi.mock("dns/promises", () => {
   const offline = async () => {
@@ -67,29 +78,32 @@ const TRANSPORT: ReadonlySet<Mode> = new Set(["network_error", "timeout", "dns_e
 
 const BLOCK_PAGE = '<!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title></head><body><h2>Verify you are human by completing the action below.</h2><noscript>Enable JavaScript and cookies to continue</noscript><script>window._cf_chl_opt={cvId:"3",cType:"managed"};</script></body></html>';
 
-function failingFetch(mode: Mode) {
-  return async (input: RequestInfo | URL): Promise<Response> => {
-    net_.attempts++;
-    const url = input instanceof Request ? input.url : String(input);
-    const answer = (r: Response) => {
-      Object.defineProperty(r, "url", { value: url });
-      return r;
-    };
-    switch (mode) {
-      case "http_503":
-        return answer(new Response("Service Unavailable", { status: 503, headers: { "content-type": "text/plain" } }));
-      case "http_429":
-        return answer(new Response('{"error":"rate limit exceeded"}', { status: 429, headers: { "content-type": "application/json", "retry-after": "30" } }));
-      case "blocked_200":
-        return answer(new Response(BLOCK_PAGE, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cf-mitigated": "challenge", server: "cloudflare" } }));
-      case "network_error":
-        throw new TypeError("fetch failed", { cause: Object.assign(new Error("read ECONNRESET"), { code: "ECONNRESET" }) });
-      case "timeout":
-        throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
-      case "dns_etimeout":
-        throw new TypeError("fetch failed", { cause: Object.assign(new Error("queryA ETIMEOUT"), { code: "ETIMEOUT", syscall: "queryA" }) });
-    }
+/**
+ * One function for every mode, read from net_.mode at call time, so a module
+ * that keeps a reference to fetch from when it loaded still sees the mode of
+ * the test that is running.
+ */
+async function failingFetch(input: RequestInfo | URL): Promise<Response> {
+  net_.attempts++;
+  const url = input instanceof Request ? input.url : String(input);
+  const answer = (r: Response) => {
+    Object.defineProperty(r, "url", { value: url });
+    return r;
   };
+  switch (net_.mode) {
+    case "http_503":
+      return answer(new Response("Service Unavailable", { status: 503, headers: { "content-type": "text/plain" } }));
+    case "http_429":
+      return answer(new Response('{"error":"rate limit exceeded"}', { status: 429, headers: { "content-type": "application/json", "retry-after": "30" } }));
+    case "blocked_200":
+      return answer(new Response(BLOCK_PAGE, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cf-mitigated": "challenge", server: "cloudflare" } }));
+    case "network_error":
+      throw new TypeError("fetch failed", { cause: Object.assign(new Error("read ECONNRESET"), { code: "ECONNRESET" }) });
+    case "timeout":
+      throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+    case "dns_etimeout":
+      throw new TypeError("fetch failed", { cause: Object.assign(new Error("queryA ETIMEOUT"), { code: "ETIMEOUT", syscall: "queryA" }) });
+  }
 }
 
 /**
@@ -100,7 +114,6 @@ function failingFetch(mode: Mode) {
 const NO_NETWORK: Record<string, string> = {
   "container-track": "the known-answer input fails the ISO 6346 format check before any lookup",
   "email-validate": "the known-answer input fails the address syntax check before any DNS query",
-  "port-lookup": "answers from a static port table",
   "secret-scan": "scans the input text locally",
   "token-count": "counts tokens locally",
   "company-status-check": "delegates to a registry executor that this test does not register",
@@ -170,7 +183,7 @@ const DUMMY_ENV: Record<string, string> = Object.fromEntries(
   [
     "ANTHROPIC_API_KEY", "SERPER_API_KEY", "DILISENSE_API_KEY", "COMPANIES_HOUSE_API_KEY", "BROWSERLESS_API_KEY",
     "ESORTCODE_API_KEY", "GITHUB_TOKEN", "ALCHEMY_API_KEY", "FRANCE_TRAVAIL_CLIENT_SECRET", "FRANCE_TRAVAIL_CLIENT_ID",
-    "USAJOBS_API_KEY", "USAJOBS_USER_AGENT", "OPENREGISTER_API_KEY", "PAGESPEED_API_KEY", "ETHERSCAN_API_KEY",
+    "USAJOBS_API_KEY", "USAJOBS_USER_AGENT", "OPENREGISTER_API_KEY", "ETHERSCAN_API_KEY",
     "SUDREG_CLIENT_SECRET", "SUDREG_CLIENT_ID", "SEC_API_IO_TOKEN", "NTA_HOUJIN_APP_ID", "JUSTIZONLINE_API_KEY",
     "GEMI_API_KEY", "EP_ONLINE_API_KEY", "EINSEARCH_API_KEY", "COURTLISTENER_API_TOKEN", "COBALT_API_KEY", "CBEAPI_KEY",
     "BOLAGSVERKET_CLIENT_SECRET", "BOLAGSVERKET_CLIENT_ID", "BAG_API_KEY", "AVIATIONSTACK_API_KEY", "ABN_LOOKUP_GUID",
@@ -222,20 +235,47 @@ afterAll(() => {
   }
 });
 beforeEach(() => {
-  vi.resetModules();
   net_.attempts = 0;
+  clockOffset += HOURS_25;
+  Date.now = () => realNow() + clockOffset;
 });
 afterEach(() => {
+  Date.now = realNow;
   vi.unstubAllGlobals();
   net_.dnsCode = "ENOTFOUND";
 });
 
+/**
+ * Loads each executor once, from a fresh module graph, for all its modes:
+ * loading it again for every mode was most of this file's six minutes.
+ *
+ * What a tool remembers from one mode (robots.txt answers, source cool-downs,
+ * open breakers) must not answer for the next, so each mode starts 25 hours
+ * after the one before it, when all of that has expired. The clock goes back to
+ * the real time for each tool, so nothing dated looks more than a week old. If
+ * a tool still answers from memory alone, net_.attempts is 0 and the test
+ * fails. Not seen: a tool with several sources that drops one of them for good.
+ */
+const HOURS_25 = 25 * 60 * 60 * 1000;
+const realNow = Date.now;
+let clockOffset = 0;
+let loaded: { slug: string; executor: Awaited<ReturnType<typeof loadExecutor>> } | null = null;
+async function executorFor(slug: string, manifest: ReturnType<typeof loadManifest>) {
+  if (loaded?.slug !== slug) {
+    vi.resetModules();
+    clockOffset = 0;
+    loaded = { slug, executor: await loadExecutor(manifest) };
+  }
+  if (!loaded.executor) throw new Error(`${slug}: no executor registered`);
+  return loaded.executor;
+}
+
 async function run(slug: string, mode: Mode) {
+  net_.mode = mode;
   net_.dnsCode = mode === "dns_etimeout" ? "ETIMEOUT" : "ENOTFOUND";
-  vi.stubGlobal("fetch", failingFetch(mode));
+  vi.stubGlobal("fetch", failingFetch);
   const manifest = loadManifest(slug);
-  const executor = await loadExecutor(manifest);
-  if (!executor) throw new Error(`${slug}: no executor registered`);
+  const executor = await executorFor(slug, manifest);
   try {
     const result = await executor(structuredClone(manifest.test_fixtures!.known_answer!.input!));
     return {

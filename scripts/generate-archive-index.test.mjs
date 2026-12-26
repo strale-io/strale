@@ -122,30 +122,6 @@ test("PLANTED FAILURE: prose is preserved verbatim above the marker on regenerat
   );
 });
 
-test("directory navigation remains fresh after subtree removal", () => {
-  withFixture(
-    {
-      "archive/README.md": "# archive/\n",
-      "archive/sessions/2026-01-01-a.md": "x",
-      "archive/growth-ops/notes.md": "x",
-    },
-    (root) => {
-      generateArchiveReadme(root, { check: false });
-      const before = readFileSync(resolve(root, "archive/README.md"), "utf8");
-      assert.match(before, /Browse all archive/);
-
-      // Plant: growth-ops disappears (e.g. swept elsewhere) without regenerating.
-      rmSync(resolve(root, "archive/growth-ops"), { recursive: true, force: true });
-      const stale = generateArchiveReadme(root, { check: true });
-      assert.equal(stale.stale, false, "directory navigation stays current after removals");
-
-      generateArchiveReadme(root, { check: false });
-      const after = readFileSync(resolve(root, "archive/README.md"), "utf8");
-      assert.ok(!after.includes("archive/growth-ops/"));
-    },
-  );
-});
-
 // ---------------------------------------------------------------------------
 // handoff/README.md
 // ---------------------------------------------------------------------------

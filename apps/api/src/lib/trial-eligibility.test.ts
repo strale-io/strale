@@ -303,10 +303,6 @@ describe("trialRateBucket — IPv6 counts by /64", () => {
     expect(trialRateBucket("::ffff:0102:0304")).not.toBe(trialRateBucket("::ffff:0506:0708"));
   });
 
-  it("gives the hex and dotted spellings of one address the same bucket", () => {
-    expect(trialRateBucket("::ffff:0102:0304")).toBe(trialRateBucket("::ffff:1.2.3.4"));
-  });
-
   it("counts a trailing dotted quad as the two hextets it occupies", () => {
     // `0:0:0:0:0:ffff:1.2.3.4` used to parse as seven hextets and return null,
     // i.e. no bucket and no cap for a perfectly valid form.

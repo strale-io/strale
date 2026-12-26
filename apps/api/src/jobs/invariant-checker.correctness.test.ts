@@ -102,7 +102,6 @@ describe("scoreCorrectness", () => {
     expect(r.attributableFailures).toHaveLength(0);
     // Un-fixed code: 1/20 = 5%, well under the 85% floor → Tier-1 alert.
     expect(r.correctnessRate).toBe(100);
-    expect(r.correctnessRate).toBeGreaterThanOrEqual(85);
   });
 
   it("does not fire when every failure is an expired vendor token", () => {
@@ -146,11 +145,6 @@ describe("scoreCorrectness", () => {
     // 1 pass / (1 pass + 3 real failures) = 25%.
     expect(r.correctnessRate).toBe(25);
     expect(r.correctnessRate).toBeLessThan(85);
-    // Had environmental rows been counted as passes, this would read 11/14 =
-    // 79%, and had they stayed in the denominator as failures, 1/14 = 7%.
-    // Both are wrong about a capability with a 3-in-4 real failure rate.
-    expect(r.correctnessRate).not.toBe(79);
-    expect(r.correctnessRate).not.toBe(7);
   });
 
   it("quotes only capability-attributable failures back to the operator", () => {

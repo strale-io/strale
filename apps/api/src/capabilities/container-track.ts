@@ -369,6 +369,7 @@ registerCapability("container-track", async (input: CapabilityInput) => {
         ...validation,
         carrier: carrier ?? "unknown",
         tracking_urls: trackingUrls,
+        status: null, // no tracking was attempted; tracking_status says why
         tracking_status: "Container number format is invalid. Cannot track.",
       },
       provenance: {

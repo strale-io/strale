@@ -1,3 +1,5 @@
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { NORTHERN_IRELAND_VAT, TAX_FORMATS } from "../lib/tax-id-formats.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
 // EU VAT number format validation — pure algorithmic, no external API
@@ -5,49 +7,54 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 // Use vat-validate for full VIES verification
 
 interface VatFormat {
-  regex: RegExp;
   country: string;
   example: string;
 }
 
+// The patterns are the ones tax-id-validate uses, so the two never disagree.
+// EU rows checked on VAT_FORMATS_CHECKED_ON against HMRC's table (gov.uk, "VAT EU
+// country codes, VAT numbers and VAT in other languages"). XI is Northern
+// Ireland's prefix for trade in goods with the EU, with UK numbers behind it.
+export const VAT_FORMATS_CHECKED_ON = "2026-12-24";
 const VAT_FORMATS: Record<string, VatFormat> = {
-  AT: { regex: /^ATU\d{8}$/, country: "Austria", example: "ATU12345678" },
-  BE: { regex: /^BE[01]\d{9}$/, country: "Belgium", example: "BE0123456789" },
-  BG: { regex: /^BG\d{9,10}$/, country: "Bulgaria", example: "BG123456789" },
-  CY: { regex: /^CY\d{8}[A-Z]$/, country: "Cyprus", example: "CY12345678A" },
-  CZ: { regex: /^CZ\d{8,10}$/, country: "Czech Republic", example: "CZ12345678" },
-  DE: { regex: /^DE\d{9}$/, country: "Germany", example: "DE123456789" },
-  DK: { regex: /^DK\d{8}$/, country: "Denmark", example: "DK12345678" },
-  EE: { regex: /^EE\d{9}$/, country: "Estonia", example: "EE123456789" },
-  EL: { regex: /^EL\d{9}$/, country: "Greece", example: "EL123456789" },
-  ES: { regex: /^ES[A-Z0-9]\d{7}[A-Z0-9]$/, country: "Spain", example: "ESA12345678" },
-  FI: { regex: /^FI\d{8}$/, country: "Finland", example: "FI12345678" },
-  FR: { regex: /^FR[A-Z0-9]{2}\d{9}$/, country: "France", example: "FRXX123456789" },
-  HR: { regex: /^HR\d{11}$/, country: "Croatia", example: "HR12345678901" },
-  HU: { regex: /^HU\d{8}$/, country: "Hungary", example: "HU12345678" },
-  IE: { regex: /^IE(\d{7}[A-Z]{1,2}|\d[A-Z+*]\d{5}[A-Z])$/, country: "Ireland", example: "IE1234567A" },
-  IT: { regex: /^IT\d{11}$/, country: "Italy", example: "IT12345678901" },
-  LT: { regex: /^LT(\d{9}|\d{12})$/, country: "Lithuania", example: "LT123456789" },
-  LU: { regex: /^LU\d{8}$/, country: "Luxembourg", example: "LU12345678" },
-  LV: { regex: /^LV\d{11}$/, country: "Latvia", example: "LV12345678901" },
-  MT: { regex: /^MT\d{8}$/, country: "Malta", example: "MT12345678" },
-  NL: { regex: /^NL\d{9}B\d{2}$/, country: "Netherlands", example: "NL123456789B01" },
-  PL: { regex: /^PL\d{10}$/, country: "Poland", example: "PL1234567890" },
-  PT: { regex: /^PT\d{9}$/, country: "Portugal", example: "PT123456789" },
-  RO: { regex: /^RO\d{2,10}$/, country: "Romania", example: "RO1234567890" },
-  SE: { regex: /^SE\d{12}$/, country: "Sweden", example: "SE123456789012" },
-  SI: { regex: /^SI\d{8}$/, country: "Slovenia", example: "SI12345678" },
-  SK: { regex: /^SK\d{10}$/, country: "Slovakia", example: "SK1234567890" },
+  AT: { country: "Austria", example: "ATU12345678" },
+  BE: { country: "Belgium", example: "BE0123456789" },
+  BG: { country: "Bulgaria", example: "BG123456789" },
+  CY: { country: "Cyprus", example: "CY12345678A" },
+  CZ: { country: "Czech Republic", example: "CZ12345678" },
+  DE: { country: "Germany", example: "DE123456789" },
+  DK: { country: "Denmark", example: "DK12345678" },
+  EE: { country: "Estonia", example: "EE123456789" },
+  EL: { country: "Greece", example: "EL123456789" },
+  ES: { country: "Spain", example: "ESA12345678" },
+  FI: { country: "Finland", example: "FI12345678" },
+  FR: { country: "France", example: "FRXX123456789" },
+  HR: { country: "Croatia", example: "HR12345678901" },
+  HU: { country: "Hungary", example: "HU12345678" },
+  IE: { country: "Ireland", example: "IE1234567A" },
+  IT: { country: "Italy", example: "IT12345678901" },
+  LT: { country: "Lithuania", example: "LT123456789" },
+  LU: { country: "Luxembourg", example: "LU12345678" },
+  LV: { country: "Latvia", example: "LV12345678901" },
+  MT: { country: "Malta", example: "MT12345678" },
+  NL: { country: "Netherlands", example: "NL123456789B01" },
+  PL: { country: "Poland", example: "PL1234567890" },
+  PT: { country: "Portugal", example: "PT123456789" },
+  RO: { country: "Romania", example: "RO1234567890" },
+  SE: { country: "Sweden", example: "SE123456789012" },
+  SI: { country: "Slovenia", example: "SI12345678" },
+  SK: { country: "Slovakia", example: "SK1234567890" },
   // Non-EU but commonly validated
-  GB: { regex: /^GB(\d{9}|\d{12}|GD\d{3}|HA\d{3})$/, country: "United Kingdom", example: "GB123456789" },
-  CH: { regex: /^CHE\d{9}(MWST|TVA|IVA)$/, country: "Switzerland", example: "CHE123456789MWST" },
-  NO: { regex: /^NO\d{9}MVA$/, country: "Norway", example: "NO123456789MVA" },
+  GB: { country: "United Kingdom", example: "GB123456789" },
+  XI: { country: "Northern Ireland", example: "XI123456789" },
+  CH: { country: "Switzerland", example: "CHE123456789MWST" },
+  NO: { country: "Norway", example: "NO123456789MVA" },
 };
 
 registerCapability("vat-format-validate", async (input: CapabilityInput) => {
   const raw = (input.vat_number as string) ?? (input.vat as string) ?? "";
   if (typeof raw !== "string" || !raw.trim()) {
-    throw new Error("'vat_number' is required. Provide a VAT number including country prefix (e.g. SE556703748501).");
+    throw inputRefusal("'vat_number' is required.", "vat_number", "Send 'vat_number' with its country prefix, for example 'SE556703748501'.");
   }
 
   const cleaned = raw.trim().toUpperCase().replace(/[\s.-]/g, "");
@@ -59,6 +66,9 @@ registerCapability("vat-format-validate", async (input: CapabilityInput) => {
       output: {
         valid: false,
         vat_number: cleaned,
+        country_code: null,
+        country_name: null,
+        format_valid: false,
         error: "VAT number must start with a country code (e.g. SE, DE, FR).",
       },
       provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
@@ -70,19 +80,17 @@ registerCapability("vat-format-validate", async (input: CapabilityInput) => {
   if (cleaned.startsWith("CHE")) countryKey = "CH";
 
   const format = VAT_FORMATS[countryKey];
-  if (!format) {
-    return {
-      output: {
-        valid: false,
-        vat_number: cleaned,
-        country_code: countryKey,
-        error: `Unsupported country code: ${countryKey}. Supported: ${Object.keys(VAT_FORMATS).join(", ")}.`,
-      },
-      provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
-    };
+  const pattern = (countryKey === "XI" ? NORTHERN_IRELAND_VAT : TAX_FORMATS[countryKey === "EL" ? "GR" : countryKey])?.pattern;
+  if (!format || !pattern) {
+    // Without a pattern for the country there is no verdict to give.
+    throw inputRefusal(
+      "'vat_number' must be from a country this tool has a number format for.",
+      "vat_number",
+      "Send 'vat_number' with one of these prefixes: AT, BE, BG, CY, CZ, DE, DK, EE, EL, ES, FI, FR, HR, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI, SK, GB, XI, CH, NO (Greek numbers start with EL). For LI numbers use vat-validate.",
+    );
   }
 
-  const formatValid = format.regex.test(cleaned);
+  const formatValid = pattern.test(cleaned);
 
   return {
     output: {

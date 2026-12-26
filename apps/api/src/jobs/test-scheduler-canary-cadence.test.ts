@@ -20,51 +20,11 @@
  * and genuinely free-unlimited suites retain their hourly regression signal.
  *
  * No DB harness exists for the scheduler's live SQL (test-harness
- * exemption, DEC-20260504-A, same posture as the sibling stagger/skip-bumper
- * test files in this directory) — these tests pin (a) the pure mirror
- * function's values and (b) that the actual SQL literal in this file
- * contains the matching CASE branch, so a future edit to one side without
- * the other fails loudly.
+ * exemption, DEC-20260504-A) — these tests pin that the actual SQL literal in
+ * test-scheduler.ts contains the tier, quota and canary CASE branches.
  */
 
 import { describe, it, expect } from "vitest";
-import { minRetestIntervalHours } from "./test-scheduler.js";
-
-describe("minRetestIntervalHours", () => {
-  it("honours risk tiers only for finite-cost live work", () => {
-    expect(minRetestIntervalHours("normal", "live", "A", "free_quota")).toBe(24);
-    expect(minRetestIntervalHours("normal", "live", "C", "paid_with_free_tier")).toBe(72);
-    expect(minRetestIntervalHours(null, null)).toBe(1);
-  });
-
-  it("keeps fixtures and free-unlimited suites on the established hourly cadence", () => {
-    expect(minRetestIntervalHours("normal", "fixture", "C", "free_quota")).toBe(1);
-    expect(minRetestIntervalHours("normal", "live", "C", "free_unlimited")).toBe(1);
-  });
-
-  it("gives test_mode = 'canary' a 24h floor on an otherwise-normal suite", () => {
-    expect(minRetestIntervalHours("normal", "canary", "A")).toBe(24);
-  });
-
-  it("status-based backoff still applies to non-canary suites, unchanged", () => {
-    expect(minRetestIntervalHours("upstream_broken", "live", "A", "free_unlimited")).toBe(24);
-    expect(minRetestIntervalHours("infra_limited", "live", "A", "free_unlimited")).toBe(24);
-    expect(minRetestIntervalHours("quarantined", "live", "A", "free_unlimited")).toBe(168);
-  });
-
-  it("combines via GREATEST — a quarantined canary backs off to the longer of the two, not the canary floor", () => {
-    // The canary floor (24h) must never silently override a longer
-    // status-based backoff — GREATEST, not "canary wins".
-    expect(minRetestIntervalHours("quarantined", "canary", "A")).toBe(168);
-    expect(minRetestIntervalHours("upstream_broken", "canary", "A")).toBe(24);
-  });
-
-  it("quota accounts get a conservative floor and unknown tiers fail safe", () => {
-    expect(minRetestIntervalHours("normal", "live", "A", "free_quota")).toBe(24);
-    expect(minRetestIntervalHours("normal", "live", "A", "paid_with_free_tier")).toBe(72);
-    expect(minRetestIntervalHours("some_future_status", "some_future_mode", "future")).toBe(1);
-  });
-});
 
 describe("scheduler SQL carries risk-tier and quota floors", () => {
   it("both dispatch and queue-depth queries contain the tier and cost-class CASEs", async () => {

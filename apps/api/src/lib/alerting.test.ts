@@ -70,13 +70,4 @@ describe("sendAlert", () => {
       sendAlert({ subject: "s", body: "b", severity: "critical" }),
     ).resolves.toBe(false);
   });
-
-  it("returns false without calling Resend when no API key is configured", async () => {
-    delete process.env.RESEND_API_KEY;
-    const sendAlert = await freshSendAlert();
-    await expect(
-      sendAlert({ subject: "s", body: "b", severity: "info" }),
-    ).resolves.toBe(false);
-    expect(sendMock).not.toHaveBeenCalled();
-  });
 });

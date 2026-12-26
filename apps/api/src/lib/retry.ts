@@ -10,6 +10,7 @@ import { APIError, APIConnectionError, APIConnectionTimeoutError } from "@anthro
 import { remainingCallMs } from "./call-cost.js";
 import { isCapabilityRefusal } from "./capability-refusal.js";
 import { logWarn } from "./log.js";
+import { sleep } from "./sleep.js";
 import { UpstreamUnavailableError } from "./upstream-result.js";
 
 export interface RetryOptions {
@@ -175,7 +176,7 @@ export async function withRetry<T>(
         delay_ms: Math.round(jitteredDelay),
       });
 
-      await new Promise((r) => setTimeout(r, jitteredDelay));
+      await sleep(jitteredDelay);
     }
   }
 

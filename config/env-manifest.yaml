@@ -900,16 +900,15 @@
   retired: 2026-04-27
   cost_note: Held, not read. Documented so a credential audit reports it as a recorded decision rather than raising it again as a finding. An unused live credential is still a live credential; if it is ever not worth re-issuing, delete the Railway variable, not the account.
 - name: PAGESPEED_API_KEY
-  purpose: Google PageSpeed Insights API key for the page-speed capability.
+  purpose: "Google PageSpeed Insights API key. No code reads it: page-speed-test runs Lighthouse itself since 2026-12-23. The key stays in place while that change can still be reverted; delete it once the new way has proved itself."
   provider: Google
   holder: petter
   cost_class: free
-  required_in:
-    - production
-    - local
+  required_in: []
   set_in:
     - railway
     - .env
+  retired: 2026-12-23
   cost_note: Free Google Cloud API with a daily quota.
 - name: PG_IDLE_IN_TX_TIMEOUT_MS
   purpose: Postgres idle_in_transaction_session_timeout applied to pooled connections — prevents an open transaction pinning a pool slot indefinitely.

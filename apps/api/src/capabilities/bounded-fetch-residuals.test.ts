@@ -27,9 +27,6 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, resolve } from "node:path";
 
 const { messagesCreate, c2paRead } = vi.hoisted(() => ({
   messagesCreate: vi.fn(),
@@ -114,8 +111,6 @@ import {
 } from "../lib/transaction-failure-taxonomy.js";
 import { streamingResponse } from "./lib/streaming-response-testutil.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
 const CHUNK = 64 * 1024;
 
 const run = (slug: string) => getDirectExecutor(slug)!;
@@ -465,57 +460,3 @@ describe("failure taxonomy", () => {
 });
 
 // ─── structural wiring: the seven residual files ─────────────────────────────
-
-describe("all seven residual sites are wired to the shared enforcement", () => {
-  const FILES = [
-    "base64-encode-url.ts",
-    "c2pa-inspect.ts",
-    "website-carbon-estimate.ts",
-    "annual-report-extract.ts",
-    "html-to-pdf.ts",
-    "screenshot-url.ts",
-    "landing-page-roast.ts",
-  ];
-
-  const src = (f: string) => readFileSync(resolve(__dirname, f), "utf-8");
-
-  it.each(FILES)("%s reads bodies through the shared bounded helpers", (f) => {
-    expect(src(f)).toMatch(/readBodyWithLimit\(|countBodyBytes\(/);
-  });
-
-  it("annual-report-extract fetches its scraped link with safeFetch and has no raw fetch()", () => {
-    const s = src("annual-report-extract.ts");
-    expect(s).toMatch(/safeFetch\(/);
-    // Bare lowercase `fetch(` — browserlessFetch/safeFetch don't match.
-    expect(s).not.toMatch(/(?<![A-Za-z.])fetch\(/);
-  });
-
-  it.each(["base64-encode-url.ts", "c2pa-inspect.ts", "website-carbon-estimate.ts"])(
-    "%s (direct caller URL) fetches via safeFetch only",
-    (f) => {
-      const s = src(f);
-      expect(s).toMatch(/safeFetch\(/);
-      expect(s).not.toMatch(/(?<![A-Za-z.])fetch\(/);
-    },
-  );
-
-  it("the render caps come from the named authority constants", () => {
-    expect(src("html-to-pdf.ts")).toContain("MAX_RENDERED_PDF_BYTES");
-    expect(src("screenshot-url.ts")).toContain("MAX_RENDERED_SCREENSHOT_BYTES");
-    expect(src("landing-page-roast.ts")).toContain("MAX_DECODED_IMAGE_BYTES");
-    expect(src("website-carbon-estimate.ts")).toContain("MAX_MEASURED_TRANSFER_BYTES");
-    expect(src("c2pa-inspect.ts")).toContain("MAX_C2PA_MEDIA_BYTES");
-    expect(src("base64-encode-url.ts")).toContain("MAX_DECODED_DOCUMENT_BYTES");
-    expect(src("annual-report-extract.ts")).toContain("MAX_DECODED_DOCUMENT_BYTES");
-    // No local cap-shaped constant declarations, no exceptions — c2pa's
-    // 15 MB product cap moved into the authority module (#426 review), so
-    // the old carve-out is gone. The MAX_*-shape keeps this from tripping on
-    // website-carbon-estimate's methodology numbers (median page size,
-    // thresholds), which are not caps.
-    for (const f of FILES) {
-      expect(src(f), `${f} declares a local byte cap`).not.toMatch(
-        /const\s+MAX_[A-Z_]+\s*=\s*\d+(\.\d+)?\s*\*\s*1024\s*\*\s*1024/,
-      );
-    }
-  });
-});

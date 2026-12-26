@@ -18,7 +18,14 @@ registerCapability("cron-explain", async (input: CapabilityInput) => {
   const parts = cronExpression.split(/\s+/);
   if (parts.length < 5 || parts.length > 7) {
     return {
-      output: { cron_expression: cronExpression, is_valid: false, error: "Cron expression must have 5-7 fields." },
+      output: {
+        cron_expression: cronExpression,
+        is_valid: false,
+        error: "Cron expression must have 5-7 fields.",
+        explanation: null,
+        next_runs: [],
+        field_breakdown: [],
+      },
       provenance: { source: "algorithmic", fetched_at: new Date().toISOString() },
     };
   }

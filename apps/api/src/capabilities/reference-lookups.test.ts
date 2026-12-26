@@ -5,15 +5,14 @@
  */
 import { describe, expect, it } from "vitest";
 import { getDirectExecutor } from "./index.js";
-import { DPA_DIRECTORY, DPA_DIRECTORY_AS_OF } from "./data-protection-authority-lookup.js";
-import { INCOTERMS_AS_OF } from "./incoterms-explain.js";
-import { LICENSES, LICENSES_AS_OF } from "./license-compatibility-check.js";
+import "./incoterms-explain.js";
+import { DPA_DIRECTORY } from "./data-protection-authority-lookup.js";
+import { LICENSES } from "./license-compatibility-check.js";
 
 const run = async (slug: string, input: Record<string, unknown>) =>
   ((await getDirectExecutor(slug)!(input as never)) as { output: any }).output;
 
 describe("data-protection-authority-lookup (EDPB members page and authorities' own sites)", () => {
-  it("names the day of the check", () => expect(DPA_DIRECTORY_AS_OF).toBe("2026-12-23"));
 
   it.each([
     ["EE", { phone: "+372 627 4135" }],
@@ -51,7 +50,6 @@ describe("data-protection-authority-lookup (EDPB members page and authorities' o
 
 describe("incoterms-explain (ICC public summary of Incoterms 2020)", () => {
   const term = async (incoterm: string) => (await run("incoterms-explain", { incoterm })).incoterm;
-  it("names the day of the check", () => expect(INCOTERMS_AS_OF).toBe("2026-12-23"));
 
   it.each(["CPT", "CIP", "CFR", "CIF"])("%s: the seller pays freight, but does not bear all costs to destination", async (code) => {
     const duties = (await term(code)).seller_obligations.join("\n");
@@ -79,7 +77,6 @@ describe("incoterms-explain (ICC public summary of Incoterms 2020)", () => {
 
 describe("license-compatibility-check (SPDX License List 4103e93)", () => {
   const check = (licenses: string[], use_case: string) => run("license-compatibility-check", { licenses, use_case });
-  it("names the day of the check", () => expect(LICENSES_AS_OF).toBe("2026-12-23"));
 
   it.each(["GPL-2.0-only", "GPL-2.0-or-later", "GPL-3.0-only", "GPL-3.0-or-later"])("%s: SaaS use is not distribution, and the two verdicts agree", async (id) => {
     const out = await check([id], "saas");

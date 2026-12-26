@@ -283,6 +283,9 @@ describe("barcode-lookup negative: both databases saying 'none' keeps the exact 
     expect(out).toEqual({
       barcode: CODE,
       found: false,
+      product_name: null,
+      brand: null,
+      nutrition: null,
       message: `No product found for barcode ${CODE}. The product may not be in the database.`,
     });
   });
@@ -700,24 +703,14 @@ describe("review fix: github-repo-analyze 403s classify as transient, not auth_e
   });
 });
 
-describe("review fix: cookie-scan failures of the caller's own site do not open the breaker", () => {
+describe("review fix, PR #1018 review S1: cookie-scan failures of the caller's own site open no breaker and do not count against the quality floor", () => {
   it.each(transient.filter(([label]) => label !== "HTTP 429"))(
-    "the site's %s stays unbilled and reads as the target's failure",
+    "the site's %s stays unbilled, reads as the target's failure and is filed with fault target",
     async (_label, answer) => {
       site(answer);
       const err = await expectUnbilledUpstreamFailure(exec("cookie-scan")({ url: "https://shop.test" }));
       expect(err.retryable).toBe(true);
       expect(isUserInputError(err.message)).toBe(true);
-    },
-  );
-});
-
-describe("PR #1018 review S1: cookie-scan failures of the caller's own site do not count against the quality floor", () => {
-  it.each(transient.filter(([label]) => label !== "HTTP 429"))(
-    "the site's %s is filed with fault target and counts_against_capability false",
-    async (_label, answer) => {
-      site(answer);
-      const err = await expectUnbilledUpstreamFailure(exec("cookie-scan")({ url: "https://shop.test" }));
       expect(outcomeFromError(err)).toMatchObject({
         billable: false,
         failure_class: "provider_unavailable",

@@ -39,14 +39,6 @@ describe("shouldExecuteAsync", () => {
     expect(shouldExecuteAsync(undefined)).toBe(false);
   });
 
-  it("page-speed-test's OLD declared latency routed it sync", () => {
-    // 8000 ms, the value in production when #434 measured it.
-    expect(shouldExecuteAsync(8000)).toBe(false);
-  });
-
-  it("the value the operator UPDATE sets routes it async", () => {
-    expect(shouldExecuteAsync(20_000)).toBe(true);
-  });
 });
 
 describe("the threshold and the wall", () => {

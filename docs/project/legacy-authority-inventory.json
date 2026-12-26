@@ -258,7 +258,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "ead65ca1952a59e15a9aa59f3ef3fbc929dc5c9b1c9eeabf4b5660aa08b267fa",
+      "sha256": "2f2656a6932c292172fc867bc961f3d66b40400da917da1297d07d379a28d86b",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
@@ -275,6 +275,7 @@
         "apps/api/scripts/lib/design-system.ts",
         "apps/api/scripts/migration-ledger.test.mjs",
         "apps/api/scripts/pii-identifier-allowlist.txt",
+        "apps/api/src/capabilities/lib/alchemy-client.ts",
         "apps/api/src/capabilities/lib/geoapify.ts",
         "apps/api/src/jobs/revenue-heartbeat.ts",
         "apps/api/src/lib/ai-spend-breaker.ts",
@@ -381,7 +382,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "a459ba965504cda9abd76a87ba148af84677cfeacd07c1612c4c0a3086f86a25",
+      "sha256": "128a973d22165787a3cae3aea463d3973b81d1489e3918968bf9d8816205b85e",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",
@@ -404,6 +405,7 @@
         "apps/api/src/startup-migrations/blocks/0168-deactivate-vendor-terms-tools.ts",
         "apps/api/src/startup-migrations/blocks/0175-paid-monitors.ts",
         "apps/api/src/startup-migrations/blocks/0181-pause-vendor-terms-tools.ts",
+        "apps/api/src/startup-migrations/blocks/0182-relist-holiday-tools.ts",
         "apps/api/src/startup-migrations/blocks/0189-pause-crypto-data-tools.ts",
         "config/env-manifest.yaml",
         "config/vendors.schema.json",
@@ -520,12 +522,12 @@
         "apps/api/src/capabilities/web-extract-resilience.test.ts",
         "apps/api/src/jobs/invariant-checker.ts",
         "apps/api/src/lib/browserless-suite-migration.ts",
-        "apps/api/src/lib/check-self-staleness.test.ts",
         "apps/api/src/lib/check-self-staleness.ts",
         "apps/api/src/lib/data-retention.ts",
         "apps/api/src/lib/handoff-preservation.test.ts",
         "apps/api/src/lib/handoff-preservation.ts",
         "apps/api/src/lib/onboarding-pipeline.ts",
+        "apps/api/src/lib/register-number.ts",
         "apps/api/src/lib/startup-migration-0197.pglite.test.ts",
         "apps/api/src/lib/startup-migrations.ledger.json",
         "apps/api/src/lib/test-input-drift.test.ts",

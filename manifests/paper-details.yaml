@@ -4,11 +4,13 @@ description: "Look up one scholarly work by DOI or OpenAlex id: authors and inst
 category: data-extraction
 cost_class: free_quota
 quota_window: daily
+# Looking up one work by id costs nothing against OpenAlex's daily budget, so
+# only the keyless limit of 10 requests a second applies (3,600 seconds of it).
 quota_cap: 36000
 known_rate_limit:
   value: 10
   unit: per_second
-  source_url: https://docs.openalex.org/how-to-use-the-api/rate-limits-and-authentication
+  source_url: https://help.openalex.org/api/authentication/
 price_cents: 2
 is_free_tier: false
 input_schema:

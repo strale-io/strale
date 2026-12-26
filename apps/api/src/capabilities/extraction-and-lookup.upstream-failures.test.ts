@@ -188,6 +188,7 @@ describe("negative: pricing-page-extract bills a real page", () => {
     extractJsonWithLlm.mockResolvedValue({ page_status: "page_error", plans: [{ name: "Starter", price: "$29/mo" }] });
     const out = await billed("pricing-page-extract", exec("pricing-page-extract")({ url: PRICING_URL }));
     expect(out.plans).toHaveLength(1);
+    expect(out.page_status).toBe("pricing");
   });
 
   it.each([
@@ -200,13 +201,6 @@ describe("negative: pricing-page-extract bills a real page", () => {
     extractJsonWithLlm.mockResolvedValue({ page_status: pageStatus, plans, enterprise_cta: false });
     const out = await billed("pricing-page-extract", exec("pricing-page-extract")({ url: PRICING_URL }));
     expect(out.page_status).toBe(expected);
-  });
-
-  it("bills that page as page_status 'pricing', never 'page_error' (review round 2, S-b)", async () => {
-    fetchRenderedHtml.mockResolvedValue(fullPage("We use cookies. Accept? Starter $29/mo. Pro $99/mo."));
-    extractJsonWithLlm.mockResolvedValue({ page_status: "page_error", plans: [{ name: "Starter", price: "$29/mo" }] });
-    const out = await billed("pricing-page-extract", exec("pricing-page-extract")({ url: PRICING_URL }));
-    expect(out.page_status).toBe("pricing");
   });
 
   it("tells the model that visible prices under a banner or overlay are a pricing page (review S4)", async () => {
@@ -550,6 +544,10 @@ describe("failure: country-trade-data refuses a country it cannot name with cert
 
 // ─── whois-lookup (row 28) ─────────────────────────────────────────────────
 
+// These cover the WHOIS leg, on .org: RDAP is asked first and answers nothing
+// here, so the lookup falls back. .com and .net are never sent to WHOIS
+// (2026-12-24, whois-lookup.test.ts); the records keep Verisign's line order.
+
 type WhoisReply = { data: string } | { error: string } | "hang";
 
 /** Each connection answers with the next reply; hosts are recorded. */
@@ -574,22 +572,22 @@ function whoisServers(...replies: WhoisReply[]) {
   return hosts;
 }
 
-const IANA_COM = "% IANA WHOIS server\ndomain:       COM\norganisation: VeriSign Global Registry Services\ncreated:      1985-01-01\nchanged:      2023-12-07\n";
-const VERISIGN_RECORD =
-  "   Domain Name: EXAMPLE.COM\n   Registrar: RESERVED-Internet Assigned Numbers Authority\n   Creation Date: 1995-08-14T04:00:00Z\n   Registry Expiry Date: 2026-08-13T04:00:00Z\n   Name Server: A.IANA-SERVERS.NET\n";
+const IANA_ORG = "% IANA WHOIS server\ndomain:       ORG\norganisation: Public Interest Registry (PIR)\ncreated:      1985-01-01\nchanged:      2023-12-07\n";
+const REGISTRY_RECORD =
+  "   Domain Name: EXAMPLE.ORG\n   Registrar: RESERVED-Internet Assigned Numbers Authority\n   Creation Date: 1995-08-14T04:00:00Z\n   Registry Expiry Date: 2026-08-13T04:00:00Z\n   Name Server: A.IANA-SERVERS.NET\n";
 
 describe("failure: whois-lookup bills only the registry's answer about the domain", () => {
   it("throws when the registry server fails, instead of billing IANA's record for the TLD", async () => {
-    const hosts = whoisServers({ error: "ECONNREFUSED" }, { data: IANA_COM });
-    const err = await expectUnbilledUpstreamFailure(exec("whois-lookup")({ domain: "example.com" }));
-    expect(err.message).toContain("whois.verisign-grs.com");
+    const hosts = whoisServers({ error: "ECONNREFUSED" }, { data: IANA_ORG });
+    const err = await expectUnbilledUpstreamFailure(exec("whois-lookup")({ domain: "example.org" }));
+    expect(err.message).toContain("whois.publicinterestregistry.org");
     expect(err.retryable).toBe(true);
-    expect(hosts).toEqual(["whois.verisign-grs.com"]);
+    expect(hosts).toEqual(["whois.publicinterestregistry.org"]);
   });
 
   it("throws on an empty reply from the registry server", async () => {
-    whoisServers({ data: "" }, { data: IANA_COM });
-    const err = await expectUnbilledUpstreamFailure(exec("whois-lookup")({ domain: "example.com" }));
+    whoisServers({ data: "" }, { data: IANA_ORG });
+    const err = await expectUnbilledUpstreamFailure(exec("whois-lookup")({ domain: "example.org" }));
     expect(err.code).toBe("empty");
   });
 
@@ -615,11 +613,11 @@ describe("failure: whois-lookup bills only the registry's answer about the domai
 });
 
 describe("failure: whois-lookup reads a fully qualified domain's TLD (review nit)", () => {
-  it("strips the trailing dot of 'example.com.' and asks the .com registry", async () => {
-    const hosts = whoisServers({ data: VERISIGN_RECORD });
-    const out = await billed("whois-lookup", exec("whois-lookup")({ domain: "example.com." }));
-    expect(hosts).toEqual(["whois.verisign-grs.com"]);
-    expect(out.domain).toBe("example.com");
+  it("strips the trailing dot of 'example.org.' and asks the .org registry", async () => {
+    const hosts = whoisServers({ data: REGISTRY_RECORD });
+    const out = await billed("whois-lookup", exec("whois-lookup")({ domain: "example.org." }));
+    expect(hosts).toEqual(["whois.publicinterestregistry.org"]);
+    expect(out.domain).toBe("example.org");
   });
 });
 
@@ -632,9 +630,9 @@ const VERISIGN_GOOGLE =
   "   Name Server: NS1.GOOGLE.COM\r\n";
 
 describe("failure: whois-lookup reads the registrar from the Registrar line (review round 4, T4)", () => {
-  it("returns the registrar's name, not its WHOIS server, for a .com record", async () => {
+  it("returns the registrar's name, not its WHOIS server, when the server is listed first", async () => {
     whoisServers({ data: VERISIGN_GOOGLE });
-    const out = await billed("whois-lookup", exec("whois-lookup")({ domain: "google.com" }));
+    const out = await billed("whois-lookup", exec("whois-lookup")({ domain: "google.org" }));
     expect(out.registrar).toBe("MarkMonitor Inc.");
   });
 
@@ -673,14 +671,14 @@ describe("failure: whois-lookup reads the registrar from the Registrar line (rev
 
 describe("negative: whois-lookup keeps the registry's answers", () => {
   it("bills a parsed record", async () => {
-    whoisServers({ data: VERISIGN_RECORD });
-    const out = await billed("whois-lookup", exec("whois-lookup")({ domain: "example.com" }));
-    expect(out).toMatchObject({ domain: "example.com", created: "1995-08-14T04:00:00Z" });
+    whoisServers({ data: REGISTRY_RECORD });
+    const out = await billed("whois-lookup", exec("whois-lookup")({ domain: "example.org" }));
+    expect(out).toMatchObject({ domain: "example.org", created: "1995-08-14T04:00:00Z" });
   });
 
   it("bills the not-registered negative", async () => {
-    whoisServers({ data: 'No match for "NOPE-NOT-REGISTERED.COM".\n>>> Last update of whois database: 2026-11-11 <<<\n' });
-    const out = await billed("whois-lookup", exec("whois-lookup")({ domain: "nope-not-registered.com" }));
+    whoisServers({ data: 'No match for "NOPE-NOT-REGISTERED.ORG".\n>>> Last update of whois database: 2026-11-11 <<<\n' });
+    const out = await billed("whois-lookup", exec("whois-lookup")({ domain: "nope-not-registered.org" }));
     expect(out.raw_whois).toContain("No match");
   });
 

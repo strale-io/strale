@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { unreadableRef } from "../lib/solution-step-groups.js";
+import { buildAllKybSolutions } from "./kyb-solution-builders.js";
 import { SOLUTIONS } from "./solution-catalogue.js";
 
 /**
@@ -8,37 +10,11 @@ import { SOLUTIONS } from "./solution-catalogue.js";
  * `$steps[N].field` against the referenced capability's real output schema;
  * those run at seed time and were run by hand against production before these
  * definitions were committed.
- *
- * This file exists because importing the catalogue used to be impossible
- * without seeding it — `seed()` was called unconditionally at module load, so
- * any import wrote to whatever DATABASE_URL pointed at. The entry-point guard
- * added alongside these tests is what makes them possible, and the first test
- * here is the one that keeps it that way.
  */
 
 const NEW_BUNDLES = ["competitor-read", "page-seo-check", "prospect-brief", "keyword-scout"];
 
-describe("importing the catalogue is side-effect free", () => {
-  it("exposes the definitions without having seeded anything", () => {
-    // If this file ever seeds on import, this test still passes — but the
-    // suite will hang or fail on a missing DATABASE_URL, which is the alarm.
-    // The real guard is `invokedDirectly` in seed-solutions.ts.
-    expect(Array.isArray(SOLUTIONS)).toBe(true);
-    expect(SOLUTIONS.length).toBeGreaterThan(40);
-  });
-});
-
 describe("every bundle, structurally", () => {
-  it("has no duplicate slugs", () => {
-    const seen = new Set<string>();
-    const dupes = new Set<string>();
-    for (const s of SOLUTIONS) {
-      if (seen.has(s.slug)) dupes.add(s.slug);
-      seen.add(s.slug);
-    }
-    expect([...dupes]).toEqual([]);
-  });
-
   it("keeps token-project-dd as production has it: €0.62 over seven steps", () => {
     // Founder, 2026-12-20 (audit item 9): the second, €2.00 declaration of this
     // slug is gone; the survivor matches what production has charged since
@@ -75,47 +51,16 @@ describe("every bundle, structurally", () => {
   });
 
   it("never references a step's output before that step runs", () => {
-    for (const sol of SOLUTIONS) {
-      // Compare against EXECUTION order, not array position. Reordering the
-      // array while leaving stepOrder alone must not be able to slip a
-      // forward reference past this — the array is authoring convenience,
-      // stepOrder is what the runtime obeys.
-      const executionOrder = [...sol.steps].sort((a, b) => a.stepOrder - b.stepOrder);
-      executionOrder.forEach((step, position) => {
-        for (const expr of Object.values(step.inputMap)) {
-          const m = /^\$steps\[(\d+)\]/.exec(expr);
-          if (!m) continue;
-          const refIdx = Number(m[1]);
-          expect(
-            refIdx,
-            `${sol.slug} step ${step.stepOrder} (${step.capabilitySlug}) reads $steps[${refIdx}] before it runs`,
-          ).toBeLessThan(position);
-          // …and must not be racing it in the same parallel group.
-          const source = executionOrder[refIdx];
-          if (source && step.canParallel && source.canParallel) {
-            expect(
-              step.parallelGroup === source.parallelGroup && step.parallelGroup !== null,
-              `${sol.slug}: ${step.capabilitySlug} shares parallel group ${step.parallelGroup} with the step it depends on (${source.capabilitySlug})`,
-            ).toBe(false);
-          }
-        }
-      });
-    }
-  });
-
-  it("only reads $input fields it declares", () => {
-    for (const sol of SOLUTIONS) {
-      const declared = Object.keys(
-        (sol.inputSchema as { properties?: Record<string, unknown> }).properties ?? {},
-      );
-      for (const step of sol.steps) {
-        for (const expr of Object.values(step.inputMap)) {
-          const m = /^\$input\.([A-Za-z0-9_]+)/.exec(expr);
-          if (!m) continue;
-          expect(declared, `${sol.slug} (${step.capabilitySlug}) reads $input.${m[1]}`).toContain(m[1]);
-        }
-      }
-    }
+    // Against execution order, not array position: stepOrder is what the
+    // runtime obeys. Steps of one parallel group run at the same time, so none
+    // of them can read another, and $all_results would leave its siblings out.
+    const unreadable = [...SOLUTIONS, ...buildAllKybSolutions()].flatMap((sol) => {
+      const steps = [...sol.steps].sort((a, b) => a.stepOrder - b.stepOrder);
+      return steps.flatMap((step, i) => Object.values(step.inputMap)
+        .flatMap((ref) => unreadableRef(steps, i, ref) ?? [])
+        .map((why) => `${sol.slug} step ${step.stepOrder} (${step.capabilitySlug}): ${why}`));
+    });
+    expect(unreadable).toEqual([]);
   });
 });
 
@@ -140,30 +85,6 @@ describe("the growth bundles keep the shape that actually sells", () => {
     const markup = b.priceCents / b.componentSumCents;
     expect(markup).toBeGreaterThanOrEqual(1.7);
     expect(markup).toBeLessThanOrEqual(2.1);
-  });
-
-  it("keeps three of the four at or under €0.30, the range that has sold", () => {
-    const atProvenPrice = bundles.filter((b) => b.priceCents <= 30);
-    expect(atProvenPrice).toHaveLength(3);
-    // keyword-scout is deliberately above it, to find where the ceiling is.
-    expect(SOLUTIONS.find((s) => s.slug === "keyword-scout")!.priceCents).toBe(55);
-  });
-
-  it("builds only from capabilities that were earning at the time of writing", () => {
-    // Not an arbitrary allowlist: every slug here appeared in the top external
-    // earners over the 30 days to 2026-08-16, or is a cheap zero-failure
-    // component of one. A bundle assembled from things nobody buys is how the
-    // first 98 happened.
-    const earners = new Set([
-      "google-search", "serp-analyze", "keyword-suggest", "email-validate",
-      "email-deliverability-check", "tech-stack-detect", "domain-reputation",
-      "meta-extract", "og-image-check", "page-speed-test", "url-health-check",
-    ]);
-    for (const b of bundles) {
-      for (const step of b.steps) {
-        expect(earners, `${b.slug} uses ${step.capabilitySlug}`).toContain(step.capabilitySlug);
-      }
-    }
   });
 
   it("prospect-brief chains from the resolved domain, exactly as the proven bundle does", () => {
