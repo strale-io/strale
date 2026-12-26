@@ -119,6 +119,31 @@ describe("one run of the Cypriot directors import", () => {
     expect(readdirSync(dir)).toEqual([]);
   });
 
+  const lines = registerFile(3).slice(1).split("\r\n");
+  /** The same file with the registration number and the person's name in each other's column. */
+  const swapped = lines.map((line) => {
+    const cols = line.split(",");
+    if (cols.length === 6) [cols[1], cols[4]] = [cols[4], cols[1]];
+    return cols.join(",");
+  });
+
+  it.each([
+    ["two columns have changed places", swapped.join("\r\n")],
+    ["the header line is missing", lines.slice(1).join("\r\n")],
+  ])("writes nothing when %s, so the next good file still loads", async (_what, body) => {
+    source(body);
+    store(3);
+    const result = await runIngestOnce();
+    expect(result.outcome).toBe("errored");
+    expect(result.detail).toContain("expected header line");
+    expect([...db.rows.keys()]).toEqual([0, 1, 2].map((i) => key(String(1000 + i), `Example Person ${i}`)));
+    expect(db.success).toBeNull();
+    expect(db.errors.map((e) => e[0])).toEqual(["ingest-cy-directors-failed"]);
+
+    source(registerFile(3));
+    expect(await runIngestOnce()).toMatchObject({ outcome: "completed", rows_deleted: 0 });
+  });
+
   it("does not record a success when an empty table gets no usable rows", async () => {
     source(ERROR_PAGE);
     expect(await runIngestOnce()).toMatchObject({ outcome: "errored" });
