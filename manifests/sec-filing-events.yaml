@@ -23,8 +23,8 @@ input_schema:
       type: string
       description: >-
         Company name as SEC lists it (e.g. Apple Inc, Tesla); the legal form can be left out. Text in capitals
-        that is no listed company's name is read as a ticker. Refused without charge when no listed company or
-        more than one has the name.
+        that is no listed company's name is read as a ticker when no other listed company's name is like it.
+        Refused without charge when no listed company or more than one has the name.
     ticker:
       type: string
       description: Stock ticker (e.g. AAPL, TSLA, BRK.B). Matched against tickers only.

@@ -22,6 +22,9 @@ const ROWS = [
   [66, "SPRC", "Maple Inc"],
   [77, "MAPLE", "Thornfield Industries"],
   [88, "NRDN", "Nordén Water Inc."],
+  [1326801, "META", "Meta Platforms, Inc."],
+  [320193, "AAPL", "Apple Inc."],
+  [1090727, "UPS", "UNITED PARCEL SERVICE INC"],
 ] as const;
 
 beforeEach(() => {
@@ -72,8 +75,16 @@ describe("sec-filing-events: company_name", () => {
     expect(await cikOf({ company_name })).toBe(cik);
   });
 
-  it.each([["HRBR", 11], ["F", 37996], ["FORD", 38009], ["BRK.B", 1067983]])("reads %s in capitals as a ticker", async (company_name, cik) => {
+  it.each([["HRBR", 11], ["F", 37996], ["BRK.B", 1067983], ["META", 1326801], ["AAPL", 320193], ["UPS", 1090727]])("reads %s in capitals as a ticker", async (company_name, cik) => {
     expect(await cikOf({ company_name })).toBe(cik);
+  });
+
+  it("refuses FORD: the ticker is another company's than the one the word names", async () => {
+    const err = await refusal({ company_name: "FORD" });
+    expect(err.message).toMatch(/^No confident US registry match/);
+    expect(err.message).toContain("ticker of Forward Industries");
+    expect(err.details?.field).toBe("cik");
+    expect(candidates(err)).toEqual([37996, 38009]);
   });
 
   it("takes the company with the name over the holder of the ticker", async () => {

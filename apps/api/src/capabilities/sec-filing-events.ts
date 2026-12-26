@@ -78,23 +78,26 @@ async function holderOf(symbol: string): Promise<Found | null> {
 
 /**
  * The one listed company with exactly this name, or, for text in capitals that
- * no listed company has as its name, the holder of that ticker. A close name is
- * refused, uncharged, with its CIK: a subsidiary is not its parent.
+ * no listed company has as its name, the holder of that ticker, when no other
+ * company's name is like the text. A close name is refused, uncharged, with its
+ * CIK: a subsidiary is not its parent.
  */
 async function companyNamed(name: string): Promise<Found> {
   // The map is loaded by now, so the list is never null.
   const listed = (await listedCompanies(name))!;
   if (companiesNamed(name, listed, SEC_NAMES).length === 0) {
     const holder = TICKER_SHAPE_RE.test(name) ? await holderOf(name) : null;
-    if (holder) return holder;
-    const alike = companiesAlike(name, listed);
+    const alike = companiesAlike(name, listed).filter((c) => c.id !== holder?.cik);
+    if (holder && alike.length === 0) return holder;
     if (alike.length > 0) {
-      const shown = alike.slice(0, MAX_REFUSAL_CANDIDATES).map((c) => `${c.name} (${[c.id, c.ticker].filter(Boolean).join(", ")})`);
+      const close = alike.slice(0, holder ? MAX_REFUSAL_CANDIDATES - 1 : MAX_REFUSAL_CANDIDATES);
+      const shown = close.map((c) => `${c.name} (${[c.id, c.ticker].filter(Boolean).join(", ")})`);
+      const asTicker = holder ? ` It is also the ticker of ${holder.name} (${holder.cik}).` : "";
       throw nameCandidateRefusal(
         `No confident US registry match for ${quoteName(name)}: no company in the SEC ticker list has exactly this name. ` +
-          `Close names: ${shown.join("; ")}. Send 'cik' with the CIK of the intended company.`,
+          `Close names: ${shown.join("; ")}.${asTicker} Send 'cik' with the CIK of the intended company.`,
         "cik",
-        alike.map((c) => ({ ...c, match: "close" as const })),
+        [...close.map((c) => ({ ...c, match: "close" as const })), ...(holder ? [{ id: holder.cik, name: holder.name, match: "close" as const }] : [])],
       );
     }
   }
