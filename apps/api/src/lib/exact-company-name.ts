@@ -87,6 +87,8 @@ export function readCompanyName(name: string, rules: NameRules): CompanyName {
 /** The name as it was sent, without its legal form: what a register is searched for, so that no form is left out. */
 export function nameWithoutForm(name: string, rules: NameRules): string {
   const text = name.trim().replace(/\s+/g, " ");
+  // No registered name is this long, and the search for the part to keep grows with the square of the text.
+  if (text.length > 300) return text;
   const { formWords: { start, end } } = readCompanyName(text, rules);
   if (start + end === 0) return text;
   const all = words(text);

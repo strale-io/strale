@@ -16,7 +16,10 @@ input_schema:
       description: 9-digit French SIREN (with or without spaces). Canonical input.
     company_name:
       type: string
-      description: Optional fallback input — company name to search BODACC if no SIREN is known. Resolves to SIREN internally.
+      description: >-
+        Optional fallback input when no SIREN is known: the company name as BODACC notices write it; the legal
+        form can be left out. Refused without charge unless exactly one SIREN carries the name and every
+        matching notice could be read (100 at most).
     since_date:
       type: string
       description: Optional ISO date (YYYY-MM-DD) to filter announcements published on or after this date.
