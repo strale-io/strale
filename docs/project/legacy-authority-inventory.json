@@ -491,6 +491,7 @@
         ".claude/commands/end-session.md",
         ".claude/hooks/handoff-session-start.mjs",
         ".claude/hooks/handoff-stop.mjs",
+        ".claude/lane.json",
         ".claude/scripts/wow-hook.mjs",
         ".claude/settings.json",
         ".claude/skills/go/SKILL.md",
