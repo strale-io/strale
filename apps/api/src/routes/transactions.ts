@@ -231,7 +231,8 @@ const AUTH_VERIFY_DEFAULT_DEPTH = 20;
 transactionsRoute.get(
   "/:id/verify",
   optionalAuthMiddleware,
-  rateLimitByIp(10, 60_000),
+  // The same walk as /v1/verify/:id, so the same count.
+  rateLimitByIp(10, 60_000, "verify"),
   async (c) => {
     const id = c.req.param("id") as string;
     const user = c.get("user") as { id: string } | undefined;
