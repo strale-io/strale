@@ -45,7 +45,8 @@
  * — bounded per-tick because the table is at most ~1.2 M rows and the
  * delta from the last sync is small. The sweep runs only when the file had
  * usable rows, and never when it would remove more than MAX_SWEEP_SHARE of
- * the table: the run fails instead.
+ * the rows stored before the run, or of the last successful run's row count
+ * if that is smaller: the run fails instead.
  *
  * Columns are read by position. No row is written until the header line has
  * named them in the expected order: rows from a file with other columns would
@@ -526,6 +527,11 @@ export async function runIngestOnce(): Promise<IngestResult> {
       let rowsSeen = 0;
       let rowsUpserted = 0;
       let pending: CyDirectorRow[] = [];
+      // Counted before the first write: rows this file adds must not raise
+      // what it is allowed to remove.
+      const [{ stored }] = await sqlClient<{ stored: number }[]>`
+        SELECT count(*)::int AS stored FROM cy_directors
+      `;
       let headerSeen = false;
       const readRow = (cols: string[]): CyDirectorRow | null => {
         headerSeen ||= isHeaderRow(cols);
@@ -567,13 +573,18 @@ export async function runIngestOnce(): Promise<IngestResult> {
       if (rowsUpserted === 0) {
         throw new Error(`the file has no usable rows (${rowsSeen} lines read); none removed`);
       }
-      const [{ total, unseen }] = await sqlClient<{ total: number; unseen: number }[]>`
-        SELECT count(*)::int AS total,
-               (count(*) FILTER (WHERE last_synced_at < ${syncStartIso}))::int AS unseen
+      const [{ unseen }] = await sqlClient<{ unseen: number }[]>`
+        SELECT count(*)::int AS unseen
           FROM cy_directors
+         WHERE last_synced_at < ${syncStartIso}
       `;
-      if (unseen > total * MAX_SWEEP_SHARE) {
-        throw new Error(`${unseen} of ${total} stored rows are not in this file; none removed`);
+      // A refused run keeps the rows it added, so the next run finds a larger
+      // table. The last successful run's row count does not grow that way.
+      const limit = Math.floor(Math.min(stored, prior?.row_count || stored) * MAX_SWEEP_SHARE);
+      if (unseen > limit) {
+        throw new Error(
+          `${unseen} of ${stored} stored rows are not in this file and at most ${limit} may be removed; none removed`,
+        );
       }
 
       const delRes = await sqlClient`

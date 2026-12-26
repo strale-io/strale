@@ -12,6 +12,8 @@ const db = vi.hoisted(() => ({
   /** primary key → last_synced_at */
   rows: new Map<string, string>(),
   success: null as number | null,
+  /** row_count of a successful run before the test */
+  earlier: null as number | null,
   binds: [] as unknown[],
   errors: [] as unknown[][],
 }));
@@ -25,6 +27,10 @@ vi.mock("postgres", () => ({
   default: () => {
     const run = async (text: string, values: unknown[]): Promise<unknown> => {
       if (text.includes("pg_try_advisory_lock")) return [{ acquired: true }];
+      if (text.includes("FROM cy_directors_sync")) {
+        const rowCount = db.success ?? db.earlier;
+        return rowCount === null ? [] : [{ last_modified_upstream: null, row_count: rowCount }];
+      }
       if (text.includes("INSERT INTO cy_directors_sync")) {
         db.binds.push(...values);
         if (text.includes("last_success_at")) db.success = values[1] as number;
@@ -37,9 +43,10 @@ vi.mock("postgres", () => ({
         }
         return [];
       }
+      if (text.includes("AS stored")) return [{ stored: db.rows.size }];
       if (text.includes("AS unseen")) {
         db.binds.push(...values);
-        return [{ total: db.rows.size, unseen: [...db.rows.values()].filter((at) => at < (values[0] as string)).length }];
+        return [{ unseen: [...db.rows.values()].filter((at) => at < (values[0] as string)).length }];
       }
       if (text.includes("DELETE FROM cy_directors")) {
         db.binds.push(...values);
@@ -64,12 +71,12 @@ const ERROR_PAGE =
 
 const key = (regCode: string, name: string) => `${regCode}|${name}`;
 
-/** The register's file with directors 0 to `count` - 1. */
-function registerFile(count: number): string {
-  const lines = Array.from(
-    { length: count },
-    (_, i) => `Example ${i} Ltd,${1000 + i},C,Company,Example Person ${i},Διευθυντής`,
-  );
+/** The register's file with directors `from` to `to` - 1. */
+function registerFile(to: number, from = 0): string {
+  const lines = Array.from({ length: to - from }, (_, n) => {
+    const i = from + n;
+    return `Example ${i} Ltd,${1000 + i},C,Company,Example Person ${i},Διευθυντής`;
+  });
   return `\uFEFF${[HEADER, ...lines].join("\r\n")}\r\n`;
 }
 
@@ -89,7 +96,7 @@ function source(body: string): void {
 let dir: string;
 
 beforeEach(() => {
-  Object.assign(db, { success: null, binds: [], errors: [] });
+  Object.assign(db, { success: null, earlier: null, binds: [], errors: [] });
   db.rows.clear();
   dir = mkdtempSync(join(tmpdir(), "cy-ingest-"));
   vi.stubEnv("TMPDIR", dir);
@@ -159,6 +166,32 @@ describe("one run of the Cypriot directors import", () => {
     expect(db.rows.size).toBe(100);
     expect(db.success).toBeNull();
     expect(db.errors.map((e) => e[0])).toEqual(["ingest-cy-directors-failed"]);
+  });
+
+  it.each([
+    ["no earlier run is recorded", null],
+    ["the last good run recorded more rows than are stored", 200],
+  ])("does not let the rows a file adds raise what it may remove, when %s", async (_what, earlier) => {
+    source(registerFile(140, 12));
+    store(100);
+    db.earlier = earlier;
+    const result = await runIngestOnce();
+    expect(result.outcome).toBe("errored");
+    expect(result.detail).toContain("12 of 100");
+    expect(db.rows.size).toBe(140);
+    expect(db.success).toBeNull();
+  });
+
+  it("refuses the same file again, after the refused run stored its new rows", async () => {
+    source(registerFile(140, 12));
+    store(100);
+    db.earlier = 100;
+    expect(await runIngestOnce()).toMatchObject({ outcome: "errored" });
+    const again = await runIngestOnce();
+    expect(again.outcome).toBe("errored");
+    expect(again.detail).toContain("12 of 140");
+    expect(db.rows.size).toBe(140);
+    expect(db.success).toBeNull();
   });
 
   it("removes the rows a file no longer has, up to a tenth of the table", async () => {
