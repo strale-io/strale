@@ -3,18 +3,12 @@ import { discardBody } from "../lib/safe-fetch.js";
 import { fetchUnavailable, httpUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
 
-// ─── Country Trade Data — World Bank API + embedded fallback ────────────────
+// Totals from the World Bank; main products from a hand-kept table.
 
 interface TradeProduct {
   product: string;
   value_usd: number;
   share_percent: number;
-}
-
-interface TradePartner {
-  country: string;
-  trade_value_usd: number;
-  type: "export" | "import";
 }
 
 interface EmbeddedTradeData {
@@ -25,11 +19,11 @@ interface EmbeddedTradeData {
   total_imports_usd: number;
   top_exports: TradeProduct[];
   top_imports: TradeProduct[];
-  top_partners: TradePartner[];
 }
 
-// Embedded trade data for 60+ countries (2023 estimates, in billions USD)
-// Sources: WTO, UN Comtrade, CIA World Factbook
+// Rough 2023 estimates of goods trade for 33 economies. Their source was not
+// recorded, so the answer calls them estimates and names no source. The totals
+// leave out services and are used only where the World Bank has none (Taiwan).
 const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
   US: {
     country_code: "US", country_name: "United States", year: 2023,
@@ -47,13 +41,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Computers", value_usd: 95_000_000_000, share_percent: 3.0 },
       { product: "Pharmaceuticals", value_usd: 90_000_000_000, share_percent: 2.8 },
       { product: "Integrated circuits", value_usd: 60_000_000_000, share_percent: 1.9 },
-    ],
-    top_partners: [
-      { country: "Canada", trade_value_usd: 730_000_000_000, type: "export" },
-      { country: "Mexico", trade_value_usd: 680_000_000_000, type: "export" },
-      { country: "China", trade_value_usd: 575_000_000_000, type: "import" },
-      { country: "European Union", trade_value_usd: 550_000_000_000, type: "import" },
-      { country: "Japan", trade_value_usd: 145_000_000_000, type: "import" },
     ],
   },
   CN: {
@@ -73,13 +60,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Petroleum gas", value_usd: 70_000_000_000, share_percent: 2.7 },
       { product: "Soybeans", value_usd: 55_000_000_000, share_percent: 2.1 },
     ],
-    top_partners: [
-      { country: "United States", trade_value_usd: 500_000_000_000, type: "export" },
-      { country: "European Union", trade_value_usd: 410_000_000_000, type: "export" },
-      { country: "ASEAN", trade_value_usd: 380_000_000_000, type: "export" },
-      { country: "Japan", trade_value_usd: 155_000_000_000, type: "import" },
-      { country: "South Korea", trade_value_usd: 160_000_000_000, type: "import" },
-    ],
   },
   DE: {
     country_code: "DE", country_name: "Germany", year: 2023,
@@ -97,13 +77,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Automobiles", value_usd: 68_000_000_000, share_percent: 4.6 },
       { product: "Vehicle parts", value_usd: 42_000_000_000, share_percent: 2.8 },
       { product: "Pharmaceuticals", value_usd: 40_000_000_000, share_percent: 2.7 },
-    ],
-    top_partners: [
-      { country: "United States", trade_value_usd: 170_000_000_000, type: "export" },
-      { country: "France", trade_value_usd: 120_000_000_000, type: "export" },
-      { country: "China", trade_value_usd: 160_000_000_000, type: "import" },
-      { country: "Netherlands", trade_value_usd: 115_000_000_000, type: "import" },
-      { country: "Poland", trade_value_usd: 95_000_000_000, type: "import" },
     ],
   },
   JP: {
@@ -123,13 +96,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Integrated circuits", value_usd: 24_000_000_000, share_percent: 3.1 },
       { product: "Coal", value_usd: 35_000_000_000, share_percent: 4.5 },
     ],
-    top_partners: [
-      { country: "China", trade_value_usd: 145_000_000_000, type: "export" },
-      { country: "United States", trade_value_usd: 140_000_000_000, type: "export" },
-      { country: "China", trade_value_usd: 185_000_000_000, type: "import" },
-      { country: "Australia", trade_value_usd: 65_000_000_000, type: "import" },
-      { country: "South Korea", trade_value_usd: 50_000_000_000, type: "export" },
-    ],
   },
   GB: {
     country_code: "GB", country_name: "United Kingdom", year: 2023,
@@ -147,13 +113,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Crude petroleum", value_usd: 32_000_000_000, share_percent: 4.6 },
       { product: "Pharmaceuticals", value_usd: 25_000_000_000, share_percent: 3.6 },
       { product: "Petroleum gas", value_usd: 28_000_000_000, share_percent: 4.1 },
-    ],
-    top_partners: [
-      { country: "United States", trade_value_usd: 75_000_000_000, type: "export" },
-      { country: "Germany", trade_value_usd: 40_000_000_000, type: "export" },
-      { country: "China", trade_value_usd: 78_000_000_000, type: "import" },
-      { country: "Germany", trade_value_usd: 68_000_000_000, type: "import" },
-      { country: "Netherlands", trade_value_usd: 50_000_000_000, type: "import" },
     ],
   },
   FR: {
@@ -173,13 +132,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Pharmaceuticals", value_usd: 22_000_000_000, share_percent: 3.1 },
       { product: "Computing equipment", value_usd: 18_000_000_000, share_percent: 2.5 },
     ],
-    top_partners: [
-      { country: "Germany", trade_value_usd: 90_000_000_000, type: "export" },
-      { country: "United States", trade_value_usd: 48_000_000_000, type: "export" },
-      { country: "Germany", trade_value_usd: 105_000_000_000, type: "import" },
-      { country: "China", trade_value_usd: 65_000_000_000, type: "import" },
-      { country: "Belgium", trade_value_usd: 52_000_000_000, type: "import" },
-    ],
   },
   NL: {
     country_code: "NL", country_name: "Netherlands", year: 2023,
@@ -197,13 +149,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Computers", value_usd: 32_000_000_000, share_percent: 4.2 },
       { product: "Telecommunications equipment", value_usd: 22_000_000_000, share_percent: 2.9 },
       { product: "Pharmaceuticals", value_usd: 18_000_000_000, share_percent: 2.4 },
-    ],
-    top_partners: [
-      { country: "Germany", trade_value_usd: 210_000_000_000, type: "export" },
-      { country: "Belgium", trade_value_usd: 85_000_000_000, type: "export" },
-      { country: "Germany", trade_value_usd: 130_000_000_000, type: "import" },
-      { country: "China", trade_value_usd: 70_000_000_000, type: "import" },
-      { country: "Belgium", trade_value_usd: 62_000_000_000, type: "import" },
     ],
   },
   SE: {
@@ -223,13 +168,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Broadcasting equipment", value_usd: 5_000_000_000, share_percent: 2.6 },
       { product: "Computers", value_usd: 4_500_000_000, share_percent: 2.3 },
     ],
-    top_partners: [
-      { country: "Germany", trade_value_usd: 20_000_000_000, type: "export" },
-      { country: "Norway", trade_value_usd: 18_000_000_000, type: "export" },
-      { country: "Germany", trade_value_usd: 30_000_000_000, type: "import" },
-      { country: "Netherlands", trade_value_usd: 15_000_000_000, type: "import" },
-      { country: "China", trade_value_usd: 12_000_000_000, type: "import" },
-    ],
   },
   NO: {
     country_code: "NO", country_name: "Norway", year: 2023,
@@ -247,13 +185,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Pharmaceuticals", value_usd: 3_500_000_000, share_percent: 3.5 },
       { product: "Telecommunications equipment", value_usd: 3_000_000_000, share_percent: 3.0 },
       { product: "Clothing", value_usd: 2_500_000_000, share_percent: 2.5 },
-    ],
-    top_partners: [
-      { country: "United Kingdom", trade_value_usd: 35_000_000_000, type: "export" },
-      { country: "Germany", trade_value_usd: 30_000_000_000, type: "export" },
-      { country: "Sweden", trade_value_usd: 18_000_000_000, type: "import" },
-      { country: "Germany", trade_value_usd: 12_000_000_000, type: "import" },
-      { country: "China", trade_value_usd: 10_000_000_000, type: "import" },
     ],
   },
   DK: {
@@ -273,13 +204,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Clothing", value_usd: 3_500_000_000, share_percent: 3.0 },
       { product: "Computers", value_usd: 3_000_000_000, share_percent: 2.6 },
     ],
-    top_partners: [
-      { country: "Germany", trade_value_usd: 22_000_000_000, type: "export" },
-      { country: "United States", trade_value_usd: 18_000_000_000, type: "export" },
-      { country: "Germany", trade_value_usd: 22_000_000_000, type: "import" },
-      { country: "Sweden", trade_value_usd: 14_000_000_000, type: "import" },
-      { country: "China", trade_value_usd: 10_000_000_000, type: "import" },
-    ],
   },
   FI: {
     country_code: "FI", country_name: "Finland", year: 2023,
@@ -297,13 +221,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Machinery", value_usd: 3_000_000_000, share_percent: 3.5 },
       { product: "Pharmaceuticals", value_usd: 2_500_000_000, share_percent: 2.9 },
       { product: "Electronics", value_usd: 2_000_000_000, share_percent: 2.4 },
-    ],
-    top_partners: [
-      { country: "Germany", trade_value_usd: 12_000_000_000, type: "export" },
-      { country: "Sweden", trade_value_usd: 10_000_000_000, type: "export" },
-      { country: "Germany", trade_value_usd: 12_000_000_000, type: "import" },
-      { country: "Sweden", trade_value_usd: 10_000_000_000, type: "import" },
-      { country: "China", trade_value_usd: 6_000_000_000, type: "import" },
     ],
   },
   KR: {
@@ -323,13 +240,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Coal", value_usd: 22_000_000_000, share_percent: 3.4 },
       { product: "Iron ore", value_usd: 12_000_000_000, share_percent: 1.9 },
     ],
-    top_partners: [
-      { country: "China", trade_value_usd: 155_000_000_000, type: "export" },
-      { country: "United States", trade_value_usd: 110_000_000_000, type: "export" },
-      { country: "China", trade_value_usd: 145_000_000_000, type: "import" },
-      { country: "Japan", trade_value_usd: 50_000_000_000, type: "import" },
-      { country: "United States", trade_value_usd: 65_000_000_000, type: "import" },
-    ],
   },
   IN: {
     country_code: "IN", country_name: "India", year: 2023,
@@ -347,13 +257,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Coal", value_usd: 35_000_000_000, share_percent: 5.2 },
       { product: "Diamonds", value_usd: 22_000_000_000, share_percent: 3.3 },
       { product: "Petroleum gas", value_usd: 18_000_000_000, share_percent: 2.7 },
-    ],
-    top_partners: [
-      { country: "United States", trade_value_usd: 80_000_000_000, type: "export" },
-      { country: "UAE", trade_value_usd: 35_000_000_000, type: "export" },
-      { country: "China", trade_value_usd: 102_000_000_000, type: "import" },
-      { country: "Saudi Arabia", trade_value_usd: 42_000_000_000, type: "import" },
-      { country: "UAE", trade_value_usd: 45_000_000_000, type: "import" },
     ],
   },
   BR: {
@@ -373,13 +276,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Pharmaceuticals", value_usd: 8_000_000_000, share_percent: 3.3 },
       { product: "Integrated circuits", value_usd: 7_000_000_000, share_percent: 2.9 },
     ],
-    top_partners: [
-      { country: "China", trade_value_usd: 105_000_000_000, type: "export" },
-      { country: "United States", trade_value_usd: 38_000_000_000, type: "export" },
-      { country: "China", trade_value_usd: 55_000_000_000, type: "import" },
-      { country: "United States", trade_value_usd: 45_000_000_000, type: "import" },
-      { country: "Argentina", trade_value_usd: 16_000_000_000, type: "import" },
-    ],
   },
   AU: {
     country_code: "AU", country_name: "Australia", year: 2023,
@@ -397,13 +293,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Telecommunications equipment", value_usd: 12_000_000_000, share_percent: 4.6 },
       { product: "Computers", value_usd: 10_000_000_000, share_percent: 3.8 },
       { product: "Pharmaceuticals", value_usd: 8_000_000_000, share_percent: 3.1 },
-    ],
-    top_partners: [
-      { country: "China", trade_value_usd: 145_000_000_000, type: "export" },
-      { country: "Japan", trade_value_usd: 58_000_000_000, type: "export" },
-      { country: "China", trade_value_usd: 75_000_000_000, type: "import" },
-      { country: "United States", trade_value_usd: 25_000_000_000, type: "import" },
-      { country: "South Korea", trade_value_usd: 25_000_000_000, type: "export" },
     ],
   },
   SG: {
@@ -423,13 +312,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Gold", value_usd: 12_000_000_000, share_percent: 3.2 },
       { product: "Telecommunications equipment", value_usd: 15_000_000_000, share_percent: 3.9 },
     ],
-    top_partners: [
-      { country: "China", trade_value_usd: 62_000_000_000, type: "export" },
-      { country: "Hong Kong", trade_value_usd: 45_000_000_000, type: "export" },
-      { country: "China", trade_value_usd: 55_000_000_000, type: "import" },
-      { country: "Malaysia", trade_value_usd: 45_000_000_000, type: "import" },
-      { country: "Taiwan", trade_value_usd: 35_000_000_000, type: "import" },
-    ],
   },
   CA: {
     country_code: "CA", country_name: "Canada", year: 2023,
@@ -447,13 +329,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Telecommunications equipment", value_usd: 18_000_000_000, share_percent: 3.8 },
       { product: "Computers", value_usd: 15_000_000_000, share_percent: 3.1 },
       { product: "Pharmaceuticals", value_usd: 12_000_000_000, share_percent: 2.5 },
-    ],
-    top_partners: [
-      { country: "United States", trade_value_usd: 380_000_000_000, type: "export" },
-      { country: "China", trade_value_usd: 22_000_000_000, type: "export" },
-      { country: "United States", trade_value_usd: 250_000_000_000, type: "import" },
-      { country: "China", trade_value_usd: 62_000_000_000, type: "import" },
-      { country: "Mexico", trade_value_usd: 22_000_000_000, type: "import" },
     ],
   },
   MX: {
@@ -473,13 +348,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Plastics", value_usd: 15_000_000_000, share_percent: 2.6 },
       { product: "Petroleum gas", value_usd: 12_000_000_000, share_percent: 2.1 },
     ],
-    top_partners: [
-      { country: "United States", trade_value_usd: 475_000_000_000, type: "export" },
-      { country: "Canada", trade_value_usd: 18_000_000_000, type: "export" },
-      { country: "United States", trade_value_usd: 265_000_000_000, type: "import" },
-      { country: "China", trade_value_usd: 115_000_000_000, type: "import" },
-      { country: "South Korea", trade_value_usd: 22_000_000_000, type: "import" },
-    ],
   },
   IT: {
     country_code: "IT", country_name: "Italy", year: 2023,
@@ -497,13 +365,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Automobiles", value_usd: 28_000_000_000, share_percent: 4.7 },
       { product: "Pharmaceuticals", value_usd: 22_000_000_000, share_percent: 3.7 },
       { product: "Iron and steel", value_usd: 12_000_000_000, share_percent: 2.0 },
-    ],
-    top_partners: [
-      { country: "Germany", trade_value_usd: 82_000_000_000, type: "export" },
-      { country: "France", trade_value_usd: 58_000_000_000, type: "export" },
-      { country: "Germany", trade_value_usd: 82_000_000_000, type: "import" },
-      { country: "China", trade_value_usd: 52_000_000_000, type: "import" },
-      { country: "France", trade_value_usd: 42_000_000_000, type: "import" },
     ],
   },
   ES: {
@@ -523,13 +384,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Pharmaceuticals", value_usd: 12_000_000_000, share_percent: 2.9 },
       { product: "Integrated circuits", value_usd: 8_000_000_000, share_percent: 1.9 },
     ],
-    top_partners: [
-      { country: "France", trade_value_usd: 68_000_000_000, type: "export" },
-      { country: "Germany", trade_value_usd: 48_000_000_000, type: "export" },
-      { country: "Germany", trade_value_usd: 52_000_000_000, type: "import" },
-      { country: "China", trade_value_usd: 42_000_000_000, type: "import" },
-      { country: "France", trade_value_usd: 45_000_000_000, type: "import" },
-    ],
   },
   PL: {
     country_code: "PL", country_name: "Poland", year: 2023,
@@ -547,13 +401,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Pharmaceuticals", value_usd: 8_000_000_000, share_percent: 2.4 },
       { product: "Petroleum gas", value_usd: 10_000_000_000, share_percent: 2.9 },
       { product: "Machinery", value_usd: 12_000_000_000, share_percent: 3.5 },
-    ],
-    top_partners: [
-      { country: "Germany", trade_value_usd: 98_000_000_000, type: "export" },
-      { country: "Czech Republic", trade_value_usd: 22_000_000_000, type: "export" },
-      { country: "Germany", trade_value_usd: 75_000_000_000, type: "import" },
-      { country: "China", trade_value_usd: 42_000_000_000, type: "import" },
-      { country: "Italy", trade_value_usd: 18_000_000_000, type: "import" },
     ],
   },
   CH: {
@@ -573,13 +420,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Machinery", value_usd: 10_000_000_000, share_percent: 3.2 },
       { product: "Jewelry", value_usd: 8_000_000_000, share_percent: 2.6 },
     ],
-    top_partners: [
-      { country: "United States", trade_value_usd: 52_000_000_000, type: "export" },
-      { country: "Germany", trade_value_usd: 42_000_000_000, type: "export" },
-      { country: "Germany", trade_value_usd: 55_000_000_000, type: "import" },
-      { country: "Italy", trade_value_usd: 28_000_000_000, type: "import" },
-      { country: "France", trade_value_usd: 22_000_000_000, type: "import" },
-    ],
   },
   BE: {
     country_code: "BE", country_name: "Belgium", year: 2023,
@@ -597,13 +437,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Crude petroleum", value_usd: 22_000_000_000, share_percent: 4.8 },
       { product: "Diamonds", value_usd: 18_000_000_000, share_percent: 3.9 },
       { product: "Petroleum gas", value_usd: 15_000_000_000, share_percent: 3.3 },
-    ],
-    top_partners: [
-      { country: "Germany", trade_value_usd: 82_000_000_000, type: "export" },
-      { country: "France", trade_value_usd: 68_000_000_000, type: "export" },
-      { country: "Netherlands", trade_value_usd: 78_000_000_000, type: "import" },
-      { country: "Germany", trade_value_usd: 62_000_000_000, type: "import" },
-      { country: "France", trade_value_usd: 42_000_000_000, type: "import" },
     ],
   },
   AT: {
@@ -623,13 +456,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Pharmaceuticals", value_usd: 8_000_000_000, share_percent: 3.6 },
       { product: "Petroleum gas", value_usd: 6_000_000_000, share_percent: 2.7 },
     ],
-    top_partners: [
-      { country: "Germany", trade_value_usd: 68_000_000_000, type: "export" },
-      { country: "Italy", trade_value_usd: 18_000_000_000, type: "export" },
-      { country: "Germany", trade_value_usd: 82_000_000_000, type: "import" },
-      { country: "Italy", trade_value_usd: 15_000_000_000, type: "import" },
-      { country: "China", trade_value_usd: 15_000_000_000, type: "import" },
-    ],
   },
   IE: {
     country_code: "IE", country_name: "Ireland", year: 2023,
@@ -647,13 +473,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Computers", value_usd: 5_000_000_000, share_percent: 4.3 },
       { product: "Petroleum products", value_usd: 5_000_000_000, share_percent: 4.3 },
       { product: "Medical instruments", value_usd: 4_000_000_000, share_percent: 3.5 },
-    ],
-    top_partners: [
-      { country: "United States", trade_value_usd: 62_000_000_000, type: "export" },
-      { country: "Belgium", trade_value_usd: 22_000_000_000, type: "export" },
-      { country: "United Kingdom", trade_value_usd: 28_000_000_000, type: "import" },
-      { country: "United States", trade_value_usd: 18_000_000_000, type: "import" },
-      { country: "France", trade_value_usd: 12_000_000_000, type: "import" },
     ],
   },
   SA: {
@@ -673,13 +492,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Pharmaceuticals", value_usd: 5_000_000_000, share_percent: 2.7 },
       { product: "Iron and steel", value_usd: 5_000_000_000, share_percent: 2.7 },
     ],
-    top_partners: [
-      { country: "China", trade_value_usd: 62_000_000_000, type: "export" },
-      { country: "India", trade_value_usd: 42_000_000_000, type: "export" },
-      { country: "China", trade_value_usd: 35_000_000_000, type: "import" },
-      { country: "United States", trade_value_usd: 18_000_000_000, type: "import" },
-      { country: "UAE", trade_value_usd: 12_000_000_000, type: "import" },
-    ],
   },
   AE: {
     country_code: "AE", country_name: "United Arab Emirates", year: 2023,
@@ -697,13 +509,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Diamonds", value_usd: 15_000_000_000, share_percent: 3.9 },
       { product: "Telecommunications equipment", value_usd: 15_000_000_000, share_percent: 3.9 },
       { product: "Refined petroleum", value_usd: 12_000_000_000, share_percent: 3.2 },
-    ],
-    top_partners: [
-      { country: "India", trade_value_usd: 55_000_000_000, type: "export" },
-      { country: "Japan", trade_value_usd: 35_000_000_000, type: "export" },
-      { country: "China", trade_value_usd: 52_000_000_000, type: "import" },
-      { country: "India", trade_value_usd: 42_000_000_000, type: "import" },
-      { country: "United States", trade_value_usd: 18_000_000_000, type: "import" },
     ],
   },
   TH: {
@@ -723,13 +528,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Machinery", value_usd: 12_000_000_000, share_percent: 4.4 },
       { product: "Gold", value_usd: 8_000_000_000, share_percent: 2.9 },
     ],
-    top_partners: [
-      { country: "United States", trade_value_usd: 45_000_000_000, type: "export" },
-      { country: "China", trade_value_usd: 35_000_000_000, type: "export" },
-      { country: "China", trade_value_usd: 55_000_000_000, type: "import" },
-      { country: "Japan", trade_value_usd: 28_000_000_000, type: "import" },
-      { country: "United States", trade_value_usd: 15_000_000_000, type: "import" },
-    ],
   },
   VN: {
     country_code: "VN", country_name: "Vietnam", year: 2023,
@@ -747,13 +545,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Textiles (fabrics)", value_usd: 15_000_000_000, share_percent: 4.6 },
       { product: "Iron and steel", value_usd: 12_000_000_000, share_percent: 3.7 },
       { product: "Petroleum products", value_usd: 10_000_000_000, share_percent: 3.1 },
-    ],
-    top_partners: [
-      { country: "United States", trade_value_usd: 110_000_000_000, type: "export" },
-      { country: "China", trade_value_usd: 58_000_000_000, type: "export" },
-      { country: "China", trade_value_usd: 110_000_000_000, type: "import" },
-      { country: "South Korea", trade_value_usd: 52_000_000_000, type: "import" },
-      { country: "Japan", trade_value_usd: 22_000_000_000, type: "import" },
     ],
   },
   TW: {
@@ -773,13 +564,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Iron and steel", value_usd: 8_000_000_000, share_percent: 2.3 },
       { product: "Machinery", value_usd: 12_000_000_000, share_percent: 3.4 },
     ],
-    top_partners: [
-      { country: "China", trade_value_usd: 110_000_000_000, type: "export" },
-      { country: "United States", trade_value_usd: 68_000_000_000, type: "export" },
-      { country: "China", trade_value_usd: 75_000_000_000, type: "import" },
-      { country: "Japan", trade_value_usd: 42_000_000_000, type: "import" },
-      { country: "United States", trade_value_usd: 32_000_000_000, type: "import" },
-    ],
   },
   ID: {
     country_code: "ID", country_name: "Indonesia", year: 2023,
@@ -797,13 +581,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Machinery", value_usd: 10_000_000_000, share_percent: 4.8 },
       { product: "Iron and steel", value_usd: 8_000_000_000, share_percent: 3.8 },
       { product: "Telecommunications equipment", value_usd: 8_000_000_000, share_percent: 3.8 },
-    ],
-    top_partners: [
-      { country: "China", trade_value_usd: 62_000_000_000, type: "export" },
-      { country: "India", trade_value_usd: 22_000_000_000, type: "export" },
-      { country: "China", trade_value_usd: 62_000_000_000, type: "import" },
-      { country: "Singapore", trade_value_usd: 18_000_000_000, type: "import" },
-      { country: "Japan", trade_value_usd: 15_000_000_000, type: "import" },
     ],
   },
   ZA: {
@@ -823,13 +600,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Pharmaceuticals", value_usd: 4_000_000_000, share_percent: 3.8 },
       { product: "Telecommunications equipment", value_usd: 3_000_000_000, share_percent: 2.9 },
     ],
-    top_partners: [
-      { country: "China", trade_value_usd: 18_000_000_000, type: "export" },
-      { country: "United States", trade_value_usd: 8_000_000_000, type: "export" },
-      { country: "China", trade_value_usd: 22_000_000_000, type: "import" },
-      { country: "Germany", trade_value_usd: 8_000_000_000, type: "import" },
-      { country: "India", trade_value_usd: 8_000_000_000, type: "import" },
-    ],
   },
   TR: {
     country_code: "TR", country_name: "Turkey", year: 2023,
@@ -847,13 +617,6 @@ const EMBEDDED_DATA: Record<string, EmbeddedTradeData> = {
       { product: "Petroleum gas", value_usd: 18_000_000_000, share_percent: 5.0 },
       { product: "Iron and steel", value_usd: 12_000_000_000, share_percent: 3.3 },
       { product: "Automobiles", value_usd: 12_000_000_000, share_percent: 3.3 },
-    ],
-    top_partners: [
-      { country: "Germany", trade_value_usd: 22_000_000_000, type: "export" },
-      { country: "United States", trade_value_usd: 15_000_000_000, type: "export" },
-      { country: "Russia", trade_value_usd: 45_000_000_000, type: "import" },
-      { country: "China", trade_value_usd: 42_000_000_000, type: "import" },
-      { country: "Germany", trade_value_usd: 22_000_000_000, type: "import" },
     ],
   },
 };
@@ -937,17 +700,19 @@ const WORLD_BANK = "World Bank API";
  */
 const WB_INVALID_VALUE = "120";
 
+type WorldBankRow = { date?: unknown; value?: unknown };
+
 /**
- * One indicator's value for the year, or null when the World Bank answered
- * and has no figure (no data for that year, or an "Invalid value" rejection,
- * message id 120). Every other failure, including any other rejection
+ * One indicator's rows for a year ("2023") or a range ("2018:2022"), newest
+ * first; none when the World Bank answered and has no figure (no data for that
+ * year, or an "Invalid value" rejection, message id 120). Every other failure, including any other rejection
  * message, throws.
  */
-async function fetchWorldBankIndicator(countryCode: string, indicator: string, year: number): Promise<number | null> {
+async function fetchWorldBankIndicator(countryCode: string, indicator: string, date: string): Promise<WorldBankRow[]> {
   let res: Response;
   try {
     res = await fetch(
-      `https://api.worldbank.org/v2/country/${encodeURIComponent(countryCode)}/indicator/${encodeURIComponent(indicator)}?date=${encodeURIComponent(String(year))}&format=json`,
+      `https://api.worldbank.org/v2/country/${encodeURIComponent(countryCode)}/indicator/${encodeURIComponent(indicator)}?date=${date}&format=json`,
       { signal: AbortSignal.timeout(8000) },
     );
   } catch (err) {
@@ -974,20 +739,33 @@ async function fetchWorldBankIndicator(countryCode: string, indicator: string, y
   const messages = (data[0] as { message?: unknown } | null | undefined)?.message;
   if (Array.isArray(messages)) {
     const ids = messages.map((m) => String((m as { id?: unknown } | null)?.id ?? ""));
-    if (ids.length > 0 && ids.every((id) => id === WB_INVALID_VALUE)) return null;
+    if (ids.length > 0 && ids.every((id) => id === WB_INVALID_VALUE)) return [];
     throw new UpstreamUnavailableError(WORLD_BANK, `the request was rejected (message ${ids.join(", ") || "without an id"}).`, {
       code: "rejected",
       retryable: false,
     });
   }
-  const rows = data[1];
-  const value = Array.isArray(rows) ? (rows[0] as { value?: unknown } | undefined)?.value : null;
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
+  return Array.isArray(data[1]) ? (data[1] as WorldBankRow[]) : [];
 }
 
+const figure = (row: WorldBankRow | undefined): number | null =>
+  typeof row?.value === "number" && Number.isFinite(row.value) ? Math.round(row.value) : null;
+
+interface WorldBankTotals {
+  year: number;
+  /** What the World Bank lacks for the requested year; null when it has both totals. */
+  gap: "no totals" | "not both totals" | null;
+  total_exports_usd: number | null;
+  total_imports_usd: number | null;
+}
+
+/** How many years back the totals may be from when the requested year has none yet. */
+const YEARS_BACK = 5;
+
 /**
- * Both live aggregate totals from the World Bank, each null when it has no
- * figure for the year. A World Bank failure (transport, non-OK status,
+ * Both live aggregate totals from the World Bank for the year. When either is
+ * missing, both are those of the newest of the YEARS_BACK years before it that
+ * has the two; when none has, each is null where the year has no figure. A World Bank failure (transport, non-OK status,
  * unparseable body, a rejection other than "Invalid value") throws, unbilled
  * (2026-11-06 swallowed-failures audit, row 26).
  * Before, it was swallowed and the call answered from the embedded estimates
@@ -995,21 +773,29 @@ async function fetchWorldBankIndicator(countryCode: string, indicator: string, y
  * like this one were made to throw for container-track (row 34) and
  * domain-age-check (row 27) too.
  */
-async function fetchWorldBankData(countryCode: string, year: number): Promise<{
-  total_exports_usd: number | null;
-  total_imports_usd: number | null;
-}> {
-  const settled = await Promise.allSettled([
-    fetchWorldBankIndicator(countryCode, WB_EXPORTS_INDICATOR, year),
-    fetchWorldBankIndicator(countryCode, WB_IMPORTS_INDICATOR, year),
-  ]);
-  const failed = settled.find((r): r is PromiseRejectedResult => r.status === "rejected");
-  if (failed) throw failed.reason;
-  const [exValue, imValue] = settled.map((r) => (r as PromiseFulfilledResult<number | null>).value);
-  return {
-    total_exports_usd: exValue === null ? null : Math.round(exValue),
-    total_imports_usd: imValue === null ? null : Math.round(imValue),
+async function fetchWorldBankData(countryCode: string, year: number): Promise<WorldBankTotals> {
+  const both = async (date: string) => {
+    const settled = await Promise.allSettled([
+      fetchWorldBankIndicator(countryCode, WB_EXPORTS_INDICATOR, date),
+      fetchWorldBankIndicator(countryCode, WB_IMPORTS_INDICATOR, date),
+    ]);
+    const failed = settled.find((r): r is PromiseRejectedResult => r.status === "rejected");
+    if (failed) throw failed.reason;
+    return settled.map((r) => (r as PromiseFulfilledResult<WorldBankRow[]>).value);
   };
+
+  const [exports, imports] = await both(String(year));
+  const found = { year, total_exports_usd: figure(exports[0]), total_imports_usd: figure(imports[0]) };
+  if (found.total_exports_usd !== null && found.total_imports_usd !== null) return { ...found, gap: null };
+  const gap = found.total_exports_usd === null && found.total_imports_usd === null ? "no totals" : "not both totals";
+
+  const [earlierExports, earlierImports] = await both(`${year - YEARS_BACK}:${year - 1}`);
+  const of = (rows: WorldBankRow[], y: number) => figure(rows.find((row) => String(row.date) === String(y)));
+  for (let y = year - 1; y >= year - YEARS_BACK; y--) {
+    const earlier = { year: y, total_exports_usd: of(earlierExports, y), total_imports_usd: of(earlierImports, y) };
+    if (earlier.total_exports_usd !== null && earlier.total_imports_usd !== null) return { ...earlier, gap };
+  }
+  return { ...found, gap };
 }
 
 registerCapability("country-trade-data", async (input: CapabilityInput) => {
@@ -1050,7 +836,7 @@ registerCapability("country-trade-data", async (input: CapabilityInput) => {
   // Live aggregate totals from the World Bank; a World Bank failure throws.
   const live = await fetchWorldBankData(countryCode, year);
 
-  // Use embedded data for detailed product/partner breakdown
+  // The main products
   const embedded = EMBEDDED_DATA[countryCode];
 
   // The totals come from one source for the whole call (PR #1018 review
@@ -1062,38 +848,51 @@ registerCapability("country-trade-data", async (input: CapabilityInput) => {
   const bothLive = live.total_exports_usd !== null && live.total_imports_usd !== null;
   const anyLive = live.total_exports_usd !== null || live.total_imports_usd !== null;
   const liveData = bothLive || (anyLive && !embedded) ? live : null;
+  // An estimate for 2023 says nothing about a year far from it.
+  const estimate = !liveData && embedded && Math.abs(year - embedded.year) <= YEARS_BACK ? embedded : null;
 
   if (!embedded && !liveData) {
     throw new Error(
-      `No trade data available for country code "${countryCode}". Embedded data covers ~30 major economies.`,
+      `No trade data available for country code "${countryCode}".`,
     );
   }
 
-  const totalExports = liveData ? liveData.total_exports_usd : embedded?.total_exports_usd ?? null;
-  const totalImports = liveData ? liveData.total_imports_usd : embedded?.total_imports_usd ?? null;
+  const totalExports = liveData ? liveData.total_exports_usd : estimate?.total_exports_usd ?? null;
+  const totalImports = liveData ? liveData.total_imports_usd : estimate?.total_imports_usd ?? null;
 
   const tradeBalance = totalExports !== null && totalImports !== null ? totalExports - totalImports : null;
+
+  const worldBankHas = live.gap === "not both totals" ? "The World Bank does not have both totals" : "The World Bank has no totals";
 
   const output: Record<string, unknown> = {
     country_code: countryCode,
     country_name: embedded?.country_name ?? rawCountry,
     year,
-    // The year the totals are for. Embedded totals are 2023 estimates, so a
-    // call for another year must not read them as that year's figures
-    // (review round 4, T3).
-    totals_year: liveData ? year : embedded!.year,
+    // The year the totals are for, which is not always the year asked for
+    // (review round 4, T3). Null when no totals are given.
+    totals_year: liveData?.year ?? estimate?.year ?? null,
     total_exports_usd: totalExports,
     total_imports_usd: totalImports,
     trade_balance_usd: tradeBalance,
     top_exports: embedded?.top_exports ?? [],
     top_imports: embedded?.top_imports ?? [],
-    top_partners: embedded?.top_partners ?? [],
+    // Kept for callers that read it. The figures it had could not be sourced.
+    top_partners: [],
     // Names what this call used (review round 5): a live answer for a
     // country with no embedded entry has no product data beside it.
     data_source: liveData ? (embedded ? "World Bank API + embedded product data" : "World Bank API") : "embedded-trade-data",
-    note: embedded
-      ? "Product breakdown and partner data are estimates based on 2023 published trade statistics."
-      : "Only aggregate data available from World Bank API. No product/partner breakdown for this country.",
+    totals_basis: liveData ? "goods and services" : estimate ? "goods only, estimate" : null,
+    products_year: embedded?.year ?? null,
+    note: [
+      liveData && liveData.year !== year && `${worldBankHas} for ${year}, so they are for ${liveData.year}.`,
+      liveData && !bothLive && `${worldBankHas} for this country and year. The missing one is null.`,
+      estimate && `${worldBankHas} for this country and year. The totals are rough 2023 estimates of goods trade, without services.`,
+      !liveData && !estimate && `${worldBankHas} for this country and year, so none are given.`,
+      embedded
+        ? "The products are rough 2023 estimates of goods trade without a recorded source, and share_percent is a share of goods trade, not of the totals here."
+        : "There is no product breakdown for this country.",
+      "Trading partners are not covered.",
+    ].filter(Boolean).join(" "),
   };
 
   return {

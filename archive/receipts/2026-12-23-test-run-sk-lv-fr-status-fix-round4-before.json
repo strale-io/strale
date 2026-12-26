@@ -1,0 +1,3053 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "194c0a22b4a644cce760876dc007ebf54979c170"
+  },
+  "at": "2026-12-23T19:42:28.491Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/sk-lv-fr-status-fix/r4-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 16,
+    "numPassedTestSuites": 10,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 242,
+    "numPassedTests": 209,
+    "numFailedTests": 33,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798054939844,
+    "success": false
+  },
+  "topic": "sk-lv-fr-status-fix-round4-before",
+  "raw": {
+    "numTotalTestSuites": 16,
+    "numPassedTestSuites": 10,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 242,
+    "numPassedTests": 209,
+    "numFailedTests": 33,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798054939844,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 1 on an open registration reads active",
+            "status": "passed",
+            "title": "code 1 on an open registration reads active",
+            "duration": 230.82201699999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 2 on an open registration reads liquidation",
+            "status": "passed",
+            "title": "code 2 on an open registration reads liquidation",
+            "duration": 4.548999999999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 3 on an open registration reads bankrupt",
+            "status": "passed",
+            "title": "code 3 on an open registration reads bankrupt",
+            "duration": 6.903593000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 4 on an open registration reads restructuring",
+            "status": "passed",
+            "title": "code 4 on an open registration reads restructuring",
+            "duration": 3.9026939999999968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 5 on an open registration reads restructuring",
+            "status": "passed",
+            "title": "code 5 on an open registration reads restructuring",
+            "duration": 4.345854000000031,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 6 on an open registration reads unknown",
+            "status": "passed",
+            "title": "code 6 on an open registration reads unknown",
+            "duration": 9.937220000000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 7 on an open registration reads unknown",
+            "status": "passed",
+            "title": "code 7 on an open registration reads unknown",
+            "duration": 4.813939000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 8 on an open registration reads unknown",
+            "status": "passed",
+            "title": "code 8 on an open registration reads unknown",
+            "duration": 3.071417999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 9 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 9 on an open registration reads dissolved",
+            "duration": 3.4375299999999243,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 10 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 10 on an open registration reads dissolved",
+            "duration": 8.595724000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 11 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 11 on an open registration reads dissolved",
+            "duration": 2.8149949999999535,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 12 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 12 on an open registration reads dissolved",
+            "duration": 2.8026519999999664,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 13 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 13 on an open registration reads dissolved",
+            "duration": 2.587052000000085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 14 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 14 on an open registration reads dissolved",
+            "duration": 2.760646000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 15 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 15 on an open registration reads dissolved",
+            "duration": 3.0640409999999747,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 16 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 16 on an open registration reads dissolved",
+            "duration": 3.2253939999999375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 17 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 17 on an open registration reads dissolved",
+            "duration": 3.3050060000000485,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 18 on an open registration reads dissolved",
+            "status": "passed",
+            "title": "code 18 on an open registration reads dissolved",
+            "duration": 3.227357999999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 19 on an open registration reads unknown",
+            "status": "passed",
+            "title": "code 19 on an open registration reads unknown",
+            "duration": 7.312775999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data code 20 on an open registration reads unknown",
+            "status": "passed",
+            "title": "code 20 on an open registration reads unknown",
+            "duration": 4.611234999999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data the list above is the whole code list",
+            "status": "passed",
+            "title": "the list above is the whole code list",
+            "duration": 0.42522699999994984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data ceased to exist outranks a bankruptcy entry that was never closed",
+            "status": "passed",
+            "title": "ceased to exist outranks a bankruptcy entry that was never closed",
+            "duration": 2.89689199999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data bankruptcy decides when liquidation is listed too",
+            "status": "passed",
+            "title": "bankruptcy decides when liquidation is listed too",
+            "duration": 2.5696980000000167,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data a code that is not on the list reads unknown, with the reason",
+            "status": "passed",
+            "title": "a code that is not on the list reads unknown, with the reason",
+            "duration": 2.937494000000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data a legal status that ended does not count",
+            "status": "passed",
+            "title": "a legal status that ended does not count",
+            "duration": 5.264351000000033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data no legal status and nothing in the text reads active",
+            "status": "passed",
+            "title": "no legal status and nothing in the text reads active",
+            "duration": 3.92522299999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: a permitted restructuring with no end reads restructuring, with its date",
+            "status": "passed",
+            "title": "text: a permitted restructuring with no end reads restructuring, with its date",
+            "duration": 3.0917389999999614,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: a restructuring that ended reads active",
+            "status": "passed",
+            "title": "text: a restructuring that ended reads active",
+            "duration": 3.441383999999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: an entry without the labels reads unknown, never active",
+            "status": "passed",
+            "title": "text: an entry without the labels reads unknown, never active",
+            "duration": 6.7153279999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: a bankruptcy entry without a legal status reads unknown, never active",
+            "status": "passed",
+            "title": "text: a bankruptcy entry without a legal status reads unknown, never active",
+            "duration": 2.5453569999999672,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: a name that says so reads unknown, never active",
+            "status": "passed",
+            "title": "text: a name that says so reads unknown, never active",
+            "duration": 2.374260999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: a name that says so in quotes reads unknown, never active",
+            "status": "passed",
+            "title": "text: a name that says so in quotes reads unknown, never active",
+            "duration": 2.7310320000000274,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data text: a name that says so in brackets reads unknown, never active",
+            "status": "passed",
+            "title": "text: a name that says so in brackets reads unknown, never active",
+            "duration": 2.4596670000000813,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data a name that only resembles the wording stays active",
+            "status": "passed",
+            "title": "a name that only resembles the wording stays active",
+            "duration": 2.5432710000000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data a closed registration stays inactive and keeps the term",
+            "status": "passed",
+            "title": "a closed registration stays inactive and keeps the term",
+            "duration": 2.63618699999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data the kyb narrative does not pass a bankrupt or unsettled company",
+            "status": "passed",
+            "title": "the kyb narrative does not pass a bankrupt or unsettled company",
+            "duration": 588.9329569999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data the invoice_fraud narrative does not pass a bankrupt or unsettled company",
+            "status": "passed",
+            "title": "the invoice_fraud narrative does not pass a bankrupt or unsettled company",
+            "duration": 34.42927200000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "slovak-company-data"
+            ],
+            "fullName": "slovak-company-data the manifest explains every status word",
+            "status": "passed",
+            "title": "the manifest explains every status word",
+            "duration": 22.958645999999817,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an open INSOLVENCY proceeding reads bankrupt",
+            "status": "passed",
+            "title": "an open INSOLVENCY proceeding reads bankrupt",
+            "duration": 18.70937600000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an open LEGAL_PROTECTION proceeding reads restructuring",
+            "status": "passed",
+            "title": "an open LEGAL_PROTECTION proceeding reads restructuring",
+            "duration": 4.146289000000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data none listed: the registration status stands",
+            "status": "passed",
+            "title": "none listed: the registration status stands",
+            "duration": 3.5330900000001293,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data only one that ended: the registration status stands",
+            "status": "passed",
+            "title": "only one that ended: the registration status stands",
+            "duration": 3.4262999999998556,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a form the register adds later reads unknown",
+            "status": "passed",
+            "title": "a form the register adds later reads unknown",
+            "duration": 3.4648380000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an outcome without an end date reads unknown, and the proceeding is still named",
+            "status": "passed",
+            "title": "an outcome without an end date reads unknown, and the proceeding is still named",
+            "duration": 3.3092360000000554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data more proceedings than were read: unknown, and the insolvency check does not count as done",
+            "status": "passed",
+            "title": "more proceedings than were read: unknown, and the insolvency check does not count as done",
+            "duration": 14.09995200000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a proceeding without a form: unknown, and the insolvency check does not count as done",
+            "status": "passed",
+            "title": "a proceeding without a form: unknown, and the insolvency check does not count as done",
+            "duration": 7.74397799999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an insolvency dataset that is empty never reads Reģistrēts",
+            "status": "passed",
+            "title": "an insolvency dataset that is empty never reads Reģistrēts",
+            "duration": 14.084970999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an insolvency dataset that does not give its size never reads Reģistrēts",
+            "status": "passed",
+            "title": "an insolvency dataset that does not give its size never reads Reģistrēts",
+            "duration": 3.364230000000134,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an insolvency dataset that does not answer the size question never reads Reģistrēts",
+            "status": "passed",
+            "title": "an insolvency dataset that does not answer the size question never reads Reģistrēts",
+            "duration": 6.836887000000161,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a silent insolvency register gets 10 seconds, no more and no less",
+            "status": "passed",
+            "title": "a silent insolvency register gets 10 seconds, no more and no less",
+            "duration": 11.363496000000168,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a silent liquidation register gets 10 seconds, no more and no less",
+            "status": "passed",
+            "title": "a silent liquidation register gets 10 seconds, no more and no less",
+            "duration": 6.68712400000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a silent suspension register gets 10 seconds, no more and no less",
+            "status": "passed",
+            "title": "a silent suspension register gets 10 seconds, no more and no less",
+            "duration": 3.8230469999998604,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data HTTP 503: the status is unknown and says the insolvency register was not reached",
+            "status": "passed",
+            "title": "HTTP 503: the status is unknown and says the insolvency register was not reached",
+            "duration": 34.37488599999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data records without a total: the status is unknown and says the insolvency register was not reached",
+            "status": "passed",
+            "title": "records without a total: the status is unknown and says the insolvency register was not reached",
+            "duration": 26.021979999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a total without records: the status is unknown and says the insolvency register was not reached",
+            "status": "passed",
+            "title": "a total without records: the status is unknown and says the insolvency register was not reached",
+            "duration": 34.067841000000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a time-out: the status is unknown and says the insolvency register was not reached",
+            "status": "passed",
+            "title": "a time-out: the status is unknown and says the insolvency register was not reached",
+            "duration": 22.080032999999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an answer without records: the status is unknown and says the insolvency register was not reached",
+            "status": "passed",
+            "title": "an answer without records: the status is unknown and says the insolvency register was not reached",
+            "duration": 40.2489700000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data another company's proceedings: the status is unknown and says the insolvency register was not reached",
+            "status": "passed",
+            "title": "another company's proceedings: the status is unknown and says the insolvency register was not reached",
+            "duration": 23.512976999999864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a liquidated company stays liquidated when the insolvency register is down",
+            "status": "passed",
+            "title": "a liquidated company stays liquidated when the insolvency register is down",
+            "duration": 3.796640000000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data the provenance names the three datasets, their licence and their publisher, and which one did not answer",
+            "status": "passed",
+            "title": "the provenance names the three datasets, their licence and their publisher, and which one did not answer",
+            "duration": 8.098909000000049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an administrator (SIA) and nothing in the three datasets: never registered, never clean",
+            "status": "failed",
+            "title": "an administrator (SIA) and nothing in the three datasets: never registered, never clean",
+            "duration": 10.840900999999803,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'unknown', …(5) }\n(29 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:347:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an administrator of a joint-stock company (AS) and nothing in the three datasets: never registered, never clean",
+            "status": "failed",
+            "title": "an administrator of a joint-stock company (AS) and nothing in the three datasets: never registered, never clean",
+            "duration": 11.584806000000071,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'unknown', …(5) }\n(29 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:347:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an administrator without a name (SIA) and nothing in the three datasets: never registered, never clean",
+            "status": "failed",
+            "title": "an administrator without a name (SIA) and nothing in the three datasets: never registered, never clean",
+            "duration": 3.701906000000008,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'unknown', …(5) }\n(29 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:347:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an administrator next to a board (SIA) and nothing in the three datasets: never registered, never clean",
+            "status": "failed",
+            "title": "an administrator next to a board (SIA) and nothing in the three datasets: never registered, never clean",
+            "duration": 3.6239270000000943,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'unknown', …(5) }\n(29 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:347:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a liquidator (SIA) and nothing in the three datasets: never registered, never clean",
+            "status": "failed",
+            "title": "a liquidator (SIA) and nothing in the three datasets: never registered, never clean",
+            "duration": 6.196863000000121,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'unknown', …(5) }\n(29 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:347:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a liquidator's representative (SIA) and nothing in the three datasets: never registered, never clean",
+            "status": "failed",
+            "title": "a liquidator's representative (SIA) and nothing in the three datasets: never registered, never clean",
+            "duration": 3.915704000000005,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'unknown', …(5) }\n(29 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:347:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a liquidation committee (BDR) and nothing in the three datasets: never registered, never clean",
+            "status": "failed",
+            "title": "a liquidation committee (BDR) and nothing in the three datasets: never registered, never clean",
+            "duration": 3.514308000000028,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'unknown', …(5) }\n(29 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:347:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a joint-stock company with an officer but no board (AS) and nothing in the three datasets: never registered, never clean",
+            "status": "failed",
+            "title": "a joint-stock company with an officer but no board (AS) and nothing in the three datasets: never registered, never clean",
+            "duration": 3.2920970000000125,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'unknown', …(5) }\n(29 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:347:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a joint-stock company without officers (AS) and nothing in the three datasets: never registered, never clean",
+            "status": "failed",
+            "title": "a joint-stock company without officers (AS) and nothing in the three datasets: never registered, never clean",
+            "duration": 8.214668999999958,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'unknown', …(5) }\n(29 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:347:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a European company without officers (SE) and nothing in the three datasets: never registered, never clean",
+            "status": "failed",
+            "title": "a European company without officers (SE) and nothing in the three datasets: never registered, never clean",
+            "duration": 3.7684519999997974,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'unknown', …(5) }\n(29 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:347:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data officers: HTTP 503 (SIA) and nothing in the three datasets: never registered, never clean",
+            "status": "failed",
+            "title": "officers: HTTP 503 (SIA) and nothing in the three datasets: never registered, never clean",
+            "duration": 3.460653000000093,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'unknown', …(5) }\n(29 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:347:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data officers: success=false (SIA) and nothing in the three datasets: never registered, never clean",
+            "status": "failed",
+            "title": "officers: success=false (SIA) and nothing in the three datasets: never registered, never clean",
+            "duration": 3.375839000000042,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'unknown', …(5) }\n(29 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:347:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data officers: no list (SIA) and nothing in the three datasets: never registered, never clean",
+            "status": "failed",
+            "title": "officers: no list (SIA) and nothing in the three datasets: never registered, never clean",
+            "duration": 3.8200819999999567,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'unknown', …(5) }\n(29 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:347:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data officers: a total without rows (SIA) and nothing in the three datasets: never registered, never clean",
+            "status": "failed",
+            "title": "officers: a total without rows (SIA) and nothing in the three datasets: never registered, never clean",
+            "duration": 3.27398600000015,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'unknown', …(5) }\n(29 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:347:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data officers: no rows and no total (SIA) and nothing in the three datasets: never registered, never clean",
+            "status": "failed",
+            "title": "officers: no rows and no total (SIA) and nothing in the three datasets: never registered, never clean",
+            "duration": 3.3836630000000696,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'unknown', …(5) }\n(29 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:347:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data officers: another company's (SIA) and nothing in the three datasets: never registered, never clean",
+            "status": "failed",
+            "title": "officers: another company's (SIA) and nothing in the three datasets: never registered, never clean",
+            "duration": 8.291870000000017,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'unknown', …(5) }\n(29 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:347:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data officers: a time-out (SIA) and nothing in the three datasets: never registered, never clean",
+            "status": "failed",
+            "title": "officers: a time-out (SIA) and nothing in the three datasets: never registered, never clean",
+            "duration": 5.5044990000001235,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'unknown', …(5) }\n(29 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:347:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data no officers while the officers dataset is empty: not reached, not clean",
+            "status": "failed",
+            "title": "no officers while the officers dataset is empty: not reached, not clean",
+            "duration": 3.6726869999999963,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'unknown', …(3) }\n(30 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:365:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data no officers while the officers dataset does not answer: not reached, not clean",
+            "status": "failed",
+            "title": "no officers while the officers dataset does not answer: not reached, not clean",
+            "duration": 10.717263999999886,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'unknown', …(3) }\n(30 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:365:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a board (SIA): registered, and insolvency counts as checked",
+            "status": "failed",
+            "title": "a board (SIA): registered, and insolvency counts as checked",
+            "duration": 3.6030570000000353,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'Reģistrēts', …(2) }\n(32 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:376:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a board (AS): registered, and insolvency counts as checked",
+            "status": "failed",
+            "title": "a board (AS): registered, and insolvency counts as checked",
+            "duration": 3.616894999999886,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'Reģistrēts', …(2) }\n(32 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:376:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data no officers, like 1,942 registered companies of this form (SIA): registered, and insolvency counts as checked",
+            "status": "failed",
+            "title": "no officers, like 1,942 registered companies of this form (SIA): registered, and insolvency counts as checked",
+            "duration": 3.150718999999981,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'Reģistrēts', …(2) }\n(32 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:376:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data the owner (IK): registered, and insolvency counts as checked",
+            "status": "failed",
+            "title": "the owner (IK): registered, and insolvency counts as checked",
+            "duration": 6.8839130000001205,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'Reģistrēts', …(2) }\n(32 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:376:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data the trustee of an estate (ZEM): registered, and insolvency counts as checked",
+            "status": "failed",
+            "title": "the trustee of an estate (ZEM): registered, and insolvency counts as checked",
+            "duration": 6.467691999999943,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'Reģistrēts', …(2) }\n(32 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:376:20\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an administrator in an open insolvency: the entry decides the status",
+            "status": "passed",
+            "title": "an administrator in an open insolvency: the entry decides the status",
+            "duration": 34.35536999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an open insolvency, officers not reached: the entry decides the status",
+            "status": "passed",
+            "title": "an open insolvency, officers not reached: the entry decides the status",
+            "duration": 4.27699900000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a liquidator in a listed liquidation: the entry decides the status",
+            "status": "passed",
+            "title": "a liquidator in a listed liquidation: the entry decides the status",
+            "duration": 3.38527699999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an administrator in a listed liquidation: the entry decides the status",
+            "status": "failed",
+            "title": "an administrator in a listed liquidation: the entry decides the status",
+            "duration": 6.7913290000001325,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:390:60\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an administrator, only a suspension listed: the entry decides the status",
+            "status": "failed",
+            "title": "an administrator, only a suspension listed: the entry decides the status",
+            "duration": 3.84188499999982,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:390:60\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a liquidation, officers not reached: the entry decides the status",
+            "status": "failed",
+            "title": "a liquidation, officers not reached: the entry decides the status",
+            "duration": 4.6934180000002925,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:390:60\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data both reasons are given when a dataset and the officers were not reached",
+            "status": "failed",
+            "title": "both reasons are given when a dataset and the officers were not reached",
+            "duration": 3.4887720000001536,
+            "failureMessages": [
+              "AssertionError: expected 'The Latvian liquidation register was …' to match /liquidation register was not reached.…/\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:395:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a removed company is not judged by its officers",
+            "status": "failed",
+            "title": "a removed company is not judged by its officers",
+            "duration": 10.18458099999998,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'SIA Piemērs', …(33) } to match object { status: 'Likvidēts', …(2) }\n(32 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:400:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a company still registered with a current LIQUIDATION entry reads liquidation, never Reģistrēts",
+            "status": "passed",
+            "title": "a company still registered with a current LIQUIDATION entry reads liquidation, never Reģistrēts",
+            "duration": 43.97065999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a company still registered with a current ACTIVITY_TERMINATED entry reads liquidation, never Reģistrēts",
+            "status": "passed",
+            "title": "a company still registered with a current ACTIVITY_TERMINATED entry reads liquidation, never Reģistrēts",
+            "duration": 20.40391200000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a company still registered with a current ACTIVITY_TERMINATED_BY_COURT entry reads liquidation, never Reģistrēts",
+            "status": "passed",
+            "title": "a company still registered with a current ACTIVITY_TERMINATED_BY_COURT entry reads liquidation, never Reģistrēts",
+            "duration": 29.559112999999797,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a company still registered with a current NON_REREGISTRATION entry reads liquidation, never Reģistrēts",
+            "status": "passed",
+            "title": "a company still registered with a current NON_REREGISTRATION entry reads liquidation, never Reģistrēts",
+            "duration": 17.073527999999897,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a company still registered with a current REFORM_OF_POLITICAL_PARTIES entry reads liquidation, never Reģistrēts",
+            "status": "passed",
+            "title": "a company still registered with a current REFORM_OF_POLITICAL_PARTIES entry reads liquidation, never Reģistrēts",
+            "duration": 22.63717200000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a company still registered with a current REFORM_OF_ASSOCIATIONS entry reads liquidation, never Reģistrēts",
+            "status": "passed",
+            "title": "a company still registered with a current REFORM_OF_ASSOCIATIONS entry reads liquidation, never Reģistrēts",
+            "duration": 18.08746599999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a company still registered with a current ECONOMIC_ACTIVITY_SUSPENDED entry reads suspended, never Reģistrēts",
+            "status": "passed",
+            "title": "a company still registered with a current ECONOMIC_ACTIVITY_SUSPENDED entry reads suspended, never Reģistrēts",
+            "duration": 14.832789000000048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a company still registered with a current ACTIVITY_SUSPENDED entry reads suspended, never Reģistrēts",
+            "status": "passed",
+            "title": "a company still registered with a current ACTIVITY_SUSPENDED entry reads suspended, never Reģistrēts",
+            "duration": 17.849235000000135,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a company still registered with a current PROHIBITION_ON_PUBLIC_ACTIVITY entry reads suspended, never Reģistrēts",
+            "status": "passed",
+            "title": "a company still registered with a current PROHIBITION_ON_PUBLIC_ACTIVITY entry reads suspended, never Reģistrēts",
+            "duration": 17.338484000000335,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data insolvency outranks liquidation and suspension",
+            "status": "passed",
+            "title": "insolvency outranks liquidation and suspension",
+            "duration": 3.1086789999999382,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data an ended insolvency does not hide a liquidation",
+            "status": "passed",
+            "title": "an ended insolvency does not hide a liquidation",
+            "duration": 2.865577999999914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data liquidation outranks legal protection, which stays listed",
+            "status": "passed",
+            "title": "liquidation outranks legal protection, which stays listed",
+            "duration": 2.78669200000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data the newest of two liquidation entries is named",
+            "status": "passed",
+            "title": "the newest of two liquidation entries is named",
+            "duration": 10.046025999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a definite entry outranks an unlisted one",
+            "status": "passed",
+            "title": "a definite entry outranks an unlisted one",
+            "duration": 2.8323560000003454,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data the two datasets list current entries only: once an entry is gone, the company reads Reģistrēts again",
+            "status": "passed",
+            "title": "the two datasets list current entries only: once an entry is gone, the company reads Reģistrēts again",
+            "duration": 8.44420799999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register a type it adds later reads unknown, and is named",
+            "status": "passed",
+            "title": "a type it adds later reads unknown, and is named",
+            "duration": 2.7904029999999693,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register HTTP 503: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "HTTP 503: the status is unknown and says the register was not reached",
+            "duration": 8.775622000000112,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register records without a total: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "records without a total: the status is unknown and says the register was not reached",
+            "duration": 8.770023999999921,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register a total without records: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "a total without records: the status is unknown and says the register was not reached",
+            "duration": 11.304732000000058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register a time-out: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "a time-out: the status is unknown and says the register was not reached",
+            "duration": 8.48409300000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register an answer without records: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "an answer without records: the status is unknown and says the register was not reached",
+            "duration": 11.255392999999913,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register another company's entry: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "another company's entry: the status is unknown and says the register was not reached",
+            "duration": 8.483515999999781,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register a dataset that is empty never reads Reģistrēts",
+            "status": "passed",
+            "title": "a dataset that is empty never reads Reģistrēts",
+            "duration": 2.792363000000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register a dataset that does not give its size never reads Reģistrēts",
+            "status": "passed",
+            "title": "a dataset that does not give its size never reads Reģistrēts",
+            "duration": 2.690378999999666,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register a dataset that does not answer the size question never reads Reģistrēts",
+            "status": "passed",
+            "title": "a dataset that does not answer the size question never reads Reģistrēts",
+            "duration": 2.6935850000004393,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register an entry without a type reads unknown",
+            "status": "passed",
+            "title": "an entry without a type reads unknown",
+            "duration": 2.7180539999999382,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the liquidation register"
+            ],
+            "fullName": "latvian-company-data the liquidation register a known entry stands when more were listed than read",
+            "status": "passed",
+            "title": "a known entry stands when more were listed than read",
+            "duration": 5.3682880000001205,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register a type it adds later reads unknown, and is named",
+            "status": "passed",
+            "title": "a type it adds later reads unknown, and is named",
+            "duration": 2.607154000000264,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register HTTP 503: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "HTTP 503: the status is unknown and says the register was not reached",
+            "duration": 8.511205000000245,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register records without a total: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "records without a total: the status is unknown and says the register was not reached",
+            "duration": 9.442418999999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register a total without records: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "a total without records: the status is unknown and says the register was not reached",
+            "duration": 11.460042000000158,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register a time-out: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "a time-out: the status is unknown and says the register was not reached",
+            "duration": 8.738667999999961,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register an answer without records: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "an answer without records: the status is unknown and says the register was not reached",
+            "duration": 11.798954000000322,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register another company's entry: the status is unknown and says the register was not reached",
+            "status": "passed",
+            "title": "another company's entry: the status is unknown and says the register was not reached",
+            "duration": 8.969708999999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register a dataset that is empty never reads Reģistrēts",
+            "status": "passed",
+            "title": "a dataset that is empty never reads Reģistrēts",
+            "duration": 2.8653489999996964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register a dataset that does not give its size never reads Reģistrēts",
+            "status": "passed",
+            "title": "a dataset that does not give its size never reads Reģistrēts",
+            "duration": 2.788984999999684,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register a dataset that does not answer the size question never reads Reģistrēts",
+            "status": "passed",
+            "title": "a dataset that does not answer the size question never reads Reģistrēts",
+            "duration": 2.917523000000074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register an entry without a type reads unknown",
+            "status": "passed",
+            "title": "an entry without a type reads unknown",
+            "duration": 2.924279999999726,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data",
+              "the suspension register"
+            ],
+            "fullName": "latvian-company-data the suspension register a known entry stands when more were listed than read",
+            "status": "passed",
+            "title": "a known entry stands when more were listed than read",
+            "duration": 5.948382999999922,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a finding stands when the other registers are down, and they are marked",
+            "status": "passed",
+            "title": "a finding stands when the other registers are down, and they are marked",
+            "duration": 3.0241400000004433,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data with all three down the reason names each of them",
+            "status": "passed",
+            "title": "with all three down the reason names each of them",
+            "duration": 2.920329000000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data a removed company keeps its removal status whatever the other registers say",
+            "status": "passed",
+            "title": "a removed company keeps its removal status whatever the other registers say",
+            "duration": 2.8173619999997754,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data only the columns the status needs are requested",
+            "status": "passed",
+            "title": "only the columns the status needs are requested",
+            "duration": 3.0340919999998732,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data the manifest explains every status word, every type and every flag",
+            "status": "passed",
+            "title": "the manifest explains every status word, every type and every flag",
+            "duration": 11.648685999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data the kyb narrative does not pass a company in insolvency",
+            "status": "passed",
+            "title": "the kyb narrative does not pass a company in insolvency",
+            "duration": 11.820870000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "latvian-company-data"
+            ],
+            "fullName": "latvian-company-data the invoice_fraud narrative does not pass a company in insolvency",
+            "status": "passed",
+            "title": "the invoice_fraud narrative does not pass a company in insolvency",
+            "duration": 9.770688999999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data state A reads active, and only an active status carries the note",
+            "status": "failed",
+            "title": "state A reads active, and only an active status carries the note",
+            "duration": 155.43168400000013,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'EXEMPLE SARL', …(24) } to match object { status: 'active', …(1) }\n(24 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:545:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "french-company-data"
+            ],
+            "fullName": "french-company-data state C reads closed, and only an active status carries the note",
+            "status": "failed",
+            "title": "state C reads closed, and only an active status carries the note",
+            "duration": 7.724558999999772,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'EXEMPLE SARL', …(24) } to match object { status: 'closed', status_note: null }\n(24 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts:545:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative liquidation",
+            "status": "passed",
+            "title": "liquidation",
+            "duration": 54.5802749999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative liquidation, then a list of claims",
+            "status": "passed",
+            "title": "liquidation, then a list of claims",
+            "duration": 31.605085000000145,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative closed for lack of assets",
+            "status": "passed",
+            "title": "closed for lack of assets",
+            "duration": 32.73979499999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative receivership",
+            "status": "passed",
+            "title": "receivership",
+            "duration": 30.31481900000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative safeguard",
+            "status": "passed",
+            "title": "safeguard",
+            "duration": 34.72859500000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative a plan that failed into liquidation",
+            "status": "passed",
+            "title": "a plan that failed into liquidation",
+            "duration": 30.5223560000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an approved plan",
+            "status": "passed",
+            "title": "an approved plan",
+            "duration": 29.32912299999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an appeal court ruling",
+            "status": "passed",
+            "title": "an appeal court ruling",
+            "duration": 32.30587400000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an annulled notice",
+            "status": "passed",
+            "title": "an annulled notice",
+            "duration": 31.781527000000096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative proceedings brought to an end",
+            "status": "passed",
+            "title": "proceedings brought to an end",
+            "duration": 31.50500600000032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative a withdrawn closing that still calls itself initial",
+            "status": "passed",
+            "title": "a withdrawn closing that still calls itself initial",
+            "duration": 28.558661999999913,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative filed as debts paid, but the text says the assets fell short",
+            "status": "passed",
+            "title": "filed as debts paid, but the text says the assets fell short",
+            "duration": 29.45531600000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative a correction to debts paid",
+            "status": "passed",
+            "title": "a correction to debts paid",
+            "duration": 34.38682300000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative debts paid in full",
+            "status": "passed",
+            "title": "debts paid in full",
+            "duration": 30.81876800000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative no notices",
+            "status": "passed",
+            "title": "no notices",
+            "duration": 33.709977999999865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, liquidation is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, liquidation is still a finding and never reaches the model",
+            "duration": 31.62405200000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, liquidation, then a list of claims is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, liquidation, then a list of claims is still a finding and never reaches the model",
+            "duration": 42.38831500000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, closed for lack of assets is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, closed for lack of assets is still a finding and never reaches the model",
+            "duration": 31.905624999999873,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, receivership is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, receivership is still a finding and never reaches the model",
+            "duration": 32.99566999999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, safeguard is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, safeguard is still a finding and never reaches the model",
+            "duration": 55.267187999999805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, a plan that failed into liquidation is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, a plan that failed into liquidation is still a finding and never reaches the model",
+            "duration": 32.47888899999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, an approved plan is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, an approved plan is still a finding and never reaches the model",
+            "duration": 38.45439699999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, an appeal court ruling is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, an appeal court ruling is still a finding and never reaches the model",
+            "duration": 31.087602999999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, an annulled notice is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, an annulled notice is still a finding and never reaches the model",
+            "duration": 30.95047300000033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, proceedings brought to an end is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, proceedings brought to an end is still a finding and never reaches the model",
+            "duration": 29.758538999999928,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, a withdrawn closing that still calls itself initial is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, a withdrawn closing that still calls itself initial is still a finding and never reaches the model",
+            "duration": 35.109758000000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, filed as debts paid, but the text says the assets fell short is still a finding and never reaches the model",
+            "status": "passed",
+            "title": "with a model key, filed as debts paid, but the text says the assets fell short is still a finding and never reaches the model",
+            "duration": 31.21326999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative with a model key, notices found by name only never reach the model either",
+            "status": "passed",
+            "title": "with a model key, notices found by name only never reach the model either",
+            "duration": 10.258937999999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative a clean gazette answer and a failed gazette step go to the model as before",
+            "status": "passed",
+            "title": "a clean gazette answer and a failed gazette step go to the model as before",
+            "duration": 51.47392400000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an answer with no results is a failed lookup, not a clean record",
+            "status": "passed",
+            "title": "an answer with no results is a failed lookup, not a clean record",
+            "duration": 12.334573999999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an answer with results that are not a list is a failed lookup, not a clean record",
+            "status": "passed",
+            "title": "an answer with results that are not a list is a failed lookup, not a clean record",
+            "duration": 5.591063999999733,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an answer with no count is a failed lookup, not a clean record",
+            "status": "passed",
+            "title": "an answer with no count is a failed lookup, not a clean record",
+            "duration": 5.155997000000298,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an answer with a count that is not a number is a failed lookup, not a clean record",
+            "status": "passed",
+            "title": "an answer with a count that is not a number is a failed lookup, not a clean record",
+            "duration": 5.0702650000002905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an answer with a count without notices is a failed lookup, not a clean record",
+            "status": "passed",
+            "title": "an answer with a count without notices is a failed lookup, not a clean record",
+            "duration": 9.130836999999701,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative an answer with an empty body is a failed lookup, not a clean record",
+            "status": "passed",
+            "title": "an answer with an empty body is a failed lookup, not a clean record",
+            "duration": 4.993939999999839,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative notices found by name only are not stated as this company's",
+            "status": "passed",
+            "title": "notices found by name only are not stated as this company's",
+            "duration": 12.045942000000196,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative a 14-digit SIRET is looked up by its SIREN, and other lengths are refused",
+            "status": "passed",
+            "title": "a 14-digit SIRET is looked up by its SIREN, and other lengths are refused",
+            "duration": 10.40758599999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative the provenance carries the licence and the attribution",
+            "status": "passed",
+            "title": "the provenance carries the licence and the attribution",
+            "duration": 5.277005999999801,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "French insolvency notices in the narrative"
+            ],
+            "fullName": "French insolvency notices in the narrative french-company-data says that its status does not show insolvency",
+            "status": "passed",
+            "title": "french-company-data says that its status does not show insolvency",
+            "duration": 5.0342860000000655,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a check that could not settle the legal status is not a pass"
+            ],
+            "fullName": "a check that could not settle the legal status is not a pass an ordinary failure beside it still counts, and the summary names the gap",
+            "status": "passed",
+            "title": "an ordinary failure beside it still counts, and the summary names the gap",
+            "duration": 8.000676999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a check that could not settle the legal status is not a pass"
+            ],
+            "fullName": "a check that could not settle the legal status is not a pass the model is told that unknown is a limit of the source",
+            "status": "passed",
+            "title": "the model is told that unknown is a limit of the source",
+            "duration": 0.3131260000000111,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798054940525,
+        "endTime": 1798054943693.3132,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/sk-lv-fr-company-status.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "the Latvian example uses an exact register lookup and distinguishes missing officers from failed retrieval",
+            "status": "failed",
+            "title": "the Latvian example uses an exact register lookup and distinguishes missing officers from failed retrieval",
+            "duration": 56.953763999999865,
+            "failureMessages": [
+              "AssertionError: expected { …(34) } to match object { …(7) }\n(27 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/lib/tool-page-examples.test.ts:53:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the Latvian guide name search picks a source record without a termination date",
+            "status": "passed",
+            "title": "the Latvian guide name search picks a source record without a termination date",
+            "duration": 2.0204619999999522,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the protocol fees example preserves USD totals and optional revenue without inventing breakdowns",
+            "status": "passed",
+            "title": "the protocol fees example preserves USD totals and optional revenue without inventing breakdowns",
+            "duration": 3.343305999999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the Singapore example maps the source record and does not promise missing details",
+            "status": "passed",
+            "title": "the Singapore example maps the source record and does not promise missing details",
+            "duration": 1.4352729999998246,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the page-speed illustration matches lab-score mapping and units from the executor",
+            "status": "passed",
+            "title": "the page-speed illustration matches lab-score mapping and units from the executor",
+            "duration": 5.428460000000086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the documented Singapore name example uses name search and explains identifier-like names",
+            "status": "passed",
+            "title": "the documented Singapore name example uses name search and explains identifier-like names",
+            "duration": 1.2393529999999373,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the HTTP example generates equivalent bodyless GET requests without contacting the target",
+            "status": "passed",
+            "title": "the HTTP example generates equivalent bodyless GET requests without contacting the target",
+            "duration": 2.2887399999999616,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the Belgian example preserves the enterprise number and derives the displayed VAT number",
+            "status": "passed",
+            "title": "the Belgian example preserves the enterprise number and derives the displayed VAT number",
+            "duration": 1.151314000000184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the SEC example filters for the requested form and builds the documented filing link",
+            "status": "passed",
+            "title": "the SEC example filters for the requested form and builds the documented filing link",
+            "duration": 2.6794760000000224,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the VAT example agrees with the VIES adapter and missing details are empty strings",
+            "status": "passed",
+            "title": "the VAT example agrees with the VIES adapter and missing details are empty strings",
+            "duration": 2.9161669999998594,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the AML landing-page example is computed by the real scoring rules",
+            "status": "passed",
+            "title": "the AML landing-page example is computed by the real scoring rules",
+            "duration": 0.6490870000000086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the labelled sanctions illustration matches the executor's no-match response",
+            "status": "passed",
+            "title": "the labelled sanctions illustration matches the executor's no-match response",
+            "duration": 0.928906999999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798054941691,
+        "endTime": 1798054941771.929,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/lib/tool-page-examples.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "success paths"
+            ],
+            "fullName": "success paths LV: an open proceeding from the insolvency dataset is a notice; a dataset that gave no answer is not checked",
+            "status": "failed",
+            "title": "LV: an open proceeding from the insolvency dataset is a notice; a dataset that gave no answer is not checked",
+            "duration": 15.66334900000004,
+            "failureMessages": [
+              "AssertionError: expected { status: 'inactive', …(7) } to match object { status: 'inactive', …(1) }\n(11 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/lib/company-status/compose.test.ts:62:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "success paths"
+            ],
+            "fullName": "success paths SE: an open konkurs sets in_insolvency, read from the same record (no second call)",
+            "status": "passed",
+            "title": "SE: an open konkurs sets in_insolvency, read from the same record (no second call)",
+            "duration": 1.0538569999999936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "success paths"
+            ],
+            "fullName": "success paths GB: registry plus Companies House insolvency, called with the normalised number",
+            "status": "passed",
+            "title": "GB: registry plus Companies House insolvency, called with the normalised number",
+            "duration": 0.7105090000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "success paths"
+            ],
+            "fullName": "success paths FR: only collective-proceedings announcements count as notices",
+            "status": "passed",
+            "title": "FR: only collective-proceedings announcements count as notices",
+            "duration": 0.5500480000000607,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "success paths"
+            ],
+            "fullName": "success paths FR: says so when the BODACC window was exceeded",
+            "status": "passed",
+            "title": "FR: says so when the BODACC window was exceeded",
+            "duration": 4.398891000000049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "success paths"
+            ],
+            "fullName": "success paths a country with no insolvency source says checked:false with a reason and lists no notices",
+            "status": "passed",
+            "title": "a country with no insolvency source says checked:false with a reason and lists no notices",
+            "duration": 0.670088000000078,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "output fields"
+            ],
+            "fullName": "output fields takes the company name from entity_name when a registry executor uses that field (Singapore)",
+            "status": "passed",
+            "title": "takes the company name from entity_name when a registry executor uses that field (Singapore)",
+            "duration": 0.31581200000005083,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "output fields"
+            ],
+            "fullName": "output fields lists a source once when registry and insolvency source share it",
+            "status": "passed",
+            "title": "lists a source once when registry and insolvency source share it",
+            "duration": 0.26673699999992095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status handling"
+            ],
+            "fullName": "status handling an unmapped registry value is unknown and the raw value is passed through",
+            "status": "passed",
+            "title": "an unmapped registry value is unknown and the raw value is passed through",
+            "duration": 0.47900000000004184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status handling"
+            ],
+            "fullName": "status handling a registry answer with no status at all is unknown, never active",
+            "status": "passed",
+            "title": "a registry answer with no status at all is unknown, never active",
+            "duration": 0.20527600000002622,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "status handling"
+            ],
+            "fullName": "status handling the output carries no verdict or recommendation wording",
+            "status": "passed",
+            "title": "the output carries no verdict or recommendation wording",
+            "duration": 0.38324099999999817,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial registry failure: names the registry, returns no status",
+            "status": "passed",
+            "title": "registry failure: names the registry, returns no status",
+            "duration": 0.8567950000000337,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial insolvency failure fails the whole call and names the insolvency source",
+            "status": "passed",
+            "title": "insolvency failure fails the whole call and names the insolvency source",
+            "duration": 2.9724200000000565,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial GB insolvency 'found: false' (company not resolved) is a failure, not an empty notice list",
+            "status": "passed",
+            "title": "GB insolvency 'found: false' (company not resolved) is a failure, not an empty notice list",
+            "duration": 1.213820999999939,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial a registry refusal stays a refusal so it does not open the breaker",
+            "status": "passed",
+            "title": "a registry refusal stays a refusal so it does not open the breaker",
+            "duration": 0.257492999999954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial an open breaker on a routed registry refuses before any upstream call",
+            "status": "passed",
+            "title": "an open breaker on a routed registry refuses before any upstream call",
+            "duration": 0.2770310000000791,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial an open breaker on the insolvency source refuses before the registry is called",
+            "status": "passed",
+            "title": "an open breaker on the insolvency source refuses before the registry is called",
+            "duration": 0.28932899999995243,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are structured and never partial"
+            ],
+            "fullName": "failures are structured and never partial an unregistered executor is an error, not a silent skip",
+            "status": "passed",
+            "title": "an unregistered executor is an error, not a silent skip",
+            "duration": 1.6635939999999891,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call unsupported country: a refusal that lists the routing table's countries",
+            "status": "passed",
+            "title": "unsupported country: a refusal that lists the routing table's countries",
+            "duration": 0.9444889999999759,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing country (undefined) is a refusal listing the supported countries",
+            "status": "passed",
+            "title": "a missing country (undefined) is a refusal listing the supported countries",
+            "duration": 0.15129400000000714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing country (\"\") is a refusal listing the supported countries",
+            "status": "passed",
+            "title": "a missing country (\"\") is a refusal listing the supported countries",
+            "duration": 0.0754620000000159,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing country (\"  \") is a refusal listing the supported countries",
+            "status": "passed",
+            "title": "a missing country (\"  \") is a refusal listing the supported countries",
+            "duration": 0.0641729999999825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing country (5) is a refusal listing the supported countries",
+            "status": "passed",
+            "title": "a missing country (5) is a refusal listing the supported countries",
+            "duration": 0.15132500000004256,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a Swedish personal identity number is refused (third digit below 2)",
+            "status": "passed",
+            "title": "a Swedish personal identity number is refused (third digit below 2)",
+            "duration": 0.3536140000001069,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing identifier (undefined) is refused before any call",
+            "status": "passed",
+            "title": "a missing identifier (undefined) is refused before any call",
+            "duration": 0.18084699999997156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing identifier (\"\") is refused before any call",
+            "status": "passed",
+            "title": "a missing identifier (\"\") is refused before any call",
+            "duration": 0.1122770000000628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing identifier (\"   \") is refused before any call",
+            "status": "passed",
+            "title": "a missing identifier (\"   \") is refused before any call",
+            "duration": 0.09060199999998986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call a missing identifier (12) is refused before any call",
+            "status": "passed",
+            "title": "a missing identifier (12) is refused before any call",
+            "duration": 0.13037499999995816,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call covers every routed country",
+            "status": "passed",
+            "title": "covers every routed country",
+            "duration": 0.1529889999999341,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call AT: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "AT: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.3796389999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call AU: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "AU: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.16595299999994495,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call CZ: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "CZ: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.41917100000000573,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call NO: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "NO: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.2651490000000649,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call PL: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "PL: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.18556599999999435,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call EE: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "EE: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.1231319999999414,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call FI: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "FI: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.22341500000004544,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call FR: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "FR: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.18800499999997555,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call GB: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "GB: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.17780599999991864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call HR: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "HR: accepts a valid identifier and refuses a malformed one",
+            "duration": 8.796041999999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call IE: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "IE: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.21483499999999367,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call LV: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "LV: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.125821999999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call SE: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "SE: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.10875399999997626,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "input validation happens before any upstream call"
+            ],
+            "fullName": "input validation happens before any upstream call SG: accepts a valid identifier and refuses a malformed one",
+            "status": "passed",
+            "title": "SG: accepts a valid identifier and refuses a malformed one",
+            "duration": 0.12147099999992861,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provenance: the composite claims the weakest lane of its inputs"
+            ],
+            "fullName": "provenance: the composite claims the weakest lane of its inputs all preferred: preferred, direct_api, no checks claim, one signal per call",
+            "status": "passed",
+            "title": "all preferred: preferred, direct_api, no checks claim, one signal per call",
+            "duration": 0.3769049999999652,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provenance: the composite claims the weakest lane of its inputs"
+            ],
+            "fullName": "provenance: the composite claims the weakest lane of its inputs a weaker insolvency source lowers the composite: allowed_with_checks, pending, with that signal's method and vendor",
+            "status": "passed",
+            "title": "a weaker insolvency source lowers the composite: allowed_with_checks, pending, with that signal's method and vendor",
+            "duration": 0.17488800000000992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provenance: the composite claims the weakest lane of its inputs"
+            ],
+            "fullName": "provenance: the composite claims the weakest lane of its inputs recorded checks beat pending checks, and both are weaker than preferred",
+            "status": "passed",
+            "title": "recorded checks beat pending checks, and both are weaker than preferred",
+            "duration": 0.15621599999997215,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provenance: the composite claims the weakest lane of its inputs"
+            ],
+            "fullName": "provenance: the composite claims the weakest lane of its inputs a signal with no lane in its provenance is treated as the weakest, never as preferred",
+            "status": "passed",
+            "title": "a signal with no lane in its provenance is treated as the weakest, never as preferred",
+            "duration": 0.1266129999999066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provenance: the composite claims the weakest lane of its inputs"
+            ],
+            "fullName": "provenance: the composite claims the weakest lane of its inputs a recorded-checks input yields a recorded claim on the allowed_with_checks lane",
+            "status": "passed",
+            "title": "a recorded-checks input yields a recorded claim on the allowed_with_checks lane",
+            "duration": 0.1643579999999929,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provenance: the composite claims the weakest lane of its inputs"
+            ],
+            "fullName": "provenance: the composite claims the weakest lane of its inputs the registry signal wins a tie, so its method is reported",
+            "status": "passed",
+            "title": "the registry signal wins a tie, so its method is reported",
+            "duration": 0.1489569999999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798054940509,
+        "endTime": 1798054940557.1643,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/lib/company-status/compose.test.ts"
+      }
+    ]
+  }
+}

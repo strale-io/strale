@@ -1249,7 +1249,7 @@
           },
           "model": {
             "type": "string",
-            "description": "gpt-4o, claude-3-haiku, etc."
+            "description": "Model name, such as gpt-4o or claude-opus-5-6. gpt-4o when left out"
           }
         }
       }
@@ -1478,7 +1478,7 @@
     {
       "slug": "public-holiday-lookup",
       "name": "Public Holiday Lookup",
-      "description": "Look up public holidays for a supported country and year. Returns holiday names and dates, with the next upcoming holiday.",
+      "description": "Look up public holidays for a supported country and year, with the next upcoming one, and whether the list was checked against an official one.",
       "category": "data-extraction",
       "price_cents": 3,
       "input_schema": {
@@ -1773,7 +1773,7 @@
     {
       "slug": "credit-score-band",
       "name": "Credit Score Band",
-      "description": "Map a supplied credit score to a risk band using supported scoring systems. Returns the band, estimated percentile and interpretation.",
+      "description": "Map a supplied credit score to a risk band using supported scoring systems. Returns the band, next band and interpretation, plus a percentile for FICO.",
       "category": "data-processing",
       "price_cents": 2,
       "input_schema": {
@@ -1784,7 +1784,7 @@
         "properties": {
           "score": {
             "type": "number",
-            "description": "Credit score value"
+            "description": "Credit score, a whole number"
           },
           "system": {
             "type": "string",
@@ -2751,7 +2751,7 @@
     {
       "slug": "country-trade-data",
       "name": "Country Trade Data",
-      "description": "Get a country's trade figures: World Bank totals where available, else 2023 estimates, plus 2023 product and partner estimates.",
+      "description": "Get a country's total exports and imports of goods and services from the World Bank, plus rough 2023 estimates of its main traded goods.",
       "category": "data-extraction",
       "price_cents": 20,
       "input_schema": {
@@ -3032,7 +3032,7 @@
         "properties": {
           "query": {
             "type": "string",
-            "description": "Port name or UN/LOCODE (e.g. SEGOT, NLRTM)"
+            "description": "Port name, UN/LOCODE or country (e.g. Rotterdam, SEGOT, US)"
           }
         }
       }
@@ -3470,7 +3470,7 @@
     {
       "slug": "email-reputation-score",
       "name": "Email Reputation Score",
-      "description": "Score an email address from 0 to 100 for risk, from domain age, mail server setup, disposable domains and the provider's reputation.",
+      "description": "Score an email address from 0 to 100 for risk, from mail server setup, disposable domains, the provider and the form of the address.",
       "category": "validation",
       "price_cents": 3,
       "input_schema": {
@@ -4387,7 +4387,7 @@
     {
       "slug": "shipping-track",
       "name": "Shipment Tracking Links",
-      "description": "Work out the carrier from a tracking number and return its tracking link. Covers UPS, FedEx, USPS, DHL, Royal Mail, PostNord and more.",
+      "description": "Recognise possible carriers from a tracking number's format and return their tracking links. Does not track the parcel. Covers UPS, FedEx, USPS, DHL and more.",
       "category": "data-extraction",
       "price_cents": 2,
       "input_schema": {
@@ -4566,7 +4566,7 @@
     {
       "slug": "website-carbon-estimate",
       "name": "Website Carbon Estimate",
-      "description": "Estimate the CO2 per page view of a website using the Website Carbon method, with an A to F rating and a yearly figure.",
+      "description": "Estimate the CO2 of loading a page's HTML document (images and scripts not counted), with an A+ to F rating and a yearly figure.",
       "category": "data-extraction",
       "price_cents": 5,
       "input_schema": {
@@ -4667,7 +4667,7 @@
     {
       "slug": "marketplace-fee-calculate",
       "name": "Marketplace Fee Calculator",
-      "description": "Work out seller fees on Amazon, eBay, Etsy and Shopify. Returns total fees, net revenue and the breakdown.",
+      "description": "Work out US seller fees on Amazon, eBay, Etsy and Shopify. Returns total fees, net revenue and the breakdown.",
       "category": "utility",
       "price_cents": 5,
       "input_schema": {
@@ -4678,10 +4678,16 @@
         ],
         "properties": {
           "category": {
-            "type": "string"
+            "type": "string",
+            "description": "Kind of goods, such as books, electronics, jewelry or watches. Amazon and eBay have rates per category"
           },
           "sale_price": {
-            "type": "number"
+            "type": "number",
+            "description": "Price in US dollars"
+          },
+          "currency": {
+            "type": "string",
+            "description": "USD only. The fees are those of the US marketplaces"
           },
           "marketplace": {
             "type": "string",
@@ -5487,7 +5493,7 @@
     {
       "slug": "holiday-calendar",
       "name": "Holiday Calendar",
-      "description": "List public holidays for a supported country and year. Returns dates, names, holiday types and available regional details.",
+      "description": "List public holidays for a supported country and year: dates, names, types, regions, and whether the list was checked against an official one.",
       "category": "data-extraction",
       "price_cents": 2,
       "input_schema": {
@@ -5496,13 +5502,13 @@
           "country_code"
         ],
         "properties": {
-          "year": {
-            "type": "integer",
-            "description": "Year (default current year)"
-          },
           "country_code": {
             "type": "string",
             "description": "ISO 2-letter country code"
+          },
+          "year": {
+            "type": "integer",
+            "description": "Year (default current year)"
           }
         }
       }
@@ -6060,7 +6066,7 @@
     {
       "slug": "date-parse",
       "name": "Date Parser",
-      "description": "Turn ambiguous dates such as '3/4/25', 'March 4th', '4. mars 2025' or '2025-W14' into ISO 8601, and flag the ambiguous ones.",
+      "description": "Turn ambiguous dates such as '3/4/25', '4. mars 2025' or '2025-W14' into ISO 8601, and flag the ambiguous ones.",
       "category": "data-processing",
       "price_cents": 3,
       "input_schema": {
@@ -6071,11 +6077,11 @@
         "properties": {
           "date_string": {
             "type": "string",
-            "description": "Date string to parse"
+            "description": "Text with one date, in digits or with the month as a word"
           },
           "preferred_format": {
             "type": "string",
-            "description": "DMY, MDY, or YMD (for ambiguous dates)"
+            "description": "DMY, MDY or YMD, for ambiguous dates. Another value is refused."
           }
         }
       }
@@ -6530,7 +6536,7 @@
     {
       "slug": "business-day-check",
       "name": "Business Day Check",
-      "description": "Check whether a date is a business day in a country, counting weekends and public holidays. Returns the next business day when it is not.",
+      "description": "Check whether a date is a business day, for countries whose calendar was checked against an official list. Returns the next and previous business day.",
       "category": "validation",
       "price_cents": 2,
       "input_schema": {
@@ -6546,7 +6552,11 @@
           },
           "country_code": {
             "type": "string",
-            "description": "ISO 2-letter country code"
+            "description": "ISO 2-letter code of a country whose calendar was checked; the limitations list them"
+          },
+          "region": {
+            "type": "string",
+            "description": "Region code, for countries whose holidays differ by region, for example BY for Bavaria (DE) or SCT for Scotland (GB). A date on which the regions differ is refused without it, and the message lists the codes answered."
           }
         }
       }

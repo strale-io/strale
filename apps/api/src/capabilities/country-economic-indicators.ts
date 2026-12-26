@@ -6,9 +6,9 @@ import { fetchUnavailable, httpUnavailable } from "../lib/upstream-result.js";
  * Country economic indicators — World Bank Indicators (WDI) API. Official,
  * free, no API key. Provides macroeconomic country-risk context for KYB
  * (GDP, growth, inflation, unemployment, population, trade openness) —
- * complements country-trade-data.ts, which covers detailed export/import
- * commodity and partner breakdowns from the same API but does not surface
- * general macro/inflation/labor indicators.
+ * complements country-trade-data.ts, which covers export and import totals
+ * from the same API but does not surface general macro/inflation/labor
+ * indicators.
  *
  * API docs: https://datahelpdesk.worldbank.org/knowledgebase/articles/889392
  */

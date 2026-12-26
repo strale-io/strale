@@ -2,7 +2,7 @@
 # apps/api/src/routes/audit.ts and the live site's apps/web/src/lib/audit-record.ts.
 #
 # Both files are in this repository, so there is no second checkout and no
-# token. The same check also runs in the `check` job of ci.yml on every PR;
+# token. The same check also runs in the `gates` job of ci.yml on every PR;
 # this workflow is the narrow, fast copy that runs only when one side changes.
 # The paths filter includes this workflow file itself so the PR that modifies
 # the gate demonstrably executes it (DEC-20260504-C).
