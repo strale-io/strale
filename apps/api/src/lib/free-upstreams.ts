@@ -156,6 +156,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "company-tech-stack": "the caller's URL",
   "competitor-compare": "the caller's URLs",
   "contract-extract": "the caller's document",
+  "broken-link-check": "the caller's URL and the addresses it links to",
   "cookie-scan": "the caller's URL",
   "document-ocr": "the caller's document, OCR run locally",
   "domain-contact-extract": "the caller's domain",
