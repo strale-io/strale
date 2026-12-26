@@ -1,0 +1,135 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "527f805d83e8923406e5a2d2121c85556db1b704"
+  },
+  "at": "2026-12-26T08:36:42.893Z",
+  "inputs": {
+    "source": "stdin"
+  },
+  "summary": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 5,
+    "numPassedTests": 0,
+    "numFailedTests": 5,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798274190406,
+    "success": false
+  },
+  "topic": "receipt-retry-ran-steps-before",
+  "raw": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 5,
+    "numPassedTests": 0,
+    "numFailedTests": 5,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798274190406,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the receipt retry records the steps that ran"
+            ],
+            "fullName": "the receipt retry records the steps that ran a wallet bundle, as the first try does",
+            "status": "failed",
+            "title": "a wallet bundle, as the first try does",
+            "duration": 3621.9223629999997,
+            "failureMessages": [
+              "AssertionError: expected [ 'skipped', 'skipped', …(2) ] to deeply equal [ 'ran', 'ran', 'skipped', 'skipped' ]\n    at apps/api/src/lib/receipt/sweeper-bundle-steps.pglite.test.ts:116:34\n    at file://node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the receipt retry records the steps that ran"
+            ],
+            "fullName": "the receipt retry records the steps that ran an x402 bundle, as the first try does",
+            "status": "failed",
+            "title": "an x402 bundle, as the first try does",
+            "duration": 281.959159,
+            "failureMessages": [
+              "AssertionError: expected [ 'skipped', 'skipped', …(2) ] to deeply equal [ 'ran', 'ran', 'skipped', 'skipped' ]\n    at apps/api/src/lib/receipt/sweeper-bundle-steps.pglite.test.ts:116:34\n    at file://node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the receipt retry records the steps that ran"
+            ],
+            "fullName": "the receipt retry records the steps that ran a failed wallet bundle with an answer, as the first try does",
+            "status": "failed",
+            "title": "a failed wallet bundle with an answer, as the first try does",
+            "duration": 297.18537299999934,
+            "failureMessages": [
+              "AssertionError: expected [ 'skipped', 'skipped', …(2) ] to deeply equal [ 'ran', 'ran', 'skipped', 'skipped' ]\n    at apps/api/src/lib/receipt/sweeper-bundle-steps.pglite.test.ts:116:34\n    at file://node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the receipt retry records the steps that ran"
+            ],
+            "fullName": "the receipt retry records the steps that ran a v1_do bundle with no stored answer is unresolved, not skipped",
+            "status": "failed",
+            "title": "a v1_do bundle with no stored answer is unresolved, not skipped",
+            "duration": 291.5839080000005,
+            "failureMessages": [
+              "AssertionError: expected [ 'skipped', 'skipped', …(2) ] to deeply equal [ 'unresolved', 'unresolved', …(2) ]\n    at apps/api/src/lib/receipt/sweeper-bundle-steps.pglite.test.ts:127:36\n    at file://node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the receipt retry records the steps that ran"
+            ],
+            "fullName": "the receipt retry records the steps that ran a x402 bundle with no stored answer is unresolved, not skipped",
+            "status": "failed",
+            "title": "a x402 bundle with no stored answer is unresolved, not skipped",
+            "duration": 344.79013399999985,
+            "failureMessages": [
+              "AssertionError: expected [ 'skipped', 'skipped', …(2) ] to deeply equal [ 'unresolved', 'unresolved', …(2) ]\n    at apps/api/src/lib/receipt/sweeper-bundle-steps.pglite.test.ts:127:36\n    at file://node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798274191564,
+        "endTime": 1798274196401.79,
+        "status": "failed",
+        "message": "",
+        "name": "apps/api/src/lib/receipt/sweeper-bundle-steps.pglite.test.ts"
+      }
+    ]
+  }
+}
