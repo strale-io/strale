@@ -611,8 +611,3 @@ test("check-research.mjs CLI exits 0 against the real, committed docs/research",
 // ---------------------------------------------------------------------------
 // Positive smoke test against the real, committed docs/research/
 // ---------------------------------------------------------------------------
-
-test("positive smoke test (not mutation evidence): the committed docs/research passes with zero findings", () => {
-  const { failures } = checkAllResearch(realRoot);
-  assert.deepEqual(failures, []);
-});

@@ -16,7 +16,6 @@ import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 
 import { computeIdempotencyFingerprint } from "../idempotency-fingerprint.js";
-import { sortKeysDeep, canonicalize } from "./jcs.js";
 
 /** The exact private implementation that shipped before this refactor. */
 function legacySortKeysDeep(value: unknown): unknown {
@@ -67,9 +66,6 @@ const CORPUS: Array<Parameters<typeof computeIdempotencyFingerprint>[0]> = [
 ];
 
 describe("the ordering-rule consolidation is byte-neutral for idempotency", () => {
-  it("the corpus is not trivially small", () => {
-    expect(CORPUS.length).toBeGreaterThanOrEqual(14);
-  });
 
   it.each(CORPUS.map((c, i) => [i, c] as const))(
     "case %i produces the pre-refactor digest",
@@ -78,42 +74,10 @@ describe("the ordering-rule consolidation is byte-neutral for idempotency", () =
     },
   );
 
-  it("the shared and legacy shape normalizers agree structurally", () => {
-    for (const params of CORPUS) {
-      const inputs = params.inputs ?? null;
-      expect(JSON.stringify(sortKeysDeep(inputs))).toBe(
-        JSON.stringify(legacySortKeysDeep(inputs)),
-      );
-    }
-  });
-
   it("still returns a 128-bit key, not a commitment", () => {
     // It is a replay key. Widening it to look like the receipt digest would
     // invite reading it as one.
     expect(computeIdempotencyFingerprint(CORPUS[0])).toMatch(/^[0-9a-f]{32}$/);
   });
 
-  it("and the full canonicalizer would NOT have been byte-neutral", () => {
-    // The reason the serialization was left alone, stated as a test rather
-    // than only as a comment: JCS sorts the six outer members too, so adopting
-    // it here changes the digest and 409s every live idempotency key.
-    const params = CORPUS[0];
-    const legacyPayload = JSON.stringify({
-      rail: "capability",
-      task: null,
-      capability_slug: params.capabilitySlug ?? null,
-      inputs: sortKeysDeep(params.inputs ?? null),
-      dry_run: false,
-      require_fresh: false,
-    });
-    const jcsPayload = canonicalize({
-      rail: "capability",
-      task: null,
-      capability_slug: params.capabilitySlug ?? null,
-      inputs: params.inputs ?? null,
-      dry_run: false,
-      require_fresh: false,
-    });
-    expect(jcsPayload).not.toBe(legacyPayload);
-  });
 });

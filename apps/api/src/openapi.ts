@@ -7,6 +7,7 @@ import {
   AUTO_TOPUP_MIN_AMOUNT_CENTS,
   AUTO_TOPUP_MIN_THRESHOLD_CENTS,
 } from "./lib/auto-topup.js";
+import { ACCOUNT_SPEND_LIMIT_MAX_CENTS, ACCOUNT_SPEND_LIMIT_MIN_CENTS } from "./lib/account-spend-limit.js";
 import { TOPUP_BONUS_TIERS } from "./lib/topup-bonus.js";
 import { monitorsLaunched } from "./lib/monitors/config.js";
 import { monitorPaths, monitorsTag } from "./openapi-monitors.js";
@@ -100,6 +101,20 @@ const keyMetadataSchema = {
     revoked_at: { type: ["string", "null"], format: "date-time" }, last_used_at: { type: ["string", "null"], format: "date-time" },
   },
 };
+/** A refusal by a request limit or a spend limit: one status, told apart by error_code. */
+const limitResponse = (message: string) => ({
+  ...errorResponse("rate_limited", message),
+  headers: { "Retry-After": { description: "Seconds until a retry can succeed. Absent when waiting does not help: a request that costs more than the whole hourly limit, or a key's lifetime cap.", schema: { type: "integer" as const, minimum: 1 } } },
+});
+const spendLimitSchema = {
+  type: "object" as const,
+  required: ["max_spend_per_hour_cents", "spent_hour_cents", "min_cents", "max_cents"],
+  properties: {
+    max_spend_per_hour_cents: { type: "integer" as const, description: "The most the whole account can spend in a rolling 60 minutes, in EUR cents, across every key." },
+    spent_hour_cents: { type: "integer" as const, description: "What counts against the limit now, calls still running included." },
+    min_cents: { type: "integer" as const }, max_cents: { type: "integer" as const },
+  },
+};
 const keyResponse = (description: string, schema: object) => ({ description, content: { "application/json": { schema } } });
 const primaryKeyError = { "403": errorResponse("primary_key_required", "Use the account's primary key for this action") };
 
@@ -152,6 +167,11 @@ const keyErrors = {
   "400": errorResponse("invalid_request", "Supply a valid label and non-negative integer caps in cents, or null to remove a cap."),
   "401": errorResponse("unauthorized", "Invalid API key."),
   "429": errorResponse("rate_limited", "Key management is limited to 5 requests per second per account."),
+};
+const spendLimitErrors = {
+  ...primaryKeyError,
+  "401": keyErrors["401"],
+  "429": errorResponse("rate_limited", "This route and key management share 5 requests per second per account."),
 };
 
 // Paid monitors join the public document only at launch. Read once, at boot,
@@ -227,7 +247,7 @@ export const openApiSpec = {
       Solution: {
         type: "object" as const,
         properties: {
-          slug: { type: "string" as const, example: "kyb-essentials-se" },
+          slug: { type: "string" as const, example: "kyb-essentials-uk" },
           name: { type: "string" as const },
           description: { type: "string" as const },
           category: { type: "string" as const },
@@ -248,13 +268,13 @@ export const openApiSpec = {
         description: "Provide either capability_slug (direct execution) or task (semantic matching).",
         properties: {
           task: { type: "string" as const, description: "Natural language task description. The system finds the best matching capability.", example: "Validate this IBAN: DE89370400440532013000" },
-          capability_slug: { type: "string" as const, description: "Direct capability slug to execute.", example: "iban-validate" },
+          capability_slug: { type: "string" as const, description: "Direct capability slug to execute. With an API key and an `Idempotency-Key`, the exact slug of a solution (a bundled check) runs that bundle.", example: "iban-validate" },
           inputs: { type: "object" as const, description: "Capability-specific input fields.", example: { iban: "DE89370400440532013000" } },
           max_price_cents: { type: "integer" as const, minimum: 1, maximum: 2000, description: "Maximum price willing to pay (EUR cents). Required on every request that carries an API key, free-tier capabilities included (HTTP 400 invalid_request when missing or not positive); at most 2000 (EUR 20). Optional for anonymous free-tier calls." },
           category: { type: "string" as const, description: "With task: restrict matching to capabilities in this category." },
           require_fresh: { type: "boolean" as const, default: false, description: "If true, a reference-data capability whose data is stale is refused with HTTP 422 freshness_check_failed before any charge." },
           max_latency_ms: { type: "integer" as const, minimum: 1, description: "Refuse with HTTP 422 latency_threshold_exceeded, before any charge, when the capability's p95 latency is above this many milliseconds." },
-          timeout_seconds: { type: "number" as const, exclusiveMinimum: 0, description: "Execution budget for synchronous paid calls, in seconds (default 30, unless a tool needs longer: page-speed-test defaults to 50, and us-company-data-cobalt defaults to 60 and refuses a budget under 40 before its lookup, without charge; effective minimum 5 and maximum 60). A value you send always wins over the default. Positive values below 5, including fractional values from existing clients, are clamped to 5; values above 60 are clamped to 60. Starts immediately before execution, including retries, and also bounds Anthropic SDK calls. On a wallet call, expiry returns HTTP 503 timeout_exceeded, with no wallet charge and the reservation released, and late executor completion cannot charge. On a call paid by x402 through this endpoint, the budget bounds the tool's own waits (Anthropic SDK calls, us-company-data-cobalt's lookup) but is not enforced as a 503. Does not change free-tier, async or solution execution. An executing Idempotency-Key returns HTTP 409 request_in_progress with details.retryable=true and details.retry_after_seconds=2; a completed key replays HTTP 200 with meta.idempotency_replay=true; use a new key to attempt execution again." },
+          timeout_seconds: { type: "number" as const, exclusiveMinimum: 0, description: "Execution budget for synchronous paid calls, in seconds (default 30, unless a tool needs longer: page-speed-test defaults to 50 and refuses a budget under 40, without charge, and us-company-data-cobalt defaults to 60 and refuses a budget under 40 before its lookup, without charge; effective minimum 5 and maximum 60). A value you send always wins over the default. Positive values below 5, including fractional values from existing clients, are clamped to 5; values above 60 are clamped to 60. Starts immediately before execution, including retries, and also bounds Anthropic SDK calls. On a wallet call, expiry returns HTTP 503 timeout_exceeded, with no wallet charge and the reservation released, and late executor completion cannot charge. On a call paid by x402 through this endpoint, the budget bounds the tool's own waits (Anthropic SDK calls, us-company-data-cobalt's lookup) but is not enforced as a 503. Does not change free-tier, async or solution execution. An executing Idempotency-Key returns HTTP 409 request_in_progress with details.retryable=true and details.retry_after_seconds=2; a completed key replays HTTP 200 with meta.idempotency_replay=true; use a new key to attempt execution again." },
           dry_run: { type: "boolean" as const, description: "If true, returns matched capability without executing.", default: false },
           callback_url: { type: "string" as const, format: "uri", description: "Optional public https URL that receives one signed POST when an async execution (HTTP 202) reaches a terminal state. Body: {event: job.completed|job.failed, transaction_id, status, capability_slug, completed_at, poll_url}; no output is sent, read it from poll_url. Headers: Strale-Signature (t=<unix seconds>,v1=<hex HMAC-SHA256 of '<t>.<raw body>'> keyed by the secret from GET /v1/jobs/webhook-secret) and Strale-Event-Id (the transaction id, stable across retries). Up to 6 attempts over about 7 hours on a non-2xx answer; redirects are not followed. Ignored when the capability executes synchronously, since the result is in the response. An invalid or non-public URL is HTTP 400 before any charge." },
         },
@@ -317,7 +337,8 @@ export const openApiSpec = {
               price_cents: { type: "integer" as const },
               latency_ms: { type: "integer" as const },
               wallet_balance_cents: { type: "integer" as const, description: "Remaining wallet balance (authenticated only)." },
-              output: { type: "object" as const, nullable: true },
+              solution_slug: { type: "string" as const, description: "Present when a bundled check ran; the same value as capability_used." },
+              output: { type: "object" as const, nullable: true, description: "The tool's output. For a bundled check: solution_slug, status (completed or partial; failed when a repeated Idempotency-Key returns a run that failed), steps by tool, step_count, and errors, details or gated when they apply." },
               provenance: {
                 type: "object" as const,
                 properties: {
@@ -376,6 +397,21 @@ export const openApiSpec = {
         description: "Primary key required. Idempotent. The primary key cannot be revoked through this API and remains usable/recoverable. A call already holding the wallet lock may finish first. Revoked keys return the same 401 as unknown keys.",
         security: [{ BearerAuth: [] }],
         responses: { ...keyErrors, "200": keyResponse("Revoked key metadata", keyMetadataSchema), "404": errorResponse("not_found", "Key not found.") },
+      },
+    },
+    "/v1/account/spend-limit": {
+      get: {
+        tags: ["auth"], summary: "Read the account's hourly spend limit",
+        description: "Primary key required. The limit covers the whole account over a rolling 60 minutes. Additional keys can carry lower limits of their own.",
+        security: [{ BearerAuth: [] }],
+        responses: { ...spendLimitErrors, "200": keyResponse("The limit and what counts against it", spendLimitSchema) },
+      },
+      patch: {
+        tags: ["auth"], summary: "Change the account's hourly spend limit",
+        description: `Primary key required; additional keys are refused. Applies from the next call; a call already in progress finishes under the old limit. 0 blocks paid calls and leaves free tools. At most ${ACCOUNT_SPEND_LIMIT_MAX_CENTS} cents; the limit cannot be removed.`,
+        security: [{ BearerAuth: [] }],
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", additionalProperties: false, required: ["max_spend_per_hour_cents"], properties: { max_spend_per_hour_cents: { type: "integer", minimum: ACCOUNT_SPEND_LIMIT_MIN_CENTS, maximum: ACCOUNT_SPEND_LIMIT_MAX_CENTS } } } } } },
+        responses: { ...spendLimitErrors, "400": errorResponse("invalid_request", `Supply only max_spend_per_hour_cents, a whole number from ${ACCOUNT_SPEND_LIMIT_MIN_CENTS} to ${ACCOUNT_SPEND_LIMIT_MAX_CENTS}.`), "200": keyResponse("The new limit and what counts against it", spendLimitSchema) },
       },
     },
     // ─── Capabilities ──────────────────────────────────────────────────
@@ -444,7 +480,7 @@ export const openApiSpec = {
         tags: ["solutions"],
         summary: "Get a single solution",
         description: "Returns detailed solution information including individual steps, input mapping, pricing breakdown, and related solutions.",
-        parameters: [{ name: "slug", in: "path" as const, required: true, schema: { type: "string" as const }, example: "kyb-essentials-se" }],
+        parameters: [{ name: "slug", in: "path" as const, required: true, schema: { type: "string" as const }, example: "kyb-essentials-uk" }],
         responses: {
           "200": { description: "Solution details", content: { "application/json": { schema: { $ref: "#/components/schemas/Solution" } } } },
           "404": errorResponse("not_found", "Solution not found."),
@@ -465,6 +501,8 @@ export const openApiSpec = {
           // GET /v1/platform/facts is the canonical list.
           `Free-tier capabilities work without authentication, within ${STATIC_FACTS.free_tier_monthly_limit} calls per calendar month (UTC) per IP. The current list is \`capability_counts.free_tier_slugs\` in GET /v1/platform/facts; GET /v1/capabilities marks them \`is_free_tier: true\`.\n\n` +
           "For long-running capabilities (>10s), the answer is HTTP 202 with `result.status: \"executing\"`, `result.transaction_id` and `result.poll_url`; `meta.audit` carries the audit link. Poll `GET /v1/transactions/{id}` until `status` is `completed` or `failed`.\n\n" +
+          "**Bundled checks**: with an API key, `capability_slug` may be the exact slug of a solution from GET /v1/solutions. An `Idempotency-Key` with a new, unique value for each run is required; without one the answer is HTTP 400 and nothing runs (`dry_run` needs none). It runs as on POST /v1/solutions/{slug}/execute: the same price, `max_price_cents` as a hard ceiling, the same spend limits and refunds, and one `Idempotency-Key` across both routes. `result.output` then holds `solution_slug`, `status` (`completed` or `partial`), `steps` and any `errors`; a run in which no step returned a result is HTTP 500 `execution_failed`, not charged, and repeating its key returns `status: \"failed\"`. `task` never selects a bundle.\n\n" +
+          "A bundle answers when all its steps are done, however long that takes: `timeout_seconds` does not shorten it, `callback_url` is not used, and `require_fresh: true` or `max_latency_ms` is refused with HTTP 400 before anything runs. If your client stops waiting first, the run goes on and is charged if it succeeds. Repeat the call with the same `Idempotency-Key` to collect the result: HTTP 409 `request_in_progress` while it runs, then the recorded answer without a second charge.\n\n" +
           "Supports `Idempotency-Key` header for safe retries.",
         security: [{ BearerAuth: [] }, {}],
         "x-ratelimit": { limit: 10, window: "1s", scope: "per API key" },
@@ -503,7 +541,7 @@ export const openApiSpec = {
                 details: { fix: "Send a new Idempotency-Key for different inputs or a different capability." } } },
             } } },
           },
-          "429": errorResponse("rate_limited", "Rate limit exceeded."),
+          "429": limitResponse("The key sent too many requests (rate_limited), or the call would pass the account's hourly spend limit (spend_cap_exceeded) or a limit on this key (key_hourly_cap_exceeded, key_total_cap_exceeded). The call did not run and was not charged."),
           "503": errorResponse("capability_unavailable", "Capability is temporarily unavailable (circuit breaker open)."),
         },
       },
@@ -516,7 +554,7 @@ export const openApiSpec = {
         description:
           "Run one paid capability over up to 100 inputs in one request: one quote, one reservation of the whole quote, results per item in input order.\n\n" +
           "The quote is `price_cents × number of inputs` and must not exceed `max_total_price_cents`. The whole quote is held on the wallet before anything runs; each item is then charged only if it succeeds. Failed items, and items not started because the batch's 90-second budget ran out (`status: \"not_run\"`), are not charged.\n\n" +
-          "Every input is validated first; one invalid input refuses the whole batch with its index, and nothing is charged. Free tools and tools that run asynchronously cannot be batched.\n\n" +
+          "Every input is validated first; one invalid input refuses the whole batch with its index, and nothing is charged. Free tools and tools that run asynchronously cannot be batched. page-speed-test takes at most 6 inputs per batch, or 3 with `timeout_seconds` above 50; a longer batch is refused before anything runs.\n\n" +
           "Limits count items, not requests: 300 items per minute per API key, and the hourly spend cap and per-key spend limits count the whole quote. One `Idempotency-Key` covers the whole batch; a retry with the same key returns the recorded results without charging again. API key and wallet only for now; x402 batches are not available.",
         security: [{ BearerAuth: [] }],
         "x-ratelimit": { limit: 300, window: "1m", scope: "items per API key" },
@@ -536,7 +574,7 @@ export const openApiSpec = {
                     example: [{ vat_number: "SE556703748501" }, { vat_number: "DE811569869" }],
                   },
                   max_total_price_cents: { type: "integer" as const, minimum: 1, maximum: 10000, description: "The most the whole batch may cost, in EUR cents." },
-                  timeout_seconds: { type: "number" as const, exclusiveMinimum: 0, default: 30, description: "Time budget per item in seconds; values are clamped to 5–60." },
+                  timeout_seconds: { type: "number" as const, exclusiveMinimum: 0, description: "Time budget per item in seconds (default 30, unless a tool needs longer: the same defaults as on POST /v1/do); values are clamped to 5–60." },
                   dry_run: { type: "boolean" as const, description: "Validate and quote without reserving or running anything." },
                 },
               },
@@ -602,7 +640,7 @@ export const openApiSpec = {
           "402": errorResponse("insufficient_balance", "The wallet cannot fund the whole quote, or the quote exceeds max_total_price_cents (budget_exceeded)."),
           "404": errorResponse("no_matching_capability", "No servable capability with this slug."),
           "409": errorResponse("idempotency_key_reused", "The Idempotency-Key was used for other work, or the original batch is still running (request_in_progress)."),
-          "429": errorResponse("rate_limited", "Item rate limit, hourly spend cap or key spend limit would be exceeded."),
+          "429": limitResponse("The item rate limit (rate_limited), the account's hourly spend limit (spend_cap_exceeded) or a limit on this key (key_hourly_cap_exceeded, key_total_cap_exceeded) would be exceeded. Nothing ran and nothing was charged."),
           "503": errorResponse("capability_unavailable", "Capability is temporarily unavailable, or the wallet was busy and nothing was reserved (timeout_exceeded)."),
         },
       },
@@ -1169,7 +1207,7 @@ export const openApiSpec = {
                     error: { type: "string" as const, nullable: true },
                     price_cents: { type: "integer" as const },
                     latency_ms: { type: "integer" as const },
-                    provenance: { type: "object" as const, nullable: true },
+                    provenance: { type: "object" as const, nullable: true, description: "For a bundle, `attributions` lists the notices its steps' sources ask for; null when no step has one." },
                     audit_trail: { type: "object" as const, nullable: true, description: "Authenticated owner only; absent on a redacted lookup." },
                     transparency_marker: { type: "string" as const },
                     data_jurisdiction: { type: "string" as const },

@@ -113,8 +113,11 @@ console.log(preview.price_cents);
 
 ### Solutions (multi-step bundles)
 
-The SDKs run single capabilities. Run a bundled solution over HTTP; its
-`GET /v1/solutions/{slug}` lists its price and inputs.
+The SDKs have no method of their own for bundled solutions. Run one over HTTP;
+its `GET /v1/solutions/{slug}` lists its price and inputs. With an API key,
+`POST /v1/do` runs one too when `capability_slug` is its exact slug and you send
+an `Idempotency-Key` with a new value for each run. If no answer comes, repeat
+the call with the same key: it never runs or charges twice.
 
 ```bash
 curl -X POST https://api.strale.io/v1/solutions/kyb-essentials-se/execute \
@@ -187,7 +190,7 @@ securely: it is shown once and never included in list/update/revoke responses.
   EUR cents from 0 through 2147483647. Labels are 1–64 characters after trimming; control characters are rejected, including before trimming.
 - `DELETE /v1/api-keys/{id}` revokes idempotently. Only the primary key can revoke additional keys. The primary key remains available or recoverable through email recovery.
 
-All four endpoints require the primary key as Bearer auth and share a 5 requests/second/account
+These endpoints and `/v1/account/spend-limit` (below) require the primary key as Bearer auth and share a 5 requests/second/account
 management limit. A revoked key gets exactly the same 401 body as an unknown key.
 The primary key and its account cap remain in place. Every additional-key paid
 capability or solution call must pass both the account cap and its own caps.
@@ -201,6 +204,25 @@ Spending includes open undebited sync holds plus ledger purchases (including
 open async reservations), less refunds
 linked to the original purchase. A refund restores that purchase's budget; its
 hour follows the purchase time. No balance/counter is stored on the key.
+
+When an hourly limit is hit, the `Retry-After` header and
+`details.retry_after_seconds` say when enough earlier spending has left the hour,
+if nothing else is bought until then. They are left out when waiting does not
+help: a request that costs more than the whole limit, or a key's lifetime cap.
+A refused call does not run and is not charged.
+
+Read or change the account hourly limit with the primary key:
+
+```bash
+curl https://api.strale.io/v1/account/spend-limit -H "Authorization: Bearer $STRALE_PRIMARY_KEY"
+curl -X PATCH https://api.strale.io/v1/account/spend-limit \
+  -H "Authorization: Bearer $STRALE_PRIMARY_KEY" -H 'Content-Type: application/json' \
+  -d '{"max_spend_per_hour_cents": 5000}'
+```
+
+The limit is a whole number of EUR cents from 0 (blocks paid calls) through
+1000000, and applies from the next call; a call already in progress finishes
+under the old limit. Additional keys cannot read or change it.
 
 Last-used timestamps update at most once a minute per key across replicas.
 Revocation/cap updates serialize with reservations on the wallet row lock; a
@@ -292,7 +314,9 @@ curl -X POST https://api.strale.io/v1/do/batch \
   held before anything runs.
 - Every input is validated first. One invalid input refuses the batch with its
   index in `details.invalid_items`, and nothing is charged.
-- Items run five at a time. Each completed item is charged its price; a failed
+- Items run five at a time, `page-speed-test` three at a time and at most 6 per
+  batch (3 with `timeout_seconds` above 50); a longer one is refused before
+  anything runs. Each completed item is charged its price; a failed
   item is not. Items not started within the batch's 90-second budget come back
   as `not_run`, not charged, and can be resent.
 - `results` is in input order, one entry per input, each with `status`,
@@ -317,7 +341,7 @@ only after success. `wallet_balance_cents` in the success response is the
 ledger balance after capture, including concurrent wallet changes.
 
 `timeout_seconds` is documented as an integer and defaults to 30, unless a tool
-needs longer (`page-speed-test` defaults to 50; `us-company-data-cobalt`
+needs longer (`page-speed-test` defaults to 50 and refuses a budget under 40, without charge; `us-company-data-cobalt`
 defaults to 60, and refuses a budget under 40 before its lookup, without charge); a value you send always
 wins. Your HTTP client's own timeout must exceed the server's budget (65 seconds
 covers the 60-second maximum): a call you stop waiting for still runs, and is

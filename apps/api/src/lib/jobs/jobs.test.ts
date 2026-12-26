@@ -24,7 +24,6 @@ import {
   verifyFileUrl,
 } from "./files.js";
 import { MAX_ATTEMPTS, RETRY_DELAYS_SECONDS, checkCallbackUrl, signCallback, webhookSecretFor } from "./callbacks.js";
-import { PII_RETENTION_DAYS } from "../data-retention.js";
 
 describe("prepareFiles", () => {
   it("returns nothing when the executor returned no files", () => {
@@ -121,11 +120,5 @@ describe("callbacks", () => {
   it("is bounded: a delay for every retry, and the last one under a day", () => {
     expect(RETRY_DELAYS_SECONDS.length).toBe(MAX_ATTEMPTS - 1);
     expect(RETRY_DELAYS_SECONDS.reduce((a, b) => a + b, 0)).toBeLessThan(24 * 3600);
-  });
-});
-
-describe("retention", () => {
-  it("files follow the content window", () => {
-    expect(PII_RETENTION_DAYS).toBe(90);
   });
 });

@@ -99,7 +99,7 @@ export const toolPages: Partial<Record<string, ToolPage>> = {
     ],
     results: [
       { label: "reg_number and company_name", explanation: "Prefer the exact registration number. Name search returns one record from up to ten source matches, preferring records without a termination date. It does not return a candidate list or prove that the chosen record is your intended company." },
-      { label: "status and registration_date", explanation: "Reģistrēts means registered, Likvidēts means liquidated and Slēgts means closed. The tool derives these labels from the source’s termination and closure fields. This is register status, not a solvency assessment. Missing source details may be null." },
+      { label: "status and registration_date", explanation: "Reģistrēts means registered, Likvidēts means liquidated and Slēgts means closed. The tool derives these labels from the source’s termination and closure fields. For a registered company it also reads the register’s datasets of insolvency proceedings, liquidations and suspensions: bankrupt or restructuring means an open proceeding, liquidation means the company is being wound up, and suspended means it may not operate for now. unknown means one of those datasets gave no usable answer or lists an entry that does not settle the question, or the officers were not reached or point to an insolvency or winding-up that no dataset shows; status_reason says which. A failed bank can be missing from the datasets, so check the supervisor’s notices for a bank. This is not a solvency assessment. Missing source details may be null." },
       { label: "legal_representatives", explanation: "An array contains available current representation-entitled persons; an empty array means none were returned. null means the officers lookup failed. Read tier_2_available_reason to distinguish those cases. Up to 50 entries are returned; total_legal_representatives can be larger. Birth dates are not returned." },
       { label: "vat_number and ownership", explanation: "vat_number is derived from the registration number; it is not confirmation of VAT registration. Use VAT Validation for a separate VIES check. Beneficial owners and financial statements are not included in this lookup." },
     ],
@@ -121,16 +121,16 @@ export const toolPages: Partial<Record<string, ToolPage>> = {
     uses: [
       "Match a UEN from a supplier form or invoice to the entity name in ACRA open data.",
       "Retrieve an entity’s status and available address details for an onboarding record.",
-      "Try a short name search such as DBS BANK when you do not know the UEN. Check the returned identity: the tool selects one match, and identifier-like text can be routed to UEN lookup instead.",
+      "Try a short name search such as DBS BANK when you do not know the UEN. Check the returned identity.",
     ],
     results: [
-      { label: "uen and entity_name", explanation: "Prefer an exact UEN lookup when you have the identifier. The tool checks both input fields for UEN-like text first: a name that becomes 9–10 letters or digits after removing spaces, dots and hyphens, or contains a run of 9 or more letters or digits, can be treated as an identifier. Other name searches select one record, preferring names containing the search text and then Registered status. Check the returned identity." },
+      { label: "uen and entity_name", explanation: "Prefer an exact UEN lookup when you have the identifier. uen is only looked up as a UEN: without one, or with two, there is no match. company_name is looked up as a UEN when all of it is one, with or without spaces, dots and hyphens. Anything else there is a name search. It returns a record only when one company matches the name. That can be a company with a near name, which match_confidence marks as high; exact means that it has the name you sent. Otherwise the request is refused, with the matching companies and their UENs when there are several. Former names are not in the data. Check the returned identity." },
       { label: "status and is_active", explanation: "is_active is true when the source status is Registered. It describes that monthly record, not a current trading, solvency or compliance assessment. A failed request or missing match does not establish that an entity is deregistered." },
       { label: "Address and dates", explanation: "registered_address combines the available street and postal code. It is not a full mailing address. uen_issue_date is the source’s UEN issue date. Source fields can be missing; this lookup does not include directors, beneficial owners, financial statements or GST registration." },
     ],
-    inputDescriptions: { uen: "Singapore Unique Entity Number, such as 197200078R. Provide uen or company_name; uen takes priority.", company_name: "Name text, such as DBS BANK. UEN-like text can trigger identifier lookup instead; see the name-search limitations above. Check the selected record’s UEN." },
+    inputDescriptions: { uen: "Singapore Unique Entity Number, such as 197200078R. Provide uen or company_name; uen takes priority.", company_name: "Name text, such as DBS BANK. A UEN sent here is looked up as a UEN. At most 300 characters. Check the selected record’s UEN." },
     outputOverrides: {
-      company_name: { appears: "Not returned by this tool; use entity_name" }, vat_number: { appears: "Not returned; this lookup does not check GST registration" },
+      company_name: { appears: "The registered name, same as entity_name. Left out when a name search found a differently named record, or when more than one can have that name" }, vat_number: { appears: "Not returned; this lookup does not check GST registration" },
       entity_name: { type: "string or null", appears: "May be null when the source value is missing" }, entity_type: { type: "string or null", appears: "May be null when the source value is missing" },
       status: { type: "string or null", appears: "May be null when the source value is missing" }, issuance_agency: { type: "string or null", appears: "May be null when the source value is missing" },
       uen_issue_date: { type: "string or null", appears: "UEN issue date; may be null" }, registered_street: { type: "string or null" }, registered_postal_code: { type: "string or null" }, registered_address: { type: "string or null" },
@@ -150,14 +150,14 @@ export const toolPages: Partial<Record<string, ToolPage>> = {
     },
     uses: [
       "Compare a public page before and after a release, keeping the same URL and mobile or desktop strategy.",
-      "Read performance metrics in a website review workflow without processing the full PageSpeed Insights report.",
+      "Read performance metrics in a website review workflow without processing a full Lighthouse report.",
       "Use the returned opportunities and diagnostics to choose what to investigate next. Your application decides when to run another test.",
     ],
     results: [
-      { label: "performance_score and grade", explanation: "The score runs from 0 to 100. Strale maps it to A at 90 or above, B at 70–89, C at 50–69, D at 30–49 and F below 30. Compare repeated tests using the same strategy; one score does not describe every visitor’s experience." },
+      { label: "performance_score and grade", explanation: "The score runs from 0 to 100. Strale maps it to A at 90 or above, B at 70–89, C at 50–69, D at 30–49 and F below 30. Both are null when Lighthouse could not measure enough of the page, and performance_score_missing_reason says why. Compare repeated tests using the same strategy; one score does not describe every visitor’s experience." },
       { label: "Timing and layout metrics", explanation: "lcp_ms, fcp_ms, tbt_ms and ttfb_ms are milliseconds; speed_index is also in milliseconds. For example, lcp_ms: 2400 means 2.4 seconds. cls_score has no time unit. Individual metrics may be null when Lighthouse does not supply them." },
-      { label: "Lab results, not a real-user assessment", explanation: "This tool returns Lighthouse lab data. It does not return CrUX field data, INP or a Core Web Vitals pass/fail assessment. TBT measures blocking time in the lab; it is not a real-user INP measurement." },
-      { label: "Suggested improvements", explanation: "opportunities contains estimated savings and diagnostics contains supporting findings. Treat savings as estimates, not promises, and do not add them together: fixes can overlap. A page that Lighthouse cannot load returns an error rather than a score." },
+      { label: "Lab results, not a real-user assessment", explanation: "Strale runs Lighthouse itself, in Chrome on a server in the Netherlands, on a simulated phone or desktop. The measurement field names the version and the device. It does not return CrUX field data, INP or a Core Web Vitals pass/fail assessment. TBT measures blocking time in the lab; it is not a real-user INP measurement." },
+      { label: "Suggested improvements", explanation: "opportunities contains estimated savings and diagnostics contains supporting findings. Treat savings as estimates, not promises, and do not add them together: fixes can overlap. A page that Lighthouse cannot load, whose first view has not loaded after 10 seconds or that refuses automated visitors returns an error rather than a score." },
     ],
     inputDescriptions: { url: "Public page URL that Lighthouse can load without signing in.", strategy: "mobile or desktop; defaults to mobile. Keep this the same when comparing runs." },
     outputOverrides: { metrics: { appears: "Object is present; individual measurements may be null" } },

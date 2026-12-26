@@ -3,8 +3,8 @@
 //
 // This lives at the root, not in apps/web, because it needs root dependencies (claims-lib.mjs
 // uses yaml, ajv and typescript) and the CI `web` job installs only apps/web. It runs in the
-// existing CI `check` job through `npm run claims:test`. The apps/web renderer is TypeScript and
-// the `check` job runs Node 20, which cannot strip types, so the two modules are transpiled with
+// existing CI `gates` job through `npm run claims:test`. The apps/web renderer is TypeScript and
+// the `gates` job runs Node 20, which cannot strip types, so the two modules are transpiled with
 // the root `typescript` into a temp directory and imported from there.
 //
 // check-claims.mjs scans apps/web/src, i.e. the renderer's source; this scans what it renders.

@@ -31,7 +31,8 @@ const root = repoRootFrom(import.meta.url);
 const schema = loadRegisterSchema(root);
 const context = buildContext(root);
 const withBase = (register) => ({ ...context, base: { available: true, ref: "test", register } });
-const base = () => loadRegister(root);
+const committedRegister = loadRegister(root);
+const base = () => structuredClone(committedRegister);
 const codes = (register, ctx = context) => validateClosureRegister(register, ctx, { schema }).map((f) => f.code);
 const has = (register, code, ctx) => assert.ok(codes(register, ctx).includes(code), `expected ${code}, got ${codes(register, ctx).join(",")}`);
 // COMMIT_UNVERIFIABLE is shared with the pre-existing git-qualified-record
@@ -1193,6 +1194,11 @@ test("cross-surface rows resolve only with a git-qualified record for the collis
   const withoutGitRecord = { ...context, records: context.records.filter((rec) => rec.id !== "DEC-20260422-A") };
 
   // The committed state -- resolved/documented_only -- is valid and matches the derivation.
+  const committed = crossRow(base());
+  assert.equal(committed.collision.kind, "cross-surface");
+  assert.equal(committed.disposition, "resolved_collision");
+  assert.equal(committed.collision.resolution_status, "resolved");
+  assert.equal(committed.collision.row_disposition, "documented_only");
   lacks(base(), "DECISION_ROW_CROSS_SURFACE_STATE_INVALID");
   lacks(base(), "DECISION_ROW_DERIVATION_MISMATCH");
 
@@ -1216,6 +1222,7 @@ test("cross-surface rows resolve only with a git-qualified record for the collis
   resync(missingB);
   has(missingB, "DECISION_ROW_CROSS_SURFACE_STATE_INVALID");
   has(missingB, "DECISION_ROW_NOT_CITED_BY_EVIDENCE");
+  has(missingB, "DECISION_ROW_DERIVATION_MISMATCH");
 
   // row_disposition formal_record is refused on a cross-surface row in this stage,
   // even with (a) and (b) satisfied.
@@ -1229,43 +1236,6 @@ test("cross-surface rows resolve only with a git-qualified record for the collis
   crossO.collision.resolution_status = "resolved";
   crossO.collision.row_disposition = "unresolved";
   has(other, "DECISION_ROW_CROSS_SURFACE_STATE_INVALID");
-});
-
-test("the committed DEC-20260422-A row derives resolved_collision from a real git record and a real gap-report citation", () => {
-  // Regression guard for the G3 stage-2 resolution: the real committed
-  // register, the real formal record file, and the real gap report must
-  // together derive resolved_collision -- not merely declare it -- so a
-  // future edit that drops either the git-qualified record or the row's
-  // gap-report citation is caught by DECISION_ROW_DERIVATION_MISMATCH
-  // rather than silently passing because the row's own fields still say
-  // resolved_collision.
-  const committed = base();
-  const cross = committed.decision_rows.find((x) => x.id === "DEC-20260422-A");
-  assert.ok(cross, "DEC-20260422-A must be a public decision row");
-  assert.equal(cross.collision.kind, "cross-surface");
-  assert.equal(cross.disposition, "resolved_collision");
-  assert.equal(cross.collision.resolution_status, "resolved");
-  assert.equal(cross.collision.row_disposition, "documented_only");
-  lacks(committed, "DECISION_ROW_DERIVATION_MISMATCH");
-  lacks(committed, "DECISION_ROW_CROSS_SURFACE_STATE_INVALID");
-
-  // Dropping every evidence entry that cites this row's page id (while its
-  // fields still claim resolved_collision) must be rejected: this is the
-  // fail-first case for this test, run manually against a copy with the
-  // gap-report citation removed before the resolution landed, and it must
-  // fail the same way here. (The 2026-09-01 report also names this page id,
-  // so both citing entries must go for eligibility to actually break.)
-  const droppedCitation = base();
-  const crossDropped = droppedCitation.decision_rows.find((x) => x.id === "DEC-20260422-A");
-  crossDropped.evidence = ["docs/decisions/README.md"];
-  resync(droppedCitation);
-  has(droppedCitation, "DECISION_ROW_CROSS_SURFACE_STATE_INVALID");
-  has(droppedCitation, "DECISION_ROW_DERIVATION_MISMATCH");
-
-  // Dropping the git-qualified record itself (context-only, real files
-  // untouched) must be rejected the same way.
-  const withoutGitRecord = { ...context, records: context.records.filter((rec) => rec.id !== "DEC-20260422-A") };
-  has(committed, "DECISION_ROW_CROSS_SURFACE_STATE_INVALID", withoutGitRecord);
 });
 
 test("unclear rows have no id and blank-id rows are unclear", () => {
@@ -1470,7 +1440,6 @@ const closingReviewFixture = (overrides = {}) => {
   mkdirSync(join(dir, "docs/project"), { recursive: true });
   writeFileSync(join(dir, "docs/project/m2-closure-register.yaml"), YAML.stringify(r));
 
-  const backlog = overrides.backlog ?? { entries: [{ status: "pending", subject: "closing review of the complete M2 candidate set", commit: "abc1234" }] };
   // The fixture models the change that records a closing_review, so its base
   // is the register without one. Left to `context.base` (the live merge-base
   // with main), these tests passed on the branch that added the real
@@ -1487,7 +1456,6 @@ const closingReviewFixture = (overrides = {}) => {
     changedPathsBetween: overrides.changedPathsBetween === undefined ? () => [] : overrides.changedPathsBetween,
     workingTreeDirty: overrides.workingTreeDirty === undefined ? () => [] : overrides.workingTreeDirty,
     registerAtCommit: overrides.registerAtCommit === undefined ? () => r : overrides.registerAtCommit,
-    codexBacklog: backlog,
     ...overrides.contextOverrides,
   };
   return { dir, r, g9, ctx };
@@ -1522,27 +1490,6 @@ test("a clean closing_review releases plan.review_route and clears the track gat
     const c2 = codes(r, { ...ctx, tracks: doneTracks });
     assert.ok(!c2.includes("TRACKS_GATE_DONE_WITH_BLOCKING_GAPS"), c2.join(","));
   });
-});
-
-test("DEC-20260910-A: either recorded route yields a clean closing_review with no Codex backlog row", () => {
-  // fresh-read-only-claude-agent once needed a pending Codex re-review row
-  // naming the closing review (DEC-20260903-A). DEC-20260910-A retired that
-  // obligation. With every other closing_review check passing, neither route
-  // may produce any CLOSING_REVIEW_ finding, whether the backlog is empty,
-  // holds only an unrelated pending row, or holds only a reviewed one.
-  const backlogs = [
-    { entries: [] },
-    { entries: [{ status: "pending", subject: "PR #999 — unrelated batch" }] },
-    { entries: [{ status: "reviewed", subject: "the M2 closing review" }] },
-  ];
-  for (const backlog of backlogs) {
-    for (const route of ["fresh-read-only-claude-agent", "fresh-codex-task"]) {
-      withClosingReviewFixture({ route, backlog }, ({ r, ctx }) => {
-        const c = codes(r, ctx);
-        assert.ok(!c.some((code) => code.startsWith("CLOSING_REVIEW_")), `${route}, ${backlog.entries.length} row(s): ${c.join(",")}`);
-      });
-    }
-  }
 });
 
 test("CLOSING_REVIEW_COMMIT_NOT_ANCESTOR and COMMIT_UNVERIFIABLE: the reviewed commit must be checkable and an ancestor of HEAD", () => {

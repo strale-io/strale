@@ -46,6 +46,7 @@ const PROD: Record<string, Record<string, unknown>> = {
   "company-id-detect": {
     input: "559395-7979",
     detected: true,
+    ambiguous: false,
     best_match: { country: "Sweden", id_type: "org_number" },
     all_matches: [{ country: "Sweden" }],
   },
@@ -180,10 +181,10 @@ describe("the corrections still catch a broken executor", () => {
     expect(gates({ input: "x", best_match: {} }, c).sentinel.passed).toBe(false);
   });
 
-  it("company-id-detect: the not-detected branch is legitimate and passes", () => {
+  it("company-id-detect: a format several countries share is legitimate and passes", () => {
     const c = CAPABILITY_OUTPUT_CONTRACTS["company-id-detect"]!;
     const r = gates(
-      { input: "test_value", detected: false, matches: [], message: "Could not identify the format of this company ID." },
+      { input: "24256790", detected: true, ambiguous: true, best_match: null, all_matches: [{ country: "Denmark" }, { country: "Estonia" }] },
       c,
     );
     expect(r.passes).toBe(true);
@@ -198,17 +199,6 @@ describe("manifests agree with the contract module", () => {
     expect(m.output_field_reliability).toEqual(c.reliability);
     if (c.knownAnswerInput) {
       expect(m.test_fixtures?.known_answer?.input).toEqual(c.knownAnswerInput);
-    }
-  });
-
-  it("no manifest still carries a placeholder known-answer input", () => {
-    // 'test_value' and the generic testing sentence are what made two of these
-    // suites ask the capability to find nothing and then fail it for complying.
-    for (const slug of CORRECTED_SLUGS) {
-      const m = yaml.load(readFileSync(resolve(REPO, `manifests/${slug}.yaml`), "utf8")) as Record<string, any>;
-      const input = JSON.stringify(m.test_fixtures?.known_answer?.input ?? {});
-      expect(input, `${slug} known_answer input`).not.toContain("test_value");
-      expect(input, `${slug} known_answer input`).not.toContain("This is a test input for automated");
     }
   });
 });

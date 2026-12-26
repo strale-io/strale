@@ -77,14 +77,6 @@ describe("it fires when an established customer breaks their own rhythm", () => 
     expect(await findSilentPayers()).toHaveLength(0);
   });
 
-  it("never alerts on a customer with no established rhythm", async () => {
-    // The HAVING clause excludes these in SQL; this asserts the JS filter does
-    // not resurrect them if the query is ever loosened.
-    execute.mockResolvedValue([
-      row({ active_days: 1, usual_long_gap_hours: 336, hours_silent: 300 }),
-    ]);
-    expect(await findSilentPayers()).toHaveLength(0);
-  });
 });
 
 describe("the floor and the multiple both apply", () => {

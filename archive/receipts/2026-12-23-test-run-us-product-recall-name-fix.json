@@ -1,0 +1,2162 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "138652d3e9feab9dd12889255f9a09c62b844bef"
+  },
+  "at": "2026-12-23T22:09:09.078Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/claude-us-product-recall-name-fix/after.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 11,
+    "numPassedTestSuites": 11,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 173,
+    "numPassedTests": 173,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798063736629,
+    "success": true
+  },
+  "topic": "us-product-recall-name-fix",
+  "raw": {
+    "numTotalTestSuites": 11,
+    "numPassedTestSuites": 11,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 173,
+    "numPassedTests": 173,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798063736629,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors judges at least 29 executors",
+            "status": "passed",
+            "title": "judges at least 29 executors",
+            "duration": 18.729013000000123,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors records only active network executors, each on its current known_answer input",
+            "status": "passed",
+            "title": "records only active network executors, each on its current known_answer input",
+            "duration": 159.62525899999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors records no executor that reaches the network without fetch",
+            "status": "passed",
+            "title": "records no executor that reaches the network without fetch",
+            "duration": 479.184671,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors api-health-check meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "api-health-check meets its known answer on the recorded upstream",
+            "duration": 805.0134190000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors base64-encode-url meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "base64-encode-url meets its known answer on the recorded upstream",
+            "duration": 125.6094890000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors breach-exposure-check meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "breach-exposure-check meets its known answer on the recorded upstream",
+            "duration": 60.45749100000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors charity-lookup-uk meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "charity-lookup-uk meets its known answer on the recorded upstream",
+            "duration": 80.1557429999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors country-economic-indicators meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "country-economic-indicators meets its known answer on the recorded upstream",
+            "duration": 61.29431999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors currency-convert meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "currency-convert meets its known answer on the recorded upstream",
+            "duration": 130.20130299999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors cve-details meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "cve-details meets its known answer on the recorded upstream",
+            "duration": 11.32672199999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors cve-lookup meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "cve-lookup meets its known answer on the recorded upstream",
+            "duration": 18.452922999999828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors cz-unreliable-vat-payer meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "cz-unreliable-vat-payer meets its known answer on the recorded upstream",
+            "duration": 28.418539000000237,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors eori-validate meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "eori-validate meets its known answer on the recorded upstream",
+            "duration": 23.306228999999803,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors exchange-rate meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "exchange-rate meets its known answer on the recorded upstream",
+            "duration": 23.380169999999907,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors food-safety-rating-uk meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "food-safety-rating-uk meets its known answer on the recorded upstream",
+            "duration": 14.361336999999821,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors forex-history meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "forex-history meets its known answer on the recorded upstream",
+            "duration": 54.41555600000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors gleif-l2-children-lookup meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "gleif-l2-children-lookup meets its known answer on the recorded upstream",
+            "duration": 44.72858899999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors gleif-l2-ubo-lookup meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "gleif-l2-ubo-lookup meets its known answer on the recorded upstream",
+            "duration": 14.06229200000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors lei-lookup meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "lei-lookup meets its known answer on the recorded upstream",
+            "duration": 14.74417799999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors meta-extract meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "meta-extract meets its known answer on the recorded upstream",
+            "duration": 118.05883300000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors no-bankruptcy-check meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "no-bankruptcy-check meets its known answer on the recorded upstream",
+            "duration": 150.6254759999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors og-image-check meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "og-image-check meets its known answer on the recorded upstream",
+            "duration": 48.327819999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors page-exists meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "page-exists meets its known answer on the recorded upstream",
+            "duration": 19.012357000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors postal-code-lookup meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "postal-code-lookup meets its known answer on the recorded upstream",
+            "duration": 33.68093399999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors pypi-package-info meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "pypi-package-info meets its known answer on the recorded upstream",
+            "duration": 44.21647800000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors robots-txt-parse meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "robots-txt-parse meets its known answer on the recorded upstream",
+            "duration": 43.053551999999854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors sitemap-parse meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "sitemap-parse meets its known answer on the recorded upstream",
+            "duration": 45.17247499999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors ted-procurement meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "ted-procurement meets its known answer on the recorded upstream",
+            "duration": 269.6934680000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors url-to-text meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "url-to-text meets its known answer on the recorded upstream",
+            "duration": 165.97474800000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors us-product-recall-search meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "us-product-recall-search meets its known answer on the recorded upstream",
+            "duration": 136.66063099999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors usgs-earthquake-search meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "usgs-earthquake-search meets its known answer on the recorded upstream",
+            "duration": 77.75297499999942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors website-carbon-estimate meets its known answer on the recorded upstream",
+            "status": "passed",
+            "title": "website-carbon-estimate meets its known answer on the recorded upstream",
+            "duration": 156.31369799999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors api-health-check fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "api-health-check fails its known answer when the upstream content is gone",
+            "duration": 211.34837499999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors base64-encode-url fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "base64-encode-url fails its known answer when the upstream content is gone",
+            "duration": 185.33672500000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors breach-exposure-check fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "breach-exposure-check fails its known answer when the upstream content is gone",
+            "duration": 101.99027000000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors charity-lookup-uk fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "charity-lookup-uk fails its known answer when the upstream content is gone",
+            "duration": 131.05375800000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors country-economic-indicators fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "country-economic-indicators fails its known answer when the upstream content is gone",
+            "duration": 143.6731809999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors currency-convert fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "currency-convert fails its known answer when the upstream content is gone",
+            "duration": 229.36411700000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors cve-details fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "cve-details fails its known answer when the upstream content is gone",
+            "duration": 146.26859499999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors cve-lookup fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "cve-lookup fails its known answer when the upstream content is gone",
+            "duration": 82.97412299999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors cz-unreliable-vat-payer fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "cz-unreliable-vat-payer fails its known answer when the upstream content is gone",
+            "duration": 58.515441999999894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors eori-validate fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "eori-validate fails its known answer when the upstream content is gone",
+            "duration": 81.99060000000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors exchange-rate fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "exchange-rate fails its known answer when the upstream content is gone",
+            "duration": 91.32376999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors food-safety-rating-uk fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "food-safety-rating-uk fails its known answer when the upstream content is gone",
+            "duration": 216.6251999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors forex-history fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "forex-history fails its known answer when the upstream content is gone",
+            "duration": 183.73621599999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors gleif-l2-children-lookup fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "gleif-l2-children-lookup fails its known answer when the upstream content is gone",
+            "duration": 136.22929399999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors gleif-l2-ubo-lookup fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "gleif-l2-ubo-lookup fails its known answer when the upstream content is gone",
+            "duration": 74.62820700000066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors lei-lookup fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "lei-lookup fails its known answer when the upstream content is gone",
+            "duration": 125.38955600000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors meta-extract fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "meta-extract fails its known answer when the upstream content is gone",
+            "duration": 169.6226289999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors no-bankruptcy-check fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "no-bankruptcy-check fails its known answer when the upstream content is gone",
+            "duration": 200.3790280000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors og-image-check fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "og-image-check fails its known answer when the upstream content is gone",
+            "duration": 361.772559,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors page-exists fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "page-exists fails its known answer when the upstream content is gone",
+            "duration": 409.79270199999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors postal-code-lookup fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "postal-code-lookup fails its known answer when the upstream content is gone",
+            "duration": 177.067039999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors pypi-package-info fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "pypi-package-info fails its known answer when the upstream content is gone",
+            "duration": 178.613523,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors robots-txt-parse fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "robots-txt-parse fails its known answer when the upstream content is gone",
+            "duration": 182.27577999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors sitemap-parse fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "sitemap-parse fails its known answer when the upstream content is gone",
+            "duration": 193.72080899999855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors ted-procurement fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "ted-procurement fails its known answer when the upstream content is gone",
+            "duration": 134.12765200000104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors url-to-text fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "url-to-text fails its known answer when the upstream content is gone",
+            "duration": 194.11514700000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors us-product-recall-search fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "us-product-recall-search fails its known answer when the upstream content is gone",
+            "duration": 63.207376000000295,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors usgs-earthquake-search fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "usgs-earthquake-search fails its known answer when the upstream content is gone",
+            "duration": 64.28017900000123,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream replay contract: network executors"
+            ],
+            "fullName": "upstream replay contract: network executors website-carbon-estimate fails its known answer when the upstream content is gone",
+            "status": "passed",
+            "title": "website-carbon-estimate fails its known answer when the upstream content is gone",
+            "duration": 157.65295799999876,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798063738090,
+        "endTime": 1798063746254.653,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/upstream-replay-contract.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] IKEA North America Services, LLC finds recall 10371",
+            "status": "passed",
+            "title": "[success] IKEA North America Services, LLC finds recall 10371",
+            "duration": 282.67901699999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] IKEA of Sweden AB finds recall 7779",
+            "status": "passed",
+            "title": "[success] IKEA of Sweden AB finds recall 7779",
+            "duration": 7.887485000000197,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Peloton Interactive, Inc. finds recall 10467",
+            "status": "passed",
+            "title": "[success] Peloton Interactive, Inc. finds recall 10467",
+            "duration": 56.65867700000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Black and Decker (U.S.) Inc. finds recall 1719",
+            "status": "passed",
+            "title": "[success] Black and Decker (U.S.) Inc. finds recall 1719",
+            "duration": 1.7540800000001582,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Stanley Black and Decker, Inc. finds recall 10035",
+            "status": "passed",
+            "title": "[success] Stanley Black and Decker, Inc. finds recall 10035",
+            "duration": 1.5517769999996744,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] LG Electronics USA, Inc. finds recall 10152",
+            "status": "passed",
+            "title": "[success] LG Electronics USA, Inc. finds recall 10152",
+            "duration": 44.546820000000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Nestle USA, Inc. finds recall 9899",
+            "status": "passed",
+            "title": "[success] Nestle USA, Inc. finds recall 9899",
+            "duration": 8.83882500000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Nestlé Waters North America Inc. finds recall 6504",
+            "status": "passed",
+            "title": "[success] Nestlé Waters North America Inc. finds recall 6504",
+            "duration": 15.20946099999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] JCPenney finds recall 9074",
+            "status": "passed",
+            "title": "[success] JCPenney finds recall 9074",
+            "duration": 1.8008420000001024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] J.C. Penney Company, Inc. finds recall 9074",
+            "status": "passed",
+            "title": "[success] J.C. Penney Company, Inc. finds recall 9074",
+            "duration": 1.1748720000000503,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] JC Penney finds recall 9074",
+            "status": "passed",
+            "title": "[success] JC Penney finds recall 9074",
+            "duration": 38.58570099999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Walmart Inc. finds recall 11009",
+            "status": "passed",
+            "title": "[success] Walmart Inc. finds recall 11009",
+            "duration": 1.425087000000076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Walmart Inc. finds recall 2422",
+            "status": "passed",
+            "title": "[success] Walmart Inc. finds recall 2422",
+            "duration": 1.3265349999996943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Wal-Mart Stores, Inc. finds recall 11009",
+            "status": "passed",
+            "title": "[success] Wal-Mart Stores, Inc. finds recall 11009",
+            "duration": 1.2038760000000366,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Kohl’s, Inc. finds recall 10256",
+            "status": "passed",
+            "title": "[success] Kohl’s, Inc. finds recall 10256",
+            "duration": 24.715896000000157,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Kohls finds recall 10256",
+            "status": "passed",
+            "title": "[success] Kohls finds recall 10256",
+            "duration": 23.172046000000137,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Cervelo USA Inc. finds recall 9393",
+            "status": "passed",
+            "title": "[success] Cervelo USA Inc. finds recall 9393",
+            "duration": 1.152278000000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Lands’ End, Inc. finds recall 6352",
+            "status": "passed",
+            "title": "[success] Lands’ End, Inc. finds recall 6352",
+            "duration": 20.9546220000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] LL Bean finds recall 6550",
+            "status": "passed",
+            "title": "[success] LL Bean finds recall 6550",
+            "duration": 1.2720030000000406,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] L. L. Bean Inc finds recall 6550",
+            "status": "passed",
+            "title": "[success] L. L. Bean Inc finds recall 6550",
+            "duration": 1.0684139999998479,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Graco Children's Products Inc. finds recall 1867",
+            "status": "passed",
+            "title": "[success] Graco Children's Products Inc. finds recall 1867",
+            "duration": 0.8587019999999939,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Shark Ninja Operating LLC finds recall 10257",
+            "status": "passed",
+            "title": "[success] Shark Ninja Operating LLC finds recall 10257",
+            "duration": 25.29450399999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Johnson and Johnson finds recall 4880",
+            "status": "passed",
+            "title": "[success] Johnson and Johnson finds recall 4880",
+            "duration": 1.0427730000001247,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] Polaris Industries Inc. finds recall 10455",
+            "status": "passed",
+            "title": "[success] Polaris Industries Inc. finds recall 10455",
+            "duration": 11.542747999999847,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] looks beyond the manufacturer field, which half of the recalls leave empty",
+            "status": "passed",
+            "title": "[success] looks beyond the manufacturer field, which half of the recalls leave empty",
+            "duration": 22.543283999999858,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names [success] reads a company that is only listed among the sellers, as in recalls from late 2026",
+            "status": "passed",
+            "title": "[success] reads a company that is only listed among the sellers, as in recalls from late 2026",
+            "duration": 1.6620740000003025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names lists recalls that only name the company as a shop last, and says so",
+            "status": "passed",
+            "title": "lists recalls that only name the company as a shop last, and says so",
+            "duration": 1.0114960000000792,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names marks recalls that hold only the shorter name",
+            "status": "passed",
+            "title": "marks recalls that hold only the shorter name",
+            "duration": 36.226124000000254,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names does not take part of a word or a town for the company",
+            "status": "passed",
+            "title": "does not take part of a word or a town for the company",
+            "duration": 10.445136999999704,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads IKEA of Sweden AB as [\"IKEA of Sweden\",\"IKEA\"]",
+            "status": "passed",
+            "title": "reads IKEA of Sweden AB as [\"IKEA of Sweden\",\"IKEA\"]",
+            "duration": 0.2292200000001685,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Yamaha Motor Corporation, U.S.A. as [\"Yamaha Motor\",\"Yamaha\"]",
+            "status": "passed",
+            "title": "reads Yamaha Motor Corporation, U.S.A. as [\"Yamaha Motor\",\"Yamaha\"]",
+            "duration": 0.1447520000001532,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads S.C. Johnson and Son, Inc. as [\"S.C. Johnson and Son\",\"S.C. Johnson\"]",
+            "status": "passed",
+            "title": "reads S.C. Johnson and Son, Inc. as [\"S.C. Johnson and Son\",\"S.C. Johnson\"]",
+            "duration": 0.10670000000027358,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Miele & Cie. KG as [\"Miele\"]",
+            "status": "passed",
+            "title": "reads Miele & Cie. KG as [\"Miele\"]",
+            "duration": 0.0968990000001213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Beko A.Ş. as [\"Beko\"]",
+            "status": "passed",
+            "title": "reads Beko A.Ş. as [\"Beko\"]",
+            "duration": 0.12663599999996222,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Pirelli S.p.A. as [\"Pirelli\"]",
+            "status": "passed",
+            "title": "reads Pirelli S.p.A. as [\"Pirelli\"]",
+            "duration": 0.1640970000003108,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Ocean Spa as [\"Ocean Spa\"]",
+            "status": "passed",
+            "title": "reads Ocean Spa as [\"Ocean Spa\"]",
+            "duration": 0.10392199999978402,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Toys \"R\" Us, Inc. as [\"Toys R Us\"]",
+            "status": "passed",
+            "title": "reads Toys \"R\" Us, Inc. as [\"Toys R Us\"]",
+            "duration": 0.09964700000000448,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Toys R Us as [\"Toys R Us\"]",
+            "status": "passed",
+            "title": "reads Toys R Us as [\"Toys R Us\"]",
+            "duration": 0.13561299999992116,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads The Limited, Inc. as [\"Limited\"]",
+            "status": "passed",
+            "title": "reads The Limited, Inc. as [\"Limited\"]",
+            "duration": 0.09221600000000763,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads General Motors LLC as [\"General Motors\"]",
+            "status": "passed",
+            "title": "reads General Motors LLC as [\"General Motors\"]",
+            "duration": 0.07873400000016773,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads American Standard Brands as [\"American Standard Brands\"]",
+            "status": "passed",
+            "title": "reads American Standard Brands as [\"American Standard Brands\"]",
+            "duration": 0.07755799999995361,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Outdoor Products as [\"Outdoor Products\"]",
+            "status": "passed",
+            "title": "reads Outdoor Products as [\"Outdoor Products\"]",
+            "duration": 0.06868900000017675,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Bank of America as [\"Bank of America\"]",
+            "status": "passed",
+            "title": "reads Bank of America as [\"Bank of America\"]",
+            "duration": 0.07014600000002247,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Shanxi Yugao E-Commerce Co., Ltd., dba BAYUE-AC, of China as [\"BAYUE-AC\"]",
+            "status": "passed",
+            "title": "reads Shanxi Yugao E-Commerce Co., Ltd., dba BAYUE-AC, of China as [\"BAYUE-AC\"]",
+            "duration": 0.169767999999749,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names reads Acme Tools Co. Ltd. of Shenzhen, China as [\"Acme Tools\",\"Acme\"]",
+            "status": "passed",
+            "title": "reads Acme Tools Co. Ltd. of Shenzhen, China as [\"Acme Tools\",\"Acme\"]",
+            "duration": 0.09718599999996513,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names fetches with a pattern that is never narrower than the comparison",
+            "status": "passed",
+            "title": "fetches with a pattern that is never narrower than the comparison",
+            "duration": 167.17954400000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names keeps the letters of the short name 3M together",
+            "status": "passed",
+            "title": "keeps the letters of the short name 3M together",
+            "duration": 0.20444999999972424,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names keeps the letters of the short name HP together",
+            "status": "passed",
+            "title": "keeps the letters of the short name HP together",
+            "duration": 0.07865099999980885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names keeps the letters of the short name AT&T together",
+            "status": "passed",
+            "title": "keeps the letters of the short name AT&T together",
+            "duration": 0.06499299999995856,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names keeps the letters of the short name H & M together",
+            "status": "passed",
+            "title": "keeps the letters of the short name H & M together",
+            "duration": 0.05658499999981359,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names keeps the letters of the short name E-Z-GO together",
+            "status": "passed",
+            "title": "keeps the letters of the short name E-Z-GO together",
+            "duration": 0.10632200000009107,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names keeps the letters of the short name K2 together",
+            "status": "passed",
+            "title": "keeps the letters of the short name K2 together",
+            "duration": 0.14940799999976662,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company names"
+            ],
+            "fullName": "company names never passes the caller's own wildcards on",
+            "status": "passed",
+            "title": "never passes the caller's own wildcards on",
+            "duration": 4.797252999999728,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "empty answers"
+            ],
+            "fullName": "empty answers [not-found] says what was searched, and never that there are no recalls",
+            "status": "passed",
+            "title": "[not-found] says what was searched, and never that there are no recalls",
+            "duration": 20.92347299999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "empty answers"
+            ],
+            "fullName": "empty answers [not-found] a company sent as 'query' is told which field to use",
+            "status": "passed",
+            "title": "[not-found] a company sent as 'query' is told which field to use",
+            "duration": 1.046701000000212,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "empty answers"
+            ],
+            "fullName": "empty answers [upstream-failure] an empty answer is not believed when a known recall does not come back",
+            "status": "passed",
+            "title": "[upstream-failure] an empty answer is not believed when a known recall does not come back",
+            "duration": 10.38761999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "title search"
+            ],
+            "fullName": "title search [success] ignores accents, apostrophes and '&' or 'and', and still finds part of a word",
+            "status": "passed",
+            "title": "[success] ignores accents, apostrophes and '&' or 'and', and still finds part of a word",
+            "duration": 1.8602930000001834,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "title search"
+            ],
+            "fullName": "title search combines a title phrase with a company in one request",
+            "status": "passed",
+            "title": "combines a title phrase with a company in one request",
+            "duration": 0.7725580000001173,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "title search"
+            ],
+            "fullName": "title search gives the full count when it lists only 25, newest first",
+            "status": "passed",
+            "title": "gives the full count when it lists only 25, newest first",
+            "duration": 19.64871600000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers [upstream-failure] its error record",
+            "status": "passed",
+            "title": "[upstream-failure] its error record",
+            "duration": 0.962242999999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers [upstream-failure] an object instead of a list",
+            "status": "passed",
+            "title": "[upstream-failure] an object instead of a list",
+            "duration": 0.5686640000003536,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers [upstream-failure] a web page",
+            "status": "passed",
+            "title": "[upstream-failure] a web page",
+            "duration": 0.5487070000003769,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers [upstream-failure] HTTP 503",
+            "status": "passed",
+            "title": "[upstream-failure] HTTP 503",
+            "duration": 0.3092429999996966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers [upstream-failure] one failed field out of five",
+            "status": "passed",
+            "title": "[upstream-failure] one failed field out of five",
+            "duration": 0.6849229999997988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers refuses {} before calling the source",
+            "status": "passed",
+            "title": "refuses {} before calling the source",
+            "duration": 43.32048900000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers refuses {\"manufacturer\":12} before calling the source",
+            "status": "passed",
+            "title": "refuses {\"manufacturer\":12} before calling the source",
+            "duration": 0.3401739999999336,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers refuses {\"manufacturer\":\"&\"} before calling the source",
+            "status": "passed",
+            "title": "refuses {\"manufacturer\":\"&\"} before calling the source",
+            "duration": 0.2217200000000048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers refuses {\"manufacturer\":\"株式会社\"} before calling the source",
+            "status": "passed",
+            "title": "refuses {\"manufacturer\":\"株式会社\"} before calling the source",
+            "duration": 0.1451969999998255,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers refuses {\"query\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"} before calling the source",
+            "status": "passed",
+            "title": "refuses {\"query\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"} before calling the source",
+            "duration": 0.10745299999962299,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers refuses {\"query\":\"tent\",\"date_from\":\"2026-02-31\"} before calling the source",
+            "status": "passed",
+            "title": "refuses {\"query\":\"tent\",\"date_from\":\"2026-02-31\"} before calling the source",
+            "duration": 0.17116900000019086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "failures are not charged as answers"
+            ],
+            "fullName": "failures are not charged as answers refuses {\"query\":\"tent\",\"date_from\":\"2026-02-01\",\"date_to\":\"2026-01-01\"} before calling the source",
+            "status": "passed",
+            "title": "refuses {\"query\":\"tent\",\"date_from\":\"2026-02-01\",\"date_to\":\"2026-01-01\"} before calling the source",
+            "duration": 0.14606000000003405,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "the manifest example is what the tool returns",
+            "status": "passed",
+            "title": "the manifest example is what the tool returns",
+            "duration": 46.057064999999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798063739812,
+        "endTime": 1798063740800.0571,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-product-recall-search.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "unbounded readers only ever go down (resource-limits.ts is the body reader)"
+            ],
+            "fullName": "unbounded readers only ever go down (resource-limits.ts is the body reader) raw .json() / .text() / .arrayBuffer() / .blob() / .formData() reads",
+            "status": "passed",
+            "title": "raw .json() / .text() / .arrayBuffer() / .blob() / .formData() reads",
+            "duration": 17.367835000000923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unbounded readers only ever go down (resource-limits.ts is the body reader)"
+            ],
+            "fullName": "unbounded readers only ever go down (resource-limits.ts is the body reader) no production file imports from test-helpers/ or test-support/ (those directories are not scanned)",
+            "status": "passed",
+            "title": "no production file imports from test-helpers/ or test-support/ (those directories are not scanned)",
+            "duration": 4.3305120000004536,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unbounded readers only ever go down (resource-limits.ts is the body reader)"
+            ],
+            "fullName": "unbounded readers only ever go down (resource-limits.ts is the body reader) response streams are only consumed inside resource-limits.ts",
+            "status": "passed",
+            "title": "response streams are only consumed inside resource-limits.ts",
+            "duration": 0.2567589999998745,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unbounded readers only ever go down (resource-limits.ts is the body reader)"
+            ],
+            "fullName": "unbounded readers only ever go down (resource-limits.ts is the body reader) every sharp( decode carries limitInputPixels, except on the platform's own output",
+            "status": "passed",
+            "title": "every sharp( decode carries limitInputPixels, except on the platform's own output",
+            "duration": 0.2642410000007658,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unbounded readers only ever go down (resource-limits.ts is the body reader)"
+            ],
+            "fullName": "unbounded readers only ever go down (resource-limits.ts is the body reader) raw socket reads",
+            "status": "passed",
+            "title": "raw socket reads",
+            "duration": 0.19834399999854213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: awaited property call",
+            "status": "passed",
+            "title": "counts a raw read: awaited property call",
+            "duration": 0.41401200000109384,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: returned without await",
+            "status": "passed",
+            "title": "counts a raw read: returned without await",
+            "duration": 0.20954600000004575,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: string-literal element access",
+            "status": "passed",
+            "title": "counts a raw read: string-literal element access",
+            "duration": 0.1807040000003326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: template-literal element access",
+            "status": "passed",
+            "title": "counts a raw read: template-literal element access",
+            "duration": 0.3678250000011758,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: optional chain",
+            "status": "passed",
+            "title": "counts a raw read: optional chain",
+            "duration": 0.24843499999951746,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: split over two lines",
+            "status": "passed",
+            "title": "counts a raw read: split over two lines",
+            "duration": 1.6256290000001172,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: a promise chain",
+            "status": "passed",
+            "title": "counts a raw read: a promise chain",
+            "duration": 0.14587200000096345,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: formData",
+            "status": "passed",
+            "title": "counts a raw read: formData",
+            "duration": 0.1733749999984866,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling does not count calls with arguments, inbound requests or other methods",
+            "status": "passed",
+            "title": "does not count calls with arguments, inbound requests or other methods",
+            "duration": 0.34191699999973935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling a fetched response named request is still counted",
+            "status": "passed",
+            "title": "a fetched response named request is still counted",
+            "duration": 0.18481200000132958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: no options",
+            "status": "passed",
+            "title": "counts an unlimited decode: no options",
+            "duration": 0.08882400000038615,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: limitInputPixels: false on a decode",
+            "status": "passed",
+            "title": "counts an unlimited decode: limitInputPixels: false on a decode",
+            "duration": 0.07999000000017986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: false on a pipeline that is not .metadata()",
+            "status": "passed",
+            "title": "counts an unlimited decode: false on a pipeline that is not .metadata()",
+            "duration": 0.07630100000096718,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: a variable of unknown size",
+            "status": "passed",
+            "title": "counts an unlimited decode: a variable of unknown size",
+            "duration": 0.104975000000195,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: zero (sharp treats it as no limit)",
+            "status": "passed",
+            "title": "counts an unlimited decode: zero (sharp treats it as no limit)",
+            "duration": 0.15819399999963935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: options elsewhere",
+            "status": "passed",
+            "title": "counts an unlimited decode: options elsewhere",
+            "duration": 0.06857599999966624,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: sharp.default",
+            "status": "passed",
+            "title": "counts an unlimited decode: sharp.default",
+            "duration": 0.08305800000016461,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: a literal above the platform's cap",
+            "status": "passed",
+            "title": "counts an unlimited decode: a literal above the platform's cap",
+            "duration": 0.11489799999981187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: a negative literal",
+            "status": "passed",
+            "title": "counts an unlimited decode: a negative literal",
+            "duration": 0.0801050000009127,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: an import alias",
+            "status": "passed",
+            "title": "counts an unlimited decode: an import alias",
+            "duration": 0.0838129999992816,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: a namespace import",
+            "status": "passed",
+            "title": "counts an unlimited decode: a namespace import",
+            "duration": 0.10251600000083272,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: a require alias",
+            "status": "passed",
+            "title": "counts an unlimited decode: a require alias",
+            "duration": 0.31946699999934935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: an aliased import's .default",
+            "status": "passed",
+            "title": "counts an unlimited decode: an aliased import's .default",
+            "duration": 0.11388299999998708,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling accepts a numeric cap, the shared constants, and false only on .metadata()",
+            "status": "passed",
+            "title": "accepts a numeric cap, the shared constants, and false only on .metadata()",
+            "duration": 0.2609250000004977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a data listener: on",
+            "status": "passed",
+            "title": "counts a data listener: on",
+            "duration": 0.1441159999994852,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a data listener: once",
+            "status": "passed",
+            "title": "counts a data listener: once",
+            "duration": 0.06775500000003376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a data listener: addListener",
+            "status": "passed",
+            "title": "counts a data listener: addListener",
+            "duration": 0.06121700000039709,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a data listener: prependListener",
+            "status": "passed",
+            "title": "counts a data listener: prependListener",
+            "duration": 0.05125200000111363,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling allows exactly one listener per createCappedTextSink call",
+            "status": "passed",
+            "title": "allows exactly one listener per createCappedTextSink call",
+            "duration": 0.38939399999981106,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling scans production files whatever their name, including *testutil.ts",
+            "status": "passed",
+            "title": "scans production files whatever their name, including *testutil.ts",
+            "duration": 48.64864900000066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling accepts an aliased sharp import that carries the cap",
+            "status": "passed",
+            "title": "accepts an aliased sharp import that carries the cap",
+            "duration": 0.38800500000070315,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts imports from test-helpers/ and test-support/",
+            "status": "passed",
+            "title": "counts imports from test-helpers/ and test-support/",
+            "duration": 0.3380699999997887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts getReader() and ignores comments and strings",
+            "status": "passed",
+            "title": "counts getReader() and ignores comments and strings",
+            "duration": 0.15576900000087335,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798063747957,
+        "endTime": 1798063748036.3381,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/body-reader-ratchet.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "recall search forwards filters and caps the mapped response after reading the upstream body",
+            "status": "passed",
+            "title": "recall search forwards filters and caps the mapped response after reading the upstream body",
+            "duration": 113.79541400000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "recall upstream timeouts and HTTP errors remain failures rather than empty successful searches",
+            "status": "passed",
+            "title": "recall upstream timeouts and HTTP errors remain failures rather than empty successful searches",
+            "duration": 34.62842999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798063738013,
+        "endTime": 1798063738161.6284,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/lib/recall-investigation.test.ts"
+      }
+    ]
+  }
+}

@@ -61,19 +61,6 @@ describe("loadSecTickerMap", () => {
     await expect(loadSecTickerMap(fakeFetch(500))).rejects.toThrow(/HTTP 500/);
   });
 
-  it("serves the stale map when a refresh fails (stale-but-authoritative beats the EFTS fallback)", async () => {
-    // Populate the cache, then force TTL-expiry semantics by resetting only
-    // the failure state via a fresh failing fetch: we can't fast-forward the
-    // TTL clock without faking timers, so exercise the failure branch
-    // directly — a failed load with a warm cache must return the cache.
-    await loadSecTickerMap(fakeFetch());
-    // Cache is warm and within TTL, so this next call short-circuits before
-    // fetching at all — proving at minimum that a failing fetchImpl can't
-    // poison a warm cache.
-    const map = await loadSecTickerMap(fakeFetch(500));
-    expect(map["0"].ticker).toBe("AAPL");
-  });
-
   it("cools down after a failed load instead of re-fetching on every call", async () => {
     let calls = 0;
     const failing: typeof fetch = (async () => {

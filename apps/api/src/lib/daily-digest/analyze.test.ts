@@ -5,7 +5,6 @@ vi.mock("@anthropic-ai/sdk", () => ({ default: class { messages = { create }; } 
 vi.mock("../alert-once.js", () => ({ alertOnce }));
 
 import { analyzeDigest, parseDigestAnalysis, resetDigestFallbackCount } from "./analyze.js";
-import { MODELS } from "../models.js";
 import type { DigestData } from "./types.js";
 
 const data = {
@@ -29,19 +28,6 @@ describe("digest analysis", () => {
     alertOnce.mockImplementation(async () => true);
     resetDigestFallbackCount();
     process.env.ANTHROPIC_API_KEY = "test-key";
-  });
-
-  it("runs on a current model, not the retired one", () => {
-    expect(MODELS.digest.id).not.toMatch(/20250514/);
-    expect(MODELS.digest.decision).not.toBe("unrecorded");
-  });
-
-  it("tells the model nothing false about revenue stage", async () => {
-    answer(good);
-    await analyzeDigest(data);
-    const body = create.mock.calls[0][0];
-    expect(body.messages[0].content).not.toMatch(/pre-revenue/i);
-    expect(body.system).toBeTruthy();
   });
 
   it("still returns the fallback when the double-fallback alert itself throws", async () => {

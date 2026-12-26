@@ -199,3 +199,45 @@ test("counts may differ by 5%, and by 5 on a short list", () => {
   assert.ok(countsAgree(288, 288) && countsAgree(273, 288) && countsAgree(303, 288) && countsAgree(89, 94));
   assert.ok(!countsAgree(272, 288) && !countsAgree(304, 288) && !countsAgree(88, 94) && !countsAgree(1, 288));
 });
+
+test("limitations are read in batches of 100, and one by one from an API without the batch routes", async () => {
+  const read = async (batch: boolean) => {
+    const { server, base, requests } = await startMockApi({ batch });
+    try {
+      const d = await loadLive(base);
+      return { d, asked: requests.filter((p) => p.startsWith("/v1/public/ops/limitations/")) };
+    } finally {
+      server.close();
+    }
+  };
+  const now = await read(true);
+  assert.deepEqual(now.asked, ["/v1/public/ops/limitations/batch", "/v1/public/ops/limitations/batch/solutions"]);
+  const before = await read(false);
+  assert.equal(before.asked.length, 2 + before.d.capabilities.length + before.d.solutions.length);
+  assert.deepEqual(before.d.limitations, now.d.limitations);
+  assert.deepEqual(before.d.solutionLimitations, now.d.solutionLimitations);
+
+  const { facts, capabilities } = now.d;
+  const many = Array.from({ length: 205 }, (_, i) => ({ ...capabilities[0], slug: `tool-${i}` }));
+  const counted = { ...facts, capability_counts: { ...facts.capability_counts, active_visible: many.length } };
+  await withMockApi((p) => (p === "/v1/platform/facts" ? counted : p === "/v1/capabilities" ? { capabilities: many } : null), async (load, asked) => {
+    assert.equal((await load(FAST)).limitations.size, 205);
+    const sizes = [...asked.keys()].filter((p) => p.startsWith("/v1/public/ops/limitations/batch?")).map((p) => p.split(",").length);
+    assert.deepEqual(sizes, [100, 100, 5]);
+  });
+});
+
+test("a tool or bundle missing from the batch answer fails the build, naming it", async () => {
+  const cases: [string, unknown, RegExp][] = [
+    ["/v1/public/ops/limitations/batch?", { capabilities: [] }, /limitations\/batch\?.*the answer leaves out .*uk-company-data/],
+    ["/v1/public/ops/limitations/batch/solutions?", { solutions: [] }, /the answer leaves out fixture-company-check/],
+    // An entry without its list is no better than no entry.
+    ["/v1/public/ops/limitations/batch/solutions?", { solutions: [{ solution_slug: "fixture-company-check" }] }, /leaves out fixture-company-check/],
+  ];
+  for (const [path, body, message] of cases) {
+    await withMockApi((p) => (p.startsWith(path) ? body : null), async (load, asked) => {
+      await assert.rejects(load(BRIEF), message);
+      assert.ok(![...asked.keys()].some((p) => /limitations\/(capabilities|solutions)\//.test(p)), "fell back to single reads");
+    });
+  }
+});

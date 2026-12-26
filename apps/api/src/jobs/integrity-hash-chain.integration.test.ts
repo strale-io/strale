@@ -175,24 +175,6 @@ describeMaybe("integrity hash chain admission", () => {
     expect(row!.state).toBe("pending");
   }, 120_000);
 
-  it("PINS BUG: nothing prevents two rows sharing a parent", async () => {
-    // The structural gap, independent of how it is reached: `previous_hash`
-    // has no unique constraint, so a branch is representable and no job looks
-    // for one. Asserted against the live schema rather than by reasoning about
-    // it — if WP7 adds the constraint, this fails and must be updated.
-    const indexes = await db.execute(
-      `SELECT indexdef FROM pg_indexes WHERE tablename = 'transactions'`,
-    );
-    const defs = (Array.isArray(indexes) ? indexes : (indexes as any).rows ?? []) as {
-      indexdef: string;
-    }[];
-
-    const guardsPreviousHash = defs.some(
-      (d) => /unique/i.test(d.indexdef) && /previous_hash/i.test(d.indexdef),
-    );
-    expect(guardsPreviousHash).toBe(false);
-  }, 120_000);
-
   it("head selection and batch threading agree (WP7 inverts the WP1 pin)", async () => {
     // This test was named "PINS BUG" and asserted the defect: the worker
     // threaded by (created_at, id) while getPreviousHash picked the head by

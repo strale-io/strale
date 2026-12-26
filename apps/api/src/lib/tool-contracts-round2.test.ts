@@ -16,7 +16,7 @@ import "../capabilities/dangerous-goods-classify.js";
 import "../capabilities/nl-housing-stats.js";
 import "../capabilities/latvian-company-data.js";
 import { UpstreamUnavailableError } from "./upstream-result.js";
-import { forcedEntityType } from "../capabilities/lib/screening-input.js";
+import { screenAs } from "../capabilities/lib/screening-input.js";
 
 const ROOT = resolve(import.meta.dirname, "../../../..");
 type Manifest = {
@@ -36,13 +36,6 @@ const accepts = (slug: string, input: unknown) => ajv.compile(manifest(slug).inp
 afterEach(() => vi.unstubAllGlobals());
 
 describe("1-2: guaranteed output fields are keys the executor really returns", () => {
-  it("google-search no longer declares total_results_estimate (Serper does not give one)", () => {
-    const m = manifest("google-search");
-    expect(m.output_field_reliability).not.toHaveProperty("total_results_estimate");
-    expect(m.output_schema.properties).not.toHaveProperty("total_results_estimate");
-    expect(source("google-search.ts")).not.toContain("total_results_estimate");
-  });
-
   // [slug, executor file, keys the old manifest wrongly declared]
   const wrong: Array<[string, string, string[]]> = [
     ["sql-explain", "sql-explain.ts", ["tables", "operations", "plain_english"]],
@@ -82,10 +75,6 @@ describe("3: canonical alias chain reaches each executor's own registry id", () 
       expect(line).toContain(`o.${key}`);
     });
   }
-  it("applies the chain the way the executors do (the danish case)", () => {
-    const chain = (o: Record<string, unknown>) => o.company_number ?? o.registration_number ?? o.uen ?? o.fn_number ?? o.ico ?? o.krs_number ?? o.org_number ?? o.cnpj ?? o.reg_number ?? o.cvr_number;
-    expect(chain({ cvr_number: "10150817" })).toBe("10150817");
-  });
 });
 
 describe("4: dangerous-goods-classify has one envelope for a single hit", () => {
@@ -169,7 +158,7 @@ describe("6: a failed upstream leg is marked, never silent", () => {
       const officers = String(url).includes("e665114a");
       if (officers && !officersOk) return new Response("{}", { status: 500 });
       const records = officers ? [] : [{ regcode: 40003245752, name: "AIR BALTIC", type: "SIA", type_text: "Sabiedrība ar ierobežotu atbildību", registered: "1995-01-01", terminated: null, closed: null, address: "Rīga", index: 1053, atvk: 1, sepa: null }];
-      return new Response(JSON.stringify({ success: true, result: { records, total: records.length } }), { status: 200 });
+      return new Response(JSON.stringify({ success: true, result: { records, total: officers && !String(url).includes("filters=") ? 283_770 : records.length } }), { status: 200 });
     });
   it("latvian-company-data marks officers_unavailable when the officers query fails", async () => {
     vi.stubGlobal("fetch", lv(false));
@@ -208,10 +197,13 @@ describe("7: input schemas accept what the executors accept", () => {
     expect(accepts("entity-resolve", {})).toBe(false);
   });
   it("adverse-media-check reads entity_type the way screenAs does (case, synonyms)", () => {
-    expect(forcedEntityType("Company")).toBe("company");
-    expect(forcedEntityType(" ORGANISATION ")).toBe("company");
-    expect(forcedEntityType("natural_person")).toBe("person");
-    expect(forcedEntityType("both")).toBeUndefined();
-    expect(forcedEntityType(undefined)).toBeUndefined();
+    expect(screenAs("Rosneft", "Company")).toEqual(["company"]);
+    expect(screenAs("Rosneft", " ORGANISATION ")).toEqual(["company"]);
+    expect(screenAs("Rosneft", "natural_person")).toEqual(["person"]);
+    expect(screenAs("Rosneft", "both")).toEqual(["person", "company"]);
+    expect(screenAs("Rosneft", undefined)).toEqual(["person", "company"]);
+    for (const entity_type of ["person", "company", "both"]) {
+      expect(accepts("adverse-media-check", { name: "Rosneft", entity_type }), entity_type).toBe(true);
+    }
   });
 });

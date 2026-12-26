@@ -136,12 +136,6 @@ test('CLI exits nonzero for a planted violation and reports a clean counterpart'
   assert.equal(run().status,0); f.write(FILE,silent); const bad=run();
   assert.equal(bad.status,1);assert.equal(JSON.parse(bad.stdout).ok,false);
 });
-test('the existing bare-catch guard misses the planted empty-array fallback that the new guard rejects', (t) => {
-  const f=fixture(t,'p.catch(e => { throw e; });');f.write(BASELINE,JSON.stringify(empty));f.write(FILE,silent);
-  const old=fileURLToPath(new URL('./check-no-bare-catch.mjs',import.meta.url));
-  const result=spawnSync(process.execPath,[old,join(f.root,SOURCE)],{encoding:'utf8'});
-  assert.equal(result.status,0,result.stderr);assert.equal(check(f.root,f.base).ok,false);
-});
 test('plain CI output makes each documented exception visible', (t) => {
   const f=fixture(t,'p.catch(() => { // degraded-ok: optional leg checked by required result\n return []; });');
   f.write(BASELINE,JSON.stringify(empty));
@@ -153,7 +147,7 @@ test('plain CI output makes each documented exception visible', (t) => {
 test('CI keeps the existing guard and runs the new guard and planted-failure tests', () => {
   const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
   const workflow=readFileSync(join(root,'.github/workflows/ci.yml'),'utf8');
-  const steps=parse(workflow).jobs.check.steps;
+  const steps=parse(workflow).jobs.gates.steps;
   assert.ok(steps.some((s)=>s.run==='npm --workspace=apps/api run lint:no-bare-catch'));
   const lint=steps.find((s)=>s.run?.startsWith('npm --workspace=apps/api run lint:upstream-catches'));
   const tests=steps.find((s)=>s.run==='npm --workspace=apps/api run test:upstream-catches');

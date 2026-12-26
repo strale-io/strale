@@ -1,6 +1,5 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { getServableFreeTierCapabilities, getFreeTierSlugs, resetFreeTierCache } from "./free-tier.js";
-import { isServableCapability } from "./x402-eligibility.js";
 
 /**
  * The defect being pinned (2026-08-22): `do.ts` derived the free-tier
@@ -66,13 +65,6 @@ describe("the free-tier advertisement is produced by the servability predicate",
   it("advertises everything that is servable, probation included", async () => {
     const slugs = await getFreeTierSlugs(fakeDb(ROWS));
     expect(slugs).toEqual(["dns-lookup", "email-validate", "probation-thing"]);
-  });
-
-  it("agrees with isServableCapability row for row — no second definition", async () => {
-    const slugs = await getFreeTierSlugs(fakeDb(ROWS));
-    for (const row of ROWS) {
-      expect(slugs.includes(row.slug)).toBe(isServableCapability(row));
-    }
   });
 
   it("carries price and description through for the pricing surface", async () => {

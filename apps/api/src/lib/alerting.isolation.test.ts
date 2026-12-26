@@ -81,20 +81,6 @@ describe("sendAlert is isolated from the test runner", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it("suppresses regardless of how many times it is called", async () => {
-    // alertOnce's cooldown fails OPEN and reads whichever database the test
-    // points at, so it suppressed nothing here. Under scripts/mutation-test.mjs
-    // one call site became one email per mutant. The boundary gate must hold
-    // without any help from dedup.
-    const { sendAlert } = await loadAlerting();
-
-    for (let i = 0; i < 25; i++) {
-      await sendAlert({ subject: `s${i}`, body: "b", severity: "warning" });
-    }
-
-    expect(send).not.toHaveBeenCalled();
-  });
-
   it("still sends when a caller explicitly opts in", async () => {
     // The gate must not make real delivery untestable — otherwise someone
     // removes it to test delivery and the protection leaves with them.

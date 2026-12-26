@@ -107,8 +107,8 @@ const CLASSIFICATION: Record<string, MaintenanceClass> = {
   "au-company-data": "free-stable-api",             // ABN Lookup (Australian government)
   "barcode-lookup": "free-stable-api",               // Open Food Facts
   "base64-encode-url": "free-stable-api",
-  "brazilian-company-data": "free-stable-api",       // CNPJ lookup + Anthropic name resolution
-  "charity-lookup-uk": "free-stable-api",            // Charity Commission UK
+  "brazilian-company-data": "free-stable-api",       // OpenCNPJ lookup by CNPJ
+  "charity-lookup-uk": "free-stable-api",            // findthatcharity.uk (Charity Commission data)
   "country-trade-data": "free-stable-api",
   "crypto-price": "free-stable-api",                 // CoinGecko (free)
   "currency-convert": "free-stable-api",             // Frankfurter
@@ -136,7 +136,7 @@ const CLASSIFICATION: Record<string, MaintenanceClass> = {
   "github-repo-compare": "free-stable-api",          // GitHub API (free)
   "github-user-profile": "free-stable-api",
   "header-security-check": "free-stable-api",
-  "holiday-calendar": "free-stable-api",
+  "holiday-calendar": "pure-computation",             // bundled holiday table
   "iban-to-bank": "free-stable-api",
   "ip-geolocation": "free-stable-api",               // ip-api.com
   "ip-risk-score": "free-stable-api",
@@ -148,14 +148,13 @@ const CLASSIFICATION: Record<string, MaintenanceClass> = {
   "npm-package-info": "free-stable-api",
   "og-image-check": "free-stable-api",
   "package-security-audit": "free-stable-api",       // npm audit / OSV
-  "page-speed-test": "free-stable-api",              // Google PageSpeed Insights (free)
   "paid-api-preflight": "free-stable-api",
   "phishing-site-check": "free-stable-api",
   "port-check": "free-stable-api",                   // TCP socket
   "postal-code-lookup": "free-stable-api",
   "protocol-fees-lookup": "free-stable-api",         // DeFi APIs
   "protocol-tvl-lookup": "free-stable-api",
-  "public-holiday-lookup": "free-stable-api",        // Nager.Date
+  "public-holiday-lookup": "pure-computation",       // bundled holiday table
   "pypi-package-info": "free-stable-api",
   "redirect-trace": "free-stable-api",
   "robots-txt-parse": "free-stable-api",
@@ -297,6 +296,7 @@ const CLASSIFICATION: Record<string, MaintenanceClass> = {
   "landing-page-roast": "scraping-fragile-target",      // User-provided URL
   "link-extract": "scraping-fragile-target",            // User-provided URL
   "meta-extract": "scraping-fragile-target",            // User-provided URL
+  "page-speed-test": "scraping-fragile-target",         // User-provided URL, loaded in Browserless
   "patent-search": "scraping-fragile-target",           // Google Patents
   "price-compare": "scraping-fragile-target",           // Shopping sites
   "pricing-page-extract": "scraping-fragile-target",    // User-provided URL

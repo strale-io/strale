@@ -28,6 +28,8 @@
 
 import { assertPaidCallAllowed } from "../../lib/paid-call-guard.js";
 import { log } from "../../lib/log.js";
+import { sleep } from "../../lib/sleep.js";
+import { italianCompanyStatus, openapiCompanyStatus } from "./provider-company-status.js";
 
 export type OpenapiProduct =
   | "ww-top"
@@ -302,21 +304,6 @@ function epochSecondsToIso(epoch: number | undefined | null): string | null {
   return new Date(epoch * 1000).toISOString();
 }
 
-function normaliseStatus(raw: string | undefined): "active" | "inactive" | "unknown" {
-  if (!raw) return "unknown";
-  const v = raw.trim().toLowerCase();
-  if (v === "active" || v === "attiva") return "active";
-  if (
-    v === "inactive" ||
-    v === "dissolved" ||
-    v === "ceased" ||
-    v === "terminated"
-  ) {
-    return "inactive";
-  }
-  return "unknown";
-}
-
 function wwTopNacePrimary(
   data: WwTopData,
 ): { code: string; description: string } | null {
@@ -432,7 +419,6 @@ function mapWwTopOutput(
   config: OpenapiResolverConfig,
   trimmed: string,
 ): Record<string, unknown> {
-  const status = normaliseStatus(data.activityStatus);
   const nace = wwTopNacePrimary(data);
   const sourceAsOf = epochSecondsToIso(data.lastUpdateTimestamp);
   return {
@@ -442,8 +428,7 @@ function mapWwTopOutput(
     vat_number: data.vatCode ?? trimmed,
     country_code: config.countryCode,
     legal_form: null,
-    status,
-    is_active: status === "active",
+    ...openapiCompanyStatus(data.activityStatus),
     registered_date: data.incorporationDate ?? null,
     registered_address: composeAddress(data.address),
     lei_code: data.leiCode ?? null,
@@ -458,7 +443,6 @@ function mapItAdvancedOutput(
   config: OpenapiResolverConfig,
   trimmed: string,
 ): Record<string, unknown> {
-  const status = normaliseStatus(data.activityStatus);
   const nace = itAdvancedNace(data);
   const sourceAsOf = epochSecondsToIso(data.lastUpdateTimestamp);
   const legalForm = data.detailedLegalForm?.description ?? null;
@@ -481,8 +465,9 @@ function mapItAdvancedOutput(
     vat_number: data.vatCode ?? trimmed,
     country_code: config.countryCode,
     legal_form: legalForm,
-    status,
-    is_active: status === "active",
+    ...italianCompanyStatus({
+      activityStatus: data.activityStatus, endDate: data.endDate, names: [data.companyName, data.nativeCompanyName],
+    }),
     registered_date: data.registrationDate ?? data.startDate ?? null,
     registered_address: composeItAdvancedAddress(data.address?.registeredOffice),
     lei_code: data.leiCode ?? null,
@@ -501,7 +486,6 @@ function mapIberianAdvancedOutput(
   config: OpenapiResolverConfig,
   trimmed: string,
 ): Record<string, unknown> {
-  const status = normaliseStatus(data.activityStatus);
   const nace = iberianNace(data);
   const sourceAsOf = epochSecondsToIso(data.lastUpdateTimestamp);
   // last_filing_date comes from balanceSheets.last.balanceSheetDate (already
@@ -517,8 +501,7 @@ function mapIberianAdvancedOutput(
     vat_number: data.vatCode ?? trimmed,
     country_code: config.countryCode,
     legal_form: null,
-    status,
-    is_active: status === "active",
+    ...openapiCompanyStatus(data.activityStatus),
     registered_date: data.incorporationDate ?? null,
     registered_address: composeAddress(data.address),
     lei_code: data.leiCode ?? null,
@@ -723,7 +706,7 @@ export async function executeOpenapiCapability(
           },
           "openapi-5xx-retry",
         );
-        await new Promise((resolve) => setTimeout(resolve, 200));
+        await sleep(200);
         continue;
       }
 
@@ -753,7 +736,7 @@ export async function executeOpenapiCapability(
           },
           "openapi-network-retry",
         );
-        await new Promise((resolve) => setTimeout(resolve, 200));
+        await sleep(200);
         continue;
       }
       throw err;

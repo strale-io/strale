@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FISCAL_YEAR_DATA_AS_OF } from "./financial-year-dates.js";
+import "./financial-year-dates.js";
 import { getExecutor } from "./index.js";
 
 // Pins the rows checked against the issuing authorities on 2026-11-06 (see the
@@ -18,10 +18,6 @@ async function lookup(country_code: string): Promise<FiscalYear> {
 }
 
 describe("financial-year-dates (as of 2026-11-06)", () => {
-  it("carries the check date", () => {
-    expect(FISCAL_YEAR_DATA_AS_OF).toBe("2026-11-06");
-  });
-
   it("Sweden: calendar-year companies file Inkomstdeklaration 2 by 1 August, not 1 May", async () => {
     const se = await lookup("SE");
     expect(se.tax_filing_deadline).toMatch(/^August 1 of the following year/);

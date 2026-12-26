@@ -57,17 +57,6 @@ describe("selfStaleness", () => {
     expect(v.commitsBehind).toBe(1);
     expect(v.branch).toBe("feat/x");
     expect(v.why).toMatch(/may be false/);
-  });
-
-  it("reproduces the 2026-08-29 morning exactly", () => {
-    // The primary checkout on a branch that predates handoff-preservation.ts.
-    // The run reported five orphaned handoffs; three were already on main.
-    const v = selfStaleness({
-      localBlob: "pre-407", mainBlob: "post-407",
-      commitsBehind: 68, branch: "remediation/wp9-artifacts",
-    });
-    expect(v.kind).toBe("stale");
-    if (v.kind !== "stale") throw new Error("narrowing");
     expect(v.why).toMatch(/already merged to main may not be applied here/);
   });
 });

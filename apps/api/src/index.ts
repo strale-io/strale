@@ -222,6 +222,7 @@ async function main() {
 
   // Import app after executors are registered
   const { app, warmCatalog } = await import("./app.js");
+  const { warmMcpCatalog } = await import("./routes/mcp.js");
 
   // WP10 (CR-08): the durable job coordinator. Started BEFORE the jobs that
   // register with it, because its poll cycle reads the registry at each tick
@@ -411,6 +412,8 @@ async function main() {
     warmCatalog().catch((err: Error) =>
       console.warn("[suggest] Catalog warm-up failed:", err.message),
     );
+    // The hosted MCP route reads its catalogue from this server's own API.
+    void warmMcpCatalog();
   });
 
   // Cert-audit C3 follow-up: graceful shutdown on SIGTERM/SIGINT.

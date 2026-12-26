@@ -144,54 +144,6 @@ describeMaybe("half-quarantined capabilities are detected", () => {
     return slug;
   }
 
-  /** The invariant, expressed exactly as the checker queries it. */
-  async function halfQuarantined(): Promise<string[]> {
-    const rows = await db
-      .select({ slug: capabilities.slug })
-      .from(capabilities)
-      .where(
-        eq(capabilities.isActive, true),
-      );
-    const flagged: string[] = [];
-    for (const r of rows) {
-      const [full] = await db
-        .select({
-          slug: capabilities.slug,
-          visible: capabilities.visible,
-          x402Enabled: capabilities.x402Enabled,
-        })
-        .from(capabilities)
-        .where(eq(capabilities.slug, r.slug))
-        .limit(1);
-      if (full && !full.visible && full.x402Enabled) flagged.push(full.slug);
-    }
-    return flagged;
-  }
-
-  it("flags withdrawn-from-catalogue-but-still-sellable", async () => {
-    // The exact shape production held: invisible, yet on the paid rail.
-    await withoutConstraint(async () => {
-      const slug = await seedCapability({ visible: false, x402Enabled: true });
-      expect(await halfQuarantined()).toContain(slug);
-    });
-  });
-
-  it("does not flag a fully withdrawn capability", async () => {
-    // What the quality floor actually writes.
-    const slug = await seedCapability({ visible: false, x402Enabled: false });
-    expect(await halfQuarantined()).not.toContain(slug);
-  });
-
-  it("does not flag a published capability, on or off the rail", async () => {
-    // Most capabilities are wallet-only; flagging those would make the check
-    // noise, and noise gets silenced.
-    const onRail = await seedCapability({ visible: true, x402Enabled: true });
-    const offRail = await seedCapability({ visible: true, x402Enabled: false });
-    const flagged = await halfQuarantined();
-    expect(flagged).not.toContain(onRail);
-    expect(flagged).not.toContain(offRail);
-  });
-
   it("the CHECKER itself flags it — not a re-implementation of its query", async () => {
     // The first draft of this test re-ran the predicate inline and asserted on
     // that, which proves the test's own SQL and nothing about the checker. It

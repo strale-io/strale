@@ -125,6 +125,8 @@ const groups: Array<{ reason: string; routes: string[] }> = [
     "GET /v1/internal/tests/situations",
     "GET /v1/internal/limitations/capabilities/:slug",
     "GET /v1/internal/limitations/solutions/:slug",
+    "GET /v1/internal/limitations/batch",
+    "GET /v1/internal/limitations/batch/solutions",
     "POST /v1/internal/capabilities/:slug/restore",
     "GET /v1/internal/events",
     "POST /v1/internal/health-sweep",

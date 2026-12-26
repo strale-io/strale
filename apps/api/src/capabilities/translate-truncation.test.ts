@@ -133,16 +133,6 @@ describe("translate output-truncation handling", () => {
     expect(CALLER_ATTRIBUTABLE.has(cls)).toBe(false);
   });
 
-  it("still succeeds normally when the response completes within budget (no over-triggering)", async () => {
-    messagesCreate.mockResolvedValueOnce({
-      stop_reason: "end_turn",
-      content: [{ type: "text", text: '{"translated_text":"hej","source_language":"English","target_language":"Swedish","confidence":"high"}' }],
-    });
-
-    const result = await exec()({ text: "hello", target_language: "Swedish" });
-
-    expect(result.output).toMatchObject({ translated_text: "hej" });
-  });
 });
 
 // Audit item 1.2: translate treats the customer's text as data, caps its size

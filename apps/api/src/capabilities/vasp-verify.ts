@@ -1,5 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { getCASPRegister, hasUnreadableEndDate, isAuthorisationActive, searchCASP } from "./lib/vasp-data.js";
+import { ESMA_REUSE_NOTICE, getCASPRegister, hasUnreadableEndDate, isAuthorisationActive, searchCASP } from "./lib/vasp-data.js";
 
 // F-0-006 Bucket D: reads from a local CASP dataset (lib/vasp-data.ts);
 // no outbound network call uses the user input as a destination.
@@ -73,6 +73,6 @@ registerCapability("vasp-verify", async (input: CapabilityInput) => {
       register_source_url: register.sourceUrl,
       ...(notes.length > 0 ? { note: notes.join(" ") } : {}),
     },
-    provenance: { source: "esma.europa.eu (MiCA CASP register)", fetched_at: now.toISOString() },
+    provenance: { source: "esma.europa.eu (MiCA CASP register)", fetched_at: now.toISOString(), ...ESMA_REUSE_NOTICE },
   };
 });

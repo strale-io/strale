@@ -1,0 +1,394 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "c26e45d4c7c0103ffd1d9b22f09670e76dab8c0a"
+  },
+  "at": "2026-12-24T11:35:16.870Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/bso2-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 26,
+    "numPassedTests": 22,
+    "numFailedTests": 4,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798112098923,
+    "success": false
+  },
+  "topic": "bundle-step-order-review-1-before",
+  "raw": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 26,
+    "numPassedTests": 22,
+    "numFailedTests": 4,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798112098923,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a step whose own check answers last"
+            ],
+            "fullName": "a step whose own check answers last does not get a sibling's result, and is skipped for want of it",
+            "status": "passed",
+            "title": "does not get a sibling's result, and is skipped for want of it",
+            "duration": 55.3299049999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a step whose own check answers last"
+            ],
+            "fullName": "a step whose own check answers last falls back to the caller's value, not to a sibling's",
+            "status": "passed",
+            "title": "falls back to the caller's value, not to a sibling's",
+            "duration": 27.95853100000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a step whose own check answers last"
+            ],
+            "fullName": "a step whose own check answers last summarises the groups before its own, not its siblings",
+            "status": "passed",
+            "title": "summarises the groups before its own, not its siblings",
+            "duration": 1.462068000000727,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a step whose own check answers last"
+            ],
+            "fullName": "a step whose own check answers last is charged for the caller's own value, whatever a sibling answered",
+            "status": "failed",
+            "title": "is charged for the caller's own value, whatever a sibling answered",
+            "duration": 49.48951800000032,
+            "failureMessages": [
+              "AssertionError: expected 'general' to be 'subject' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/lib/solution-executor-parallel.test.ts:78:36\n    at file:///home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a step whose own check answers last"
+            ],
+            "fullName": "a step whose own check answers last gives the next group all results in step order",
+            "status": "failed",
+            "title": "gives the next group all results in step order",
+            "duration": 2.1949619999995775,
+            "failureMessages": [
+              "AssertionError: expected '{\"check_results\":{\"second\":{\"found\":t…' to be '{\"check_results\":{\"analysis\":{\"licens…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/lib/solution-executor-parallel.test.ts:89:52\n    at file:///home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a step whose own check answers last"
+            ],
+            "fullName": "a step whose own check answers last does not summarise when only a sibling returned something",
+            "status": "passed",
+            "title": "does not summarise when only a sibling returned something",
+            "duration": 1.119991999999911,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a step whose own check answers at once"
+            ],
+            "fullName": "a step whose own check answers at once does not get a sibling's result, and is skipped for want of it",
+            "status": "passed",
+            "title": "does not get a sibling's result, and is skipped for want of it",
+            "duration": 13.058915999999954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a step whose own check answers at once"
+            ],
+            "fullName": "a step whose own check answers at once falls back to the caller's value, not to a sibling's",
+            "status": "passed",
+            "title": "falls back to the caller's value, not to a sibling's",
+            "duration": 0.39007200000014564,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a step whose own check answers at once"
+            ],
+            "fullName": "a step whose own check answers at once summarises the groups before its own, not its siblings",
+            "status": "passed",
+            "title": "summarises the groups before its own, not its siblings",
+            "duration": 0.5407139999997526,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a step whose own check answers at once"
+            ],
+            "fullName": "a step whose own check answers at once is charged for the caller's own value, whatever a sibling answered",
+            "status": "passed",
+            "title": "is charged for the caller's own value, whatever a sibling answered",
+            "duration": 0.6865390000002662,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a step whose own check answers at once"
+            ],
+            "fullName": "a step whose own check answers at once gives the next group all results in step order",
+            "status": "passed",
+            "title": "gives the next group all results in step order",
+            "duration": 0.2967509999998583,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a step whose own check answers at once"
+            ],
+            "fullName": "a step whose own check answers at once does not summarise when only a sibling returned something",
+            "status": "passed",
+            "title": "does not summarise when only a sibling returned something",
+            "duration": 0.2026900000000751,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798112104534,
+        "endTime": 1798112104687.2966,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/lib/solution-executor-parallel.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "unreadableRef"
+            ],
+            "fullName": "unreadableRef an earlier step",
+            "status": "passed",
+            "title": "an earlier step",
+            "duration": 15.22843499999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unreadableRef"
+            ],
+            "fullName": "unreadableRef a step of an earlier group",
+            "status": "passed",
+            "title": "a step of an earlier group",
+            "duration": 0.45584300000064104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unreadableRef"
+            ],
+            "fullName": "unreadableRef a sibling",
+            "status": "passed",
+            "title": "a sibling",
+            "duration": 0.31783999999970547,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unreadableRef"
+            ],
+            "fullName": "unreadableRef itself",
+            "status": "passed",
+            "title": "itself",
+            "duration": 0.2748799999999392,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unreadableRef"
+            ],
+            "fullName": "unreadableRef a later step",
+            "status": "passed",
+            "title": "a later step",
+            "duration": 0.3371790000001056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unreadableRef"
+            ],
+            "fullName": "unreadableRef an earlier step whose group starts later",
+            "status": "passed",
+            "title": "an earlier step whose group starts later",
+            "duration": 0.13521800000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unreadableRef"
+            ],
+            "fullName": "unreadableRef a step that is not there",
+            "status": "passed",
+            "title": "a step that is not there",
+            "duration": 0.2021549999999479,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unreadableRef"
+            ],
+            "fullName": "unreadableRef all results, alone in its group",
+            "status": "passed",
+            "title": "all results, alone in its group",
+            "duration": 0.17234099999950558,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unreadableRef"
+            ],
+            "fullName": "unreadableRef all results, alone in a numbered group",
+            "status": "passed",
+            "title": "all results, alone in a numbered group",
+            "duration": 0.4768840000006094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unreadableRef"
+            ],
+            "fullName": "unreadableRef all results beside a sibling",
+            "status": "passed",
+            "title": "all results beside a sibling",
+            "duration": 0.1758399999998801,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unreadableRef"
+            ],
+            "fullName": "unreadableRef an input",
+            "status": "passed",
+            "title": "an input",
+            "duration": 0.13371100000040315,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unreadableRef"
+            ],
+            "fullName": "unreadableRef a fixed value",
+            "status": "passed",
+            "title": "a fixed value",
+            "duration": 0.0648959999998624,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateSolution"
+            ],
+            "fullName": "validateSolution rejects $steps[0].license from the same group and accepts it from the next",
+            "status": "failed",
+            "title": "rejects $steps[0].license from the same group and accepts it from the next",
+            "duration": 102.61559099999977,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ ObjectContaining{…} ]\n    at /home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/lib/solution-step-groups.test.ts:38:43\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateSolution"
+            ],
+            "fullName": "validateSolution rejects $all_results from the same group and accepts it from the next",
+            "status": "failed",
+            "title": "rejects $all_results from the same group and accepts it from the next",
+            "duration": 2.034153999999944,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ ObjectContaining{…} ]\n    at /home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/lib/solution-step-groups.test.ts:38:43\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798112104612,
+        "endTime": 1798112104775.0342,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a5ed65048d11dd174/apps/api/src/lib/solution-step-groups.test.ts"
+      }
+    ]
+  }
+}

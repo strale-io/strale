@@ -1,3 +1,4 @@
+import { printJson } from "../lib/json-shape.js";
 import { createAnthropicClient } from "../lib/anthropic-client.js";
 import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
@@ -17,7 +18,7 @@ registerCapability("fake-data-generate", async (input: CapabilityInput) => {
   if (!apiKey) throw new Error("ANTHROPIC_API_KEY is required.");
 
   const schemaDesc = schema
-    ? `JSON Schema:\n${JSON.stringify(schema, null, 2).slice(0, 3000)}`
+    ? `JSON Schema:\n${printJson(schema).slice(0, 3000)}`
     : `Fields:\n${fields.map((f) => `- ${f.name}: ${f.type}${f.constraints ? ` (${f.constraints})` : ""}`).join("\n")}`;
 
   const client = createAnthropicClient({ apiKey });

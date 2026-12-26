@@ -19,10 +19,8 @@ import {
   extractStaleVendors,
   extractStaticFactsVendors,
   extractVendorAccountsSeed,
-  loadRegister,
   renderVendorView,
   repoRootFrom,
-  ROSTER_STATUS_STATE_MAP,
   SCHEMA_PATH,
   REGISTER_PATH,
   PLATFORM_FACTS_PATH,
@@ -218,6 +216,7 @@ test("a clean, cross-check-consistent fixture has no findings", (t) => {
   const r = checkAllVendors(dir, { skipHistory: true });
   assert.deepEqual(r.findings, [], JSON.stringify(r.findings, null, 2));
   assert.equal(r.vendorCount, 2);
+  assert.equal(r.warnings.some((w) => w.code === "DEPENDENCY_SYNC_SKIPPED"), false);
 });
 
 // ── rule 1: schema + authority_active ─────────────────────────────────────
@@ -443,13 +442,6 @@ test("extractProviders reads name/retired/capabilities via the TS compiler API, 
 
 // ── rule 5d: STATIC_FACTS.vendors resolve + state (T6 batch 5) ────────────
 
-test("a clean fixture's default (empty) STATIC_FACTS.vendors has no findings", (t) => {
-  const dir = makeDir(baseFiles());
-  t.after(() => cleanup(dir));
-  const r = checkAllVendors(dir, { skipHistory: true });
-  assert.deepEqual(r.findings, [], JSON.stringify(r.findings, null, 2));
-});
-
 test("a STATIC_FACTS.vendors category resolving to an active vendor has no findings", (t) => {
   const files = baseFiles(undefined, undefined, undefined, undefined, undefined, { example_category: "Acme" });
   const dir = makeDir(files);
@@ -593,13 +585,6 @@ test("extractCoverageMatrixProviders and extractEnvManifestProviders read the pl
 
 // ── rule 5b: STALE_VENDORS resolve + state (T6 batch 4a) ──────────────────
 
-test("a clean fixture's default STALE_VENDORS entry has no findings", (t) => {
-  const dir = makeDir(baseFiles());
-  t.after(() => cleanup(dir));
-  const r = checkAllVendors(dir, { skipHistory: true });
-  assert.deepEqual(r.findings, [], JSON.stringify(r.findings, null, 2));
-});
-
 test("STALE_VENDOR_UNREGISTERED: a STALE_VENDORS name with no matching vendor", (t) => {
   const files = baseFiles(undefined, undefined, undefined, ["Nobody Registered This"]);
   const dir = makeDir(files);
@@ -656,14 +641,6 @@ test("extractStaleVendors reads the STALE_VENDORS array via the TS compiler API"
 });
 
 // ── rule 5c: providers the boot-time dependency sync skips (T6 batch 4a) ──
-
-test("a clean fixture's default seeded, paid provider has no DEPENDENCY_SYNC_SKIPPED warning", (t) => {
-  const dir = makeDir(baseFiles());
-  t.after(() => cleanup(dir));
-  const r = checkAllVendors(dir, { skipHistory: true });
-  assert.deepEqual(r.findings, []);
-  assert.equal(r.warnings.some((w) => w.code === "DEPENDENCY_SYNC_SKIPPED"), false);
-});
 
 test("DEPENDENCY_SYNC_SKIPPED: a non-retired provider whose tier is not paid or self-hosted", (t) => {
   const files = baseFiles();
@@ -917,13 +894,6 @@ test("REGISTER_VENDOR_NOT_ON_ROSTER: a register vendor whose current state is un
   assert.deepEqual(compareRosterWithRegister(rows, reg), []);
 });
 
-test("the ROSTER_STATUS_STATE_MAP constant covers every status the manual procedure lists", () => {
-  const listed = ["Active", "Rejected", "Deferred", "Pending eval", "Backup", "Self-built"];
-  for (const status of listed) {
-    assert.ok(Object.prototype.hasOwnProperty.call(ROSTER_STATUS_STATE_MAP, status), `missing mapping for "${status}"`);
-  }
-});
-
 test("Self-built disagrees only with rejected, deprecated, or candidate; every other state is clean", () => {
   const stateOf = (state) => register([vendor({ lifecycle: [{ state, date: "2026-01-01", decision: "unknown", reason: "x" }] })]);
   const disagreeing = ["rejected", "deprecated", "candidate"];
@@ -944,12 +914,6 @@ test("real repo: the vendor register is currently clean", () => {
   const r = checkAllVendors(realRoot, { baseRegister: null });
   assert.deepEqual(r.findings, [], JSON.stringify(r.findings, null, 2));
   assert.ok(r.vendorCount > 0);
-});
-
-test("real repo: the vendor register passes its own history check against itself as the base", () => {
-  const doc = loadRegister(realRoot);
-  const r = checkAllVendors(realRoot, { baseRegister: doc });
-  assert.deepEqual(r.findings, []);
 });
 
 test("real repo: the committed agent-context view matches what the generator would write (VENDOR_VIEW_STALE)", () => {

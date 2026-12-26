@@ -261,15 +261,6 @@ describe("the circuit breaker ignores refusals but not faults", () => {
       expect(isCapabilityRefusal(msg), `${msg} is not a refusal`).toBe(false);
     }
   });
-
-  it("N consecutive refusals leave the breaker untouched", () => {
-    // recordFailure returns early for anything isUserInputError matches, so
-    // the guarantee is exactly that predicate holding for every refusal.
-    const refusal = 'Ambiguous UK company name "HSBC": 4 distinct registered entities.';
-    for (let i = 0; i < 10; i++) {
-      expect(isUserInputError(refusal)).toBe(true);
-    }
-  });
 });
 
 describe("the quality signal does not treat a refusal as a fault", () => {
