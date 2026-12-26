@@ -44,7 +44,7 @@ function pick(
 const EXPLAINERS: Record<string, ExplainerSpec> = {
   SANCTIONS_MATCH: {
     source_evaluator: "sanctions",
-    evidence_keys: ["is_match", "matched_lists", "match_classification"],
+    evidence_keys: ["is_sanctioned", "match_count", "matches"],
     severity: CRITICAL,
     why: () =>
       "Counterparty matched against an OFAC SDN, UN, EU, UK Sanctions List or Swiss SECO sanctions list. Transacting with sanctioned entities is prohibited under the caller's regulatory regime.",
