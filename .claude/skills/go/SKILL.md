@@ -45,7 +45,7 @@ cd apps/api && npx vitest run <touched-test-file>
 If there's no test for the touched route, say so explicitly in the final report. Do not invent tests as part of /go — that's a separate task.
 
 ### db touched
-Confirm that a new block in `apps/api/src/startup-migrations/blocks/` covers the schema change, is registered in `BLOCKS` (`apps/api/src/lib/startup-migrations.ts`) and has a ledger entry (`docs/governance/protocols/EVIDENCE_RECEIPTS_MIGRATION_LEDGER.md`). If schema changed but no migration, STOP.
+Confirm that a new block in `apps/api/src/startup-migrations/blocks/` covers the schema change, is registered in `BLOCKS` (`apps/api/src/lib/startup-migrations.ts`), has a run policy (`apps/api/src/startup-migrations/run-policy.ts`) and has a ledger entry (`docs/governance/protocols/EVIDENCE_RECEIPTS_MIGRATION_LEDGER.md`). Run `npm run migrations:check`. If schema changed but no migration, STOP.
 
 ### sdk touched
 ```bash

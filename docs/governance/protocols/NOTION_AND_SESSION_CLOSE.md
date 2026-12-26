@@ -10,7 +10,8 @@ moved_at: 2026-12-21
 
 > **Authoritative text.** Moved verbatim from `CLAUDE.md` when the entrypoints were
 > shortened (DEC-20261024-A step 3, DEC-20261221-D). Change it here; the reading map in
-> `AGENTS.md` sends sessions to this file.
+> `AGENTS.md` sends sessions to this file. The Contradiction Protocol was added on
+> 2026-12-26, condensed from `.claude/PROTOCOL.md`.
 >
 > Notion stays in use until the separate move off it (cto-readiness T7) is taken up again.
 > Where the text says to update `CLAUDE.md` with a decision, update `docs/decisions/ACTIVE.md`.
@@ -23,6 +24,10 @@ moved_at: 2026-12-21
    - **Quick:** Bug fix, config change, single small component (<2 hours, no design decisions)
    - **Full:** New feature, design exploration, multi-component work, anything requiring decisions
 3. Escalation triggers: second feature touched, design decision emerges, >2hr estimate, contradiction detected.
+
+Who may record, confirm or supersede a decision, and what a standing delegation can cover, is in
+`.claude/PROTOCOL.md`, "Authority Thresholds" and "Standing Delegations". Its "Pre-Build Connectivity
+Checklist" is the one the Full checklist below names. Read those sections, not the whole file.
 
 ### Notion Access (REQUIRED)
 - Project Home: https://www.notion.so/31167c87-082c-81fb-96da-d3188d34aa72
@@ -93,7 +98,8 @@ When a new decision contradicts an existing one:
 2. Get Petter's approval of the supersession. An agent never supersedes a decision silently.
 3. Leave a trail: a new Decision entry with the reason, the old one marked `superseded` with a
    link to it, and a Journal entry.
-4. Update `docs/decisions/ACTIVE.md` at once if the old decision is listed there.
+4. Update `docs/decisions/ACTIVE.md` at once if the old decision is listed there, and refresh it at the
+   end of any session that creates decisions.
 
 If Notion is unavailable, read `handoff/*/from-code/` and `handoff/*/from-chat/` for decisions of
 the last 24 hours before saying that nothing conflicts.

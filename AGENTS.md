@@ -134,7 +134,8 @@ its steps are mandatory even when the request doesn't mention them.
    pull request.
 4. **Ship.** The session that opens a pull request merges it once review and checks pass,
    then confirms the result in production before calling it shipped. In a Claude cloud session
-   `gh pr` fails (GraphQL is blocked): use `gh api` REST. Codex builder lanes never merge.
+   `gh pr` fails (GraphQL is blocked): use `gh api` REST; to queue the merge,
+   `gh api -X PUT repos/strale-io/strale/pulls/<n>/ccr/auto_merge -f merge_method=squash`. Codex builder lanes never merge.
 5. **Close.** `npm run handoff:check` must pass: work committed and pushed, merged branches
    gone, and code changes matched by an updated `next_action` or a note in
    `handoff/_general/from-code/`. Codex runs this itself before finishing. Never delete
