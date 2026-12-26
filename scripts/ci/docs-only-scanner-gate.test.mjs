@@ -3,7 +3,7 @@
  *
  * ── Why ─────────────────────────────────────────────────────────────────────
  *
- * `check`'s CODE steps are gated on `needs.classify.outputs.docs_only ==
+ * The `gates` job's CODE steps are gated on `needs.classify.outputs.docs_only ==
  * 'false'`, and `merge_group` always classifies as not-docs-only, so a step
  * with that gate runs in the merge queue but not on the pull request. That is
  * fine for a step that only reads built code. It is a trap for a step whose
@@ -46,6 +46,7 @@ const WRAPPER = 'node scripts/ci/run-without-docs-reads.mjs ';
  * docs/, archive/, handoff/ or a root *.md feeds them.
  */
 const NOT_A_SCANNER = new Map([
+  ['npm ci', 'dependency install'],
   ['npm --workspace=packages/mcp-server run build', 'tsc build'],
   ['npm --workspace=packages/sdk-typescript run build', 'tsc build'],
   ['npm run typecheck', 'tsc --noEmit over source'],
@@ -78,10 +79,15 @@ function trace(argv, cwd = ROOT) {
   return runTraced(argv, { cwd, stdio: 'pipe' });
 }
 
-const steps = (jobs.check?.steps ?? []).filter((s) => typeof s.run === 'string');
-const gated = steps.filter((s) => s.if === DOCS_ONLY_GATE);
+const runSteps = (name) => (jobs[name]?.steps ?? []).filter((s) => typeof s.run === 'string');
+const steps = [...runSteps('gates'), ...runSteps('api-tests')];
+// A docs-only gate on the job skips its steps exactly as a gate on each step would.
+const gated = [
+  ...runSteps('gates').filter((s) => s.if === DOCS_ONLY_GATE),
+  ...(jobs['api-tests']?.if === DOCS_ONLY_GATE ? runSteps('api-tests') : []),
+];
 
-test('the check job still has a docs-only gate to get wrong', () => {
+test('the gates job still has a docs-only gate to get wrong', () => {
   // If this fails the gate was removed entirely and this test is obsolete,
   // rather than silently passing because nothing is gated any more.
   assert.ok(gated.length > 0, 'no step is gated on docs_only; delete this test or update the gate string');
@@ -145,7 +151,7 @@ test('apps/api tests run in forked processes, which the trace reaches', () => {
 test('the production-write guard specifically is ungated', () => {
   // The 2026-10-31 case, named so a regression reads as itself.
   const step = steps.find((s) => s.run.includes('guard-production-write-access.mjs'));
-  assert.ok(step, 'guard-production-write-access.mjs is no longer run by the check job');
+  assert.ok(step, 'guard-production-write-access.mjs is no longer run by the gates job');
   assert.equal(step.if, undefined, 'the production-write guard must run on every PR, docs-only included');
 });
 
